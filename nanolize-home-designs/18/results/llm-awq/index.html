@@ -838,7 +838,7 @@ figure{margin:0}
 <header class="nav">
   <div class="wrap">
     <a class="mark lg-j2" href="../../" aria-label="Nanolize, the homepage"><svg class="sym" aria-hidden="true"><use href="#s-j2"/></svg><span class="wm">Nanolize</span></a>
-    <nav aria-label="Sections of this page"><a href="#quantization">Quantization</a><a href="#speed">Speed</a><a href="#checks">Checks</a><a href="#code">Code</a></nav>
+    <nav aria-label="Sections of this page"><a href="#quantization">Quantization</a><a href="#tinychat">TinyChat</a><a href="#checks">Checks</a><a href="#code">Code</a></nav>
     <a class="btn gh sm" href="../../#repos">All demos</a>
   </div>
 </header>
@@ -848,7 +848,7 @@ figure{margin:0}
     <div class="wrap">
       <p class="chip"><i></i><a href="../../#repos">Demos</a><span>/</span>llm-awq</p>
       <h1 class="h2 grad">llm-awq quantizes to the same model.</h1>
-      <p class="sub">Nanolize rewrote the Python of llm-awq with 48.8% fewer tokens and kept its CUDA extension as it is. The nano code passes every frozen check, runs as fast on a GPU, and quantizes a model to the same 4-bit weights as the original, bit for bit.</p>
+      <p class="sub">Nanolize rewrote the Python of llm-awq with 48.8% fewer tokens and kept its CUDA extension as it is. The nano code passes every frozen check, runs as fast on a GPU, and in 15 runs over six models quantizes to the same weights as the original, bit for bit.</p>
       <article class="case" data-reveal>
         <header>
           <div><h3>llm-awq</h3><span class="m">4-bit quantization for language models, with TinyChat</span></div>
@@ -873,7 +873,8 @@ figure{margin:0}
           <div><p class="m">The same perplexity: an 8B model, 16-bit and 4-bit</p>
           <div class="ppx" role="img" aria-label="Perplexity of DeepSeek-R1-Distill-Llama-8B on WikiText-2, quantized by the original code and by the nano code: 13.13 in 16 bits, 13.84 at 4 bits with AWQ, 14.43 at 4 bits rounded to nearest. The nano code's figure is the original's in each, to the last digit."><span class="pt" style="--x:14.6%"><i></i><b>13.13</b><span>16-bit</span></span><span class="pt" style="--x:52.0%"><i></i><b>13.84</b><span>AWQ</span></span><span class="pt" style="--x:83.1%"><i></i><b>14.43</b><span>rounded</span></span></div></div>
           <div><p class="m">The same weights: 739 tensors, 0 differ</p>
-          <div class="dotm" role="img" aria-label="739 dots, one for each tensor of the 4-bit checkpoint, all green: every tensor is identical between the original code and the nano code."><i style="height:calc(9*var(--p))"></i><i style="width:calc(73*var(--p));height:var(--p)"></i></div></div>
+          <div class="dotm" role="img" aria-label="739 dots, one for each tensor of the 4-bit checkpoint, all green: every tensor is identical between the original code and the nano code."><i style="height:calc(9*var(--p))"></i><i style="width:calc(73*var(--p));height:var(--p)"></i></div>
+          <p class="m">The same in all 15 runs: 3 and 4 bits, groups of 32 to 128, six models</p></div>
           </div>
           <p class="m">As fast: tokens decoded a second, RTX 5090</p>
           <div class="spd" role="img" aria-label="Decoding speed in tokens per second, nano against original: Text 253 against 253; NVILA, an image 276 against 276; NVILA, a video 300 against 314.">
@@ -882,7 +883,7 @@ figure{margin:0}
             <div><span class="k">NVILA, video</span><span class="bars"><i style="--w:91.9%"></i><i style="--w:96.2%"></i></span><b>300<em>314</em></b></div>
           </div>
           <ul class="gate">
-            <li><span>Models quantized to identical weights</span><b>3 / 3</b></li>
+            <li><span>Quantization runs identical to the original's</span><b>15 / 15</b></li>
             <li><span>Speed and memory criteria within 20% of the original</span><b>12 / 12</b></li>
           </ul>
         </div>
@@ -921,6 +922,22 @@ figure{margin:0}
         </table>
       </div>
 
+      <h3 class="sub-h">Other settings, other models</h3>
+      <div class="scroll">
+        <table class="rt">
+          <thead><tr><th scope="col">setting or model</th><th scope="col">search result</th><th scope="col">4-bit checkpoint</th><th scope="col">perplexity</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3 bits, groups of 128<span>three text models</span></th><td data-l="search result"><span class="v"><b class="ok">identical</b><i>256 / 192 / 224 tensors</i></span></td><td data-l="4-bit checkpoint"><span class="v"><b>not written</b><i>both refuse 3-bit weights</i></span></td><td data-l="perplexity"><span class="v"><b class="ok">the same</b><i>rounded and AWQ</i></span></td></tr>
+            <tr><th scope="row">4 bits, groups of 64<span>three text models</span></th><td data-l="search result"><span class="v"><b class="ok">identical</b><i>256 / 192 / 224 tensors</i></span></td><td data-l="4-bit checkpoint"><span class="v"><b class="ok">identical</b><i>739 / 677 / 731 tensors</i></span></td><td data-l="perplexity"><span class="v"><b class="ok">the same</b><i>rounded and AWQ</i></span></td></tr>
+            <tr><th scope="row">4 bits, groups of 32<span>three text models</span></th><td data-l="search result"><span class="v"><b class="ok">identical</b><i>256 / 192 / 224 tensors</i></span></td><td data-l="4-bit checkpoint"><span class="v"><b class="ok">identical</b><i>739 / 677 / 731 tensors</i></span></td><td data-l="perplexity"><span class="v"><b class="ok">the same</b><i>rounded and AWQ</i></span></td></tr>
+            <tr><th scope="row">VILA-1.5-3B<span>the language model of a vision-language model</span></th><td data-l="search result"><span class="v"><b class="ok">identical</b><i>288 tensors</i></span></td><td data-l="4-bit checkpoint"><span class="v"><b class="ok">identical</b><i>739 tensors</i></span></td><td data-l="perplexity"><span class="v"><b class="ok">the same</b><i>7.7278 with AWQ</i></span></td></tr>
+            <tr><th scope="row">NVILA-Lite-2B<span>with activation smoothing, from images and a video</span></th><td data-l="search result"><span class="v"><b class="ok">identical</b><i>224 tensors; smooth scales 162 / 162</i></span></td><td data-l="4-bit checkpoint"><span class="v"><b class="ok">identical</b><i>731 tensors</i></span></td><td data-l="perplexity"><span class="v"><b class="ok">the same</b><i>15.0266 with AWQ</i></span></td></tr>
+            <tr><th scope="row">NVILA-8B<span>with activation smoothing, from images and a video</span></th><td data-l="search result"><span class="v"><b class="ok">identical</b><i>224 tensors; smooth scales 162 / 162</i></span></td><td data-l="4-bit checkpoint"><span class="v"><b class="ok">identical</b><i>731 tensors</i></span></td><td data-l="perplexity"><span class="v"><b class="ok">the same</b><i>9.3580 with AWQ</i></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">Each row is the original twice and the nano code once, as above. For NVILA-Lite-2B both also reproduce the published 4-bit weights exactly. Per channel, the search stops at the same assertion in both.</p>
+
       <ul class="kv">
         <li><span class="m">steps</span><span>The repository's four: <code>--run_awq</code>, <code>--load_awq</code>, <code>--dump_quant</code>, <code>--load_quant</code>, at 4 bits in groups of 128</span></li>
         <li><span class="m">the two trees</span><span>The original at d6e797a and the nano repository as delivered, neither changed; no run imported from the other</span></li>
@@ -932,11 +949,11 @@ figure{margin:0}
     </div>
   </section>
 
-  <section class="rsec" id="speed" data-reveal>
+  <section class="rsec" id="tinychat" data-reveal>
     <div class="wrap">
       <div class="head">
-        <h2 class="h2 grad">As fast on an RTX 5090.</h2>
-        <p class="lede">The project's four benchmark commands ran three times each on the original and on the nano code. Every figure had to stay within 20% of the original's.</p>
+        <h2 class="h2 grad">As fast, with the same answers.</h2>
+        <p class="lede">On an RTX 5090, the project's four benchmark commands ran three times each on the original and on the nano code. Every figure had to stay within 20% of the original's.</p>
       </div>
       <p class="legend m"><span class="t"><i></i>medians of three runs; the upper figure is the nano code's, the lower the original's</span></p>
       <div class="scroll">
@@ -951,6 +968,43 @@ figure{margin:0}
         </table>
       </div>
       <p class="after">The largest change is in the video run, which decodes 4.4% slower, inside the tolerance. Served with real weights, Llama-2-7B peaks at 13.76 GB in 16 bits and 4.30 GB in 4 bits.</p>
+
+      <h3 class="sub-h">The same answers</h3>
+      <div class="scroll">
+        <table class="rt">
+          <thead><tr><th scope="col">program</th><th scope="col">variants</th><th scope="col">nano answers as the original</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Text chat, an 8B model<span>two turns</span></th><td class="w" data-l="variants">Llama-2 and Llama-3 templates; sampling with a fixed seed; flash attention with chunked prefilling; 16 bits</td><td data-l="the same answers"><span class="v"><b class="ok">5 / 5</b></span></td></tr>
+            <tr><th scope="row">Text chat, Qwen2.5-1.5B<span>two turns</span></th><td class="w" data-l="variants">4 bits</td><td data-l="the same answers"><span class="v"><b class="ok">1 / 1</b></span></td></tr>
+            <tr><th scope="row">NVILA-Lite-2B<span>questions about an image and a video</span></th><td class="w" data-l="variants">Image and video with the language model at 4 bits; image with the vision tower at 8 bits as well</td><td data-l="the same answers"><span class="v"><b class="ok">3 / 3</b></span></td></tr>
+            <tr><th scope="row">NVILA-8B<span>questions about an image and a video</span></th><td class="w" data-l="variants">The same three</td><td data-l="the same answers"><span class="v"><b class="ok">3 / 3</b></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">Greedy decoding on an H100, with real weights. Each variant ran twice with the original and twice with the nano code; all four give the same text.</p>
+
+      <h3 class="sub-h">Speed on an H100</h3>
+      <p class="legend m"><span class="t"><i></i>medians of four runs; the upper figure is the nano code's, the lower the original's</span></p>
+      <div class="scroll">
+        <table class="rt">
+          <thead><tr><th scope="col">workload</th><th scope="col">time to first token</th><th scope="col">decoding speed</th><th scope="col">peak memory</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Text, 4 bits<span>a context of 128 tokens, flash attention</span></th><td data-l="time to first token"><span class="v"><b>13.60 ms</b><i>13.57 ms</i></span></td><td data-l="decoding speed"><span class="v"><b>245.9 tok/s</b><i>247.6 tok/s</i></span></td><td data-l="peak memory"><span class="v"><b>7.45 GB</b><i>7.45 GB</i></span></td></tr>
+            <tr><th scope="row">Text, 4 bits<span>a context of 2,048 tokens, flash attention</span></th><td data-l="time to first token"><span class="v"><b>103.62 ms</b><i>103.92 ms</i></span></td><td data-l="decoding speed"><span class="v"><b>181.6 tok/s</b><i>183.9 tok/s</i></span></td><td data-l="peak memory"><span class="v"><b>7.45 GB</b><i>7.45 GB</i></span></td></tr>
+            <tr><th scope="row">Text, 16 bits<span>a context of 128 tokens</span></th><td data-l="time to first token"><span class="v"><b>13.30 ms</b><i>13.54 ms</i></span></td><td data-l="decoding speed"><span class="v"><b>117.6 tok/s</b><i>117.9 tok/s</i></span></td><td data-l="peak memory"><span class="v"><b>17.70 GB</b><i>17.70 GB</i></span></td></tr>
+            <tr><th scope="row">NVILA-Lite-2B<span>a question about an image</span></th><td data-l="time to first token"><span class="v"><b>18.01 ms</b><i>18.05 ms</i></span></td><td data-l="decoding speed"><span class="v"><b>234.1 tok/s</b><i>233.3 tok/s</i></span></td><td data-l="peak memory"><span class="v"><b>3.37 GB</b><i>3.37 GB</i></span></td></tr>
+            <tr><th scope="row">NVILA-8B<span>a question about an image</span></th><td data-l="time to first token"><span class="v"><b>122.27 ms</b><i>122.56 ms</i></span></td><td data-l="decoding speed"><span class="v"><b>189.3 tok/s</b><i>188.8 tok/s</i></span></td><td data-l="peak memory"><span class="v"><b>8.58 GB</b><i>8.58 GB</i></span></td></tr>
+            <tr><th scope="row">NVILA-Lite-2B<span>the same, vision tower at 8 bits as well</span></th><td data-l="time to first token"><span class="v"><b>19.75 ms</b><i>18.07 ms</i></span></td><td data-l="decoding speed"><span class="v"><b>230.1 tok/s</b><i>230.8 tok/s</i></span></td><td data-l="peak memory"><span class="v"><b>4.74 GB</b><i>4.74 GB</i></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">Everything is within 3% of the original except the last row: with the vision tower quantized as well, the nano code's first token takes 9% longer. Decoding speed and memory are equal there too.</p>
+
+      <h3 class="sub-h">Where the two differ</h3>
+      <ul class="notes">
+        <li><b>The original stops, the nano code answers</b>With the language model of NVILA left at 16 bits, the original's demo fails on a method it never defines, <code>forwardfp16</code>. The nano code defines it and answers.</li>
+        <li><b>One answer that moves under load</b>With NVILA's vision tower quantized as well, and a newer VILA installed, the nano code gave a different second sentence in 18 of 123 runs, all of them while many processes competed for the CPUs. The original never did, in 112 runs. With each process held to 10 threads, both gave the same answer in 88 of 88 runs.</li>
+      </ul>
     </div>
   </section>
 

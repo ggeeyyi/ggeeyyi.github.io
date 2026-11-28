@@ -946,7 +946,8 @@ button{font:inherit;color:inherit}
             <div><p class="m">The same perplexity: an 8B model, 16-bit and 4-bit</p>
             <div class="ppx" role="img" aria-label="Perplexity of DeepSeek-R1-Distill-Llama-8B on WikiText-2, quantized by the original code and by the nano code: 13.13 in 16 bits, 13.84 at 4 bits with AWQ, 14.43 at 4 bits rounded to nearest. The nano code's figure is the original's in each, to the last digit."><span class="pt" style="--x:14.6%"><i></i><b>13.13</b><span>16-bit</span></span><span class="pt" style="--x:52.0%"><i></i><b>13.84</b><span>AWQ</span></span><span class="pt" style="--x:83.1%"><i></i><b>14.43</b><span>rounded</span></span></div></div>
             <div><p class="m">The same weights: 739 tensors, 0 differ</p>
-            <div class="dotm" role="img" aria-label="739 dots, one for each tensor of the 4-bit checkpoint, all green: every tensor is identical between the original code and the nano code."><i style="height:calc(9*var(--p))"></i><i style="width:calc(73*var(--p));height:var(--p)"></i></div></div>
+            <div class="dotm" role="img" aria-label="739 dots, one for each tensor of the 4-bit checkpoint, all green: every tensor is identical between the original code and the nano code."><i style="height:calc(9*var(--p))"></i><i style="width:calc(73*var(--p));height:var(--p)"></i></div>
+            <p class="m">The same in all 15 runs: 3 and 4 bits, groups of 32 to 128, six models</p></div>
             </div>
             <p class="m">As fast: tokens decoded a second, RTX 5090</p>
             <div class="spd" role="img" aria-label="Decoding speed in tokens per second, nano against original: Text 253 against 253; NVILA, an image 276 against 276; NVILA, a video 300 against 314.">
@@ -955,7 +956,7 @@ button{font:inherit;color:inherit}
               <div><span class="k">NVILA, video</span><span class="bars"><i style="--w:91.9%"></i><i style="--w:96.2%"></i></span><b>300<em>314</em></b></div>
             </div>
             <ul class="gate">
-              <li><span>Models quantized to identical weights</span><b>3 / 3</b></li>
+              <li><span>Quantization runs identical to the original's</span><b>15 / 15</b></li>
               <li><span>Speed and memory criteria within 20% of the original</span><b>12 / 12</b></li>
             </ul>
           </div>
