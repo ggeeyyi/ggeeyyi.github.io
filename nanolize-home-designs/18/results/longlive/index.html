@@ -848,7 +848,7 @@ figure{margin:0}
     <div class="wrap">
       <p class="chip"><i></i><a href="../../#repos">Demos</a><span>/</span>LongLive</p>
       <h1 class="h2 grad">LongLive generates the same video.</h1>
-      <p class="sub">The owner of LongLive asked for inference only. Nanolize left training out and rewrote the rest with 81.1% fewer tokens. The nano code passes every frozen check, and its videos match the original's frame for frame in all three inference modes.</p>
+      <p class="sub">The owner of LongLive asked for inference only. Nanolize left training out and rewrote the rest with 81.1% fewer tokens. The nano code passes every frozen check, and in all three inference modes its video is as close to the original's as two runs of the original are to each other.</p>
       <article class="case" data-reveal>
         <header>
           <div><h3>LongLive</h3><span class="m">Real-time interactive long video generation</span></div>
@@ -876,6 +876,7 @@ figure{margin:0}
           </div>
           <ul class="gate">
             <li><span>Frames compared, none missing or moved</span><b>2,865 / 2,865</b></li>
+            <li><span>The original against itself, by the same measure</span><b class="t">35.9 to 41.5 dB</b></li>
             <li><span>The owner's end-to-end tests on a GPU pass</span><b>3 / 3</b></li>
           </ul>
         </div>
@@ -887,7 +888,7 @@ figure{margin:0}
     <div class="wrap">
       <div class="head">
         <h2 class="h2 grad">Three modes, 2,865 frames, the same video.</h2>
-        <p class="lede">The original and the nano code generate from the same prompts and seeds on one GPU. The two videos of each mode are then compared frame by frame.</p>
+        <p class="lede">The original and the nano code generate from the same prompts and seeds on one GPU. The two videos of each mode are then decoded and compared frame by frame.</p>
       </div>
       <div class="scroll">
         <table class="rt">
@@ -899,7 +900,20 @@ figure{margin:0}
           </tbody>
         </table>
       </div>
-      <p class="after">At about 40 dB the two videos cannot be told apart by eye. What differs comes from the order of 16-bit operations and from video encoding. Both have the same number of frames, and every prompt change falls on the same frame.</p>
+      <p class="after">Both videos have the same number of frames, and every prompt change falls on the same frame. At about 40 dB the two cannot be told apart by eye.</p>
+
+      <h3 class="sub-h">The original against itself</h3>
+      <div class="scroll">
+        <table class="rt">
+          <thead><tr><th scope="col">mode</th><th scope="col">frames handed to the encoder</th><th scope="col">decoded video, first prompt</th><th scope="col">decoded video, second prompt</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Base generation</th><td data-l="frames handed to the encoder"><span class="v"><b class="ok">identical</b><i>2 videos of 477 frames</i></span></td><td data-l="first prompt"><span class="v"><b>39.40 dB</b><i>worst frame 37.56 dB</i></span></td><td data-l="second prompt"><span class="v"><b>35.90 dB</b><i>worst frame 33.16 dB</i></span></td></tr>
+            <tr><th scope="row">Interactive</th><td data-l="frames handed to the encoder"><span class="v"><b class="ok">identical</b><i>2 videos of 957 frames</i></span></td><td data-l="first prompt"><span class="v"><b>39.20 dB</b><i>worst frame 36.24 dB</i></span></td><td data-l="second prompt"><span class="v"><b>41.49 dB</b><i>worst frame 39.48 dB</i></span></td></tr>
+            <tr><th scope="row">Infinity</th><td data-l="frames handed to the encoder"><span class="v"><b class="ok">identical</b><i>2 videos of 1,431 frames</i></span></td><td data-l="first prompt"><span class="v"><b>40.10 dB</b><i>worst frame 38.64 dB</i></span></td><td data-l="second prompt"><span class="v"><b>36.58 dB</b><i>worst frame 32.12 dB</i></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">Two runs of the original give the encoder the same frames, bit for bit, and the files it writes still decode 35.9 to 41.5 dB apart. So about 40 dB is what the same code looks like against itself by this measure. Measured afterwards on an H100, with the repository's example prompts.</p>
 
       <ul class="kv">
         <li><span class="m">modes</span><span><code>inference.py</code>, <code>interactive_inference.py</code> with six prompts, and the infinity long-video configuration</span></li>
