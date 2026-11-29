@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Nanolize 的 README 草稿</title>
+<meta name="description" content="给 nanolize 仓库准备的 README：渲染后的样子和 Markdown 源文件。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' fill='%23050607'/%3E%3Crect x='1' y='1' width='20' height='20' rx='6' fill='none' stroke='%23EEF2FA' stroke-width='1.6'/%3E%3Crect x='5.5' y='6.2' width='11' height='2.4' fill='%23A8E62E'/%3E%3Crect x='5.5' y='10' width='7' height='2.4' fill='%23A8E62E'/%3E%3Crect x='5.5' y='13.8' width='9' height='2.4' fill='%23A8E62E'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--canvas:#f6f8fa;--ink:#1f2328;--ink-2:#59636e;--line:#d1d9e0;--line-2:#d1d9e0b3;--link:#0969da;--code:#818b981f;--row:#f6f8fa;--accent:#1a7f37;--bar:#ffffffd9}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--canvas:#010409;--ink:#f0f6fc;--ink-2:#9198a1;--line:#3d444d;--line-2:#3d444db3;--link:#4493f8;--code:#656c7633;--row:#151b23;--accent:#3fb950;--bar:#0d1117d9}}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.5}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:5;background:var(--bar);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1012px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.top h1{margin:0 auto 0 0;font-size:15px;font-weight:600;line-height:1.3}
+.top h1 span{display:block;font-weight:400;font-size:12px;color:var(--ink-2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{appearance:none;border:0;background:none;color:var(--ink-2);font:inherit;font-size:13px;line-height:1;padding:8px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
+.btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;line-height:1;padding:8px 12px;cursor:pointer}
+.btn:hover{text-decoration:none;border-color:var(--ink-2)}
+main{max-width:1012px;margin:0 auto;padding:16px 16px 56px}
+.files{margin:0 0 14px;font-size:13px;color:var(--ink-2)}
+.files code{font-size:12px}
+.box{border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden}
+.box>header{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.box>header span{margin-left:auto;font-weight:400;font-size:12px;color:var(--ink-2)}
+.md{padding:32px;overflow-wrap:break-word}
+.md>*:first-child{margin-top:0} .md>*:last-child{margin-bottom:0}
+.md h1,.md h2,.md h3{margin:24px 0 16px;font-weight:600;line-height:1.25;scroll-margin-top:72px}
+.md h1{font-size:2em;padding-bottom:.3em;border-bottom:1px solid var(--line-2)}
+.md h2{font-size:1.5em;padding-bottom:.3em;border-bottom:1px solid var(--line-2)}
+.md h3{font-size:1.25em}
+.md p,.md ul,.md ol,.md pre,.md .scroll,.md blockquote{margin:0 0 16px}
+.md ul,.md ol{padding-left:2em} .md li+li{margin-top:.25em}
+.md img{max-width:100%;height:auto;vertical-align:middle}
+.md code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:85%;padding:.2em .4em;border-radius:6px;background:var(--code);white-space:break-spaces}
+.md pre{padding:16px;overflow:auto;font-size:85%;line-height:1.45;border-radius:6px;background:var(--row)}
+.md pre code{padding:0;background:none;font-size:100%;white-space:pre}
+.md .scroll{overflow-x:auto}
+.md table{border-collapse:collapse;border-spacing:0;width:max-content;max-width:100%;display:table}
+.md th,.md td{padding:6px 13px;border:1px solid var(--line);vertical-align:top}
+.md th{font-weight:600} .md tr:nth-child(2n) td{background:var(--row)}
+.md td code{white-space:nowrap}
+.md a[data-repo]{text-decoration:underline dotted;text-underline-offset:3px}
+.raw{margin:0;padding:24px;overflow:auto;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (max-width:640px){.top{position:static} .md h1,.md h2,.md h3{scroll-margin-top:12px} .md{padding:20px 16px} .raw{padding:16px} .md h1{font-size:1.7em} .md h2{font-size:1.35em}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <h1>Nanolize 的 README 草稿<span>按 GitHub 的排版渲染，深浅色跟随系统</span></h1>
+  <span class="seg" role="group" aria-label="看哪一种"><button type="button" data-view="md" aria-pressed="true">渲染后</button><button type="button" data-view="raw" aria-pressed="false">Markdown</button></span>
+  <button type="button" class="btn" id="copy">复制 Markdown</button>
+  <a class="btn" href="README.md" download>下载 README.md</a>
+  <a class="btn" href="nanolize-readme.zip" download>下载全部（zip）</a>
+</div></div>
+<main>
+  <p class="files">随 README 一起放进仓库的三张图：<code>docs/assets/readme/mark-dark.png</code>、<code>mark-light.png</code>、<code>teaser.jpg</code>（都在 zip 里）。带虚线的链接指向仓库里的文件，在这一页上点不开。</p>
+  <div class="box">
+    <header>README.md<span>251 行 · 2,458 词</span></header>
+    <article class="md" id="md">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/mark-dark.png">
+    <img src="docs/assets/readme/mark-light.png" alt="The Nanolize mark: a thin green n inside a cloud of stardust" width="112" height="112">
+  </picture>
+</p>
+<h1 align="center">Nanolize</h1>
+<p align="center">
+  <b>Nanolize Code with Agents</b><br>
+  Nanolize rewrites a repository from scratch into a nano one.<br>
+  Half the tokens, and preserve all (selected) behaviors.
+</p>
+<p align="center">
+  <a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/">Project page</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/manual.md" data-repo="docs/manual.md">Manual</a> ·
+  <a href="README.zh-CN.md" data-repo="README.zh-CN.md">简体中文</a>
+</p>
+<p align="center">
+  <img src="docs/assets/readme/teaser.jpg" alt="Detectron2 as a graph of its code, and the part of it that is left after Nanolize: 76,888 lines become 36,458, and all 382 behavior checks pass" width="900">
+</p>
+<p>Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.</p>
+<p>Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use (Claude Code or Codex) does the rewrite:</p>
+<pre><code class="language-text">/nanolize:nanolize path/to/repo        # in Claude Code
+$nanolize path/to/repo                 # in Codex
+</code></pre>
+<ul>
+<li><strong>Written again, not trimmed.</strong> A fresh author agent starts with a new context and an empty workspace. It works from the functional contract of the capabilities you selected. It may read the original's source, lent read-only, and it copies none of it.</li>
+<li><strong>Behavior is frozen first.</strong> Before any nano code exists, the original's checks are run and recorded. Each capability is switched off in the original to see whether a test notices, and test designers write tests for the capabilities that nothing covers.</li>
+<li><strong>The author never sees a test, and plain code decides what passes.</strong> A verifier that is not a model runs the frozen checks on every candidate, compares the results with the original's, and installs the result in a fresh environment. Failures go back to the author as repairs.</li>
+<li><strong>You choose the scope.</strong> The usable core is selected by default. Add optional capabilities, keep everything with <code>scope=all</code>, or keep some files as the original's with <code>carry=</code>.</li>
+<li><strong>Evidence comes with the code.</strong> A run delivers a result branch, a standalone copy of the nano repository, and a report that says what was checked, what was not, and how much of the code repeats the original.</li>
+</ul>
+<h2 id="results">Results</h2>
+<p>Smaller code, the same checks. Sizes are tokens of source and configuration, counted with one pinned tokenizer on both sides.</p>
+<p>Eight libraries, every capability kept:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Repository</th>
+<th style="text-align:right">Source tokens</th>
+<th style="text-align:right">Behavior checks that pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/jab/bidict">jab/bidict</a></td>
+<td style="text-align:right">−58.72%</td>
+<td style="text-align:right">58 / 58</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/pallets/click">pallets/click</a></td>
+<td style="text-align:right">−42.90%</td>
+<td style="text-align:right">136 / 136</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/more-itertools/more-itertools">more-itertools/more-itertools</a></td>
+<td style="text-align:right">−62.27%</td>
+<td style="text-align:right">10 / 10</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/pypa/packaging">pypa/packaging</a></td>
+<td style="text-align:right">−41.00%</td>
+<td style="text-align:right">137 / 137</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/theskumar/python-dotenv">theskumar/python-dotenv</a></td>
+<td style="text-align:right">−48.79%</td>
+<td style="text-align:right">15 / 15</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/psf/requests">psf/requests</a></td>
+<td style="text-align:right">−50.49%</td>
+<td style="text-align:right">91 / 91</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/hukkin/tomli">hukkin/tomli</a></td>
+<td style="text-align:right">−46.55%</td>
+<td style="text-align:right">18 / 18</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/tqdm/tqdm">tqdm/tqdm</a></td>
+<td style="text-align:right">−44.80%</td>
+<td style="text-align:right">84 / 84</td>
+</tr>
+<tr>
+<td><strong>Mean, and total</strong></td>
+<td style="text-align:right"><strong>−49.44%</strong></td>
+<td style="text-align:right"><strong>549 / 549</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Six larger repositories, each also accepted on what people run it for:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>What was rewritten</th>
+<th style="text-align:right">Source tokens</th>
+<th style="text-align:right">Check groups that pass</th>
+<th>Accepted on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/nerfstudio-project/nerfstudio">nerfstudio-project/nerfstudio</a></td>
+<td>all 14 capabilities</td>
+<td style="text-align:right">−54.5%</td>
+<td style="text-align:right">59 / 59</td>
+<td>Training reaches the original's image quality: the largest gap in held-out PSNR is 0.18 dB</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/mit-han-lab/llm-awq">mit-han-lab/llm-awq</a></td>
+<td>8 of 9 capabilities, the CUDA extension kept</td>
+<td style="text-align:right">−48.8%</td>
+<td style="text-align:right">30 / 30</td>
+<td>15 of 15 quantization runs give the original's model, bit for bit</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/NVlabs/LongLive">NVlabs/LongLive</a></td>
+<td>inference, three modes</td>
+<td style="text-align:right">−77.0%</td>
+<td style="text-align:right">31 / 31</td>
+<td>5,730 of 5,730 generated frames are the original's, bit for bit</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/DeepInfer">deepseek-ai/DeepInfer</a></td>
+<td>18 of 25 capabilities, 7 kept as they are</td>
+<td style="text-align:right">−48.1%</td>
+<td style="text-align:right">58 / 59 (the original passes 56)</td>
+<td>Serves the full model on 12 GPUs, 3.8% faster than the original</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/facebook/react">facebook/react</a></td>
+<td>the <code>react</code> package</td>
+<td style="text-align:right">−27.9%</td>
+<td style="text-align:right">47 / 47</td>
+<td>React's own tests and React's own build</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/morluto/rea">morluto/rea</a></td>
+<td>the executable header reader</td>
+<td style="text-align:right">−53.9%</td>
+<td style="text-align:right">5 / 5</td>
+<td>26 of 26 released executables are read as the original reads them</td>
+</tr>
+</tbody>
+</table></div>
+<p>For llm-awq and DeepInfer the percentage is of the code that was open to rewriting. For React and rea, which were run with the core scope, it is of the part that was rewritten. The <a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/">project page</a> has the full verification of each repository.</p>
+<h2 id="quick-start">Quick start</h2>
+<p>Nanolize needs Python 3.11 or later, Git, and a coding agent that is logged in: Claude Code or Codex. It is developed and run on Linux. Claude Code runners also need <code>bwrap</code> (bubblewrap).</p>
+<h3 id="1-install-the-runtime">1. Install the runtime</h3>
+<pre><code class="language-bash">git clone https://github.com/WeianMao/nanolize.git
+python3 -m venv ~/.local/share/nanolize/venv
+~/.local/share/nanolize/venv/bin/pip install ./nanolize
+ln -s ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
+nanolize --version
+</code></pre>
+<p>The <code>nanolize</code> command has to be on the <code>PATH</code> your agent starts with. Keep its environment somewhere a run's sessions can read, not under <code>/tmp</code>.</p>
+<h3 id="2-add-the-plugin">2. Add the plugin</h3>
+<p>The repository is a plugin marketplace for both agents. The plugin brings three skills and the Nanolize MCP server.</p>
+<p>Claude Code:</p>
+<pre><code class="language-bash">claude plugin marketplace add git@github.com:WeianMao/nanolize.git
+claude plugin install nanolize@nanolize
+claude plugin list        # nanolize@nanolize ... Status: enabled
+claude mcp list           # plugin:nanolize:nanolize ... Connected
+</code></pre>
+<p>Codex:</p>
+<pre><code class="language-bash">codex plugin marketplace add git@github.com:WeianMao/nanolize.git
+codex plugin add nanolize@nanolize
+</code></pre>
+<p>Any other MCP client can start the server itself with <code>nanolize serve</code>.</p>
+<h3 id="3-nanolize-a-repository">3. Nanolize a repository</h3>
+<p>Start a conversation next to the repository and name its folder. The folder must be a Git checkout with nothing uncommitted.</p>
+<pre><code class="language-text">/nanolize:nanolize tqdm                # Claude Code
+$nanolize tqdm                         # Codex
+</code></pre>
+<p>The agent opens a local page that shows the run as it goes, through six stages: Discover, Select scope, Freeze contract, Rewrite, Verify &amp; repair and Deliver. You choose the capabilities to keep on that page and press Submit. To let a run go from start to end with nobody at the keyboard, name the scope and add <code>unattended=on</code>:</p>
+<pre><code class="language-text">/nanolize:nanolize tqdm scope=all unattended=on performance=on
+</code></pre>
+<p>A run writes nothing into your checkout and commits nothing on your branch. It works in <code>nanolize-runs/&lt;repository&gt;/</code> beside the repository, installs the project's test dependencies in an environment there, and keeps its own branches (<code>nanolize/input-&lt;id&gt;</code> for the tests it recovers, and the result branch). Nanolize never merges a result branch, and nothing is uploaded unless you ask for it.</p>
+<p>When a run is over, <code>nanolize stop</code> ends what it left running, and <code>nanolize reset path/to/repo</code> shows what a clean start would remove (it acts only with <code>--yes</code>).</p>
+<h3 id="try-it-without-a-model">Try it without a model</h3>
+<p>Five demos run offline, with no model, GPU or network:</p>
+<pre><code class="language-bash">cd nanolize &amp;&amp; python3 -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; python -m pip install -e .
+python examples/run_capability_demo.py              # choose a scope, verify it, catch a regression that was put in
+python examples/run_demo.py                         # a simplification that keeps every behavior
+python examples/run_understanding_demo.py           # bind a capability map to a structure index
+python examples/run_understanding_delivery_demo.py  # frozen output comparisons and a real wheel
+python examples/run_graph_rewrite_demo.py           # the live rewriting pipeline, with a fixed offline writer
+</code></pre>
+<h2 id="options">Options</h2>
+<p>Options follow the folder as <code>key=value</code>. Every one has a default, so the folder alone is enough.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Values (default first)</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scope=</code></td>
+<td><code>core</code>, <code>all</code></td>
+<td>The preset the selection starts from: the usable core with what it depends on, or every capability</td>
+</tr>
+<tr>
+<td><code>unattended=</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>With <code>on</code> the agent submits the selection you named and works round errors by itself, recording each one in <code>issues.md</code></td>
+</tr>
+<tr>
+<td><code>performance=</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>With <code>on</code> the rewrite is also held to what the project itself declares about its performance, measured against the original</td>
+</tr>
+<tr>
+<td><code>parallel=</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>With <code>on</code> up to four authors write at once, and more checks run at a time</td>
+</tr>
+<tr>
+<td><code>pair=</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>With <code>on</code> the run is two jobs: one freezes the contract and verifies, the other writes the first implementation meanwhile</td>
+</tr>
+<tr>
+<td><code>agent=</code></td>
+<td>the agent you started from, <code>codex</code>, <code>claude</code></td>
+<td>Which agent the job's runners are</td>
+</tr>
+<tr>
+<td><code>model=</code></td>
+<td>the agent's default</td>
+<td>The model the job's runners use</td>
+</tr>
+<tr>
+<td><code>effort=</code></td>
+<td><code>high</code>, <code>low</code>, <code>medium</code>, <code>xhigh</code>, <code>max</code></td>
+<td>How hard the runners reason (Claude Code runners only)</td>
+</tr>
+<tr>
+<td><code>carry=</code></td>
+<td>nothing, <code>auto</code>, paths</td>
+<td>Files that stay as the original's, byte for byte. <code>auto</code> keeps device kernel code</td>
+</tr>
+<tr>
+<td><code>untested=</code></td>
+<td><code>drop</code>, <code>keep</code>, <code>rewrite</code></td>
+<td>What becomes of a capability that cannot be verified on this machine</td>
+</tr>
+<tr>
+<td><code>index=</code></td>
+<td><code>on</code>, <code>off</code>, <code>require</code></td>
+<td>Whether a structure index of the code is built before the capabilities are mapped</td>
+</tr>
+<tr>
+<td><code>public=</code></td>
+<td><code>off</code>, <code>on</code></td>
+<td>With <code>on</code> the selection page gets a public link instead of one on this machine only</td>
+</tr>
+<tr>
+<td><code>account=</code>, <code>partition=</code>, <code>qos=</code>, <code>gpu_partition=</code>, <code>gpu_qos=</code></td>
+<td>found by the agent</td>
+<td>Where the job's checks are submitted on a machine with a scheduler</td>
+</tr>
+<tr>
+<td><code>--cn</code></td>
+<td></td>
+<td>The progress page in Chinese</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-it-works">How it works</h2>
+<p>There is no script to follow. A controller reads the state of the run and calls whichever tool the repository needs next.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What it does</th>
+<th>What it never sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host agent</td>
+<td>Your conversation. It maps the repository into capabilities and prepares the test environment</td>
+<td>It never writes the nano code</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>Reads the state of the run and decides what runs next</td>
+<td>The source code</td>
+</tr>
+<tr>
+<td>Author</td>
+<td>Writes the nano code from the functional contract, and repairs it</td>
+<td>A test, or the Git history</td>
+</tr>
+<tr>
+<td>Test designer</td>
+<td>Writes tests for capabilities that no test covers</td>
+<td>The new code</td>
+</tr>
+<tr>
+<td>Verifier</td>
+<td>Runs the frozen checks and compares with the original. Plain code, not a model</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Discover</td>
+<td>Static evidence is collected and a structure index is built (the source is parsed, not run). The agent maps the repository into a tree of capabilities and their checks</td>
+</tr>
+<tr>
+<td>2. Select scope</td>
+<td>You choose what to keep on a local page. Submit starts the job</td>
+</tr>
+<tr>
+<td>3. Freeze contract</td>
+<td>The original's checks are run and frozen as the baseline. Capabilities are switched off one at a time to see which tests notice, and tests are designed for the ones nothing notices</td>
+</tr>
+<tr>
+<td>4. Rewrite</td>
+<td>Fresh authors write the selected capabilities in an empty workspace</td>
+</tr>
+<tr>
+<td>5. Verify &amp; repair</td>
+<td>Every candidate is checked against the frozen baseline and installed afresh. A confirmed regression is repaired where it is, and the scope never shrinks to make a size</td>
+</tr>
+<tr>
+<td>6. Deliver</td>
+<td>The result branch, a standalone copy and the report</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three rules hold from the first attempt to the last repair:</p>
+<ol>
+<li><strong>Functionality comes before compression.</strong> The size target is advisory: half of the original's source and configuration tokens by default. A repair may grow the code, and an unmet target never removes a capability.</li>
+<li><strong>Everything that was selected is owed.</strong> Established calls, supported inputs, results, validation, errors and the output people rely on are kept. What was left out is said, and it is never counted as compression.</li>
+<li><strong>A failed check is never called a pass.</strong> What could not be run or measured is reported as a gap.</li>
+</ol>
+<p>Passing a finite set of checks is evidence that behavior was kept. It is not a proof that two programs are equivalent.</p>
+<h2 id="what-you-get">What you get</h2>
+<ul>
+<li><strong>A result branch</strong> in your repository: <code>claude/nanolize-&lt;job id&gt;</code> or <code>codex/nanolize-&lt;job id&gt;</code>.</li>
+<li><strong>A local copy</strong> of the nano repository beside the original, <code>&lt;repo&gt;-nanolized-&lt;date&gt;-&lt;time&gt;</code>. It is uploaded to GitHub only when you press Upload on the run page.</li>
+<li><strong>A report</strong> bound to that code: the capability graph, sizes before and after, every check with its result on the original and on the nano code, what the delivery lacks against the original, and how much of it repeats the original line for line.</li>
+<li><strong>A status</strong> that says how far the evidence goes: <code>succeeded</code>, <code>completed_with_gaps</code> (something could not be verified, and the report names it) or <code>delivered_with_failures</code> (repair stopped with failing tests, which are listed for you).</li>
+</ul>
+<h2 id="what-it-works-on">What it works on</h2>
+<ul>
+<li><strong>Python</strong> projects are the main case.</li>
+<li><strong>Node and TypeScript</strong> projects get a Node environment and their own test runners. See <a href="docs/node-projects.md" data-repo="docs/node-projects.md">Node and TypeScript projects</a>.</li>
+<li><strong>Other languages</strong>, such as a Go module, a Rust crate or a C library, are covered in part. See <a href="docs/other-languages.md" data-repo="docs/other-languages.md">projects in other languages</a>.</li>
+<li><strong>Compiled and device code</strong> can stay as the original's with <code>carry=</code>, and capabilities that this machine cannot verify follow <code>untested=</code>.</li>
+<li><strong>Clusters.</strong> On a machine with a scheduler, the checks are submitted as jobs, on GPU partitions where they need GPUs.</li>
+</ul>
+<h2 id="more-tools">More tools</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nanolize task-effort-measure</code>, <code>nanolize task-effort-report</code></td>
+<td>Measure what an agent spends on the same tasks on two copies of a code base, with an interval. A job does not measure this. See <a href="docs/task-effort.md" data-repo="docs/task-effort.md">task effort</a></td>
+</tr>
+<tr>
+<td><code>nanolize count-tokens</code></td>
+<td>Count source and configuration tokens as a job counts them. It reads only and needs no network</td>
+</tr>
+<tr>
+<td><code>nanolize run-watch</code></td>
+<td>Follow a run in the terminal instead of in the browser</td>
+</tr>
+<tr>
+<td><code>nanolize stop</code>, <code>nanolize reset</code></td>
+<td>End what runs left behind. Start a repository again from nothing</td>
+</tr>
+<tr>
+<td><code>nanolize serve</code></td>
+<td>The MCP server on stdio, for any MCP client</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="docs/manual.md" data-repo="docs/manual.md">The manual</a>: every stage, tool and option in full</li>
+<li><a href="docs/graph-rewrite.md" data-repo="docs/graph-rewrite.md">Select a functional graph, then rewrite it</a></li>
+<li><a href="docs/run-page.md" data-repo="docs/run-page.md">The run page</a> and <a href="docs/trajectory.md" data-repo="docs/trajectory.md">trajectories</a>: watching a run and reading it afterwards</li>
+<li><a href="docs/structure-index.md" data-repo="docs/structure-index.md">The structure index</a> and the scope check</li>
+<li><a href="docs/agent-knowledge.md" data-repo="docs/agent-knowledge.md">Private knowledge for the author</a></li>
+<li><a href="docs/job-tools.md" data-repo="docs/job-tools.md">Job tools and stage-by-stage debugging</a></li>
+<li><a href="docs/prompts.md" data-repo="docs/prompts.md">What each agent reads</a>: every prompt, as its role receives it</li>
+<li><a href="docs/reliable-workflows.md" data-repo="docs/reliable-workflows.md">Evidence, execution and delivery</a> and <a href="docs/post-nanolize-reports.md" data-repo="docs/post-nanolize-reports.md">reports</a></li>
+</ul>
+<h2 id="development">Development</h2>
+<pre><code class="language-bash">python -m unittest discover -s tests -v      # the reference run; python scripts/run_tests.py runs it in parallel
+node --test tests/*.test.cjs tests/*.test.mjs
+python scripts/sync_workflow_docs.py --check
+python scripts/sync_prompt_docs.py --check
+</code></pre>
+<h2 id="citation">Citation</h2>
+<pre><code class="language-bibtex">@techreport{nanolize2026,
+  title  = {Nanolize Code with Agents},
+  author = {{Nanolize Contributors}},
+  year   = {2026}
+}
+</code></pre>
+<h2 id="license">License</h2>
+<p>Nanolize is released under the MIT license. See <a href="LICENSE" data-repo="LICENSE">LICENSE</a>.</p>
+
+    </article>
+    <pre class="raw" id="raw" hidden>&lt;p align=&quot;center&quot;&gt;
+  &lt;picture&gt;
+    &lt;source media=&quot;(prefers-color-scheme: dark)&quot; srcset=&quot;docs/assets/readme/mark-dark.png&quot;&gt;
+    &lt;img src=&quot;docs/assets/readme/mark-light.png&quot; alt=&quot;The Nanolize mark: a thin green n inside a cloud of stardust&quot; width=&quot;112&quot; height=&quot;112&quot;&gt;
+  &lt;/picture&gt;
+&lt;/p&gt;
+
+&lt;h1 align=&quot;center&quot;&gt;Nanolize&lt;/h1&gt;
+
+&lt;p align=&quot;center&quot;&gt;
+  &lt;b&gt;Nanolize Code with Agents&lt;/b&gt;&lt;br&gt;
+  Nanolize rewrites a repository from scratch into a nano one.&lt;br&gt;
+  Half the tokens, and preserve all (selected) behaviors.
+&lt;/p&gt;
+
+&lt;p align=&quot;center&quot;&gt;
+  &lt;a href=&quot;https://ggeeyyi.github.io/nanolize/&quot;&gt;Project page&lt;/a&gt; ·
+  &lt;a href=&quot;#results&quot;&gt;Results&lt;/a&gt; ·
+  &lt;a href=&quot;#quick-start&quot;&gt;Quick start&lt;/a&gt; ·
+  &lt;a href=&quot;docs/manual.md&quot;&gt;Manual&lt;/a&gt; ·
+  &lt;a href=&quot;README.zh-CN.md&quot;&gt;简体中文&lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p align=&quot;center&quot;&gt;
+  &lt;img src=&quot;docs/assets/readme/teaser.jpg&quot; alt=&quot;Detectron2 as a graph of its code, and the part of it that is left after Nanolize: 76,888 lines become 36,458, and all 382 behavior checks pass&quot; width=&quot;900&quot;&gt;
+&lt;/p&gt;
+
+Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.
+
+Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use (Claude Code or Codex) does the rewrite:
+
+```text
+/nanolize:nanolize path/to/repo        # in Claude Code
+$nanolize path/to/repo                 # in Codex
+```
+
+- **Written again, not trimmed.** A fresh author agent starts with a new context and an empty workspace. It works from the functional contract of the capabilities you selected. It may read the original&#x27;s source, lent read-only, and it copies none of it.
+- **Behavior is frozen first.** Before any nano code exists, the original&#x27;s checks are run and recorded. Each capability is switched off in the original to see whether a test notices, and test designers write tests for the capabilities that nothing covers.
+- **The author never sees a test, and plain code decides what passes.** A verifier that is not a model runs the frozen checks on every candidate, compares the results with the original&#x27;s, and installs the result in a fresh environment. Failures go back to the author as repairs.
+- **You choose the scope.** The usable core is selected by default. Add optional capabilities, keep everything with `scope=all`, or keep some files as the original&#x27;s with `carry=`.
+- **Evidence comes with the code.** A run delivers a result branch, a standalone copy of the nano repository, and a report that says what was checked, what was not, and how much of the code repeats the original.
+
+## Results
+
+Smaller code, the same checks. Sizes are tokens of source and configuration, counted with one pinned tokenizer on both sides.
+
+Eight libraries, every capability kept:
+
+| Repository | Source tokens | Behavior checks that pass |
+| --- | ---: | ---: |
+| [jab/bidict](https://github.com/jab/bidict) | −58.72% | 58 / 58 |
+| [pallets/click](https://github.com/pallets/click) | −42.90% | 136 / 136 |
+| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | −62.27% | 10 / 10 |
+| [pypa/packaging](https://github.com/pypa/packaging) | −41.00% | 137 / 137 |
+| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | −48.79% | 15 / 15 |
+| [psf/requests](https://github.com/psf/requests) | −50.49% | 91 / 91 |
+| [hukkin/tomli](https://github.com/hukkin/tomli) | −46.55% | 18 / 18 |
+| [tqdm/tqdm](https://github.com/tqdm/tqdm) | −44.80% | 84 / 84 |
+| **Mean, and total** | **−49.44%** | **549 / 549** |
+
+Six larger repositories, each also accepted on what people run it for:
+
+| Repository | What was rewritten | Source tokens | Check groups that pass | Accepted on |
+| --- | --- | ---: | ---: | --- |
+| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | all 14 capabilities | −54.5% | 59 / 59 | Training reaches the original&#x27;s image quality: the largest gap in held-out PSNR is 0.18 dB |
+| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | 8 of 9 capabilities, the CUDA extension kept | −48.8% | 30 / 30 | 15 of 15 quantization runs give the original&#x27;s model, bit for bit |
+| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | inference, three modes | −77.0% | 31 / 31 | 5,730 of 5,730 generated frames are the original&#x27;s, bit for bit |
+| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | 18 of 25 capabilities, 7 kept as they are | −48.1% | 58 / 59 (the original passes 56) | Serves the full model on 12 GPUs, 3.8% faster than the original |
+| [facebook/react](https://github.com/facebook/react) | the `react` package | −27.9% | 47 / 47 | React&#x27;s own tests and React&#x27;s own build |
+| [morluto/rea](https://github.com/morluto/rea) | the executable header reader | −53.9% | 5 / 5 | 26 of 26 released executables are read as the original reads them |
+
+For llm-awq and DeepInfer the percentage is of the code that was open to rewriting. For React and rea, which were run with the core scope, it is of the part that was rewritten. The [project page](https://ggeeyyi.github.io/nanolize/) has the full verification of each repository.
+
+## Quick start
+
+Nanolize needs Python 3.11 or later, Git, and a coding agent that is logged in: Claude Code or Codex. It is developed and run on Linux. Claude Code runners also need `bwrap` (bubblewrap).
+
+### 1. Install the runtime
+
+```bash
+git clone https://github.com/WeianMao/nanolize.git
+python3 -m venv ~/.local/share/nanolize/venv
+~/.local/share/nanolize/venv/bin/pip install ./nanolize
+ln -s ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
+nanolize --version
+```
+
+The `nanolize` command has to be on the `PATH` your agent starts with. Keep its environment somewhere a run&#x27;s sessions can read, not under `/tmp`.
+
+### 2. Add the plugin
+
+The repository is a plugin marketplace for both agents. The plugin brings three skills and the Nanolize MCP server.
+
+Claude Code:
+
+```bash
+claude plugin marketplace add git@github.com:WeianMao/nanolize.git
+claude plugin install nanolize@nanolize
+claude plugin list        # nanolize@nanolize ... Status: enabled
+claude mcp list           # plugin:nanolize:nanolize ... Connected
+```
+
+Codex:
+
+```bash
+codex plugin marketplace add git@github.com:WeianMao/nanolize.git
+codex plugin add nanolize@nanolize
+```
+
+Any other MCP client can start the server itself with `nanolize serve`.
+
+### 3. Nanolize a repository
+
+Start a conversation next to the repository and name its folder. The folder must be a Git checkout with nothing uncommitted.
+
+```text
+/nanolize:nanolize tqdm                # Claude Code
+$nanolize tqdm                         # Codex
+```
+
+The agent opens a local page that shows the run as it goes, through six stages: Discover, Select scope, Freeze contract, Rewrite, Verify &amp; repair and Deliver. You choose the capabilities to keep on that page and press Submit. To let a run go from start to end with nobody at the keyboard, name the scope and add `unattended=on`:
+
+```text
+/nanolize:nanolize tqdm scope=all unattended=on performance=on
+```
+
+A run writes nothing into your checkout and commits nothing on your branch. It works in `nanolize-runs/&lt;repository&gt;/` beside the repository, installs the project&#x27;s test dependencies in an environment there, and keeps its own branches (`nanolize/input-&lt;id&gt;` for the tests it recovers, and the result branch). Nanolize never merges a result branch, and nothing is uploaded unless you ask for it.
+
+When a run is over, `nanolize stop` ends what it left running, and `nanolize reset path/to/repo` shows what a clean start would remove (it acts only with `--yes`).
+
+### Try it without a model
+
+Five demos run offline, with no model, GPU or network:
+
+```bash
+cd nanolize &amp;&amp; python3 -m venv .venv &amp;&amp; . .venv/bin/activate &amp;&amp; python -m pip install -e .
+python examples/run_capability_demo.py              # choose a scope, verify it, catch a regression that was put in
+python examples/run_demo.py                         # a simplification that keeps every behavior
+python examples/run_understanding_demo.py           # bind a capability map to a structure index
+python examples/run_understanding_delivery_demo.py  # frozen output comparisons and a real wheel
+python examples/run_graph_rewrite_demo.py           # the live rewriting pipeline, with a fixed offline writer
+```
+
+## Options
+
+Options follow the folder as `key=value`. Every one has a default, so the folder alone is enough.
+
+| Option | Values (default first) | What it does |
+| --- | --- | --- |
+| `scope=` | `core`, `all` | The preset the selection starts from: the usable core with what it depends on, or every capability |
+| `unattended=` | `off`, `on` | With `on` the agent submits the selection you named and works round errors by itself, recording each one in `issues.md` |
+| `performance=` | `off`, `on` | With `on` the rewrite is also held to what the project itself declares about its performance, measured against the original |
+| `parallel=` | `off`, `on` | With `on` up to four authors write at once, and more checks run at a time |
+| `pair=` | `off`, `on` | With `on` the run is two jobs: one freezes the contract and verifies, the other writes the first implementation meanwhile |
+| `agent=` | the agent you started from, `codex`, `claude` | Which agent the job&#x27;s runners are |
+| `model=` | the agent&#x27;s default | The model the job&#x27;s runners use |
+| `effort=` | `high`, `low`, `medium`, `xhigh`, `max` | How hard the runners reason (Claude Code runners only) |
+| `carry=` | nothing, `auto`, paths | Files that stay as the original&#x27;s, byte for byte. `auto` keeps device kernel code |
+| `untested=` | `drop`, `keep`, `rewrite` | What becomes of a capability that cannot be verified on this machine |
+| `index=` | `on`, `off`, `require` | Whether a structure index of the code is built before the capabilities are mapped |
+| `public=` | `off`, `on` | With `on` the selection page gets a public link instead of one on this machine only |
+| `account=`, `partition=`, `qos=`, `gpu_partition=`, `gpu_qos=` | found by the agent | Where the job&#x27;s checks are submitted on a machine with a scheduler |
+| `--cn` | | The progress page in Chinese |
+
+## How it works
+
+There is no script to follow. A controller reads the state of the run and calls whichever tool the repository needs next.
+
+| Role | What it does | What it never sees |
+| --- | --- | --- |
+| Host agent | Your conversation. It maps the repository into capabilities and prepares the test environment | It never writes the nano code |
+| Controller | Reads the state of the run and decides what runs next | The source code |
+| Author | Writes the nano code from the functional contract, and repairs it | A test, or the Git history |
+| Test designer | Writes tests for capabilities that no test covers | The new code |
+| Verifier | Runs the frozen checks and compares with the original. Plain code, not a model | |
+
+| Stage | What happens |
+| --- | --- |
+| 1. Discover | Static evidence is collected and a structure index is built (the source is parsed, not run). The agent maps the repository into a tree of capabilities and their checks |
+| 2. Select scope | You choose what to keep on a local page. Submit starts the job |
+| 3. Freeze contract | The original&#x27;s checks are run and frozen as the baseline. Capabilities are switched off one at a time to see which tests notice, and tests are designed for the ones nothing notices |
+| 4. Rewrite | Fresh authors write the selected capabilities in an empty workspace |
+| 5. Verify &amp; repair | Every candidate is checked against the frozen baseline and installed afresh. A confirmed regression is repaired where it is, and the scope never shrinks to make a size |
+| 6. Deliver | The result branch, a standalone copy and the report |
+
+Three rules hold from the first attempt to the last repair:
+
+1. **Functionality comes before compression.** The size target is advisory: half of the original&#x27;s source and configuration tokens by default. A repair may grow the code, and an unmet target never removes a capability.
+2. **Everything that was selected is owed.** Established calls, supported inputs, results, validation, errors and the output people rely on are kept. What was left out is said, and it is never counted as compression.
+3. **A failed check is never called a pass.** What could not be run or measured is reported as a gap.
+
+Passing a finite set of checks is evidence that behavior was kept. It is not a proof that two programs are equivalent.
+
+## What you get
+
+- **A result branch** in your repository: `claude/nanolize-&lt;job id&gt;` or `codex/nanolize-&lt;job id&gt;`.
+- **A local copy** of the nano repository beside the original, `&lt;repo&gt;-nanolized-&lt;date&gt;-&lt;time&gt;`. It is uploaded to GitHub only when you press Upload on the run page.
+- **A report** bound to that code: the capability graph, sizes before and after, every check with its result on the original and on the nano code, what the delivery lacks against the original, and how much of it repeats the original line for line.
+- **A status** that says how far the evidence goes: `succeeded`, `completed_with_gaps` (something could not be verified, and the report names it) or `delivered_with_failures` (repair stopped with failing tests, which are listed for you).
+
+## What it works on
+
+- **Python** projects are the main case.
+- **Node and TypeScript** projects get a Node environment and their own test runners. See [Node and TypeScript projects](docs/node-projects.md).
+- **Other languages**, such as a Go module, a Rust crate or a C library, are covered in part. See [projects in other languages](docs/other-languages.md).
+- **Compiled and device code** can stay as the original&#x27;s with `carry=`, and capabilities that this machine cannot verify follow `untested=`.
+- **Clusters.** On a machine with a scheduler, the checks are submitted as jobs, on GPU partitions where they need GPUs.
+
+## More tools
+
+| Command | What it is for |
+| --- | --- |
+| `nanolize task-effort-measure`, `nanolize task-effort-report` | Measure what an agent spends on the same tasks on two copies of a code base, with an interval. A job does not measure this. See [task effort](docs/task-effort.md) |
+| `nanolize count-tokens` | Count source and configuration tokens as a job counts them. It reads only and needs no network |
+| `nanolize run-watch` | Follow a run in the terminal instead of in the browser |
+| `nanolize stop`, `nanolize reset` | End what runs left behind. Start a repository again from nothing |
+| `nanolize serve` | The MCP server on stdio, for any MCP client |
+
+## Documentation
+
+- [The manual](docs/manual.md): every stage, tool and option in full
+- [Select a functional graph, then rewrite it](docs/graph-rewrite.md)
+- [The run page](docs/run-page.md) and [trajectories](docs/trajectory.md): watching a run and reading it afterwards
+- [The structure index](docs/structure-index.md) and the scope check
+- [Private knowledge for the author](docs/agent-knowledge.md)
+- [Job tools and stage-by-stage debugging](docs/job-tools.md)
+- [What each agent reads](docs/prompts.md): every prompt, as its role receives it
+- [Evidence, execution and delivery](docs/reliable-workflows.md) and [reports](docs/post-nanolize-reports.md)
+
+## Development
+
+```bash
+python -m unittest discover -s tests -v      # the reference run; python scripts/run_tests.py runs it in parallel
+node --test tests/*.test.cjs tests/*.test.mjs
+python scripts/sync_workflow_docs.py --check
+python scripts/sync_prompt_docs.py --check
+```
+
+## Citation
+
+```bibtex
+@techreport{nanolize2026,
+  title  = {Nanolize Code with Agents},
+  author = {{Nanolize Contributors}},
+  year   = {2026}
+}
+```
+
+## License
+
+Nanolize is released under the MIT license. See [LICENSE](LICENSE).
+</pre>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), views = { md: $('#md'), raw: $('#raw') }, toast = $('#toast'); let timer = 0;
+  const say = text => { toast.textContent = text; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 2200); };
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', o === b)); for (const k in views) views[k].hidden = k !== b.dataset.view; }));
+  $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#raw').textContent); say('已复制 README.md 的全文'); } catch (e) { say('复制不了，请切到 Markdown 手动复制'); } });
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-repo]'); if (!a) return; e.preventDefault(); say('仓库里的文件：' + a.dataset.repo); });
+})();
+</script>
+</body>
+</html>
