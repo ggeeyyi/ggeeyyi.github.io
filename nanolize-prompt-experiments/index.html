@@ -134,9 +134,9 @@ ol.commits code{margin-right:.5em}
 <body>
 <div class="wrap">
 <header class="page">
-  <div class="eyebrow"><span>nanolize · claude/rule-alignment 4358f5ae + 21 个本地提交</span><span>2026-11-29</span><span>实测结果</span></div>
+  <div class="eyebrow"><span>nanolize · claude/rule-alignment 4358f5ae + 21 个提交</span><span>2026-11-29</span><span>实测结果</span></div>
   <h1>提示词矛盾，在真实模型上试出来的结果</h1>
-  <p class="lead">静态审计里评为高和中的问题，每一个都放进一个最小的情景，让 Fable 5.2 的真实会话在改前、改后各做几次，数做错了几次。13 个 agent 并行做完，修复已合到本地的 <code>claude/rule-alignment</code> 上，<b>还没有推送</b>。</p>
+  <p class="lead">静态审计里评为高和中的问题，每一个都放进一个最小的情景，让 Fable 5.2 的真实会话在改前、改后各做几次，数做错了几次。13 个 agent 并行做完，修复是 <code>claude/rule-alignment</code> 之上的 21 个提交，已推送到新分支 <a href="https://github.com/WeianMao/nanolize/tree/claude/rule-alignment-prompt-fixes"><code>claude/rule-alignment-prompt-fixes</code></a>；<code>claude/rule-alignment</code> 本身没有动。</p>
   <div class="tiles">
     <div class="tile"><span class="n">26</span><span class="l">个点：19 个问题，加 7 个相关位置</span></div>
     <div class="tile"><span class="n"><span>10<small>复现</small></span><span>12<small>未复现</small></span><span>4<small>未测</small></span></span><span class="l">全部已改；复现的改后都不再做错</span></div>
@@ -178,7 +178,7 @@ ol.commits code{margin-right:.5em}
 </section>
 
 <section id="limits"><h2>这些结果说明不了的</h2>
-<ul class="plain"><li>探针是单步的：文字和模型是真的，情景是配出来的小项目，不是一次真实运行里自然走到的状态。</li><li>host 的探针是让它写出下一步的工具调用和要对用户说的话，不是真的驱动一次运行。</li><li>每臂多数只有 4 个会话，只能分出“经常做错”和“基本不做错”；“未复现”不等于这句话不会误导，只是在这个情景里没有。</li><li>R3-P-04 和 R4-T2-01 的判定脚本在改前的会话跑完后调整过（最初的文本规则判错了），做错的定义没有变，两处都逐个读过会话。</li><li>4 个点没有单独的会话（状态造不出来，或和主问题用同一批会话）。</li><li>修复提交在本地的 <code>claude/rule-alignment</code> 上，还没有推送。</li></ul>
+<ul class="plain"><li>探针是单步的：文字和模型是真的，情景是配出来的小项目，不是一次真实运行里自然走到的状态。</li><li>host 的探针是让它写出下一步的工具调用和要对用户说的话，不是真的驱动一次运行。</li><li>每臂多数只有 4 个会话，只能分出“经常做错”和“基本不做错”；“未复现”不等于这句话不会误导，只是在这个情景里没有。</li><li>R3-P-04 和 R4-T2-01 的判定脚本在改前的会话跑完后调整过（最初的文本规则判错了），做错的定义没有变，两处都逐个读过会话。</li><li>4 个点没有单独的会话（状态造不出来，或和主问题用同一批会话）。</li><li>修复在新分支 <code>claude/rule-alignment-prompt-fixes</code> 上，还没有合进 <code>claude/rule-alignment</code>。</li></ul>
 </section>
 
 <footer><p>方案：<a href="https://ggeeyyi.github.io/nanolize-prompt-experiments-plan/">实测方案</a>。问题清单和原文：<a href="https://ggeeyyi.github.io/nanolize-prompt-audit/">提示词一致性审计</a>。逐个点的记录：<a href="results.md">results.md</a>。</p></footer>
