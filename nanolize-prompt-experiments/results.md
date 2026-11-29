@@ -688,3 +688,26 @@ pair 的主作业等 GPU 暂停时说“有 GPU 了就续跑”，没提用户�
 19. `f6312ea6` An author is told what candidate_checks_passed says, and to leave its implementation as it is when a repair names nothing but an owner check that gave no verdict
 20. `b082f148` The guide names the screen that is clear and ends regressed: one whose check gave no verdict on the candidate while none failed
 21. `25625635` The test of a worker out of the owner's tokens reads the pause's sentence with the tool's argument beside the option
+22. `e8650630` An author is told that a lent resource it delivers unchanged is data, and that code in another language or a build file in that list is its own to write
+23. `53fe70d3` The contract's first instruction says that what the policy has an author copy unchanged is the exception to 'everything you deliver is your own'
+24. `d7fd4eb8` The author of a scope written beside others is told that a lent data file its code reads is its own to deliver, not a shared file to leave alone
+25. `bcb23dd6` A refused save names the files that hold the most lines of the original first, and with a small file over the limit the files that hold the larger part
+26. `6f9fad06` The note on how a file that is not Python is compared says that its eight characters are counted without white space
+27. `c27af2f0` An author's sentence on a repair that names nothing is for repair calls, points at the handoff's issues, and meets a controller told to ask for a change
+28. `69c4a908` The guide says that the run which closes an owner check's timeout is a run of every owner delivery check, not of that check alone
+29. `ba63a57e` The guide's paragraph on conditions and compare_behavior's description say that a clear screen can end regressed
+30. `6ab46bf8` An unattended host is told that a pair's draft job which paused at the end of its run time does not end the run
+31. `fe9359aa` Step 6 says what a host does for a Node project that has neither vitest nor Jest and keeps a Python file
+32. `919baae2` The refusal of a selection that nothing verifies tells a TypeScript or JavaScript project that its designed tests need a test_template beside the entry
+33. `12e2901e` Step 10 states the claims no designer can hold as the complement of the ones a designer can shrink
+34. `465a2d92` Four host passages that say the job designs the tests name the condition step 6 now states: a test runner for them
+35. `5a122390` The note on performance findings counts the repairs left after this call, whichever call reads it
+36. `b68f289c` An author is told that the pyproject.toml it is never lent is the one at the top of the repository
+37. `d7ba08dd` The reviewer of a migrated test file is told what its designer is: a test of a file other tools obey is written without that file
+38. `a6b5eb68` Three tests read the sentences on lent resources and on a file that is not Python as they now stand
+39. `a5e2143d` A refusal for one function names the file with that function alone; the files that hold most repeated lines are named only where the whole is over its limit
+40. `ec40d7d4` Step 6 names the two conditions under which turning the design off is a way for a Node project without a runner that keeps a Python file
+41. `1b569e8e` What an author does with a lent resource follows what the program does with it: one it only reads, prints or installs is data, one it compiles, imports or runs is its own to write
+42. `d4d6ea14` Four sentences of the follow-up say exactly what holds: the list of what a feedback can name, the handoff's issue, a partial run of the owner's checks, a group's merge
+43. `ef43a6b3` The author's sentence on a repair that names nothing says which status of a handoff issue counts, and five notes say what the code does
+44. `9051809c` An author of a repair that names nothing is told to leave its implementation as it is also where the Controller gave no instructions at all
