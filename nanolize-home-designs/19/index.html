@@ -397,7 +397,8 @@ button{font:inherit;color:inherit}
    .gpus the machines of a run, a square a GPU, a group a node.
    .rp   runs on one axis, a row for the original and a row for the nano code, a mark for each run.
    .lay  layers of a repository, one over the other: the one that was rewritten in green, what it runs on a hairline.
-   .hx   kinds of file a reader knows, a row each: the bytes the kind begins with, its name, what was read of it. */
+   .hx   kinds of file a reader knows, a row each: the bytes the kind begins with, its name, what was read of it.
+   .pk   groups of tests, a bar each, as long as the group has cases: green the cases with the original's result. */
 .viz{gap:12px}
 .viz .key{display:flex;gap:18px}
 .viz .key span{display:inline-flex;align-items:center;gap:7px}
@@ -459,6 +460,15 @@ button{font:inherit;color:inherit}
 .lay em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:var(--text-1);line-height:var(--leading-label);letter-spacing:var(--tracking-micro);color:var(--ink-3);white-space:nowrap}
 .lay .n{background:rgba(var(--g),.06);box-shadow:inset 0 0 0 1px var(--green-f)}
 .lay .n b{color:var(--ink)} .lay .n em{color:var(--green)}
+.pk{display:grid;gap:9px}
+.pk div{display:grid;grid-template-columns:8.6em minmax(0,1fr) 7.4em;align-items:center;column-gap:12px;white-space:nowrap}
+.pk .k{font-size:var(--text-5);color:var(--ink-2)}
+.pk .bar{display:block;width:var(--w);height:4px;border-radius:99px;background:var(--mute);overflow:hidden}
+.pk .bar i{display:block;width:var(--s);height:100%;background:var(--green-f)}
+.pk b{font-family:var(--mono);font-weight:var(--w-medium);font-size:var(--text-3);letter-spacing:var(--tracking-small);text-align:right;color:var(--green);font-variant-numeric:tabular-nums}
+.pk em{font-style:normal;color:var(--ink-3)}
+.viz .pk+.note{margin-top:0;padding-top:0;border-top:0}
+@container (max-width:469px){.pk div{grid-template-columns:7.2em minmax(0,1fr) 6.9em;column-gap:10px}}
 .hx{display:grid;gap:10px}
 .hx div{display:grid;grid-template-columns:6.6em 5.2em minmax(0,1fr) auto;align-items:baseline;column-gap:14px}
 .hx code{font-family:var(--mono);font-size:var(--text-1);letter-spacing:var(--tracking-micro);color:var(--ink-3);white-space:nowrap}
@@ -1061,10 +1071,17 @@ button{font:inherit;color:inherit}
               <div class="n"><b>react</b><span>JSX runtime and public API</span><em>52 files, rewritten</em></div>
               <div><b>react-dom · react-reconciler · scheduler</b><em>909 files, the original's</em></div>
             </div>
-            <p class="m">React's own tests reach it through those: 1,068 cases, all pass</p>
-            <div class="dotm" role="img" aria-label="1,068 dots, one for each test case of the frozen checks, all green: every case passes on the nano code as on the original."><i style="height:calc(14*var(--p))"></i><i style="width:calc(32*var(--p));height:var(--p)"></i></div>
+            <p class="m">Every test of what was kept, afterwards: cases with the original's result</p>
+            <div class="pk" role="img" aria-label="A bar for each group of tests, as long as it has cases; the green part is the cases that give the original's result on the nano code. react-dom, 3,763 of 4,101; react-reconciler, 1,120 of 1,129; react, 398 of 398; Flight, 549 of 549; the rest, 444 of 448. The grey part is 351 cases in 7 test files that load a package left out of the nano repository.">
+              <div><span class="k">react-dom</span><span class="bar" style="--w:100.00%;--s:91.76%"><i></i></span><b>3,763<em> / 4,101</em></b></div>
+              <div><span class="k">react-reconciler</span><span class="bar" style="--w:27.53%;--s:99.20%"><i></i></span><b>1,120<em> / 1,129</em></b></div>
+              <div><span class="k">react</span><span class="bar" style="--w:9.70%;--s:100.00%"><i></i></span><b>398<em> / 398</em></b></div>
+              <div><span class="k">Flight</span><span class="bar" style="--w:13.39%;--s:100.00%"><i></i></span><b>549<em> / 549</em></b></div>
+              <div><span class="k">the rest</span><span class="bar" style="--w:10.92%;--s:99.11%"><i></i></span><b>444<em> / 448</em></b></div>
+            </div>
+            <p class="m note">grey: 351 cases in 7 test files that load a package left out</p>
             <ul class="gate">
-              <li><span>Public names of the package, all still exported</span><b>116 / 116</b></li>
+              <li><span>The same, with the 3 packages those tests load put back</span><b>6,625 / 6,625</b></li>
               <li><span>Install steps pass, React's own build among them</span><b>6 / 6</b></li>
             </ul>
           </div>

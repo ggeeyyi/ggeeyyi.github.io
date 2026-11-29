@@ -401,7 +401,8 @@ button{font:inherit;color:inherit}
    .gpus the machines of a run, a square a GPU, a group a node.
    .rp   runs on one axis, a row for the original and a row for the nano code, a mark for each run.
    .lay  layers of a repository, one over the other: the one that was rewritten in green, what it runs on a hairline.
-   .hx   kinds of file a reader knows, a row each: the bytes the kind begins with, its name, what was read of it. */
+   .hx   kinds of file a reader knows, a row each: the bytes the kind begins with, its name, what was read of it.
+   .pk   groups of tests, a bar each, as long as the group has cases: green the cases with the original's result. */
 .viz{gap:12px}
 .viz .key{display:flex;gap:18px}
 .viz .key span{display:inline-flex;align-items:center;gap:7px}
@@ -463,6 +464,15 @@ button{font:inherit;color:inherit}
 .lay em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:var(--text-1);line-height:var(--leading-label);letter-spacing:var(--tracking-micro);color:var(--ink-3);white-space:nowrap}
 .lay .n{background:rgba(var(--g),.06);box-shadow:inset 0 0 0 1px var(--green-f)}
 .lay .n b{color:var(--ink)} .lay .n em{color:var(--green)}
+.pk{display:grid;gap:9px}
+.pk div{display:grid;grid-template-columns:8.6em minmax(0,1fr) 7.4em;align-items:center;column-gap:12px;white-space:nowrap}
+.pk .k{font-size:var(--text-5);color:var(--ink-2)}
+.pk .bar{display:block;width:var(--w);height:4px;border-radius:99px;background:var(--mute);overflow:hidden}
+.pk .bar i{display:block;width:var(--s);height:100%;background:var(--green-f)}
+.pk b{font-family:var(--mono);font-weight:var(--w-medium);font-size:var(--text-3);letter-spacing:var(--tracking-small);text-align:right;color:var(--green);font-variant-numeric:tabular-nums}
+.pk em{font-style:normal;color:var(--ink-3)}
+.viz .pk+.note{margin-top:0;padding-top:0;border-top:0}
+@container (max-width:469px){.pk div{grid-template-columns:7.2em minmax(0,1fr) 6.9em;column-gap:10px}}
 .hx{display:grid;gap:10px}
 .hx div{display:grid;grid-template-columns:6.6em 5.2em minmax(0,1fr) auto;align-items:baseline;column-gap:14px}
 .hx code{font-family:var(--mono);font-size:var(--text-1);letter-spacing:var(--tracking-micro);color:var(--ink-3);white-space:nowrap}
@@ -850,7 +860,7 @@ figure{margin:0}
 <header class="nav">
   <div class="wrap">
     <a class="mark lg-j2" href="../../" aria-label="Nanolize, the homepage"><svg class="sym" aria-hidden="true"><use href="#s-j2"/></svg><span class="wm">Nanolize</span></a>
-    <nav aria-label="Sections of this page"><a href="#checks">Checks</a><a href="#code">Code</a></nav>
+    <nav aria-label="Sections of this page"><a href="#tests">Tests</a><a href="#checks">Checks</a><a href="#code">Code</a></nav>
     <a class="btn gh sm" href="../../#repos">All demos</a>
   </div>
 </header>
@@ -860,7 +870,7 @@ figure{margin:0}
     <div class="wrap">
       <p class="chip"><i></i><a href="../../#repos">Demos</a><span>/</span>React</p>
       <h1 class="h2 grad">A rewritten react package passes React's own tests.</h1>
-      <p class="sub">Asked for the core of React only, Nanolize took the react package: the JSX runtime and the public API that every component imports. It rewrote the package with 27.9% fewer tokens and kept the renderers under it as they were. The nano code passes all 47 frozen check groups and builds with React's own build.</p>
+      <p class="sub">Asked for the core of React only, Nanolize took the react package: the JSX runtime and the public API that every component imports. It rewrote the package with 27.9% fewer tokens and kept the renderers under it as they were. The nano code passes all 47 frozen check groups and builds with React's own build. Afterwards every test of the kept packages was run on both: with three left-out packages put back for the tests that load them, all 6,625 cases give the original's result.</p>
       <article class="case" data-reveal>
         <header>
           <div><h3>React</h3><span class="m">The library for web and native user interfaces</span></div>
@@ -885,14 +895,55 @@ figure{margin:0}
             <div class="n"><b>react</b><span>JSX runtime and public API</span><em>52 files, rewritten</em></div>
             <div><b>react-dom · react-reconciler · scheduler</b><em>909 files, the original's</em></div>
           </div>
-          <p class="m">React's own tests reach it through those: 1,068 cases, all pass</p>
-          <div class="dotm" role="img" aria-label="1,068 dots, one for each test case of the frozen checks, all green: every case passes on the nano code as on the original."><i style="height:calc(14*var(--p))"></i><i style="width:calc(32*var(--p));height:var(--p)"></i></div>
+          <p class="m">Every test of what was kept, afterwards: cases with the original's result</p>
+          <div class="pk" role="img" aria-label="A bar for each group of tests, as long as it has cases; the green part is the cases that give the original's result on the nano code. react-dom, 3,763 of 4,101; react-reconciler, 1,120 of 1,129; react, 398 of 398; Flight, 549 of 549; the rest, 444 of 448. The grey part is 351 cases in 7 test files that load a package left out of the nano repository.">
+            <div><span class="k">react-dom</span><span class="bar" style="--w:100.00%;--s:91.76%"><i></i></span><b>3,763<em> / 4,101</em></b></div>
+            <div><span class="k">react-reconciler</span><span class="bar" style="--w:27.53%;--s:99.20%"><i></i></span><b>1,120<em> / 1,129</em></b></div>
+            <div><span class="k">react</span><span class="bar" style="--w:9.70%;--s:100.00%"><i></i></span><b>398<em> / 398</em></b></div>
+            <div><span class="k">Flight</span><span class="bar" style="--w:13.39%;--s:100.00%"><i></i></span><b>549<em> / 549</em></b></div>
+            <div><span class="k">the rest</span><span class="bar" style="--w:10.92%;--s:99.11%"><i></i></span><b>444<em> / 448</em></b></div>
+          </div>
+          <p class="m note">grey: 351 cases in 7 test files that load a package left out</p>
           <ul class="gate">
-            <li><span>Public names of the package, all still exported</span><b>116 / 116</b></li>
+            <li><span>The same, with the 3 packages those tests load put back</span><b>6,625 / 6,625</b></li>
             <li><span>Install steps pass, React's own build among them</span><b>6 / 6</b></li>
           </ul>
         </div>
       </article>
+    </div>
+  </section>
+
+  <section class="rsec" id="tests" data-reveal>
+    <div class="wrap">
+      <div class="head">
+        <h2 class="h2 grad">All 312 test files, not only the frozen 46.</h2>
+        <p class="lede">The run froze 46 of React's test files. Afterwards the original and the nano code ran every test file of the kept packages with React's own test command, and each case was compared.</p>
+      </div>
+      <div class="scroll">
+        <table class="rt">
+          <thead><tr><th scope="col">tests of</th><th scope="col">test files</th><th scope="col">cases</th><th scope="col">with the original's result, as delivered</th><th scope="col">with three packages put back</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">react-dom<span>the DOM renderer</span></th><td data-l="test files">141</td><td data-l="cases">4,101</td><td data-l="as delivered"><span class="v"><b>3,763 / 4,101</b></span></td><td data-l="put back"><span class="v"><b class="ok">4,101 / 4,101</b></span></td></tr>
+            <tr><th scope="row">react-reconciler<span>the engine</span></th><td data-l="test files">78</td><td data-l="cases">1,129</td><td data-l="as delivered"><span class="v"><b>1,120 / 1,129</b></span></td><td data-l="put back"><span class="v"><b class="ok">1,129 / 1,129</b></span></td></tr>
+            <tr><th scope="row">react<span>the rewritten package's own</span></th><td data-l="test files">28</td><td data-l="cases">398</td><td data-l="as delivered"><span class="v"><b class="ok">398 / 398</b></span></td><td data-l="put back"><span class="v"><b class="ok">398 / 398</b></span></td></tr>
+            <tr><th scope="row">Flight<span>server components: the client, the server and three bundlers</span></th><td data-l="test files">29</td><td data-l="cases">549</td><td data-l="as delivered"><span class="v"><b class="ok">549 / 549</b></span></td><td data-l="put back"><span class="v"><b class="ok">549 / 549</b></span></td></tr>
+            <tr><th scope="row">the rest<span>the scheduler, the test renderer, the native renderer, the build scripts and 4 more</span></th><td data-l="test files">36</td><td data-l="cases">448</td><td data-l="as delivered"><span class="v"><b>444 / 448</b></span></td><td data-l="put back"><span class="v"><b class="ok">448 / 448</b></span></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">All tests</th><td data-l="test files">312</td><td data-l="cases">6,625</td><td data-l="as delivered"><span class="v"><b>6,274 / 6,625</b></span></td><td data-l="put back"><span class="v"><b class="ok">6,625 / 6,625</b></span></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="after">7 test files load a package that was left out of the nano repository, <code>dom-event-testing-library</code>, <code>react-cache</code> or <code>use-sync-external-store</code>, and cannot start there: 351 cases. With those three packages put back, byte for byte the original's, every case gives the original's result: 6,600 pass on both, 2 fail on both on this machine, 23 are skipped on both.</p>
+
+      <ul class="kv">
+        <li><span class="m">command</span><span>React's own, <code>yarn test</code>: from source, development, the experimental channel</span></li>
+        <li><span class="m">production as well</span><span><code>yarn test --prod</code>, 6,609 cases: the same 7 files as delivered, every case the same with the packages put back</span></li>
+        <li><span class="m">the original twice</span><span>The same result for every case</span></li>
+        <li><span class="m">through the react package</span><span>284 of the 312 test files import <code>react</code> themselves</span></li>
+        <li><span class="m">not run</span><span>15 test files of the 7 packages that were left out</span></li>
+        <li><span class="m">environment</span><span>Node 24.22.1, yarn 1.22.22, each version with the dependencies of its lockfile</span></li>
+      </ul>
     </div>
   </section>
 
