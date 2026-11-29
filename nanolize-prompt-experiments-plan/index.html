@@ -120,7 +120,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <header class="page">
   <div class="eyebrow"><span>nanolize · claude/rule-alignment 4358f5ae</span><span>2026-11-29</span><span>实测方案 · 第二版</span></div>
   <h1>提示词矛盾，怎么在真实模型上检验并修掉</h1>
-  <p class="status"><b>这是方案，还没有开始实验。</b>第一版太慢、太复杂，这一版按“并行、从简”重写：没有母作业，没有分叉重放，不分批。等你确认后再动手。</p>
+  <p class="status"><b>实验已经按这个方案做完（2026-11-29）。</b>结果见 <a href="https://ggeeyyi.github.io/nanolize-prompt-experiments/">实测结果页面</a>。下面是当时的方案，原样保留。</p>
   <p class="lead">每个问题只做一件事：把角色真实会读到的文字放进一个最小的情景，让 Fable 5.2 的真实会话做几次，数它做错几次；改掉文字，再数一次。13 个 agent 同时做，修复直接提交到 <code>claude/rule-alignment</code>。</p>
   <div class="tiles">
     <div class="tile"><span class="n">19</span><span class="l">个问题要处理：2 高、17 中，分成 13 组</span></div>
@@ -157,13 +157,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <ul class="plain"><li>探针是单步的：真实的文字、真实的模型，但情景是我们配的小项目，不是一次真实运行里自然走到的状态。</li><li>host 的问题用的是“决策探针”：给它真实的 skill、工具描述和工具回执，让它写出下一步的工具调用，不是真的驱动一次运行。</li><li>每臂只有 4 次，只能看出“经常做错”和“基本不做错”，报告里只给次数。</li><li>没有复现的问题（4 次都没做错）也会把两处文字改一致，结果里照实写“未复现”。</li><li>已经被分支修掉的两个（R1-C-03、R1-C-04）不动。</li></ul>
 </section>
 
-<section id="ask"><h2>需要你定的</h2>
-<ol class="ask">
-<li><b>要不要在最后加一次完整的 nanolize 运行？</b>
-  <br>1a（<span class="rec">推荐</span>）：加。用修复后的分支在 tqdm 上从零跑一次，约 75 分钟、约 $70，和合并后的测试同时进行，用来确认整条流程没被改坏。
-  <br>1b：不加，只做探针和单元测试。</li>
-<li><b>确认后回复“开始”。</b>脚本和工作区已经备好，确认后几分钟内 13 个 agent 就能全部开工。</li>
-</ol>
+<section id="ask"><h2>当时要定的事</h2>
+<p class="sub">要不要在最后加一次完整的 nanolize 运行：定的是加，三步都做。</p>
 </section>
 
 <footer><p>文字版：<a href="plan.md">plan.md</a>。问题清单和原文：<a href="https://ggeeyyi.github.io/nanolize-prompt-audit/">提示词一致性审计</a>。</p></footer>
