@@ -870,7 +870,7 @@ figure{margin:0}
     <div class="wrap">
       <p class="chip"><i></i><a href="../../#repos">Demos</a><span>/</span>React</p>
       <h1 class="h2 grad">A rewritten react package passes React's own tests.</h1>
-      <p class="sub">Asked for the core of React only, Nanolize took the react package: the JSX runtime and the public API that every component imports. It rewrote the package with 27.9% fewer tokens and kept the renderers under it as they were. The nano code passes all 47 frozen check groups and builds with React's own build. Afterwards every test of the kept packages was run on both: with three left-out packages put back for the tests that load them, all 6,625 cases give the original's result.</p>
+      <p class="sub">Asked for the core of React only, Nanolize took the react package: the JSX runtime and the public API that every component imports. It rewrote the package with 27.9% fewer tokens and kept the renderers under it as they were. The nano code passes all 47 frozen check groups and builds with React's own build. On every test of the kept packages, run afterwards, all 6,625 cases give the original's result once three left-out packages are put back.</p>
       <article class="case" data-reveal>
         <header>
           <div><h3>React</h3><span class="m">The library for web and native user interfaces</span></div>
@@ -926,15 +926,15 @@ figure{margin:0}
             <tr><th scope="row">react-dom<span>the DOM renderer</span></th><td data-l="test files">141</td><td data-l="cases">4,101</td><td data-l="as delivered"><span class="v"><b>3,763 / 4,101</b></span></td><td data-l="put back"><span class="v"><b class="ok">4,101 / 4,101</b></span></td></tr>
             <tr><th scope="row">react-reconciler<span>the engine</span></th><td data-l="test files">78</td><td data-l="cases">1,129</td><td data-l="as delivered"><span class="v"><b>1,120 / 1,129</b></span></td><td data-l="put back"><span class="v"><b class="ok">1,129 / 1,129</b></span></td></tr>
             <tr><th scope="row">react<span>the rewritten package's own</span></th><td data-l="test files">28</td><td data-l="cases">398</td><td data-l="as delivered"><span class="v"><b class="ok">398 / 398</b></span></td><td data-l="put back"><span class="v"><b class="ok">398 / 398</b></span></td></tr>
-            <tr><th scope="row">Flight<span>server components: the client, the server and three bundlers</span></th><td data-l="test files">29</td><td data-l="cases">549</td><td data-l="as delivered"><span class="v"><b class="ok">549 / 549</b></span></td><td data-l="put back"><span class="v"><b class="ok">549 / 549</b></span></td></tr>
-            <tr><th scope="row">the rest<span>the scheduler, the test renderer, the native renderer, the build scripts and 4 more</span></th><td data-l="test files">36</td><td data-l="cases">448</td><td data-l="as delivered"><span class="v"><b>444 / 448</b></span></td><td data-l="put back"><span class="v"><b class="ok">448 / 448</b></span></td></tr>
+            <tr><th scope="row">Flight<span>server components: the client, the server and three integrations</span></th><td data-l="test files">29</td><td data-l="cases">549</td><td data-l="as delivered"><span class="v"><b class="ok">549 / 549</b></span></td><td data-l="put back"><span class="v"><b class="ok">549 / 549</b></span></td></tr>
+            <tr><th scope="row">the rest<span>the scheduler, the test renderer, the native renderer, the repository's scripts and 4 more</span></th><td data-l="test files">36</td><td data-l="cases">448</td><td data-l="as delivered"><span class="v"><b>444 / 448</b></span></td><td data-l="put back"><span class="v"><b class="ok">448 / 448</b></span></td></tr>
           </tbody>
           <tfoot>
             <tr><th scope="row">All tests</th><td data-l="test files">312</td><td data-l="cases">6,625</td><td data-l="as delivered"><span class="v"><b>6,274 / 6,625</b></span></td><td data-l="put back"><span class="v"><b class="ok">6,625 / 6,625</b></span></td></tr>
           </tfoot>
         </table>
       </div>
-      <p class="after">7 test files load a package that was left out of the nano repository, <code>dom-event-testing-library</code>, <code>react-cache</code> or <code>use-sync-external-store</code>, and cannot start there: 351 cases. With those three packages put back, byte for byte the original's, every case gives the original's result: 6,600 pass on both, 2 fail on both on this machine, 23 are skipped on both.</p>
+      <p class="after">Seven test files load a package that was left out of the nano repository, <code>dom-event-testing-library</code>, <code>react-cache</code> or <code>use-sync-external-store</code>, and cannot start there: 351 cases. With those three packages put back, byte for byte the original's, every case gives the original's result: 6,600 pass on both, 2 fail on both on this machine, 23 are skipped on both.</p>
 
       <ul class="kv">
         <li><span class="m">command</span><span>React's own, <code>yarn test</code>: from source, development, the experimental channel</span></li>
