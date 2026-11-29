@@ -142,7 +142,7 @@ ol.commits code{margin-right:.5em}
     <div class="tile"><span class="n"><span>10<small>复现</small></span><span>12<small>未复现</small></span><span>4<small>未测</small></span></span><span class="l">全部已改；复现的改后都不再做错</span></div>
     <div class="tile"><span class="n">200</span><span class="l">个真实会话，约 $175（不含 13 个 agent 自身的用量）</span></div>
     <div class="tile"><span class="n">21</span><span class="l">个提交；全量 7,697 个测试，相对基线新增失败 0</span></div>
-    <div class="tile"><span class="n"><span>运行中</span></span><span class="l">用修复后的分支在 tqdm 上完整跑一次</span></div>
+    <div class="tile"><span class="n"><span>57 分钟</span></span><span class="l">tqdm 完整运行：没有失败的检查，一次提交走到交付</span></div>
   </div>
   <button class="themebtn" id="theme" type="button">切换深色 / 浅色</button>
 </header>
@@ -169,7 +169,7 @@ ol.commits code{margin-right:.5em}
 </section>
 
 <section id="run"><h2>完整运行一次</h2>
-<p class="status wait"><b>还在运行。</b>用合并后的提交在 tqdm 上从零完整跑一次 nanolize，结束后这里会更新。</p>
+<p class="sub">用合并后的提交 <code>b082f148</code>（和分支末端只差一个测试文件）在 tqdm v4.70.1 上从零完整跑了一次：全新的 host 自己做阶段 01，全部功能，pair 和 parallel 都开，不开性能验收，各会话都是 Fable 5.2、effort high。要回答的是“整条流程有没有被改坏”：没有。</p><dl class="kv"><dt>结果</dt><dd>主作业 <code>completed_with_gaps</code>。候选没有失败任何检查，安装检查 4/4 通过。</dd><dt>流程</dt><dd>只提交了一次，没有取消、恢复或重新提交，没有修复轮，没有放宽任何验收标准。</dd><dt>时间</dt><dd>启动到交付 56.9 分钟：阶段 01 约 17.5 分钟，主作业的测试设计约 29 分钟，草稿作业的作者一次调用写了约 22 分钟（51 个文件）。</dd><dt>花费</dt><dd>约 $100：host $17.75，两个作业的 35 次模型调用 $82.53（其中测试设计和评审 $68.17）。比方案里估的约 $70 多。</dd><dt>测试设计</dt><dd>为 15 个叶子接受了 32 个设计测试和 17 个情景文件（448 个用例），否决 2 个提案和 1 个情景文件；封存时 71 个检查。</dd><dt>缺口</dt><dd>转换拆开的原始检查里有 3 个测试函数无法验证；<code>interpreter_map</code> 的 3 个用例在原版上就被跳过（需要 Python 3.14）。</dd><dt>体积</dt><dd>66,226 → 41,321 token（62.4%），50% 的建议目标没达到；controller 没有调用优化就交付了。</dd><dt>重合度</dt><dd>第一版实现与原版的重合度 82%（标线 40%，只报告不拒绝），交付的行有 75.7% 与原版相同。</dd></dl><ul class="plain"><li>体积和重合度两项没达标，不是这次才有：11-26 用同样设置在另一条分支的提交上跑 tqdm，体积是 62.6%，重合度 68%，也是 <code>completed_with_gaps</code>。</li><li>这次的重合度比那次高（82% 对 68%）。两次各只跑了一遍、nanolize 的版本不同，分不出是运行之间的波动还是改动的影响；这里照实记下，没有结论。</li><li>一次运行只走到流程里的一部分情形：没有修复轮、没有暂停和续跑、没有性能验收、不是 Node 项目。这次改的文字各角色都读到了，但它们针对的情形多数没有出现。出现了的一个是迁移原始测试（R2-I-01 改的那一段）：24 个里迁移了 21 个，3 个留作未验证。</li></ul>
 </section>
 
 <section id="open"><h2>没有改、留给所有者决定的</h2>
