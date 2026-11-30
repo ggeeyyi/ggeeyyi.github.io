@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Nanolize 技术报告 Table 1 的更新版数据：22 个仓库，README 的 token 口径，新增 Language 和 Scope 两列。">
+<title>Nanolize Table 1 更新版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' fill='%23050607'/%3E%3Crect x='1' y='1' width='20' height='20' rx='6' fill='none' stroke='%23EEF2FA' stroke-width='1.6'/%3E%3Crect x='5.5' y='6.2' width='11' height='2.4' fill='%23A8E62E'/%3E%3Crect x='5.5' y='10' width='7' height='2.4' fill='%23A8E62E'/%3E%3Crect x='5.5' y='13.8' width='9' height='2.4' fill='%23A8E62E'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--canvas:#f6f8fa;--ink:#1f2328;--ink-2:#59636e;--line:#d1d9e0;--link:#0969da;--code:#818b981f;--row:#f6f8fa;--accent:#1a7f37;--warn:#9a6700;--warn-bg:#fff8c5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d1117;--canvas:#010409;--ink:#f0f6fc;--ink-2:#9198a1;--line:#3d444d;--link:#4493f8;--code:#656c7633;--row:#151b23;--accent:#3fb950;--warn:#d29922;--warn-bg:#bb800926}}
+:root[data-theme="dark"]{--bg:#0d1117;--canvas:#010409;--ink:#f0f6fc;--ink-2:#9198a1;--line:#3d444d;--link:#4493f8;--code:#656c7633;--row:#151b23;--accent:#3fb950;--warn:#d29922;--warn-bg:#bb800926}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.6}
+main{max-width:1040px;margin:0 auto;padding:36px 16px 72px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;margin:40px 0 10px}
+p{margin:0 0 12px} .sub{color:var(--ink-2);margin-bottom:22px}
+a{color:var(--link)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:.86em}
+code{padding:.15em .35em;border-radius:6px;background:var(--code)}
+.fig{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;overflow-x:auto}
+.fig img{display:block;width:100%;min-width:640px;height:auto}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;line-height:1;padding:8px 12px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--ink-2)}
+ul{margin:0 0 12px;padding-left:22px} li{margin:4px 0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:720px}
+th,td{padding:8px 12px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;background:var(--row);font-weight:600;white-space:nowrap}
+tbody th{font-weight:600;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.used th::after{content:"表里用的";margin-left:8px;font-size:11px;font-weight:500;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:1px 7px}
+.note{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:6px;background:var(--warn-bg);padding:12px 14px;margin:0 0 12px}
+.note b{color:var(--warn)}
+pre{margin:0;padding:16px;overflow:auto;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;border:1px solid var(--line);border-radius:8px;background:var(--bg);max-height:420px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:40px 0 10px} .bar h2{margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Table 1 更新版：22 个仓库，README 的 token 口径</h1>
+<p class="sub">去掉了 Goal mode，新增 Language 和 Scope 两列，Domain 改用 README 的写法。数据截至 2026-11-30。</p>
+
+<div class="fig"><img src="table1.png" alt="更新后的 Table 1：22 个仓库的 Name、Domain、Language、Scope、Tok Δ、Behavior checks、Cost、Time；数值见下方的 Markdown 源码"></div>
+<div class="links"><a class="btn" href="table1.pdf">PDF</a><a class="btn" href="table1.tex">LaTeX 源码</a><a class="btn" href="table1.md">Markdown</a></div>
+
+<h2>和原图相比改了什么</h2>
+<ul>
+<li>行数从 9 增到 22：原来的 8 个 Python 库和 Detectron2，加上 project page 的 demo 和 11-30 压缩包里的 13 个仓库。前 9 行保持原图的顺序。</li>
+<li>Tok Δ 改成 README 的算法：1 − nano 仓库的源码 token ÷ 原始仓库的源码 token，两边都数整个仓库（tiktoken <code>cl100k_base</code>）。21 行直接读 README 的表，所以和 README 一致；Detectron2 不在 README 里，按同一算法在本机数出来。</li>
+<li>新增 Scope 一列（All / Core / Selected）。整仓口径下，只保留一部分能力的仓库降幅会很大（rea −96.9%），没有这一列就看不出原因。不需要的话可以删掉。</li>
+<li>Domain 用 README 表里 Area 的写法；Detectron2 用 project page 上的 “Object detection”。</li>
+<li>Mean 一行是 22 行 Tok Δ 的平均（−50.8%）和 checks 的合计（1,174/1,175）。Cost 和 Time 缺数据，没有算平均：有记录的 8 行平均 $133.85，19 行平均 1h 50min。</li>
+</ul>
+
+<h2>三处需要你知道的地方</h2>
+<div class="note"><b>Detectron2 按 README 口径只有 −17.9%。</b>整个仓库的源码是 808,356 → 664,053 token。原图的 −36.29% 是“重写范围内”的口径；这次运行按那个口径是 −38.1%（406,419 → 251,474）。差别来自仓库里 415,147 token 的文件交付时和原版完全相同：LVIS 的三个类别表 160,343（是数据）、<code>projects/</code> 166,234、C++/CUDA 算子 51,146、其他 37,424。被改写的文件是 393,209 → 248,906（−36.7%）。本机四次全量运行按 README 口径都在 −16.3% 到 −17.9% 之间。</div>
+<div class="note"><b>八个 Python 库（带 †）的 Tok Δ 没有按 README 口径重数。</b>这八行用的是 project page 结果条上的那批运行，数字是运行自己报告的；那批运行交付的代码不在本机，没法重数。checks 来自结果条，Time 来自团队最初主页的结果表（同一批运行），那里没有 Cost。原图里这八行是另一批运行（例如 bidict −55.31%、49/49、$73.94、37min），和 project page 的数字不同。两种口径可以差很多：本机的 tqdm（fz1）运行自己报告 −42.8%，按 README 口径是 −24.6%。</div>
+<div class="note"><b>Cost 缺 14 行，Time 缺 3 行。</b>没有 Cost 记录的：bidict、click、more-itertools、packaging、python-dotenv、requests、tomli、tqdm、nerfstudio、llm-awq、LongLive、DeepInfer、React、rea。没有 Time 记录的：DeepInfer、React、rea。Detectron2 的 $349.51 只含各个 job 的模型调用，不含 host 会话。</div>
+
+<h2>每一行的数据来自哪里</h2>
+<div class="wrap"><table>
+<thead><tr><th>行</th><th>Tok Δ</th><th>Behavior checks</th><th>Cost 和 Time</th></tr></thead>
+<tbody>
+<tr><th scope="row">8 个 Python 库</th><td>README 的表（project page 结果条的数字，运行自己报告的）</td><td>project page 的结果条</td><td>Time：团队最初主页的结果表；Cost：没有</td></tr>
+<tr><th scope="row">Detectron2</th><td>本机按 README 口径数：运行 fz3 的原始树和交付树</td><td colspan="2">本机的运行 fz3（全部功能，开性能验收，<span class="mono">claude/scope-parallel-plan</span> 的 <span class="mono">c1c5ed3a</span>，11-30）</td></tr>
+<tr><th scope="row">nerfstudio、llm-awq、LongLive、DeepInfer、React、rea</th><td>README 的表（运行的报告，或在本机数两棵树）</td><td>project page 的 demo 面板</td><td>Time：nerfstudio 和 llm-awq 来自各自运行的报告，LongLive 来自运行记录（约数）；其余没有</td></tr>
+<tr><th scope="row">llama.cpp、lz4、httparse、uuid、nanoid、superjson、antfu/utils</th><td>README 的表（压缩包里的交付树对原始仓库）</td><td colspan="2">压缩包 <span class="mono">nanolized-code-20261130</span> 的 README</td></tr>
+</tbody></table></div>
+
+<h2>本机上这些仓库的其他运行</h2>
+<p>想换一次运行时可以直接替换。Cost 是 job 的模型调用（mini-swe-agent 的含 host）。mini-swe-agent 不在 README 和 project page 上，没有放进表里。</p>
+<div class="wrap"><table>
+<thead><tr><th>仓库</th><th>运行</th><th>nanolize</th><th>README 口径</th><th>运行自己的口径</th><th>Checks</th><th>Cost</th><th>Time</th><th>状态</th></tr></thead>
+<tbody><tr class=used><th scope="row">Detectron2</th><td>fz3</td><td class="mono">c1c5ed3a</td><td class="num">−17.9%</td><td>−38.1%（406,419 → 251,474）</td><td class="num">197/197</td><td class="num">$349.51</td><td class="num">2h 24min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>fz2r</td><td class="mono">960a5e66</td><td class="num">−17.6%</td><td>−35.6%（429,454 → 276,661）</td><td class="num">218/218</td><td class="num">$331.57</td><td class="num">3h 22min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>sp2（没开性能验收）</td><td class="mono">e4e8cdd0</td><td class="num">−16.3%</td><td>−34.9%（407,363 → 265,357）</td><td class="num">173/173</td><td class="num">$279.70</td><td class="num">2h 56min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2f r1</td><td class="mono">33ad9e91</td><td class="num">−16.9%</td><td>−38.4%</td><td class="num">225/226</td><td class="num">$484.01</td><td class="num">8h 15min</td><td class="mono">delivered_with_failures</td></tr><tr><th scope="row">tqdm</th><td>fz1</td><td class="mono">960a5e66</td><td class="num">−24.6%</td><td>−42.8%（63,798 → 36,482）</td><td class="num">82/82</td><td class="num">$95.48</td><td class="num">1h 24min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">mini-swe-agent</th><td>msa r3</td><td class="mono">9760780d</td><td class="num">−22.1%</td><td>−61.8%（130,297 → 49,786）</td><td class="num">51/51</td><td class="num">$66.07</td><td class="num">58min</td><td class="mono">succeeded</td></tr></tbody></table></div>
+
+<div class="bar"><h2>LaTeX 源码</h2><button class="btn" data-copy="tex">复制</button></div>
+<pre id="tex">\begin{table}[t]
+\centering
+\caption{Rewrites of 22 open-source repositories with Nanolize. Tok\,$\Delta$ is the change in source tokens of the whole repository, $1-\text{nano}/\text{original}$ (tiktoken \texttt{cl100k\_base}). Scope is what the nano repository keeps of the original: every capability (All), the core capabilities (Core), or capabilities picked by hand or from a whitelist (Selected). $^{\dagger}$As the run reported it. --: not recorded.}
+\label{tab:repositories}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllllrrr@{}}
+\toprule
+\multicolumn{3}{c}{Repository} &amp; &amp; &amp; Behavior &amp; Cost &amp; \\
+\cmidrule(r){1-3}
+Name &amp; Domain &amp; Language &amp; Scope &amp; Tok\,$\Delta$ &amp; checks &amp; (USD) &amp; Time \\
+\midrule
+bidict &amp; Data structures &amp; Python &amp; All &amp; $-58.7\%^{\dagger}$ &amp; 58/58 &amp; -- &amp; 1h\,9min \\
+click &amp; Command-line interfaces &amp; Python &amp; All &amp; $-42.9\%^{\dagger}$ &amp; 136/136 &amp; -- &amp; 1h\,15min \\
+more-itertools &amp; Iterator tools &amp; Python &amp; All &amp; $-62.3\%^{\dagger}$ &amp; 10/10 &amp; -- &amp; 1h\,17min \\
+packaging &amp; Python packaging &amp; Python &amp; All &amp; $-41.0\%^{\dagger}$ &amp; 137/137 &amp; -- &amp; 1h\,51min \\
+python-dotenv &amp; Configuration &amp; Python &amp; All &amp; $-48.8\%^{\dagger}$ &amp; 15/15 &amp; -- &amp; 21min \\
+requests &amp; HTTP client &amp; Python &amp; All &amp; $-50.5\%^{\dagger}$ &amp; 91/91 &amp; -- &amp; 1h\,29min \\
+tomli &amp; TOML parsing &amp; Python &amp; All &amp; $-46.6\%^{\dagger}$ &amp; 18/18 &amp; -- &amp; 49min \\
+tqdm &amp; Progress bars &amp; Python &amp; All &amp; $-44.8\%^{\dagger}$ &amp; 84/84 &amp; -- &amp; 1h\,16min \\
+Detectron2 &amp; Object detection &amp; Python &amp; All &amp; $-17.9\%$ &amp; 197/197 &amp; \$349.51 &amp; 2h\,24min \\
+\addlinespace[3pt]
+nerfstudio &amp; 3D reconstruction &amp; Python &amp; All &amp; $-54.5\%$ &amp; 59/59 &amp; -- &amp; 7h\,42min \\
+llm-awq &amp; LLM quantization &amp; Python &amp; All &amp; $-27.1\%$ &amp; 30/30 &amp; -- &amp; 1h\,55min \\
+LongLive &amp; Video generation &amp; Python &amp; Core &amp; $-77.0\%$ &amp; 31/31 &amp; -- &amp; 3h\,15min \\
+DeepInfer &amp; LLM serving &amp; Python &amp; All &amp; $-23.8\%$ &amp; 58/59 &amp; -- &amp; -- \\
+llama.cpp &amp; LLM inference &amp; C++ &amp; Selected &amp; $-68.2\%$ &amp; 104/104 &amp; \$437.60 &amp; 4h\,4min \\
+React &amp; Web UI &amp; JavaScript &amp; Core &amp; $-52.9\%$ &amp; 47/47 &amp; -- &amp; -- \\
+rea &amp; Reverse engineering &amp; TypeScript &amp; Core &amp; $-96.9\%$ &amp; 5/5 &amp; -- &amp; -- \\
+lz4 &amp; Compression &amp; C &amp; Core &amp; $-47.0\%$ &amp; 7/7 &amp; \$55.65 &amp; 1h\,10min \\
+httparse &amp; HTTP parsing &amp; Rust &amp; All &amp; $-46.1\%$ &amp; 21/21 &amp; \$55.03 &amp; 1h\,4min \\
+uuid &amp; Identifiers &amp; Go &amp; All &amp; $-60.5\%$ &amp; 44/44 &amp; \$61.36 &amp; 1h\,0min \\
+nanoid &amp; ID generation &amp; JavaScript &amp; Core &amp; $-57.6\%$ &amp; 4/4 &amp; \$29.15 &amp; 39min \\
+superjson &amp; Serialization &amp; TypeScript &amp; All &amp; $-35.4\%$ &amp; 9/9 &amp; \$60.32 &amp; 1h\,42min \\
+antfu/utils &amp; Utilities &amp; TypeScript &amp; Core &amp; $-56.1\%$ &amp; 9/9 &amp; \$22.19 &amp; 23min \\
+\midrule
+Mean &amp; &amp; &amp; &amp; $-50.8\%$ &amp; 1,174/1,175 &amp; -- &amp; -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+</pre>
+<div class="bar"><h2>Markdown</h2><button class="btn" data-copy="md">复制</button></div>
+<pre id="md">| Name | Domain | Language | Scope | Tok Δ | Behavior checks | Cost (USD) | Time |
+|---|---|---|---|---|---|---|---|
+| bidict | Data structures | Python | All | −58.7%† | 58/58 | — | 1h 9min |
+| click | Command-line interfaces | Python | All | −42.9%† | 136/136 | — | 1h 15min |
+| more-itertools | Iterator tools | Python | All | −62.3%† | 10/10 | — | 1h 17min |
+| packaging | Python packaging | Python | All | −41.0%† | 137/137 | — | 1h 51min |
+| python-dotenv | Configuration | Python | All | −48.8%† | 15/15 | — | 21min |
+| requests | HTTP client | Python | All | −50.5%† | 91/91 | — | 1h 29min |
+| tomli | TOML parsing | Python | All | −46.6%† | 18/18 | — | 49min |
+| tqdm | Progress bars | Python | All | −44.8%† | 84/84 | — | 1h 16min |
+| Detectron2 | Object detection | Python | All | −17.9% | 197/197 | $349.51 | 2h 24min |
+| nerfstudio | 3D reconstruction | Python | All | −54.5% | 59/59 | — | 7h 42min |
+| llm-awq | LLM quantization | Python | All | −27.1% | 30/30 | — | 1h 55min |
+| LongLive | Video generation | Python | Core | −77.0% | 31/31 | — | 3h 15min |
+| DeepInfer | LLM serving | Python | All | −23.8% | 58/59 | — | — |
+| llama.cpp | LLM inference | C++ | Selected | −68.2% | 104/104 | $437.60 | 4h 4min |
+| React | Web UI | JavaScript | Core | −52.9% | 47/47 | — | — |
+| rea | Reverse engineering | TypeScript | Core | −96.9% | 5/5 | — | — |
+| lz4 | Compression | C | Core | −47.0% | 7/7 | $55.65 | 1h 10min |
+| httparse | HTTP parsing | Rust | All | −46.1% | 21/21 | $55.03 | 1h 4min |
+| uuid | Identifiers | Go | All | −60.5% | 44/44 | $61.36 | 1h 0min |
+| nanoid | ID generation | JavaScript | Core | −57.6% | 4/4 | $29.15 | 39min |
+| superjson | Serialization | TypeScript | All | −35.4% | 9/9 | $60.32 | 1h 42min |
+| antfu/utils | Utilities | TypeScript | Core | −56.1% | 9/9 | $22.19 | 23min |
+| **Mean** (22) | | | | **−50.8%** | **1,174/1,175** | — | — |
+</pre>
+</main>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const text = document.getElementById(b.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(text); b.textContent = '已复制'; } catch (err) { b.textContent = '复制失败，请手动选中'; }
+  setTimeout(() => { b.textContent = '复制'; }, 1600);
+}));
+</script>
+</body>
+</html>
