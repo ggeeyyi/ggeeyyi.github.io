@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize 写首版的 author 并行改了哪八处，tqdm 和 detectron2 八次全量运行里 draft job 的时间线、每一阶段的耗时，以及首版和交付结果有没有受影响。">
+<title>author 并行的改动和实测</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  :root {
+    --bg: #f3f5f7; --surface: #ffffff; --sunken: #e8ecf0; --ink: #15202b; --muted: #566573; --line: #d5dce3;
+    --accent: #0f5ea8; --par-line: #8fb4dc; --par-bg: #f4f8fd;
+    --s-test: #2a78d6; --s-ko: #eb6834; --s-code: #1baf7a; --s-fix: #eda100; --on-series: #0d141b;
+    --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f151b; --surface: #172029; --sunken: #1f2a35; --ink: #e4eaf0; --muted: #97a5b2; --line: #2b3743;
+      --accent: #6fb1f2; --par-line: #3f6893; --par-bg: #131c26;
+      --s-test: #3987e5; --s-ko: #d95926; --s-code: #199e70; --s-fix: #c98500;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f151b; --surface: #172029; --sunken: #1f2a35; --ink: #e4eaf0; --muted: #97a5b2; --line: #2b3743;
+    --accent: #6fb1f2; --par-line: #3f6893; --par-bg: #131c26;
+    --s-test: #3987e5; --s-ko: #d95926; --s-code: #199e70; --s-fix: #c98500;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.7; }
+  .wrap {
+    max-width: 70rem; margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 2.5rem 4rem; display: grid; gap: 2.75rem;
+  }
+  section, header.page { display: grid; gap: 1.1rem; min-width: 0; }
+  h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.25; }
+  h1 { font-size: clamp(1.7rem, 4.2vw, 2.35rem); font-weight: 700; letter-spacing: -0.01em; }
+  h2 { font-size: 1.3rem; font-weight: 700; }
+  h3 { font-size: 1rem; font-weight: 700; }
+  p, li, dd { overflow-wrap: anywhere; }
+  code { font-family: var(--font-mono); font-size: 0.84em; background: var(--sunken); padding: 0.08em 0.36em; border-radius: 4px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
+  .lead { font-size: 1.0625rem; max-width: 44em; }
+  .sub { color: var(--muted); max-width: 48em; font-size: 0.9375rem; }
+  ul.plain { padding-left: 1.2em; display: grid; gap: 0.45rem; max-width: 50em; }
+
+  .layers { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
+  .layer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: 0.4rem; align-content: start; }
+  .layer .n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); }
+  .layer p { font-size: 0.9375rem; }
+
+  dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.9375rem; max-width: 52em; }
+  dl.terms dt { font-family: var(--font-mono); font-size: 0.875rem; color: var(--accent); }
+  @media (max-width: 34rem) { dl.terms { grid-template-columns: 1fr; gap: 0.1rem; } dl.terms dd { margin-bottom: 0.5rem; } }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.8rem; min-width: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; align-items: center; }
+  .legend .hint { font-size: 0.8125rem; color: var(--muted); margin-right: 0.25rem; }
+  .lg { font: inherit; font-size: 0.8438rem; color: var(--ink); display: inline-flex; align-items: center; gap: 0.45rem;
+        padding: 0.25rem 0.7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  button.lg { cursor: pointer; }
+  button.lg:hover { border-color: var(--accent); }
+  button.lg[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  button.lg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sw { width: 0.8rem; height: 0.8rem; border-radius: 3px; flex: none; }
+  .sw.k-test { background: var(--s-test); } .sw.k-ko { background: var(--s-ko); } .sw.k-code { background: var(--s-code); }
+  .sw.k-fix { background: var(--s-fix); } .sw.k-step { background: var(--sunken); border: 1px solid var(--line); }
+
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tl-svg { display: block; width: 100%; min-width: 900px; height: auto; color: var(--ink); font-family: var(--font-body); }
+  .swipe { display: none; font-size: 0.8125rem; color: var(--muted); }
+  @media (max-width: 60rem) { .swipe { display: block; } }
+  .tl-svg text { fill: var(--ink); }
+  .tl-svg .t-row { font-size: 13.5px; font-weight: 700; font-family: var(--font-display); }
+  .tl-svg .t-note, .tl-svg .t-lane, .tl-svg .t-phase { font-size: 11px; fill: var(--muted); }
+  .tl-svg .t-axis { font-size: 10.5px; fill: var(--muted); font-family: var(--font-mono); }
+  .tl-svg .t-total { font-size: 12.5px; font-weight: 700; font-family: var(--font-display); }
+  .tl-svg .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+  .tl-svg .bracket { fill: none; stroke: var(--muted); stroke-width: 1; opacity: 0.7; }
+  .tl-svg .link { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-dasharray: 4 3; }
+  .blk rect { stroke: var(--surface); stroke-width: 0; }
+  .blk text { font-size: 11px; font-weight: 500; fill: var(--on-series); pointer-events: none; }
+  .blk.k-test rect { fill: var(--s-test); } .blk.k-ko rect { fill: var(--s-ko); }
+  .blk.k-code rect { fill: var(--s-code); } .blk.k-fix rect { fill: var(--s-fix); }
+  .blk.k-step rect { fill: var(--sunken); stroke: var(--line); stroke-width: 1; }
+  .blk.k-step text { fill: var(--ink); }
+  .blk { transition: opacity 0.15s; }
+  .blk:hover rect { stroke: var(--ink); stroke-width: 1.5; }
+  .tl[data-focus] .blk { opacity: 0.16; }
+  .tl[data-focus="test"] .blk.k-test, .tl[data-focus="ko"] .blk.k-ko,
+  .tl[data-focus="code"] .blk.k-code, .tl[data-focus="fix"] .blk.k-fix { opacity: 1; }
+  figcaption { font-size: 0.875rem; color: var(--muted); max-width: 54em; }
+  #tip { position: fixed; z-index: 20; max-width: 19rem; padding: 0.45rem 0.65rem; border-radius: 8px; font-size: 0.8438rem; line-height: 1.5;
+         background: var(--ink); color: var(--bg); pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.9063rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 0.8125rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  tbody th[scope="row"] { font-weight: 700; white-space: nowrap; }
+  table.inv { min-width: 56rem; }
+  table.inv .grp th { font-family: var(--font-display); font-size: 0.875rem; color: var(--accent); background: var(--sunken); border-bottom: none; padding-block: 0.35rem; }
+  table.num { min-width: 34rem; }
+  table.num td, table.num thead th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.num td.t { font-weight: 700; }
+  .chip { display: inline-block; font-size: 0.78rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+  .chip.c-dflt { background: var(--sunken); }
+  .chip.c-mode { border-color: var(--par-line); background: var(--par-bg); }
+  .chip.c-cond { border-style: dashed; }
+  details > summary { cursor: pointer; font-size: 0.9063rem; color: var(--accent); }
+
+  .pair { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .mech { display: block; width: 100%; height: auto; color: var(--ink); font-family: var(--font-body); }
+  .mech text { fill: var(--ink); }
+  .mech .m-main { font-size: 12.5px; font-weight: 500; }
+  .mech .m-sub { font-size: 11px; fill: var(--muted); }
+  .mech .m-edge { font-size: 11px; fill: var(--muted); }
+  .mech .edge { stroke: currentColor; stroke-width: 1.2; }
+  .mech .b-cand { fill: var(--surface); stroke: currentColor; stroke-width: 1.2; }
+  .mech .b-auth { fill: var(--par-bg); stroke: var(--par-line); stroke-width: 1.2; }
+  .mech .b-new { fill: var(--surface); stroke: var(--s-code); stroke-width: 2; }
+  footer { font-size: 0.8438rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; }
+
+  :root { --c1: #257de0; --c2: #f47230; --c3: #00b894;
+          --r1: #84b9f3; --r2: #519ced; --r3: #257de0; --r4: #1b64be; --r5: #0f4a96;
+          --h1: #cce3fd; --h2: #9dc8f7; --h3: #6aabf1; --h4: #257de0; --h5: #1757ac; --h-ink-lo: #0b0b0b; --h-ink-hi: #ffffff; --h5-ink: #ffffff;
+          --box: #eef4fc; --box-line: #9dc8f7; --grid: #e2e6ea; --axis: #b8c0c8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+          --c1: #338ced; --c2: #e76624; --c3: #00a888;
+          --r1: #9dc8f7; --r2: #6aabf1; --r3: #338ced; --r4: #2370cd; --r5: #1757ac;
+          --h1: #0e3d7e; --h2: #1757ac; --h3: #2370cd; --h4: #338ced; --h5: #84b9f3; --h-ink-lo: #ffffff; --h-ink-hi: #ffffff; --h5-ink: #0b0b0b;
+          --box: #18293b; --box-line: #3f6893; --grid: #26323d; --axis: #44525f; } }
+  :root[data-theme="dark"] {
+          --c1: #338ced; --c2: #e76624; --c3: #00a888;
+          --r1: #9dc8f7; --r2: #6aabf1; --r3: #338ced; --r4: #2370cd; --r5: #1757ac;
+          --h1: #0e3d7e; --h2: #1757ac; --h3: #2370cd; --h4: #338ced; --h5: #84b9f3; --h-ink-lo: #ffffff; --h-ink-hi: #ffffff; --h5-ink: #0b0b0b;
+          --box: #18293b; --box-line: #3f6893; --grid: #26323d; --axis: #44525f; }
+
+  .tiles { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.95rem; display: grid; gap: 0.1rem; align-content: start; }
+  .tile .v { font-size: 1.5rem; font-weight: 700; line-height: 1.25; }
+  .tile .k { font-size: 0.8438rem; color: var(--muted); }
+  .card .tile, .pane .tile { background: var(--bg); }
+  header.page .tile .v { font-size: 1.8rem; }
+
+  .switch { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.9rem; min-width: 0; }
+  .pane { display: grid; gap: 0.8rem; min-width: 0; }
+  .js .pane-title { display: none; }
+  .no-js .pane + .pane { border-top: 1px solid var(--line); padding-top: 1rem; }
+  .viz { display: block; width: 100%; height: auto; font-family: var(--font-body); }
+  .viz text { fill: var(--ink); }
+  .viz .t-head { font-size: 11.5px; fill: var(--muted); }
+  .viz .t-main { font-size: 12.5px; font-weight: 700; }
+  .viz .t-sub { font-size: 11px; fill: var(--muted); }
+  .viz .t-axis { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .viz .grid { stroke: var(--grid); stroke-width: 1; fill: none; }
+  .viz .base { stroke: var(--axis); stroke-width: 1; fill: none; }
+  .box rect { fill: var(--box); stroke: var(--box-line); stroke-width: 1; }
+  .box:hover rect, .box:focus-visible rect { stroke: var(--ink); stroke-width: 1.5; }
+  .box:focus, .bar:focus, .pt:focus { outline: none; }
+  .layers-svg .arrow { stroke: var(--muted); stroke-width: 1.3; fill: none; }
+  .layers-svg .arrowhead { fill: var(--muted); }
+  .layers-svg .band { fill: none; stroke: var(--c2); stroke-width: 1.3; }
+  .tl2 { min-width: 760px; }
+  .bar text { font-size: 11.5px; font-weight: 500; pointer-events: none; fill: #ffffff; }
+  .bar.r1 rect { fill: var(--r1); } .bar.r2 rect { fill: var(--r2); } .bar.r3 rect { fill: var(--r3); }
+  .bar.r4 rect { fill: var(--r4); } .bar.r5 rect { fill: var(--r5); } .bar.whole rect { fill: var(--c2); }
+  .bar.r1 text, .bar.r2 text { fill: #0b0b0b; }
+  .bar:hover rect, .bar:focus-visible rect { stroke: var(--ink); stroke-width: 1.5; }
+  .sw.r1 { background: var(--r1); } .sw.r2 { background: var(--r2); } .sw.r3 { background: var(--r3); } .sw.r4 { background: var(--r4); }
+  .sw.r5 { background: var(--r5); } .sw.whole, .sw.c2 { background: var(--c2); } .sw.c1 { background: var(--c1); } .sw.c3 { background: var(--c3); }
+
+  .hbars { display: grid; gap: 0.5rem; }
+  .hb { display: grid; grid-template-columns: minmax(7.5rem, 12.5rem) minmax(0, 1fr); gap: 0.2rem 0.8rem; align-items: center; font-size: 0.875rem; }
+  .hb-n { overflow-wrap: anywhere; line-height: 1.35; }
+  .hb-n.mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+  .hb-t { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .hb-b { height: 14px; background: var(--c1); border-radius: 0 4px 4px 0; min-width: 2px; flex: none; }
+  .hb-v { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; }
+  .hb-k { color: var(--muted); font-weight: 400; font-size: 0.8125rem; }
+  .hb:hover .hb-b, .hb:focus-visible .hb-b { filter: brightness(1.12); }
+  @media (max-width: 34rem) { .hb { grid-template-columns: 1fr; } }
+
+  .segbar { display: flex; gap: 2px; height: 28px; }
+  .seg { border-radius: 4px; min-width: 6px; color: #ffffff; font-size: 0.8125rem; font-weight: 500; line-height: 28px; padding-left: 0.6rem; white-space: nowrap; overflow: visible; }
+  .seg.c1 { background: var(--c1); } .seg.c2 { background: var(--c2); padding: 0; } .seg.c3 { background: var(--c3); padding: 0; }
+  .names { display: grid; gap: 0.45rem; }
+  .names p { display: flex; flex-wrap: wrap; gap: 0.3rem 0.4rem; align-items: center; font-size: 0.875rem; }
+  .names .hint { color: var(--muted); font-size: 0.8125rem; margin-right: 0.3rem; }
+  code.nm { cursor: default; }
+
+  table.heat { min-width: 34rem; table-layout: fixed; }
+  table.heat th, table.heat td { border-bottom: none; padding: 0.3rem 0.35rem; }
+  table.heat thead th { white-space: normal; }
+  table.heat .lay { display: block; font-weight: 400; font-size: 0.75rem; color: var(--muted); }
+  table.heat th.n { text-align: center; }
+  td.hc { text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; border-radius: 6px; position: relative; height: 2.6rem; vertical-align: middle;
+          background-clip: padding-box; border: 2px solid var(--surface) !important; }
+  td.hc.none { color: var(--muted); font-weight: 400; }
+  td.hc.h1 { background-color: var(--h1); color: var(--h-ink-lo); } td.hc.h2 { background-color: var(--h2); color: var(--h-ink-lo); }
+  td.hc.h3 { background-color: var(--h3); color: var(--h-ink-lo); } td.hc.h4 { background-color: var(--h4); color: var(--h-ink-hi); }
+  td.hc.h5 { background-color: var(--h5); color: var(--h5-ink); }
+  td.hc .mk { position: absolute; top: 0; right: 0; width: 0; height: 0; border-top: 13px solid var(--c2); border-left: 13px solid transparent; border-top-right-radius: 4px; }
+  .sw.h1 { background: var(--h1); } .sw.h2 { background: var(--h2); } .sw.h3 { background: var(--h3); } .sw.h4 { background: var(--h4); } .sw.h5 { background: var(--h5); }
+  .sw.late { background: linear-gradient(225deg, var(--c2) 50%, var(--sunken) 50%); }
+
+  .scatter { max-width: 34rem; }
+  .scatter .dot { fill: var(--c1); stroke: var(--surface); stroke-width: 2; }
+  .scatter .hit { fill: transparent; }
+  .scatter .pt:hover .dot, .scatter .pt:focus-visible .dot { stroke: var(--ink); }
+  .scatter .fit { stroke: var(--muted); stroke-width: 2; fill: none; stroke-linecap: round; }
+  .scatter .t-fit { font-size: 11.5px; fill: var(--muted); }
+
+  table.cmp { min-width: 36rem; }
+  table.cmp td.n, table.cmp th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.barcell { min-width: 12rem; white-space: nowrap; }
+  td.barcell .mini { display: inline-block; height: 12px; background: var(--c1); border-radius: 0 4px 4px 0; vertical-align: middle; margin-right: 0.5rem; }
+  td.barcell .n { font-variant-numeric: tabular-nums; }
+  table.roles { min-width: 44rem; }
+  table.roles th[scope="row"] { font-family: var(--font-mono); font-size: 0.875rem; }
+  ol.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 0.6rem; }
+  ol.steps li { padding-left: 0.2rem; }
+  ol.steps strong { display: block; }
+  ol.steps span { color: var(--muted); font-size: 0.9375rem; }
+  .pair { align-items: start; }
+  .card .legend { margin-top: -0.2rem; }
+  .flow { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); counter-reset: flow; }
+  .flow .layer { position: relative; }
+  .lead strong { font-weight: 700; }
+  table.chg { min-width: 54rem; }
+  table.chg th[scope="row"] { white-space: nowrap; font-weight: 700; }
+  table.chg td { font-size: 0.9063rem; }
+  table.chg td.after { background: var(--par-bg); }
+  table.chg td.why { color: var(--muted); font-size: 0.875rem; }
+  table.chg thead th:nth-child(3) { color: var(--ink); font-weight: 700; }
+  .cnt { max-width: 46rem; min-width: 560px; }
+  #change > .tiles { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  ol.steps.bare { list-style: none; padding-left: 0; }
+  ol.steps.bare li { padding-left: 0; }
+  @media (max-width: 44rem) {
+    .swipe.mid { display: none; }
+    table.chg { min-width: 0; }
+    table.chg thead { display: none; }
+    table.chg, table.chg tbody, table.chg tr, table.chg th, table.chg td { display: block; }
+    table.chg tr { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+    table.chg tr:last-child { border-bottom: none; }
+    table.chg th[scope="row"], table.chg td { border-bottom: none; padding: 0.3rem 0.6rem; white-space: normal; }
+    table.chg td.after { border-radius: 6px; margin: 0.2rem 0; }
+    table.chg td::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--muted); }
+  }
+  .cnt .zone { fill: var(--sunken); opacity: 0.6; }
+  .cnt .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .cnt .ln.s1 { stroke: var(--c1); } .cnt .ln.s2 { stroke: var(--c2); } .cnt .ln.s3 { stroke: var(--c3); }
+  .cnt .mk { stroke: var(--surface); stroke-width: 2; }
+  .cnt .mk.s1 { fill: var(--c1); } .cnt .mk.s2 { fill: var(--c2); } .cnt .mk.s3 { fill: var(--c3); }
+  .cnt .t-lab { font-size: 11.5px; }
+  .cnt .t-axis.now { fill: var(--ink); font-weight: 700; }
+  .cnt .col { fill: var(--ink); fill-opacity: 0; }
+  .cnt .col:hover, .cnt .col:focus-visible { fill-opacity: 0.06; }
+  .cnt .col:focus { outline: none; }
+  section > h3 { margin-top: 0.4rem; }
+
+  .tag { display: inline-block; margin-left: 0.5rem; padding: 0 0.45rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.75rem; font-weight: 500;
+         color: var(--ink); background: var(--par-bg); white-space: nowrap; vertical-align: 0.08em; letter-spacing: 0; text-transform: none; }
+  .layers.sum { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+  h4.cut { margin: 0.3rem 0 -0.3rem; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+  .card .switch { background: none; border: none; padding: 0; }
+  .ways { min-width: 760px; }
+  .ways .hit { fill: transparent; }
+  .wb path { stroke: none; }
+  .wb.s1 path { fill: var(--c1); } .wb.s2 path { fill: var(--c2); } .wb.s3 path { fill: var(--c3); }
+  .wb text { font-size: 11px; font-variant-numeric: tabular-nums; }
+  .wb .pick { font-weight: 700; }
+  .wb:hover path, .wb:focus-visible path { filter: brightness(1.12); }
+  .wb:focus { outline: none; }
+  :root { --k-alone: #9c3d0c; --k-alone-ink: #ffffff; --k-wait: #aab3bc; --k-rest: #dfe4e9; --k-draft: #cce3fd; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-alone: #ffb48a; --k-alone-ink: #0b0b0b; --k-wait: #5b6875; --k-rest: #33404c; --k-draft: #0e3d7e; } }
+  :root[data-theme="dark"] { --k-alone: #ffb48a; --k-alone-ink: #0b0b0b; --k-wait: #5b6875; --k-rest: #33404c; --k-draft: #0e3d7e; }
+  .fz { min-width: 820px; }
+  .fz .t-lane { font-size: 11.5px; fill: var(--muted); }
+  .fz .t-note { font-size: 11px; fill: var(--muted); }
+  .fz .t-cap { font-size: 10.5px; fill: var(--muted); }
+  .fz .t-mark { font-size: 11.5px; font-weight: 700; }
+  .fz .t-total { font-size: 11.5px; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .fz .mark { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+  .fz .idle { stroke: var(--axis); stroke-width: 1.5; stroke-dasharray: 2 4; fill: none; }
+  .fb text { font-size: 11.5px; font-weight: 500; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .fb:focus { outline: none; }
+  .fb:hover rect, .fb:focus-visible rect { stroke: var(--ink); stroke-width: 1.5; }
+  .fb.k-session rect { fill: var(--c1); } .fb.k-session text { fill: #ffffff; }
+  .fb.k-checks rect, .fb.c-copies rect { fill: var(--c2); } .fb.k-checks text, .fb.c-copies text { fill: #0b0b0b; }
+  .fb.k-knockouts rect, .fb.c-knockouts rect { fill: var(--c3); } .fb.k-knockouts text, .fb.c-knockouts text { fill: #0b0b0b; }
+  .fb.k-wait rect { fill: var(--k-wait); } .fb.k-wait text { fill: #0b0b0b; }
+  .fb.k-program rect, .fb.c-rest rect { fill: var(--k-rest); } .fb.k-program text, .fb.c-rest text { fill: var(--ink); }
+  .fb.k-draft rect { fill: var(--k-draft); } .fb.k-draft text { fill: var(--ink); }
+  .fb.c-alone rect { fill: var(--k-alone); } .fb.c-alone text { fill: var(--k-alone-ink); }
+  .sw.k-session { background: var(--c1); } .sw.k-checks, .sw.c-copies { background: var(--c2); } .sw.k-knockouts { background: var(--c3); }
+  .sw.k-wait { background: var(--k-wait); } .sw.k-program, .sw.c-rest { background: var(--k-rest); } .sw.k-draft { background: var(--k-draft); } .sw.c-alone { background: var(--k-alone); }
+  table.fzt { min-width: 62rem; }
+  table.fzt td.n { font-weight: 700; text-align: right; min-width: 6.5rem; }
+  table.fzt th[scope="row"] { white-space: normal; min-width: 9.5rem; }
+  table.fzt th[scope="row"] .tag { margin-left: 0; margin-top: 0.25rem; display: table; }
+  #freeze > .tiles { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  @media (max-width: 44rem) { table.fzt { min-width: 0; } table.fzt td.n { text-align: left; } }
+  .scatter .pt.g1 .dot { fill: var(--c1); } .scatter .pt.g2 .dot { fill: var(--c2); } .scatter .pt.g3 .dot { fill: var(--c3); }
+  .sw.g1 { background: var(--c1); } .sw.g2 { background: var(--c2); } .sw.g3 { background: var(--c3); }
+
+  .fz.runs { min-width: 880px; }
+  .fz .t-run { font-size: 12px; font-weight: 700; }
+  .fz .mark.solid { stroke-dasharray: none; }
+  .fb.k-draft rect { fill: var(--k-draft); } .fb.k-draft text { fill: var(--ink); }
+  .fb.c-alone text { fill: var(--k-alone-ink); }
+  .lg.static { cursor: default; border: none; background: none; padding: 0 0.6rem 0 0; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; color: var(--muted); }
+  .lg.static .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+  td.barcell .mini.c2 { background: var(--c2); } td.barcell .mini.c3 { background: var(--c3); } td.barcell .mini.gray { background: var(--k-wait); }
+  td.barcell .na { color: var(--muted); font-size: 0.8125rem; }
+  .hb-b.gray { background: var(--k-wait); } .hb-b.c2 { background: var(--c2); } .hb-b.c3 { background: var(--c3); }
+  table.cmp th.grp { text-align: left; color: var(--muted); font-weight: 500; font-size: 0.8125rem; padding-top: 1rem; }
+  table.cmp td.v { font-weight: 700; }
+  table.cmp td.ok { background: var(--par-bg); }
+  table.stage td.barcell { min-width: 6.2rem; }
+  @media (max-width: 34rem) { .hb-t { flex-wrap: wrap; } .hb-v { white-space: normal; } }
+  table.stage { min-width: 60rem; } table.stage th[scope="row"] { white-space: normal; min-width: 11rem; font-weight: 500; }
+  table.stage td.why { color: var(--muted); font-size: 0.875rem; min-width: 14rem; }
+  table.stage tr.sum th[scope="row"], table.stage tr.sum td .n { font-weight: 700; }
+  table.q { min-width: 52rem; } table.q th[scope="row"] { white-space: normal; min-width: 12rem; font-weight: 500; }
+  table.q td, table.q th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.q td.t { text-align: left; white-space: normal; color: var(--muted); font-size: 0.875rem; }
+  .chg-list { display: grid; gap: 1rem; }
+  .chg-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem 1.1rem; display: grid; gap: 0.75rem; min-width: 0; }
+  .chg-card h3 { margin: 0; font-size: 1.0625rem; display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: baseline; }
+  .chg-card h3 .no { font-family: var(--font-mono); color: var(--muted); font-weight: 500; }
+  .chg-card .tag { margin-left: 0; }
+  .tag.time { background: var(--box); border-color: var(--box-line); }
+  .tag.none { background: none; color: var(--muted); }
+  .ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.7rem; }
+  .ba > div { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.9063rem; }
+  .ba > div.now { border-color: var(--box-line); background: var(--box); }
+  .ba .k { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.15rem; }
+  .eg { border-left: 3px solid var(--c1); padding: 0.1rem 0 0.1rem 0.8rem; font-size: 0.9063rem; display: grid; gap: 0.35rem; }
+  .eg .k { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+  .eg code, .eg pre { font-family: var(--font-mono); font-size: 0.8125rem; }
+  .eg pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sunken); border-radius: 6px; padding: 0.5rem 0.7rem; }
+  .verdict { font-size: 0.9063rem; } .verdict strong { font-weight: 700; }
+  p.fig { margin: 0; font-size: 0.875rem; color: var(--muted); }
+  .r1 { min-width: 760px; }
+  .r1 .d { stroke: var(--c1); stroke-width: 2.4; stroke-linecap: butt; }
+  .r1 .d.late { stroke: var(--ink); }
+  .sw.late-d { background: var(--ink); }
+  .r1 .t-row { font-size: 11.5px; font-weight: 700; }
+  .ar { min-width: 760px; }
+  .ar .t-row { font-size: 12px; font-weight: 700; }
+  .ar .t-lane { font-size: 10.5px; }
+  table.stage thead th, table.q thead th { white-space: normal; }
+  .hb.two { align-items: start; } .hb-2 { display: grid; gap: 3px; min-width: 0; }
+  .hb.two .hb-n .hb-k { display: block; }
+  .fb.k-wait text { fill: #0b0b0b; }
+  header.page .tile .v { font-size: 1.5rem; white-space: nowrap; }
+  header.page .tiles { grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); }
+  @media (max-width: 44rem) { table.stage, table.q { min-width: 0; } }
+  table.flake { min-width: 0; max-width: 34rem; } table.cmp .lay { display: block; font-weight: 400; font-size: 0.75rem; color: var(--muted); white-space: normal; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page">
+  <div class="eyebrow"><span>对象：nanolize 写首版的 author（draft job）</span><span>2026-11-30</span><span>分支 claude/scope-parallel-plan</span></div>
+  <h1>author 并行：改了什么，跑出来怎么样</h1>
+  <p class="lead">提交 <code>e4e8cdd0</code> 把<a href="../nanolize-scope-parallel-study/">调研页</a>里的方案实现了：parallel 开着时首版不再按依赖层写，scope 换了切法。
+  这一页逐条列出改动，再用 tqdm 和 detectron2 的八次全量运行看它们有没有生效、质量有没有变。
+  <strong>detectron2 写首版从 81 分钟降到 42–49 分钟，首版质量没有变差；tqdm 只有一个 scope，没有可加速的地方。</strong>
+  freeze 那一半见<a href="../nanolize-freeze-parallel-results/">freeze 并行的页面</a>。</p>
+  <div class="tiles"><div class="tile"><span class="v">81.3 → 41.7 分钟</span><span class="k">detectron2 写首版：改动前（两组）→ 现在（一组）</span></div><div class="tile"><span class="v">117.3 → 48.8 分钟</span><span class="k">detectron2 的 draft job，从开始到首版就绪</span></div><div class="tile"><span class="v">172.4 分钟</span><span class="k">同一批 author 会话按层排要这么久</span></div><div class="tile"><span class="v">15 → 0–3 个</span><span class="k">首版第一次面对全部封存检查时没过的个数</span></div></div>
+</header>
+
+<section id="changes">
+  <h2>改了什么</h2>
+  <p class="sub">八条。标“影响时间”的带实测或估算的图，标“影响效果”的带一个例子。每条最后一行是它在真实运行里有没有生效。</p>
+  <div class="chg-list"><article class="chg-card" id="c1"><h3><span class="no">1</span>parallel 开着时，首版不再按依赖层一层层写 <span class="tag time">影响时间</span></h3><div class="ba"><div><span class="k">改动前</span>主线按依赖层写：一层的 scope 同时写，写完合并，再写下一层。只有 controller 自己另作决定时，几层才会放进一组。detectron2 的 6–7 个 scope 是 5 层，几乎是一条链。</div><div class="now"><span class="k">现在</span>主线把所有 scope 放进一组同时写。scope 比 author 多时分两组，条件是两组比一组慢不到 15%（按 scope 大小估算）。parallel 关着时不变。</div></div><p class="fig">detectron2（author 并行那次运行）实测的 6 个 author 会话，按三种排法摆在同一条时间轴上。每条是一个 scope 的 author 会话。</p><div class="scroll tips"><svg class="viz fz ar" viewBox="0 0 1000 396" role="img" aria-label="同一批 author 会话的几种排法"><path class="grid" d="M96.0 26 V358.0"/><text class="t-axis" x="96.0" y="374.0" text-anchor="middle">0</text><path class="grid" d="M194.4 26 V358.0"/><text class="t-axis" x="194.4" y="374.0" text-anchor="middle">20</text><path class="grid" d="M292.9 26 V358.0"/><text class="t-axis" x="292.9" y="374.0" text-anchor="middle">40</text><path class="grid" d="M391.3 26 V358.0"/><text class="t-axis" x="391.3" y="374.0" text-anchor="middle">60</text><path class="grid" d="M489.8 26 V358.0"/><text class="t-axis" x="489.8" y="374.0" text-anchor="middle">80</text><path class="grid" d="M588.2 26 V358.0"/><text class="t-axis" x="588.2" y="374.0" text-anchor="middle">100</text><path class="grid" d="M686.7 26 V358.0"/><text class="t-axis" x="686.7" y="374.0" text-anchor="middle">120</text><path class="grid" d="M785.1 26 V358.0"/><text class="t-axis" x="785.1" y="374.0" text-anchor="middle">140</text><path class="grid" d="M883.6 26 V358.0"/><text class="t-axis" x="883.6" y="374.0" text-anchor="middle">160</text><path class="grid" d="M982.0 26 V358.0"/><text class="t-axis" x="982.0" y="374.0" text-anchor="middle">180</text><text class="t-axis" x="982.0" y="390.0" text-anchor="end">分钟（只算 author 会话，不含合并）</text><text class="t-row" x="6" y="20.0">按依赖层，一层写完再写下一层（改动前主线的排法）</text><text class="t-lane" x="88" y="39.5" text-anchor="end">scope 1</text><g class="fb k-session" tabindex="0" data-tip="scope-1：写了 31.1 分钟，从第 0.0 分钟开始"><rect x="96.0" y="30.0" width="152.4" height="11" rx="2"/></g><text class="t-lane" x="88" y="52.5" text-anchor="end">scope 2</text><g class="fb k-session" tabindex="0" data-tip="scope-2：写了 30.7 分钟，从第 31.1 分钟开始"><rect x="249.2" y="43.0" width="150.1" height="11" rx="2"/></g><text class="t-lane" x="88" y="65.5" text-anchor="end">scope 3</text><g class="fb k-session" tabindex="0" data-tip="scope-3：写了 36.3 分钟，从第 31.1 分钟开始"><rect x="249.2" y="56.0" width="177.9" height="11" rx="2"/></g><text class="t-lane" x="88" y="78.5" text-anchor="end">scope 4</text><g class="fb k-session" tabindex="0" data-tip="scope-4：写了 35.6 分钟，从第 67.4 分钟开始"><rect x="427.9" y="69.0" width="174.3" height="11" rx="2"/></g><text class="t-lane" x="88" y="91.5" text-anchor="end">scope 5</text><g class="fb k-session" tabindex="0" data-tip="scope-5：写了 30.4 分钟，从第 103.0 分钟开始"><rect x="603.1" y="82.0" width="148.7" height="11" rx="2"/></g><text class="t-lane" x="88" y="104.5" text-anchor="end">scope 6</text><g class="fb k-session" tabindex="0" data-tip="scope-6：写了 39.0 分钟，从第 133.4 分钟开始"><rect x="752.6" y="95.0" width="191.3" height="11" rx="2"/></g><path class="mark" d="M944.7 26.0 V110.0"/><text class="t-mark" x="939.7" y="40.0" text-anchor="end">写完 172.4</text><text class="t-row" x="6" y="142.0">一组，但最多 4 个 author 同时（改动前的上限）</text><text class="t-lane" x="88" y="161.5" text-anchor="end">scope 1</text><g class="fb k-session" tabindex="0" data-tip="scope-1：写了 31.1 分钟，从第 0.0 分钟开始"><rect x="96.0" y="152.0" width="152.4" height="11" rx="2"/></g><text class="t-lane" x="88" y="174.5" text-anchor="end">scope 2</text><g class="fb k-session" tabindex="0" data-tip="scope-2：写了 30.7 分钟，从第 0.0 分钟开始"><rect x="96.0" y="165.0" width="150.1" height="11" rx="2"/></g><text class="t-lane" x="88" y="187.5" text-anchor="end">scope 3</text><g class="fb k-session" tabindex="0" data-tip="scope-3：写了 36.3 分钟，从第 0.0 分钟开始"><rect x="96.0" y="178.0" width="177.9" height="11" rx="2"/></g><text class="t-lane" x="88" y="200.5" text-anchor="end">scope 4</text><g class="fb k-session" tabindex="0" data-tip="scope-4：写了 35.6 分钟，从第 0.0 分钟开始"><rect x="96.0" y="191.0" width="174.3" height="11" rx="2"/></g><text class="t-lane" x="88" y="213.5" text-anchor="end">scope 5</text><g class="fb k-session" tabindex="0" data-tip="scope-5：写了 30.4 分钟，从第 30.7 分钟开始"><rect x="246.9" y="204.0" width="148.7" height="11" rx="2"/></g><text class="t-lane" x="88" y="226.5" text-anchor="end">scope 6</text><g class="fb k-session" tabindex="0" data-tip="scope-6：写了 39.0 分钟，从第 31.1 分钟开始"><rect x="249.2" y="217.0" width="191.3" height="11" rx="2"/></g><path class="mark" d="M441.3 148.0 V232.0"/><text class="t-mark" x="446.3" y="162.0" text-anchor="start">写完 70.2</text><text class="t-row" x="6" y="264.0">一组，8 个 author 同时（现在；这次运行实际这样写）</text><text class="t-lane" x="88" y="283.5" text-anchor="end">scope 1</text><g class="fb k-session" tabindex="0" data-tip="scope-1：写了 31.1 分钟，从第 0.0 分钟开始"><rect x="96.0" y="274.0" width="152.4" height="11" rx="2"/></g><text class="t-lane" x="88" y="296.5" text-anchor="end">scope 2</text><g class="fb k-session" tabindex="0" data-tip="scope-2：写了 30.7 分钟，从第 0.0 分钟开始"><rect x="96.0" y="287.0" width="150.1" height="11" rx="2"/></g><text class="t-lane" x="88" y="309.5" text-anchor="end">scope 3</text><g class="fb k-session" tabindex="0" data-tip="scope-3：写了 36.3 分钟，从第 0.0 分钟开始"><rect x="96.0" y="300.0" width="177.9" height="11" rx="2"/></g><text class="t-lane" x="88" y="322.5" text-anchor="end">scope 4</text><g class="fb k-session" tabindex="0" data-tip="scope-4：写了 35.6 分钟，从第 0.0 分钟开始"><rect x="96.0" y="313.0" width="174.3" height="11" rx="2"/></g><text class="t-lane" x="88" y="335.5" text-anchor="end">scope 5</text><g class="fb k-session" tabindex="0" data-tip="scope-5：写了 30.4 分钟，从第 0.0 分钟开始"><rect x="96.0" y="326.0" width="148.7" height="11" rx="2"/></g><text class="t-lane" x="88" y="348.5" text-anchor="end">scope 6</text><g class="fb k-session" tabindex="0" data-tip="scope-6：写了 39.0 分钟，从第 0.0 分钟开始"><rect x="96.0" y="339.0" width="191.3" height="11" rx="2"/></g><path class="mark" d="M288.1 270.0 V354.0"/><text class="t-mark" x="293.1" y="284.0" text-anchor="start">写完 39.0</text></svg></div><p class="verdict"><strong>生效。</strong>实测：改动前 detectron2 的首版用了 81.3 分钟（旧 main 上是 controller 自己排成 4 + 2 两组，不是主线的按层）；现在主线直接一组写，41.7、48.5、46.8 分钟。同一批会话按层排要 172.4 分钟。</p></article><article class="chg-card" id="c2"><h3><span class="no">2</span>程序把几种排法的估算交给 controller <span class="tag">影响效果</span></h3><div class="ba"><div><span class="k">改动前</span>controller 只知道 scope 之间谁依赖谁。要不要跨层同时写、分几组，得它自己算。</div><div class="now"><span class="k">现在</span>上下文里多了 <code>first_implementation.ways</code>：按层、一组、两组各要多少分钟，各有多少 scope 之间的 import 是“盲写”的（写的时候看不到对方的代码），并标出主线会用哪一种。</div></div><div class="eg"><span class="k">例子：修复后那次 detectron2 运行，controller 拿到的三种排法</span><div class="scroll"><table class="cmp flake"><thead><tr><th>排法</th><th class="n">估算分钟</th><th class="n">盲写的 import</th><th>主线</th></tr></thead><tbody><tr><th scope="row">按层（5 层）</th><td class="n">183</td><td class="n">0%</td><td></td></tr><tr><th scope="row">两组</th><td class="n">68</td><td class="n">70%</td><td></td></tr><tr><th scope="row">一组</th><td class="n v">39</td><td class="n">100%</td><td class="ok">用这个</td></tr></tbody></table></div><p>controller 的决定（原文）：</p><pre>Take the mainline's first implementation as planned: one split group of all seven scopes (estimated 39 minutes against 183 for the layers).</pre><p>实际 46.8 分钟。改动前（旧 main）的 controller 要自己想出来：</p><pre>write the six scopes in two split groups (1-4 at once at max_agents 4, then 5-6 on that candidate) instead of five sequential layers</pre></div><p class="verdict"><strong>生效。</strong>三次新运行里 controller 都直接采用了主线的一组，估算 39 分钟，实际 42–49 分钟。</p></article><article class="chg-card" id="c3"><h3><span class="no">3</span>同时的 author 上限从 4 个加到 8 个 <span class="tag time">影响时间</span></h3><div class="ba"><div><span class="k">改动前</span><code>parallel.max_agents</code> 默认 4。6 个 scope 放进一组也只能 4 个先写，剩下的排队。</div><div class="now"><span class="k">现在</span>默认 8。detectron2 的 6–7 个 scope 可以真正同时写。</div></div><p class="fig">同一批 6 个会话：4 个 author 的池要 70.2 分钟，8 个要 39.0 分钟（见第 1 条的图）。同时写得多，单个会话有没有变慢？每个 author 会话的输出速度（token / 秒）：</p><div class="scroll"><table class="cmp flake"><thead><tr><th>运行</th><th>同时写的 author</th><th class="n">每个会话的输出速度</th></tr></thead><tbody><tr><th scope="row">改动前（旧 main）</th><td>4 个同时（第一组）</td><td class="n">95 – 104</td></tr><tr><th scope="row">author 并行</th><td>6 个同时</td><td class="n">96 – 104</td></tr><tr><th scope="row">两项都有（带缺陷）</th><td>7 个同时</td><td class="n">96 – 108</td></tr><tr><th scope="row">两项都有（修复后）</th><td>7 个同时</td><td class="n">88 – 103</td></tr></tbody></table></div><p class="verdict"><strong>生效，而且会话之间没有互相拖慢。</strong>7 个同时写和 4 个同时写，单个会话的输出速度在同一范围。</p></article><article class="chg-card" id="c4"><h3><span class="no">4</span>开关：parallel.layers <span class="tag none">开关</span></h3><div class="ba"><div><span class="k">改动前</span>没有这个开关。</div><div class="now"><span class="k">现在</span><code>parallel.layers: true</code> 保留按层写（原来的做法）；默认 false。parallel 关着时这个开关不起作用，照旧一个接一个。</div></div><p class="verdict">这几次运行都用默认值，没有跑过 <code>layers: true</code> 的对照。</p></article><article class="chg-card" id="c5"><h3><span class="no">5</span>只有一个 scope 时，交给一个 author <span class="tag">影响效果</span></h3><div class="ba"><div><span class="k">改动前</span>controller 可以把一个 scope 拆开，让几个 author 同时写。</div><div class="now"><span class="k">现在</span>提示里写明：只有一个 scope 的选择留给一个 author，不要拆成几次调用。这是提示里的一句话，不是程序的硬限制。</div></div><div class="eg"><span class="k">例子：tqdm（1 个 scope，45,815 token）</span><p>调研里量过：把这样一个 scope 拆给 4 个 author，比一个 author 写得更久，token 是 5 倍。现在四次 tqdm 运行里 controller 都交给了一个 author。其中一次的决定（原文）：</p><pre>The selection is a single scope (scope-1), so one author writes it whole, as the mainline's advice.step does; I am not splitting it.</pre></div><p class="verdict"><strong>生效。</strong>tqdm 的首版都是一次 author 调用，22.1–38.9 分钟。</p></article><article class="chg-card" id="c6"><h3><span class="no">6</span>scope 的新切法 <span class="tag time">影响时间</span></h3><div class="ba"><div><span class="k">改动前</span>一个功能组放进“最后填的那个 scope”，放不下就新开一个：只依赖第一个 scope 的东西也可能排到第三层。超过上限的组切成几段后，一段接一段写，不管它们之间有没有 import。</div><div class="now"><span class="k">现在</span>功能组放进它能写的最早一层；很小的 scope 并进别的 scope；切段时被别人 import 的文件先切，一段只排在它 import 的段之后。plan 里记下自己是按哪种规则切的，旧 plan 照旧切。</div></div><p class="fig">调研用的 10 份 plan，按旧规则和新规则各切一次：按层写的估算分钟（灰：旧切法，蓝：新切法）。</p><div class="hbars"><div class="hb two" tabindex="0"><span class="hb-n">click<span class="hb-k">2 个 scope，2 层 → 2 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:9.4%"></span><span class="hb-v">66 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:9.4%"></span><span class="hb-v">66 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">LongLive<span class="hb-k">3 个 scope，3 层 → 2 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:13.7%"></span><span class="hb-v">96 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:10.2%"></span><span class="hb-v">71 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">detectron2 core<span class="hb-k">3 个 scope，3 层 → 3 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:15.9%"></span><span class="hb-v">111 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:15.9%"></span><span class="hb-v">111 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">werkzeug<span class="hb-k">4 个 scope，4 层 → 3 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:18.9%"></span><span class="hb-v">132 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:16.3%"></span><span class="hb-v">114 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">llm-awq<span class="hb-k">4 个 scope，4 层 → 3 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:20.2%"></span><span class="hb-v">141 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:16.0%"></span><span class="hb-v">112 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">rich<span class="hb-k">7 → 6 个 scope，5 层 → 4 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:24.2%"></span><span class="hb-v">169 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:20.5%"></span><span class="hb-v">143 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">detectron2 全量<span class="hb-k">6 → 7 个 scope，5 层 → 5 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:26.9%"></span><span class="hb-v">188 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:24.8%"></span><span class="hb-v">173 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">nerfstudio<span class="hb-k">8 → 9 个 scope，8 层 → 6 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:40.2%"></span><span class="hb-v">281 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:30.2%"></span><span class="hb-v">211 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">eslint<span class="hb-k">14 → 13 个 scope，7 层 → 5 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:39.2%"></span><span class="hb-v">274 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:31.5%"></span><span class="hb-v">220 分钟</span></span></span></div><div class="hb two" tabindex="0"><span class="hb-n">llama.cpp<span class="hb-k">14 个 scope，14 层 → 8 层</span></span><span class="hb-2"><span class="hb-t"><span class="hb-b gray" style="width:70.0%"></span><span class="hb-v">489 分钟</span></span><span class="hb-t"><span class="hb-b" style="width:47.7%"></span><span class="hb-v">333 分钟</span></span></span></div></div><p class="verdict"><strong>离线生效，真实运行里现在体现不出来。</strong>层数少了，按层写就快。但 parallel 开着时首版已经是一组写完（第 1 条），层数不再决定用时；这条只在 <code>parallel.layers: true</code> 或 scope 比 author 多、要分两组时影响时间。</p></article><article class="chg-card" id="c7"><h3><span class="no">7</span>C / C++ 文件的 #include 算作依赖 <span class="tag">影响效果</span></h3><div class="ba"><div><span class="k">改动前</span>切段时只看 Python、JavaScript 这类语言的 import。C / C++ 文件之间没有依赖信息，按路径顺序一段接一段写。</div><div class="now"><span class="k">现在</span>plan 记下 C / C++ 文件 <code>#include "..."</code> 了谁；头文件排在包含它的文件之前，互不包含的段可以同时写。</div></div><div class="eg"><span class="k">例子：llama.cpp（14 个 scope）</span><p>旧切法下 14 个 scope 是一条 14 层的链，按层写估算 489 分钟。算上 #include 之后是 8 层，最后一层 6 个 scope 可以同时写，估算 333 分钟。</p></div><p class="verdict"><strong>离线生效。</strong>这次没有重跑 llama.cpp；detectron2 的 plan 里记了 9 个 C++ 文件的包含关系。</p></article><article class="chg-card" id="c8"><h3><span class="no">8</span>清单里的功能互相依赖成环时，plan 给出警告 <span class="tag">影响效果</span></h3><div class="ba"><div><span class="k">改动前</span>几个功能互相依赖成环时，谁先写由它们在清单里的先后决定，plan 什么也不说。调研里见过：只调换清单顺序，切法就变了。</div><div class="now"><span class="k">现在</span>plan 的 warnings 里写出哪几个功能成环、先后由清单顺序决定。</div></div><div class="eg"><span class="k">警告的原文</span><pre>These capabilities build on each other in a circle (parent, depends_on), so the manifest's order decides which of them is written first: …</pre></div><p class="verdict"><strong>这几次运行里没有触发。</strong>四次新运行的 plan 都没有成环的功能。</p></article></div>
+</section>
+
+<section id="timeline">
+  <h2>改动前后的时间线</h2>
+  <p class="sub">draft job 写首版，主 job 同时做 freeze，封存后主 job 导入首版。改动前的 detectron2 只有旧 main 上的一次运行；后三次都带 author 并行，其中“两项都有”的两次还带 freeze 并行。</p>
+  <div class="switch"><div class="legend" role="group" aria-label="选仓库"><span class="hint">仓库</span><button class="lg" type="button" aria-pressed="true" data-show="d2">detectron2</button><button class="lg" type="button" aria-pressed="false" data-show="tq">tqdm</button></div><div class="pane" data-pane="d2"><h3 class="pane-title">detectron2</h3><p class="fig">每次运行：上面是每个 scope 的 author 会话，中间一行是 draft job 的步骤，下面一行是同时在跑的主 job 的 freeze。实线是首版就绪。首版就绪比 freeze 结束早，首版就不在关键路径上。</p><div class="scroll tips"><svg class="viz fz runs" viewBox="0 0 1000 682" role="img" aria-label="detectron2 四次运行里 draft job 的时间线"><path class="grid" d="M96.0 32 V644"/><text class="t-axis" x="96.0" y="660" text-anchor="middle">0</text><path class="grid" d="M148.1 32 V644"/><text class="t-axis" x="148.1" y="660" text-anchor="middle">10</text><path class="grid" d="M200.2 32 V644"/><text class="t-axis" x="200.2" y="660" text-anchor="middle">20</text><path class="grid" d="M252.4 32 V644"/><text class="t-axis" x="252.4" y="660" text-anchor="middle">30</text><path class="grid" d="M304.5 32 V644"/><text class="t-axis" x="304.5" y="660" text-anchor="middle">40</text><path class="grid" d="M356.6 32 V644"/><text class="t-axis" x="356.6" y="660" text-anchor="middle">50</text><path class="grid" d="M408.7 32 V644"/><text class="t-axis" x="408.7" y="660" text-anchor="middle">60</text><path class="grid" d="M460.8 32 V644"/><text class="t-axis" x="460.8" y="660" text-anchor="middle">70</text><path class="grid" d="M512.9 32 V644"/><text class="t-axis" x="512.9" y="660" text-anchor="middle">80</text><path class="grid" d="M565.1 32 V644"/><text class="t-axis" x="565.1" y="660" text-anchor="middle">90</text><path class="grid" d="M617.2 32 V644"/><text class="t-axis" x="617.2" y="660" text-anchor="middle">100</text><path class="grid" d="M669.3 32 V644"/><text class="t-axis" x="669.3" y="660" text-anchor="middle">110</text><path class="grid" d="M721.4 32 V644"/><text class="t-axis" x="721.4" y="660" text-anchor="middle">120</text><path class="grid" d="M773.5 32 V644"/><text class="t-axis" x="773.5" y="660" text-anchor="middle">130</text><path class="grid" d="M825.6 32 V644"/><text class="t-axis" x="825.6" y="660" text-anchor="middle">140</text><path class="grid" d="M877.8 32 V644"/><text class="t-axis" x="877.8" y="660" text-anchor="middle">150</text><path class="grid" d="M929.9 32 V644"/><text class="t-axis" x="929.9" y="660" text-anchor="middle">160</text><path class="grid" d="M982.0 32 V644"/><text class="t-axis" x="982.0" y="660" text-anchor="middle">170</text><text class="t-axis" x="982.0" y="676" text-anchor="end">从主 job 开始算的分钟</text><text class="t-run" x="6" y="26.0">detectron2 · 改动前（旧 main）</text><text class="t-lane" x="229.7" y="26.0">33ad9e91 · 开性能验收</text><text class="t-lane" x="88" y="73.0" text-anchor="end">6 个 scope</text><g class="fb k-session" tabindex="0" data-tip="scope-1：author 写首版 29.0 分钟，从第 6.4 分钟开始"><rect x="129.5" y="36.0" width="150.3" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-2：author 写首版 33.9 分钟，从第 6.4 分钟开始"><rect x="129.5" y="47.0" width="176.1" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-3：author 写首版 28.9 分钟，从第 6.4 分钟开始"><rect x="129.5" y="58.0" width="149.7" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-4：author 写首版 43.3 分钟，从第 6.4 分钟开始"><rect x="129.5" y="69.0" width="224.7" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-5：author 写首版 33.2 分钟，从第 51.6 分钟开始"><rect x="365.0" y="80.0" width="172.0" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-6：author 写首版 34.7 分钟，从第 51.6 分钟开始"><rect x="365.0" y="91.0" width="179.9" height="9" rx="2"/></g><text class="t-lane" x="88" y="120.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，4.2 分钟，从第 -0.1 分钟开始"><rect x="96.0" y="108.0" width="20.1" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，45.2 分钟，从第 6.4 分钟开始"><rect x="129.5" y="108.0" width="234.3" height="16" rx="2.5"/><text x="133.5" y="120.0">写首版 45.2</text></g><g class="fb k-session" tabindex="0" data-tip="draft job：第 2 组，36.1 分钟，从第 51.6 分钟开始"><rect x="365.0" y="108.0" width="187.2" height="16" rx="2.5"/><text x="369.0" y="120.0">第 2 组 36.1</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，1.9 分钟，从第 87.9 分钟开始"><rect x="554.1" y="108.0" width="9.0" height="16" rx="2.5"/></g><g class="fb k-draft" tabindex="0" data-tip="draft job：修复，22.5 分钟，从第 92.6 分钟开始"><rect x="578.6" y="108.0" width="116.2" height="16" rx="2.5"/><text x="582.6" y="120.0">修复 22.5</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，1.4 分钟，从第 115.1 分钟开始"><rect x="696.1" y="108.0" width="6.4" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="141.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：164.1 分钟后封存，然后导入首版"><rect x="96.0" y="129.0" width="854.2" height="16" rx="2.5"/><text x="100.0" y="141.0">freeze 164.1</text></g><path class="mark solid" d="M704.5 32.0 V147.0"/><text class="t-mark" x="709.5" y="42.0" text-anchor="start">首版就绪 116.8</text><text class="t-run" x="6" y="183.0">detectron2 · author 并行</text><text class="t-lane" x="194.4" y="183.0">e4e8cdd0 · 不开性能验收</text><text class="t-lane" x="88" y="230.0" text-anchor="end">6 个 scope</text><g class="fb k-session" tabindex="0" data-tip="scope-1：author 写首版 31.1 分钟，从第 4.9 分钟开始"><rect x="121.4" y="193.0" width="161.4" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-2：author 写首版 30.7 分钟，从第 4.9 分钟开始"><rect x="121.4" y="204.0" width="159.0" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-3：author 写首版 36.3 分钟，从第 4.9 分钟开始"><rect x="121.4" y="215.0" width="188.4" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-4：author 写首版 35.6 分钟，从第 4.9 分钟开始"><rect x="121.4" y="226.0" width="184.6" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-5：author 写首版 30.4 分钟，从第 4.9 分钟开始"><rect x="121.4" y="237.0" width="157.5" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-6：author 写首版 39.0 分钟，从第 4.9 分钟开始"><rect x="121.4" y="248.0" width="202.6" height="9" rx="2"/></g><text class="t-lane" x="88" y="277.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，3.5 分钟，从第 -0.1 分钟开始"><rect x="96.0" y="265.0" width="16.6" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，41.7 分钟，从第 4.9 分钟开始"><rect x="121.4" y="265.0" width="216.1" height="16" rx="2.5"/><text x="125.4" y="277.0">写首版 41.7</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，1.4 分钟，从第 46.7 分钟开始"><rect x="339.5" y="265.0" width="6.1" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="298.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：113.1 分钟后封存，然后导入首版"><rect x="96.0" y="286.0" width="588.5" height="16" rx="2.5"/><text x="100.0" y="298.0">freeze 113.1</text></g><path class="mark solid" d="M347.7 189.0 V304.0"/><text class="t-mark" x="352.7" y="199.0" text-anchor="start">首版就绪 48.3</text><text class="t-run" x="6" y="340.0">detectron2 · 两项都有（带缺陷）</text><text class="t-lane" x="229.7" y="340.0">960a5e66 · 开性能验收</text><text class="t-lane" x="88" y="392.5" text-anchor="end">7 个 scope</text><g class="fb k-session" tabindex="0" data-tip="scope-1：author 写首版 28.4 分钟，从第 5.2 分钟开始"><rect x="122.8" y="350.0" width="147.0" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-2：author 写首版 31.4 分钟，从第 5.2 分钟开始"><rect x="122.8" y="361.0" width="163.1" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-3：author 写首版 38.4 分钟，从第 5.2 分钟开始"><rect x="122.8" y="372.0" width="199.5" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-4：author 写首版 23.7 分钟，从第 5.2 分钟开始"><rect x="122.8" y="383.0" width="122.5" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-5：author 写首版 43.2 分钟，从第 5.2 分钟开始"><rect x="122.8" y="394.0" width="224.2" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-6：author 写首版 45.7 分钟，从第 5.2 分钟开始"><rect x="122.8" y="405.0" width="237.2" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-7：author 写首版 18.4 分钟，从第 5.2 分钟开始"><rect x="122.8" y="416.0" width="94.9" height="9" rx="2"/></g><text class="t-lane" x="88" y="445.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，4.6 分钟，从第 -0.2 分钟开始"><rect x="96.0" y="433.0" width="21.8" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，48.5 分钟，从第 5.2 分钟开始"><rect x="122.8" y="433.0" width="251.5" height="16" rx="2.5"/><text x="126.8" y="445.0">写首版 48.5</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，1.0 分钟，从第 53.7 分钟开始"><rect x="376.0" y="433.0" width="4.1" height="16" rx="2.5"/></g><g class="fb k-draft" tabindex="0" data-tip="draft job：修复，7.7 分钟，从第 55.3 分钟开始"><rect x="384.3" y="433.0" width="39.3" height="16" rx="2.5"/><text x="388.3" y="445.0">7.7</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.5 分钟，从第 63.4 分钟开始"><rect x="426.4" y="433.0" width="1.6" height="16" rx="2.5"/></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.9 分钟，从第 63.9 分钟开始"><rect x="429.0" y="433.0" width="3.6" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="466.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：111.6 分钟后封存，然后导入首版"><rect x="96.0" y="454.0" width="580.6" height="16" rx="2.5"/><text x="100.0" y="466.0">freeze 111.6</text></g><path class="mark solid" d="M434.5 346.0 V472.0"/><text class="t-mark" x="439.5" y="356.0" text-anchor="start">首版就绪 64.9</text><text class="t-run" x="6" y="508.0">detectron2 · 两项都有（修复后）</text><text class="t-lane" x="229.7" y="508.0">c1c5ed3a · 开性能验收</text><text class="t-lane" x="88" y="560.5" text-anchor="end">7 个 scope</text><g class="fb k-session" tabindex="0" data-tip="scope-1：author 写首版 34.8 分钟，从第 2.3 分钟开始"><rect x="108.1" y="518.0" width="180.6" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-2：author 写首版 44.1 分钟，从第 2.3 分钟开始"><rect x="108.1" y="529.0" width="228.9" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-3：author 写首版 32.8 分钟，从第 2.3 分钟开始"><rect x="108.1" y="540.0" width="170.0" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-4：author 写首版 34.3 分钟，从第 2.3 分钟开始"><rect x="108.1" y="551.0" width="177.8" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-5：author 写首版 14.6 分钟，从第 2.3 分钟开始"><rect x="108.1" y="562.0" width="75.4" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-6：author 写首版 36.9 分钟，从第 2.3 分钟开始"><rect x="108.1" y="573.0" width="191.6" height="9" rx="2"/></g><g class="fb k-session" tabindex="0" data-tip="scope-7：author 写首版 35.6 分钟，从第 2.3 分钟开始"><rect x="108.1" y="584.0" width="184.6" height="9" rx="2"/></g><g class="fb c-alone" tabindex="0" data-tip="scope-6：author 重写 24.5 分钟，从第 49.1 分钟开始"><rect x="352.0" y="573.0" width="127.0" height="9" rx="2"/></g><text class="t-lane" x="88" y="613.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，1.9 分钟，从第 -0.5 分钟开始"><rect x="96.0" y="601.0" width="6.2" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，46.8 分钟，从第 2.3 分钟开始"><rect x="108.1" y="601.0" width="242.7" height="16" rx="2.5"/><text x="112.1" y="613.0">写首版 46.8</text></g><g class="fb c-alone" tabindex="0" data-tip="draft job：重写，24.5 分钟，从第 49.1 分钟开始"><rect x="352.0" y="601.0" width="126.8" height="16" rx="2.5"/><text x="356.0" y="613.0">重写 24.5</text></g><text class="t-lane" x="88" y="634.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：71.0 分钟后封存，然后导入首版"><rect x="96.0" y="622.0" width="369.3" height="16" rx="2.5"/><text x="100.0" y="634.0">freeze 71.0</text></g><path class="mark solid" d="M482.1 514.0 V640.0"/><text class="t-mark" x="487.1" y="524.0" text-anchor="start">首版就绪 74.1</text></svg></div><div class="legend" aria-hidden="true"><span class="lg static"><span class="sw k-session"></span>author 写首版（一条一个 scope）</span><span class="lg static"><span class="sw c-alone"></span>author 重写一个 scope</span><span class="lg static"><span class="sw k-draft"></span>author 修复</span><span class="lg static"><span class="sw k-checks"></span>抓 baseline、全量对比</span><span class="lg static"><span class="sw k-wait"></span>主 job 的 freeze</span></div></div><div class="pane" data-pane="tq"><h3 class="pane-title">tqdm</h3><p class="fig">每次运行：上面是每个 scope 的 author 会话，中间一行是 draft job 的步骤，下面一行是同时在跑的主 job 的 freeze。实线是首版就绪。首版就绪比 freeze 结束早，首版就不在关键路径上。</p><div class="scroll tips"><svg class="viz fz runs" viewBox="0 0 1000 440" role="img" aria-label="tqdm 四次运行里 draft job 的时间线"><path class="grid" d="M96.0 32 V402"/><text class="t-axis" x="96.0" y="418" text-anchor="middle">0</text><path class="grid" d="M159.3 32 V402"/><text class="t-axis" x="159.3" y="418" text-anchor="middle">5</text><path class="grid" d="M222.6 32 V402"/><text class="t-axis" x="222.6" y="418" text-anchor="middle">10</text><path class="grid" d="M285.9 32 V402"/><text class="t-axis" x="285.9" y="418" text-anchor="middle">15</text><path class="grid" d="M349.1 32 V402"/><text class="t-axis" x="349.1" y="418" text-anchor="middle">20</text><path class="grid" d="M412.4 32 V402"/><text class="t-axis" x="412.4" y="418" text-anchor="middle">25</text><path class="grid" d="M475.7 32 V402"/><text class="t-axis" x="475.7" y="418" text-anchor="middle">30</text><path class="grid" d="M539.0 32 V402"/><text class="t-axis" x="539.0" y="418" text-anchor="middle">35</text><path class="grid" d="M602.3 32 V402"/><text class="t-axis" x="602.3" y="418" text-anchor="middle">40</text><path class="grid" d="M665.6 32 V402"/><text class="t-axis" x="665.6" y="418" text-anchor="middle">45</text><path class="grid" d="M728.9 32 V402"/><text class="t-axis" x="728.9" y="418" text-anchor="middle">50</text><path class="grid" d="M792.1 32 V402"/><text class="t-axis" x="792.1" y="418" text-anchor="middle">55</text><path class="grid" d="M855.4 32 V402"/><text class="t-axis" x="855.4" y="418" text-anchor="middle">60</text><path class="grid" d="M918.7 32 V402"/><text class="t-axis" x="918.7" y="418" text-anchor="middle">65</text><path class="grid" d="M982.0 32 V402"/><text class="t-axis" x="982.0" y="418" text-anchor="middle">70</text><text class="t-axis" x="982.0" y="434" text-anchor="end">从主 job 开始算的分钟</text><text class="t-run" x="6" y="26.0">tqdm · 改动前</text><text class="t-lane" x="108.7" y="26.0">b082f148 · 不开性能验收</text><text class="t-lane" x="88" y="45.5" text-anchor="end">1 个 scope</text><g class="fb k-session" tabindex="0" data-tip="scope-1：author 写首版 22.1 分钟，从第 0.8 分钟开始"><rect x="106.3" y="36.0" width="279.5" height="9" rx="2"/></g><text class="t-lane" x="88" y="65.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，0.8 分钟，从第 -0.5 分钟开始"><rect x="96.0" y="53.0" width="2.8" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，22.1 分钟，从第 0.8 分钟开始"><rect x="106.3" y="53.0" width="279.3" height="16" rx="2.5"/><text x="110.3" y="65.0">写首版 22.1</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.4 分钟，从第 23.1 分钟开始"><rect x="387.9" y="53.0" width="3.6" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="86.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：35.9 分钟后封存，然后导入首版"><rect x="96.0" y="74.0" width="453.9" height="16" rx="2.5"/><text x="100.0" y="86.0">freeze 35.9</text></g><path class="mark solid" d="M392.8 32.0 V92.0"/><text class="t-mark" x="397.8" y="42.0" text-anchor="start">首版就绪 23.4</text><text class="t-run" x="6" y="128.0">tqdm · author 并行</text><text class="t-lane" x="149.0" y="128.0">e4e8cdd0 · 不开性能验收</text><text class="t-lane" x="88" y="147.5" text-anchor="end">1 个 scope</text><g class="fb k-session" tabindex="0" data-tip="whole selection：author 写首版 28.4 分钟，从第 0.2 分钟开始"><rect x="98.6" y="138.0" width="358.5" height="9" rx="2"/></g><text class="t-lane" x="88" y="167.0" text-anchor="end">draft job</text><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，28.4 分钟，从第 0.2 分钟开始"><rect x="98.6" y="155.0" width="358.3" height="16" rx="2.5"/><text x="102.6" y="167.0">写首版 28.4</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.3 分钟，从第 28.7 分钟开始"><rect x="458.9" y="155.0" width="2.3" height="16" rx="2.5"/></g><g class="fb k-draft" tabindex="0" data-tip="draft job：修复，1.8 分钟，从第 29.5 分钟开始"><rect x="469.8" y="155.0" width="22.1" height="16" rx="2.5"/></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.2 分钟，从第 31.4 分钟开始"><rect x="493.5" y="155.0" width="2.1" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="188.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：38.8 分钟后封存，然后导入首版"><rect x="96.0" y="176.0" width="490.4" height="16" rx="2.5"/><text x="100.0" y="188.0">freeze 38.8</text></g><path class="mark solid" d="M497.1 134.0 V194.0"/><text class="t-mark" x="502.1" y="144.0" text-anchor="start">首版就绪 31.7</text><text class="t-run" x="6" y="230.0">tqdm · author 并行（开性能）</text><text class="t-lane" x="212.0" y="230.0">e4e8cdd0 · 开性能验收</text><text class="t-lane" x="88" y="249.5" text-anchor="end">1 个 scope</text><g class="fb k-session" tabindex="0" data-tip="whole selection：author 写首版 38.9 分钟，从第 0.9 分钟开始"><rect x="107.6" y="240.0" width="492.1" height="9" rx="2"/></g><text class="t-lane" x="88" y="269.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，0.9 分钟，从第 -0.5 分钟开始"><rect x="96.0" y="257.0" width="4.3" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，38.9 分钟，从第 0.9 分钟开始"><rect x="107.6" y="257.0" width="491.9" height="16" rx="2.5"/><text x="111.6" y="269.0">写首版 38.9</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.8 分钟，从第 39.9 分钟开始"><rect x="601.6" y="257.0" width="9.4" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="290.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：48.7 分钟后封存，然后导入首版"><rect x="96.0" y="278.0" width="615.0" height="16" rx="2.5"/><text x="100.0" y="290.0">freeze 48.7</text></g><path class="mark solid" d="M612.4 236.0 V296.0"/><text class="t-mark" x="617.4" y="246.0" text-anchor="start">首版就绪 40.8</text><text class="t-run" x="6" y="332.0">tqdm · 两项都有</text><text class="t-lane" x="121.3" y="332.0">960a5e66 · 开性能验收</text><text class="t-lane" x="88" y="351.5" text-anchor="end">1 个 scope</text><g class="fb k-session" tabindex="0" data-tip="whole selection：author 写首版 32.4 分钟，从第 0.8 分钟开始"><rect x="106.1" y="342.0" width="409.7" height="9" rx="2"/></g><text class="t-lane" x="88" y="371.0" text-anchor="end">draft job</text><g class="fb k-checks" tabindex="0" data-tip="draft job：抓 baseline，0.9 分钟，从第 -0.5 分钟开始"><rect x="96.0" y="359.0" width="3.9" height="16" rx="2.5"/></g><g class="fb k-session" tabindex="0" data-tip="draft job：写首版，32.4 分钟，从第 0.8 分钟开始"><rect x="106.1" y="359.0" width="409.5" height="16" rx="2.5"/><text x="110.1" y="371.0">写首版 32.4</text></g><g class="fb k-checks" tabindex="0" data-tip="draft job：全量对比，0.5 分钟，从第 33.3 分钟开始"><rect x="517.8" y="359.0" width="4.8" height="16" rx="2.5"/></g><text class="t-lane" x="88" y="392.0" text-anchor="end">主 job</text><g class="fb k-wait" tabindex="0" data-tip="主 job 的 freeze：47.4 分钟后封存，然后导入首版"><rect x="96.0" y="380.0" width="598.5" height="16" rx="2.5"/><text x="100.0" y="392.0">freeze 47.4</text></g><path class="mark solid" d="M524.0 338.0 V398.0"/><text class="t-mark" x="529.0" y="348.0" text-anchor="start">首版就绪 33.8</text></svg></div><div class="legend" aria-hidden="true"><span class="lg static"><span class="sw k-session"></span>author 写首版（一条一个 scope）</span><span class="lg static"><span class="sw c-alone"></span>author 重写一个 scope</span><span class="lg static"><span class="sw k-draft"></span>author 修复</span><span class="lg static"><span class="sw k-checks"></span>抓 baseline、全量对比</span><span class="lg static"><span class="sw k-wait"></span>主 job 的 freeze</span></div></div></div><div class="scroll"><table class="cmp"><thead><tr><th>运行</th><th>提交</th><th class="n">scope</th><th class="n">写首版</th><th class="n">draft job 合计</th><th class="n">主 job 的 freeze</th><th>谁等谁</th></tr></thead><tbody><tr><th scope="row">detectron2 · 改动前（旧 main）</th><td>33ad9e91</td><td class="n">6</td><td class="n v">81.3</td><td class="n">117.3</td><td class="n">164.1</td><td class="t">首版比封存早 47.3 分钟</td></tr><tr><th scope="row">detectron2 · author 并行</th><td>e4e8cdd0</td><td class="n">6</td><td class="n v">41.7</td><td class="n">48.8</td><td class="n">113.1</td><td class="t">首版比封存早 64.8 分钟</td></tr><tr><th scope="row">detectron2 · 两项都有（带缺陷）</th><td>960a5e66</td><td class="n">7</td><td class="n v">48.5</td><td class="n">65.5</td><td class="n">111.6</td><td class="t">首版比封存早 46.6 分钟</td></tr><tr><th scope="row">detectron2 · 两项都有（修复后）</th><td>c1c5ed3a</td><td class="n">7</td><td class="n v">46.8</td><td class="n">74.9</td><td class="n">71.0</td><td class="t">主 job 封存后等首版 3.4 分钟</td></tr><tr><th scope="row">tqdm · 改动前</th><td>b082f148</td><td class="n">1</td><td class="n v">22.1</td><td class="n">24.0</td><td class="n">35.9</td><td class="t">首版比封存早 12.5 分钟</td></tr><tr><th scope="row">tqdm · author 并行</th><td>e4e8cdd0</td><td class="n">1</td><td class="n v">28.4</td><td class="n">32.5</td><td class="n">38.8</td><td class="t">首版比封存早 7.1 分钟</td></tr><tr><th scope="row">tqdm · author 并行（开性能）</th><td>e4e8cdd0</td><td class="n">1</td><td class="n v">38.9</td><td class="n">41.3</td><td class="n">48.7</td><td class="t">首版比封存早 7.9 分钟</td></tr><tr><th scope="row">tqdm · 两项都有</th><td>960a5e66</td><td class="n">1</td><td class="n v">32.4</td><td class="n">34.4</td><td class="n">47.4</td><td class="t">首版比封存早 13.5 分钟</td></tr></tbody></table></div><p class="swipe">左右滑动看完整的图和表。</p>
+</section>
+
+<section id="stages">
+  <h2>每一阶段的耗时，改动有没有生效</h2>
+  <p class="sub">draft job 按阶段拆开。灰色是改动前，蓝色是 author 并行之后；“两项都有”指 author 并行加 freeze 并行。</p>
+  <div class="switch"><div class="legend" role="group" aria-label="选仓库"><span class="hint">仓库</span><button class="lg" type="button" aria-pressed="true" data-show="d2">detectron2</button><button class="lg" type="button" aria-pressed="false" data-show="tq">tqdm</button></div><div class="pane" data-pane="d2"><h3 class="pane-title">detectron2</h3><div class="scroll"><table class="cmp stage"><thead><tr><th>阶段（分钟）</th><th>改动前（旧 main）<br><span class="lay">33ad9e91</span></th><th>author 并行<br><span class="lay">e4e8cdd0 · 不开性能</span></th><th>两项都有（带缺陷）<br><span class="lay">960a5e66</span></th><th>两项都有（修复后）<br><span class="lay">c1c5ed3a</span></th><th>改动有没有生效</th></tr></thead><tbody><tr class=""><th scope="row">draft job 抓 baseline 和封存<span class="lay">只跑原有检查，不做 knockout</span></th><td class="barcell"><span class="mini gray" style="width:3px"></span><span class="n">7.0</span></td><td class="barcell"><span class="mini " style="width:2px"></span><span class="n">5.4</span></td><td class="barcell"><span class="mini " style="width:2px"></span><span class="n">5.7</span></td><td class="barcell"><span class="mini " style="width:1px"></span><span class="n">3.2</span></td><td class="why">没有改。</td></tr><tr class=""><th scope="row">写首版<span class="lay">从第一个 author 开始到合并完</span></th><td class="barcell"><span class="mini gray" style="width:32px"></span><span class="n">81.3</span></td><td class="barcell"><span class="mini " style="width:16px"></span><span class="n">41.7</span></td><td class="barcell"><span class="mini " style="width:19px"></span><span class="n">48.5</span></td><td class="barcell"><span class="mini " style="width:18px"></span><span class="n">46.8</span></td><td class="why"><strong>生效</strong>（第 1、3 条）：81.3 → 41.7–48.5。同一批会话按层排要 172–174 分钟。</td></tr><tr class=""><th scope="row">　其中：最慢的 author 会话<span class="lay">分两组时两组相加</span></th><td class="barcell"><span class="mini gray" style="width:30px"></span><span class="n">77.9</span></td><td class="barcell"><span class="mini " style="width:15px"></span><span class="n">39.0</span></td><td class="barcell"><span class="mini " style="width:18px"></span><span class="n">45.7</span></td><td class="barcell"><span class="mini " style="width:17px"></span><span class="n">44.1</span></td><td class="why"><strong>没有变慢</strong>：一组写时用时就是最慢的那个会话，39–46 分钟；合并只占 1–3 分钟。</td></tr><tr class=""><th scope="row">合并冲突后重写一个 scope</th><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="mini " style="width:10px"></span><span class="n">24.5</span></td><td class="why"><strong>新出现的代价。</strong>修复后那次，两个 scope 都写了同一个文件，合并时丢掉其中一份，程序让那个 scope（71 个文件）整个重写。</td></tr><tr class=""><th scope="row">draft 自己的全量对比和修复</th><td class="barcell"><span class="mini gray" style="width:11px"></span><span class="n">29.0</span></td><td class="barcell"><span class="mini " style="width:1px"></span><span class="n">1.8</span></td><td class="barcell"><span class="mini " style="width:4px"></span><span class="n">11.3</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="why">旧 main 那次首版有 7 个检查没过，又修了一组（22.5 分钟）；新运行 0–1 个没过。</td></tr><tr class="sum"><th scope="row">首版就绪（draft job 合计）</th><td class="barcell"><span class="mini gray" style="width:46px"></span><span class="n">117.3</span></td><td class="barcell"><span class="mini " style="width:19px"></span><span class="n">48.8</span></td><td class="barcell"><span class="mini " style="width:26px"></span><span class="n">65.5</span></td><td class="barcell"><span class="mini " style="width:29px"></span><span class="n">74.9</span></td><td class="why"><strong>117.3 → 48.8–74.9。</strong>最后一列多出来的是那次重写。</td></tr><tr class=""><th scope="row">参照：主 job 的 freeze</th><td class="barcell"><span class="mini gray" style="width:64px"></span><span class="n">164.1</span></td><td class="barcell"><span class="mini " style="width:44px"></span><span class="n">113.1</span></td><td class="barcell"><span class="mini " style="width:44px"></span><span class="n">111.6</span></td><td class="barcell"><span class="mini " style="width:28px"></span><span class="n">71.0</span></td><td class="why">改动前和只有 author 并行时，首版都比封存早很多，省下的时间不体现在整次运行上。freeze 也并行之后（最后一列），首版开始成为关键路径。</td></tr></tbody></table></div></div><div class="pane" data-pane="tq"><h3 class="pane-title">tqdm</h3><div class="scroll"><table class="cmp stage"><thead><tr><th>阶段（分钟）</th><th>改动前<br><span class="lay">b082f148 · 不开性能</span></th><th>author 并行<br><span class="lay">e4e8cdd0 · 不开性能</span></th><th>author 并行（开性能）<br><span class="lay">e4e8cdd0</span></th><th>两项都有<br><span class="lay">960a5e66</span></th><th>改动有没有生效</th></tr></thead><tbody><tr class=""><th scope="row">draft job 抓 baseline 和封存<span class="lay">只跑原有检查，不做 knockout</span></th><td class="barcell"><span class="mini gray" style="width:2px"></span><span class="n">1.4</span></td><td class="barcell"><span class="mini " style="width:1px"></span><span class="n">1.1</span></td><td class="barcell"><span class="mini " style="width:2px"></span><span class="n">1.4</span></td><td class="barcell"><span class="mini " style="width:2px"></span><span class="n">1.4</span></td><td class="why">没有改。</td></tr><tr class=""><th scope="row">写首版<span class="lay">从第一个 author 开始到合并完</span></th><td class="barcell"><span class="mini gray" style="width:29px"></span><span class="n">22.1</span></td><td class="barcell"><span class="mini " style="width:37px"></span><span class="n">28.4</span></td><td class="barcell"><span class="mini " style="width:51px"></span><span class="n">38.9</span></td><td class="barcell"><span class="mini " style="width:43px"></span><span class="n">32.4</span></td><td class="why"><strong>没有可加速的。</strong>tqdm 只有 1 个 scope，一个 author 写；四次 22–39 分钟的差别是会话自己的波动（输出 14–21 万 token，速度都在 89–106 token / 秒）。</td></tr><tr class=""><th scope="row">　其中：最慢的 author 会话<span class="lay">分两组时两组相加</span></th><td class="barcell"><span class="mini gray" style="width:29px"></span><span class="n">22.1</span></td><td class="barcell"><span class="mini " style="width:37px"></span><span class="n">28.4</span></td><td class="barcell"><span class="mini " style="width:51px"></span><span class="n">38.9</span></td><td class="barcell"><span class="mini " style="width:43px"></span><span class="n">32.4</span></td><td class="why">同上。</td></tr><tr class=""><th scope="row">合并冲突后重写一个 scope</th><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="why">只有一个 scope，没有合并。</td></tr><tr class=""><th scope="row">draft 自己的全量对比和修复</th><td class="barcell"><span class="na">没有这一步</span></td><td class="barcell"><span class="mini " style="width:4px"></span><span class="n">3.1</span></td><td class="barcell"><span class="mini " style="width:1px"></span><span class="n">0.9</span></td><td class="barcell"><span class="na">没有这一步</span></td><td class="why">一次运行的首版有 1 个检查没过，修了 1.8 分钟。</td></tr><tr class="sum"><th scope="row">首版就绪（draft job 合计）</th><td class="barcell"><span class="mini gray" style="width:32px"></span><span class="n">24.0</span></td><td class="barcell"><span class="mini " style="width:43px"></span><span class="n">32.5</span></td><td class="barcell"><span class="mini " style="width:54px"></span><span class="n">41.3</span></td><td class="barcell"><span class="mini " style="width:45px"></span><span class="n">34.4</span></td><td class="why"><strong>基本没变</strong>，只说明改动没有弄坏单 scope 的流程。</td></tr><tr class=""><th scope="row">参照：主 job 的 freeze</th><td class="barcell"><span class="mini gray" style="width:47px"></span><span class="n">35.9</span></td><td class="barcell"><span class="mini " style="width:51px"></span><span class="n">38.8</span></td><td class="barcell"><span class="mini " style="width:64px"></span><span class="n">48.7</span></td><td class="barcell"><span class="mini " style="width:62px"></span><span class="n">47.4</span></td><td class="why">四次都是首版先好。</td></tr></tbody></table></div></div></div><p class="swipe">左右滑动看完整的表。</p>
+</section>
+
+<section id="quality">
+  <h2>nanolize 的效果，质量有没有受影响</h2>
+  <p class="sub">重复行有两种算法：和原版相同的行是 nanolize 自己的度量；代码内部重复是连续 6 行在别处再出现的行占比，跨文件的那部分最能说明几个 author 有没有各写一份。</p>
+  <div class="switch"><div class="legend" role="group" aria-label="选仓库"><span class="hint">仓库</span><button class="lg" type="button" aria-pressed="true" data-show="d2">detectron2</button><button class="lg" type="button" aria-pressed="false" data-show="tq">tqdm</button></div><div class="pane" data-pane="d2"><h3 class="pane-title">detectron2</h3><div class="scroll"><table class="cmp q"><thead><tr><th></th><th class="n">改动前（旧 main）<br><span class="lay">33ad9e91</span></th><th class="n">author 并行<br><span class="lay">e4e8cdd0 · 不开性能</span></th><th class="n">两项都有（带缺陷）<br><span class="lay">960a5e66</span></th><th class="n">两项都有（修复后）<br><span class="lay">c1c5ed3a</span></th></tr></thead><tbody><tr><th scope="row" class="grp" colspan="5">首版</th></tr><tr><th scope="row">首版怎么写的</th><td class="t">6 个 scope，4 + 2 同时</td><td class="t">6 个 scope，6 同时</td><td class="t">7 个 scope，7 同时</td><td class="t">7 个 scope，7 同时</td></tr><tr><th scope="row">合并时的冲突文件</th><td class="">0</td><td class="">0</td><td class="">0</td><td class="">1</td></tr><tr><th scope="row">draft job 自己的对比：没过的检查<span class="lay">只有原有检查</span></th><td class="">7 / 48</td><td class="">0 / 55</td><td class="">1 / 62</td><td class="">没比就交出去了</td></tr><tr><th scope="row">主 job 第一次全量对比：没过的检查<span class="lay">原有检查 + 设计出来的测试</span></th><td class="v">15 / 226</td><td class="v">0 / 173</td><td class="v">3 / 218</td><td class="v">1 / 197</td></tr><tr><th scope="row">封存后 author 修复的次数</th><td class="">8</td><td class="">0</td><td class="">1</td><td class="">1</td></tr><tr><th scope="row" class="grp" colspan="5">交付</th></tr><tr><th scope="row">交付时通过的封存检查</th><td class="">225 / 226</td><td class="">173 / 173</td><td class="">218 / 218</td><td class="">197 / 197</td></tr><tr><th scope="row">token：原版 → 交付</th><td class="">452,970 → 278,968</td><td class="">407,363 → 265,357</td><td class="">429,454 → 276,661</td><td class="">406,419 → 251,474</td></tr><tr><th scope="row">保留的 token 比例</th><td class="v">61.6%</td><td class="v">65.1%</td><td class="v">64.4%</td><td class="v">61.9%</td></tr><tr><th scope="row">被比较的行里和原版相同的</th><td class="">68%</td><td class="">70%</td><td class="">64%</td><td class="">66%</td></tr><tr><th scope="row">代码内部重复的行<span class="lay">原版 14.7%</span></th><td class="">11.8%</td><td class="">11.2%</td><td class="">11.3%</td><td class="">11.4%</td></tr><tr><th scope="row">　其中跨文件重复的行<span class="lay">原版 10.2%</span></th><td class="v">7.8%</td><td class="v">7.2%</td><td class="v">7.1%</td><td class="v">7.3%</td></tr></tbody></table></div></div><div class="pane" data-pane="tq"><h3 class="pane-title">tqdm</h3><div class="scroll"><table class="cmp q"><thead><tr><th></th><th class="n">改动前<br><span class="lay">b082f148 · 不开性能</span></th><th class="n">author 并行<br><span class="lay">e4e8cdd0 · 不开性能</span></th><th class="n">author 并行（开性能）<br><span class="lay">e4e8cdd0</span></th><th class="n">两项都有<br><span class="lay">960a5e66</span></th></tr></thead><tbody><tr><th scope="row" class="grp" colspan="5">首版</th></tr><tr><th scope="row">首版怎么写的</th><td class="t">1 个 scope，一个 author</td><td class="t">1 个 scope，一个 author</td><td class="t">1 个 scope，一个 author</td><td class="t">1 个 scope，一个 author</td></tr><tr><th scope="row">合并时的冲突文件</th><td class="">只有一个 scope</td><td class="">只有一个 scope</td><td class="">只有一个 scope</td><td class="">只有一个 scope</td></tr><tr><th scope="row">draft job 自己的对比：没过的检查<span class="lay">只有原有检查</span></th><td class="">0 / 22</td><td class="">1 / 20</td><td class="">0 / 21</td><td class="">0 / 25</td></tr><tr><th scope="row">主 job 第一次全量对比：没过的检查<span class="lay">原有检查 + 设计出来的测试</span></th><td class="v">0 / 71</td><td class="v">0 / 88</td><td class="v">3 / 93</td><td class="v">0 / 82</td></tr><tr><th scope="row">封存后 author 修复的次数</th><td class="">0</td><td class="">0</td><td class="">1</td><td class="">0</td></tr><tr><th scope="row" class="grp" colspan="5">交付</th></tr><tr><th scope="row">交付时通过的封存检查</th><td class="">71 / 71</td><td class="">88 / 88</td><td class="">93 / 93</td><td class="">82 / 82</td></tr><tr><th scope="row">token：原版 → 交付</th><td class="">66,226 → 41,321</td><td class="">66,226 → 40,259</td><td class="">66,226 → 39,699</td><td class="">63,798 → 36,482</td></tr><tr><th scope="row">保留的 token 比例</th><td class="v">62.4%</td><td class="v">60.8%</td><td class="v">59.9%</td><td class="v">57.2%</td></tr><tr><th scope="row">被比较的行里和原版相同的</th><td class="">82%</td><td class="">78%</td><td class="">71%</td><td class="">75%</td></tr><tr><th scope="row">代码内部重复的行<span class="lay">原版 3.9%</span></th><td class="">1.2%</td><td class="">2.2%</td><td class="">0.6%</td><td class="">2.2%</td></tr><tr><th scope="row">　其中跨文件重复的行<span class="lay">原版 3.1%</span></th><td class="v">1.2%</td><td class="v">2.2%</td><td class="v">0.6%</td><td class="v">2.2%</td></tr></tbody></table></div></div></div><p class="swipe">左右滑动看完整的表。</p><div class="card"><h3>parallel 会不会影响最后的质量</h3><ul class="plain"><li><strong>首版没有变差。</strong>一组同时写意味着每个 author 都看不到别的 scope 的代码（盲写 100%）。担心的是 scope 之间对不上名字。实测三次一组写的 detectron2 首版，面对全部封存检查时没过的是 0、3、1 个，改动前两组写的那次是 15 个。调研里量过原因：跨 scope 用到的名字 96% 已经被对外接口固定了。</li><li><strong>没有出现“各写一份”的重复。</strong>几个 author 同时写，可能各自实现一遍同样的辅助函数。跨文件重复的行是 7.1–7.3%，改动前 7.8%，原版 10.3%，没有上升。</li><li><strong>压缩率在同一水平。</strong>保留 61.9–65.1%，改动前 61.6%。</li><li><strong>新的代价是合并冲突。</strong>三次一组写里有一次，两个 scope 都写了同一个构建文件。结果是对的（保留一份，另一个 scope 重写），但多花了 24.5 分钟。</li><li><strong>对比不干净。</strong>改动前只有旧 main 上的一次运行，它和新分支之间还隔着提示词的修改；每种配置只有一两次运行。</li></ul></div>
+</section>
+
+<section id="open">
+  <h2>还没解决的</h2>
+  <div class="layers"><div class="layer"><h3>共用的文件没有指定归属</h3><p>两个 scope 都能写同一个文件时，合并只留一份，另一个 scope 整个重写。应该在切 scope 时给这类文件指定一个 owner，或者冲突时只重写那一个文件。</p></div><div class="layer"><h3>合并后没有名字级的检查</h3><p>scope 之间对不上的名字要等全量对比才发现。合并后先做一次静态检查，可以更早、更便宜地发现。</p></div><div class="layer"><h3>author 拿不到别的 scope 的接口单</h3><p>现在靠对外接口固定名字。给每个 author 一份“别的 scope 会提供什么”的清单，可以减少盲写。</p></div><div class="layer"><h3>只有 author 并行时，整次运行不会变短</h3><p>首版比封存早好了 65 分钟，主 job 还在 freeze。要 freeze 也并行之后才体现出来，见 freeze 并行那一页。</p></div><div class="layer"><h3>没有跑过的对照</h3><p>同一提交上 parallel.layers 为真的 detectron2 运行；scope 比 author 多、要分两组的仓库；按新切法真正切过段的仓库。</p></div></div>
+</section>
+
+<footer>author 并行的改动和实测 · nanolize · 2026-11-30</footer>
+</div>
+<div id="tip" role="status" hidden></div>
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.remove('no-js'); root.classList.add('js');
+  var tip = document.getElementById('tip');
+  function hide() { tip.hidden = true; }
+  function place(x, y) {
+    var box = tip.getBoundingClientRect();
+    var left = Math.min(x + 12, window.innerWidth - box.width - 8);
+    var top = y + 16;
+    if (top + box.height > window.innerHeight - 8) { top = y - box.height - 10; }
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function mark(target) { return target && target.closest ? target.closest('[data-tip]') : null; }
+  function show(event) {
+    var el = mark(event.target);
+    if (!el) { hide(); return; }
+    tip.textContent = el.getAttribute('data-tip');
+    tip.hidden = false;
+    place(event.clientX, event.clientY);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tips'), function (box) {
+    box.addEventListener('pointermove', show);
+    box.addEventListener('pointerdown', show);
+    box.addEventListener('pointerleave', hide);
+    box.addEventListener('focusin', function (event) {
+      var el = mark(event.target);
+      if (!el) { return; }
+      tip.textContent = el.getAttribute('data-tip');
+      tip.hidden = false;
+      var r = el.getBoundingClientRect();
+      place(r.left + Math.min(r.width, 40) / 2, r.bottom - 8);
+    });
+    box.addEventListener('focusout', hide);
+  });
+  window.addEventListener('scroll', hide, { passive: true });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.switch'), function (box) {
+    var buttons = Array.prototype.slice.call(box.querySelectorAll(':scope > .legend button[data-show]'));
+    var panes = Array.prototype.slice.call(box.querySelectorAll(':scope > .pane'));
+    function choose(key) {
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-show') === key ? 'true' : 'false'); });
+      panes.forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== key; });
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { choose(b.getAttribute('data-show')); }); });
+    if (buttons.length) { choose(buttons[0].getAttribute('data-show')); }
+  });
+})();
+</script>
+</body>
+</html>

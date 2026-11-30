@@ -361,6 +361,12 @@
   .sw.late-d { background: var(--ink); }
   .r1 .t-row { font-size: 11.5px; font-weight: 700; }
   .ar { min-width: 760px; }
+  .ar .t-row { font-size: 12px; font-weight: 700; }
+  .ar .t-lane { font-size: 10.5px; }
+  table.stage thead th, table.q thead th { white-space: normal; }
+  .hb.two { align-items: start; } .hb-2 { display: grid; gap: 3px; min-width: 0; }
+  .hb.two .hb-n .hb-k { display: block; }
+  .fb.k-wait text { fill: #0b0b0b; }
   header.page .tile .v { font-size: 1.5rem; white-space: nowrap; }
   header.page .tiles { grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr)); }
   @media (max-width: 44rem) { table.stage, table.q { min-width: 0; } }
@@ -375,7 +381,8 @@
   <h1>freeze 并行：改了什么，跑出来怎么样</h1>
   <p class="lead">两个提交（<code>960a5e66</code>、修复 <code>c1c5ed3a</code>）把<a href="../nanolize-freeze-parallel-plan/">方案页</a>里的规则实现了一部分。
   这一页逐条列出改动，再用 tqdm 和 detectron2 的六次全量运行（pair、parallel、performance 都开）看它们有没有生效、质量有没有变。
-  <strong>detectron2 的 freeze 从 164 分钟降到 71 分钟；tqdm 基本没变，因为它的 freeze 主要耗在模型会话上。</strong></p>
+  <strong>detectron2 的 freeze 从 164 分钟降到 71 分钟；tqdm 基本没变，因为它的 freeze 主要耗在模型会话上。</strong>
+  写首版那一半见<a href="../nanolize-author-parallel-results/">author 并行的页面</a>。</p>
   <div class="tiles"><div class="tile"><span class="v">164.1 → 71.0 分钟</span><span class="k">detectron2 的 freeze：旧 main → freeze 并行（修复后）</span></div><div class="tile"><span class="v">495 → 144 分钟</span><span class="k">detectron2 整次运行，host 启动到交付</span></div><div class="tile"><span class="v">48.7 → 47.4 分钟</span><span class="k">tqdm 的 freeze：同一天的对照 → freeze 并行</span></div><div class="tile"><span class="v">0 / 2,490 次</span><span class="k">两次新的 detectron2 运行，封存的检查重跑后和记录不同的次数</span></div></div>
 </header>
 
