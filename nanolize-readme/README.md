@@ -20,13 +20,6 @@ Agents write more of our code every day, and codebases bloat. Bloat is cognitive
 
 Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.
 
-## TABLE OF CONTENTS
-1. [Quick Start](#quick-start)
-2. [How to contribute](#how-to-contribute)
-3. [Citation](#citation)
-4. [License](#license)
-5. [Acknowledgement](#acknowledgement)
-
 ## Quick Start
 
 ### Installation
@@ -90,6 +83,36 @@ python examples/run_graph_rewrite_demo.py           # the live rewriting pipelin
 ```
 
 📖 How a run works, every option, the run page and the command line are in the **[documentation](https://ggeeyyi.github.io/nanolize-docs/)**.
+
+## Examples
+
+Repositories that Nanolize has rewritten, across areas and languages. The [project page](https://ggeeyyi.github.io/nanolize/) shows several of them running beside their originals.
+
+| Repository | Area | Language | Tokens |
+|---|---|---|---|
+| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | 3D reconstruction | Python | −54.5% |
+| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | LLM quantization | Python | −48.8% |
+| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | Video generation | Python | −77.0% |
+| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | LLM serving | Python | −48.1% |
+| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | LLM inference | C/C++ | −28.7% |
+| [facebook/react](https://github.com/facebook/react) | Web UI | JavaScript | −27.9% |
+| [morluto/rea](https://github.com/morluto/rea) | Reverse engineering | TypeScript | −53.9% |
+| [lz4/lz4](https://github.com/lz4/lz4) | Data compression | C | −45.4% |
+| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | HTTP parsing | Rust | −57.8% |
+| [google/uuid](https://github.com/google/uuid) | UUID generation | Go | −60.5% |
+| [ai/nanoid](https://github.com/ai/nanoid) | ID generation | JavaScript | −60.2% |
+| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | JSON serialization | TypeScript | −32.5% |
+| [antfu/utils](https://github.com/antfu/utils) | Utility functions | TypeScript | −44.5% |
+| [psf/requests](https://github.com/psf/requests) | HTTP client | Python | −50.5% |
+| [pallets/click](https://github.com/pallets/click) | Command-line interfaces | Python | −42.9% |
+| [pypa/packaging](https://github.com/pypa/packaging) | Python packaging | Python | −41.0% |
+| [tqdm/tqdm](https://github.com/tqdm/tqdm) | Progress bars | Python | −44.8% |
+| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | Iterator tools | Python | −62.3% |
+| [jab/bidict](https://github.com/jab/bidict) | Data structures | Python | −58.7% |
+| [hukkin/tomli](https://github.com/hukkin/tomli) | TOML parsing | Python | −46.6% |
+| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | Configuration files | Python | −48.8% |
+
+Tokens: how much smaller the rewritten source code is than the original's, with tests and documentation left out. Where a run rewrote a part of a repository (the core library of llama.cpp, the `react` package of React), the figure is for that part.
 
 ## How to contribute
 - Make sure to have git installed.

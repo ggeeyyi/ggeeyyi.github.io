@@ -19,7 +19,7 @@ a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
 .top .in{max-width:1012px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .top h1{margin:0 auto 0 0;font-size:15px;font-weight:600;line-height:1.3}
 .top h1 span{display:block;font-weight:400;font-size:12px;color:var(--ink-2)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{appearance:none;border:0;background:none;color:var(--ink-2);font:inherit;font-size:13px;line-height:1;padding:8px 12px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600}
@@ -39,7 +39,7 @@ main{max-width:1012px;margin:0 auto;padding:16px 16px 56px}
 .md h3{font-size:1.25em}
 .md p,.md ul,.md ol,.md pre,.md .scroll,.md blockquote{margin:0 0 16px}
 .md ul,.md ol{padding-left:2em} .md li+li{margin-top:.25em}
-.md img{max-width:100%;height:auto;vertical-align:middle} #banner{aspect-ratio:1920/510;background:#050607}
+.md img{max-width:100%;height:auto;vertical-align:middle} #banner{background:#050607}
 .md code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:85%;padding:.2em .4em;border-radius:6px;background:var(--code);white-space:break-spaces}
 .md pre{padding:16px;overflow:auto;font-size:85%;line-height:1.45;border-radius:6px;background:var(--row)}
 .md pre code{padding:0;background:none;font-size:100%;white-space:pre}
@@ -59,18 +59,18 @@ main{max-width:1012px;margin:0 auto;padding:16px 16px 56px}
 <body>
 <div class="top"><div class="in">
   <h1>Nanolize 的 README 草稿<span>按 GitHub 的排版渲染，深浅色跟随系统</span></h1>
-  <span class="seg" role="group" aria-label="哪个版本的横幅" id="vers"><button type="button" data-ver="art" aria-pressed="true">版本 A：艺术字 n</button><button type="button" data-ver="lower" aria-pressed="false">版本 B：小写 nanolize</button></span>
+  <span class="seg" role="group" aria-label="哪个版本的横幅" id="vers"><button type="button" data-ver="v1" data-high="510" aria-pressed="true">版本 1：去掉小点、排紧</button><button type="button" data-ver="v2a" data-high="450" aria-pressed="false">版本 2：推荐字体（无衬线）</button><button type="button" data-ver="v2b" data-high="450" aria-pressed="false">版本 2′：推荐字体（衬线）</button><button type="button" data-ver="v3" data-high="480" aria-pressed="false">版本 3：整个词都画成 n 的样子</button></span>
   <span class="seg" role="group" aria-label="看哪一种" id="views"><button type="button" data-view="md" aria-pressed="true">渲染后</button><button type="button" data-view="raw" aria-pressed="false">Markdown</button></span>
   <button type="button" class="btn" id="copy">复制 Markdown</button>
-  <a class="btn" id="zip" href="nanolize-readme-art.zip" download>下载这个版本（zip）</a>
+  <a class="btn" id="zip" href="nanolize-readme-v1.zip" download>下载这个版本（zip）</a>
 </div></div>
 <main>
-  <p class="files">两个版本的文字完全相同，只有顶上的横幅动图不同：<b>版本 A</b> 用标志本身当名字的首字母 n，<b>版本 B</b> 是标志加全小写的名字。随 README 放进仓库的只有这一个文件 <code>docs/assets/readme/nanolize-logo.gif</code>（zip 里是 README.md 和所选版本的动图）。带虚线的链接指向仓库里的文件，在这一页上点不开。</p>
+  <p class="files">各版本的文字完全相同，只有顶上的横幅动图不同。<b>版本 1</b>：去掉 n 外围的绿色小点，字排得更紧，字体不变。<b>版本 2</b>：在版本 1 上换成 design 里推荐的字体，字缩小、加重，n 的线也跟着加粗；推荐的是一对字体，所以有两个：无衬线的 DM Sans（主页左上角的名字用它），和衬线的 Source Serif 4（主页的大标题用它）。<b>版本 3</b>：整个词都按 n 的样子画成绿线加星。动图里动的是线：线淡出，只剩星，再把线画出来。随 README 放进仓库的只有这一个文件 <code>docs/assets/readme/nanolize-logo.gif</code>（zip 里是 README.md 和所选版本的动图）。带虚线的链接指向仓库里的文件，在这一页上点不开。</p>
   <div class="box">
-    <header>README.md<span>117 行 · 653 词</span></header>
+    <header>README.md<span>140 行 · 921 词</span></header>
     <article class="md" id="md">
 <p align="center" style="border-radius: 10px">
-  <img src="banner/art.gif" id="banner" width="100%" alt="Nanolize"/>
+  <img src="banner/v1.gif" id="banner" style="aspect-ratio:1920/510" width="100%" alt="Nanolize"/>
 </p>
 <h1 id="-nanolize-nanolize-code-with-agents">✨ Nanolize: Nanolize Code with Agents</h1>
 <p><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/"><img src="badges/1.svg" alt="Project Page" /></a>
@@ -84,14 +84,6 @@ main{max-width:1012px;margin:0 auto;padding:16px 16px 56px}
 Nanolize Contributors</p>
 <p>Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.</p>
 <p>Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.</p>
-<h2 id="table-of-contents">TABLE OF CONTENTS</h2>
-<ol>
-<li><a href="#quick-start">Quick Start</a></li>
-<li><a href="#how-to-contribute">How to contribute</a></li>
-<li><a href="#citation">Citation</a></li>
-<li><a href="#license">License</a></li>
-<li><a href="#acknowledgement">Acknowledgement</a></li>
-</ol>
 <h2 id="quick-start">Quick Start</h2>
 <h3 id="installation">Installation</h3>
 <p>Nanolize needs Python 3.11 or later, Git, and a coding agent that is logged in. Claude Code runners also need <code>bwrap</code> (bubblewrap).</p>
@@ -136,6 +128,147 @@ python examples/run_understanding_delivery_demo.py  # frozen output comparisons 
 python examples/run_graph_rewrite_demo.py           # the live rewriting pipeline, with a fixed offline writer
 </code></pre>
 <p>📖 How a run works, every option, the run page and the command line are in the <strong><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize-docs/">documentation</a></strong>.</p>
+<h2 id="examples">Examples</h2>
+<p>Repositories that Nanolize has rewritten, across areas and languages. The <a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/">project page</a> shows several of them running beside their originals.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Area</th>
+<th>Language</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/nerfstudio-project/nerfstudio">nerfstudio-project/nerfstudio</a></td>
+<td>3D reconstruction</td>
+<td>Python</td>
+<td>−54.5%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/mit-han-lab/llm-awq">mit-han-lab/llm-awq</a></td>
+<td>LLM quantization</td>
+<td>Python</td>
+<td>−48.8%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/NVlabs/LongLive">NVlabs/LongLive</a></td>
+<td>Video generation</td>
+<td>Python</td>
+<td>−77.0%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/deepseek-ai/DeepInfer">deepseek-ai/DeepInfer</a></td>
+<td>LLM serving</td>
+<td>Python</td>
+<td>−48.1%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/ggml-org/llama.cpp">ggml-org/llama.cpp</a></td>
+<td>LLM inference</td>
+<td>C/C++</td>
+<td>−28.7%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/facebook/react">facebook/react</a></td>
+<td>Web UI</td>
+<td>JavaScript</td>
+<td>−27.9%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/morluto/rea">morluto/rea</a></td>
+<td>Reverse engineering</td>
+<td>TypeScript</td>
+<td>−53.9%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/lz4/lz4">lz4/lz4</a></td>
+<td>Data compression</td>
+<td>C</td>
+<td>−45.4%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/seanmonstar/httparse">seanmonstar/httparse</a></td>
+<td>HTTP parsing</td>
+<td>Rust</td>
+<td>−57.8%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/google/uuid">google/uuid</a></td>
+<td>UUID generation</td>
+<td>Go</td>
+<td>−60.5%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/ai/nanoid">ai/nanoid</a></td>
+<td>ID generation</td>
+<td>JavaScript</td>
+<td>−60.2%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/flightcontrolhq/superjson">flightcontrolhq/superjson</a></td>
+<td>JSON serialization</td>
+<td>TypeScript</td>
+<td>−32.5%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/antfu/utils">antfu/utils</a></td>
+<td>Utility functions</td>
+<td>TypeScript</td>
+<td>−44.5%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/psf/requests">psf/requests</a></td>
+<td>HTTP client</td>
+<td>Python</td>
+<td>−50.5%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/pallets/click">pallets/click</a></td>
+<td>Command-line interfaces</td>
+<td>Python</td>
+<td>−42.9%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/pypa/packaging">pypa/packaging</a></td>
+<td>Python packaging</td>
+<td>Python</td>
+<td>−41.0%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/tqdm/tqdm">tqdm/tqdm</a></td>
+<td>Progress bars</td>
+<td>Python</td>
+<td>−44.8%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/more-itertools/more-itertools">more-itertools/more-itertools</a></td>
+<td>Iterator tools</td>
+<td>Python</td>
+<td>−62.3%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/jab/bidict">jab/bidict</a></td>
+<td>Data structures</td>
+<td>Python</td>
+<td>−58.7%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/hukkin/tomli">hukkin/tomli</a></td>
+<td>TOML parsing</td>
+<td>Python</td>
+<td>−46.6%</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/theskumar/python-dotenv">theskumar/python-dotenv</a></td>
+<td>Configuration files</td>
+<td>Python</td>
+<td>−48.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tokens: how much smaller the rewritten source code is than the original's, with tests and documentation left out. Where a run rewrote a part of a repository (the core library of llama.cpp, the <code>react</code> package of React), the figure is for that part.</p>
 <h2 id="how-to-contribute">How to contribute</h2>
 <ul>
 <li>Make sure to have git installed.</li>
@@ -185,13 +318,6 @@ Nanolize Contributors
 Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.
 
 Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.
-
-## TABLE OF CONTENTS
-1. [Quick Start](#quick-start)
-2. [How to contribute](#how-to-contribute)
-3. [Citation](#citation)
-4. [License](#license)
-5. [Acknowledgement](#acknowledgement)
 
 ## Quick Start
 
@@ -257,6 +383,36 @@ python examples/run_graph_rewrite_demo.py           # the live rewriting pipelin
 
 📖 How a run works, every option, the run page and the command line are in the **[documentation](https://ggeeyyi.github.io/nanolize-docs/)**.
 
+## Examples
+
+Repositories that Nanolize has rewritten, across areas and languages. The [project page](https://ggeeyyi.github.io/nanolize/) shows several of them running beside their originals.
+
+| Repository | Area | Language | Tokens |
+|---|---|---|---|
+| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | 3D reconstruction | Python | −54.5% |
+| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | LLM quantization | Python | −48.8% |
+| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | Video generation | Python | −77.0% |
+| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | LLM serving | Python | −48.1% |
+| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | LLM inference | C/C++ | −28.7% |
+| [facebook/react](https://github.com/facebook/react) | Web UI | JavaScript | −27.9% |
+| [morluto/rea](https://github.com/morluto/rea) | Reverse engineering | TypeScript | −53.9% |
+| [lz4/lz4](https://github.com/lz4/lz4) | Data compression | C | −45.4% |
+| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | HTTP parsing | Rust | −57.8% |
+| [google/uuid](https://github.com/google/uuid) | UUID generation | Go | −60.5% |
+| [ai/nanoid](https://github.com/ai/nanoid) | ID generation | JavaScript | −60.2% |
+| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | JSON serialization | TypeScript | −32.5% |
+| [antfu/utils](https://github.com/antfu/utils) | Utility functions | TypeScript | −44.5% |
+| [psf/requests](https://github.com/psf/requests) | HTTP client | Python | −50.5% |
+| [pallets/click](https://github.com/pallets/click) | Command-line interfaces | Python | −42.9% |
+| [pypa/packaging](https://github.com/pypa/packaging) | Python packaging | Python | −41.0% |
+| [tqdm/tqdm](https://github.com/tqdm/tqdm) | Progress bars | Python | −44.8% |
+| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | Iterator tools | Python | −62.3% |
+| [jab/bidict](https://github.com/jab/bidict) | Data structures | Python | −58.7% |
+| [hukkin/tomli](https://github.com/hukkin/tomli) | TOML parsing | Python | −46.6% |
+| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | Configuration files | Python | −48.8% |
+
+Tokens: how much smaller the rewritten source code is than the original&#x27;s, with tests and documentation left out. Where a run rewrote a part of a repository (the core library of llama.cpp, the `react` package of React), the figure is for that part.
+
 ## How to contribute
 - Make sure to have git installed.
 - Create your own [fork](https://github.com/WeianMao/nanolize/fork) of the project.
@@ -292,7 +448,7 @@ Please consider to cite our technical report and this framework, if they are hel
   document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#views button').forEach(o => o.setAttribute('aria-pressed', o === b)); for (const k in views) views[k].hidden = k !== b.dataset.view; }));
   document.querySelectorAll('#vers button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#vers button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('#banner').src = 'banner/' + b.dataset.ver + '.gif'; $('#zip').href = 'nanolize-readme-' + b.dataset.ver + '.zip'; }));
+    document.querySelectorAll('#vers button').forEach(o => o.setAttribute('aria-pressed', o === b)); const img = $('#banner'); img.style.aspectRatio = '1920/' + b.dataset.high; img.src = 'banner/' + b.dataset.ver + '.gif'; $('#zip').href = 'nanolize-readme-' + b.dataset.ver + '.zip'; }));
   $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#raw').textContent); say('已复制 README.md 的全文'); } catch (e) { say('复制不了，请切到 Markdown 手动复制'); } });
   document.addEventListener('click', e => { const a = e.target.closest('a[data-repo]'); if (!a) return; e.preventDefault(); say('仓库里的文件：' + a.dataset.repo); });
 })();
