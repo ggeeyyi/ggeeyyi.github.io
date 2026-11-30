@@ -149,6 +149,7 @@ table.set thead th { color: var(--text); }
 <main>
 <h1>少步记忆学生：DMD 蒸馏结果</h1>
 <p class="sub">1.3B 因果记忆学生 M23 蒸馏为 4 步采样，教师为 14B 记忆模型。两组对照只差学生记忆的来源：<b>own</b> 取自身生成帧，<b>gt</b> 取真值帧。各训练 2000 步，每 250 步评测 EMA 权重。</p>
+<p class="note" style="margin-top:8px">交接文档（checkpoint、代码与各阶段训练方法）：<a href="handover.html" style="color:var(--accent)">handover.html</a></p>
 
 <ul class="key">
   <li><b>own 明显减缓长视频漂移，gt 全部崩坏。</b>3 分钟动作视频最后 30 秒背景 PSNR：M23 <span class="num">18.1</span> dB，own 1500 <span class="num">27.2</span> dB，gt 各步约 <span class="num">10</span> dB。</li>
