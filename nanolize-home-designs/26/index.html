@@ -1201,6 +1201,7 @@ button{font:inherit;color:inherit}
           <button type="button" role="tab" id="tab-deepinfer" aria-controls="case-deepinfer" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">deepseek-ai</span><span class="s">/</span><b>DeepInfer</b></span><span class="r2"><span>LLM serving</span><i><svg aria-hidden="true"><use href="#lg-python"/></svg>Python</i></span></button>
           <button type="button" role="tab" id="tab-lz4" aria-controls="case-lz4" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">lz4</span><span class="s">/</span><b>lz4</b></span><span class="r2"><span>Compression</span><i><svg aria-hidden="true"><use href="#lg-c"/></svg>C</i></span></button>
           <button type="button" role="tab" id="tab-uuid" aria-controls="case-uuid" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">google</span><span class="s">/</span><b>uuid</b></span><span class="r2"><span>Identifiers</span><i><svg aria-hidden="true"><use href="#lg-go"/></svg>Go</i></span></button>
+          <button type="button" role="tab" id="tab-httparse" aria-controls="case-httparse" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">seanmonstar</span><span class="s">/</span><b>httparse</b></span><span class="r2"><span>HTTP parsing</span><i><svg aria-hidden="true"><use href="#lg-rust"/></svg>Rust</i></span></button>
           <button type="button" role="tab" id="tab-rea" aria-controls="case-rea" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">morluto</span><span class="s">/</span><b>rea</b></span><span class="r2"><span>Reverse engineering</span><i><svg aria-hidden="true"><use href="#lg-typescript"/></svg>TypeScript</i></span></button>
           <button type="button" role="tab" id="tab-tqdm" aria-controls="case-tqdm" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">tqdm</span><span class="s">/</span><b>tqdm</b></span><span class="r2"><span>Progress bars</span><i><svg aria-hidden="true"><use href="#lg-python"/></svg>Python</i></span></button>
           <button type="button" role="tab" id="tab-nanoid" aria-controls="case-nanoid" aria-selected="false"><span class="r1"><svg aria-hidden="true"><use href="#gh"/></svg><span class="o">ai</span><span class="s">/</span><b>nanoid</b></span><span class="r2"><span>ID generation</span><i><svg aria-hidden="true"><use href="#lg-javascript"/></svg>JavaScript</i></span></button>
@@ -1596,6 +1597,76 @@ button{font:inherit;color:inherit}
               <li><span>Inputs that both answer the same</span><b>6 / 6</b></li>
               <li><span>Performance criteria of the run pass</span><b>10 / 10</b></li>
               <li><span>Speed measured here, against the original</span><b class="t">0.99× to 1.15×</b></li>
+            </ul>
+          </div>
+        </article>
+        <article class="case" id="case-httparse" role="tabpanel" aria-labelledby="tab-httparse" data-dwell="14" data-reveal hidden>
+          <header>
+            <div><h3>httparse</h3><span class="m">HTTP/1.x parser for Rust</span></div>
+            <p class="std"><span class="m">accepted on</span>Parses the same bytes into the same parts</p>
+          </header>
+          <div class="figs">
+            <p class="big"><b class="num">−57.8<small>%</small></b><span class="m">tokens of source code in the parser</span></p>
+            <div class="sz">
+              <div class="o"><span class="k">original</span><span class="track" style="--w:100%"><i></i></span><b>18,004 tokens</b></div>
+              <div class="nano"><span class="k">nano</span><span class="track" style="--w:42.24%"><i></i></span><b>7,604 tokens</b></div>
+            </div>
+            <ul class="gate">
+              <li><span>Written again</span><b class="t">8 files into 4</b></li>
+              <li><span>Kept as the original</span><b class="t">1 file</b></li>
+              <li><span>Tests the run designed</span><b class="t">21 files</b></li>
+              <li><span>Written in</span><b class="t">Rust</b></li>
+              <li><span>Behavior checks pass</span><b>21 / 21</b></li>
+            </ul>
+            <a class="btn gh sm" href="results/httparse/">Full verification<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+          </div>
+          <div class="rule"></div>
+          <div class="shots viz">
+            <div class="io" data-io style="--il:12;--ol:12">
+              <p class="m">The same input, given to the original and to the nano code</p>
+              <div class="io-pick" role="group" aria-label="An input"><button type="button" aria-pressed="true">GET request</button><button type="button" aria-pressed="false">POST in two reads</button><button type="button" aria-pressed="false">Response</button><button type="button" aria-pressed="false">Refused messages</button><button type="button" aria-pressed="false">Chunk sizes</button><button type="button" aria-pressed="false">ParserConfig switches</button></div>
+              <div class="io-in"><span class="k">input<em>A browser&#x27;s GET request with seven headers: Request::parse</em></span><pre>GET /search?q=http+parser&amp;page=2 HTTP/1.1\r\n
+            Host: www.example.com\r\n
+            User-Agent: Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0\r\n
+            Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8\r\n
+            Accept-Language: en-US,en;q=0.5\r\n
+            Accept-Encoding: gzip, deflate, br\r\n
+            Cookie: session=8f3a2c; theme=dark\r\n
+            Connection: keep-alive\r\n
+            \r\n</pre></div>
+              <div class="ab">
+                <div><span class="k">original</span><pre>Complete: 313 of 313 bytes consumed
+            method   GET
+            path     /search?q=http+parser&amp;page=2
+            version  HTTP/1.1
+            headers  7
+              Host: www.example.com
+              User-Agent: Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0
+              Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8
+              Accept-Language: en-US,en;q=0.5
+              Accept-Encoding: gzip, deflate, br
+              Cookie: session=8f3a2c; theme=dark
+              Connection: keep-alive</pre></div>
+                <div class="n"><span class="k">nano</span><pre>Complete: 313 of 313 bytes consumed
+            method   GET
+            path     /search?q=http+parser&amp;page=2
+            version  HTTP/1.1
+            headers  7
+              Host: www.example.com
+              User-Agent: Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0
+              Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8
+              Accept-Language: en-US,en;q=0.5
+              Accept-Encoding: gzip, deflate, br
+              Cookie: session=8f3a2c; theme=dark
+              Connection: keep-alive</pre></div>
+              </div>
+              <p class="eq m ok"><i></i><span>identical, byte for byte</span></p>
+              <script type="application/json">[{"t":"GET request","w":"A browser's GET request with seven headers: Request::parse","i":"GET /search?q=http+parser&page=2 HTTP/1.1\\r\\n\nHost: www.example.com\\r\\n\nUser-Agent: Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0\\r\\n\nAccept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8\\r\\n\nAccept-Language: en-US,en;q=0.5\\r\\n\nAccept-Encoding: gzip, deflate, br\\r\\n\nCookie: session=8f3a2c; theme=dark\\r\\n\nConnection: keep-alive\\r\\n\n\\r\\n","o":"Complete: 313 of 313 bytes consumed\nmethod   GET\npath     /search?q=http+parser&page=2\nversion  HTTP/1.1\nheaders  7\n  Host: www.example.com\n  User-Agent: Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0\n  Accept: text/html,application/xhtml+xml;q=0.9,*/*;q=0.8\n  Accept-Language: en-US,en;q=0.5\n  Accept-Encoding: gzip, deflate, br\n  Cookie: session=8f3a2c; theme=dark\n  Connection: keep-alive"},{"t":"POST in two reads","w":"The first read stops inside a header; the second brings the rest and the body","i":"read 1:\nPOST /api/items HTTP/1.1\\r\\n\nHost: api.example.com\\r\\n\nContent-Type: applica\nread 2:\ntion/json\\r\\n\nContent-Length: 25\\r\\n\n\\r\\n\n{\"name\":\"widget\",\"qty\":3}","o":"after read 1 (70 bytes): Partial\nafter read 2 (128 bytes): Complete, 103 bytes consumed\nmethod   POST\npath     /api/items\nversion  HTTP/1.1\nheaders  3\n  Host: api.example.com\n  Content-Type: application/json\n  Content-Length: 25\nbody     the 25 bytes after the headers: {\"name\":\"widget\",\"qty\":3}"},{"t":"Response","w":"A 404 response: status code, reason and headers, Response::parse","i":"HTTP/1.1 404 Not Found\\r\\n\nDate: Mon, 30 Nov 2026 08:00:00 GMT\\r\\n\nContent-Type: text/html; charset=utf-8\\r\\n\nContent-Length: 153\\r\\n\nSet-Cookie: sid=abc123; Path=/; HttpOnly\\r\\n\n\\r\\n","o":"Complete: 166 of 166 bytes consumed\nversion  HTTP/1.1\ncode     404\nreason   Not Found\nheaders  4\n  Date: Mon, 30 Nov 2026 08:00:00 GMT\n  Content-Type: text/html; charset=utf-8\n  Content-Length: 153\n  Set-Cookie: sid=abc123; Path=/; HttpOnly"},{"t":"Refused messages","w":"Seven messages that are not valid HTTP/1.x, and the error each one gets","i":"1  request   GE@T / HTTP/1.1\\r\\n\\r\\n\n2  request   GET / HTTP/2.0\\r\\n\\r\\n\n3  request   GET / HTTP/1.1\\rHost: a\\r\\n\\r\\n\n4  request   GET / HTTP/1.1\\r\\nHost example.com\\r\\n\\r\\n\n5  request   GET / HTTP/1.1\\r\\nHost: a\\x00b\\r\\n\\r\\n\n6  request   GET / HTTP/1.1\\r\\nA: 1\\r\\nB: 2\\r\\n\\r\\n   (room for 1 header)\n7  response  HTTP/1.1 2000 OK\\r\\n\\r\\n","o":"1  Err(Token): invalid token\n2  Err(Version): invalid HTTP version\n3  Err(NewLine): invalid new line\n4  Err(HeaderName): invalid header name\n5  Err(HeaderValue): invalid header value\n6  Err(TooManyHeaders): too many headers\n7  Err(Status): invalid response status"},{"t":"Chunk sizes","w":"The size line of a chunked body: hexadecimal digits, an optional extension, CRLF","i":"httparse::parse_chunk_size(b\"1a\\r\\n\")\nhttparse::parse_chunk_size(b\"FFFF;name=value\\r\\n\")\nhttparse::parse_chunk_size(b\"0\\r\\n\")\nhttparse::parse_chunk_size(b\"4d2\")\nhttparse::parse_chunk_size(b\"4d2 \\t\\r\\n\")\nhttparse::parse_chunk_size(b\"4d2\\n\")\nhttparse::parse_chunk_size(b\"xyz\\r\\n\")\nhttparse::parse_chunk_size(b\"fffffffffffffffff\\r\\n\")","o":"1a\\r\\n                 Complete: 4 bytes consumed, chunk size 26\nFFFF;name=value\\r\\n    Complete: 17 bytes consumed, chunk size 65535\n0\\r\\n                  Complete: 3 bytes consumed, chunk size 0\n4d2                    Partial\n4d2 \\t\\r\\n             Complete: 7 bytes consumed, chunk size 1234\n4d2\\n                  Err(InvalidChunkSize): invalid chunk size\nxyz\\r\\n                Err(InvalidChunkSize): invalid chunk size\nfffffffffffffffff\\r\\n  Err(InvalidChunkSize): invalid chunk size"},{"t":"ParserConfig switches","w":"Four messages the default parser refuses, each parsed again with one switch on","i":"response  HTTP/1.1 200 OK\\r\\nContent-Length : 5\\r\\n\\r\\n\n 1  ParserConfig::default()\n 2  .allow_spaces_after_header_name_in_responses(true)\nrequest   GET    /index.html    HTTP/1.1\\r\\nHost: a\\r\\n\\r\\n\n 3  ParserConfig::default()\n 4  .allow_multiple_spaces_in_request_line_delimiters(true)\nresponse  HTTP/1.1 200 OK\\r\\nX-Note: first\\r\\n second\\r\\n\\r\\n\n 5  ParserConfig::default()\n 6  .allow_obsolete_multiline_headers_in_responses(true)\nrequest   GET / HTTP/1.1\\r\\nBad Header: x\\r\\nHost: a\\r\\n\\r\\n\n 7  ParserConfig::default()\n 8  .ignore_invalid_headers_in_requests(true)","o":"1  Err(HeaderName): invalid header name\n2  Complete: 39 bytes; HTTP/1.1 200 OK; headers: Content-Length: 5\n3  Err(Token): invalid token\n4  Complete: 43 bytes; GET /index.html HTTP/1.1; headers: Host: a\n5  Err(HeaderName): invalid header name\n6  Complete: 43 bytes; HTTP/1.1 200 OK; headers: X-Note: first\\r\\n second\n7  Err(HeaderName): invalid header name\n8  Complete: 42 bytes; GET / HTTP/1.1; headers: Host: a"}]</script>
+            </div>
+            <ul class="gate">
+              <li><span>Inputs that both answer the same</span><b>6 / 6</b></li>
+              <li><span>Performance criteria of the run pass</span><b>8 / 8</b></li>
+              <li><span>Speed measured here, against the original</span><b class="t">0.89× to 1.08×</b></li>
             </ul>
           </div>
         </article>
