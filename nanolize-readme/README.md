@@ -1,6 +1,6 @@
 <p>
 <picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
-  alt="Nanolize Code with Agents. Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors."></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-left.png"><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
+  alt="Nanolize Code with Agents. One line in a terminal: an agent (claude, codex, gemini, deepseek), nanolize, a repository."></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-left.png"><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
   alt=""></picture><a href="https://ggeeyyi.github.io/nanolize/"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/project-page.png"><img src="docs/assets/readme/hero/project-page.png" width="14.27%" align="top"
   alt="Project page"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-1.png"><img src="docs/assets/readme/hero/gap-1.png" width="1.041%" align="top"
   alt=""></picture><a href="https://ggeeyyi.github.io/nanolize-docs/"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/document.png"><img src="docs/assets/readme/hero/document.png" width="12.5%" align="top"
@@ -12,6 +12,8 @@
   alt=""></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/bottom.png"><img src="docs/assets/readme/hero/bottom.png" width="100%" align="top"
   alt=""></picture>
 </p>
+
+## 💡 TLDR: Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.
 
 Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.
 
@@ -72,29 +74,29 @@ When a run is over, `nanolize stop` ends what it left running.
 
 Repositories that Nanolize has rewritten, across areas and languages. The [project page](https://ggeeyyi.github.io/nanolize/) shows several of them running beside their originals.
 
-| Repository | Area | Language | Tokens | Scope |
-|---|---|---|---|---|
-| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | 3D reconstruction | Python | −54.5% | All |
-| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | LLM quantization | Python | −27.1% | All |
-| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | Video generation | Python | −77.0% | Core |
-| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | LLM serving | Python | −23.8% | All |
-| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | LLM inference | C/C++ | −68.2% | Selected |
-| [facebook/react](https://github.com/facebook/react) | Web UI | JavaScript | −52.9% | Core |
-| [morluto/rea](https://github.com/morluto/rea) | Reverse engineering | TypeScript | −96.9% | Core |
-| [lz4/lz4](https://github.com/lz4/lz4) | Data compression | C | −47.0% | Core |
-| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | HTTP parsing | Rust | −46.1% | All |
-| [google/uuid](https://github.com/google/uuid) | UUID generation | Go | −60.5% | All |
-| [ai/nanoid](https://github.com/ai/nanoid) | ID generation | JavaScript | −57.6% | Core |
-| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | JSON serialization | TypeScript | −35.4% | All |
-| [antfu/utils](https://github.com/antfu/utils) | Utility functions | TypeScript | −56.1% | Core |
-| [psf/requests](https://github.com/psf/requests) | HTTP client | Python | −50.5% | All |
-| [pallets/click](https://github.com/pallets/click) | Command-line interfaces | Python | −42.9% | All |
-| [pypa/packaging](https://github.com/pypa/packaging) | Python packaging | Python | −41.0% | All |
-| [tqdm/tqdm](https://github.com/tqdm/tqdm) | Progress bars | Python | −44.8% | All |
-| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | Iterator tools | Python | −62.3% | All |
-| [jab/bidict](https://github.com/jab/bidict) | Data structures | Python | −58.7% | All |
-| [hukkin/tomli](https://github.com/hukkin/tomli) | TOML parsing | Python | −46.6% | All |
-| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | Configuration files | Python | −48.8% | All |
+| Repository | Tokens | Scope |
+|---|---|---|
+| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | −54.5% | All |
+| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | −27.1% | All |
+| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | −77.0% | Core |
+| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | −23.8% | All |
+| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | −68.2% | Selected |
+| [facebook/react](https://github.com/facebook/react) | −52.9% | Core |
+| [morluto/rea](https://github.com/morluto/rea) | −96.9% | Core |
+| [lz4/lz4](https://github.com/lz4/lz4) | −47.0% | Core |
+| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | −46.1% | All |
+| [google/uuid](https://github.com/google/uuid) | −60.5% | All |
+| [ai/nanoid](https://github.com/ai/nanoid) | −57.6% | Core |
+| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | −35.4% | All |
+| [antfu/utils](https://github.com/antfu/utils) | −56.1% | Core |
+| [psf/requests](https://github.com/psf/requests) | −50.5% | All |
+| [pallets/click](https://github.com/pallets/click) | −42.9% | All |
+| [pypa/packaging](https://github.com/pypa/packaging) | −41.0% | All |
+| [tqdm/tqdm](https://github.com/tqdm/tqdm) | −44.8% | All |
+| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | −62.3% | All |
+| [jab/bidict](https://github.com/jab/bidict) | −58.7% | All |
+| [hukkin/tomli](https://github.com/hukkin/tomli) | −46.6% | All |
+| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | −48.8% | All |
 
 **Tokens**: how much smaller the nano repository is than the original, 1 − (tokens of the nano repository) / (tokens of the original repository). **Scope**: what the nano repository keeps of the original. All: every capability. Core: the core capabilities. Selected: capabilities picked by hand or from a whitelist.
 
