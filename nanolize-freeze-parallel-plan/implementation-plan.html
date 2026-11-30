@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize 冻结并行方案的实施细节：每条规则要改哪里、依据是什么、做完怎么验、有哪些风险。">
+<title>冻结并行方案：实施细节</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; --bg:#f7f8fa; --card:#ffffff; --ink:#1b2230; --soft:#566074; --line:#dfe3ea; --head:#eef1f6;
+  --accent:#1c5cab; --code:#f1f3f7; --mark:#fff6d6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg:#12151b; --card:#1a1e26; --ink:#e4e8ef;
+  --soft:#9aa5b8; --line:#2d3340; --head:#222834; --accent:#7fb0ee; --code:#222733; --mark:#3a3413; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg:#12151b; --card:#1a1e26; --ink:#e4e8ef; --soft:#9aa5b8; --line:#2d3340; --head:#222834;
+  --accent:#7fb0ee; --code:#222733; --mark:#3a3413; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+  "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 80px; overflow-wrap: anywhere; }
+h1 { font-size: 26px; line-height: 1.3; margin: 0 0 10px; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 44px 0 12px; padding-top: 14px; border-top: 2px solid var(--line); scroll-margin-top: 12px; }
+p { margin: 10px 0; }
+a { color: var(--accent); }
+.lead { color: var(--soft); font-size: 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+.bar a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); text-decoration: none; font-size: 14px; }
+.bar a:hover { border-color: var(--accent); }
+nav.toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 14px 0 8px; }
+nav.toc b { font-size: 13px; color: var(--soft); font-weight: 600; }
+nav.toc ol { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 18px; }
+nav.toc a { text-decoration: none; font-size: 14px; }
+nav.toc a:hover { text-decoration: underline; }
+.tw { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 1.5; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); text-align: left; vertical-align: top; }
+th:last-child, td:last-child { border-right: 0; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--head); font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
+td { min-width: 3.2em; overflow-wrap: anywhere; }
+td:last-child { min-width: 16em; }
+td.n { white-space: nowrap; min-width: 0; }
+tbody tr:hover td { background: var(--mark); }
+code { font: 12.5px/1.5 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 8px 0 12px; overflow-x: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 560px; overflow-y: auto; }
+pre code { background: none; padding: 0; font-size: 12.5px; }
+details { margin: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 0 12px; }
+details > summary { cursor: pointer; padding: 8px 0; color: var(--accent); font-size: 14px; }
+details[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+ul, ol { padding-left: 22px; }
+li { margin: 4px 0; }
+strong { font-weight: 650; }
+footer { margin-top: 48px; color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+.top { position: fixed; right: 16px; bottom: 16px; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+  text-decoration: none; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+@media (max-width: 640px) { body { font-size: 14.5px; } h1 { font-size: 21px; } h2 { font-size: 18px; } table { font-size: 12.5px; } }
+</style>
+</head>
+<body>
+<main id="top">
+<h1>冻结并行方案：实施细节</h1>
+
+<p class="lead">这是<a href="./">冻结的并行方案</a>一页的配套文档。网页讲方案是什么、依据是什么；这里讲每条规则要改哪里、怎么验。方案还没有实现，代码位置按分支 <code>claude/rule-alignment-prompt-fixes</code> 的 <code>src/nanolize/</code> 读出来。</p>
+
+<div class="bar"><a href="./">回到方案页</a></div>
+<nav class="toc"><b>章节</b><ol><li><a href="#s1">不变的保证</a></li><li><a href="#s2">规则 2：全部检查一起只跑一遍（先做）</a></li><li><a href="#s3">规则 3：检查 16 个同时，scenario 进副本（第二步）</a></li><li><a href="#s4">规则 1、4、5：按 leaf 流水（最后做）</a></li><li><a href="#s5">每一步做完怎么验</a></li><li><a href="#s6">风险</a></li><li><a href="#s7">这次调研是怎么做的</a></li></ol></nav>
+<h2 id="s1">不变的保证</h2>
+<p>改的是什么时候做、和谁一起做。下面这些不动：</p>
+<ul>
+<li>一个设计出来的文件要过的关卡：静态检查；在原版上通过并且多遍结果一致；换掉本 leaf 的函数体后必须失败，并能再现；不在代码树里留东西；reviewer 评审，被否决有一次重写；和全部文件一起、按提交的样子仍然有效。</li>
+<li>一个 leaf 的步骤和次数：最多两轮设计，一轮否决后的重写，两次评审。</li>
+<li>封存用的 baseline 仍然是在原版工作树上、对全部检查做的一次完整观察（3 遍加 knockout）。</li>
+<li>一个检查和别的同时跑时出的问题不算数：单独重跑，以单独那次为准。</li>
+<li>检查在沙箱里跑；计时的文件单独计时。</li>
+</ul>
+<h2 id="s2">规则 2：全部检查一起只跑一遍（先做）</h2>
+<p><strong>去掉设计末尾的整体试跑。</strong></p>
+<ul>
+<li>现在：<code>leaf_test_design.design_tests</code> 末尾，只要有通过的文件和后来被撤掉的文件一起跑过（<code>stale</code>），就把通过的文件整批再试跑一遍，直到一遍里不再撤掉文件；被钉住（pinned）的文件总要再跑一遍。</li>
+<li>改成：提交后直接进 <code>capture_baseline</code>。<code>job_tools/freeze._capture_designed</code> 已经会处理“设计的文件弄坏了项目自己的检查”（撤掉、重抓）；要补的是“设计的检查自己在这一遍里失败或不稳定”：撤掉这个文件，只重验它所在 leaf 的其余文件。</li>
+<li>依据：存档里 1,230 个检查经过整体试跑，撤掉 0 个；它和试跑用的是同一棵树，试跑查不出的它也查不出。</li>
+<li>配套：规则 1 做完之后，每个 leaf 的文件本来就只和本 leaf 的文件一起试跑过，别的 leaf 撤掉文件不会让它“过期”，这一遍就没有存在的理由了。只做规则 2、不做规则 1 时，“过期”的情况交给设计后的那次抓来兜。</li>
+</ul>
+<p><strong>settle 只改 plan 时不重抓。</strong></p>
+<ul>
+<li>现在：<code>strategies/advice._freeze</code> 在 <code>settle_untested</code> 之后强制 <code>capture_baseline(force)</code>。代码里的注释写明这时“plan 变了，检查读到的东西没变”。</li>
+<li>改成：检查的定义、输入、环境和原版的树都没变时（<code>baseline_guard</code> 的指纹除 plan 外相同），沿用上一次的观察，只重算和 plan 有关的记录（leaf 覆盖、代码量、plan 的摘要）。</li>
+<li>例外：settle 把功能移出选择（drop）时，保留下来的检查要在“去掉这些代码的树”上跑一次（<code>_scope_after_settle</code> 的范围基线）。这一步是真的新观察，照做；但不需要整份 3 遍加 knockout。</li>
+<li>依据：detectron2 那次，重抓前后 173 个检查、184 对 knockout 结论完全相同。只有这一次运行可比。</li>
+</ul>
+<h2 id="s3">规则 3：检查 16 个同时，scenario 进副本（第二步）</h2>
+<ul>
+<li>同时数：parallel 开着时检查和 knockout 的同时数现在是 8（<code>execution</code> 里放宽用的常数；<code>check_validation.max_workers</code>）。改成 16，节点按 16 个核申请。同时数不超过申请到的核数。</li>
+<li>scenario 进副本：<code>verification._observed_in_copies</code> 现在把所有按输出比较的检查留给原树一个接一个跑。scenario 文件的运行器会把树的路径和用例目录写成占位符，试跑时（<code>_tried_in_copies</code>）它们本来就在副本里跑。改成：带 <code>scenario</code> 标记的检查和按退出码比较的检查一样进副本；其余按输出比较的检查不动。</li>
+<li>兜底扩到时间上限：现在一个检查在副本里失败或前后不一致，会回到原树单独重跑。超过轻量上限（60 秒）的检查却直接不做 knockout（<code>heavy_check</code>）。改成：和别的同时跑时超过上限或超时的，单独再量一次，以单独那次为准。</li>
+<li>编译型语言：先统一编译一次，再并行跑；不在每个副本里各编一遍。</li>
+<li>依据：16 个同时重跑 5,606 次、32 个同时 7,221 次，没有一次因为负载改变结果；detectron2 一次真实运行里，一个起两个进程的测试在 8 个同时下从 12 秒变成 64 秒，丢了 knockout。实测 16 个同时比 8 个快 1.7 倍，32 个只有 2.3 倍。</li>
+</ul>
+<h2 id="s4">规则 1、4、5：按 leaf 流水（最后做）</h2>
+<p><strong>要先放开的一条</strong>：现在一个 job 同一时刻只做一个改状态的操作（<code>job_tools/__init__</code> 的操作锁），所以“第一次抓 baseline”和“设计”不能同时进行。两种做法：把两者合成一个冻结步骤，内部并行；或者允许设计在抓的同时开始。前者改动小。</p>
+<p><strong>提前开始（规则 1）。</strong></p>
+<ul>
+<li>现在：<code>execution.design_targets</code> 从第一次抓的结果里取“没有有效测试的 leaf”。</li>
+<li>改成：按同一套规则，先挑出不看结果就能确定的 leaf：没有任何检查声明它，而且有可以换掉的函数体。它们的 designer 和第一次抓同时开始。其余 leaf 等 knockout 的结果。要迁移原测试的 leaf 也可以提前（清单来自 plan）。</li>
+<li>designer 的输入不变：读代码确认，输入里没有第一次抓的结果（leaf 的描述、接口说明、测试命令、已占用的路径、上一轮的反馈、要迁移的原测试）。设计用的树需要“准备步骤留下了什么”的记录，这来自 <code>prepare_environment</code>，不来自检查。</li>
+<li>第一次抓发现 baseline 不能用（unsafe）时，已经开始的 designer 作废。这是费用上的风险，不是质量上的。</li>
+<li>能提前多少因仓库而异：detectron2 最近三次 65 / 69，tqdm 35 / 50，mini-swe-agent 6 / 17，llama.cpp 0 / 5。</li>
+</ul>
+<p><strong>每个 leaf 写完就试跑（规则 1、4、5）。</strong></p>
+<ul>
+<li>现在：<code>design_tests</code> 等一轮里所有 designer 结束，把这一轮的文件提交到一棵私有的树里一起试跑（<code>_trial</code>）。</li>
+<li>改成：每个 leaf 一棵树，只放本 leaf 的新文件；designer 一结束就试跑。树要和原版工作树准备得一样，包括不进 git 的构建产物（<code>_lend_built</code> 现在已经借过去）。</li>
+<li>试跑的内容不变，只把遍数从 3 提到 7（规则 5）。试跑用另一个节点，和抓 baseline 的节点分开（规则 4）。</li>
+<li>不通过的原因照旧回给 designer 重写一轮；因为不等别的 leaf，第 2 轮也提前。</li>
+</ul>
+<p><strong>评审。</strong></p>
+<ul>
+<li>现在：两轮设计和试跑都结束后一起评，8 个文件一个 reviewer，按列表顺序分批。</li>
+<li>改成：第 1 轮的试跑全部结束就开始评第 1 轮通过的文件，分批方式不变；和第 2 轮设计同时进行。第 2 轮的文件单独评一次。每个被否决的文件仍有一次重写机会，重写后再评。</li>
+<li>依据：114 个否决的理由都针对被否决的文件本身。真实重放：同一批原样再评，68 个文件有 2 个结论变了；按 leaf 重新分组，变了 1 个。</li>
+</ul>
+<p><strong>节点（规则 4）。</strong></p>
+<ul>
+<li>现在：一个节点按第一批检查用时的两倍申请时间，剩下的不够下一批用就再申请一个。</li>
+<li>改成：按整个冻结的估算用时申请一次；设计期间再要一个给 leaf 试跑，设计结束就退。</li>
+</ul>
+<h2 id="s5">每一步做完怎么验</h2>
+<p>每做完一步，在 tqdm 和 detectron2 上各跑一次完整的运行，和改之前的运行对比：</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>看什么</th>
+<th>怎么看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="n">通过的测试文件</td>
+<td>每个 leaf 通过了几个文件、被拒的原因分布，和改之前同一量级</td>
+</tr>
+<tr>
+<td>knockout 结论</td>
+<td>没有有效测试的 leaf 个数不增加；“没评估”的对数不增加</td>
+</tr>
+<tr>
+<td class="n">稳定性</td>
+<td>封存后把全部检查在原版上再跑 10 遍，前后不一致的检查数</td>
+</tr>
+<tr>
+<td class="n">第一次全量对比</td>
+<td>失败的检查数；有没有只在候选版上失败、在原版上也偶尔失败的检查</td>
+</tr>
+<tr>
+<td class="n">交付状态和缺口</td>
+<td class="n">不变</td>
+</tr>
+<tr>
+<td class="n">用时</td>
+<td>冻结各段的分钟数，和网页上的估算对照</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s6">风险</h2>
+<ul>
+<li><strong>偶尔失败的测试更容易漏过。</strong> 去掉两遍重复之后，一个设计出来的测试在封存前不加改动地跑约 8 次，现在约 16 次。规则 5 把它补到约 12 次。对每次有 13% 会失败的测试，发现的概率是 89%、67%、81%。靠多跑本来也挡不住每次只有百分之几会失败的测试。</li>
+<li><strong>负载。</strong> 多进程的测试、计时的断言在核数不够时会变慢。靠“一核一个”和“超过上限单独再量”两条挡。</li>
+<li><strong>树的状态。</strong> 试跑的树和原版工作树不一致时，试跑记下的结果会和正式抓的不同。全部检查一起跑的那一遍在真正的原版工作树上做，能发现；发现后只能撤掉文件，来不及重写。</li>
+<li><strong>操作锁。</strong> 放开“一个 job 同时只做一步”会碰到续跑和取消的逻辑，这是规则 1 改动最大的原因。</li>
+</ul>
+<h2 id="s7">这次调研是怎么做的</h2>
+<ul>
+<li>6 个仓库有完整的作业记录（detectron2、tqdm、mini-swe-agent、kombu、structlog、llama.cpp，共 24 个作业）：逐个核对每个检查被重复观察时的结果；用 nanolize 自己的检查运行器，在别的路径的副本里按四种条件重跑（8、16、32 个同时，leaf 单独放），每个检查 3 遍，和作业封存时的记录比。</li>
+<li>8 个仓库只有交付的代码（google/uuid、httparse、lz4、nanoid、superjson、antfu/utils、python-dotenv、rea，以及 llama.cpp 和 tqdm 的另一次运行）：把设计出来的文件放回原版提交，按同样的条件重跑，和同一个检查单独跑的结果比。</li>
+<li>一次评审用真实的 reviewer session 重放了两遍（原样一遍，按 leaf 重新分组一遍），共 27 个 session。</li>
+<li>没做的：knockout 在新条件下的重跑；用真实 designer session 重做设计；方案本身的端到端运行。</li>
+</ul>
+
+<footer>这一页由脚本从同目录的 Markdown 文件生成，内容相同。本机的路径、账户名、队列名、节点名、调度器作业编号等已换成占位符。</footer>
+</main>
+<a class="top" href="#top">回到顶部</a>
+</body>
+</html>
