@@ -108,7 +108,6 @@ footer { margin-top: 56px; color: var(--text-3); font-size: 13px; }
 <tr><th>模型</th><th>用途</th><th>OSS（前缀下）</th><th>CPFS</th><th>SHA-256</th><th>大小</th></tr>
 <tr class="key"><td>DMD 学生（交付）<br>own 第 750、1500、1750 步 EMA 的均匀平均</td><td>推理</td><td><code>avg_own_750_1500_1750/model_ema.pt</code></td><td><code>/cpfs/gyyige/runs/dmd_formal_20261126/handover/avg_own_750_1500_1750/model_ema.pt</code></td><td class="n"><code>5024e800…</code></td><td class="n">7.2 GB</td></tr>
 <tr><td>DMD own 各步</td><td>选择、续训</td><td>—</td><td><code>/cpfs/gyyige/runs/dmd_formal_20261126/own/checkpoints/checkpoint_model_000250 … 002000/</code>：每步 <code>model.pt</code>、<code>model_ema.pt</code>；第 2000 步另有 <code>critic.pt</code>、<code>optimizer.pt</code></td><td></td><td></td></tr>
-<tr><td>DMD gt 对照</td><td>对照</td><td>—</td><td><code>/cpfs/gyyige/runs/dmd_formal_20261126/gt/checkpoints/</code>（结构同 own）</td><td></td><td></td></tr>
 <tr><td>学生 S3：M23 EMA 2000</td><td>DMD 学生初始化；50 步基线</td><td><code>student_s3_m23_ema2000/model_ema.pt</code></td><td><code>/cpfs/gyyige/runs/stage2_m23_20261025/train/M23/checkpoints/checkpoint_model_002000/model_ema.pt</code></td><td class="n"><code>1a2e23e2…</code></td><td class="n">7.2 GB</td></tr>
 <tr><td>学生 S2：EMA 8000</td><td>S3 初始化</td><td><code>student_s2_memencoder_ema8000/model_ema.pt</code></td><td><code>/cpfs/gyyige/runs/cfc1f821c68d447387f93393e612a7b2/memencoder-raype-wan21-gdc-none/checkpoints/checkpoint_model_008000/model_ema.pt</code></td><td class="n"><code>ff45aefd…</code></td><td class="n">7.2 GB</td></tr>
 <tr><td>学生 S1：第 20000 步 raw（非 EMA）</td><td>S2 初始化</td><td><code>student_s1_raype20k/model.pt</code></td><td><code>/cpfs/gyyige/checkpoints/raype_b4_resume15k_20260914_203825/checkpoint_model_020000/model.pt</code></td><td class="n"><code>d562ff16…</code></td><td class="n">7.2 GB</td></tr>
@@ -116,13 +115,22 @@ footer { margin-top: 56px; color: var(--text-3); font-size: 13px; }
 <tr><td>教师 T2：EMA 7000</td><td>DMD 教师；critic 初始化</td><td><code>teacher_s2_ema7000/model_ema.pt</code></td><td><code>/cpfs/gyyige/models/teacher14b_stage2/checkpoint_model_007000/model_ema.pt</code></td><td class="n"><code>ca97467f…</code></td><td class="n">10.5 GB</td></tr>
 <tr><td>教师 T1：EMA 10000</td><td>T2 初始化</td><td><code>teacher_s1_ema10000/model_ema.pt</code></td><td><code>/cpfs/gyyige/runs/teacher14b_stage1/exp/checkpoints/checkpoint_model_010000/model_ema.pt</code></td><td class="n"><code>68aad181…</code></td><td class="n">10.5 GB</td></tr>
 <tr><td>教师 MemEncoder（8 → 4，step 11000，冻结）</td><td>T2、DMD</td><td><code>teacher_memencoder/</code></td><td><code>/cpfs/gyyige/models/teacher_memencoder-wan21-8x4-step11000/weights/</code></td><td class="n"><code>9619dad1…</code></td><td class="n">2.1 GB</td></tr>
-<tr><td>记忆训练清单与质量索引</td><td>S2、S3、DMD</td><td><code>data/stage2_manifest.jsonl</code><br><code>data/index.jsonl</code></td><td><code>/cpfs/gyyige/data/game_data_clips_quality_v1/</code></td><td class="n"><code>3fac840b…</code><br><code>46808fd3…</code></td><td class="n">9 MB<br>18 MB</td></tr>
+<tr><td>记忆训练清单</td><td>S2、S3、DMD</td><td><code>data/stage2_manifest.jsonl</code></td><td><code>/cpfs/gyyige/data/game_data_clips_quality_v1/stage2_manifest.jsonl</code></td><td class="n"><code>3fac840b…</code></td><td class="n">9 MB</td></tr>
 </table></div>
 <p class="note">学生 checkpoint 为完整的生成器权重（键 <code>generator</code> / <code>generator_ema</code>）。教师 checkpoint 只含可训练参数（LoRA、RayPE、动作模块），14B 基座从 Wan2.1-T2V-14B 读取。</p>
 <pre><code>export AWS_ACCESS_KEY_ID=$OSS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY=$OSS_ACCESS_KEY_SECRET AWS_REGION=ap-northeast-1
 P=s3://arcwm-asset-ap-northeast-1/gyyige/handover/dmd_memory_student
 s5cmd --endpoint-url https://oss-ap-northeast-1.aliyuncs.com cp "$P/*" handover/    # 约 55 GB
 cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
+<p>配置与脚本默认读上表的 CPFS 路径。读不到时改用 OSS 副本，通过 <code>EXTRA_OVERRIDES</code> 覆盖：</p>
+<div class="tablewrap"><table>
+<tr><th>阶段</th><th>覆盖项</th></tr>
+<tr><td>S2</td><td><code>init_generator_ckpt</code>（S1）、<code>memory.memencoder_weights</code>、<code>memory.manifest_path</code></td></tr>
+<tr><td>S3</td><td>同 S2，初始化改用环境变量 <code>INIT</code>（S2 EMA 8000）</td></tr>
+<tr><td>T2（H20）</td><td><code>init_trainable_from</code>（T1）、<code>teacher_memory.encoder_weights</code>；H200 脚本从 S3 暂存，不需要覆盖</td></tr>
+<tr><td>DMD</td><td><code>init_generator_ckpt</code>（M23）、<code>memory.memencoder_weights</code>、<code>memory.manifest_path</code>、<code>score.checkpoint</code>（T2）、<code>score.teacher_memory.encoder_weights</code></td></tr>
+<tr><td>推理</td><td><code>--memencoder_weights</code></td></tr>
+</table></div>
 
 <h3 style="margin-top:22px">基座模型与数据</h3>
 <div class="tablewrap"><table>
@@ -133,81 +141,83 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
 </table></div>
 
 <h2>2. 代码</h2>
-<p>工蜂仓库 <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/tree/memencoder" target="_blank" rel="noopener">ARC-WM/CausalVideoDiffusion</a>，分支 <code>memencoder</code>，提交 <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/commit/376d97eb0377f8fc481272145d55811039ab85c2" target="_blank" rel="noopener"><code>376d97e</code></a>（以下链接均固定在该提交，需工蜂权限）。环境用 <code>uv sync --frozen</code> 在本地盘重建；命令中的 <code>&lt;uri&gt;</code> 为 <code>koala code publish</code> 得到的代码包。</p>
+<p>工蜂仓库 <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/tree/memencoder" target="_blank" rel="noopener">ARC-WM/CausalVideoDiffusion</a>，分支 <code>memencoder</code>，提交 <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/commit/3ae0f75c4c1b470786d36f016aaf9614e972c92d" target="_blank" rel="noopener"><code>3ae0f75</code></a>（以下链接均固定在该提交，需工蜂权限）。环境用 <code>uv sync --frozen</code> 在本地盘重建；命令中的 <code>&lt;uri&gt;</code> 为 <code>koala code publish</code> 得到的代码包。</p>
 <div class="tablewrap"><table>
 <tr><th>部分</th><th>文件</th></tr>
-<tr><td>训练入口</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/train.py" target="_blank" rel="noopener">train.py</a> →
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/trainer/diffusion.py" target="_blank" rel="noopener">src/trainer/diffusion.py</a>（S1–S3、T1、T2）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/trainer/memory_dmd.py" target="_blank" rel="noopener">src/trainer/memory_dmd.py</a>（DMD）；H20 多节点通用入口
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/pre_train/train-raype-h20.sh" target="_blank" rel="noopener">scripts/pre_train/train-raype-h20.sh</a></td></tr>
-<tr><td>因果 DiT、相机、动作</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/utils/causal_model.py" target="_blank" rel="noopener">src/utils/causal_model.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/utils/wan_wrapper.py" target="_blank" rel="noopener">src/utils/wan_wrapper.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/utils/raype/plucker_pe.py" target="_blank" rel="noopener">src/utils/raype/plucker_pe.py</a>（RayPE）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/dataset/text_action.py" target="_blank" rel="noopener">src/dataset/text_action.py</a></td></tr>
-<tr><td>数据</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/dataset/tensor.py" target="_blank" rel="noopener">src/dataset/tensor.py</a>；清单构建
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/build_gdc_quality_index.py" target="_blank" rel="noopener">tools/build_gdc_quality_index.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/build_gdc_stage2_manifest.py" target="_blank" rel="noopener">tools/build_gdc_stage2_manifest.py</a></td></tr>
-<tr><td>学生记忆训练（S2、S3）</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/model/resampling.py" target="_blank" rel="noopener">src/model/resampling.py</a>（<code>generator_loss_memory_revisit</code>、<code>_closed_loop_rollout</code>）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/model/memory_reliability.py" target="_blank" rel="noopener">src/model/memory_reliability.py</a>（<code>MemoryErrorRecycling</code>）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/tree/376d97eb0377f8fc481272145d55811039ab85c2/third_party/memencoder" target="_blank" rel="noopener">third_party/memencoder/</a></td></tr>
-<tr><td>教师</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/model/teacher.py" target="_blank" rel="noopener">src/model/teacher.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/tree/376d97eb0377f8fc481272145d55811039ab85c2/teacher_memencoder" target="_blank" rel="noopener">teacher_memencoder/</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/dataset/teacher_memory.py" target="_blank" rel="noopener">src/dataset/teacher_memory.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/utils/lora.py" target="_blank" rel="noopener">src/utils/lora.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/utils/distributed.py" target="_blank" rel="noopener">src/utils/distributed.py</a>（只含可训练参数的 EMA）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/trainer/teacher_validation.py" target="_blank" rel="noopener">src/trainer/teacher_validation.py</a></td></tr>
-<tr><td>DMD</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/model/memory_dmd.py" target="_blank" rel="noopener">src/model/memory_dmd.py</a>（损失）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/pipeline/memory_dmd_rollout.py" target="_blank" rel="noopener">src/pipeline/memory_dmd_rollout.py</a>（4 步 rollout、学生记忆）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/trainer/memory_dmd.py" target="_blank" rel="noopener">src/trainer/memory_dmd.py</a></td></tr>
-<tr><td>推理</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/inference.py" target="_blank" rel="noopener">inference.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/pipeline/memory_window_inference.py" target="_blank" rel="noopener">src/pipeline/memory_window_inference.py</a>（记忆窗口）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/src/pipeline/memory_dmd_rollout.py" target="_blank" rel="noopener">MemoryDMDInference</a>（4 步）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/inference/infer-memory-dmd.sh" target="_blank" rel="noopener">scripts/inference/infer-memory-dmd.sh</a></td></tr>
-<tr><td>评测</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/marathon_memory_analysis.py" target="_blank" rel="noopener">tools/marathon_memory_analysis.py</a>（长视频漂移）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/eval_student_videos.py" target="_blank" rel="noopener">tools/eval_student_videos.py</a>（片段 PSNR / LPIPS）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/eval_teacher_videos.py" target="_blank" rel="noopener">tools/eval_teacher_videos.py</a>、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/judge_action_videos.py" target="_blank" rel="noopener">tools/judge_action_videos.py</a>（动作成功率）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/eval_memencoder_stage2.py" target="_blank" rel="noopener">tools/eval_memencoder_stage2.py</a>（记忆收益）、
-  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/average_checkpoints.py" target="_blank" rel="noopener">tools/average_checkpoints.py</a></td></tr>
+<tr><td>训练入口</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/train.py" target="_blank" rel="noopener">train.py</a> →
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/trainer/diffusion.py" target="_blank" rel="noopener">src/trainer/diffusion.py</a>（S1–S3、T1、T2）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/trainer/memory_dmd.py" target="_blank" rel="noopener">src/trainer/memory_dmd.py</a>（DMD）；H20 多节点通用入口
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-raype-h20.sh" target="_blank" rel="noopener">scripts/pre_train/train-raype-h20.sh</a></td></tr>
+<tr><td>因果 DiT、相机、动作</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/utils/causal_model.py" target="_blank" rel="noopener">src/utils/causal_model.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/utils/wan_wrapper.py" target="_blank" rel="noopener">src/utils/wan_wrapper.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/utils/raype/plucker_pe.py" target="_blank" rel="noopener">src/utils/raype/plucker_pe.py</a>（RayPE）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/dataset/text_action.py" target="_blank" rel="noopener">src/dataset/text_action.py</a></td></tr>
+<tr><td>数据</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/dataset/tensor.py" target="_blank" rel="noopener">src/dataset/tensor.py</a>；清单构建
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/build_gdc_quality_index.py" target="_blank" rel="noopener">tools/build_gdc_quality_index.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/build_gdc_stage2_manifest.py" target="_blank" rel="noopener">tools/build_gdc_stage2_manifest.py</a></td></tr>
+<tr><td>学生记忆训练（S2、S3）</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/model/resampling.py" target="_blank" rel="noopener">src/model/resampling.py</a>（<code>generator_loss_memory_revisit</code>、<code>_closed_loop_rollout</code>）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/model/memory_reliability.py" target="_blank" rel="noopener">src/model/memory_reliability.py</a>（<code>MemoryErrorRecycling</code>）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/tree/3ae0f75c4c1b470786d36f016aaf9614e972c92d/third_party/memencoder" target="_blank" rel="noopener">third_party/memencoder/</a></td></tr>
+<tr><td>教师</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/model/teacher.py" target="_blank" rel="noopener">src/model/teacher.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/tree/3ae0f75c4c1b470786d36f016aaf9614e972c92d/teacher_memencoder" target="_blank" rel="noopener">teacher_memencoder/</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/dataset/teacher_memory.py" target="_blank" rel="noopener">src/dataset/teacher_memory.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/utils/lora.py" target="_blank" rel="noopener">src/utils/lora.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/utils/distributed.py" target="_blank" rel="noopener">src/utils/distributed.py</a>（只含可训练参数的 EMA）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/trainer/teacher_validation.py" target="_blank" rel="noopener">src/trainer/teacher_validation.py</a></td></tr>
+<tr><td>DMD</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/model/memory_dmd.py" target="_blank" rel="noopener">src/model/memory_dmd.py</a>（损失）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/pipeline/memory_dmd_rollout.py" target="_blank" rel="noopener">src/pipeline/memory_dmd_rollout.py</a>（4 步 rollout、学生记忆）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/trainer/memory_dmd.py" target="_blank" rel="noopener">src/trainer/memory_dmd.py</a></td></tr>
+<tr><td>推理</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/inference.py" target="_blank" rel="noopener">inference.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/pipeline/memory_window_inference.py" target="_blank" rel="noopener">src/pipeline/memory_window_inference.py</a>（记忆窗口）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/src/pipeline/memory_dmd_rollout.py" target="_blank" rel="noopener">MemoryDMDInference</a>（4 步）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/inference/infer-memory-dmd.sh" target="_blank" rel="noopener">scripts/inference/infer-memory-dmd.sh</a></td></tr>
+<tr><td>评测</td><td><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/marathon_memory_analysis.py" target="_blank" rel="noopener">tools/marathon_memory_analysis.py</a>（长视频漂移）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/eval_student_videos.py" target="_blank" rel="noopener">tools/eval_student_videos.py</a>（片段 PSNR / LPIPS）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/eval_teacher_videos.py" target="_blank" rel="noopener">tools/eval_teacher_videos.py</a>、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/judge_action_videos.py" target="_blank" rel="noopener">tools/judge_action_videos.py</a>（动作成功率）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/eval_memencoder_stage2.py" target="_blank" rel="noopener">tools/eval_memencoder_stage2.py</a>（记忆收益）、
+  <a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/average_checkpoints.py" target="_blank" rel="noopener">tools/average_checkpoints.py</a></td></tr>
 </table></div>
 
 <h2>3. 训练方法</h2>
-<p class="note">每个阶段的配置文件与启动脚本即该阶段交付 checkpoint 的设置。Koala 48 h 任务会在到时前保存；同一命令（同一 <code>EXPDIR</code>）再提交即从最新 checkpoint 续训。</p>
+<p class="note">各阶段的配置与启动脚本给出交付 checkpoint 的训练设置；脚本由原始运行的命令整理而来。S2、S3 在一个 48 h 任务内完成；T1 与 DMD 的脚本在 48 h 时限前保存并退出，同一命令（同一 <code>EXPDIR</code>）再提交即续训；T2 的 H200 脚本从 S3 上的最新 checkpoint 续训。</p>
 
 <div class="stage">
 <span class="tag">学生 · S1</span>
 <h3>因果预训练，20000 步</h3>
 <ul>
   <li>Wan2.1-T2V-1.3B 改为分块因果生成：每块 3 个 latent，latent 0（首帧）单独一块，局部注意力窗口 13 个 latent；teacher forcing。</li>
-  <li>RayPE（SCoPE）相机控制：Plücker 射线经归一化、门控后注入注意力；相机取自 <code>camera_shards</code>。</li>
+  <li>RayPE（SCoPE）相机控制：每个 token 的 Plücker 射线经 MLP 编码、RMSNorm 和按距离尺度的门控，加到 RoPE 之后的 Q、K 上；相机取自 <code>camera_shards</code>。</li>
   <li>条件：场景描述（<code>scene_plus_entities</code>，不含动作）与逐 latent 的动作描述。</li>
 </ul>
 <dl class="set">
-  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/configs/pre_train/infinite_forcing_raype-chunkwise-game_data_clips_8gpu_b4.yaml" target="_blank" rel="noopener">infinite_forcing_raype-chunkwise-game_data_clips_8gpu_b4.yaml</a></dd>
+  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/configs/pre_train/infinite_forcing_raype-chunkwise-game_data_clips_8gpu_b4.yaml" target="_blank" rel="noopener">infinite_forcing_raype-chunkwise-game_data_clips_8gpu_b4.yaml</a></dd>
+  <dt>脚本</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-raype-h20.sh" target="_blank" rel="noopener">train-raype-h20.sh</a>（默认配置即 S1）</dd>
   <dt>初始化</dt><dd>Wan2.1-T2V-1.3B</dd>
-  <dt>数据</dt><dd>game_data_clips 全部 latent 分片</dd>
-  <dt>优化</dt><dd>lr 1×10⁻⁵；EMA 0.99，第 200 步起</dd>
+  <dt>数据</dt><dd>game_data_clips（<code>latent-shards-wan21</code>、<code>camera_shards</code>、Qwen 描述索引）</dd>
+  <dt>优化</dt><dd>AdamW lr 1×10⁻⁵，β = (0, 0.999)，权重衰减 0.01；EMA 0.99，第 200 步起；动作 CFG dropout 0.1</dd>
   <dt>批量与设备</dt><dd>32（8 卡 × 每卡 4）；8 张 H20 约 58 s/步</dd>
   <dt>步数</dt><dd>0–15000，再从第 15000 步 raw 权重续训至 20000（不含优化器状态）</dd>
   <dt>交付</dt><dd>第 20000 步 raw <code>model.pt</code>（非 EMA）</dd>
   <dt>训练时的代码</dt><dd>同事上传的快照 <code>s3://arcwm-code-ap-northeast-1/kunhaokhliu/CausalActionVideoDiffusion-code/raype_camera_shards_b4_chunkfix_20260910_112100/</code>；本仓库的解析后配置与原运行逐字段一致</dd>
 </dl>
 <pre><code>koala --cluster h20 submit -m normal -n 1 -g 8 --code-bundle '&lt;uri&gt;:/data/work/run_codes' \
-  -c 'cd /data/work/run_codes &amp;&amp; uv sync --frozen &amp;&amp; bash scripts/pre_train/train-raype-h20.sh'
-# 任意节点数都保持全局批量 32；默认配置即 S1</code></pre>
+  -c 'cd /data/work/run_codes &amp;&amp; bash scripts/pre_train/train-raype-h20.sh'
+# 任意节点数都保持全局批量 32</code></pre>
 </div>
 
 <div class="stage">
 <span class="tag">学生 · S2</span>
 <h3>记忆训练，8000 步</h3>
 <ul>
-  <li>每步先用当前模型从真值 latent 0 自回归生成 latent 1–18（resampling forcing），作为上下文。</li>
+  <li>每步先做 resampling forcing rollout：从真值 latent 0 出发逐块处理，把该块真值加噪到随机水平，由当前模型以此前的 rollout 输出为 KV 上下文一步预测 x0，得到 latent 1–18。</li>
   <li>13 槽窗口：全局 sink（latent 0–3）｜memory3｜最近 3 个（latent 13–15）｜当前 3 个（latent 16–18）。前 10 槽为干净上下文（t = 0），只在当前 3 个上计损失；目标做误差修正，使流匹配目标仍指向真值。</li>
   <li>memory3：冻结的学生 MemEncoder 以生成的 latent 15 加 5 个源（从清单的 <code>source_candidates</code> 随机抽取）渲染当前 3 个视角；记忆槽使用当前 3 个的相机与动作条件。</li>
   <li>每步都是记忆样本，不混入普通样本。</li>
 </ul>
 <dl class="set">
-  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/configs/pre_train/memencoder-raype-wan21-gdc.yaml" target="_blank" rel="noopener">memencoder-raype-wan21-gdc.yaml</a></dd>
+  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/configs/pre_train/memencoder-raype-wan21-gdc.yaml" target="_blank" rel="noopener">memencoder-raype-wan21-gdc.yaml</a></dd>
+  <dt>脚本</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-memencoder-stage2-h20.sh" target="_blank" rel="noopener">train-memencoder-stage2-h20.sh</a></dd>
   <dt>初始化</dt><dd>S1 第 20000 步 raw</dd>
   <dt>数据</dt><dd>清单中 memory 路由且有描述的片段：30,294 训练 / 516 验证（排除开镜、相机跳变、历史帧不足、无描述）</dd>
   <dt>优化</dt><dd>AdamW lr 1×10⁻⁵（常数），β = (0, 0.999)，权重衰减 0.01，梯度裁剪 1.0；EMA 0.99，第 200 步起；动作 CFG dropout 0.1</dd>
@@ -216,19 +226,19 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
 </dl>
 <pre><code>koala --cluster h20 submit -m normal -n 8 -g 8 --code-bundle '&lt;uri&gt;:/data/work/run_codes' \
   -c 'cd /data/work/run_codes &amp;&amp; bash scripts/pre_train/train-memencoder-stage2-h20.sh'</code></pre>
-<p class="note">脚本：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/pre_train/train-memencoder-stage2-h20.sh" target="_blank" rel="noopener">train-memencoder-stage2-h20.sh</a></p>
 </div>
 
 <div class="stage">
 <span class="tag">学生 · S3</span>
 <h3>M23：闭环 + 误差回收，2000 步</h3>
 <ul>
-  <li>闭环（M2）：从 latent 7 起每块都在 13 槽记忆窗口中生成，记忆由模型自己的输出渲染，与推理一致。</li>
+  <li>闭环（M2）：rollout 从 latent 7 起（块 7、10、13、16）改在 13 槽记忆窗口中做同样的一步预测，memory3 由此前 rollout 输出渲染（源为 t−1 加 5 个候选）；训练窗口的上下文和记忆源因此来自记忆循环。损失仍只在 latent 16–18 上。</li>
   <li>误差回收（M3）：训练中保存 x0 误差（按时间步分桶），以 0.5 的概率注入 rollout 的 latent 1–15；只取 t ≤ 500 的桶，前 100 步不注入。</li>
   <li>其余同 S2。</li>
 </ul>
 <dl class="set">
   <dt>配置</dt><dd>同 S2，覆盖项见脚本</dd>
+  <dt>脚本</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-m23-h20.sh" target="_blank" rel="noopener">train-m23-h20.sh</a></dd>
   <dt>初始化</dt><dd>S2 EMA 8000</dd>
   <dt>优化</dt><dd>同 S2；EMA 0.99，第 0 步起</dd>
   <dt>批量与设备</dt><dd>16（16 张 H20，每卡 1）；训练与数据顺序的种子 9845632</dd>
@@ -237,7 +247,6 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
 <p class="why"><b>采用依据：</b>legacy 1 分钟动作视频 50–60 s 背景 PSNR，S2 EMA 8000 为 18.3 dB，M23 为 28.6 dB；同种子、只用误差回收的对照为 23.1 dB（均为 3 个种子平均）。</p>
 <pre><code>koala --cluster h20 submit -m normal -n 2 -g 8 --code-bundle '&lt;uri&gt;:/data/work/run_codes' \
   -c 'cd /data/work/run_codes &amp;&amp; EXPDIR=&lt;run dir&gt; bash scripts/pre_train/train-m23-h20.sh'</code></pre>
-<p class="note">脚本：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/pre_train/train-m23-h20.sh" target="_blank" rel="noopener">train-m23-h20.sh</a>（<code>INIT</code> 默认为 S2 EMA 8000 的 CPFS 路径）</p>
 </div>
 
 <div class="stage">
@@ -249,15 +258,15 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
   <li>条件同学生（场景描述、逐 latent 相机与动作描述）；不用 CFG，不丢弃条件。</li>
 </ul>
 <dl class="set">
-  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/configs/pre_train/teacher14b-stage1.yaml" target="_blank" rel="noopener">teacher14b-stage1.yaml</a></dd>
+  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/configs/pre_train/teacher14b-stage1.yaml" target="_blank" rel="noopener">teacher14b-stage1.yaml</a></dd>
+  <dt>脚本</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-teacher14b-stage1-h20.sh" target="_blank" rel="noopener">train-teacher14b-stage1-h20.sh</a></dd>
   <dt>数据</dt><dd>game_data_clips，按录像划分：36,070 训练 / 613 验证片段</dd>
   <dt>优化</dt><dd>AdamW lr 1×10⁻⁴，β = (0.9, 0.95)，权重衰减 0.01，梯度裁剪 1.0；预热 250 步，第 8000–10000 步余弦衰减至 1×10⁻⁵；EMA 0.999，第 250 步起，只含可训练参数</dd>
-  <dt>批量与设备</dt><dd>64（64 张 H20，每卡 1）；约 51 s/步，共 4 个 48 h 任务</dd>
+  <dt>批量与设备</dt><dd>64（64 张 H20，每卡 1）；约 51 s/步，分 4 个任务完成</dd>
   <dt>交付</dt><dd>EMA 10000</dd>
 </dl>
 <pre><code>koala --cluster h20 submit -m normal -n 8 -g 8 --code-bundle '&lt;uri&gt;:/data/work/run_codes' \
   -c 'cd /data/work/run_codes &amp;&amp; EXPDIR=&lt;run dir&gt; bash scripts/pre_train/train-teacher14b-stage1-h20.sh'</code></pre>
-<p class="note">脚本：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/pre_train/train-teacher14b-stage1-h20.sh" target="_blank" rel="noopener">train-teacher14b-stage1-h20.sh</a></p>
 </div>
 
 <div class="stage">
@@ -269,7 +278,8 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
   <li>其余同 T1。</li>
 </ul>
 <dl class="set">
-  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/configs/pre_train/teacher14b-stage2.yaml" target="_blank" rel="noopener">teacher14b-stage2.yaml</a></dd>
+  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/configs/pre_train/teacher14b-stage2.yaml" target="_blank" rel="noopener">teacher14b-stage2.yaml</a></dd>
+  <dt>脚本</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-teacher-h200.sh" target="_blank" rel="noopener">train-teacher-h200.sh</a>（H200 无 CPFS：从 S3 暂存数据与模型，checkpoint 镜像到 S3 并从中续训）</dd>
   <dt>初始化</dt><dd>T1 EMA 10000</dd>
   <dt>优化</dt><dd>lr 5×10⁻⁵，预热 100 步，常数至第 5000 步，第 5000–7000 步余弦衰减至 5×10⁻⁶；EMA 0.999，第 0 步起</dd>
   <dt>批量与设备</dt><dd>64（32 张 H200，每卡 2）；约 36 s/步</dd>
@@ -279,20 +289,20 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
   -c 'cd /data/work/run_codes &amp;&amp; RUN=stage2 PER_GPU_BATCH=2 SAVE_EVERY=250 \
       INIT_TRAINABLE_FROM=s3://arcwm-asset-us-west-2/gyyige/teacher14b/init/stage1_ema_010000.pt \
       bash scripts/pre_train/train-teacher-h200.sh'</code></pre>
-<p class="note">脚本：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/pre_train/train-teacher-h200.sh" target="_blank" rel="noopener">train-teacher-h200.sh</a>（H200 无 CPFS：从 S3 暂存数据与模型，checkpoint 镜像到 <code>$S3_ROOT/runs/$RUN</code>，并从中续训）</p>
 </div>
 
 <div class="stage">
 <span class="tag">DMD</span>
 <h3>4 步记忆学生，2000 步</h3>
 <ul>
-  <li>学生 rollout：从真值 latent 0 出发，每块 4 步（t = 1000 → 937.5 → 833.3 → 625），每个样本随机一步保留梯度；latent 1–15 用 KV cache，latent 16–18 在 13 槽记忆窗口中生成。</li>
+  <li>学生 rollout：从真值 latent 0 出发，latent 1–15 用 KV cache，latent 16–18 在 13 槽记忆窗口中生成。采样步为 t = 1000 → 937.5 → 833.3 → 625；每个训练步随机选一个退出步（各卡相同），每块只去噪到该步、以该步的 x0 为输出，只保留这次前向的梯度，块与块之间不回传梯度。</li>
   <li>学生 memory3（own）：MemEncoder 的 6 个源取自 rollout 生成的 latent（清单给出的源位置，不回传梯度），与推理一致。</li>
   <li>评分：latent 1–18 加噪后，教师（T2 EMA 7000，冻结）与 critic（教师副本，训练 LoRA、RayPE、动作模块）都带 4 个记忆行（8 个真值源）预测 x0；学生的 DMD 梯度 ∝ x0(critic) − x0(教师)，按样本归一化。</li>
   <li>critic 在学生样本上做 flow matching，每步更新；学生每 5 步更新一次。不用 CFG。</li>
 </ul>
 <dl class="set">
-  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/configs/pre_train/memory-dmd-raype-wan21-gdc.yaml" target="_blank" rel="noopener">memory-dmd-raype-wan21-gdc.yaml</a>（默认值即本次设置）</dd>
+  <dt>配置</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/configs/pre_train/memory-dmd-raype-wan21-gdc.yaml" target="_blank" rel="noopener">memory-dmd-raype-wan21-gdc.yaml</a>（默认值即本次设置）</dd>
+  <dt>脚本</dt><dd><a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/scripts/pre_train/train-memory-dmd-h20.sh" target="_blank" rel="noopener">train-memory-dmd-h20.sh</a></dd>
   <dt>初始化</dt><dd>学生 S3 M23 EMA 2000；教师与 critic 为 T2 EMA 7000</dd>
   <dt>数据</dt><dd>同 S2</dd>
   <dt>优化</dt><dd>学生 lr 5×10⁻⁶，critic 1×10⁻⁶；AdamW β = (0, 0.999)，权重衰减 0.01，梯度裁剪 10；EMA 0.99，第 200 步起</dd>
@@ -306,14 +316,14 @@ cd handover &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
 E=&lt;run dir&gt;/checkpoints
 uv run python tools/average_checkpoints.py &lt;out&gt;/model_ema.pt \
   $E/checkpoint_model_000750/model_ema.pt $E/checkpoint_model_001500/model_ema.pt $E/checkpoint_model_001750/model_ema.pt</code></pre>
-<p class="note">脚本：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/scripts/pre_train/train-memory-dmd-h20.sh" target="_blank" rel="noopener">train-memory-dmd-h20.sh</a>（参数 <code>gt</code> 为对照组）</p>
 </div>
 
 <h2>4. 推理</h2>
-<p>交付模型的设置（结果页所有学生数字均用此设置）：4 步；latent 1–15 用 KV cache 生成，之后每块在 13 槽记忆窗口中生成；全局 sink 为 latent 0–3；MemEncoder 的源为 latent t−1 加 5 个与当前视角重叠的已生成 latent（<code>--memory_sources history</code>）；不用 CFG。单张 H20 生成 1 分钟视频约 12 min（含 VAE 解码）。</p>
+<p>交付模型的设置（结果页的 1 分钟、3 分钟视频均用此设置；64 个验证片段与动作成功率的短片段用默认源 <code>--memory_sources window</code>，其余相同）：4 步；latent 1–15 用 KV cache 生成，之后每块在 13 槽记忆窗口中生成；全局 sink 为 latent 0–3；MemEncoder 的源为 latent t−1，加上从视角重叠度与最大值相差不超过 0.05 的已生成 latent 中随机取的 5 个（<code>--memory_sources history</code>）；不用 CFG。单张 H20 生成 1 分钟视频约 12 min（含 VAE 解码）。</p>
 <pre><code># legacy 1 分钟动作视频（相机静止）或相机视频（相机运动后回到起点），输入在 example_data/
 bash scripts/inference/infer-memory-dmd.sh &lt;含 model_ema.pt 的目录&gt; &lt;out&gt; action 0
 bash scripts/inference/infer-memory-dmd.sh &lt;含 model_ema.pt 的目录&gt; &lt;out&gt; camera 0
+# 读不到默认的 MemEncoder 目录时，在种子之后追加 --memencoder_weights &lt;student_memencoder 目录&gt;
 
 # 自定义输入：首帧与描述（png + txt）、逐帧动作描述、相机轨迹
 uv run python -m torch.distributed.run --standalone --nproc_per_node 1 inference.py \
@@ -325,14 +335,13 @@ uv run python -m torch.distributed.run --standalone --nproc_per_node 1 inference
 <ul class="plain">
   <li><code>--use_ema</code> 读取 <code>--ckpt</code> 同目录的 <code>model_ema.pt</code>，<code>model.pt</code> 可以不存在。</li>
   <li>M23 基线：同一命令换成 M23 的 checkpoint 并去掉 <code>dmd_steps</code>，即 50 步 UniPC + CFG 3（配置中的 <code>guidance_scale</code>），1 分钟约 47 min。</li>
-  <li>教师采样：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/376d97eb0377f8fc481272145d55811039ab85c2/tools/eval_teacher_videos.py" target="_blank" rel="noopener">tools/eval_teacher_videos.py</a>，30 步 UniPC，无 CFG，记忆行由真值片段渲染。</li>
-  <li>评测：长视频漂移用 <code>tools/marathon_memory_analysis.py &lt;out&gt;</code>（需 <code>--export_latent</code>）；验证片段用 <code>inference.py --use_train_data --i2v</code> 生成，再用 <code>tools/eval_student_videos.py</code> 计算 PSNR / LPIPS。</li>
+  <li>教师采样：<a href="https://git.tencent.com/ARC-WM/CausalVideoDiffusion/blob/3ae0f75c4c1b470786d36f016aaf9614e972c92d/tools/eval_teacher_videos.py" target="_blank" rel="noopener">tools/eval_teacher_videos.py</a>，30 步 UniPC，无 CFG，记忆行由真值片段渲染。</li>
 </ul>
 
 <h2>5. 已知问题</h2>
 <ul class="plain">
   <li>动作跟随没有提升：M23 的动作跟随主要来自 CFG 3，教师训练和 DMD 都不用 CFG。</li>
-  <li>室内平整墙面的 3 分钟视频仍出现网格或马赛克纹理。M23 同样出现，DMD 推迟并减弱了它。</li>
+  <li>室内平整墙面在 3 分钟视频中仍会出现网格或马赛克纹理，M23 也有此问题。</li>
   <li>教师记忆的 8 个源可包含被评分帧及其后的帧，学生只能看到过去帧。</li>
 </ul>
 
