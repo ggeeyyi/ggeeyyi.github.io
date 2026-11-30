@@ -74,29 +74,29 @@ When a run is over, `nanolize stop` ends what it left running.
 
 Repositories that Nanolize has rewritten, across areas and languages. The [project page](https://ggeeyyi.github.io/nanolize/) shows several of them running beside their originals.
 
-| Repository | Tokens | Scope |
-|---|---|---|
-| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | −54.5% | All |
-| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | −27.1% | All |
-| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | −77.0% | Core |
-| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | −23.8% | All |
-| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | −68.2% | Selected |
-| [facebook/react](https://github.com/facebook/react) | −52.9% | Core |
-| [morluto/rea](https://github.com/morluto/rea) | −96.9% | Core |
-| [lz4/lz4](https://github.com/lz4/lz4) | −47.0% | Core |
-| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | −46.1% | All |
-| [google/uuid](https://github.com/google/uuid) | −60.5% | All |
-| [ai/nanoid](https://github.com/ai/nanoid) | −57.6% | Core |
-| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | −35.4% | All |
-| [antfu/utils](https://github.com/antfu/utils) | −56.1% | Core |
-| [psf/requests](https://github.com/psf/requests) | −50.5% | All |
-| [pallets/click](https://github.com/pallets/click) | −42.9% | All |
-| [pypa/packaging](https://github.com/pypa/packaging) | −41.0% | All |
-| [tqdm/tqdm](https://github.com/tqdm/tqdm) | −44.8% | All |
-| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | −62.3% | All |
-| [jab/bidict](https://github.com/jab/bidict) | −58.7% | All |
-| [hukkin/tomli](https://github.com/hukkin/tomli) | −46.6% | All |
-| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | −48.8% | All |
+| Repository | Area | Language | Tokens | Scope |
+|---|---|---|---|---|
+| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | 3D reconstruction | Python | −54.5% | All |
+| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | LLM quantization | Python | −27.1% | All |
+| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | Video generation | Python | −77.0% | Core |
+| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | LLM serving | Python | −23.8% | All |
+| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | LLM inference | C++ | −68.2% | Selected |
+| [facebook/react](https://github.com/facebook/react) | Web UI | JavaScript | −52.9% | Core |
+| [morluto/rea](https://github.com/morluto/rea) | Reverse engineering | TypeScript | −96.9% | Core |
+| [lz4/lz4](https://github.com/lz4/lz4) | Compression | C | −47.0% | Core |
+| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | HTTP parsing | Rust | −46.1% | All |
+| [google/uuid](https://github.com/google/uuid) | Identifiers | Go | −60.5% | All |
+| [ai/nanoid](https://github.com/ai/nanoid) | ID generation | JavaScript | −57.6% | Core |
+| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | Serialization | TypeScript | −35.4% | All |
+| [antfu/utils](https://github.com/antfu/utils) | Utilities | TypeScript | −56.1% | Core |
+| [psf/requests](https://github.com/psf/requests) | HTTP client | Python | −50.5% | All |
+| [pallets/click](https://github.com/pallets/click) | Command-line interfaces | Python | −42.9% | All |
+| [pypa/packaging](https://github.com/pypa/packaging) | Python packaging | Python | −41.0% | All |
+| [tqdm/tqdm](https://github.com/tqdm/tqdm) | Progress bars | Python | −44.8% | All |
+| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | Iterator tools | Python | −62.3% | All |
+| [jab/bidict](https://github.com/jab/bidict) | Data structures | Python | −58.7% | All |
+| [hukkin/tomli](https://github.com/hukkin/tomli) | TOML parsing | Python | −46.6% | All |
+| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | Configuration | Python | −48.8% | All |
 
 **Tokens**: how much smaller the nano repository is than the original, 1 − (tokens of the nano repository) / (tokens of the original repository). **Scope**: what the nano repository keeps of the original. All: every capability. Core: the core capabilities. Selected: capabilities picked by hand or from a whitelist.
 
