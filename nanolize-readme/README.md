@@ -1,12 +1,16 @@
 <p>
-<a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero.gif" width="100%" align="top"
-  alt="Nanolize Code with Agents. Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors."></a><a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-left.png" width="6.25%" align="top"
-  alt=""></a><a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-project-page.png" width="15.312%" align="top"
-  alt="Project page"></a><a href="https://ggeeyyi.github.io/nanolize-docs/"><img src="docs/assets/readme/nanolize-hero-document.png" width="13.541%" align="top"
-  alt="Document"></a><a href="#quick-start"><img src="docs/assets/readme/nanolize-hero-quick-start.png" width="14.062%" align="top"
-  alt="Quick start"></a><a href="#citation"><img src="docs/assets/readme/nanolize-hero-tech-report.png" width="14.791%" align="top"
-  alt="Tech Report"></a><a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-right.png" width="36.029%" align="top"
-  alt=""></a>
+<picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
+  alt="Nanolize Code with Agents. Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors."></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-left.png"><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
+  alt=""></picture><a href="https://ggeeyyi.github.io/nanolize/"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/project-page.png"><img src="docs/assets/readme/hero/project-page.png" width="14.27%" align="top"
+  alt="Project page"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-1.png"><img src="docs/assets/readme/hero/gap-1.png" width="1.041%" align="top"
+  alt=""></picture><a href="https://ggeeyyi.github.io/nanolize-docs/"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/document.png"><img src="docs/assets/readme/hero/document.png" width="12.5%" align="top"
+  alt="Document"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-2.png"><img src="docs/assets/readme/hero/gap-2.png" width="1.041%" align="top"
+  alt=""></picture><a href="#quick-start"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/quick-start.png"><img src="docs/assets/readme/hero/quick-start.png" width="13.02%" align="top"
+  alt="Quick start"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-3.png"><img src="docs/assets/readme/hero/gap-3.png" width="1.041%" align="top"
+  alt=""></picture><a href="#citation"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/tech-report.png"><img src="docs/assets/readme/hero/tech-report.png" width="13.75%" align="top"
+  alt="Tech Report"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-right.png"><img src="docs/assets/readme/hero/row-right.png" width="36.547%" align="top"
+  alt=""></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/bottom.png"><img src="docs/assets/readme/hero/bottom.png" width="100%" align="top"
+  alt=""></picture>
 </p>
 
 ## 💡 TLDR: Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.
@@ -63,19 +67,6 @@ The agent opens a local page that shows the run as it goes. You choose the capab
 A run writes nothing into your checkout and commits nothing on your branch. It works in `nanolize-runs/<repository>/` beside the repository and keeps its own branches. Nanolize never merges a result branch, and nothing is uploaded unless you ask for it.
 
 When a run is over, `nanolize stop` ends what it left running.
-
-### Try it without a model
-
-Five demos run offline, with no model, GPU or network:
-
-```bash
-cd nanolize && python3 -m venv .venv && . .venv/bin/activate && python -m pip install -e .
-python examples/run_capability_demo.py              # choose a scope, verify it, catch a regression that was put in
-python examples/run_demo.py                         # a simplification that keeps every behavior
-python examples/run_understanding_demo.py           # bind a capability map to a structure index
-python examples/run_understanding_delivery_demo.py  # frozen output comparisons and a real wheel
-python examples/run_graph_rewrite_demo.py           # the live rewriting pipeline, with a fixed offline writer
-```
 
 📖 How a run works, every option, the run page and the command line are in the **[documentation](https://ggeeyyi.github.io/nanolize-docs/)**.
 
