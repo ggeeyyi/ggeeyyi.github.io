@@ -39,7 +39,7 @@ main{max-width:1012px;margin:0 auto;padding:16px 16px 56px}
 .md h3{font-size:1.25em}
 .md p,.md ul,.md ol,.md pre,.md .scroll,.md blockquote{margin:0 0 16px}
 .md ul,.md ol{padding-left:2em} .md li+li{margin-top:.25em}
-.md img{max-width:100%;height:auto;vertical-align:middle} #banner{background:#050607}
+.md img{max-width:100%;height:auto} 
 .md code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:85%;padding:.2em .4em;border-radius:6px;background:var(--code);white-space:break-spaces}
 .md pre{padding:16px;overflow:auto;font-size:85%;line-height:1.45;border-radius:6px;background:var(--row)}
 .md pre code{padding:0;background:none;font-size:100%;white-space:pre}
@@ -59,29 +59,27 @@ main{max-width:1012px;margin:0 auto;padding:16px 16px 56px}
 <body>
 <div class="top"><div class="in">
   <h1>Nanolize 的 README 草稿<span>按 GitHub 的排版渲染，深浅色跟随系统</span></h1>
-  <span class="seg" role="group" aria-label="哪个版本的横幅" id="vers"><button type="button" data-ver="v1" data-high="510" aria-pressed="true">版本 1：去掉小点、排紧</button><button type="button" data-ver="v2a" data-high="450" aria-pressed="false">版本 2：推荐字体（无衬线）</button><button type="button" data-ver="v2b" data-high="450" aria-pressed="false">版本 2′：推荐字体（衬线）</button><button type="button" data-ver="v3" data-high="480" aria-pressed="false">版本 3：整个词都画成 n 的样子</button></span>
+  <span class="seg" role="group" aria-label="哪个版本的横幅" id="vers"><button type="button" data-ver="dust" aria-pressed="true">版本 A：和文档站一样（n 外围有小点）</button><button type="button" data-ver="clean" aria-pressed="false">版本 B：n 不带小点</button></span>
   <span class="seg" role="group" aria-label="看哪一种" id="views"><button type="button" data-view="md" aria-pressed="true">渲染后</button><button type="button" data-view="raw" aria-pressed="false">Markdown</button></span>
   <button type="button" class="btn" id="copy">复制 Markdown</button>
-  <a class="btn" id="zip" href="nanolize-readme-v1.zip" download>下载这个版本（zip）</a>
+  <a class="btn" id="zip" href="nanolize-readme-dust.zip" download>下载这个版本（zip）</a>
 </div></div>
 <main>
-  <p class="files">各版本的文字完全相同，只有顶上的横幅动图不同。<b>版本 1</b>：去掉 n 外围的绿色小点，字排得更紧，字体不变。<b>版本 2</b>：在版本 1 上换成 design 里推荐的字体，字缩小、加重，n 的线也跟着加粗；推荐的是一对字体，所以有两个：无衬线的 DM Sans（主页左上角的名字用它），和衬线的 Source Serif 4（主页的大标题用它）。<b>版本 3</b>：整个词都按 n 的样子画成绿线加星。动图里动的是线：线淡出，只剩星，再把线画出来。随 README 放进仓库的只有这一个文件 <code>docs/assets/readme/nanolize-logo.gif</code>（zip 里是 README.md 和所选版本的动图）。带虚线的链接指向仓库里的文件，在这一页上点不开。</p>
+  <p class="files">README 的开头换成了文档站首页的那一块：标题、副标题、四个按钮（Project page、Document、Quick start、Tech Report，各有跳转）和右边的 n。GitHub 的 README 里不能在图上叠链接，所以这一块是切开的图：上半是一张动图，下半的按钮一排是六张小图并排，四个按钮各包在自己的链接里。两个版本只差上半那张动图：<b>版本 A</b> 和文档站一样，n 外围有绿色小点，动的是“粉尘凝聚成 n”；<b>版本 B</b> 的 n 不带小点，动的是“线淡出、只剩星、再把线画出来”。zip 里是 README.md 和所选版本的图（七个文件，放在 <code>docs/assets/readme/</code>）。带虚线的链接指向仓库里的文件，在这一页上点不开。</p>
   <div class="box">
-    <header>README.md<span>140 行 · 921 词</span></header>
+    <header>README.md<span>135 行 · 949 词</span></header>
     <article class="md" id="md">
-<p align="center" style="border-radius: 10px">
-  <img src="banner/v1.gif" id="banner" style="aspect-ratio:1920/510" width="100%" alt="Nanolize"/>
+<p>
+<a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-dust.gif" id="banner" style="aspect-ratio:1920/604" width="100%" align="top"
+  alt="Nanolize Code with Agents. Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors."></a><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-left.png" width="6.25%" align="top"
+  alt=""></a><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-project-page.png" width="15.312%" align="top"
+  alt="Project page"></a><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize-docs/"><img src="docs/assets/readme/nanolize-hero-document.png" width="13.541%" align="top"
+  alt="Document"></a><a href="#quick-start"><img src="docs/assets/readme/nanolize-hero-quick-start.png" width="14.062%" align="top"
+  alt="Quick start"></a><a href="#citation"><img src="docs/assets/readme/nanolize-hero-tech-report.png" width="14.791%" align="top"
+  alt="Tech Report"></a><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-right.png" width="36.029%" align="top"
+  alt=""></a>
 </p>
-<h1 id="-nanolize-nanolize-code-with-agents">✨ Nanolize: Nanolize Code with Agents</h1>
-<p><a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/"><img src="badges/1.svg" alt="Project Page" /></a>
-<a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize-docs/"><img src="badges/2.svg" alt="Documentation" /></a>
-<a href="#citation"><img src="badges/3.svg" alt="Paper" /></a>
-<a target="_blank" rel="noopener" href="https://github.com/WeianMao/nanolize"><img src="badges/4.svg" alt="Code" /></a>
-<a href="#quick-start"><img src="badges/5.svg" alt="Agents" /></a>
-<a href="LICENSE" data-repo="LICENSE"><img src="badges/6.svg" alt="License" /></a></p>
 <h2 id="-tldr-nanolize-rewrites-a-repository-from-scratch-into-a-nano-one-half-the-tokens-and-preserve-all-selected-behaviors">💡 TLDR: Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.</h2>
-<p><strong>Nanolize Code with Agents [<a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize/">Project Page</a>] [<a target="_blank" rel="noopener" href="https://ggeeyyi.github.io/nanolize-docs/">Documentation</a>]</strong> <br />
-Nanolize Contributors</p>
 <p>Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.</p>
 <p>Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.</p>
 <h2 id="quick-start">Quick Start</h2>
@@ -297,23 +295,18 @@ python examples/run_graph_rewrite_demo.py           # the live rewriting pipelin
 </ul>
 
     </article>
-    <pre class="raw" id="raw" hidden>&lt;p align=&quot;center&quot; style=&quot;border-radius: 10px&quot;&gt;
-  &lt;img src=&quot;docs/assets/readme/nanolize-logo.gif&quot; width=&quot;100%&quot; alt=&quot;Nanolize&quot;/&gt;
+    <pre class="raw" id="raw" hidden>&lt;p&gt;
+&lt;a href=&quot;https://ggeeyyi.github.io/nanolize/&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero.gif&quot; width=&quot;100%&quot; align=&quot;top&quot;
+  alt=&quot;Nanolize Code with Agents. Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.&quot;&gt;&lt;/a&gt;&lt;a href=&quot;https://ggeeyyi.github.io/nanolize/&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero-left.png&quot; width=&quot;6.25%&quot; align=&quot;top&quot;
+  alt=&quot;&quot;&gt;&lt;/a&gt;&lt;a href=&quot;https://ggeeyyi.github.io/nanolize/&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero-project-page.png&quot; width=&quot;15.312%&quot; align=&quot;top&quot;
+  alt=&quot;Project page&quot;&gt;&lt;/a&gt;&lt;a href=&quot;https://ggeeyyi.github.io/nanolize-docs/&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero-document.png&quot; width=&quot;13.541%&quot; align=&quot;top&quot;
+  alt=&quot;Document&quot;&gt;&lt;/a&gt;&lt;a href=&quot;#quick-start&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero-quick-start.png&quot; width=&quot;14.062%&quot; align=&quot;top&quot;
+  alt=&quot;Quick start&quot;&gt;&lt;/a&gt;&lt;a href=&quot;#citation&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero-tech-report.png&quot; width=&quot;14.791%&quot; align=&quot;top&quot;
+  alt=&quot;Tech Report&quot;&gt;&lt;/a&gt;&lt;a href=&quot;https://ggeeyyi.github.io/nanolize/&quot;&gt;&lt;img src=&quot;docs/assets/readme/nanolize-hero-right.png&quot; width=&quot;36.029%&quot; align=&quot;top&quot;
+  alt=&quot;&quot;&gt;&lt;/a&gt;
 &lt;/p&gt;
 
-# ✨ Nanolize: Nanolize Code with Agents
-
-[![Project Page](https://img.shields.io/badge/Project-Page-76B900)](https://ggeeyyi.github.io/nanolize/)
-[![Documentation](https://img.shields.io/badge/Docs-Documentation-1F6FEB)](https://ggeeyyi.github.io/nanolize-docs/)
-[![Paper](https://img.shields.io/badge/Technical%20Report-Coming%20Soon-brown)](#citation)
-[![Code](https://img.shields.io/badge/GitHub-Nanolize-blue)](https://github.com/WeianMao/nanolize)
-[![Agents](https://img.shields.io/badge/Agents-Claude%20Code%20%7C%20Codex%20%7C%20MCP-black)](#quick-start)
-[![License](https://img.shields.io/badge/License-Apache%202.0-green)](LICENSE)
-
 ## 💡 TLDR: Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.
-
-**Nanolize Code with Agents [[Project Page](https://ggeeyyi.github.io/nanolize/)] [[Documentation](https://ggeeyyi.github.io/nanolize-docs/)]** &lt;br /&gt;
-Nanolize Contributors
 
 Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.
 
@@ -448,7 +441,7 @@ Please consider to cite our technical report and this framework, if they are hel
   document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#views button').forEach(o => o.setAttribute('aria-pressed', o === b)); for (const k in views) views[k].hidden = k !== b.dataset.view; }));
   document.querySelectorAll('#vers button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#vers button').forEach(o => o.setAttribute('aria-pressed', o === b)); const img = $('#banner'); img.style.aspectRatio = '1920/' + b.dataset.high; img.src = 'banner/' + b.dataset.ver + '.gif'; $('#zip').href = 'nanolize-readme-' + b.dataset.ver + '.zip'; }));
+    document.querySelectorAll('#vers button').forEach(o => o.setAttribute('aria-pressed', o === b)); $('#banner').src = 'docs/assets/readme/nanolize-hero-' + b.dataset.ver + '.gif'; $('#zip').href = 'nanolize-readme-' + b.dataset.ver + '.zip'; }));
   $('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#raw').textContent); say('已复制 README.md 的全文'); } catch (e) { say('复制不了，请切到 Markdown 手动复制'); } });
   document.addEventListener('click', e => { const a = e.target.closest('a[data-repo]'); if (!a) return; e.preventDefault(); say('仓库里的文件：' + a.dataset.repo); });
 })();

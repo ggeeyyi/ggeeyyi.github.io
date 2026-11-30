@@ -1,20 +1,15 @@
-<p align="center" style="border-radius: 10px">
-  <img src="docs/assets/readme/nanolize-logo.gif" width="100%" alt="Nanolize"/>
+<p>
+<a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero.gif" width="100%" align="top"
+  alt="Nanolize Code with Agents. Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors."></a><a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-left.png" width="6.25%" align="top"
+  alt=""></a><a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-project-page.png" width="15.312%" align="top"
+  alt="Project page"></a><a href="https://ggeeyyi.github.io/nanolize-docs/"><img src="docs/assets/readme/nanolize-hero-document.png" width="13.541%" align="top"
+  alt="Document"></a><a href="#quick-start"><img src="docs/assets/readme/nanolize-hero-quick-start.png" width="14.062%" align="top"
+  alt="Quick start"></a><a href="#citation"><img src="docs/assets/readme/nanolize-hero-tech-report.png" width="14.791%" align="top"
+  alt="Tech Report"></a><a href="https://ggeeyyi.github.io/nanolize/"><img src="docs/assets/readme/nanolize-hero-right.png" width="36.029%" align="top"
+  alt=""></a>
 </p>
 
-# ✨ Nanolize: Nanolize Code with Agents
-
-[![Project Page](https://img.shields.io/badge/Project-Page-76B900)](https://ggeeyyi.github.io/nanolize/)
-[![Documentation](https://img.shields.io/badge/Docs-Documentation-1F6FEB)](https://ggeeyyi.github.io/nanolize-docs/)
-[![Paper](https://img.shields.io/badge/Technical%20Report-Coming%20Soon-brown)](#citation)
-[![Code](https://img.shields.io/badge/GitHub-Nanolize-blue)](https://github.com/WeianMao/nanolize)
-[![Agents](https://img.shields.io/badge/Agents-Claude%20Code%20%7C%20Codex%20%7C%20MCP-black)](#quick-start)
-[![License](https://img.shields.io/badge/License-Apache%202.0-green)](LICENSE)
-
 ## 💡 TLDR: Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.
-
-**Nanolize Code with Agents [[Project Page](https://ggeeyyi.github.io/nanolize/)] [[Documentation](https://ggeeyyi.github.io/nanolize-docs/)]** <br />
-Nanolize Contributors
 
 Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.
 
