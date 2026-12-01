@@ -1,6 +1,6 @@
 | Name | Domain | Language | Scope | Tok Δ | Behavior checks | Cost (USD) | Time |
 |---|---|---|---|---|---|---|---|
-| nerfstudio | 3D reconstruction | Python | All | −54.5% | 59/59 | — | 7h 42min |
+| nerfstudio | 3D reconstruction | Python | All | −54.5% | 59/59 | $134.88 | 7h 42min |
 | llm-awq | LLM quantization | Python | All | −27.1% | 30/30 | $71.55 | 1h 55min |
 | LongLive | Video generation | Python | Core | −77.0% | 31/31 | $186 | 3h 15min |
 | DeepInfer | LLM serving | Python | All | −23.8% | 58/59 | $130.11 | 2h 53min |
@@ -14,4 +14,4 @@
 | superjson | Serialization | TypeScript | All | −35.4% | 9/9 | $60.32 | 1h 42min |
 | antfu/utils | Utilities | TypeScript | Core | −56.1% | 9/9 | $22.19 | 23min |
 | Detectron2 | Object detection | Python | Core | −59.4% | 67/67 | $124.76 | 1h 38min |
-| **Mean** (14) | | | | **−54.4%** | **493/494** | — | — |
+| **Mean** (14) | | | | **−54.4%** | **493/494** | **$104.05** | — |
