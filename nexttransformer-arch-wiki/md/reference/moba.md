@@ -54,7 +54,31 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.17 T | 3.18 T | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.55 G | 1.69 G | 0.92× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 33 | 272 | 0.12× |
+| Decode arithmetic added per token of context, FLOPs | 1 k | 143 k | 0.00× |
+| Operator calls of a one-token forward | 7,036 | 3,694 | 1.9× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 34,512 | 0.59× | 0.059 | 4.3 |
+| 8 | 57,645 | 0.83× | 0.284 | 5.1 |
+| 64 | 61,358 | 0.84× | 2.136 | 11.3 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 57,512 tokens per second at 64 rows (0.85× the Dense Baseline). The faster of the two sparse execution paths is shown where both ran. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 8.00.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (59 ms per token at 2,048 tokens of context on NVIDIA H20).
 
 ## Design patterns
 

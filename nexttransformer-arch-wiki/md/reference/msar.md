@@ -61,9 +61,32 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 | Peak memory per GPU, GiB | 114.0 | 109.1 |
 | Model FLOPs utilisation | 34.6% | 36.8% |
 | GPU utilisation during the measured updates | 100% | 100% |
-| Decode throughput and prefill latency | not measured | not measured |
 
 1 × NVIDIA H20-3e (140 GiB), 8 micro-batches of 8 rows per GPU and update, one GPU's share of the formal update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 rows per micro-batch.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.20 T | 3.18 T | 1.01× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.71 G | 1.69 G | 1.01× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 272 | 272 | 1.00× |
+| Decode arithmetic added per token of context, FLOPs | 143 k | 143 k | 1.00× |
+| Operator calls of a one-token forward | 8,024 | 3,694 | 2.2× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 31,659 | 0.54× | 0.065 | 5.1 |
+| 8 | 35,606 | 0.51× | 0.460 | 14.0 |
+| 64 | not measured | | | |
+
+Logits are computed for the last position only, as a prompt needs. Not measured at 64 rows: at 64 rows the process died with a CUDA illegal memory access. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.43.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (65 ms per token at 2,048 tokens of context on NVIDIA H20).
 
 ## Design patterns
 

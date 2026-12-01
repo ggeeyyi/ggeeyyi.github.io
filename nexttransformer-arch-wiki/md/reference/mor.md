@@ -28,7 +28,11 @@ No per-operator cost record or admitted configuration for this method in the rep
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Not traced: the repository has no admitted configuration for this method.
 
 ## Sources
 

@@ -54,7 +54,31 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.22 T | 3.18 T | 1.01× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.62 G | 1.69 G | 0.95× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 116 | 272 | 0.43× |
+| Decode arithmetic added per token of context, FLOPs | 37 k | 143 k | 0.26× |
+| Operator calls of a one-token forward | 3,507 | 3,694 | 0.9× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 † | 45,927 | 0.83× | 0.045 | 3.5 |
+| 8 † | 51,689 | 0.80× | 0.317 | 16.0 |
+| 64 | not measured | | | |
+
+Logits are computed for the last position only, as a prompt needs. † With the logits of every position: this method's readout could not be reduced to the last position. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.53.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token.
 
 ## Design patterns
 

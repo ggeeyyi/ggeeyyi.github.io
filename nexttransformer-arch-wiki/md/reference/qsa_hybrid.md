@@ -52,7 +52,31 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.17 T | 3.18 T | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.55 G | 1.69 G | 0.92× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 9 | 272 | 0.03× |
+| Decode arithmetic added per token of context, FLOPs | 3 k | 143 k | 0.02× |
+| Operator calls of a one-token forward | 8,810 | 3,694 | 2.4× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 34,828 | 0.59× | 0.059 | 4.2 |
+| 8 | 64,110 | 0.92× | 0.256 | 5.2 |
+| 64 | 67,551 | 0.93× | 1.940 | 13.1 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 62,978 tokens per second at 64 rows (0.93× the Dense Baseline). The faster of the two sparse execution paths is shown where both ran. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.50.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (59 ms per token at 2,048 tokens of context on NVIDIA H20).
 
 ## Design patterns
 

@@ -15,7 +15,7 @@ The wiki and the checks below are meant to be called, not only read. This page i
 
 | Tool | Input | Returns | Cost |
 |---|---|---|---|
-| `profile_candidate` | candidate | operator calls, distinct operators, source size, options, parameters, lookup parameters, each against the Dense Baseline, and throughput and memory on the reference hardware when measured | free (static) or included in a training job (measured) |
+| `profile_candidate` | candidate | operator calls, distinct operators, source size, options, parameters, lookup parameters, each against the Dense Baseline; throughput and memory on the reference hardware when measured; and the inference figures: decode arithmetic, one-token operator calls, cache read growth, prefill and the causality check | free (static) or included in a training job (measured) |
 | `check_gates` | candidate | for every gate: value, limit, verdict, and the class the candidate falls into | free |
 | `acceptance_margin` | parent, child, sigma | the gain the child must show over its parent, raised by what it adds in complexity and cost | free |
 | `lineage_report` | chain | gain and added complexity at every step of the chain | free |
@@ -34,24 +34,32 @@ A first calibration against the published methods, not a decision.
 | Parameters against Dense | budget | 1.25× | heavy class |
 | Plugin source | budget | 400 lines | heavy class |
 | Settings changed plus declared options | budget | 16 | heavy class |
+| Operator calls of a one-token forward against Dense | budget | 3× | heavy class |
+| Growth of the cache read with context against Dense | budget | 1.05× | heavy class |
+| Causality check | hard | logits before a changed token must not move | rejected |
 
 A hard gate rejects a candidate before any training is paid for. A budget gate does not reject: it moves the candidate to the heavy class, which is ranked in its own cells of the archive.
 
 ## What these gates do to the published methods
 
-Of 42 methods with a profile, 6 would be rejected and 3 would be in the heavy class.
+Of 42 methods with a profile, 6 would be rejected and 8 would be in the heavy class.
 
 | Method | Final BPB rank | Verdict | Gate |
 |---|---:|---|---|
-| [Hydra](reference/hydra.md) | 1 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense |
-| [N-gram AttnRes-Canon](reference/ngram_canon_attnres.md) | 2 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense, options |
+| [Hydra](reference/hydra.md) | 1 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense, one_token_calls_x_dense, cache_read_growth_x_dense |
+| [N-gram AttnRes-Canon](reference/ngram_canon_attnres.md) | 2 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense, options, one_token_calls_x_dense |
+| [AttnRes-Canon](reference/attnres_full_canon_abcd.md) | 3 | heavy class | one_token_calls_x_dense |
+| [Gated AttnRes-Canon](reference/canon_depth_lab.md) | 4 | heavy class | one_token_calls_x_dense |
 | [MSAR](reference/msar.md) | 5 | heavy class | plugin_lines |
+| [Manifold-Constrained Hyper-Connections · mHC](reference/mhc.md) | 6 | heavy class | one_token_calls_x_dense |
 | [Native Sparse Attention · NSA](reference/nsa.md) | 20 | rejected | operator_calls_x_dense |
 | [DeepSeek Sparse Attention · DSA](reference/dsa.md) | 21 | rejected | operator_calls_x_dense |
 | [SeerAttention-style](reference/seer.md) | 23 | rejected | operator_calls_x_dense |
 | [Gated Linear Attention · GLA](reference/gla.md) | 24 | rejected | operator_calls_x_dense |
 | [Qwen Sparse Attention · QSA](reference/qsa.md) | 28 | rejected | operator_calls_x_dense |
+| [Multi-head Latent Attention · MLA + QK-norm](reference/mla_qknorm.md) | 34 | heavy class | cache_read_growth_x_dense |
 | [DeltaNet](reference/deltanet.md) | 37 | rejected | operator_calls_x_dense |
+| [MLA-NoPE + QK-norm](reference/mla_nope_qknorm.md) | 40 | heavy class | cache_read_growth_x_dense |
 
 ## Acceptance margin
 

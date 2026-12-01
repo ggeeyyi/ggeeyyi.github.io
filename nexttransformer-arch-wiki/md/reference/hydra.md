@@ -60,9 +60,32 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 | Peak memory per GPU, GiB | 109.7 | 99.6 |
 | Model FLOPs utilisation | 33.0% | 33.9% |
 | GPU utilisation during the measured updates | 100% | 100% |
-| Decode throughput and prefill latency | not measured | not measured |
 
 8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.19 T | 3.18 T | 1.01× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.73 G | 1.69 G | 1.02× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 319 | 272 | 1.17× |
+| Decode arithmetic added per token of context, FLOPs | 168 k | 143 k | 1.17× |
+| Operator calls of a one-token forward | 18,156 | 3,694 | 4.9× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 24,106 | 0.41× | 0.085 | 5.0 |
+| 8 | 29,535 | 0.43× | 0.555 | 7.9 |
+| 64 | 30,906 | 0.43× | 4.241 | 30.5 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 29,902 tokens per second at 64 rows (0.44× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.74.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (85 ms per token at 2,048 tokens of context on NVIDIA H20).
 
 ## Design patterns
 

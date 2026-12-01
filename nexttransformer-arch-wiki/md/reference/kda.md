@@ -52,7 +52,38 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.19 T | 3.18 T | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.56 G | 1.69 G | 0.92× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 0 | 272 | 0.00× |
+| Decode arithmetic added per token of context, FLOPs | 0 k | 143 k | 0.00× |
+| Operator calls of a one-token forward | 7,489 | 3,694 | 2.0× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 41,666 | 0.71× | 0.049 | 4.2 |
+| 8 | 66,418 | 0.96× | 0.247 | 5.2 |
+| 64 | 69,432 | 0.96× | 1.888 | 12.7 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 64,446 tokens per second at 64 rows (0.95× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 8.20.
+
+Decode measured token by token with a step decoder written for the measurement; see [measured decode cost](../tables/decode.md).
+
+| Context, tokens | 1 row, ms per token | 8 rows | 64 rows | State per row, MiB |
+|---:|---:|---:|---:|---:|
+| 512 | 22.4 | 22.3 | 22.9 | 18 |
+| 2,048 | 21.7 | 22.3 | 22.9 | 18 |
+| 8,192 | 21.7 | 22.2 | 23.0 | 18 |
+| 16,384 | 21.8 | 22.3 | 22.9 | 18 |
 
 ## Design patterns
 

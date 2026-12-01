@@ -52,7 +52,33 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.15 T | 3.18 T | 0.99× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.67 G | 1.69 G | 0.99× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 262 ‡ | 272 | 0.96× |
+| Decode arithmetic added per token of context, FLOPs | 138 k | 143 k | 0.97× |
+| Operator calls of a one-token forward | 4,911 | 3,694 | 1.3× |
+
+‡ Estimated from the growth with context: this method's attention runs in its own kernel, which the trace does not label as attention.
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 59,354 | 1.01× | 0.035 | 3.9 |
+| 8 | 67,661 | 0.97× | 0.242 | 5.0 |
+| 64 | not measured | | | |
+
+Logits are computed for the last position only, as a prompt needs. Not measured at 64 rows: at 64 rows the process died with a CUDA illegal memory access. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.95.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (35 ms per token at 2,048 tokens of context on NVIDIA H20).
 
 ## Sources
 

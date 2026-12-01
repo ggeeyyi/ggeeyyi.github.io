@@ -28,6 +28,7 @@ Ways a research reading or the protocol misleads.
 
 - [The learning-rate decay reorders close candidates](pitfalls/anneal-reorders.md)
 - [Validation BPB and CORE can disagree](pitfalls/bpb-core-divergence.md)
+- [Decode FLOPs do not rank methods](pitfalls/decode-flops-do-not-rank.md)
 - [Early gaps shrink to about a third](pitfalls/early-gaps-shrink.md)
 - [Equal FLOPs is not equal time](pitfalls/equal-flops-unequal-time.md)
 - [Lookup tables are free parameters](pitfalls/free-lookup-parameters.md)
@@ -62,6 +63,8 @@ Numbers to cite. Generated from the run records.
 
 - [Anchors](tables/anchors.md)
 - [Complexity and static cost](tables/complexity.md)
+- [Measured decode cost](tables/decode.md)
+- [Inference cost](tables/inference.md)
 - [Landscape](tables/landscape.md)
 - [Measured training cost](tables/measured.md)
 - [Protocol constants](tables/protocol.md)

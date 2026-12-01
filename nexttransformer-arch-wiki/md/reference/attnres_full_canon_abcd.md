@@ -61,9 +61,39 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 | Peak memory per GPU, GiB | 101.3 | 90.4 |
 | Model FLOPs utilisation | 36.9% | 38.0% |
 | GPU utilisation during the measured updates | 100% | 100% |
-| Decode throughput and prefill latency | not measured | not measured |
 
 8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.19 T | 3.18 T | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.70 G | 1.69 G | 1.00× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 272 | 272 | 1.00× |
+| Decode arithmetic added per token of context, FLOPs | 143 k | 143 k | 1.00× |
+| Operator calls of a one-token forward | 13,622 | 3,694 | 3.7× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 27,606 | 0.47× | 0.074 | 4.2 |
+| 8 | 33,002 | 0.48× | 0.496 | 6.8 |
+| 64 | 34,380 | 0.47× | 3.812 | 27.1 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 33,170 tokens per second at 64 rows (0.49× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.46.
+
+Decode measured token by token with a step decoder written for the measurement; see [measured decode cost](../tables/decode.md).
+
+| Context, tokens | 1 row, ms per token | 8 rows | 64 rows | State per row, MiB |
+|---:|---:|---:|---:|---:|
+| 512 | 39.6 | 39.5 | 39.8 | 77 |
+| 2,048 | 38.7 | 39.4 | 44.8 | 284 |
+| 8,192 | 38.8 | 39.5 | 126.1 | 1,112 |
+| 16,384 | 38.8 | 39.4 | out of memory | 2,216 |
 
 ## Design patterns
 

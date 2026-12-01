@@ -54,7 +54,31 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+
+## Inference cost
+
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.09 T | 3.18 T | 0.97× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.51 G | 1.69 G | 0.89× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 39 | 272 | 0.14× |
+| Decode arithmetic added per token of context, FLOPs | 1 k | 143 k | 0.01× |
+| Operator calls of a one-token forward | 10,916 | 3,694 | 3.0× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 26,908 | 0.46× | 0.076 | 4.1 |
+| 8 | 50,825 | 0.73× | 0.322 | 5.0 |
+| 64 | 54,389 | 0.75× | 2.410 | 12.2 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 51,346 tokens per second at 64 rows (0.76× the Dense Baseline). The faster of the two sparse execution paths is shown where both ran. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.55.
+
+Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (76 ms per token at 2,048 tokens of context on NVIDIA H20).
 
 ## Design patterns
 

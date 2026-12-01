@@ -11,7 +11,8 @@ Measured speed and memory are reported on one machine type: **NVIDIA H20** (the 
 | Median step time | the median `step_seconds` of the trainer's own per-update events, after 5 warm-up updates |
 | Peak memory per GPU | the trainer's `peak_memory_bytes` |
 | Model FLOPs utilisation | audited FLOPs per token × tokens per second, divided by the GPUs' peak FLOPs per second |
-| Decode throughput and prefill latency | no tool in the repository yet; to be defined |
+| Prefill throughput and peak memory | one no-gradient forward of 2,048-token rows on one GPU, for 1, 8 and 64 rows; see [inference cost](inference.md) |
+| Decode time per token | a step decoder checked against the full forward, for 1, 8 and 64 rows at 512 to 16,384 tokens of context; four methods so far, see [measured decode cost](decode.md) |
 
 ## Settings to record with every number
 

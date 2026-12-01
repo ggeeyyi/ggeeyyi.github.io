@@ -25,4 +25,4 @@ Training speed and memory on the reference hardware, **NVIDIA H20**, for the met
 - Equal FLOPs are far from equal time. The depth-attention trunk with Canon layers trains at about half the speed of the Dense Baseline and needs about 26 GiB more memory per GPU; the two entries with a hashed memory are slower still.
 - The exact speedups help the Dense Baseline most, so every other method falls further behind it on that path.
 - Operator calls point in the right direction but do not order the methods: mHC has the most calls and is faster than the depth-attention models.
-- Decode throughput and prefill latency are not measured yet.
+- Prefill is measured for every method on the [inference cost](inference.md) page, and decode for four methods on [measured decode cost](decode.md).
