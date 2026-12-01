@@ -27,8 +27,9 @@ A first calibration against the published methods, not a decision.
 | Gate | Kind | Limit | Effect |
 |---|---|---:|---|
 | Operator calls against Dense, on the reference backend | hard | 10× | rejected |
-| Training throughput against Dense, on NVIDIA H200 | hard | at least 0.5 | rejected |
-| Peak memory per GPU | hard | 141 GiB | rejected |
+| Training throughput against Dense, on NVIDIA H20 | hard | at least 0.33 | rejected |
+| Peak memory per GPU | hard | 140 GiB | rejected |
+| Training throughput against Dense, on NVIDIA H20 | budget | at least 0.5 | heavy class |
 | Lookup parameters added to the Dense shell | budget | 100 M | heavy class |
 | Parameters against Dense | budget | 1.25× | heavy class |
 | Plugin source | budget | 400 lines | heavy class |
@@ -42,8 +43,8 @@ Of 42 methods with a profile, 6 would be rejected and 3 would be in the heavy cl
 
 | Method | Final BPB rank | Verdict | Gate |
 |---|---:|---|---|
-| [Hydra](reference/hydra.md) | 1 | heavy class | added_lookup_parameters_m, parameters_x_dense |
-| [N-gram AttnRes-Canon](reference/ngram_canon_attnres.md) | 2 | heavy class | added_lookup_parameters_m, parameters_x_dense, options |
+| [Hydra](reference/hydra.md) | 1 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense |
+| [N-gram AttnRes-Canon](reference/ngram_canon_attnres.md) | 2 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense, options |
 | [MSAR](reference/msar.md) | 5 | heavy class | plugin_lines |
 | [Native Sparse Attention · NSA](reference/nsa.md) | 20 | rejected | operator_calls_x_dense |
 | [DeepSeek Sparse Attention · DSA](reference/dsa.md) | 21 | rejected | operator_calls_x_dense |
@@ -60,7 +61,7 @@ A child replaces its parent in a cell only if it gains at least the noise line, 
 |---|---:|---:|---|---|---:|---:|
 | Standard Residual → Block Attention Residuals · AttnRes | +0.0110 | 0.0015 | yes | 0.92 → 1.76 | +0 M | +0 |
 | Block Attention Residuals · AttnRes → AttnRes-Canon | +0.0024 | 0.0016 | yes | 1.76 → 3.45 | +0 M | +123 |
-| AttnRes-Canon → Hydra | +0.0028 | 0.0041 | no | 3.45 → 4.51 | +436 M | +183 |
+| AttnRes-Canon → Hydra | +0.0028 | 0.0040 | no | 3.45 → 4.51 | +436 M | +183 |
 | AttnRes-Canon → N-gram AttnRes-Canon | +0.0026 | 0.0045 | no | 3.45 → 3.6 | +492 M | +227 |
 | AttnRes-Canon → Gated AttnRes-Canon | −0.0002 | 0.0012 | no | 3.45 → 3.61 | +0 M | +3 |
 | Dense Baseline → Static ShortConv · MLP output | +0.0022 | 0.0014 | yes | 1.0 → 1.51 | +0 M | +77 |

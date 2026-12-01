@@ -24,7 +24,7 @@ number of operators that have to run does.
 - MoE track, measured on one harness: mHC has 0.91% more training FLOPs and 0.67 of the baseline's throughput.
 - Arena v1: AttnRes-Canon took 1.66 times the time per update of AttnRes at 0.48% more audited FLOPs, without a
   fused kernel.
-- No Dense-track method has a throughput record on the reference hardware yet.
+- On the reference hardware the depth-attention trunk with Canon layers trains at about half the speed of the Dense Baseline at equal FLOPs; see [measured training cost](../tables/measured.md).
 
 ## What to do
 - Read [the complexity table](../tables/complexity.md) for a candidate's parent before building on it.

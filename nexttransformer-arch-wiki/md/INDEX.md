@@ -63,6 +63,7 @@ Numbers to cite. Generated from the run records.
 - [Anchors](tables/anchors.md)
 - [Complexity and static cost](tables/complexity.md)
 - [Landscape](tables/landscape.md)
+- [Measured training cost](tables/measured.md)
 - [Protocol constants](tables/protocol.md)
 - [Proxy fidelity](tables/proxy-fidelity.md)
 - [Reference hardware](tables/reference-hardware.md)

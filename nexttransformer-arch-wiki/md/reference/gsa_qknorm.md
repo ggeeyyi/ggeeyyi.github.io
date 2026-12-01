@@ -39,17 +39,9 @@ No per-operator cost record or admitted configuration for this method in the rep
 
 ## Measured on the reference hardware
 
-Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-| Metric | Value |
-|---|---:|
-| Training throughput, tokens per second per GPU | not measured |
-| Training throughput relative to Dense Baseline, same machine | not measured |
-| Median step time at the formal batch, seconds | not measured |
-| Peak memory per GPU, GiB | not measured |
-| Model FLOPs utilisation | not measured |
-| Decode throughput, tokens per second (batch 1 and 64) | not measured |
-| Prefill latency at 2,048 tokens, seconds | not measured |
+Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
 
 ## Design patterns
 

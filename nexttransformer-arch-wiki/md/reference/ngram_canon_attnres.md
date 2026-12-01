@@ -51,17 +51,19 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 ## Measured on the reference hardware
 
-Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-| Metric | Value |
-|---|---:|
-| Training throughput, tokens per second per GPU | not measured |
-| Training throughput relative to Dense Baseline, same machine | not measured |
-| Median step time at the formal batch, seconds | not measured |
-| Peak memory per GPU, GiB | not measured |
-| Model FLOPs utilisation | not measured |
-| Decode throughput, tokens per second (batch 1 and 64) | not measured |
-| Prefill latency at 2,048 tokens, seconds | not measured |
+| Metric | Default path | Exact speedups |
+|---|---:|---:|
+| Training throughput, tokens per second per GPU | 10,528 | 10,708 |
+| Training throughput relative to Dense Baseline, same job | 0.48 | 0.42 |
+| Median time per update, seconds | 12.45 | 12.24 |
+| Peak memory per GPU, GiB | 106.7 | 106.7 |
+| Model FLOPs utilisation | 33.5% | 34.0% |
+| GPU utilisation during the measured updates | 100% | 100% |
+| Decode throughput and prefill latency | not measured | not measured |
+
+8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
 
 ## Design patterns
 
