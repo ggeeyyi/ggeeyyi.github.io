@@ -159,12 +159,17 @@ body.ov { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-ro
 .ov-find:focus { width: 230px; border-color: var(--info-line); background: var(--gray-a3); }
 .ov-found { order: -1; font-family: var(--mono); font-size: var(--text-2); letter-spacing: var(--tracking-small); white-space: nowrap; color: var(--ink-3); }
 .ov-found:empty { display: none; }
-/* What is done to the sky itself, at its corner: "Static" lets it stand still, and the way back to the whole tree
-   is there while the sky is zoomed or frames a part of it. */
+/* What is done to the sky itself, at its corner: "3D | 2D" lays it flat as the tree and back, "Static" lets it
+   stand still, and the way back to the whole tree is there while the sky is zoomed or frames a part of it. */
 .ov-tools { position: absolute; left: 28px; top: 6px; z-index: 3; display: flex; gap: 8px; pointer-events: auto; }
 .ov-tools[hidden], .ov-tools .button[hidden] { display: none; }
 .ov-tools .button { background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .ov-tools .button.quiet[aria-pressed="true"] { background: var(--gray-a3); }
+/* One button of two words: the one that is on is the bright one. */
+.ov-tools .button.ov-flat, .ov-tools .button.ov-flat[aria-pressed="true"] { gap: 0; padding: 3px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.ov-flat span { padding: 3px 11px; border-radius: var(--radius-pill); color: var(--ink-3); font-variant-numeric: tabular-nums; transition: color .15s, background .15s; }
+.ov-flat span.on { color: var(--ink); background: var(--gray-a4); }
+.ov-flat:hover span:not(.on) { color: var(--ink-2); }
 .listing .ov-tools, body[data-scene="select"] .ov-tools, body[data-scene="mapping"] .ov-tools { display: none; }
 .button.quiet { font-weight: 500; color: var(--ink-2); border-color: var(--line); }
 .button.quiet:hover { color: var(--ink); }
@@ -226,6 +231,9 @@ body.ov { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-ro
   background: linear-gradient(to bottom, var(--bg) 72%, transparent); }
 body[data-scene="select"] .ov-top { background: var(--bg); }
 body[data-scene="select"] .ov-foot { background: linear-gradient(to top, var(--bg) 78%, transparent); }
+/* A run's tree laid flat reads as the selection's does: its rows pass under solid bars, not under a fading sky. */
+body.flat .ov-top { background: var(--bg); }
+body.flat .ov-foot { background: linear-gradient(to top, var(--bg) 78%, transparent); }
 .ov-select-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 /* On a wide stage the bar is one row whose middle gives way: the presets, how much is kept, the counts (which wrap in
    their own place), and Submit at its end, where it stays. */
@@ -310,6 +318,7 @@ body[data-scene="select"] .ov-foot { background: linear-gradient(to top, var(--b
 .ov-way-when { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--text-2); line-height: 1.45; }
 .ov-way small { font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--tracking-small); color: var(--ink-3); }
 .ov-way small.held { color: var(--info-text); }
+.ov-way small.unkept { font-family: inherit; letter-spacing: 0; color: var(--warn-text); }
 .ov-ask { position: sticky; bottom: 0; display: flex; gap: 6px; margin: 2px 0 0; padding: 8px 0 12px; background: var(--panel); }
 .ov-ask-line { flex: 1 1 auto; min-width: 0; padding: 6px 10px; border-radius: var(--radius-s); font: inherit; font-size: var(--text-3);
   background: var(--field); color: var(--ink); border: 1px solid var(--line-strong); }
@@ -397,6 +406,26 @@ body[data-scene="select"] .ov-foot { background: linear-gradient(to top, var(--b
 .ov-row.shut .ov-fold { color: var(--ink); }
 .ov-row.shut .ov-fold::before { transform: translateX(-1.5px) rotate(-45deg); }
 .ov-fold:hover { color: var(--ink); background: var(--gray-a4); }
+/* A run's tree laid flat (the "2D" of the sky's corner): the same rows, with nothing to tick. Where the tick box
+   stands in the selection the sky draws the capability's own point of light, in the look it has in space, and the
+   name is in that look's ink: quiet for one that waits, white once its tests are frozen, green once it is
+   rewritten, pale green once it is verified, blue for code that is kept as it is, and faint for what the selection
+   dropped. A row somebody works on right now says what is done (the run page's own word for it). */
+.ov-row.run { cursor: default; }
+.ov-row.run.group { cursor: pointer; }
+.ov-star { flex: none; width: var(--box, 14px); height: var(--box, 14px); margin: 0 8px 0 0; }
+.ov-row.run .ov-name { color: var(--ink-2); transition: color .5s ease; }
+.ov-row.run[data-state="cloud"] .ov-name, .ov-row.run[data-state="ready"] .ov-name { color: var(--ink); }
+.ov-row.run[data-state="wrote"] .ov-name { color: var(--green-9); }
+.ov-row.run[data-state="pass"] .ov-name { color: var(--green-12); }
+.ov-row.run[data-state="fail"] .ov-name { color: var(--bad-text); }
+.ov-row.run[data-state="kept"] .ov-name { color: var(--info-text); }
+.ov-row.run[data-state="out"] .ov-name { color: var(--ink-3); opacity: .62; }
+.ov-row.run[data-state="out"] .ov-count { opacity: .62; }
+.ov-tag { order: 1; flex: 0 100 auto; min-width: 11px; margin-left: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: calc(var(--type, 12px) - 2px);
+  letter-spacing: var(--tracking-small); color: var(--ink-2); }
+.ov-tag[hidden] { display: none; }
+.ov-tag::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 6px 1px 0; border-radius: 50%; background: currentColor; animation: ov-step 1.6s ease-in-out infinite; }
 /* The caption of a group that runs on at the head of the next column: its name, nothing to tick. */
 .ov-caption { position: absolute; left: 0; top: 0; height: var(--row, 24px); margin: 0; padding-left: var(--lead, 16px); box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: calc(var(--type, 12px) - 1px); font-style: italic; line-height: var(--row, 24px); color: var(--ink-3); }
@@ -409,7 +438,7 @@ body[data-scene="select"] .ov-foot { background: linear-gradient(to top, var(--b
   font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--tracking-small); white-space: nowrap;
   background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--line-strong); }
 .ov-more::before { content: "↓ "; }
-.sided .ov-more { left: calc(50% - 164px); }      /* the middle of the tree, which leaves the column at its side free */
+.columned .ov-more { left: calc(50% - 164px); }      /* the middle of the tree, which leaves the column at its side free */
 .ov-more:hover { color: var(--ink); border-color: var(--gray-10); }
 .ov-more[hidden] { display: none; }
 
@@ -562,7 +591,7 @@ body[data-scene="select"] .ov-foot { background: linear-gradient(to top, var(--b
 }
 @media (prefers-reduced-motion: reduce) {
   .ov-fill, .ov-tree { transition: none; }
-  .spin { animation: none; }
+  .spin, .ov-tag::before { animation: none; }
 }
 
 .demo-bar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--gray-2) 92%, transparent); color: var(--ink-2);
@@ -630,6 +659,7 @@ body.ov .demo-bar select { min-width: 0; max-width: 100%; }
   </div>
   <button type="button" class="ov-more" id="more" hidden></button>
   <div class="ov-tools" id="tools" hidden>
+    <button type="button" class="button quiet ov-flat" id="flat" aria-pressed="false" hidden><span class="on">3D</span><span>2D</span></button>
     <button type="button" class="button quiet ov-static" id="static" aria-pressed="false">Static</button>
     <button type="button" class="button quiet ov-whole" id="whole" hidden>Whole tree</button>
   </div>
@@ -7197,8 +7227,12 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
             if (destroyed) return false;
             // ``check``: the check in classes and counts, as the refusal carries it; the page says from it
             // which findings hold the submission back (mount's describeRefusal).
+            // ``names``: where kept code of the selection names code that it drops (the service's kept_names), which
+            // kept capability names which dropped ones, in ids; the page says that in its own words too.
             state.scope = {selection: fingerprint(value), message: message || "The scope check refuses this selection.",
-              check: refusal.scope_check && typeof refusal.scope_check === "object" ? refusal.scope_check : null};
+              check: refusal.scope_check && typeof refusal.scope_check === "object" ? refusal.scope_check : null,
+              names: Array.isArray(refusal.kept_names) ? refusal.kept_names.filter(item => item && typeof item === "object")
+                .map(item => ({capability: typeof item.capability === "string" ? item.capability : null, names: Array.isArray(item.names) ? item.names.filter(name => typeof name === "string") : []})) : null};
             state.error = ""; state.busy = false; emit();
             return false;
           }
@@ -7285,7 +7319,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         // none, and then none of this is shown). What holds the submission back is said in the page's own
         // words where the page can say it, from the classes and counts the refusal carries; the service's
         // sentence otherwise.
-        const held = typeof options.describeRefusal === "function" && blocked.check ? options.describeRefusal(blocked.check) : [];
+        const held = typeof options.describeRefusal === "function" && (blocked.check || (blocked.names && blocked.names.length)) ? options.describeRefusal(blocked.check, blocked.names || []) : [];
         if (held.length) {
           panel.append(element("p", "No job was started. This selection is held back for:"));
           const list = element("ul", null, "execution-holds");
@@ -7411,8 +7445,11 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         }
         const result = await send(chatUrl, body());
         history.push(question, {role: "assistant", text: String(result.reply || "")});
+        // (`unkept`: the capabilities the service took out of what the answer keeps as the original's, since their
+        // files name code that the selection drops, each with the capabilities it names: the page says so.)
         return {reply: String(result.reply || ""), selection: result.selection && typeof result.selection === "object" ? lists(result.selection) : null,
-          view: typeof result.view === "string" && result.view ? result.view : null};
+          view: typeof result.view === "string" && result.view ? result.view : null,
+          unkept: Array.isArray(result.unkept) ? result.unkept.filter(item => item && typeof item.capability === "string").map(item => ({capability: item.capability, names: Array.isArray(item.names) ? item.names.filter(name => typeof name === "string") : []})) : []};
       },
       async advice(selection, language = "en", again = false) {
         // (A run that gave no advice, and a service that refuses or cannot be reached, are an answer here: why not.)
@@ -8686,7 +8723,8 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
      brightest thing of its own tuft; over, oa: a second, whiter ink laid on that line; halo: a soft band of light
      along it; name: the ink of its name. "cloud" is every capability before Submit (no states at all); "picked"
      and "unpicked" are the 2D tree's while a scope is chosen, and "held" there is one that is picked and kept as
-     the original's code. "kept" is such a capability once a job exists: it stays what it is. */
+     the original's code. "kept" is such a capability once a job exists: it stays what it is. A run's tree that
+     is laid flat keeps the looks it has in space, and shows what the selection left out as "unpicked". */
   const LOOKS = {
     cloud: {spot: "star", a: .95, g: 1, d: 1, line: "dim", la: .3, sat: "star", sa: .46, name: "dim"},
     dim: {spot: "dim", a: .5, g: .7, d: .3, line: "dim", la: .19, sat: "dim", sa: .2, name: "dim"},
@@ -9662,6 +9700,22 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
   const SEATS = 10;                                   // the seats in a lot (the lots along a limb use six of them)
   const HEART = [1.3, .5];                           // a leaf's firm heart: its size in the leaf's radii, and its strength against the leaf's glow
   const EMPTY = {root: null, nodes: [], byId: bare(), relations: []};
+  /* Where the view turns a scene: the middle of its light seen from above, [x, z] in the layout's own units. A
+     capability counts once and a little more for each of its small stars (MASS), which are most of what a
+     crowded tuft shows. The layout turns a scene near its root, or round the middle of its footprint; a
+     selection that keeps one heavy limb and a far light one then stands to one side of the stage for most of
+     a turn. Round this point the body of the picture stays at the stage's middle whichever way it is turned. */
+  const MASS = .15;
+  function middleOf(lay, ids) {
+    let sum = 0, x = 0, z = 0;
+    for (const id of ids) {
+      const p = lay.pos[id];
+      if (!p) continue;
+      const w = 1 + MASS * ((lay.sats && lay.sats[id]) || []).length;
+      sum += w; x += w * p[0]; z += w * p[2];
+    }
+    return sum > 0 ? [x / sum, z / sum] : [0, 0];
+  }
   const signed = typeof WeakMap === "function" ? new WeakMap() : null;
   function sign(tree) {
     let key = signed && signed.get(tree);
@@ -9812,9 +9866,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       for (const rec of recs) rec.tw = -1;
       return true;
     }
-    // The scale and the middle at which a layout fills the stage whichever way it is turned.
-    function fitOf(lay, ids) {
+    // The scale and the middle at which a layout fills the stage whichever way it is turned round `mid`.
+    function fitOf(lay, ids, mid) {
       const aw = Math.max(40, W - pad.left - pad.right), ah = Math.max(40, H - pad.top - pad.bottom), ext = lay.extent > 0 ? lay.extent : 1;
+      const mx = mid ? mid[0] : 0, mz = mid ? mid[1] : 0;      // where the scene turns (middleOf)
       const ct = Math.cos(tilt), st = Math.sin(tilt);
       let wide = .08, up = .08, down = .08, low = 0, high = 0;
       for (const id of ids) {
@@ -9822,7 +9877,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         if (!p) continue;
         let halo = .02 * ext;
         for (const s of (lay.sats && lay.sats[id]) || []) halo = Math.max(halo, Math.hypot(s[0] - p[0], s[1] - p[1], s[2] - p[2]));
-        const x = p[0] / ext, y = p[1] / ext, z = p[2] / ext;
+        const x = (p[0] - mx) / ext, y = p[1] / ext, z = (p[2] - mz) / ext;
         halo /= ext; low = Math.min(low, y - halo); high = Math.max(high, y + halo);
         for (let j = 0; j < 16; j++) {
           const a = j * TAU / 16, c = Math.cos(a), s = Math.sin(a), xr = x * c + z * s, zr = -x * s + z * c;
@@ -10026,10 +10081,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       let flat = null, scale = 1;
       if (three) {
         const lay = keep ? cached("kept", treeKey + "\n" + keptKey, () => lay3(t, {seed: scene.seed, keep, aspect, cap: opt.cap})) : full;
-        shape = {lay, ids: kin.ids, key: treeKey};
+        shape = {lay, ids: kin.ids, key: treeKey, mid: middleOf(lay, kin.ids)};
         if (ghosts) scale = cached("scale", treeKey + "\n" + keptKey, () => scaleOf(full, lay, kin)) / (full.extent > 0 ? full.extent : 1);
       } else {
-        if (!shape || shape.key !== treeKey) shape = {lay: full, ids: t.nodes.map(node => node.id), key: treeKey};
+        if (!shape || shape.key !== treeKey) { const all = t.nodes.map(node => node.id); shape = {lay: full, ids: all, key: treeKey, mid: middleOf(full, all)}; }
         flat = lay2(t, {width: Math.max(40, W - pad.left - pad.right), height: Math.max(0, H - pad.top - pad.bottom), collapsed: scene.collapsed, measure: opt.measure});
         plan = flat;
         for (const link of flat.links || []) flatUp[link[1]] = link[0];
@@ -10039,6 +10094,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       scrollMax = three ? scrollMax : Math.max(0, flatTall - Math.max(0, H - pad.top - pad.bottom));
       scroll = clamp(scroll, 0, scrollMax);
       const share = three ? quota(t, keep, opt.cap) : null, ext = shape.lay.extent > 0 ? shape.lay.extent : 1, next = [];
+      /* Every place in space is counted from where the scene turns (shape.mid): the kept tree, and with it the
+         dust round it, which is placed by the whole tree's layout and moves as far. */
+      const midX = shape.mid[0] / ext, midZ = shape.mid[1] / ext, fullExt = full.extent > 0 ? full.extent : 1;
+      const dusty = (id, into) => { dustPlace(full, id, into); into[WX] -= shape.mid[0] / fullExt; into[WZ] -= shape.mid[1] / fullExt; };
       // In a run's tree in space, what each capability that was left out waits for before it goes out (see REST).
       const waits = three && keep && scene.states ? cached("rest", treeKey + "\n" + keptKey, () => tipsOf(t, full, shape.lay, keep, kin)) : null;
       const leavesAll = t.root != null && t.byId[t.root] ? t.byId[t.root].weight : 1;
@@ -10064,16 +10123,16 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
              (which came before it in the list and has its place: kept, or a ghost itself), so that the ghosts hang
              on the kept tree as they hung on the whole one. */
           const above = !p && ghosts && node.parent != null ? recOf[node.parent] : null, q = above ? full.pos[id] : null, qa = above ? full.pos[node.parent] : null;
-          if (p) { v1[WX] = p[0] / ext; v1[WY] = p[1] / ext; v1[WZ] = p[2] / ext; shell(rec, shape.lay, id, share[id] || 0); }
+          if (p) { v1[WX] = p[0] / ext - midX; v1[WY] = p[1] / ext; v1[WZ] = p[2] / ext - midZ; shell(rec, shape.lay, id, share[id] || 0); }
           else if (q && qa) { v1[WX] = above.v1[WX] + (q[0] - qa[0]) * scale; v1[WY] = above.v1[WY] + (q[1] - qa[1]) * scale; v1[WZ] = above.v1[WZ] + (q[2] - qa[2]) * scale; shell(rec, full, id, 0); }
-          else { dustPlace(full, id, v1); shell(rec, full, id, 0); }
+          else { dusty(id, v1); shell(rec, full, id, 0); }
           v1[IN] = p ? 1 : 0; v1[GH] = !p && q && qa ? 1 : 0;
           rec.up = kin.up[id] == null ? null : kin.up[id];
           rec.via = !p && node.parent != null && t.byId[node.parent] ? node.parent : null;      // where a ghost's hairline goes: its parent in the tree
           const due = !p && waits ? waits[id] : null;
           rec.by = due ? due[0] : null; rec.wait = due ? due[1] * REST.wait : 0;
         } else {
-          if (fresh) { const q = shape.lay.pos[id]; if (q) { v1[WX] = q[0] / ext; v1[WY] = q[1] / ext; v1[WZ] = q[2] / ext; } else dustPlace(full, id, v1); }
+          if (fresh) { const q = shape.lay.pos[id]; if (q) { v1[WX] = q[0] / ext - midX; v1[WY] = q[1] / ext; v1[WZ] = q[2] / ext - midZ; } else dusty(id, v1); }
           let at = flat.pos[id], seat = node;
           for (let steps = 0; !at && seat && seat.parent != null && steps < t.nodes.length; steps++) { seat = t.byId[seat.parent]; at = seat && flat.pos[seat.id]; }
           v1[FX] = at ? at[0] : 0; v1[FY] = at ? at[1] : 0; v1[SH] = flat.pos[id] ? 1 : 0; v1[IN] = 1; v1[GH] = 0;
@@ -10110,7 +10169,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       rels = (t.relations || []).length > 420 ? t.relations.filter((_, i) => i % Math.ceil(t.relations.length / 420) === 0) : (t.relations || []);
       // A handful of capabilities are seen from higher up, so the ring of leaves round the root is an open figure.
       over = TINY_TILT * Math.PI / 180 * clamp((9 - shape.ids.length) / 3, 0, 1); tilt = lean + over;
-      fit1 = fitOf(shape.lay, shape.ids);
+      fit1 = fitOf(shape.lay, shape.ids, shape.mid);
       m0 = mNow; m1 = three ? 0 : 1; cel = null;
       geo = {t0: T, dur: instant || first || calm() ? 0 : DUR};
       if (!geo.dur) { fit0 = fit1; m0 = m1; }
@@ -10130,12 +10189,14 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       return true;
     }
     /* Each record's look from the states: the white cloud with none, the two looks of a choice in the flat tree.
+       A run's tree laid flat (states and the mode "2d") shows every capability in its row in the look it has in
+       space; what the selection left out has a row too, and is as faint there as a row that is not ticked.
        A capability the states have no entry for shows what its children show: the least advanced of them (those
        out of scope aside), and a failure whenever one of them failed, since a failure always shows. So the made-up
        root above several roots, which the page knows nothing of, is green when the tree under it is. It gets no
        ring: a group does not repeat its leaves'. An entry the page does give is never overruled. */
     function dress(instant) {
-      const s = scene.states, choosing = scene.mode === "2d" && !s && scene.keep, quick = instant || calm(), known = bare();
+      const s = scene.states, flat = scene.mode === "2d", choosing = flat && !s && scene.keep, quick = instant || calm(), known = bare();
       const shows = id => {
         if (id in known) return known[id];
         const entry = stateOf(id), state = entry && entry.state, node = scene.tree.byId[id];
@@ -10163,14 +10224,14 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
           else { rec.d0 = now; rec.dir = goal ? 1 : -1; rec.dt = T + (goal ? rec.wait : 0); }
         }
         const entry = stateOf(rec.id), state = s ? shows(rec.id) : "";
-        const look = !s ? (choosing ? (scene.keep.has(rec.id) ? (scene.held && scene.held.has(rec.id) ? "held" : "picked") : "unpicked") : "cloud") : state === "out" ? "dim" : state;
+        const look = !s ? (choosing ? (scene.keep.has(rec.id) ? (scene.held && scene.held.has(rec.id) ? "held" : "picked") : "unpicked") : "cloud") : state === "out" ? (flat ? "unpicked" : "dim") : state;
         const gap = s && entry && entry.gap ? 1 : 0, live = s && entry && entry.live ? 1 : 0;
         if (look === rec.lookB && gap === rec.gap1 && live === rec.live1) { rec.fresh = false; continue; }
         const mix = mixOf(rec);
         if (mix >= .5 || !rec.lookA) rec.lookA = rec.lookB || look;
         rec.gap0 = lerp(rec.gap0, rec.gap1, mix); rec.live0 = lerp(rec.live0, rec.live1, mix);
         rec.lookB = look; rec.gap1 = gap; rec.live1 = live;
-        rec.ld = scene.mode === "2d" ? .3 : LOOK_DUR;
+        rec.ld = flat && !s ? .3 : LOOK_DUR;
         rec.lt = quick || rec.fresh ? -1e9 : T;
         if (quick || rec.fresh) { rec.lookA = look; rec.gap0 = gap; rec.live0 = live; }
         rec.fresh = false;
@@ -10566,6 +10627,24 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         }
         for (const rec of recs) { if (!rec.want) { rec.name = 0; rec.old = null; } rec.want = false; }
       }
+      /* The flat tree ends where its stage ends. What its layout puts past the stage's foot (a tree taller than
+         the stage, until it is scrolled there) and what is scrolled past its head is taken away again, with a
+         short fade: the page writes its own words there (the selection's controls, the sky's own, the line at the
+         foot), and no row's point of light or line shows under them without its name. Not in space, where the
+         sky goes on under the bars. */
+      if (m > .02) {
+        const head = pad.top - 6, foot = H - pad.bottom + 6, soft = 16;
+        ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = Math.min(1, m);
+        const band = (y0, y1, solid) => {
+          const made = !solid && typeof ctx.createLinearGradient === "function" ? ctx.createLinearGradient(0, y0, 0, y1) : null;
+          if (made && typeof made.addColorStop === "function") {      // (a canvas that makes no gradient gets the band whole)
+            made.addColorStop(0, y0 < head ? "rgba(0,0,0,1)" : "rgba(0,0,0,0)"); made.addColorStop(1, y0 < head ? "rgba(0,0,0,0)" : "rgba(0,0,0,1)");
+          }
+          ctx.fillStyle = made && typeof made.addColorStop === "function" ? made : "#000"; ctx.fillRect(0, y0, W, Math.max(0, y1 - y0));
+        };
+        if (head > soft) { band(0, head - soft, true); band(head - soft, head, false); }
+        if (foot < H) { band(foot, Math.min(H, foot + soft), false); if (foot + soft < H) band(foot + soft, H, true); }
+      }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
       if (cel && T - cel.t0 > CEL + 1.8) cel = null;
 
@@ -10714,7 +10793,8 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     const view = {
       /* Moves from what is shown to this scene. A field left out stays as it was; null clears one. tree: what tree()
          returns; states: the Map of run-progress.js (or none: the white cloud); mode "3d" | "2d"; keep: a Set of
-         ids, the capabilities laid out in space, and in the flat tree the ones chosen; held: a Set of ids, of the
+         ids, the capabilities laid out in space, and in the flat tree the ones chosen (a flat tree with states
+         shows each capability in its state's look instead: a run's tree laid flat); held: a Set of ids, of the
          chosen ones those kept as the original's code (the flat tree draws them in the look "held"); collapsed: a Set of group
          ids shut in the flat tree, obeyed as given even when empty (null or left out from the start: the layout
          folds what it must for the tree to fit the stage, and state().collapsed tells which); seed; pad; inset ({top,
@@ -10971,6 +11051,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     "{n} verified": "{n} 个已验证", "{n} failed": "{n} 个未通过", "{n} rewritten": "{n} 个已重写", "{n} frozen": "{n} 个已冻结",
     "{n} to rewrite": "{n} 个待重写", "{n} cannot be verified": "{n} 个无法验证", "Code, with all under it": "代码（含下属）",
     "Static": "静止", "Stop the sky from turning": "让星空停止旋转", "Let the sky turn again": "让星空继续旋转",
+    "Lay the sky flat: the tree of the selection, every capability in the color of how far it is": "平铺成 2D 功能图：和选择范围时同一棵树，每个能力按进度着色",
+    "Back to the sky in space": "回到 3D 星空", "The sky in space, or flat as a tree": "3D 星空或 2D 功能图",
+    "Point at a capability to read about it here: what it is, how far it is, its tests, and who works on it now.": "把指针移到某个能力上，这里会显示它的说明：它是什么、进度到哪一步、测试情况，以及现在谁在处理它。",
+    "{name}: {state}": "{name}：{state}",
     "Find a capability": "查找能力", "{n} found": "找到 {n} 个", "none found": "没有找到", "Whole tree": "整棵树",
     "Point here to see what the selection dropped; click to keep it shown": "指向这里可以看到丢弃的部分；点击可保持显示",
     "{n}% of the code selected": "选中 {n}% 的代码", "A lock: the box takes no click. Point at the row to read why.": "带锁的行不能取消勾选，指向它可以看到原因。",
@@ -11049,6 +11133,15 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       "没有应用：agent 思考期间页面上的选择已经改过。如果仍然需要，请再问一次。",
     "Not applied: {why}": "没有应用：{why}", "Ask the agent…": "问 agent，或让它帮你选…", "Send": "发送",
     "The agent's advice": "agent 的建议", "Message to the agent": "给 agent 的消息",
+    "Not kept: {names}": "没有保留：{names}",
+    "“{name}” is kept as the original's and names code of {names}, which this selection drops. Kept code is never edited: take its mark off (it is then rewritten for this selection), or select what it names.":
+      "“{name}”被标为保留，但它的代码里写着 {names} 的代码，而这个选择丢弃了它们。保留的代码不会被任何人修改：请去掉它的保留标记（它会随这个选择重写），或者把它指向的能力选回来。",
+    "A file that is kept as the original's names code of {names}, which this selection drops. Kept code is never edited: select what it names.":
+      "有一个保留的文件里写着 {names} 的代码，而这个选择丢弃了它们。保留的代码不会被任何人修改：请把它指向的能力选回来。",
+    "{name} names code of {names}": "{name} 的代码里写着 {names} 的代码",
+    "{name} names code this selection drops": "{name} 的代码里写着这个选择丢弃的代码",
+    "Kept code is never edited, so its files would name files that are not there: it is rewritten for this selection instead.": "保留的代码不会被任何人修改，所以它会指向不存在的文件：这部分改为随这个选择重写。",
+    "; ": "；",
   };
   let locale = "en";
   function setLocale(value) { locale = value === "zh-CN" ? "zh-CN" : "en"; return locale; }
@@ -11560,6 +11653,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     let opening = 0, openingTimer = 0;   // the selection's opening: 0 not begun, 1 the map is shown, 2 over
     let query = "", hits = [], hitAt = -1, ghostly = false;   // the search: what is looked for, the capabilities found, the one gone to; whether the left-out are shown
     let countsKey = "", pointed = null, stuck = null, litKey = "";   // the legend: the count under the pointer, the one clicked, what the sky is told
+    /* A run's tree laid flat ("2D" at the sky's corner): whether its reader asked for it (also ?flat=1), whether the
+       page shows it now, the tree its rows were made for, and what the legend picks out among them. */
+    let flatWanted = params.get("flat") === "1", flatOn = false, flatOf = null, picked = null;
+    const flatShown = () => shown === "select" || flatOn;
     // The page's clock: a replay answers for the moment it shows (as on the run page).
     const clock = () => typeof win.NANOLIZE_CLOCK === "function" ? win.NANOLIZE_CLOCK() : Date.now();
     const rows = new Map();
@@ -11603,10 +11700,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
        not in (the foot for one in the upper half, the head for one in the lower half), so the rows after a row
        that was ticked stay free. */
     function cardPlace(id, x, y, w, t) {
-      const g = geometry(), select = shown === "select", row = select ? laid.get(id) || null : null, head = select ? whole($("select").offsetHeight) : 0;
+      const g = geometry(), select = flatShown(), row = select ? laid.get(id) || null : null, head = shown === "select" ? whole($("select").offsetHeight) : 0;
       // (In space the card stands clear of the line at the foot of the sky, and of a delivery's facts over it: what
       // the run does now, and what it came to, stay readable.)
-      const foot = select ? 0 : (!$("line").hidden ? whole($("line").offsetHeight) + 28 : 0) + (!$("facts").hidden ? whole($("facts").offsetHeight) + 16 : 0);
+      const foot = shown === "select" ? 0 : (!$("line").hidden ? whole($("line").offsetHeight) + 28 : 0) + (!$("facts").hidden ? whole($("facts").offsetHeight) + 16 : 0);
       const top0 = head + 8, low = Math.max(top0, g.tall - t - 8 - foot);
       if (select && g.wide >= SIDE.least) {
         const panel = choice ? record(choice.head).panel : null, aid = choice ? record(choice.head).helper : null;
@@ -11626,7 +11723,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     function showCard(id, x, y) {
       const card = $("card"), known = id != null && trees.tree && trees.tree.byId[id] && !trees.tree.byId[id].synthetic;
       const told = known ? attempt(() => cardOf(id, {scene: shown, caps: trees.caps, nodes: trees.nodes, states, choice: shown === "select" ? choice : null}, m), null) : null;
-      const idle = !told && shown === "select" && geometry().wide >= SIDE.least;
+      const idle = !told && flatShown() && geometry().wide >= SIDE.least;
       cardId = told ? id : null;
       card.classList.toggle("idle", idle);
       if (!told && !idle) { card.hidden = true; card.classList.toggle("docked", false); return; }
@@ -11636,7 +11733,8 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         fillWith(card, h("b", "ov-card-title", told.title), told.description ? h("p", "ov-card-text", told.description) : null,
           h("p", "ov-card-state t-" + (told.tone || "none"), h("i", "ov-dot"), told.state), told.rows.length ? facts : null,
           told.now ? h("p", "ov-card-now", h("span", "", T("Now")), told.now) : null, told.lock ? h("p", "ov-card-lock", h("i", "ov-lock"), told.lock) : null);
-      } else fillWith(card, h("p", "ov-card-hint", T("Point at a capability to read about it here: what it is, how large it is, whether it is selected, and why a tick box takes no click.")));
+      } else fillWith(card, h("p", "ov-card-hint", shown === "select" ? T("Point at a capability to read about it here: what it is, how large it is, whether it is selected, and why a tick box takes no click.")
+        : T("Point at a capability to read about it here: what it is, how far it is, its tests, and who works on it now.")));
       card.hidden = false;
       const at = cardPlace(id, x, y, whole(card.offsetWidth) || 300, whole(card.offsetHeight) || 180);
       card.classList.toggle("sheet", at.sheet);
@@ -11644,7 +11742,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       card.style.left = at.left + "px";
       card.style.top = at.top + "px";
       // In its column the card ends where the stage ends, whatever stands over it.
-      card.style.maxHeight = at.docked ? Math.max(60, geometry().tall - at.top - 8) + "px" : "";
+      card.style.maxHeight = at.docked ? Math.max(60, geometry().tall - at.top - 8 - (shown === "select" ? 0 : whole($("facts").hidden ? 0 : $("facts").offsetHeight + 16))) + "px" : "";
     }
     sky.on("hover", told => showCard(told && told.id, record(told).x || 0, record(told).y || 0));
     doc.addEventListener("keydown", event => { if (event.key === "Escape") { sky.focus(null); showCard(null); if (typeof sky.frameOn === "function") sky.frameOn(null); if (stuck) { stuck = null; light(); } } });
@@ -11694,11 +11792,11 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     }
     const setVar = (node, name, value) => { if (typeof node.style.setProperty === "function") node.style.setProperty(name, value); else node.style[name] = value; };
     // The element of a row that takes the keyboard: its tick box, or the row itself where the box takes no click.
-    const focusOf = row => row.box.disabled ? row.el : row.box;
+    const focusOf = row => row.box && !row.box.disabled ? row.box : row.el;
     function place() {
       const layer = $("rows"), holder = $("tree"), more = $("more");
-      if (shown !== "select") { more.hidden = true; return; }
-      const flat = typeof sky.flat === "function" ? sky.flat() : null, g = geometry(), head = whole($("select").offsetHeight);
+      if (!flatShown()) { more.hidden = true; return; }
+      const flat = typeof sky.flat === "function" ? sky.flat() : null, g = geometry(), head = shown === "select" ? whole($("select").offsetHeight) : FLAT_HEAD - 14;
       holder.classList.toggle("on", Boolean(flat) && (sky.state().morph ?? 1) > .98);
       holder.style.top = head + "px";
       laid = new Map(flat ? flat.rows.map(row => [row.id, row]) : []);
@@ -11726,7 +11824,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         ordered = flat.rows.map(row => row.id).filter(id => rows.has(id));
         layer.replaceChildren(...ordered.map(id => rows.get(id).el), ...[...rows].filter(([id]) => !placed.has(id)).map(([, row]) => row.el));
         if (active && typeof active.focus === "function" && attempt(() => layer.contains(active), false)) attempt(() => active.focus({preventScroll: true}), null);
-        syncRows();
+        if (shown === "select") syncRows(); else syncFlat();
       }
       /* What is written and takes no tick: the caption of a group that runs on into the next column, and the
          project's name where the plan has several roots (the sky hangs them from one made-up root, which is no
@@ -11834,7 +11932,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     }
     // Brings a row onto the stage when the keyboard reaches one that is under a bar.
     function reveal(id) {
-      const at = laid.get(id), g = geometry(), head = whole($("select").offsetHeight);
+      const at = laid.get(id), g = geometry(), head = shown === "select" ? whole($("select").offsetHeight) : FLAT_HEAD - 8;
       if (!at) return;
       const top = g.dy + head + 8, low = g.dy + g.tall - 8;
       if (at.y < top) sky.scroll(sky.scroll() - (top - at.y));
@@ -11842,6 +11940,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     }
     function buildSelect() {
       const tree = treeNow(), layer = $("rows");
+      flatOf = null;      // the rows are the selection's from here on
       choice = chooser(plan, m); choiceOf = plan; said = "";
       rows.clear(); laid = new Map(); orderKey = ""; captionKey = ""; ordered = [];
       const had = opened.get(digestOf()) || recall(digestOf(), tree);
@@ -11946,7 +12045,8 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         controller = m.execution.mount({config: {mode: "api", submit_url: plan.submit_url, operation_contract_digest: plan.operation_contract_digest,
           review_id: plan.review_id}, getSelection: () => choice.payload(), button: head.submit, panel: head.panel,
           // What a refusal of the service's scope check holds a submission back for, in the selection page's words.
-          describeRefusal: refused => m.graph ? m.graph.scopeHeld(m.graph.scopeCheck({scope_check: refused})) : [],
+          // (and, where kept code names code the selection drops, which kept capability names what: heldNames)
+          describeRefusal: (refused, names) => [...(refused && m.graph ? m.graph.scopeHeld(m.graph.scopeCheck({scope_check: refused})) : []), ...heldNames(names)],
           fetch: (...args) => win.fetch(...args), location: opt.location || win.location, storage: opt.storage, crypto: opt.crypto || win.crypto});
         // execution.js writes its button and its panel in English: they are put in the page's language where it has the words.
         const localize = node => {
@@ -12014,6 +12114,28 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       if (answer.status === "done") helper.advice = answer; else helper.error = words(answer.error);
       drawAgent(); draw();
     }
+    /* What holds a Submit back where kept code names code the selection drops (the service's kept_names: which kept
+       capability names which dropped ones), a sentence for each kept capability, in the page's language. */
+    function heldNames(names) {
+      const named = id => words(record(trees.caps.get(id)).label) || String(id);
+      const some = ids => { const all = list(ids).map(named); return [...all.slice(0, 4), all.length > 4 ? T("+{n} more", {n: all.length - 4}) : ""].filter(Boolean).join(T(", ")); };
+      return list(names).map(item => item.capability == null
+        ? T("A file that is kept as the original's names code of {names}, which this selection drops. Kept code is never edited: select what it names.", {names: some(item.names)})
+        : T("“{name}” is kept as the original's and names code of {names}, which this selection drops. Kept code is never edited: take its mark off (it is then rewritten for this selection), or select what it names.",
+          {name: named(item.capability), names: some(item.names)}));
+    }
+    /* Capabilities the service did not keep as the original's although the agent listed them (review_chat: unkept):
+       their files name code that the selection drops, and kept code is never edited. In a few words, and why. */
+    function unkeptWords(listed) {
+      const items = list(listed).filter(item => item && trees.caps.has(item.capability));
+      if (!items.length) return null;
+      const named = id => words(record(trees.caps.get(id)).label) || String(id);
+      const some = ids => { const all = list(ids).map(named); return [...all.slice(0, 3), all.length > 3 ? T("+{n} more", {n: all.length - 3}) : ""].filter(Boolean).join(T(", ")); };
+      return {short: T("Not kept: {names}", {names: items.map(item => named(item.capability)).join(T(", "))}),
+        why: items.map(item => list(item.names).length ? T("{name} names code of {names}", {name: named(item.capability), names: some(item.names)})
+          : T("{name} names code this selection drops", {name: named(item.capability)})).join(T("; ")) + (locale === "zh-CN" ? "。" : ". ")
+          + T("Kept code is never edited, so its files would name files that are not there: it is rewritten for this selection instead.")};
+    }
     // A whole selection of the agent's in the place of the page's: the planner's rules hold, and say why not.
     function take(selection, saying) {
       let refused = "";
@@ -12032,6 +12154,9 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
           if (!same(choice.selection(), sent)) helper.note = T("Not applied: the selection was changed on the page while the agent was thinking. Ask again if you still want the change.");
           else { const refused = take(answer.selection, () => T("The agent changed the selection. Adjust it in the tree before Submit.")); if (refused) helper.note = T("Not applied: {why}", {why: refused}); }
         }
+        // What the service did not keep as the original's although the agent listed it, and why.
+        const off = unkeptWords(answer.unkept);
+        if (off) helper.note = [helper.note, off.short + (locale === "zh-CN" ? "。" : ". ") + off.why].filter(Boolean).join(" ");
         if (answer.view && trees.tree && trees.tree.byId[answer.view]) { reveal(answer.view); sky.focus(answer.view); }
         return true;
       } catch (error) { helper.error = String((error && error.message) || error); return false; }
@@ -12064,7 +12189,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         for (const option of list(helper.advice.options)) {
           const counts = [T("Selects {kept} of {of}", {kept: whole(option.kept), of: whole(option.of)}), typeof option.share === "number" ? T("{n}% of the code", {n: whole(option.share)}) : "",
             whole(option.held) ? T("{n} kept", {n: whole(option.held)}) : ""].filter(Boolean).join(" · ");
-          const way = h("button", "ov-way", h("b", "", words(option.title)), h("span", "ov-way-when", words(option.when)), h("small", whole(option.held) ? "held" : "", counts));
+          // (What the service took out of what the way keeps as the original's, since its files name code the way drops.)
+          const off = unkeptWords(option.unkept), lost = off ? h("small", "unkept", off.short) : null;
+          if (lost) lost.title = off.why;
+          const way = h("button", "ov-way", h("b", "", words(option.title)), h("span", "ov-way-when", words(option.when)), h("small", whole(option.held) ? "held" : "", counts), lost);
           way.type = "button"; way.title = words(option.summary);
           way.setAttribute("aria-pressed", String(same(option.selection, now)));
           way.addEventListener("click", () => { helper.note = ""; helper.said = false; const refused = take(option.selection, () => T("“{title}” is selected. Adjust it in the tree before Submit.", {title: words(option.title)}));
@@ -12096,6 +12224,86 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       attempt(() => { panel.scrollTop = helper.said ? whole(panel.scrollHeight) : read; }, null);
       if (writing && !line.disabled) attempt(() => line.focus({preventScroll: true}), null);
     }
+    /* ---- A run's tree laid flat: the selection's tree with nothing to tick ----
+       The sky's corner has one button, "3D | 2D". In 2D the sky lays the run's tree flat with the move it makes for
+       the selection, and back: the same outline, the same folds (kept for the plan, so the tree stands as its owner
+       left it), every capability of the plan in its row, what the selection dropped included. Where the selection
+       has the tick box the sky draws the capability's own point of light, in the look it has in space; the name is
+       in that look's ink, and a row somebody works on right now says what is done there (the run page's word). The
+       card stands in the column at the tree's side, as it does for the selection. */
+    const FLAT_HEAD = 56;      // the room the sky's own controls take at the head of the stage, px
+    function buildFlat(tree) {
+      rows.clear(); laid = new Map(); orderKey = ""; captionKey = ""; ordered = [];
+      const had = opened.get(digestOf()) || recall(digestOf(), tree);
+      folds = had ? new Set(had) : null; touched = Boolean(had);
+      const made = [];
+      for (const node of tree.nodes) {
+        if (node.synthetic) continue;
+        const named = words(node.label) || String(node.id), top = node.id === tree.root;
+        const name = h("span", "ov-name", named), tag = h("span", "ov-tag"), mark = node.leaf ? null : h("button", "ov-fold"), total = node.leaf ? null : h("span", "ov-count");
+        const el = h("div", "ov-row run" + (node.leaf ? "" : " group") + (top ? " root" : !node.leaf && node.depth <= 1 ? " top" : ""), h("i", "ov-star"), name, mark, total, tag);
+        tag.hidden = true; el.hidden = true;
+        el.dataset.capability = String(node.id);
+        el.setAttribute("tabindex", "0");
+        if (mark) {
+          mark.type = "button";
+          mark.setAttribute("tabindex", "-1");      // the row is one stop of the keyboard
+          el.addEventListener("click", event => { if (event && typeof event.preventDefault === "function") event.preventDefault(); fold(node.id); });
+        }
+        // The keyboard on a row, as in the selection: Enter opens or shuts a group, the arrows open, shut and walk.
+        el.addEventListener("keydown", event => {
+          const key = event.key, stop = () => { if (typeof event.preventDefault === "function") event.preventDefault(); };
+          const shut = Boolean(mark) && (laid.get(node.id) ? laid.get(node.id).folded === true : Boolean(folds && folds.has(node.id)));
+          if (mark && (key === "Enter" || (key === "ArrowRight" && shut) || (key === "ArrowLeft" && !shut))) { stop(); fold(node.id, key === "Enter" ? !shut : key === "ArrowLeft"); }
+          else if (key === "ArrowDown" || key === "ArrowUp") {
+            const next = rows.get(ordered[ordered.indexOf(node.id) + (key === "ArrowDown" ? 1 : -1)]);
+            stop();
+            if (next) attempt(() => focusOf(next).focus(), null);
+          }
+        });
+        const near = () => sky.focus(node.id), away = () => sky.focus(null);
+        el.addEventListener("mouseenter", near); el.addEventListener("mouseleave", away);
+        el.addEventListener("focusin", () => { reveal(node.id); near(); });
+        el.addEventListener("focusout", away);
+        rows.set(node.id, {el, fold: mark, count: total, name: named, tag});
+        made.push(el);
+      }
+      $("rows").replaceChildren(...made);
+      $("captions").replaceChildren();
+      flatOf = tree;
+    }
+    function dropFlat() {
+      if (!flatOf) return;
+      flatOf = null; rows.clear(); laid = new Map(); folds = null; touched = false; orderKey = ""; captionKey = ""; ordered = [];
+      $("rows").replaceChildren(); $("captions").replaceChildren(); $("tree").classList.toggle("on", false);
+      $("more").hidden = true;
+    }
+    /* Each row of the run's flat tree as the run stands: its state (the sky draws its point in that look; the name
+       takes the look's ink), what is done on it right now, and whether a search or a count of the legend picks it out. */
+    function syncFlat() {
+      if (!flatOf) return;
+      const wanted = query && hits.length ? new Set(hits) : null, lit = wanted ? null : picked;
+      for (const [id, row] of rows) {
+        const entry = states && typeof states.get === "function" ? states.get(id) || null : null;
+        const state = !states ? "cloud" : entry && Object.hasOwn(STATE_WORDS, entry.state) ? entry.state : "dim";
+        row.el.dataset.state = state;
+        // What somebody does on it now, in the run page's word for it (whose job it is is on the card): of the
+        // marks of the sessions that run, each word once.
+        const doing = entry ? [...new Set(list(entry.live).filter(mark => mark && mark.look === "running").map(mark => words(mark.word).split(" · ").pop()).filter(Boolean))].join(" · ") : "";
+        if (row.tag.textContent !== doing) row.tag.textContent = doing;
+        row.tag.hidden = !doing;
+        const stateWords = states ? T(STATE_WORDS[state]) + (entry && entry.gap ? " · " + T("cannot be fully verified") : "") : T("Mapped, not chosen yet");
+        row.el.setAttribute("aria-label", T("{name}: {state}", {name: row.name, state: [stateWords, doing].filter(Boolean).join(" · ")}));
+        if (row.fold) {
+          const at = laid.get(id), shut = at ? at.folded === true : Boolean(folds && folds.has(id));
+          row.fold.setAttribute("aria-expanded", String(!shut));
+          row.fold.setAttribute("aria-label", shut ? T("Show what is under {name}", {name: row.name}) : T("Hide what is under {name}", {name: row.name}));
+          row.el.classList.toggle("shut", shut);
+        }
+        row.el.classList.toggle("hit", Boolean(wanted) && wanted.has(id));
+        row.el.classList.toggle("miss", wanted ? !wanted.has(id) : Boolean(lit) && !lit.has(id));
+      }
+    }
     function dropSelect() {
       if (controller) controller.destroy();
       if (watched && choice && record(choice.head).panel) attempt(() => watched.unobserve(choice.head.panel), null);
@@ -12107,13 +12315,13 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     // The wheel over a row moves the tree as it does over the canvas, and so does a finger that drags one. A
     // finger that dragged did not tap: the click that would follow ticks nothing.
     const holder = $("tree");
-    holder.addEventListener("wheel", event => { if (shown === "select") sky.scroll(sky.scroll() + event.deltaY * (event.deltaMode === 1 ? 16 : 1)); }, {passive: true});
+    holder.addEventListener("wheel", event => { if (flatShown()) sky.scroll(sky.scroll() + event.deltaY * (event.deltaMode === 1 ? 16 : 1)); }, {passive: true});
     let held = null, dragged = false;
     holder.addEventListener("pointerdown", event => { dragged = false; held = event.pointerType === "touch" ? {y: event.clientY, scroll: sky.scroll()} : null; });
     holder.addEventListener("pointermove", event => { if (held && Math.abs(event.clientY - held.y) > 6) { dragged = true; sky.scroll(held.scroll - (event.clientY - held.y)); } });
     for (const name of ["pointerup", "pointercancel"]) holder.addEventListener(name, () => { held = null; });
     holder.addEventListener("click", event => { if (dragged) { dragged = false; event.preventDefault(); event.stopPropagation(); } }, true);
-    $("more").addEventListener("click", () => { if (shown === "select") sky.scroll(sky.scroll() + Math.max(120, geometry().tall * .7)); });
+    $("more").addEventListener("click", () => { if (flatShown()) sky.scroll(sky.scroll() + Math.max(120, geometry().tall * .7)); });
 
     /* ---- The list of capabilities: every one with its state and its tests, as a table ---- */
     function renderList() {
@@ -12161,6 +12369,17 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       if (trees.tree.root != null) out.add(trees.tree.root);
       return out;
     }
+    /* What the selection dropped, with the groups over it, or null: in the run's flat tree those have rows of their
+       own, and the count of what was selected picks them out there (in space it shows them as ghosts). */
+    function dropped() {
+      if (!states || !trees.tree) return null;
+      const out = new Set();
+      for (const [id, entry] of states) if (entry && entry.state === "out") out.add(id);
+      if (!out.size) return null;
+      for (const id of [...out]) for (let up = record(trees.tree.byId[id]).parent, steps = 0; up != null && steps < 64; up = record(trees.tree.byId[up]).parent, steps++) out.add(up);
+      if (trees.tree.root != null) out.add(trees.tree.root);
+      return out;
+    }
     /* The capabilities a search finds, with the groups over them, or null (nothing is looked for, or nothing found). */
     function sought() {
       if (!query || !hits.length || !trees.tree) return null;
@@ -12174,21 +12393,24 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
        at their places; so does a search that finds a capability that was left out. */
     function light() {
       const spatial = shown === "kept" || shown === "done" || shown === "cloud", key = pointed || stuck;
-      const found = spatial ? sought() : null, lit = found || (shown === "kept" || shown === "done" ? counted(key) : null);
+      const run = shown === "kept" || shown === "done";
+      const found = spatial ? sought() : null, lit = found || (run ? (key === "out" && flatOn ? dropped() : counted(key)) : null);
       const gone = id => { const entry = states && typeof states.get === "function" ? states.get(id) : null; return Boolean(entry) && entry.state === "out"; };
-      const ghosts = (shown === "kept" || shown === "done") && (key === "out" || (Boolean(found) && hits.some(gone)));
+      const ghosts = run && !flatOn && (key === "out" || (Boolean(found) && hits.some(gone)));
       for (const item of list($("counts").children)) {
         const mine = record(item.dataset).key;
         if (!mine) continue;
-        const on = mine === key && (mine === "out" ? ghosts : Boolean(lit) && !found);
+        const on = mine === key && (mine === "out" && !flatOn ? ghosts : Boolean(lit) && !found);
         item.classList.toggle("on", on);
         item.setAttribute("aria-pressed", String(on && mine === stuck));
       }
       if (ghosts !== ghostly) { ghostly = ghosts; if (typeof sky.ghosts === "function") sky.ghosts(ghosts); }
       const next = lit ? (found ? "?" + query : key) + ":" + [...lit].sort().join(",") : "";
+      picked = lit;
       if (next === litKey) return;
       litKey = next;
       if (typeof sky.emphasize === "function") sky.emphasize(lit);
+      if (flatOn) syncFlat();
     }
     const keyOf = event => { for (let node = event && event.target, steps = 0; node && steps < 4; node = node.parentNode, steps++) { const key = record(node.dataset).key; if (key) return key; } return null; };
     $("counts").addEventListener("pointerover", event => { pointed = keyOf(event); light(); });
@@ -12214,13 +12436,13 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       hitAt = -1;
       $("found").textContent = !text ? "" : hits.length ? T("{n} found", {n: hits.length}) : T("none found");
       // In the flat tree the first row found is brought onto the stage as the search is typed.
-      if (shown === "select") { skyKey = ""; draw(); if (hits.length) reveal(hits[0]); } else light();
+      if (flatShown()) { skyKey = ""; draw(); if (hits.length) reveal(hits[0]); } else light();
     }
     function visit(step) {
       if (!hits.length) return;
       hitAt = (hitAt + step + hits.length) % hits.length;
       const id = hits[hitAt];
-      if (shown === "select") { const row = rows.get(id); reveal(id); if (row) attempt(() => focusOf(row).focus(), null); return; }
+      if (flatShown()) { const row = rows.get(id); reveal(id); if (row) attempt(() => focusOf(row).focus(), null); return; }
       if (typeof sky.frameOn === "function") sky.frameOn(id);
       sky.focus(id);
     }
@@ -12230,7 +12452,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       $("found").textContent = "";
       if (typeof sky.frameOn === "function") sky.frameOn(null);
       sky.focus(null);
-      if (shown === "select") { skyKey = ""; draw(); } else light();
+      if (flatShown()) { skyKey = ""; draw(); } else light();
     }
     finder.addEventListener("input", () => { query = words(finder.value).trim().toLowerCase(); seek(); });
     finder.addEventListener("keydown", event => {
@@ -12252,6 +12474,11 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     fixer.hidden = !moves;
     fix(fixed, false);
     fixer.addEventListener("click", () => fix(!fixed, true));
+    /* "3D | 2D": one button at the sky's corner. Pressed, the sky lays the run's tree flat (the move it makes for the
+       selection) and every capability stands in its row; pressed again, the tree goes back to space. It is the
+       reader's for as long as the page shows a tree in space, and starts in space again after a selection. */
+    const flatter = $("flat");
+    flatter.addEventListener("click", () => { flatWanted = !flatWanted; skyKey = ""; draw(); });
     /* The way back to the whole tree: shown while the sky is zoomed or frames a part of the tree (the sky says so). */
     const whole3 = $("whole");
     whole3.addEventListener("click", () => { if (typeof sky.frameOn === "function") sky.frameOn(null); });
@@ -12289,6 +12516,9 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       const progress = P.progress(view, graph, graphed ? states || undefined : undefined, last);
       last = progress;
       shown = name;
+      // The run's tree lies flat where its reader asked for that; after a selection the run starts in space again.
+      if (name === "select") flatWanted = false;
+      flatOn = flatWanted && sky !== still && !opens && (name === "cloud" || name === "kept" || name === "done");
 
       // The head: the project, the run's state, and what the tab says of it.
       const model = attempt(() => D.model(view), null), state = (model && attempt(() => D.overall(view, model), null)) || {label: D.T("Preparing"), cls: ""};
@@ -12386,11 +12616,20 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       $("select").hidden = name !== "select";
       if (name === "select") syncRows();
       const tree = treeNow(), empty = name === "mapping";
+      if (flatOn && !tree.nodes.length) flatOn = false;
+      if (flatOn && flatOf !== tree) buildFlat(tree); else if (!flatOn) dropFlat();
+      if (flatOn) syncFlat();
       // The search box is there while there is a tree to search; a search does not outlive its tree.
       const searchable = !empty && tree.nodes.length > 1;
       $("finder").hidden = !searchable;
       // The sky's own controls are there while a tree stands in space.
       $("tools").hidden = empty || name === "select" || !tree.nodes.length;
+      flatter.hidden = sky === still;
+      flatter.setAttribute("aria-pressed", String(flatOn));
+      flatter.setAttribute("aria-label", T("The sky in space, or flat as a tree"));
+      flatter.title = flatOn ? T("Back to the sky in space") : T("Lay the sky flat: the tree of the selection, every capability in the color of how far it is");
+      Array.from(flatter.children).forEach((word, at) => word.classList.toggle("on", (at === 1) === flatOn));
+      fixer.hidden = !moves || flatOn;      // a flat tree does not turn
       if (!searchable && query) { query = ""; finder.value = ""; hits = []; hitAt = -1; $("found").textContent = ""; }
       /* A run past its discovery whose tree cannot be drawn: neither its plan nor its function graph can be read
          (a service that answers /api/run alone, a record that is being written). The sky would be empty with
@@ -12406,22 +12645,26 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       // The flat tree's folds: the layout's own (null) until the owner opened or shut a group, then the owner's.
       /* While a search goes on in the flat tree, the groups over what is found are open, whatever the folds are:
          the folds themselves (the layout's, or the owner's) are kept as they were for when the search ends. */
-      const seeking = name === "select" && Boolean(query) && hits.length > 0;
+      const lying = name === "select" || flatOn, seeking = lying && Boolean(query) && hits.length > 0;
       const over = new Set();
       if (seeking) for (const id of hits) for (let up = record(tree.byId[id]).parent, steps = 0; up != null && steps < 64; up = record(tree.byId[up]).parent, steps++) over.add(up);
-      const shut = name === "select" && folds && (touched || seeking) ? new Set([...folds].filter(id => !over.has(id))) : null;
+      const shut = lying && folds && (touched || seeking) ? new Set([...folds].filter(id => !over.has(id))) : null;
       const next = empty ? {tree: null, states: null, mode: "3d", keep: null, held: null, collapsed: null}
-        : name === "cloud" ? {tree, states: null, mode: "3d", keep: null, held: null, collapsed: null}
         : name === "select" ? {tree, states: null, mode: "2d", keep: choice.kept(), held: heldRows(), collapsed: shut}
+        : name === "cloud" ? {tree, states: null, mode: "3d", keep: null, held: null, collapsed: null}
         : {tree, states, mode: "3d", keep: null, held: null, collapsed: null};
+      // (Laid flat, a run's tree keeps its states: each row's point is drawn in the look it has in space.)
+      if (flatOn) { next.mode = "2d"; next.collapsed = shut; }
       /* The canvas lies under the bars. The scene is fitted to what is free between them: the flat tree starts
          under the selection's controls, the sky leaves room for the line at its foot, and a narrow stage keeps
          less at its sides. No name is written under a bar (inset). */
-      const g = geometry(), narrow = g.wide < 640, side = name === "select" && g.wide >= SIDE.least;
+      const g = geometry(), narrow = g.wide < 640, side = lying && g.wide >= SIDE.least;
       /* The column at the side of the flat tree: the tree is laid out in what is left of the stage. What follows a
          Submit stands at its head and leaves the card its room; on a narrower stage that panel stands under the
          selection's controls and the tree starts below it. */
-      doc.body.classList.toggle("sided", side);
+      doc.body.classList.toggle("sided", side && name === "select");
+      doc.body.classList.toggle("columned", side);
+      doc.body.classList.toggle("flat", flatOn);
       const panel = choice ? record(choice.head).panel : null;
       if (panel) panel.style.maxHeight = side && !gateShown(panel) ? Math.max(120, g.tall - whole($("select").offsetHeight) - 250) + "px" : "";
       // The agent's panel stands in the same column: it leaves the card under it and the foot of the page their room
@@ -12430,9 +12673,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
       if (aid) aid.style.maxHeight = side ? Math.max(180, g.tall - whole($("select").offsetHeight) - 250) + "px" : "";
       const head = name === "select" ? whole($("select").offsetHeight) : 0;
       const pad = name === "select" ? {top: g.top + Math.max(narrow ? 60 : 84, head + 10), right: side ? SIDE.edge + SIDE.width : narrow ? 4 : 20, bottom: g.bottom + 14, left: narrow ? 4 : 20}
+        : flatOn ? {top: g.top + FLAT_HEAD, right: side ? SIDE.edge + SIDE.width : narrow ? 4 : 20, bottom: g.bottom + Math.max(narrow ? 44 : 52, lineTall + 34), left: narrow ? 4 : 20}
         : {top: g.top + (narrow ? 18 : 30), right: narrow ? 14 : 28, bottom: g.bottom + Math.max(narrow ? 44 : 52, lineTall + 34), left: narrow ? 14 : 28};
       const inset = {top: g.top, right: 0, bottom: g.bottom + (lineTall ? lineTall + 26 : 0), left: 0};
-      const key = [name, empty ? 0 : tree.nodes.length + ":" + (tree.root || ""), record(plan).manifest_sha256 || "",
+      const key = [name, flatOn ? "flat" : "", empty ? 0 : tree.nodes.length + ":" + (tree.root || ""), record(plan).manifest_sha256 || "",
         next.keep ? [...next.keep].sort().join(",") : "", next.held ? "~" + [...next.held].sort().join(",") : "", next.collapsed ? "=" + [...next.collapsed].sort().join(",") : "",
         next.states ? [...next.states].map(([id, entry]) => id + ":" + entry.state + (entry.gap ? "g" : "") + (entry.live ? "l" : "")).join(",") : "",
         [pad.top, pad.right, pad.bottom, pad.left, inset.bottom, g.wide, g.tall].join(",")].join("|");
@@ -12440,7 +12684,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         skyKey = key;
         sky.set({...next, pad, inset, seed: record(plan).manifest_sha256 || record(graph).job_id || view.run_id || "nanolize"});
         // What the layout folded by itself is where the owner's own choice starts from.
-        if (name === "select" && !touched && !seeking) folds = new Set(list(sky.state().collapsed));
+        if (lying && !touched && !seeking) folds = new Set(list(sky.state().collapsed));
       }
       doc.body.dataset.scene = name;
       doc.body.dataset.tone = progress.tone;
@@ -12451,7 +12695,11 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
         sky.celebrate(frozen === null ? undefined : frozen - 1.1);
       }
       if (frozen !== null) sky.frame(frozen);
-      if (name === "select") place();
+      // The rows of the run's flat tree end over the line at the foot of the sky, which stays readable; so does
+      // the word of how many more rows there are below.
+      $("tree").style.bottom = (flatOn && lineTall ? lineTall + 22 : 0) + "px";
+      $("more").style.bottom = flatOn && lineTall ? (lineTall + 24) + "px" : "";
+      if (lying) place();
 
       // The notice of a run that waits for its owner.
       const note = service || noticeText(scene, plan, here), box = $("notice");
@@ -12558,7 +12806,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
     return {stop: () => { stopped = true; generation += 1; win.clearTimeout(timer); win.clearTimeout(openingTimer); if (watched) attempt(() => watched.disconnect(), null); if (controller) controller.destroy(); sky.destroy(); },
       // Asks for everything again and draws it; the bar starts from what the records say (a replay may go back).
       refresh: () => { force = true; last = null; win.clearTimeout(timer); return poll(); },
-      state: () => ({scene: shown, progress: last, choice, listOpen})};
+      state: () => ({scene: shown, progress: last, choice, listOpen, flat: flatOn})};
   }
 
   return {ZH, OPENING_MS, STATE_WORDS, KEPT_WHY, EXECUTION_WORDS, EXECUTION_PARTS, GATE_WORDS, GATE_TAIL, PLAN_NOTES, STAGE_TITLES, setLocale, T, plannerPlan, selectable, chooser, gateOf, notesOf,

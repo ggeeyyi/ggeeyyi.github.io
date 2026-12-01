@@ -620,6 +620,8 @@ body.graph-expanded { overflow: hidden; }
 .advice-summary { font-size: var(--text-2); line-height: 1.5; }
 .advice-way small { font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--tracking-small); color: var(--ink-3); }
 .advice-way small.has-kept { color: var(--info-text); }
+/* What a way does not keep as the original's although the agent listed it: its files name code the way drops. */
+.advice-way small.advice-unkept { font-family: inherit; letter-spacing: 0; color: var(--warn-text); }
 .chat-panel h2 { font-size: var(--text-8); line-height: 1.25; }
 .chat-hint { font-size: var(--text-2); color: var(--ink-2); margin: -6px 0 0; }
 .chat-log { min-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--gray-1); border: 1px solid var(--line-2); border-radius: 12px; }
@@ -2684,8 +2686,12 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
             if (destroyed) return false;
             // ``check``: the check in classes and counts, as the refusal carries it; the page says from it
             // which findings hold the submission back (mount's describeRefusal).
+            // ``names``: where kept code of the selection names code that it drops (the service's kept_names), which
+            // kept capability names which dropped ones, in ids; the page says that in its own words too.
             state.scope = {selection: fingerprint(value), message: message || "The scope check refuses this selection.",
-              check: refusal.scope_check && typeof refusal.scope_check === "object" ? refusal.scope_check : null};
+              check: refusal.scope_check && typeof refusal.scope_check === "object" ? refusal.scope_check : null,
+              names: Array.isArray(refusal.kept_names) ? refusal.kept_names.filter(item => item && typeof item === "object")
+                .map(item => ({capability: typeof item.capability === "string" ? item.capability : null, names: Array.isArray(item.names) ? item.names.filter(name => typeof name === "string") : []})) : null};
             state.error = ""; state.busy = false; emit();
             return false;
           }
@@ -2772,7 +2778,7 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
         // none, and then none of this is shown). What holds the submission back is said in the page's own
         // words where the page can say it, from the classes and counts the refusal carries; the service's
         // sentence otherwise.
-        const held = typeof options.describeRefusal === "function" && blocked.check ? options.describeRefusal(blocked.check) : [];
+        const held = typeof options.describeRefusal === "function" && (blocked.check || (blocked.names && blocked.names.length)) ? options.describeRefusal(blocked.check, blocked.names || []) : [];
         if (held.length) {
           panel.append(element("p", "No job was started. This selection is held back for:"));
           const list = element("ul", null, "execution-holds");
@@ -2898,8 +2904,11 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
         }
         const result = await send(chatUrl, body());
         history.push(question, {role: "assistant", text: String(result.reply || "")});
+        // (`unkept`: the capabilities the service took out of what the answer keeps as the original's, since their
+        // files name code that the selection drops, each with the capabilities it names: the page says so.)
         return {reply: String(result.reply || ""), selection: result.selection && typeof result.selection === "object" ? lists(result.selection) : null,
-          view: typeof result.view === "string" && result.view ? result.view : null};
+          view: typeof result.view === "string" && result.view ? result.view : null,
+          unkept: Array.isArray(result.unkept) ? result.unkept.filter(item => item && typeof item.capability === "string").map(item => ({capability: item.capability, names: Array.isArray(item.names) ? item.names.filter(name => typeof name === "string") : []})) : []};
       },
       async advice(selection, language = "en", again = false) {
         // (A run that gave no advice, and a service that refuses or cannot be reached, are an answer here: why not.)
@@ -3061,6 +3070,16 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
     adviceHead.append(flipLabel, again);
     let advised = null, advising = false, adviceStarted = 0, adviceTick = 0;
     const waitingWords = () => "The agent is reading the repository… " + Math.round((Date.now() - adviceStarted) / 1000) + " s";
+    /* Capabilities the service did not keep as the original's although the agent listed them (review_chat: unkept):
+       their files name code that the selection drops, and kept code is never edited. In a few words, and in a sentence. */
+    const unkeptWords = listed => {
+      const items = (Array.isArray(listed) ? listed : []).filter(item => item && nodes.has(item.capability));
+      if (!items.length) return null;
+      const named = id => (nodes.get(id) || {}).label || id, some = ids => { const all = (ids || []).map(named); return all.slice(0, 3).join(", ") + (all.length > 3 ? " and " + (all.length - 3) + " more" : ""); };
+      return {short: "Not kept as the original’s: " + items.map(item => named(item.capability)).join(", "),
+        why: items.map(item => named(item.capability) + " names code of " + (some(item.names) || "what this selection drops")).join("; ")
+          + ". Kept code is never edited, so its files would name files that are not there: an author rewrites it for this selection instead."};
+    };
     function showAdvice() {
       again.hidden = !(flip.checked && advised && !advising);
       flip.disabled = advising;
@@ -3077,6 +3096,9 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
         const card = element("button", {type: "button", class: "advice-way", "aria-pressed": String(globalThis.NanolizeCapabilityExecution.sameSelection(option.selection, now))});
         card.append(element("strong", {}, option.title), element("span", {class: "advice-when"}, option.when),
           element("span", {class: "advice-summary"}, option.summary), element("small", {class: option.held ? "has-kept" : ""}, counts));
+        // What the service took out of what this way keeps as the original's: its files name code the way drops.
+        const off = unkeptWords(option.unkept);
+        if (off) card.append(element("small", {class: "advice-unkept", title: off.why}, off.short));
         card.addEventListener("click", () => {
           if (applySelection(option.selection, "“" + option.title + "” is selected. Adjust it on the map before Submit.")) refreshWays();
         });
@@ -3209,6 +3231,13 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
           } else {
             applied = update({locked: next.locked, excluded: next.excluded, carried: next.carried}, "The agent changed your selection. Confirm or adjust it in the chat.");
           }
+        }
+        // What the service took out of what the answer keeps as the original's is said, to the person and to the agent's next turn.
+        const off = unkeptWords(result.unkept);
+        if (off) {
+          const note = say("note", off.short + ". " + off.why, shown);
+          shown ||= note;
+          feedback += "\n[The page did not keep these as the original's: " + [...off.why].slice(0, 600).join("") + "]";
         }
         const unknownView = view != null && view !== "overview" && !nodes.has(view);
         if (unknownView) {
@@ -4771,7 +4800,14 @@ To try: (1) click a capability on the map; in the Inspect panel, <b>Keep</b> kee
       executionController = globalThis.NanolizeCapabilityExecution.mount({config: payload.execution,
         getSelection: selectionPayload, button: $("submit-button"), panel: $("execution-panel"),
         // What a refusal of the service's scope check holds a submission back for, in the page's words.
-        describeRefusal: refused => graphView ? graphView.scopeHeld(graphView.scopeCheck({scope_check: refused})) : []});
+        // (and, where kept code names code the selection drops, which kept capability names what: the service's kept_names)
+        describeRefusal: (refused, names) => [...(refused && graphView ? graphView.scopeHeld(graphView.scopeCheck({scope_check: refused})) : []),
+          ...(names || []).map(item => {
+            const named = id => (nodes.get(id) || {}).label || id, all = (item.names || []).map(named);
+            const some = all.slice(0, 4).join(", ") + (all.length > 4 ? " and " + (all.length - 4) + " more" : "");
+            return item.capability == null ? "A file that is kept as the original’s names code of " + some + ", which this selection drops. Kept code is never edited: select what it names."
+              : "“" + named(item.capability) + "” is kept as the original’s and names code of " + some + ", which this selection drops. Kept code is never edited: stop keeping it (it is then rewritten for this selection), or select what it names.";
+          })]});
       // Only the loopback page has the chat route; a public review serves the same page without it.
       if (payload.execution.mode === "api" && ["127.0.0.1", "localhost", window.location.hostname].includes(location.hostname)) mountChat();
       $("export-button").classList.remove("button-primary");
