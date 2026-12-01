@@ -343,6 +343,11 @@ ol.rungs > li:nth-child(3) { min-height: 298px; }
 ol.rungs > li:nth-child(4) { min-height: 322px; }
 ol.rungs > li:nth-child(5) { min-height: 346px; border-top-color: var(--v2); }
 .rungs .rid { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; }
+ol.rungs.three { grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+ol.rungs.three > li:nth-child(n) { min-height: 0; border-top-color: var(--accent); }
+@media (max-width: 760px) { ol.rungs.three { grid-template-columns: 1fr; } }
+@media (min-width: 761px) { table.toolt tbody th { white-space: nowrap; } table.toolt tbody th code { overflow-wrap: normal; display: inline-block; margin-block: 1px; } table.toolt td:last-child { white-space: nowrap; } }
+.formula { font-family: var(--font-mono); font-size: 13.5px; color: var(--ink); background: var(--surface-2); border-radius: 6px; padding: 8px 10px; overflow-wrap: anywhere; }
 .rungs h3 { font-size: 16px; }
 .rungs p { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
 .rungs .cost { font-size: 13px; font-weight: 600; }
@@ -431,7 +436,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
   <div class="wrap">
     <p class="kicker">NextTransformer · 自动研究竞技场</p>
     <h1>Arena v3 设计提案</h1>
-    <p class="lede">Arena v2 让 agent 在 Gym 里自己搜索语言模型架构。头一批研究会话跑完后，223 个候选全部建在同一个主干上。这份提案说明这个结果从哪里来，并给出 v3 的改法：agent 仍然是一个自由的长会话，要改的是它所处的环境，也就是评估方式、搜索状态和预算结构。</p>
+    <p class="lede">Arena v2 让 agent 在 Gym 里自己搜索语言模型架构。头一批研究会话跑完后，223 个候选全部建在同一个主干上。这份提案说明这个结果从哪里来，并给出 v3 的改法：agent 仍然是一个自由的长会话，要改的是它所处的环境，也就是评估方式、搜索状态、预算结构，以及它能查到的知识和效率约束。</p>
 
     <div class="contrast">
       <div>
@@ -440,15 +445,15 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       </div>
       <div class="v3">
         <span class="ver"><i></i>Arena v3<small>提案</small></span>
-        <p>Gym 多做三件事：给出校准过的多级评估，保存想法和各类架构的最好成绩，把一部分预算留给当前最优主干以外的方向。训练协议不变。</p>
+        <p>Gym 多做四件事：给出校准过的多级评估，保存想法和各类架构的最好成绩，把一部分预算留给当前最优主干以外的方向，提供可查询的架构 wiki 和训练之前的效率检查。训练协议不变。</p>
       </div>
     </div>
 
     <dl class="facts">
       <div><dt>状态</dt><dd>提案草稿，未被项目采纳</dd></div>
-      <div><dt>依据</dt><dd>v2 的 6 个研究会话和 3 次正式训练；6 类自动研究系统和 5 项对照研究</dd></div>
+      <div><dt>依据</dt><dd>v2 的 6 个研究会话和 3 次正式训练；7 类系统和 5 项对照研究；已发布方法的成本实测</dd></div>
       <div><dt>不变的部分</dt><dd>训练协议、数据、训练成本上限、CORE-22 排名</dd></div>
-      <div><dt>相关页面</dt><dd><a href="../nexttransformer-arena-v2/">Arena v2 设计图解</a> · <a href="../nexttransformer-arch-wiki/">架构设计 wiki</a> · 2026-12-01</dd></div>
+      <div><dt>相关页面</dt><dd><a href="../nexttransformer-arena-v2/">Arena v2 设计图解</a> · <a href="../nexttransformer-arch-wiki/">架构设计 wiki</a> · 2026-12-02</dd></div>
     </dl>
   </div>
 </header>
@@ -462,6 +467,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       <li><a href="#state">搜索状态</a></li>
       <li><a href="#budget">预算与评分</a></li>
       <li><a href="#rules">规则</a></li>
+      <li><a href="#tools">工具</a></li>
       <li><a href="#mini">harness 迭代</a></li>
       <li><a href="#basis">设计依据</a></li>
       <li><a href="#rollout">落地顺序</a></li>
@@ -475,7 +481,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
 <section id="overview">
   <div class="wrap">
     <h2>总览：两条研究回路</h2>
-    <p class="lede">两边的 agent、训练协议和正式训练都一样，差别在 Gym 这一层。v2 的 Gym 只回答一个问题：这个候选训到第 N 步时成绩是多少。v3 的 Gym 还保存搜索状态，并规定预算怎么花。</p>
+    <p class="lede">两边的 agent、训练协议和正式训练都一样，差别在 Gym 这一层。v2 的 Gym 只回答一个问题：这个候选训到第 N 步时成绩是多少。v3 的 Gym 还保存搜索状态，规定预算怎么花，并回答另外两个问题：这个方向以前试过没有，这个候选跑起来有多贵。</p>
 
     <figure class="block reveal">
       <div class="loops">
@@ -499,7 +505,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <div class="loop v3">
           <span class="ver v3"><i></i>Arena v3（提案）</span>
           <div class="lnode"><b>Agent</b><small>仍是一个长会话，不加外层搜索控制器</small></div>
-          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>原有操作，加想法、台账和归档的读写</div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>原有操作，加想法、台账和归档的读写，以及 wiki 和效率工具</div>
           <div class="lnode"><b>Gym</b>
             <ul class="parts">
               <li>训练、计费、打分</li>
@@ -507,6 +513,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
               <li class="new">想法树和生态位归档<span class="tag new">新增</span></li>
               <li class="new">三个预算池<span class="tag new">新增</span></li>
               <li class="new">多个执行槽<span class="tag new">新增</span></li>
+              <li class="new">架构 wiki 和效率画像<span class="tag new">新增</span></li>
             </ul>
           </div>
           <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>job 内多点 dev BPB，加退火后的读数</div>
@@ -533,6 +540,8 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
             <tr><th>预算</th><td data-label="Arena v2">一个额度，自由支配</td><td class="v3c" data-label="Arena v3">三个池：自由、探索专款、确认</td></tr>
             <tr><th>并发</th><td data-label="Arena v2">一个执行槽</td><td class="v3c" data-label="Arena v3">多个槽，候选和对照可以同时跑</td></tr>
             <tr><th>会话之间</th><td data-label="Arena v2">互相独立，只共享已发布的正式结果</td><td class="v3c" data-label="Arena v3">共享归档快照和上一批的经验记录</td></tr>
+            <tr><th>已有的知识</th><td data-label="Arena v2">任务说明和排行榜</td><td class="v3c" data-label="Arena v3">可查询的架构 wiki：设计模式、常见误判、每个方法的参考页</td></tr>
+            <tr><th>效率</th><td data-label="Arena v2">只约束训练 FLOPs。速度和显存有记录，不参与任何判断</td><td class="v3c" data-label="Arena v3">训练之前给出效率画像。过慢的拒绝，偏贵的另分一档，代价越大要的增益越多</td></tr>
             <tr><th>提交</th><td data-label="Arena v2">一个候选</td><td class="v3c" data-label="Arena v3">一个预注册的主候选，其他格的候选进归档</td></tr>
             <tr><th>harness 的改进</th><td data-label="Arena v2">一次试验要几天，每种配置只跑一次</td><td class="v3c" data-label="Arena v3">先在分钟级的小环境里对照，每种配置至少三次</td></tr>
           </tbody>
@@ -605,7 +614,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       <li><h3>短程信号对新想法不利</h3><p>筛选都在学习率不变的前 2,048 步里做，起步快的方法占便宜。一个新族的第一版实现，还要直接和打磨成熟的主干比。</p><p class="fix">对应改动：<a href="#ladder">评估阶梯</a>、<a href="#state">搜索状态</a></p></li>
       <li><h3>评估又贵又稀疏</h3><p>一次 2,000 步的训练约占预算 5%，job 结束才有一个读数，所有 job 排一个槽。其他自动研究系统一次搜索能做上百次评估（图 3）。</p><p class="fix">对应改动：<a href="#ladder">评估阶梯</a></p></li>
       <li><h3>搜索状态没有地方放</h3><p>候选只是一包代码，没有「想法」这一层。上下文被压缩之后，agent 要靠自己的笔记记住试过什么。会话之间也不积累。</p><p class="fix">对应改动：<a href="#state">搜索状态</a></p></li>
-      <li><h3>度量有空子，也没有校准</h3><p>研究阶段只看得到 BPB，排名看 CORE。查表不计 FLOPs，等于免费的参数。所有正式训练只有一个随机种子。</p><p class="fix">对应改动：<a href="#rules">规则</a></p></li>
+      <li><h3>度量有空子，也没有校准</h3><p>研究阶段只看得到 BPB，排名看 CORE。查表不计 FLOPs，等于免费的参数。所有正式训练只有一个随机种子。</p><p class="fix">对应改动：<a href="#rules">规则</a>、<a href="#tools">工具</a></p></li>
     </ol>
 
     <figure class="block reveal">
@@ -904,11 +913,145 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
   </div>
 </section>
 
-<section id="mini">
+<section id="tools">
   <div class="wrap">
     <p class="eyebrow">改动五</p>
+    <h2>工具：架构知识与效率约束</h2>
+    <p class="lede">v2 的 agent 开始搜索时，手里只有任务说明和一张排行榜。哪些方向已经有人试过，早期读数有多可信，一个设计实际跑起来有多慢，它都查不到。协议只约束训练的 FLOPs，而 FLOPs 相同的设计，速度可以差一倍。v3 把这两类信息做成 Gym 的工具：一组用来查已有的知识，一组在训练之前给出候选的效率画像。</p>
+
+    <div class="stats block reveal">
+      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们的训练 FLOPs 都在同一条线的 1% 以内</div></div>
+      <div class="stat"><div class="v">0.41 到 0.54</div><div class="l">排名前五的方法读入一段 2,048 token 提示的吞吐，相对 Dense Baseline</div></div>
+      <div class="stat"><div class="v">39 <small>/ 42</small></div><div class="l">方法每解码一个 token 的 FLOPs 落在 Dense Baseline 的 0.90 到 1.03 倍之间，FLOPs 区分不了它们</div></div>
+      <div class="stat"><div class="v">3.6 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间，相对 Dense Baseline。它的算子数是 3.7 倍</div></div>
+    </div>
+    <p class="note">在参考硬件 NVIDIA H20 上测得，设置与正式训练相同。Dense Baseline 是排行榜上的标准 Transformer，下文所有相对值都以它为 1。完整的表在<a href="../nexttransformer-arch-wiki/tables/measured.html">训练成本</a>和<a href="../nexttransformer-arch-wiki/tables/inference.html">推理成本</a>两页。</p>
+
+    <div class="block">
+      <p class="tcap"><b>表 5.</b> 两组工具。每个工具是一次 Gym 操作，由可信代码计算</p>
+      <div class="tablebox">
+        <table class="stack toolt">
+          <thead><tr><th>工具</th><th>agent 给出</th><th>Gym 返回</th><th>费用</th></tr></thead>
+          <tbody>
+            <tr><th><code>wiki_search</code> <code>wiki_read</code></th><td data-label="agent 给出">关键词，或一个页面路径</td><td data-label="Gym 返回">设计模式、常见误判、做法、文献综述，以及每个已发布方法的参考页。每一页列出它的证据来自哪几次正式训练</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>wiki_trust</code></th><td data-label="agent 给出">一个 dev BPB 差距，和读数所在的训练步</td><td data-label="Gym 返回">在已发布的训练里，这么大的差距有多大比例到最后保持了方向，以及预期的最终差距</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>wiki_similar</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">结构最接近的几个已发布方法，连同它们的最终成绩和效率画像</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>cite_check</code></th><td data-label="agent 给出">一份提案</td><td data-label="Gym 返回">提案引用的每个数字，是否和所引页面上的数字一致</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>profile_candidate</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">效率画像，分三层给出（图 9）。每一项都同时给出相对 Dense Baseline 和相对父代的值</td><td data-label="费用">静态部分免费</td></tr>
+            <tr><th><code>check_gates</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">逐条门限的数值、界限和结论，以及候选落在哪一档</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>acceptance_margin</code></th><td data-label="agent 给出">父代和子代</td><td data-label="Gym 返回">子代要比父代好多少才算改进</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>lineage_report</code></th><td data-label="agent 给出">一条从祖先到后代的链</td><td data-label="Gym 返回">每一步换来的成绩和付出的代价，以及累计值</td><td data-label="费用">免费</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">父代指候选改自哪一个已有方法。除 <code>wiki_similar</code> 外，这些工具都有一个在 wiki 数据上运行的原型。</p>
+    </div>
+
+    <h3 class="block">效率画像分三层</h3>
+    <figure class="reveal" style="margin-top:14px">
+      <ol class="rungs three">
+        <li><span class="rid">静态</span><h3>训练之前</h3><p>对候选做一次只算张量形状的追踪，不占 GPU。给出算子数、参数量和其中的查表参数、每解码一个 token 的 FLOPs 和要读的缓存、缓存随上下文的增长、源码行数和选项数，并做一次因果性检查。</p><span class="cost">免费，几秒</span><p class="was"><b>v2：</b>只有训练 FLOPs</p></li>
+        <li><span class="rid">随训练</span><h3>任何一次训练 job</h3><p>训练器本来就记录每卡每秒处理的 token 数、每步时间和峰值显存。Gym 把它们除以同一台机器上 Dense Baseline 的读数，写进结果。</p><span class="cost">不另收费</span><p class="was"><b>v2：</b>有记录，不返回给 agent</p></li>
+        <li><span class="rid">探针</span><h3>推理的短测</h3><p>在一张卡上读入 1、8、64 条 2,048 token 的提示，再做单 token 前向。得到 prefill 吞吐、单条解码的时间，并确认大 batch 能运行。</p><span class="cost">一张卡约一分钟</span><p class="was"><b>v2：</b>没有</p></li>
+      </ol>
+      <figcaption><b>图 9.</b> 效率画像的三层读数，按取得的代价排列。prefill 指读入提示，decode 指逐个生成 token。</figcaption>
+    </figure>
+
+    <h3 class="block">三种约束</h3>
+    <div class="cols block" style="margin-top:14px">
+      <div class="card">
+        <h3>硬门限：训练之前拒绝</h3>
+        <p>越过任何一条，候选不能提交训练。</p>
+        <ul class="plain">
+          <li>因果性检查不通过：改动后面的 token，前面的输出变了</li>
+          <li>一次训练更新的算子数超过 Dense Baseline 的 10 倍</li>
+          <li>训练吞吐低于 Dense Baseline 的 0.33</li>
+          <li>峰值显存超过一张卡</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>预算门限：归入重型档</h3>
+        <p>越过任何一条不拒绝。候选进入重型档，在归档里另占一格，只和同档的候选比。</p>
+        <ul class="plain">
+          <li>训练吞吐低于 0.5</li>
+          <li>查表参数比 Dense Baseline 多 1 亿以上，或参数量超过 1.25 倍</li>
+          <li>单 token 前向的算子数超过 3 倍</li>
+          <li>缓存读取量随上下文的增长超过 1.05 倍</li>
+          <li>插件源码超过 400 行，或选项超过 16 个</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>接受门槛：代价越大，要的增益越多</h3>
+        <p>子代要取代同一格里的父代，成绩的增益至少是</p>
+        <p class="formula">max(2σ, ε) × (1 + λ<sub>1</sub>C + λ<sub>2</sub>H)</p>
+        <ul class="plain">
+          <li><b>C，新增复杂度：</b>多出的源码、选项和查表参数，各按预算门限折算</li>
+          <li><b>H，新增成本：</b>训练变慢的比例；还没有实测时用算子数的增长代替</li>
+          <li><b>简化也算改进：</b>成绩在噪声之内、成本更低的子代，同样可以取代父代</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">σ 是这一级评估的噪声，ε 是最小有意义的差距，与<a href="#ladder">评估阶梯</a>的判定线相同。表中的界限都是对照已发布方法定出的占位值，没有经过项目决定。</p>
+
+    <div class="block">
+      <p class="tcap"><b>表 6.</b> 把占位的接受门槛放回已发布的方法，逐步回放</p>
+      <div class="tablebox">
+        <table class="stack">
+          <thead><tr><th>一步</th><th class="r">最终验证 BPB 的增益</th><th class="r">需要的增益</th><th>结论</th><th>这一步付出的</th></tr></thead>
+          <tbody>
+            <tr><th>标准残差 → AttnRes</th><td class="r" data-label="最终验证 BPB 的增益">0.0110</td><td class="r" data-label="需要的增益">0.0015</td><td data-label="结论"><span class="pill done">接受</span></td><td data-label="这一步付出的">算子数从 0.9 倍到 1.8 倍</td></tr>
+            <tr><th>AttnRes → AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">0.0024</td><td class="r" data-label="需要的增益">0.0016</td><td data-label="结论"><span class="pill done">接受</span></td><td data-label="这一步付出的">算子数到 3.5 倍，源码多 123 行</td></tr>
+            <tr><th>AttnRes-Canon → Hydra</th><td class="r" data-label="最终验证 BPB 的增益">0.0028</td><td class="r" data-label="需要的增益">0.0040</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步付出的">查表参数多 4.4 亿，源码多 183 行</td></tr>
+            <tr><th>AttnRes-Canon → N-gram AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">0.0026</td><td class="r" data-label="需要的增益">0.0045</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步付出的">查表参数多 4.9 亿，源码多 227 行</td></tr>
+            <tr><th>AttnRes-Canon → Gated AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">−0.0002</td><td class="r" data-label="需要的增益">0.0012</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步付出的">源码多 3 行</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">算子数相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在 42 个有画像的已发布方法里，硬门限拒绝 6 个，都排在前十之外；排名前六的方法全部落入重型档。</p>
+    </div>
+
+    <div class="cols block">
+      <div class="card">
+        <h3>一次调用的例子</h3>
+        <p><code>check_gates</code> 对 Hydra 的返回，按占位界限。</p>
+        <dl class="kv">
+          <dt>训练吞吐</dt><dd>0.48，预算线 0.5：超出</dd>
+          <dt>查表参数</dt><dd>多 4.4 亿，预算线 1 亿：超出</dd>
+          <dt>参数量</dt><dd>1.31 倍，预算线 1.25 倍：超出</dd>
+          <dt>单 token 算子数</dt><dd>4.9 倍，预算线 3 倍：超出</dd>
+          <dt>缓存读取增长</dt><dd>1.17 倍，预算线 1.05 倍：超出</dd>
+          <dt>硬门限</dt><dd>全部通过，峰值显存 110 GiB</dd>
+          <dt>结论</dt><dd>可以训练，归入重型档</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>为什么是这几个量</h3>
+        <ul class="plain">
+          <li><b>单条解码看算子数。</b>每个算子约 5.2 微秒，时间与上下文长度无关。静态算出的算子数之比和实测时间之比，相差不到 11%。</li>
+          <li><b>多条、长上下文看读多少缓存。</b>对缓存做注意力的每个 FLOP，比其他计算贵约 12 倍。</li>
+          <li><b>这两个量足以预测。</b>只用 Dense Baseline 拟合三个常数，再预测另外三个方法在 34 组条件下的解码时间，预测值在实测的 0.72 到 1.21 倍之间。</li>
+          <li><b>早期差距要打折。</b>2,000 步时差距小于 0.001 的一对方法，最终顺序保持的比例是 55%；大于 0.01 时是 94%。</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <h3>工具不做的事</h3>
+        <ul class="plain">
+          <li>不给建议，也不替 agent 选方向。返回的是数字和出处。</li>
+          <li>效率不进入上榜的排名。排名仍按 CORE-22，效率只决定分档和接受门槛。</li>
+          <li>wiki 的结论只来自本协议下的记录。文献页单独标出，说明没有在本协议下验证。</li>
+          <li>agent 对 wiki 只读。运营方在两批会话之间把新的正式结果和负结果写进去。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="body-p">wiki 现有 104 页：11 个设计模式、9 条常见误判、5 个做法、6 个方向的文献综述、50 个已发布方法的参考页和 9 张数据表。它是<a href="#state">归档快照</a>里「经验记录」的具体形式，<a href="../nexttransformer-arch-wiki/">可以直接查看</a>。</p>
+  </div>
+</section>
+
+<section id="mini">
+  <div class="wrap">
+    <p class="eyebrow">改动六</p>
     <h2>harness 的迭代：先用小环境对照</h2>
-    <p class="lede">前四项改动本身也需要验证。v2 的一次完整试验要跑几天，每种配置只跑过一次，改了任务说明或接口之后，分不清是改动起了作用还是运气。</p>
+    <p class="lede">前五项改动本身也需要验证。v2 的一次完整试验要跑几天，每种配置只跑过一次，改了任务说明或接口之后，分不清是改动起了作用还是运气。</p>
     <div class="cols block reveal">
       <div class="card">
         <span class="ver"><i></i>Arena v2</span>
@@ -928,7 +1071,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       </div>
     </div>
     <div class="block">
-      <p class="tcap"><b>表 5.</b> 小环境和全尺寸都报告的过程指标</p>
+      <p class="tcap"><b>表 7.</b> 小环境和全尺寸都报告的过程指标</p>
       <div class="tablebox">
         <table>
           <thead><tr><th>指标</th><th>回答的问题</th></tr></thead>
@@ -939,6 +1082,8 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
             <tr><th>代理差距</th><td>研究阶段的读数与最终成绩差多少</td></tr>
             <tr><th>自选差距</th><td>agent 选中的候选与它试过的最好候选差多少</td></tr>
             <tr><th>avg@3 与 best@3</th><td>三次运行的平均成绩和最好成绩，分开报告</td></tr>
+            <tr><th>工具查询率</th><td>登记候选之前，agent 有没有查过 wiki 和效率画像</td></tr>
+            <tr><th>候选的成本分布</th><td>训练过的候选里，训练吞吐相对 Dense Baseline 的中位数，以及重型档所占的比例</td></tr>
           </tbody>
         </table>
       </div>
@@ -949,9 +1094,9 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
 <section id="basis">
   <div class="wrap">
     <h2>设计依据</h2>
-    <p class="lede">v3 的每一项改动都对应一个已有系统的做法。几项对照研究则划出了边界，说明哪些看起来顺手的改法并不管用。</p>
+    <p class="lede">v3 的大部分改动都对应一个已有系统的做法。效率约束没有现成的先例，它的依据是对已发布方法的实测。几项对照研究则划出了边界，说明哪些看起来顺手的改法并不管用。</p>
     <div class="block">
-      <p class="tcap"><b>表 6.</b> 六类自动研究系统和 v3 借用的部分</p>
+      <p class="tcap"><b>表 8.</b> 七类系统和 v3 借用的部分</p>
       <div class="tablebox">
         <table class="stack">
           <thead><tr><th>系统</th><th>它的做法</th><th>v3 借用的部分</th></tr></thead>
@@ -961,6 +1106,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
             <tr><th>K-Search</th><td data-label="它的做法">搜索的对象是想法，不是程序。一个想法连续 K 次实现没有进步才关闭，之后更新整棵树的优先级</td><td data-label="v3 借用的部分">想法节点和 K 次尝试</td></tr>
             <tr><th>ResearchBoost</th><td data-label="它的做法">评判程序在优化开始前建好并冻结。改进要超过 max(1.02, 1 + 2 × 基线波动) 才算。用必须判为失败的对照检查评判程序</td><td data-label="v3 借用的部分">保真度卡，噪声判定线，三项对照</td></tr>
             <tr><th>autoresearch</th><td data-label="它的做法">每次实验固定 5 分钟，学习率按进度走，所以每次都是一个缩短的完整训练。变好就保留，否则回退</td><td data-label="v3 借用的部分">排名级带退火，分钟级的小环境</td></tr>
+            <tr><th>AKA 的 GPU Wiki</th><td data-label="它的做法">优化 GPU 内核的 agent 每一轮都查一个人工整理的知识库：参考实现加上按类型分好的文档，引用数字要写明出处</td><td data-label="v3 借用的部分">架构 wiki 和引用核对</td></tr>
             <tr><th>Quality-Diversity 策略</th><td data-label="它的做法">按行为特征分格，每格只留最好的，空格优先采样。Heuresis 在同一组任务上比较了其中几种</td><td data-label="v3 借用的部分">生态位和探索专款</td></tr>
           </tbody>
         </table>
@@ -982,21 +1128,22 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <h2>落地顺序与待定事项</h2>
     <p class="lede">先做不花 GPU 的回测，再补 Gym 的基础能力。搜索状态和预算池放在后面，因为它们依赖前面测出来的噪声和保真度。</p>
     <ol class="steps block reveal">
-      <li><h3>用现有数据回测</h3><p>拿已发布的近 50 条正式训练曲线和 223 个候选，算每一级的保真度，定生态位怎么划，算出 v2 的有效生态位数作为基线。</p><p class="need"><span class="tag">不用 GPU</span></p></li>
-      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、退火分支、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
+      <li><h3>用现有数据回测</h3><p>拿已发布的近 50 条正式训练曲线和 223 个候选，算每一级的保真度，定生态位怎么划，算出 v2 的有效生态位数作为基线。早期读数的可信度和静态成本画像已经算完，写在 wiki 里。</p><p class="need"><span class="tag">不用 GPU</span></p></li>
+      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、退火分支、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。wiki 查询和静态效率画像不需要 GPU，同这一步一起接入。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
       <li><h3>测噪声，过对照</h3><p>anchor 跑多个随机种子。阶梯在三个已知结果上判对之后才启用。</p><p class="need"><span class="tag">少量 GPU</span></p></li>
-      <li><h3>加搜索状态和预算池</h3><p>想法树、归档、三个池先进小环境。v2 和 v3 的 harness 各跑至少三次，比较过程指标和成绩。</p><p class="need"><span class="tag">小环境</span></p></li>
+      <li><h3>加搜索状态、预算池和门限</h3><p>想法树、归档、三个池、效率门限和接受门槛先进小环境。v2 和 v3 的 harness 各跑至少三次，比较过程指标和成绩。</p><p class="need"><span class="tag">小环境</span></p></li>
       <li><h3>正式的 v3 批次</h3><p>各会话分配不同的起点，共享归档。跑完后用同一套过程指标与 v2 对比。</p><p class="need"><span class="tag">全尺寸</span></p></li>
     </ol>
 
     <div class="cols block">
       <div class="card">
-        <h3>需要先定的四件事</h3>
+        <h3>需要先定的五件事</h3>
         <ul class="plain">
           <li><b>Arena 的主要用途：</b>架构排行榜、agent 评测、发现新架构，三者要的设计不同。</li>
           <li><b>排名口径：</b>BPB 还是 CORE。</li>
           <li><b>会话的得分：</b>是否采用「对归档的改进量」。</li>
           <li><b>查表参数：</b>单独分格，还是另计成本。</li>
+          <li><b>效率门限：</b>哪几条直接拒绝，哪几条只分档，界限取多少。按占位值，目前排名前六的方法都在重型档。</li>
         </ul>
       </div>
       <div class="callout">
@@ -1006,6 +1153,8 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
           <li>退火分支的排名与正式训练是否一致。</li>
           <li>小环境里的 harness 结论能否搬到全尺寸。</li>
           <li>生态位的划分是否合理。</li>
+          <li>有了 wiki 和效率工具之后，agent 的搜索是否变宽，设计是否变简单。现有的证据只说明这些量能区分已发布的方法。</li>
+          <li>解码的结论来自逐算子执行的实现。编译之后算子数的影响会变小，还没有测。</li>
         </ul>
       </div>
     </div>
@@ -1020,12 +1169,14 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/docs/src/content/docs/arena/task.md">Arena 任务页</a></li>
       <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/gym/DESIGN.md">Gym 设计文档</a></li>
       <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/gym/tasks/architecture-research/instruction.md">Gym 任务说明</a></li>
+      <li><a href="../nexttransformer-arch-wiki/">架构设计 wiki</a>，其中的<a href="../nexttransformer-arch-wiki/tools.html">工具页</a>、<a href="../nexttransformer-arch-wiki/tables/proxy-fidelity.html">早期读数的可信度</a>和<a href="../nexttransformer-arch-wiki/tables/decode.html">解码实测</a></li>
       <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/tree/main/results/arena">Arena 披露卡</a>与<a href="https://github.com/Interactive-Active-AI/NextTransformer/tree/main/results/runs">正式训练记录</a></li>
       <li><a href="https://arxiv.org/abs/2506.13131">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a></li>
       <li><a href="https://arxiv.org/abs/2509.19349">ShinkaEvolve: Towards Open-Ended and Sample-Efficient Program Evolution</a></li>
       <li><a href="https://arxiv.org/abs/2602.19128">K-Search: LLM Kernel Generation via Co-Evolving Intrinsic World Model</a></li>
       <li><a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent">ResearchBoost-Agent</a></li>
       <li><a href="https://github.com/karpathy/autoresearch">karpathy/autoresearch</a></li>
+      <li><a href="https://arxiv.org/abs/2607.14541">Are LLM-Generated GPU Kernels Production-Ready? A Trace-Driven Benchmark and Optimization Agent</a></li>
       <li><a href="https://arxiv.org/abs/2606.25198">Heuresis: Search Strategies for Autonomous AI Research Agents Across Quality, Diversity and Novelty</a></li>
       <li><a href="https://arxiv.org/abs/2609.40303">How Much of a Harness Does a Strong Agent Need for Autonomous ML Engineering?</a></li>
       <li><a href="https://arxiv.org/abs/2610.24291">An important Bottleneck in LLM Optimizers: Principle-Level Local Optima</a></li>
@@ -1039,7 +1190,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
 </main>
 
 <footer>
-  <div class="wrap">设计提案草稿，未被 NextTransformer 项目采纳。v2 的数字来自仓库的公开记录和研究会话的记录，文献里的数字来自上面列出的论文。</div>
+  <div class="wrap">设计提案草稿，未被 NextTransformer 项目采纳。v2 的数字来自仓库的公开记录和研究会话的记录，成本数字来自架构设计 wiki 里的实测，文献里的数字来自上面列出的论文。</div>
 </footer>
 
 <script>
