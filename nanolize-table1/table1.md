@@ -3,7 +3,7 @@
 | nerfstudio | 3D reconstruction | Python | All | −54.5% | 59/59 | — | 7h 42min |
 | llm-awq | LLM quantization | Python | All | −27.1% | 30/30 | $71.55 | 1h 55min |
 | LongLive | Video generation | Python | Core | −77.0% | 31/31 | $186 | 3h 15min |
-| DeepInfer | LLM serving | Python | All | −23.8% | 58/59 | — | — |
+| DeepInfer | LLM serving | Python | All | −23.8% | 58/59 | $130.11 | 2h 53min |
 | llama.cpp | LLM inference | C++ | Selected | −68.2% | 104/104 | $437.60 | 4h 4min |
 | React | Web UI | JavaScript | Core | −52.9% | 47/47 | $57.19 | — |
 | rea | Reverse engineering | TypeScript | Core | −95.7% | 3/3 | $30.91 | 48min |
