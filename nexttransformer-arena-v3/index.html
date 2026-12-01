@@ -920,12 +920,12 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <p class="lede">v2 的 agent 开始搜索时，手里只有任务说明和一张排行榜。哪些方向已经有人试过，早期读数有多可信，一个设计实际跑起来有多慢，它都查不到。协议只约束训练的 FLOPs，而 FLOPs 相同的设计，速度可以差一倍。v3 把这两类信息做成 Gym 的工具：一组用来查已有的知识，一组在训练之前给出候选的效率画像。</p>
 
     <div class="stats block reveal">
-      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们的训练 FLOPs 都在同一条线的 1% 以内</div></div>
-      <div class="stat"><div class="v">0.41 到 0.54</div><div class="l">排名前五的方法读入一段 2,048 token 提示的吞吐，相对 Dense Baseline</div></div>
+      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们正好是能按正式 batch 训练的 40 个方法里最慢的六个</div></div>
       <div class="stat"><div class="v">39 <small>/ 42</small></div><div class="l">方法每解码一个 token 的 FLOPs 落在 Dense Baseline 的 0.90 到 1.03 倍之间，FLOPs 区分不了它们</div></div>
-      <div class="stat"><div class="v">3.6 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间，相对 Dense Baseline。它的算子数是 3.7 倍</div></div>
+      <div class="stat"><div class="v">3.8 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间，相对 Dense Baseline。它的算子数是 3.7 倍</div></div>
+      <div class="stat"><div class="v">4%</div><div class="l">用一张卡上约一分钟的前向，预测 8 卡训练吞吐的中位误差。算子数做不到：它和训练吞吐的排名相关只有 0.23</div></div>
     </div>
-    <p class="note">在参考硬件 NVIDIA H20 上测得，设置与正式训练相同。Dense Baseline 是排行榜上的标准 Transformer，下文所有相对值都以它为 1。完整的表在<a href="../nexttransformer-arch-wiki/tables/measured.html">训练成本</a>和<a href="../nexttransformer-arch-wiki/tables/inference.html">推理成本</a>两页。</p>
+    <p class="note">在参考硬件 NVIDIA H20 上测得，设置与正式训练相同。Dense Baseline 是排行榜上的标准 Transformer，下文所有相对值都以它为 1。排行榜的 45 个方法里有 42 个能在当前代码里构建，它们的训练、prefill 和解码数字都在<a href="../nexttransformer-arch-wiki/tables/efficiency.html">效率总表</a>里。</p>
 
     <div class="block">
       <p class="tcap"><b>表 5.</b> 两组工具。每个工具是一次 Gym 操作，由可信代码计算</p>
@@ -937,24 +937,26 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
             <tr><th><code>wiki_trust</code></th><td data-label="agent 给出">一个 dev BPB 差距，和读数所在的训练步</td><td data-label="Gym 返回">在已发布的训练里，这么大的差距有多大比例到最后保持了方向，以及预期的最终差距</td><td data-label="费用">免费</td></tr>
             <tr><th><code>wiki_similar</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">结构最接近的几个已发布方法，连同它们的最终成绩和效率画像</td><td data-label="费用">免费</td></tr>
             <tr><th><code>cite_check</code></th><td data-label="agent 给出">一份提案</td><td data-label="Gym 返回">提案引用的每个数字，是否和所引页面上的数字一致</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>efficiency_report</code></th><td data-label="agent 给出">一个候选，可以附上父代</td><td data-label="Gym 返回">一次返回下面几项的汇总：各项效率的等级和结论，成本来自哪个组件，最相近的已发布设计，要越过的成绩线，以及换算成 GPU 小时的代价（图 10）</td><td data-label="费用">静态部分免费</td></tr>
             <tr><th><code>profile_candidate</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">效率画像，分三层给出（图 9）。每一项都同时给出相对 Dense Baseline 和相对父代的值</td><td data-label="费用">静态部分免费</td></tr>
             <tr><th><code>check_gates</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">逐条门限的数值、界限和结论，以及候选落在哪一档</td><td data-label="费用">免费</td></tr>
             <tr><th><code>acceptance_margin</code></th><td data-label="agent 给出">父代和子代</td><td data-label="Gym 返回">子代要比父代好多少才算改进</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>frontier</code></th><td data-label="agent 给出">一个训练吞吐</td><td data-label="Gym 返回">已发布方法在成绩和训练速度上的前沿，以及在这个成本以内已发布的最好成绩</td><td data-label="费用">免费</td></tr>
             <tr><th><code>lineage_report</code></th><td data-label="agent 给出">一条从祖先到后代的链</td><td data-label="Gym 返回">每一步换来的成绩和付出的代价，以及累计值</td><td data-label="费用">免费</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">父代指候选改自哪一个已有方法。除 <code>wiki_similar</code> 外，这些工具都有一个在 wiki 数据上运行的原型。</p>
+      <p class="note">父代指候选改自哪一个已有方法。这些工具都有一个在 wiki 数据上运行的原型，返回值的样例在 wiki 的<a href="../nexttransformer-arch-wiki/tools.html">工具页</a>。</p>
     </div>
 
     <h3 class="block">效率画像分三层</h3>
     <figure class="reveal" style="margin-top:14px">
       <ol class="rungs three">
-        <li><span class="rid">静态</span><h3>训练之前</h3><p>对候选做一次只算张量形状的追踪，不占 GPU。给出算子数、参数量和其中的查表参数、每解码一个 token 的 FLOPs 和要读的缓存、缓存随上下文的增长、源码行数和选项数，并做一次因果性检查。</p><span class="cost">免费，几秒</span><p class="was"><b>v2：</b>只有训练 FLOPs</p></li>
-        <li><span class="rid">随训练</span><h3>任何一次训练 job</h3><p>训练器本来就记录每卡每秒处理的 token 数、每步时间和峰值显存。Gym 把它们除以同一台机器上 Dense Baseline 的读数，写进结果。</p><span class="cost">不另收费</span><p class="was"><b>v2：</b>有记录，不返回给 agent</p></li>
-        <li><span class="rid">探针</span><h3>推理的短测</h3><p>在一张卡上读入 1、8、64 条 2,048 token 的提示，再做单 token 前向。得到 prefill 吞吐、单条解码的时间，并确认大 batch 能运行。</p><span class="cost">一张卡约一分钟</span><p class="was"><b>v2：</b>没有</p></li>
+        <li><span class="rid">静态</span><h3>训练之前，不占 GPU</h3><p>对候选做一次只算张量形状的追踪。给出算子数和它们来自哪个组件、参数量和其中的查表参数、每解码一个 token 要读的缓存和它随上下文的增长、源码行数和选项数。</p><p><b>它能回答：</b>解码一个 token 要多久。算子数与实测解码时间的排名相关是 0.97。</p><span class="cost">免费，几秒</span><p class="was"><b>v2：</b>只有训练 FLOPs</p></li>
+        <li><span class="rid">探针</span><h3>一张卡上的短测</h3><p>读入 1、8、64 条 2,048 token 的提示，做单 token 前向，再做因果性检查。</p><p><b>它能回答：</b>训练会有多慢。64 条提示的吞吐可以预测 8 卡训练吞吐，中位误差 4%。它也确认大 batch 能运行。</p><span class="cost">一张卡约一分钟</span><p class="was"><b>v2：</b>没有</p></li>
+        <li><span class="rid">训练</span><h3>任何一次训练 job</h3><p>训练器本来就记录每卡每秒处理的 token 数、每步时间和峰值显存。Gym 把它们除以同一台机器上 Dense Baseline 的读数，写进结果，替换掉探针的预测值。</p><p><b>它能回答：</b>实际的训练速度和显存。</p><span class="cost">不另收费</span><p class="was"><b>v2：</b>有记录，不返回给 agent</p></li>
       </ol>
-      <figcaption><b>图 9.</b> 效率画像的三层读数，按取得的代价排列。prefill 指读入提示，decode 指逐个生成 token。</figcaption>
+      <figcaption><b>图 9.</b> 效率画像的三层读数，按取得的代价排列。每个数字都标明来自哪一层，后一层的实测值替换前一层的估计。</figcaption>
     </figure>
 
     <h3 class="block">三种约束</h3>
@@ -964,8 +966,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <p>越过任何一条，候选不能提交训练。</p>
         <ul class="plain">
           <li>因果性检查不通过：改动后面的 token，前面的输出变了</li>
-          <li>一次训练更新的算子数超过 Dense Baseline 的 10 倍</li>
-          <li>训练吞吐低于 Dense Baseline 的 0.33</li>
+          <li>训练吞吐低于 Dense Baseline 的 0.33。训练之前用探针的预测值</li>
           <li>峰值显存超过一张卡</li>
         </ul>
       </div>
@@ -986,7 +987,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <p class="formula">max(2σ, ε) × (1 + λ<sub>1</sub>C + λ<sub>2</sub>H)</p>
         <ul class="plain">
           <li><b>C，新增复杂度：</b>多出的源码、选项和查表参数，各按预算门限折算</li>
-          <li><b>H，新增成本：</b>训练变慢的比例；还没有实测时用算子数的增长代替</li>
+          <li><b>H，新增成本：</b>训练变慢的比例；还没有实测时用探针的预测值</li>
           <li><b>简化也算改进：</b>成绩在噪声之内、成本更低的子代，同样可以取代父代</li>
         </ul>
       </div>
@@ -1007,29 +1008,56 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
           </tbody>
         </table>
       </div>
-      <p class="note">算子数相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在 42 个有画像的已发布方法里，硬门限拒绝 6 个，都排在前十之外；排名前六的方法全部落入重型档。</p>
+      <p class="note">算子数相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在 42 个测过的已发布方法里，硬门限拒绝 2 个，都是逐 token 执行递推、训练吞吐只有 Dense Baseline 百分之一二的实现；8 个落入重型档，其中包括排名前六的全部方法。</p>
     </div>
+
+    <h3 class="block">一次调用：效率报告</h3>
+    <figure class="reveal" style="margin-top:14px">
+      <div class="cols">
+        <div class="card">
+          <h3>等级与结论</h3>
+          <p><code>efficiency_report</code> 对 AttnRes-Canon 的返回，父代是 AttnRes。</p>
+          <dl class="kv">
+            <dt>训练速度</dt><dd>0.53，C</dd>
+            <dt>训练显存</dt><dd>101 GiB，C</dd>
+            <dt>prefill</dt><dd>0.48，D</dd>
+            <dt>解码延迟</dt><dd>3.8 倍，D</dd>
+            <dt>随上下文的增长</dt><dd>1.0 倍，B</dd>
+            <dt>硬件友好</dt><dd>C</dd>
+            <dt>推理友好</dt><dd>D，归入重型档</dd>
+          </dl>
+          <p class="note">B 是 Dense Baseline 的水平，C 更贵但在预算线内，D 越过预算线，E 越过硬门限。结论取各项里最差的一级。</p>
+        </div>
+        <div class="card">
+          <h3>成本从哪里来，谁和它相像</h3>
+          <dl class="kv">
+            <dt>算子的来源</dt><dd><code>depth_attention</code> 占 63%，Canon 注意力 18%，Canon 层 8%</dd>
+            <dt>最相近的设计</dt><dd>Gated AttnRes-Canon、N-gram AttnRes-Canon、Hydra，训练速度 0.48 到 0.53，都在重型档</dd>
+            <dt>该读的页面</dt><dd>「等 FLOPs 不等于等时间」「解码 FLOPs 不能用来排名」</dd>
+          </dl>
+          <p class="note">成因按代码组件统计，候选自己的插件和共享代码分开标注。相近程度看两者共有的组件、静态成本和所属的设计模式。</p>
+        </div>
+        <div class="card">
+          <h3>要越过的线，要付的代价</h3>
+          <dl class="kv">
+            <dt>对父代</dt><dd>需要好 0.0015，实际好 0.0024：接受</dd>
+            <dt>对全体</dt><dd>在 0.53 或更快的训练速度下，已发布的最好成绩是 0.6589。这个方法是 0.6578，在前沿上</dd>
+            <dt>正式训练</dt><dd>1,173 GPU 小时，Dense Baseline 的 1.9 倍</dd>
+            <dt>就绪检查</dt><dd>因果性通过；64 条提示能运行；没有增量解码器</dd>
+          </dl>
+          <p class="note">前沿指成绩和训练速度都没有被别的方法同时超过的那些方法，目前有 12 个。</p>
+        </div>
+      </div>
+      <figcaption><b>图 10.</b> 一次 <code>efficiency_report</code> 调用返回的内容，以一个已发布的方法为例。数字来自原型在实测数据上的输出。</figcaption>
+    </figure>
 
     <div class="cols block">
       <div class="card">
-        <h3>一次调用的例子</h3>
-        <p><code>check_gates</code> 对 Hydra 的返回，按占位界限。</p>
-        <dl class="kv">
-          <dt>训练吞吐</dt><dd>0.48，预算线 0.5：超出</dd>
-          <dt>查表参数</dt><dd>多 4.4 亿，预算线 1 亿：超出</dd>
-          <dt>参数量</dt><dd>1.31 倍，预算线 1.25 倍：超出</dd>
-          <dt>单 token 算子数</dt><dd>4.9 倍，预算线 3 倍：超出</dd>
-          <dt>缓存读取增长</dt><dd>1.17 倍，预算线 1.05 倍：超出</dd>
-          <dt>硬门限</dt><dd>全部通过，峰值显存 110 GiB</dd>
-          <dt>结论</dt><dd>可以训练，归入重型档</dd>
-        </dl>
-      </div>
-      <div class="card">
         <h3>为什么是这几个量</h3>
         <ul class="plain">
-          <li><b>单条解码看算子数。</b>每个算子约 5.2 微秒，时间与上下文长度无关。静态算出的算子数之比和实测时间之比，相差不到 11%。</li>
-          <li><b>多条、长上下文看读多少缓存。</b>对缓存做注意力的每个 FLOP，比其他计算贵约 12 倍。</li>
-          <li><b>这两个量足以预测。</b>只用 Dense Baseline 拟合三个常数，再预测另外三个方法在 34 组条件下的解码时间，预测值在实测的 0.72 到 1.21 倍之间。</li>
+          <li><b>解码延迟看算子数。</b>单条解码时每个算子约 5.2 微秒，时间与上下文长度无关。49 个配置上，静态算出的算子数与实测解码时间的排名相关是 0.97。</li>
+          <li><b>多条、长上下文看读多少缓存。</b>对缓存做注意力的每个 FLOP，比其他计算贵约 12 倍。只用 Dense Baseline 拟合三个常数，另外三个方法的解码时间预测值在实测的 0.72 到 1.21 倍之间。</li>
+          <li><b>训练速度要靠探针。</b>算子数与训练吞吐的排名相关只有 0.23。一张卡上 64 条提示的前向与 8 卡训练吞吐的排名相关是 0.95。</li>
           <li><b>早期差距要打折。</b>2,000 步时差距小于 0.001 的一对方法，最终顺序保持的比例是 55%；大于 0.01 时是 94%。</li>
         </ul>
       </div>
@@ -1043,7 +1071,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         </ul>
       </div>
     </div>
-    <p class="body-p">wiki 现有 104 页：11 个设计模式、9 条常见误判、5 个做法、6 个方向的文献综述、50 个已发布方法的参考页和 9 张数据表。它是<a href="#state">归档快照</a>里「经验记录」的具体形式，<a href="../nexttransformer-arch-wiki/">可以直接查看</a>。</p>
+    <p class="body-p">wiki 现有 105 页：11 个设计模式、9 条常见误判、5 个做法、6 个方向的文献综述、50 个已发布方法的参考页和 10 张数据表。它是<a href="#state">归档快照</a>里「经验记录」的具体形式，<a href="../nexttransformer-arch-wiki/">可以直接查看</a>。</p>
   </div>
 </section>
 
@@ -1129,7 +1157,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <p class="lede">先做不花 GPU 的回测，再补 Gym 的基础能力。搜索状态和预算池放在后面，因为它们依赖前面测出来的噪声和保真度。</p>
     <ol class="steps block reveal">
       <li><h3>用现有数据回测</h3><p>拿已发布的近 50 条正式训练曲线和 223 个候选，算每一级的保真度，定生态位怎么划，算出 v2 的有效生态位数作为基线。早期读数的可信度和静态成本画像已经算完，写在 wiki 里。</p><p class="need"><span class="tag">不用 GPU</span></p></li>
-      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、退火分支、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。wiki 查询和静态效率画像不需要 GPU，同这一步一起接入。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
+      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、退火分支、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。wiki 查询和静态效率画像不需要 GPU，同这一步一起接入；探针作为一种新的短 job 加进来。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
       <li><h3>测噪声，过对照</h3><p>anchor 跑多个随机种子。阶梯在三个已知结果上判对之后才启用。</p><p class="need"><span class="tag">少量 GPU</span></p></li>
       <li><h3>加搜索状态、预算池和门限</h3><p>想法树、归档、三个池、效率门限和接受门槛先进小环境。v2 和 v3 的 harness 各跑至少三次，比较过程指标和成绩。</p><p class="need"><span class="tag">小环境</span></p></li>
       <li><h3>正式的 v3 批次</h3><p>各会话分配不同的起点，共享归档。跑完后用同一套过程指标与 v2 对比。</p><p class="need"><span class="tag">全尺寸</span></p></li>
