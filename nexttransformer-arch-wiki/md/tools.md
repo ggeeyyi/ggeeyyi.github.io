@@ -29,8 +29,7 @@ A first calibration against the published methods, not a decision.
 
 | Gate | Kind | Limit | Effect |
 |---|---|---:|---|
-| Operator calls against Dense, on the reference backend | hard | 10× | rejected |
-| Training throughput against Dense, on NVIDIA H20 | hard | at least 0.33 | rejected |
+| Training throughput against Dense, on NVIDIA H20: measured, or predicted by the probe before any training | hard | at least 0.33 | rejected |
 | Peak memory per GPU | hard | 140 GiB | rejected |
 | Training throughput against Dense, on NVIDIA H20 | budget | at least 0.5 | heavy class |
 | Lookup parameters added to the Dense shell | budget | 100 M | heavy class |
