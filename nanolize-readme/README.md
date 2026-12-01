@@ -1,6 +1,6 @@
 <p>
 <picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
-  alt="Nanolize Code with Agents. One line in a terminal: an agent (claude, codex, gemini, deepseek), nanolize, a repository."></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-left.png"><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
+  alt="nanolize Code with Agents. One line in a terminal: an agent (claude, codex, gemini, deepseek), nanolize, a repository."></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-left.png"><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
   alt=""></picture><a href="https://ggeeyyi.github.io/nanolize/"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/project-page.png"><img src="docs/assets/readme/hero/project-page.png" width="14.27%" align="top"
   alt="Project page"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-1.png"><img src="docs/assets/readme/hero/gap-1.png" width="1.041%" align="top"
   alt=""></picture><a href="https://ggeeyyi.github.io/nanolize-docs/"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/document.png"><img src="docs/assets/readme/hero/document.png" width="12.5%" align="top"
@@ -13,17 +13,17 @@
   alt=""></picture>
 </p>
 
-## 💡 TLDR: Nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.
+## 💡 TLDR: *nanolize* rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.
 
-Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. Nanolize rewrites the code so that every one of those tasks costs less.
+Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. *nanolize* rewrites the code so that every one of those tasks costs less.
 
-Nanolize is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.
+*nanolize* is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.
 
 ## Quick Start
 
 ### Installation
 
-Nanolize needs Python 3.11 or later, Git, and a coding agent that is logged in. Claude Code runners also need `bwrap` (bubblewrap).
+*nanolize* needs Python 3.11 or later, Git, and a coding agent that is logged in. Claude Code runners also need `bwrap` (bubblewrap).
 
 1. Install the runtime, and put the `nanolize` command on the `PATH` your agent starts with:
 
@@ -35,7 +35,7 @@ ln -s ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
 nanolize --version
 ```
 
-2. Add the plugin to your agent. It brings three skills and the Nanolize MCP server.
+2. Add the plugin to your agent. It brings three skills and the *nanolize* MCP server.
 
 ```bash
 # Claude Code
@@ -49,7 +49,7 @@ codex plugin add nanolize@nanolize
 
 Any other agent that speaks MCP can start the server itself with `nanolize serve`.
 
-### Nanolize your repo in one line
+### *nanolize* your repo in one line
 
 Start a conversation next to the repository and name its folder. The folder must be a Git checkout with nothing uncommitted.
 
@@ -64,7 +64,7 @@ The agent opens a local page that shows the run as it goes. You choose the capab
 /nanolize:nanolize path/to/repo scope=all unattended=on
 ```
 
-A run writes nothing into your checkout and commits nothing on your branch. It works in `nanolize-runs/<repository>/` beside the repository and keeps its own branches. Nanolize never merges a result branch, and nothing is uploaded unless you ask for it.
+A run writes nothing into your checkout and commits nothing on your branch. It works in `nanolize-runs/<repository>/` beside the repository and keeps its own branches. *nanolize* never merges a result branch, and nothing is uploaded unless you ask for it.
 
 When a run is over, `nanolize stop` ends what it left running.
 
@@ -72,7 +72,7 @@ When a run is over, `nanolize stop` ends what it left running.
 
 ## Examples
 
-Repositories that Nanolize has rewritten, across areas and languages. The [project page](https://ggeeyyi.github.io/nanolize/) shows several of them running beside their originals.
+Repositories that *nanolize* has rewritten, across areas and languages. The [project page](https://ggeeyyi.github.io/nanolize/) shows several of them running beside their originals.
 
 | Repository | Area | Language | Tokens | Scope |
 |---|---|---|---|---|
@@ -112,14 +112,14 @@ Repositories that Nanolize has rewritten, across areas and languages. The [proje
 Please consider to cite our technical report and this framework, if they are helpful in your research.
 ```bibtex
 @techreport{nanolize2026,
-  title  = {Nanolize Code with Agents},
-  author = {{Nanolize Contributors}},
+  title  = {nanolize Code with Agents},
+  author = {{nanolize Contributors}},
   year   = {2026}
 }
 ```
 
 ## License
-- Nanolize is released under the Apache 2.0 license.
+- *nanolize* is released under the Apache 2.0 license.
 
 ## Acknowledgement
 - [REA](https://github.com/morluto/rea): the plugin structure takes inspiration from REA.
