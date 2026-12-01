@@ -962,17 +962,30 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"single","title":"pair off \u00b7 par
     return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
   }
   const ready = inflate(scenario.data).then(value => { frames = value.frames; graphs = value.graphs; });
+  /* What a run recorded is in the language the run was started in: the names of its capabilities and their
+     descriptions, its host's steps, figures and notes. A scenario may carry those texts in another language
+     (`texts`: by language, the recorded text and the same in that language): a page of that language is then
+     answered with them, in every answer (the run, the plan, the function graph). A text the scenario does not
+     carry stays as it was recorded. */
+  const texts = (scenario.texts || {})[lang] || null, wordedOnce = new WeakMap();
+  function worded(value) {
+    if (!texts) return value;
+    if (typeof value === "string") return Object.hasOwn(texts, value) ? texts[value] : value;
+    if (value === null || typeof value !== "object") return value;
+    if (!wordedOnce.has(value)) wordedOnce.set(value, Array.isArray(value) ? value.map(worded) : Object.fromEntries(Object.entries(value).map(([key, item]) => [key, worded(item)])));
+    return wordedOnce.get(value);
+  }
   const answer = (status, value) => ({ok: status < 400, status, json: async () => value, headers: {get: () => null}});
   // The page asks what it asks a live server; the answers are those of the frame shown.
   window.NANOLIZE_CLOCK = () => frames.length ? Date.parse(frames[index].view.updated_at) : Date.now();
   window.fetch = async (url, init) => {
     await ready;
     const path = String(url);
-    if (path === "/api/run") return answer(200, frames[index].view);
+    if (path === "/api/run") return answer(200, worded(frames[index].view));
     if (path === "/api/catalog") return answer(200, DEMO.catalog);
     if (path === "/api/graph") {
       const usable = graphs.filter(item => item.frame <= index + 1).pop();
-      return usable ? answer(200, usable.graph) : answer(404, {});
+      return usable ? answer(200, worded(usable.graph)) : answer(404, {});
     }
     return answer(400, {error: T("This page replays a run: nothing is running, so the action does nothing.")});
   };
