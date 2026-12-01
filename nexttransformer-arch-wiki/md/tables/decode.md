@@ -57,6 +57,22 @@ Predicted time is the larger of the CPU term and the GPU term.
 | Kimi Delta Attention · KDA | 0.94 | 0.92 to 0.97 | 2.00 | 1.96 | 2.03 |
 | DeepSeek Sparse Attention · DSA | 0.86 | 0.72 to 0.88 | 2.71 | 2.40 | 2.42 |
 
+## A one-token forward stands in for a decode step
+
+Writing a decoder for every method is not needed to know its decode latency. A forward over a single token issues the operators of one decode step; only the cache is missing, and at one row the cache does not matter. The four decoders check this:
+
+| Method | Step decoder, 1 row, ms | One-token forward, ms | One recurrence step, ms | Step decoder at 64 rows and 2,048 tokens, ms | Estimated from the one-token forward |
+|---|---:|---:|---:|---:|---:|
+| Dense Baseline | 10.8 | 10.3 | – | 33.6 | 30.5 |
+| AttnRes-Canon | 38.7 | 39.1 | – | 44.8 | 39.7 |
+| Kimi Delta Attention · KDA | 21.7 | 46.4 | 21.4 | 22.9 | 22.0 |
+| DeepSeek Sparse Attention · DSA | 29.4 | 36.3 | – | 31.3 | 36.9 |
+
+- For the Dense Baseline and AttnRes-Canon the one-token forward is within 5% of the decoder.
+- KDA is trained with a chunk kernel, which has no single-token path: on one token it runs a padded chunk and takes twice as long as a decoder. On the reference backend a one-token forward is one step of the recurrence, and that agrees with the decoder. Every method with a chunk backend is measured this way.
+- DSA's forward selects in chunks of 32 queries, which costs about a quarter more than the decoder's single query.
+- With these two readings every method on the [efficiency table](efficiency.md) has a decode latency.
+
 ## Reading it
 
 - **One row at a time, the time per token is the number of operators.** The Dense Baseline takes 10.8 ms at 512 tokens of context and 10.7 ms at 16,384: context does not matter. AttnRes-Canon takes 3.6 times as long with 4.3 times the calls. Kimi Delta Attention · KDA takes 2.0 times as long with 2.0 times the calls. DeepSeek Sparse Attention · DSA takes 2.7 times as long with 2.4 times the calls.

@@ -42,11 +42,58 @@ No per-operator cost record or admitted configuration for this method in the rep
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+| Metric | Default path | Exact speedups |
+|---|---:|---:|
+| Training throughput, tokens per second per GPU | 17,623 | 19,306 |
+| Training throughput relative to Dense Baseline, same job | 0.81 | 0.76 |
+| Median time per update, seconds | 7.44 | 6.79 |
+| Peak memory per GPU, GiB | 94.1 | 82.2 |
+| Model FLOPs utilisation | 55.8% | 61.1% |
+| GPU utilisation during the measured updates | 100% | 100% |
+
+8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
 
 ## Inference cost
 
-Not traced: the repository has no admitted configuration for this method.
+Static figures come from a shape-only trace of the forward pass in evaluation mode; they are explained on the [inference cost](../tables/inference.md) page.
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Prefill arithmetic for one 2,048-token row, FLOPs | 3.18 T | 3.18 T | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.56 G | 1.69 G | 0.92× |
+| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 36 | 272 | 0.13× |
+| Decode arithmetic added per token of context, FLOPs | 0 k | 143 k | 0.00× |
+| Operator calls of a one-token forward | 5,918 | 3,694 | 1.6× |
+
+Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
+
+| Rows | Tokens per second | Against Dense | Seconds per forward | Peak memory, GiB |
+|---:|---:|---:|---:|---:|
+| 1 | 48,082 | 0.82× | 0.043 | 4.2 |
+| 8 | 58,311 | 0.84× | 0.281 | 5.2 |
+| 64 | 60,477 | 0.83× | 2.167 | 12.7 |
+
+Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 56,874 tokens per second at 64 rows (0.84× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.57.
+
+Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+
+| Rows | Milliseconds per token | Against Dense | Operator calls |
+|---:|---:|---:|---:|
+| 1 | 31.3 | 3.05× | 2,441 |
+| 8 | 31.5 | 3.07× | 2,441 |
+| 64 | 32.1 | 3.04× | 2,441 |
+
+The table runs this method's chunk kernel on one token. On the reference backend a one-token forward is one step of the recurrence, which is what a decoder would run: 17.3 ms per token (1.70× the Dense Baseline). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 43 ms per token at 2,048 tokens of context.
+
+Where the operator calls of a one-token forward come from:
+
+| Component | Share of the calls | Defined in |
+|---|---:|---|
+| `CausalSelfAttention.forward` | 23% | shared model code |
+| `_gdn_chunks` | 23% | shared model code |
+| `LinearMixer.forward` | 16% | shared model code |
+| `ReferenceLM._block` | 8% | shared model code |
+| `Block.forward` | 7% | shared model code |
 
 ## Design patterns
 

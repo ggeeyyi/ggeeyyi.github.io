@@ -64,6 +64,7 @@ Numbers to cite. Generated from the run records.
 - [Anchors](tables/anchors.md)
 - [Complexity and static cost](tables/complexity.md)
 - [Measured decode cost](tables/decode.md)
+- [Efficiency of every leaderboard method](tables/efficiency.md)
 - [Inference cost](tables/inference.md)
 - [Landscape](tables/landscape.md)
 - [Measured training cost](tables/measured.md)

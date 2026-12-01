@@ -62,7 +62,7 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 | Model FLOPs utilisation | 36.9% | 38.0% |
 | GPU utilisation during the measured updates | 100% | 100% |
 
-8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
+8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
 
 ## Inference cost
 
@@ -86,6 +86,16 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 33,170 tokens per second at 64 rows (0.49× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.46.
 
+Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+
+| Rows | Milliseconds per token | Against Dense | Operator calls |
+|---:|---:|---:|---:|
+| 1 | 39.1 | 3.81× | 7,318 |
+| 8 | 39.1 | 3.81× | 7,318 |
+| 64 | 39.7 | 3.76× | 7,318 |
+
+With a cache to read, 64 rows are estimated at 40 ms per token at 2,048 tokens of context and 97 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page).
+
 Decode measured token by token with a step decoder written for the measurement; see [measured decode cost](../tables/decode.md).
 
 | Context, tokens | 1 row, ms per token | 8 rows | 64 rows | State per row, MiB |
@@ -94,6 +104,15 @@ Decode measured token by token with a step decoder written for the measurement; 
 | 2,048 | 38.7 | 39.4 | 44.8 | 284 |
 | 8,192 | 38.8 | 39.5 | 126.1 | 1,112 |
 | 16,384 | 38.8 | 39.4 | out of memory | 2,216 |
+
+Where the operator calls of a one-token forward come from:
+
+| Component | Share of the calls | Defined in |
+|---|---:|---|
+| `depth_attention` | 63% | shared model code |
+| `CanonAttention.forward` | 18% | the method's plugin |
+| `Canon.forward` | 8% | the method's plugin |
+| `FullCanonAttnRes._ordinary_hidden` | 6% | the method's plugin |
 
 ## Design patterns
 

@@ -3,7 +3,7 @@
 > Symptom: a design is called cheap to serve because its arithmetic per decoded token matches the Dense Baseline.
 
 ## What happens
-At 2,048 tokens of context, 39 of the 42 traced methods spend between 0.90 and 1.03
+At 2,048 tokens of context, 40 of the 43 traced methods spend between 0.90 and 1.03
 of the Dense Baseline's arithmetic on one decoded token. Measured time per token differs by several times. Two other
 quantities set it.
 

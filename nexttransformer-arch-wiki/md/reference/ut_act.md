@@ -54,7 +54,16 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+| Metric | Default path | Exact speedups |
+|---|---:|---:|
+| Training throughput, tokens per second per GPU | 16,501 | 18,570 |
+| Training throughput relative to Dense Baseline, same job | 0.76 | 0.73 |
+| Median time per update, seconds | 7.94 | 7.06 |
+| Peak memory per GPU, GiB | 72.0 | 59.4 |
+| Model FLOPs utilisation | 52.0% | 58.5% |
+| GPU utilisation during the measured updates | 100% | 100% |
+
+8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
 
 ## Inference cost
 
@@ -78,7 +87,24 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 53,442 tokens per second at 64 rows (0.79× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 6.17.
 
-Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (44 ms per token at 2,048 tokens of context on NVIDIA H20).
+Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+
+| Rows | Milliseconds per token | Against Dense | Operator calls |
+|---:|---:|---:|---:|
+| 1 | 13.1 | 1.28× | 2,200 |
+| 8 | 13.2 | 1.28× | 2,200 |
+| 64 | 13.3 | 1.26× | 2,200 |
+
+With a cache to read, 64 rows are estimated at 19 ms per token at 2,048 tokens of context and 36 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 44 ms per token at 2,048 tokens of context.
+
+Where the operator calls of a one-token forward come from:
+
+| Component | Share of the calls | Defined in |
+|---|---:|---|
+| `CausalSelfAttention.forward` | 60% | shared model code |
+| `ReferenceLM._block` | 14% | shared model code |
+| `Block.forward` | 10% | shared model code |
+| `MLP.forward` | 9% | shared model code |
 
 ## Design patterns
 

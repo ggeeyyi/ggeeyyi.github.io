@@ -52,7 +52,16 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Training throughput, step time, peak memory and utilisation are not measured yet for this method.
+| Metric | Default path | Exact speedups |
+|---|---:|---:|
+| Training throughput, tokens per second per GPU | 18,968 | 20,298 |
+| Training throughput relative to Dense Baseline, same job | 0.87 | 0.80 |
+| Median time per update, seconds | 6.91 | 6.46 |
+| Peak memory per GPU, GiB | 123.3 | 111.4 |
+| Model FLOPs utilisation | 60.1% | 64.4% |
+| GPU utilisation during the measured updates | 100% | 100% |
+
+8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
 
 ## Inference cost
 
@@ -76,6 +85,16 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 64,446 tokens per second at 64 rows (0.95× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 8.20.
 
+Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+
+| Rows | Milliseconds per token | Against Dense | Operator calls |
+|---:|---:|---:|---:|
+| 1 | 46.4 | 4.52× | 2,818 |
+| 8 | 42.9 | 4.18× | 2,818 |
+| 64 | 43.5 | 4.12× | 2,818 |
+
+The table runs this method's chunk kernel on one token. On the reference backend a one-token forward is one step of the recurrence, which is what a decoder would run: 21.4 ms per token (2.10× the Dense Baseline).
+
 Decode measured token by token with a step decoder written for the measurement; see [measured decode cost](../tables/decode.md).
 
 | Context, tokens | 1 row, ms per token | 8 rows | 64 rows | State per row, MiB |
@@ -84,6 +103,16 @@ Decode measured token by token with a step decoder written for the measurement; 
 | 2,048 | 21.7 | 22.3 | 22.9 | 18 |
 | 8,192 | 21.7 | 22.2 | 23.0 | 18 |
 | 16,384 | 21.8 | 22.3 | 22.9 | 18 |
+
+Where the operator calls of a one-token forward come from:
+
+| Component | Share of the calls | Defined in |
+|---|---:|---|
+| `LinearMixer.forward` | 33% | shared model code |
+| `_kda_chunks` | 29% | shared model code |
+| `CausalDepthwise.forward` | 8% | shared model code |
+| `_to_chunks` | 8% | shared model code |
+| `ReferenceLM._block` | 6% | shared model code |
 
 ## Design patterns
 

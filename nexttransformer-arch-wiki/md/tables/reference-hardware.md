@@ -12,7 +12,8 @@ Measured speed and memory are reported on one machine type: **NVIDIA H20** (the 
 | Peak memory per GPU | the trainer's `peak_memory_bytes` |
 | Model FLOPs utilisation | audited FLOPs per token × tokens per second, divided by the GPUs' peak FLOPs per second |
 | Prefill throughput and peak memory | one no-gradient forward of 2,048-token rows on one GPU, for 1, 8 and 64 rows; see [inference cost](inference.md) |
-| Decode time per token | a step decoder checked against the full forward, for 1, 8 and 64 rows at 512 to 16,384 tokens of context; four methods so far, see [measured decode cost](decode.md) |
+| Decode latency per token | a forward over a single token on one GPU, for 1, 8 and 64 rows; one step of the recurrence for a method whose admitted backend is a chunk kernel; every method, see [efficiency of every leaderboard method](efficiency.md) |
+| Decode time with a cache | a step decoder checked against the full forward, for 1, 8 and 64 rows at 512 to 16,384 tokens of context; four methods, see [measured decode cost](decode.md) |
 
 ## Settings to record with every number
 
@@ -24,4 +25,4 @@ Measured speed and memory are reported on one machine type: **NVIDIA H20** (the 
 
 ## Status
 
-7 of 50 methods measured for training; see [measured training cost](measured.md). A method's page says so until a record exists. The MoE track measures throughput with its own harness on other GPUs; those numbers are on the multi-stream residual pattern page.
+42 of the 45 methods on the leaderboard are measured for training, and 49 configurations for prefill and decode; the rest have no implementation or admitted configuration in the repository. One table has every number: [efficiency of every leaderboard method](efficiency.md). The MoE track measures throughput with its own harness on other GPUs; those numbers are on the multi-stream residual pattern page.

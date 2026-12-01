@@ -55,14 +55,14 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 
 | Metric | Default path | Exact speedups |
 |---|---:|---:|
-| Training throughput, tokens per second per GPU | 10,846 | 11,543 |
-| Training throughput relative to Dense Baseline, same job | 0.51 | 0.47 |
-| Median time per update, seconds | 12.08 | 11.36 |
-| Peak memory per GPU, GiB | 114.0 | 109.1 |
-| Model FLOPs utilisation | 34.6% | 36.8% |
+| Training throughput, tokens per second per GPU | 10,916 | 11,659 |
+| Training throughput relative to Dense Baseline, same job | 0.50 | 0.46 |
+| Median time per update, seconds | 12.01 | 11.24 |
+| Peak memory per GPU, GiB | 116.2 | 111.2 |
+| Model FLOPs utilisation | 34.8% | 37.2% |
 | GPU utilisation during the measured updates | 100% | 100% |
 
-1 × NVIDIA H20-3e (140 GiB), 8 micro-batches of 8 rows per GPU and update, one GPU's share of the formal update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 rows per micro-batch.
+8 × NVIDIA H20-3e (140 GiB), 8 micro-batches of 8 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 rows per micro-batch.
 
 ## Inference cost
 
@@ -86,7 +86,25 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Not measured at 64 rows: at 64 rows the process died with a CUDA illegal memory access. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.43.
 
-Decode is not measured: the method has no incremental decoder, so generation reruns the whole prefix for every new token (65 ms per token at 2,048 tokens of context on NVIDIA H20).
+Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+
+| Rows | Milliseconds per token | Against Dense | Operator calls |
+|---:|---:|---:|---:|
+| 1 | 37.3 | 3.63× | 4,469 |
+| 8 | 38.2 | 3.72× | 4,469 |
+| 64 | 38.7 | 3.67× | 4,469 |
+
+With a cache to read, 64 rows are estimated at 39 ms per token at 2,048 tokens of context and 97 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 65 ms per token at 2,048 tokens of context.
+
+Where the operator calls of a one-token forward come from:
+
+| Component | Share of the calls | Defined in |
+|---|---:|---|
+| `CausalSelfAttention.forward` | 30% | shared model code |
+| `merge_partial` | 20% | the method's plugin |
+| `DepthRead.forward` | 13% | the method's plugin |
+| `TemporalAugmentation.forward` | 10% | the method's plugin |
+| `completed_read` | 8% | the method's plugin |
 
 ## Design patterns
 
