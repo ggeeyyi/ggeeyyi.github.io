@@ -115,11 +115,13 @@ body::before {
 .nz-mark { display: inline-flex; align-items: center; gap: .42em; color: var(--ink); font-family: var(--sans); font-weight: 700;
   font-size: 18px; line-height: 1; letter-spacing: -.025em; white-space: nowrap; text-decoration: none; }
 .nz-sym { display: block; flex: none; width: 1.3em; height: 1.3em; background: var(--mark) center / contain no-repeat; }
-/* The project's name: "nanolize", in lowercase and in the sans's italic (the face the pages' text is set in), in
-   the lockup and wherever a page writes it as a word (wordmark.js puts each one of a page's text into .nz-word).
-   The italic is a face of its own (theme-assets.css): nothing here is slanted by the browser. In the lockup it
-   keeps the lockup's weight and size. */
+/* The project's name: "nanolize", in lowercase. Wherever a page writes it as a word in a text it is in the sans's
+   italic, the face the pages' text is set in (wordmark.js puts each one of a page's text into .nz-word). The italic
+   is a face of its own (theme-assets.css): nothing here is slanted by the browser. In the lockup the name is the
+   mark's word, not a word in a text: it stands upright there, at the lockup's weight and size, as on the project
+   page. */
 .nz-word { font-family: var(--sans); font-style: italic; text-transform: lowercase; }
+.nz-mark .nz-word { font-style: normal; }
 
 /* The selection page and the result report (viewer.html). Colours and type are the theme's (theme.css, which the
    page holds before this sheet), named by their job. Green says kept, as the half of the mark that writes does;
