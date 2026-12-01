@@ -1,0 +1,46 @@
+# N-gram AttnRes-Canon
+
+> AttnRes-Canon with Canon layers at more sites and wider kernels, and a hashed bigram memory added to the token embedding.
+
+`ngram_canon_attnres` · family **residual** · 23 layers, FFN 6144 · 1.85 B parameters · training cost +0.710% from the anchor
+
+## Mechanism
+
+- AttnRes-Canon trunk: 23 depth groups of one block, zero-initialized pseudo-queries over the embedding and every block output, Canon-A/B/C/D
+- Hashed bigram memory: two signed hashes into two zero-initialized 320,000 × 768 tables, concatenated, scaled by 0.1 and added to the token embedding
+- Canon on every block output and on the embedding source before the depth read (kernel 12) and on the final read (kernel 8); kernel 8 at A–D, with Canon-B on v after the value embedding
+
+The AttnRes-Canon trunk (Full AttnRes, one group per block, with Canon layers A–D) with Canon layers at more sites and with wider kernels, and a hashed bigram memory. Each position looks up its (previous, current) token pair with two signed multiplicative hashes in two zero-initialized tables of 320,000 rows × 768; the concatenated lookups, scaled by 0.1, are added to the token embedding. New Canon layers filter every block output before it becomes a depth source and the embedding source (kernel 12), and the final depth read (kernel 8); the four original sites use kernel 8. Every addition starts as the identity, so the model starts as Full AttnRes. The tables hold 491,520,000 of the 1,850,401,032 parameters and the 163 Canon layers 2,998,272; calibrated to +0.710% of the shared budget at 23 layers / FFN 6144.
+
+## Limits of this implementation
+
+Found by an LLM agent (Claude Fable 5.2) with NextT-Gym in Arena v2 (involvement L0) and selected on the dev split at a 2,048-update prefix with one seed: 0.80152 dev BPB against 0.80851 for the agent's own reproduction of AttnRes-Canon. At 46,875 updates the formal run measured −0.00246 periodic validation BPB and −0.48 CORE ×100 against AttnRes-Canon. Both are single-seed observations. The two lookup tables hold about a quarter of the parameters but add no matrix arithmetic, so the parameter count is not comparable with methods that spend the same FLOPs on dense weights. The Canon layers are eager PyTorch depthwise convolutions without fused kernels. Parameters, memory and speed are outcomes, not controls.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6552 | 2 of 45 |
+| CORE at update 46,875 | 35.51 | 5 of 45 |
+| BPB against Dense Baseline | −0.0092 | |
+| BPB against Standard Residual | −0.0160 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 0.8907 | 0.8344 | 0.8011 | 0.7815 | 0.7682 | 0.7553 | 0.6552 |
+| Gap to Dense | −0.0102 | −0.0105 | −0.0114 | −0.0134 | −0.0143 | −0.0144 | −0.0092 |
+
+Rank 1 at update 2,000, rank 2 at the end: **steady**. The learning-rate decay lowered BPB by 0.1001 (mean of all runs 0.1055).
+
+## Design patterns
+
+- [Hashed n-gram memory](../patterns/hashed-ngram-memory.md)
+- [Local convolution mixing (Canon layers, ShortConv)](../patterns/local-convolution-mixing.md)
+
+## Sources
+
+- Paper: [Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models](https://arxiv.org/abs/2601.07372)
+- Code: https://github.com/Interactive-Active-AI/NextTransformer/blob/main/nexttransformer/methods/ngram_canon_attnres/__init__.py
+- Records: `results/methods/ngram_canon_attnres.json`, `results/runs/ngram_canon_attnres.json`

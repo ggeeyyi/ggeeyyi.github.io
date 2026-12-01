@@ -1,0 +1,44 @@
+# Static ShortConv · MLP output
+
+> Static local mixing on K/V and attention/MLP branch outputs, without AttnRes.
+
+`sconv_out` · family **others** · 23 layers, FFN 6144 · 1.36 B parameters · training cost +0.127% from the anchor
+
+## Mechanism
+
+- Kernel-four static per-channel filters: S(x) = x + DWConv(x), with zero-initialized taps
+- K before RoPE/QK norm; V before value embeddings; branch convolutions after output projections
+- No AttnRes, dynamic filters, extra activation or added attention gate
+
+Full-attention Dense with four identity-initialized causal depthwise convolutions per layer. K/V convolutions follow their projections; output convolutions follow the attention and MLP down projections. Retains ordinary residuals, RoPE, QK normalization, value embeddings, squared ReLU and the shared optimizer.
+
+## Limits of this implementation
+
+Fixed-budget placement adaptation, not a reproduction of the complete Inkling or Marin recipe. Packed rows reset convolution state; BOS within a row does not. Full-sequence training/evaluation only; incremental KV-cache decoding is unsupported. Single formal run at seed 42.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6623 | 11 of 45 |
+| CORE at update 46,875 | 34.53 | 9 of 45 |
+| BPB against Dense Baseline | −0.0022 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 0.8977 | 0.8412 | 0.8097 | 0.7902 | 0.7774 | 0.7643 | 0.6623 |
+| Gap to Dense | −0.0032 | −0.0036 | −0.0028 | −0.0047 | −0.0051 | −0.0054 | −0.0022 |
+
+Rank 7 at update 2,000, rank 11 at the end: **steady**. The learning-rate decay lowered BPB by 0.1020 (mean of all runs 0.1055).
+
+## Design patterns
+
+- [Local convolution mixing (Canon layers, ShortConv)](../patterns/local-convolution-mixing.md)
+
+## Sources
+
+- Paper: [Introducing Inkling](https://thinkingmachines.ai/news/introducing-inkling/)
+- Code: https://github.com/Interactive-Active-AI/NextTransformer/blob/main/nexttransformer/methods/sconv_out/__init__.py
+- Records: `results/methods/sconv_out.json`, `results/runs/sconv_out.json`

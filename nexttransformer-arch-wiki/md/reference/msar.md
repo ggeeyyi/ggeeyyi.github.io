@@ -1,0 +1,45 @@
+# MSAR
+
+> Multi-stream depth attention with temporal context and adaptive stream mixing.
+
+`msar` · family **residual** · 23 layers, FFN 6144 · 1.36 B parameters · training cost +0.939% from the anchor
+
+## Mechanism
+
+- Four streams from a raw block sum and independent, zero-initialized causal temporal convolutions of widths 4, 8 and 12
+- Per-stream softmax depth attention over the embedding, completed blocks and current partial; two-phase read with log-partition merging
+- Scalar-per-stream HPre, native sublayer pre-normalization, direct first attention read and terminal MLP input-plus-output readout
+
+Multi-Stream Attention Residuals (MSAR) is the residual architecture introduced by Qin et al. (arXiv:2610.13630). It retrieves historical representations through multiple temporal views, using learned depth attention and adaptive stream mixing to construct each sublayer input. This benchmark evaluates MSAR with four streams, causal convolution widths 4, 8 and 12, and three-layer depth blocks. Within each block, sublayer output deltas accumulate into a single state before temporal expansion. Two-phase reads combine completed sources with the evolving partial; HPre produces a single-stream input. The first attention reads the embedding directly, and the terminal MLP returns its input plus its output delta.
+
+## Limits of this implementation
+
+Single seed 42. Compare with Standard Residual, HC and Block AttnRes at the same 23-layer depth and FFN width 6144; mHC uses FFN width 6016.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6583 | 5 of 45 |
+| CORE at update 46,875 | 36.75 | 2 of 45 |
+| BPB against Dense Baseline | −0.0062 | |
+| BPB against Standard Residual | −0.0129 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 0.9064 | 0.8452 | 0.8101 | 0.7892 | 0.7749 | 0.7606 | 0.6583 |
+| Gap to Dense | +0.0054 | +0.0003 | −0.0024 | −0.0057 | −0.0076 | −0.0091 | −0.0062 |
+
+Rank 8 at update 2,000, rank 5 at the end: **steady**. The learning-rate decay lowered BPB by 0.1023 (mean of all runs 0.1055).
+
+## Design patterns
+
+- [Depth attention residual](../patterns/depth-attention-residual.md)
+
+## Sources
+
+- Paper: [Multi-Stream Attention Residuals](https://arxiv.org/abs/2610.13630)
+- Code: https://github.com/jianke0604/NextTransformer/blob/feat/msar-release/nexttransformer/methods/msar/__init__.py
+- Records: `results/methods/msar.json`, `results/runs/msar.json`

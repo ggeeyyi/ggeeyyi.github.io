@@ -1,0 +1,46 @@
+# Block Attention Residuals · AttnRes
+
+> Each sublayer reads a learned softmax mixture over depth instead of one running sum.
+
+`attnres` · family **residual** · 23 layers, FFN 6144 · 1.36 B parameters · training cost +0.160% from the anchor
+
+## Mechanism
+
+- 8 depth groups of 3,3,3,3,3,3,3,2 blocks; sources are the embedding, completed group sums and the current partial sum
+- One zero-initialized pseudo-query per attention and FFN sublayer and one for the readout; parameter-free RMSNorm keys, softmax over depth
+- Native residual/x0 scalars and backout frozen and unused; 23 full-attention layers, FFN 6144, value embeddings
+
+Block AttnRes on the full-attention shell: the 23 transformer blocks form 8 groups of 3,3,3,3,3,3,3,2. Before every attention and FFN sublayer, a zero-initialized pseudo-query attends over depth, across the token embedding, the sums of completed groups and the current group's partial sum, with RMSNorm keys; the softmax-weighted mixture is the sublayer input, and the sublayer output joins the partial sum. A final pseudo-query reads the embedding and all eight group sums. The 47 pseudo-queries add 72,192 parameters; calibrated to +0.160% of the shared budget at 23 layers / FFN 6144.
+
+## Limits of this implementation
+
+Single seed 42; the preregistered pilot was skipped by the maintainers' decision. Read it as a paired difference from Standard Residual. Published gains come from other scales and MoE backbones. The reference implementation is eager PyTorch without fused kernels, so its step time, about 1.35 times Standard Residual's, reflects this implementation rather than the method. Parameters, memory and speed are outcomes, not controls.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6602 | 8 of 45 |
+| CORE at update 46,875 | 34.00 | 11 of 45 |
+| BPB against Dense Baseline | −0.0042 | |
+| BPB against Standard Residual | −0.0110 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 0.9016 | 0.8438 | 0.8107 | 0.7910 | 0.7780 | 0.7648 | 0.6602 |
+| Gap to Dense | +0.0007 | −0.0011 | −0.0018 | −0.0038 | −0.0045 | −0.0050 | −0.0042 |
+
+Rank 11 at update 2,000, rank 8 at the end: **steady**. The learning-rate decay lowered BPB by 0.1045 (mean of all runs 0.1055).
+
+## Design patterns
+
+- [Depth attention residual](../patterns/depth-attention-residual.md)
+- [Local convolution mixing (Canon layers, ShortConv)](../patterns/local-convolution-mixing.md)
+
+## Sources
+
+- Paper: [Attention Residuals](https://arxiv.org/abs/2603.15031)
+- Code: https://github.com/Interactive-Active-AI/NextTransformer/blob/main/nexttransformer/models/residual.py
+- Records: `results/methods/attnres.json`, `results/runs/attnres.json`

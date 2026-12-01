@@ -1,0 +1,46 @@
+# Qwen Sparse Attention · QSA
+
+> Compress micro-blocks before selecting historical context.
+
+`qsa` · family **sparse** · 23 layers, FFN 6144 · 1.38 B parameters · training cost +0.020% from the anchor
+
+## Mechanism
+
+- Four-token key pooling, followed by RMSNorm and partial RoPE
+- Up to 64 complete blocks within a 256-token selection budget
+- Cross-head normalized, max-pooled teacher targets with KL supervision on selected blocks
+
+Four-token key blocks are pooled for indexer scoring. Attention selects fully visible historical blocks and retains the unfinished tail. Only the QSA mixer is transferred, without the original system’s hybrid layers or additional training recipe.
+
+## Limits of this implementation
+
+Excludes the GDN/QSA hybrid, MoE, gated residuals, MTP and 256K continued pretraining. The tail can add up to 3 tokens.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6681 | 28 of 45 |
+| CORE at update 46,875 | 29.82 | 37 of 45 |
+| BPB against Dense Baseline | +0.0036 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 1.8247 | 0.9902 | 0.9393 | 0.9123 | 0.8108 | 0.7824 | 0.6681 |
+| Gap to Dense | +0.9237 | +0.1453 | +0.1268 | +0.1174 | +0.0283 | +0.0126 | +0.0036 |
+
+Rank 45 at update 2,000, rank 28 at the end: **slow starter**. The learning-rate decay lowered BPB by 0.1143 (mean of all runs 0.1055).
+
+The run record is not marked complete; treat its numbers as provisional.
+
+## Design patterns
+
+- [Sparse attention](../patterns/sparse-attention.md)
+
+## Sources
+
+- Paper: [Qwen3.8-Next technical report · §2.1.2 QSA](https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2)
+- Code: https://github.com/Interactive-Active-AI/NextTransformer/blob/main/nexttransformer/models/sparse.py
+- Records: `results/methods/qsa.json`, `results/runs/qsa.json`

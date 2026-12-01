@@ -1,0 +1,1766 @@
+{
+ "nodes": [
+  {
+   "id": "INDEX.md",
+   "title": "Index",
+   "type": "index"
+  },
+  {
+   "id": "README.md",
+   "title": "README",
+   "type": "index"
+  },
+  {
+   "id": "families/baseline.md",
+   "title": "Family: baseline",
+   "type": "family"
+  },
+  {
+   "id": "families/hybrid.md",
+   "title": "Family: hybrid",
+   "type": "family"
+  },
+  {
+   "id": "families/linear.md",
+   "title": "Family: linear",
+   "type": "family"
+  },
+  {
+   "id": "families/looped.md",
+   "title": "Family: looped",
+   "type": "family"
+  },
+  {
+   "id": "families/others.md",
+   "title": "Family: others",
+   "type": "family"
+  },
+  {
+   "id": "families/residual.md",
+   "title": "Family: residual",
+   "type": "family"
+  },
+  {
+   "id": "families/sparse.md",
+   "title": "Family: sparse",
+   "type": "family"
+  },
+  {
+   "id": "literature/depth-attention.md",
+   "title": "Literature: attention over depth and dense connections",
+   "type": "literature"
+  },
+  {
+   "id": "literature/hybrid-stacks.md",
+   "title": "Literature: hybrid stacks, ratio and placement",
+   "type": "literature"
+  },
+  {
+   "id": "literature/hyper-connections.md",
+   "title": "Literature: hyper-connections after mHC",
+   "type": "literature"
+  },
+  {
+   "id": "literature/linear-state-mixers.md",
+   "title": "Literature: linear state mixers after Gated DeltaNet and KDA",
+   "type": "literature"
+  },
+  {
+   "id": "literature/looped.md",
+   "title": "Literature: looped and weight-shared models",
+   "type": "literature"
+  },
+  {
+   "id": "literature/sparse-attention.md",
+   "title": "Literature: trainable sparse attention",
+   "type": "literature"
+  },
+  {
+   "id": "log/coverage.md",
+   "title": "What this wiki covers and what it does not",
+   "type": "log"
+  },
+  {
+   "id": "log/negative-results.md",
+   "title": "Tried and not better",
+   "type": "log"
+  },
+  {
+   "id": "log/open-questions.md",
+   "title": "Open questions and empty cells",
+   "type": "log"
+  },
+  {
+   "id": "log/research-sessions.md",
+   "title": "Research sessions",
+   "type": "log"
+  },
+  {
+   "id": "patterns/attention-output-gates.md",
+   "title": "Attention output gates",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/depth-attention-residual.md",
+   "title": "Depth attention residual",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/depth-width-reallocation.md",
+   "title": "Depth and width reallocation",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/hashed-ngram-memory.md",
+   "title": "Hashed n-gram memory",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/hybrid-stacks.md",
+   "title": "Hybrid stacks (linear blocks plus attention blocks)",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/kv-compression.md",
+   "title": "Key and value compression (GQA, MQA, MLA)",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/linear-state-mixers.md",
+   "title": "Linear state mixers",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/local-convolution-mixing.md",
+   "title": "Local convolution mixing (Canon layers, ShortConv)",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/multi-stream-residual.md",
+   "title": "Multi-stream residual (hyper-connections)",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/sparse-attention.md",
+   "title": "Sparse attention",
+   "type": "pattern"
+  },
+  {
+   "id": "patterns/weight-sharing-loops.md",
+   "title": "Weight sharing and loops",
+   "type": "pattern"
+  },
+  {
+   "id": "pitfalls/anneal-reorders.md",
+   "title": "The learning-rate decay reorders close candidates",
+   "type": "pitfall"
+  },
+  {
+   "id": "pitfalls/bpb-core-divergence.md",
+   "title": "Validation BPB and CORE can disagree",
+   "type": "pitfall"
+  },
+  {
+   "id": "pitfalls/early-gaps-shrink.md",
+   "title": "Early gaps shrink to about a third",
+   "type": "pitfall"
+  },
+  {
+   "id": "pitfalls/free-lookup-parameters.md",
+   "title": "Lookup tables are free parameters",
+   "type": "pitfall"
+  },
+  {
+   "id": "pitfalls/ledger-coverage.md",
+   "title": "An operator the ledger cannot charge fails the cost audit",
+   "type": "pitfall"
+  },
+  {
+   "id": "pitfalls/optimizer-groups.md",
+   "title": "The optimizer group of a new parameter depends on its name and shape",
+   "type": "pitfall"
+  },
+  {
+   "id": "pitfalls/small-early-gaps.md",
+   "title": "A small gap at 2,000 updates is close to a coin flip",
+   "type": "pitfall"
+  },
+  {
+   "id": "recipes/calibrate-to-the-cost-anchor.md",
+   "title": "Calibrate a design to the cost anchor",
+   "type": "recipe"
+  },
+  {
+   "id": "recipes/identity-initialisation.md",
+   "title": "Start as the parent",
+   "type": "recipe"
+  },
+  {
+   "id": "recipes/paired-comparison.md",
+   "title": "Compare against a control at the same update",
+   "type": "recipe"
+  },
+  {
+   "id": "recipes/register-a-lookup-table.md",
+   "title": "Add a lookup table",
+   "type": "recipe"
+  },
+  {
+   "id": "recipes/routing-without-sort.md",
+   "title": "Route without uncovered operators",
+   "type": "recipe"
+  },
+  {
+   "id": "reference/attnres.md",
+   "title": "Block Attention Residuals \u00b7 AttnRes",
+   "type": "reference"
+  },
+  {
+   "id": "reference/attnres_canon_abcd.md",
+   "title": "Block AttnRes with Canon layers A\u2013D",
+   "type": "reference"
+  },
+  {
+   "id": "reference/attnres_full_canon_abcd.md",
+   "title": "AttnRes-Canon",
+   "type": "reference"
+  },
+  {
+   "id": "reference/canon_depth_lab.md",
+   "title": "Gated AttnRes-Canon",
+   "type": "reference"
+  },
+  {
+   "id": "reference/circle.md",
+   "title": "Circle Loop",
+   "type": "reference"
+  },
+  {
+   "id": "reference/deeploop.md",
+   "title": "DeepLoop",
+   "type": "reference"
+  },
+  {
+   "id": "reference/deltanet.md",
+   "title": "DeltaNet",
+   "type": "reference"
+  },
+  {
+   "id": "reference/deltanet_hybrid.md",
+   "title": "Hybrid DeltaNet + MHA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/dense_full.md",
+   "title": "Dense Baseline",
+   "type": "reference"
+  },
+  {
+   "id": "reference/dsa.md",
+   "title": "DeepSeek Sparse Attention \u00b7 DSA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/elu_qknorm.md",
+   "title": "ELU-Norm",
+   "type": "reference"
+  },
+  {
+   "id": "reference/fixed_recursive.md",
+   "title": "Fixed Recursive",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gated_attention.md",
+   "title": "Gated Attention \u00b7 elementwise",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gated_attention_headwise.md",
+   "title": "Gated Attention \u00b7 headwise",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gdn.md",
+   "title": "Gated DeltaNet \u00b7 GDN",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gdn_hybrid.md",
+   "title": "Hybrid GDN + MHA 3:1",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gdn_hybrid_swa.md",
+   "title": "Hybrid GDN + MHA 1:1",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gdn_hybrid_swa512.md",
+   "title": "Hybrid GDN + SWA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gla.md",
+   "title": "Gated Linear Attention \u00b7 GLA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gqa.md",
+   "title": "Grouped-Query Attention \u00b7 GQA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/gsa_qknorm.md",
+   "title": "Gated Slot Attention \u00b7 GSA + QK-norm",
+   "type": "reference"
+  },
+  {
+   "id": "reference/hc.md",
+   "title": "Hyper-Connections \u00b7 HC",
+   "type": "reference"
+  },
+  {
+   "id": "reference/huginn.md",
+   "title": "Huginn \u00b7 Recurrent-depth",
+   "type": "reference"
+  },
+  {
+   "id": "reference/hydra.md",
+   "title": "Hydra",
+   "type": "reference"
+  },
+  {
+   "id": "reference/inkling_rel.md",
+   "title": "Inkling REL",
+   "type": "reference"
+  },
+  {
+   "id": "reference/kda.md",
+   "title": "Kimi Delta Attention \u00b7 KDA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/kda_hybrid.md",
+   "title": "Hybrid KDA + MLA-NoPE",
+   "type": "reference"
+  },
+  {
+   "id": "reference/loopformer.md",
+   "title": "LoopFormer-Fixed2",
+   "type": "reference"
+  },
+  {
+   "id": "reference/mhc.md",
+   "title": "Manifold-Constrained Hyper-Connections \u00b7 mHC",
+   "type": "reference"
+  },
+  {
+   "id": "reference/mla_nope_qknorm.md",
+   "title": "MLA-NoPE + QK-norm",
+   "type": "reference"
+  },
+  {
+   "id": "reference/mla_qknorm.md",
+   "title": "Multi-head Latent Attention \u00b7 MLA + QK-norm",
+   "type": "reference"
+  },
+  {
+   "id": "reference/moba.md",
+   "title": "Mixture of Block Attention \u00b7 MoBA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/moba_hybrid.md",
+   "title": "Hybrid MoBA + MHA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/mor.md",
+   "title": "Mixture-of-Recursions \u00b7 MoR",
+   "type": "reference"
+  },
+  {
+   "id": "reference/mqa.md",
+   "title": "Multi-Query Attention \u00b7 MQA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/msar.md",
+   "title": "MSAR",
+   "type": "reference"
+  },
+  {
+   "id": "reference/ngram_canon_attnres.md",
+   "title": "N-gram AttnRes-Canon",
+   "type": "reference"
+  },
+  {
+   "id": "reference/nsa.md",
+   "title": "Native Sparse Attention \u00b7 NSA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/ouro.md",
+   "title": "Ouro \u00b7 LoopLM",
+   "type": "reference"
+  },
+  {
+   "id": "reference/qsa.md",
+   "title": "Qwen Sparse Attention \u00b7 QSA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/qsa_hybrid.md",
+   "title": "Hybrid GDN + QSA",
+   "type": "reference"
+  },
+  {
+   "id": "reference/residual_standard.md",
+   "title": "Standard Residual",
+   "type": "reference"
+  },
+  {
+   "id": "reference/retnet.md",
+   "title": "RetNet \u00b7 Retention",
+   "type": "reference"
+  },
+  {
+   "id": "reference/sconv_dynamic_out.md",
+   "title": "Dynamic-KV ShortConv \u00b7 MLP output",
+   "type": "reference"
+  },
+  {
+   "id": "reference/sconv_out.md",
+   "title": "Static ShortConv \u00b7 MLP output",
+   "type": "reference"
+  },
+  {
+   "id": "reference/seer.md",
+   "title": "SeerAttention-style",
+   "type": "reference"
+  },
+  {
+   "id": "reference/simplehc.md",
+   "title": "SimpleHC",
+   "type": "reference"
+  },
+  {
+   "id": "reference/sssl.md",
+   "title": "SSSL",
+   "type": "reference"
+  },
+  {
+   "id": "reference/ut_act.md",
+   "title": "Universal Transformer \u00b7 ACT",
+   "type": "reference"
+  },
+  {
+   "id": "reference/xsa.md",
+   "title": "XSA \u00b7 Exclusive Self Attention",
+   "type": "reference"
+  },
+  {
+   "id": "tables/anchors.md",
+   "title": "Anchors",
+   "type": "table"
+  },
+  {
+   "id": "tables/landscape.md",
+   "title": "Landscape",
+   "type": "table"
+  },
+  {
+   "id": "tables/protocol.md",
+   "title": "Protocol constants",
+   "type": "table"
+  },
+  {
+   "id": "tables/proxy-fidelity.md",
+   "title": "Proxy fidelity",
+   "type": "table"
+  }
+ ],
+ "edges": [
+  {
+   "source": "families/baseline.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/deltanet_hybrid.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/gdn_hybrid.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/gdn_hybrid_swa.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/gdn_hybrid_swa512.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/kda_hybrid.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/moba_hybrid.md"
+  },
+  {
+   "source": "families/hybrid.md",
+   "kind": "evidence",
+   "target": "reference/qsa_hybrid.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/deltanet.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/elu_qknorm.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/gdn.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/gla.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/gsa_qknorm.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/kda.md"
+  },
+  {
+   "source": "families/linear.md",
+   "kind": "evidence",
+   "target": "reference/retnet.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/circle.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/deeploop.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/fixed_recursive.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/huginn.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/loopformer.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/mor.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/ouro.md"
+  },
+  {
+   "source": "families/looped.md",
+   "kind": "evidence",
+   "target": "reference/ut_act.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/canon_depth_lab.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/gated_attention.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/gated_attention_headwise.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/gqa.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/hydra.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/inkling_rel.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/mla_nope_qknorm.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/mla_qknorm.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/mqa.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/sconv_dynamic_out.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/sconv_out.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/sssl.md"
+  },
+  {
+   "source": "families/others.md",
+   "kind": "evidence",
+   "target": "reference/xsa.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/attnres.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/attnres_canon_abcd.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/attnres_full_canon_abcd.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/hc.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/mhc.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/msar.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/ngram_canon_attnres.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/residual_standard.md"
+  },
+  {
+   "source": "families/residual.md",
+   "kind": "evidence",
+   "target": "reference/simplehc.md"
+  },
+  {
+   "source": "families/sparse.md",
+   "kind": "evidence",
+   "target": "reference/dsa.md"
+  },
+  {
+   "source": "families/sparse.md",
+   "kind": "evidence",
+   "target": "reference/moba.md"
+  },
+  {
+   "source": "families/sparse.md",
+   "kind": "evidence",
+   "target": "reference/nsa.md"
+  },
+  {
+   "source": "families/sparse.md",
+   "kind": "evidence",
+   "target": "reference/qsa.md"
+  },
+  {
+   "source": "families/sparse.md",
+   "kind": "evidence",
+   "target": "reference/seer.md"
+  },
+  {
+   "source": "literature/depth-attention.md",
+   "kind": "related",
+   "target": "log/coverage.md"
+  },
+  {
+   "source": "literature/depth-attention.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "literature/depth-attention.md",
+   "kind": "related",
+   "target": "patterns/local-convolution-mixing.md"
+  },
+  {
+   "source": "literature/depth-attention.md",
+   "kind": "related",
+   "target": "patterns/multi-stream-residual.md"
+  },
+  {
+   "source": "literature/hybrid-stacks.md",
+   "kind": "related",
+   "target": "log/coverage.md"
+  },
+  {
+   "source": "literature/hybrid-stacks.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "literature/hybrid-stacks.md",
+   "kind": "related",
+   "target": "patterns/hybrid-stacks.md"
+  },
+  {
+   "source": "literature/hybrid-stacks.md",
+   "kind": "related",
+   "target": "patterns/linear-state-mixers.md"
+  },
+  {
+   "source": "literature/hyper-connections.md",
+   "kind": "related",
+   "target": "log/coverage.md"
+  },
+  {
+   "source": "literature/hyper-connections.md",
+   "kind": "related",
+   "target": "patterns/multi-stream-residual.md"
+  },
+  {
+   "source": "literature/linear-state-mixers.md",
+   "kind": "related",
+   "target": "log/coverage.md"
+  },
+  {
+   "source": "literature/linear-state-mixers.md",
+   "kind": "related",
+   "target": "patterns/hybrid-stacks.md"
+  },
+  {
+   "source": "literature/linear-state-mixers.md",
+   "kind": "related",
+   "target": "patterns/linear-state-mixers.md"
+  },
+  {
+   "source": "literature/looped.md",
+   "kind": "related",
+   "target": "log/coverage.md"
+  },
+  {
+   "source": "literature/looped.md",
+   "kind": "related",
+   "target": "patterns/linear-state-mixers.md"
+  },
+  {
+   "source": "literature/looped.md",
+   "kind": "related",
+   "target": "patterns/weight-sharing-loops.md"
+  },
+  {
+   "source": "literature/sparse-attention.md",
+   "kind": "related",
+   "target": "log/coverage.md"
+  },
+  {
+   "source": "literature/sparse-attention.md",
+   "kind": "related",
+   "target": "patterns/hybrid-stacks.md"
+  },
+  {
+   "source": "literature/sparse-attention.md",
+   "kind": "related",
+   "target": "patterns/sparse-attention.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "literature/depth-attention.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "literature/hybrid-stacks.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "literature/hyper-connections.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "literature/linear-state-mixers.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "literature/looped.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "literature/sparse-attention.md"
+  },
+  {
+   "source": "log/coverage.md",
+   "kind": "related",
+   "target": "log/open-questions.md"
+  },
+  {
+   "source": "log/negative-results.md",
+   "kind": "related",
+   "target": "patterns/attention-output-gates.md"
+  },
+  {
+   "source": "log/negative-results.md",
+   "kind": "related",
+   "target": "patterns/depth-width-reallocation.md"
+  },
+  {
+   "source": "log/negative-results.md",
+   "kind": "related",
+   "target": "patterns/kv-compression.md"
+  },
+  {
+   "source": "log/open-questions.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "log/open-questions.md",
+   "kind": "related",
+   "target": "patterns/depth-width-reallocation.md"
+  },
+  {
+   "source": "log/open-questions.md",
+   "kind": "related",
+   "target": "patterns/hybrid-stacks.md"
+  },
+  {
+   "source": "log/research-sessions.md",
+   "kind": "related",
+   "target": "pitfalls/small-early-gaps.md"
+  },
+  {
+   "source": "log/research-sessions.md",
+   "kind": "related",
+   "target": "tables/proxy-fidelity.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "evidence",
+   "target": "reference/attnres_full_canon_abcd.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "evidence",
+   "target": "reference/canon_depth_lab.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "evidence",
+   "target": "reference/gated_attention.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "evidence",
+   "target": "reference/gated_attention_headwise.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "related",
+   "target": "pitfalls/bpb-core-divergence.md"
+  },
+  {
+   "source": "patterns/attention-output-gates.md",
+   "kind": "related",
+   "target": "pitfalls/small-early-gaps.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "evidence",
+   "target": "reference/attnres.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "evidence",
+   "target": "reference/attnres_full_canon_abcd.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "evidence",
+   "target": "reference/msar.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "evidence",
+   "target": "reference/residual_standard.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "related",
+   "target": "literature/depth-attention.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "related",
+   "target": "patterns/hashed-ngram-memory.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "related",
+   "target": "patterns/local-convolution-mixing.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "related",
+   "target": "patterns/multi-stream-residual.md"
+  },
+  {
+   "source": "patterns/depth-attention-residual.md",
+   "kind": "related",
+   "target": "pitfalls/small-early-gaps.md"
+  },
+  {
+   "source": "patterns/depth-width-reallocation.md",
+   "kind": "evidence",
+   "target": "reference/attnres_full_canon_abcd.md"
+  },
+  {
+   "source": "patterns/depth-width-reallocation.md",
+   "kind": "evidence",
+   "target": "reference/hydra.md"
+  },
+  {
+   "source": "patterns/depth-width-reallocation.md",
+   "kind": "related",
+   "target": "patterns/hashed-ngram-memory.md"
+  },
+  {
+   "source": "patterns/depth-width-reallocation.md",
+   "kind": "related",
+   "target": "pitfalls/anneal-reorders.md"
+  },
+  {
+   "source": "patterns/depth-width-reallocation.md",
+   "kind": "related",
+   "target": "recipes/calibrate-to-the-cost-anchor.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "evidence",
+   "target": "reference/attnres_full_canon_abcd.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "evidence",
+   "target": "reference/hydra.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "evidence",
+   "target": "reference/ngram_canon_attnres.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "related",
+   "target": "patterns/depth-width-reallocation.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "related",
+   "target": "pitfalls/bpb-core-divergence.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "related",
+   "target": "pitfalls/free-lookup-parameters.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "related",
+   "target": "pitfalls/optimizer-groups.md"
+  },
+  {
+   "source": "patterns/hashed-ngram-memory.md",
+   "kind": "related",
+   "target": "recipes/register-a-lookup-table.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/deltanet_hybrid.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/gdn.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/gdn_hybrid.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/gdn_hybrid_swa.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/gdn_hybrid_swa512.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/kda_hybrid.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/moba_hybrid.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "evidence",
+   "target": "reference/qsa_hybrid.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "related",
+   "target": "literature/hybrid-stacks.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "related",
+   "target": "patterns/linear-state-mixers.md"
+  },
+  {
+   "source": "patterns/hybrid-stacks.md",
+   "kind": "related",
+   "target": "patterns/sparse-attention.md"
+  },
+  {
+   "source": "patterns/kv-compression.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/kv-compression.md",
+   "kind": "evidence",
+   "target": "reference/gqa.md"
+  },
+  {
+   "source": "patterns/kv-compression.md",
+   "kind": "evidence",
+   "target": "reference/mla_nope_qknorm.md"
+  },
+  {
+   "source": "patterns/kv-compression.md",
+   "kind": "evidence",
+   "target": "reference/mla_qknorm.md"
+  },
+  {
+   "source": "patterns/kv-compression.md",
+   "kind": "evidence",
+   "target": "reference/mqa.md"
+  },
+  {
+   "source": "patterns/kv-compression.md",
+   "kind": "related",
+   "target": "recipes/calibrate-to-the-cost-anchor.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/deltanet.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/elu_qknorm.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/gdn.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/gla.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/gsa_qknorm.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/kda.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "evidence",
+   "target": "reference/retnet.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "related",
+   "target": "literature/linear-state-mixers.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "related",
+   "target": "patterns/hybrid-stacks.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "related",
+   "target": "pitfalls/anneal-reorders.md"
+  },
+  {
+   "source": "patterns/linear-state-mixers.md",
+   "kind": "related",
+   "target": "pitfalls/bpb-core-divergence.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "evidence",
+   "target": "reference/attnres.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "evidence",
+   "target": "reference/attnres_full_canon_abcd.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "evidence",
+   "target": "reference/ngram_canon_attnres.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "evidence",
+   "target": "reference/sconv_dynamic_out.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "evidence",
+   "target": "reference/sconv_out.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "related",
+   "target": "literature/depth-attention.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "patterns/local-convolution-mixing.md",
+   "kind": "related",
+   "target": "patterns/hashed-ngram-memory.md"
+  },
+  {
+   "source": "patterns/multi-stream-residual.md",
+   "kind": "evidence",
+   "target": "reference/hc.md"
+  },
+  {
+   "source": "patterns/multi-stream-residual.md",
+   "kind": "evidence",
+   "target": "reference/mhc.md"
+  },
+  {
+   "source": "patterns/multi-stream-residual.md",
+   "kind": "evidence",
+   "target": "reference/residual_standard.md"
+  },
+  {
+   "source": "patterns/multi-stream-residual.md",
+   "kind": "evidence",
+   "target": "reference/simplehc.md"
+  },
+  {
+   "source": "patterns/multi-stream-residual.md",
+   "kind": "related",
+   "target": "literature/hyper-connections.md"
+  },
+  {
+   "source": "patterns/multi-stream-residual.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "evidence",
+   "target": "reference/dsa.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "evidence",
+   "target": "reference/moba.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "evidence",
+   "target": "reference/nsa.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "evidence",
+   "target": "reference/qsa.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "evidence",
+   "target": "reference/seer.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "related",
+   "target": "literature/sparse-attention.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "related",
+   "target": "patterns/hybrid-stacks.md"
+  },
+  {
+   "source": "patterns/sparse-attention.md",
+   "kind": "related",
+   "target": "pitfalls/anneal-reorders.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "evidence",
+   "target": "reference/deeploop.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "evidence",
+   "target": "reference/dense_full.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "evidence",
+   "target": "reference/fixed_recursive.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "evidence",
+   "target": "reference/huginn.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "evidence",
+   "target": "reference/ouro.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "evidence",
+   "target": "reference/ut_act.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "related",
+   "target": "literature/looped.md"
+  },
+  {
+   "source": "patterns/weight-sharing-loops.md",
+   "kind": "related",
+   "target": "pitfalls/anneal-reorders.md"
+  },
+  {
+   "source": "pitfalls/anneal-reorders.md",
+   "kind": "related",
+   "target": "patterns/linear-state-mixers.md"
+  },
+  {
+   "source": "pitfalls/anneal-reorders.md",
+   "kind": "related",
+   "target": "patterns/sparse-attention.md"
+  },
+  {
+   "source": "pitfalls/anneal-reorders.md",
+   "kind": "related",
+   "target": "patterns/weight-sharing-loops.md"
+  },
+  {
+   "source": "pitfalls/anneal-reorders.md",
+   "kind": "related",
+   "target": "pitfalls/small-early-gaps.md"
+  },
+  {
+   "source": "pitfalls/bpb-core-divergence.md",
+   "kind": "related",
+   "target": "patterns/attention-output-gates.md"
+  },
+  {
+   "source": "pitfalls/bpb-core-divergence.md",
+   "kind": "related",
+   "target": "patterns/hashed-ngram-memory.md"
+  },
+  {
+   "source": "pitfalls/bpb-core-divergence.md",
+   "kind": "related",
+   "target": "patterns/linear-state-mixers.md"
+  },
+  {
+   "source": "pitfalls/early-gaps-shrink.md",
+   "kind": "related",
+   "target": "pitfalls/small-early-gaps.md"
+  },
+  {
+   "source": "pitfalls/early-gaps-shrink.md",
+   "kind": "related",
+   "target": "tables/proxy-fidelity.md"
+  },
+  {
+   "source": "pitfalls/free-lookup-parameters.md",
+   "kind": "related",
+   "target": "patterns/hashed-ngram-memory.md"
+  },
+  {
+   "source": "pitfalls/free-lookup-parameters.md",
+   "kind": "related",
+   "target": "pitfalls/bpb-core-divergence.md"
+  },
+  {
+   "source": "pitfalls/free-lookup-parameters.md",
+   "kind": "related",
+   "target": "recipes/register-a-lookup-table.md"
+  },
+  {
+   "source": "pitfalls/ledger-coverage.md",
+   "kind": "related",
+   "target": "recipes/calibrate-to-the-cost-anchor.md"
+  },
+  {
+   "source": "pitfalls/ledger-coverage.md",
+   "kind": "related",
+   "target": "recipes/routing-without-sort.md"
+  },
+  {
+   "source": "pitfalls/optimizer-groups.md",
+   "kind": "related",
+   "target": "recipes/register-a-lookup-table.md"
+  },
+  {
+   "source": "pitfalls/small-early-gaps.md",
+   "kind": "related",
+   "target": "pitfalls/anneal-reorders.md"
+  },
+  {
+   "source": "pitfalls/small-early-gaps.md",
+   "kind": "related",
+   "target": "pitfalls/early-gaps-shrink.md"
+  },
+  {
+   "source": "pitfalls/small-early-gaps.md",
+   "kind": "related",
+   "target": "recipes/paired-comparison.md"
+  },
+  {
+   "source": "pitfalls/small-early-gaps.md",
+   "kind": "related",
+   "target": "tables/proxy-fidelity.md"
+  },
+  {
+   "source": "recipes/calibrate-to-the-cost-anchor.md",
+   "kind": "related",
+   "target": "patterns/depth-width-reallocation.md"
+  },
+  {
+   "source": "recipes/calibrate-to-the-cost-anchor.md",
+   "kind": "related",
+   "target": "pitfalls/ledger-coverage.md"
+  },
+  {
+   "source": "recipes/identity-initialisation.md",
+   "kind": "related",
+   "target": "patterns/depth-attention-residual.md"
+  },
+  {
+   "source": "recipes/identity-initialisation.md",
+   "kind": "related",
+   "target": "patterns/hashed-ngram-memory.md"
+  },
+  {
+   "source": "recipes/identity-initialisation.md",
+   "kind": "related",
+   "target": "recipes/paired-comparison.md"
+  },
+  {
+   "source": "recipes/paired-comparison.md",
+   "kind": "related",
+   "target": "pitfalls/early-gaps-shrink.md"
+  },
+  {
+   "source": "recipes/paired-comparison.md",
+   "kind": "related",
+   "target": "pitfalls/small-early-gaps.md"
+  },
+  {
+   "source": "recipes/paired-comparison.md",
+   "kind": "related",
+   "target": "tables/proxy-fidelity.md"
+  },
+  {
+   "source": "recipes/register-a-lookup-table.md",
+   "kind": "related",
+   "target": "pitfalls/free-lookup-parameters.md"
+  },
+  {
+   "source": "recipes/register-a-lookup-table.md",
+   "kind": "related",
+   "target": "pitfalls/optimizer-groups.md"
+  },
+  {
+   "source": "recipes/routing-without-sort.md",
+   "kind": "related",
+   "target": "pitfalls/ledger-coverage.md"
+  },
+  {
+   "source": "reference/attnres.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/attnres_canon_abcd.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/attnres_full_canon_abcd.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/canon_depth_lab.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/circle.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/deeploop.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/deltanet.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/deltanet_hybrid.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/dense_full.md",
+   "kind": "related",
+   "target": "families/baseline.md"
+  },
+  {
+   "source": "reference/dsa.md",
+   "kind": "related",
+   "target": "families/sparse.md"
+  },
+  {
+   "source": "reference/elu_qknorm.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/fixed_recursive.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/gated_attention.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/gated_attention_headwise.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/gdn.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/gdn_hybrid.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/gdn_hybrid_swa.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/gdn_hybrid_swa512.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/gla.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/gqa.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/gsa_qknorm.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/hc.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/huginn.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/hydra.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/inkling_rel.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/kda.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/kda_hybrid.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/loopformer.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/mhc.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/mla_nope_qknorm.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/mla_qknorm.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/moba.md",
+   "kind": "related",
+   "target": "families/sparse.md"
+  },
+  {
+   "source": "reference/moba_hybrid.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/mor.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/mqa.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/msar.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/ngram_canon_attnres.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/nsa.md",
+   "kind": "related",
+   "target": "families/sparse.md"
+  },
+  {
+   "source": "reference/ouro.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/qsa.md",
+   "kind": "related",
+   "target": "families/sparse.md"
+  },
+  {
+   "source": "reference/qsa_hybrid.md",
+   "kind": "related",
+   "target": "families/hybrid.md"
+  },
+  {
+   "source": "reference/residual_standard.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/retnet.md",
+   "kind": "related",
+   "target": "families/linear.md"
+  },
+  {
+   "source": "reference/sconv_dynamic_out.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/sconv_out.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/seer.md",
+   "kind": "related",
+   "target": "families/sparse.md"
+  },
+  {
+   "source": "reference/simplehc.md",
+   "kind": "related",
+   "target": "families/residual.md"
+  },
+  {
+   "source": "reference/sssl.md",
+   "kind": "related",
+   "target": "families/others.md"
+  },
+  {
+   "source": "reference/ut_act.md",
+   "kind": "related",
+   "target": "families/looped.md"
+  },
+  {
+   "source": "reference/xsa.md",
+   "kind": "related",
+   "target": "families/others.md"
+  }
+ ]
+}

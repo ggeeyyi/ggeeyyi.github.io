@@ -1,0 +1,49 @@
+# AttnRes-Canon
+
+> Every block its own depth source, and short causal convolutions on every sublayer input, on q, k, v and in the MLP.
+
+`attnres_full_canon_abcd` · family **residual** · 23 layers, FFN 6144 · 1.36 B parameters · training cost +0.486% from the anchor
+
+## Mechanism
+
+- Full AttnRes: 23 depth groups of one block; zero-initialized pseudo-queries over the embedding and every block output
+- Canon-A/C: a 4-tap causal depthwise convolution with a residual on every attention and FFN input
+- Canon-B on q, k, v and Canon-D on the 6144-wide MLP hidden; all Canon weights start at zero
+
+Full AttnRes, one group per block, so each sublayer reads the embedding and every earlier block's output separately, with Canon layers at all four positions: on every sublayer input, on q, k and v, and in the MLP. Canon weights start at zero. The 138 Canon layers (six per block) add 1,271,808 parameters; calibrated to +0.486% of the shared budget at 23 layers / FFN 6144.
+
+## Limits of this implementation
+
+Found by an LLM agent with NextT-Gym in arena v1 (involvement L1) and selected on the dev split at a 2,000-update prefix with one seed. The gym's selection measured −0.00380 BPB against attnres at that prefix; the formal run measured −0.00244 periodic validation BPB against attnres at 46,875 updates. Both are single-seed observations. The Canon layers are eager PyTorch depthwise convolutions without fused kernels: in the gym trainer one update took 1.66 times attnres's time, a property of this implementation rather than of the method. Parameters, memory and speed are outcomes, not controls.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6578 | 3 of 45 |
+| CORE at update 46,875 | 35.99 | 3 of 45 |
+| BPB against Dense Baseline | −0.0067 | |
+| BPB against Standard Residual | −0.0135 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 0.8994 | 0.8413 | 0.8069 | 0.7875 | 0.7726 | 0.7589 | 0.6578 |
+| Gap to Dense | −0.0015 | −0.0036 | −0.0056 | −0.0073 | −0.0099 | −0.0108 | −0.0067 |
+
+Rank 4 at update 2,000, rank 3 at the end: **steady**. The learning-rate decay lowered BPB by 0.1011 (mean of all runs 0.1055).
+
+## Design patterns
+
+- [Attention output gates](../patterns/attention-output-gates.md)
+- [Depth attention residual](../patterns/depth-attention-residual.md)
+- [Depth and width reallocation](../patterns/depth-width-reallocation.md)
+- [Hashed n-gram memory](../patterns/hashed-ngram-memory.md)
+- [Local convolution mixing (Canon layers, ShortConv)](../patterns/local-convolution-mixing.md)
+
+## Sources
+
+- Paper: [Physics of Language Models: Part 4.1, Architecture Design and the Magic of Canon Layers](https://arxiv.org/abs/2512.17351)
+- Code: https://github.com/Interactive-Active-AI/NextTransformer/blob/main/nexttransformer/methods/attnres_full_canon_abcd/__init__.py
+- Records: `results/methods/attnres_full_canon_abcd.json`, `results/runs/attnres_full_canon_abcd.json`

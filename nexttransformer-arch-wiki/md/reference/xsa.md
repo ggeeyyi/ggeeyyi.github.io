@@ -1,0 +1,40 @@
+# XSA · Exclusive Self Attention
+
+> Project each attention output orthogonal to its current effective value.
+
+`xsa` · family **others** · 23 layers, FFN 6144 · 1.36 B parameters · training cost +0.067% from the anchor
+
+## Mechanism
+
+- Causal softmax includes self; per-head z = y - dot(y, normalize(v)) normalize(v)
+- Projection uses the effective attention value, with FP32 arithmetic for half-precision inputs
+- No added parameters; shared RoPE, QK normalization, value embeddings and optimizer
+
+Exclusive Self Attention (paper Equation 2 and Algorithm 1) after ordinary full causal attention. Each head projects the attention output orthogonal to its own current-token effective value, including gated value embeddings. The self key remains in softmax. Retains RoPE and the shared QK normalization, scaling, residual shell and optimizer. No added parameters or custom kernel.
+
+## Limits of this implementation
+
+Single seed 42; fixed-compute mechanism adaptation, not the source model's complete training recipe. CORE left truncation removes BOS and affects SQuAD interpretation; only original protocol scores are published. The 64-rank execution layout is registered in the run audit.
+
+## Result
+
+| | Value | Rank |
+|---|---:|---:|
+| Final validation BPB | 0.6641 | 15 of 45 |
+| CORE at update 46,875 | 31.73 | 28 of 45 |
+| BPB against Dense Baseline | −0.0004 | |
+
+## Curve
+
+| Update | 500 | 1,000 | 2,000 | 4,000 | 8,000 | 16,000 | 46,875 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation BPB | 0.9018 | 0.8449 | 0.8116 | 0.7932 | 0.7818 | 0.7696 | 0.6641 |
+| Gap to Dense | +0.0009 | +0.0000 | −0.0009 | −0.0017 | −0.0007 | −0.0001 | −0.0004 |
+
+Rank 14 at update 2,000, rank 15 at the end: **steady**. The learning-rate decay lowered BPB by 0.1055 (mean of all runs 0.1055).
+
+## Sources
+
+- Paper: [Exclusive Self Attention](https://arxiv.org/abs/2603.09078v1)
+- Code: https://github.com/Interactive-Active-AI/NextTransformer/blob/main/nexttransformer/methods/xsa/__init__.py
+- Records: `results/methods/xsa.json`, `results/runs/xsa.json`
