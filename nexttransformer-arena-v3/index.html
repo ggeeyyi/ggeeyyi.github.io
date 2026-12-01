@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="NextTransformer 自动研究竞技场 Arena v3 的设计提案：与 Arena v2 逐项对比，说明评估阶梯、搜索状态、预算结构、规则和 harness 迭代五处改动，以及它们依据的 v2 研究会话结果和外部自动研究系统。">
+<title>Arena v3 设计提案</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235746c9'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+:root { color-scheme: light; }
+
+/* 版式沿用 Arena v2 设计图解：规格书式的单栏长页，顶部分节导航。全页用两种身份色：v2 是石板灰，v3 是紫色。 */
+:root {
+  --bg: #F3F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #E9EDF1;
+  --ink: #15202B;
+  --ink-2: #44515E;
+  --ink-3: #5F6B77;
+  --line: #D5DCE3;
+  --line-2: #B9C3CD;
+  --accent: #5746C9;          /* v3 */
+  --accent-tint: #ECEAFB;
+  --v2: #586675;              /* v2 */
+  --v2-tint: #E9EDF1;
+  --mute: #A9B4BF;            /* 图里的参照项 */
+  --pool-a: #2A78D6;  --pool-a-tint: #E6F0FB;   /* 自由 */
+  --pool-b: #EB6834;  --pool-b-tint: #FDEEE7;   /* 探索专款 */
+  --pool-c: #1BAF7A;  --pool-c-tint: #E3F6EE;   /* 确认 */
+  --warn: #8A5700;    --warn-tint: #FBF1DC;  --warn-line: #E5C98A;
+  --on-fill: #FFFFFF;
+  --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans SC", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161B; --surface: #1A2027; --surface-2: #232B34;
+    --ink: #E8ECF0; --ink-2: #B4BEC8; --ink-3: #8F9BA7; --line: #323C47; --line-2: #46525F;
+    --accent: #A49BF2; --accent-tint: #2A2750;
+    --v2: #9AA9B8; --v2-tint: #232B34; --mute: #5B6876;
+    --pool-a: #3987E5; --pool-a-tint: #15273D;
+    --pool-b: #E26A38; --pool-b-tint: #38221A;
+    --pool-c: #1FAE7C; --pool-c-tint: #12332A;
+    --warn: #E3B659; --warn-tint: #352B13; --warn-line: #6B5520;
+    --on-fill: #FFFFFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161B; --surface: #1A2027; --surface-2: #232B34;
+  --ink: #E8ECF0; --ink-2: #B4BEC8; --ink-3: #8F9BA7; --line: #323C47; --line-2: #46525F;
+  --accent: #A49BF2; --accent-tint: #2A2750;
+  --v2: #9AA9B8; --v2-tint: #232B34; --mute: #5B6876;
+  --pool-a: #3987E5; --pool-a-tint: #15273D;
+  --pool-b: #E26A38; --pool-b-tint: #38221A;
+  --pool-c: #1FAE7C; --pool-c-tint: #12332A;
+  --warn: #E3B659; --warn-tint: #352B13; --warn-line: #6B5520;
+  --on-fill: #FFFFFF;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+.wrap {
+  max-width: 1080px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: clamp(32px, 5.2vw, 48px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(24px, 3.2vw, 30px); font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+h4 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--ink-3); font-family: var(--font-body); }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; overflow-wrap: anywhere; }
+code { background: var(--surface-2); padding: 0.08em 0.36em; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+.swipe { display: none; }
+@media (max-width: 860px) { .swipe { display: inline; } }
+.lede { max-width: 42em; color: var(--ink-2); }
+.scroll-x { overflow-x: auto; }
+.body-p { max-width: 46em; margin-top: 14px; }
+
+/* 页头 */
+header.top { padding-block: 44px 28px; }
+.kicker { font-size: 13px; letter-spacing: 0.08em; color: var(--ink-3); font-weight: 500; margin-bottom: 10px; }
+header.top .lede { margin-top: 16px; font-size: 17px; }
+.contrast { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 28px; }
+.contrast > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+.contrast .v3 { border-color: var(--accent); }
+.ver { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.ver small { font-family: var(--font-body); font-weight: 400; color: var(--ink-3); font-size: 13px; margin-left: 8px; }
+.ver i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; background: var(--v2); }
+.v3 .ver i, .ver.v3 i { background: var(--accent); }
+.contrast p { color: var(--ink-2); font-size: 15px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 28px; margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.facts div { min-width: 0; }
+.facts dt { font-size: 12px; letter-spacing: 0.06em; color: var(--ink-3); }
+.facts dd { margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; }
+
+/* 导航 */
+nav.sections { background: var(--bg); border-block: 1px solid var(--line); z-index: 5; }
+nav.sections ul { list-style: none; margin: 0; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px 4px; }
+nav.sections a { display: block; padding: 4px 12px; border-radius: 999px; font-size: 14px; color: var(--ink-2); text-decoration: none; }
+nav.sections a:hover { background: var(--surface-2); color: var(--ink); }
+@media (min-width: 860px) { nav.sections { position: sticky; top: env(safe-area-inset-top, 0px); } }
+
+/* 分节 */
+section { padding-block: 52px 8px; scroll-margin-top: 56px; }
+section .wrap > .lede { margin-top: 12px; }
+.eyebrow { font-size: 13px; letter-spacing: 0.08em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+main .block { margin-top: 28px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cols > * { min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
+.card.v3 { border-color: var(--accent); }
+.card > p { color: var(--ink-2); font-size: 15px; margin-top: 8px; }
+ul.plain { margin: 8px 0 0; padding-left: 1.15em; font-size: 15px; }
+ul.plain li { margin-block: 4px; }
+ul.plain li::marker { color: var(--ink-3); }
+ul.plain b { font-weight: 600; }
+.note { font-size: 14px; color: var(--ink-3); margin-top: 10px; max-width: 52em; }
+.callout { background: var(--warn-tint); border: 1px solid var(--warn-line); border-radius: 10px; padding: 16px 20px; font-size: 15px; }
+.callout h3 { color: var(--warn); font-size: 16px; }
+figure { margin: 0; }
+figcaption { font-size: 14px; color: var(--ink-3); margin-top: 10px; max-width: 52em; }
+figcaption b { color: var(--ink-2); font-weight: 600; }
+.figbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.tag { font-size: 11.5px; line-height: 1.5; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; display: inline-block; }
+.tag.new { border-color: var(--accent); color: var(--ink); background: var(--accent-tint); }
+.pill { display: inline-block; font-size: 12.5px; line-height: 1.6; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.pill.done { border-color: var(--pool-c); background: var(--pool-c-tint); color: var(--ink); }
+.pill.plan { border-color: var(--accent); background: var(--accent-tint); color: var(--ink); }
+.pill.open { border-color: var(--warn-line); background: var(--warn-tint); color: var(--ink); }
+
+/* 入场动效：只在有脚本且未要求减少动效时启用，结束状态就是完整的静态图 */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  html.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  html.js .reveal.in { opacity: 1; transform: none; }
+  html.js .dots i { opacity: 0; transform: scale(.2); transition: opacity .25s ease, transform .25s ease; }
+  html.js .reveal.in .dots i { opacity: 1; transform: none; }
+  html.js .seg > span { transform: scaleX(0); transform-origin: left center; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  html.js .reveal.in .seg > span { transform: none; }
+  html.js .dp-mark { opacity: 0; transition: opacity .4s ease .15s; }
+  html.js .reveal.in .dp-mark { opacity: 1; }
+  html.js .lr .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s ease .1s; }
+  html.js .reveal.in .lr .draw { stroke-dashoffset: 0; }
+  html.js .lr .late { opacity: 0; transition: opacity .4s ease .9s; }
+  html.js .reveal.in .lr .late { opacity: 1; }
+}
+
+/* 图 1：两条研究回路。桌面端两栏按行对齐，窄屏上下排列 */
+.loops { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(9, auto); column-gap: 16px; }
+.loop { display: grid; grid-row: 1 / span 9; grid-template-rows: subgrid; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.loop.v3 { border-color: var(--accent); }
+.loop .ver { margin-bottom: 12px; font-size: 16px; }
+.lnode { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 10px 14px; background: var(--surface); min-width: 0; }
+.lnode > b { font-family: var(--font-display); font-size: 15.5px; font-weight: 600; display: block; }
+.lnode > small { color: var(--ink-2); font-size: 13.5px; line-height: 1.55; display: block; }
+.lnode.ghost { border-style: dashed; background: transparent; }
+.lnode.ghost > b { color: var(--ink-2); font-weight: 500; }
+.lnode.newnode { border-color: var(--accent); background: var(--accent-tint); }
+.parts { list-style: none; margin: 8px 0 2px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.parts li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; padding: 5px 10px; border-radius: 6px; background: var(--surface-2); }
+.parts li.new { background: var(--accent-tint); }
+.ledge { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--ink-2); padding-block: 4px; min-height: 46px; text-align: left; }
+.ledge svg { flex: none; width: 12px; height: 36px; stroke: var(--ink-3); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) {
+  .loops { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 16px; }
+  .loop { grid-row: auto; grid-template-rows: none; }
+}
+
+/* 表格 */
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-top: 1px solid var(--line); }
+thead th { border-top: 0; font-size: 13px; letter-spacing: 0.05em; color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+tbody th { font-weight: 600; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; }
+.tablebox.scroll-x table { min-width: 640px; }
+.tcap { font-size: 14px; color: var(--ink-3); margin-bottom: 10px; }
+.tcap b { color: var(--ink-2); font-weight: 600; }
+@media (max-width: 700px) {
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; width: auto; }
+  table.stack tr { border-top: 1px solid var(--line); padding-block: 12px; }
+  table.stack tr:first-child { border-top: 0; }
+  table.stack tbody th, table.stack td { border-top: 0; padding: 3px 10px; white-space: normal; text-align: left; }
+  table.stack tbody th { font-family: var(--font-display); font-size: 16px; }
+  table.stack td::before { content: attr(data-label); display: block; font-size: 12px; letter-spacing: 0.06em; color: var(--ink-3); }
+  table.stack td.r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  table.stack td.r::before { font-size: 13.5px; letter-spacing: 0; }
+}
+table.cmp tbody th { width: 8.5em; }
+table.cmp td { width: 42%; }
+table.cmp td.v3c { background: var(--accent-tint); }
+@media (min-width: 761px) { table.cmp.wide tbody th { width: 15em; } table.cmp.wide td { width: 36%; } }
+table.cmp thead th.v3h { color: var(--ink); }
+@media (max-width: 760px) {
+  table.cmp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.cmp, table.cmp tbody, table.cmp tr, table.cmp th, table.cmp td { display: block; width: auto; }
+  table.cmp tr { border-top: 1px solid var(--line); padding-block: 12px; }
+  table.cmp tr:first-child { border-top: 0; }
+  table.cmp tbody th, table.cmp td { border-top: 0; padding: 4px 10px; }
+  table.cmp tbody th { font-family: var(--font-display); font-size: 16px; }
+  table.cmp td::before { content: attr(data-label); display: block; font-size: 12px; letter-spacing: 0.06em; color: var(--ink-3); }
+  table.cmp td.v3c { border-radius: 8px; padding-block: 8px; margin-top: 6px; }
+}
+
+/* 四个数字 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+.stat .v { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; }
+.stat .v small { font-size: 20px; font-weight: 600; color: var(--ink-3); }
+.stat .l { margin-top: 8px; font-size: 14.5px; color: var(--ink-2); line-height: 1.6; }
+
+/* 图 2、图 5：按架构族分行的格子 */
+.grid3 { display: grid; grid-template-columns: minmax(150px, 1.05fr) 1fr 1.9fr; }
+.grid3 > div { padding: 12px 12px; border-top: 1px solid var(--line); min-width: 0; }
+.grid3 > .gh { border-top: 0; font-size: 13px; letter-spacing: 0.05em; color: var(--ink-3); font-weight: 600; padding-block: 4px 10px; }
+.fam b { font-weight: 600; display: block; line-height: 1.4; }
+.fam small { display: block; color: var(--ink-3); font-size: 13px; line-height: 1.5; margin-top: 2px; }
+.fam .best { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cnt { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.3; }
+.cnt.zero { color: var(--ink-3); font-weight: 500; }
+.dots { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 8px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--v2); display: block; }
+@media (max-width: 620px) {
+  .grid3 { grid-template-columns: minmax(96px, 0.9fr) 1fr 1.6fr; }
+  .grid3 > div { padding: 10px 6px; }
+  .grid3 > .gh { font-size: 12px; letter-spacing: 0; }
+  .fam b { font-size: 14px; } .fam small { font-size: 12px; }
+  .dots i { width: 6px; height: 6px; }
+}
+.slot { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; line-height: 1.5; background: var(--surface); height: 100%; }
+.slot b { display: block; font-family: var(--font-display); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slot.empty { border-style: dashed; color: var(--ink-3); background: transparent; }
+.slot.empty b { font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--ink-3); }
+.fam .isle-m { display: none; color: var(--accent); }
+.grid4 { display: grid; grid-template-columns: minmax(140px, 1.1fr) 1fr 1fr minmax(120px, 0.9fr); }
+.grid4 > div { padding: 10px 10px; border-top: 1px solid var(--line); min-width: 0; }
+.grid4 > .gh { border-top: 0; font-size: 13px; letter-spacing: 0.05em; color: var(--ink-3); font-weight: 600; padding-block: 4px 10px; }
+.isle { font-size: 13.5px; color: var(--ink-2); }
+.isle .pill { margin-bottom: 4px; }
+@media (max-width: 700px) {
+  .grid4 { grid-template-columns: minmax(96px, 0.9fr) 1fr 1fr; }
+  .grid4 > .gh.g4, .grid4 > .isle { display: none; }
+  .grid4 > div { padding: 8px 5px; }
+  .grid4 > .gh { font-size: 12px; letter-spacing: 0; }
+  .slot { padding: 6px 7px; font-size: 12.5px; } .slot b { font-size: 14.5px; }
+  .fam .isle-m { display: block; }
+}
+
+/* 成因 */
+ol.causes { list-style: none; counter-reset: c; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+ol.causes > li { counter-increment: c; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+ol.causes h3::before { content: counter(c); display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 10px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+ol.causes p { font-size: 15px; color: var(--ink-2); }
+ol.causes .fix { margin-top: auto; padding-top: 6px; font-size: 13.5px; color: var(--ink-3); }
+ol.causes .fix a { font-weight: 500; }
+
+/* 图 3：点图，对数刻度 */
+.dp { --lab: 190px; }
+.dp-row { display: grid; grid-template-columns: var(--lab) 1fr; align-items: center; min-height: 52px; }
+.dp-name { font-size: 14.5px; padding-right: 12px; line-height: 1.4; }
+.dp-name small { display: block; color: var(--ink-3); font-size: 12.5px; }
+.dp-track { position: relative; height: 52px; margin-right: 70px; background:
+  linear-gradient(var(--line), var(--line)) 0 0 / 1px 100% no-repeat,
+  linear-gradient(var(--line), var(--line)) 33.333% 0 / 1px 100% no-repeat,
+  linear-gradient(var(--line), var(--line)) 66.667% 0 / 1px 100% no-repeat,
+  linear-gradient(var(--line), var(--line)) 100% 0 / 1px 100% no-repeat; }
+.dp-mark { position: absolute; top: 50%; left: var(--p); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--mute); box-shadow: 0 0 0 2px var(--surface); }
+.dp-mark.range { width: auto; right: calc(100% - var(--q)); margin-left: -6px; margin-right: -6px; border-radius: 6px; background: var(--v2); }
+.dp-val { position: absolute; top: 50%; left: var(--q, var(--p)); transform: translate(14px, -50%); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dp-row.hl .dp-name { font-weight: 600; }
+.dp-axis { display: grid; grid-template-columns: var(--lab) 1fr; }
+.dp-axis > div:last-child { position: relative; height: 24px; margin-right: 70px; border-top: 1px solid var(--line-2); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dp-axis span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
+.dp-axis span:first-child { transform: none; }
+.dp-axt { font-size: 12.5px; color: var(--ink-3); text-align: right; margin: 2px 70px 0 0; }
+@media (max-width: 620px) {
+  .dp-row, .dp-axis { grid-template-columns: 1fr; }
+  .dp-row { padding-top: 8px; }
+  .dp-name small { display: inline; margin-left: 6px; }
+  .dp-row { min-height: 0; } .dp-track { height: 30px; margin-right: 58px; } .dp-axis > div:last-child, .dp-axt { margin-right: 58px; } .dp-axis > div:first-child { display: none; }
+}
+
+/* 图 4：学习率调度 */
+.lr-pair { display: grid; grid-template-columns: 540fr 400fr; gap: 0 8px; align-items: start; }
+svg.lr { display: block; width: 100%; height: auto; font-family: var(--font-body); }
+.lr .axis { stroke: var(--line-2); stroke-width: 1; fill: none; }
+.lr .grid { stroke: var(--line); stroke-width: 1; }
+.lr .tick { font-size: 13px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lr .ttl { font-size: 14.5px; font-weight: 600; fill: var(--ink); }
+.lr .lab { font-size: 13.5px; fill: var(--ink-2); }
+.lr .lab.strong, .lr .lab .strong { fill: var(--ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .lr-pair { grid-template-columns: 1fr; row-gap: 20px; }
+  .lr-a .tick { font-size: 18px; } .lr-a .lab { font-size: 19px; } .lr-a .ttl { font-size: 20px; }
+  .lr-b .tick { font-size: 15px; } .lr-b .lab { font-size: 15.5px; } .lr-b .ttl { font-size: 16.5px; }
+}
+.lr .sched { stroke: var(--v2); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.lr .branch { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.lr .win { fill: var(--v2); opacity: .22; }
+.lr .lead { stroke: var(--ink-3); stroke-width: 1; fill: none; }
+.lr .m2 { fill: var(--v2); stroke: var(--surface); stroke-width: 2; }
+.lr .m3 { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.legend-row span { display: inline-flex; align-items: center; gap: 8px; }
+.legend-row i { width: 18px; height: 3px; border-radius: 2px; background: var(--v2); flex: none; }
+.legend-row i.k3 { background: var(--accent); }
+.legend-row i.kw { height: 12px; width: 12px; border-radius: 3px; opacity: .3; }
+.legend-row i.sq { width: 12px; height: 12px; border-radius: 3px; }
+
+/* 阶梯 */
+ol.rungs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: end; }
+ol.rungs > li { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 10px; padding: 14px 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+ol.rungs > li:nth-child(1) { min-height: 250px; }
+ol.rungs > li:nth-child(2) { min-height: 274px; }
+ol.rungs > li:nth-child(3) { min-height: 298px; }
+ol.rungs > li:nth-child(4) { min-height: 322px; }
+ol.rungs > li:nth-child(5) { min-height: 346px; border-top-color: var(--v2); }
+.rungs .rid { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; }
+.rungs h3 { font-size: 16px; }
+.rungs p { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.rungs .cost { font-size: 13px; font-weight: 600; }
+.rungs .was { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); line-height: 1.55; }
+.rungs .was b { color: var(--v2); font-weight: 600; }
+@media (max-width: 980px) {
+  ol.rungs { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: stretch; }
+  ol.rungs > li:nth-child(n) { min-height: 0; }
+}
+.kv { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 14.5px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; min-width: 0; }
+ul.checks { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+ul.checks li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14.5px; }
+ul.checks li:first-child { border-top: 0; padding-top: 0; }
+ul.checks small { grid-column: 1 / -1; color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+/* 图 6：候选列表与想法树 */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.pair > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.pair > .v3 { border-color: var(--accent); }
+ul.cands { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+ul.cands li { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; line-height: 1.5; }
+ul.cands li small { display: block; color: var(--ink-3); font-size: 12.5px; }
+ul.ideas { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.ideas > li { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 9px 12px; }
+ul.ideas > li.closed { border-style: dashed; }
+.idea-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.idea-head b { font-size: 14.5px; font-weight: 600; }
+.tries { display: flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 12.5px; color: var(--ink-3); }
+.tries i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line-2); flex: none; }
+.tries i.on { background: var(--mute); border-color: var(--mute); }
+.tries i.best { background: var(--accent); border-color: var(--accent); }
+.tries span { margin-left: 6px; }
+
+/* 图 7：预算条 */
+.budget { display: flex; flex-direction: column; gap: 22px; }
+.brow h3 { font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.brow h3 small { font-family: var(--font-body); font-weight: 400; color: var(--ink-3); font-size: 13.5px; }
+.seg { display: flex; gap: 2px; height: 28px; margin-top: 10px; }
+.seg > span { display: flex; align-items: center; padding-left: 10px; color: var(--on-fill); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 4px; min-width: 0; }
+.seg .s-v2 { background: var(--v2); }
+.seg .s-a { background: var(--pool-a); } .seg .s-b { background: var(--pool-b); } .seg .s-c { background: var(--pool-c); }
+:root[data-theme="dark"] .seg .s-v2 { color: #12161B; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg .s-v2 { color: #12161B; } }
+.keys { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 24px; font-size: 14.5px; }
+.keys li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; align-items: start; min-width: 0; }
+.keys i { width: 12px; height: 12px; border-radius: 3px; margin-top: 7px; }
+.keys b { font-weight: 600; }
+.keys span { color: var(--ink-2); }
+.k-v2 { background: var(--v2); } .k-a { background: var(--pool-a); } .k-b { background: var(--pool-b); } .k-c { background: var(--pool-c); }
+
+/* 图 8：会话之间 */
+.isles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.isles > div { border: 1.5px solid var(--line-2); border-radius: 8px; padding: 10px 12px; font-size: 14px; min-width: 0; }
+.isles b { display: block; font-family: var(--font-display); font-size: 15px; }
+.isles small { color: var(--ink-2); font-size: 13px; }
+@media (max-width: 620px) { .isles { grid-template-columns: 1fr 1fr; } }
+.flowdown { display: flex; justify-content: center; }
+.flowdown .ledge { min-height: 50px; }
+.hub { border: 1.5px solid var(--accent); background: var(--accent-tint); border-radius: 8px; padding: 12px 16px; text-align: center; }
+.hub b { font-family: var(--font-display); font-size: 16px; display: block; }
+.hub small { color: var(--ink-2); font-size: 13.5px; }
+
+/* 边界 */
+.bounds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px 32px; }
+.bounds li { min-width: 0; border-top: 2px solid var(--ink); padding-top: 12px; }
+.bounds b { display: block; font-family: var(--font-display); font-size: 17px; margin-bottom: 4px; }
+.bounds span { color: var(--ink-2); font-size: 15px; }
+.bounds cite { display: block; font-style: normal; font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+
+/* 步骤 */
+ol.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+ol.steps > li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 20px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+ol.steps > li h3::before { content: counter(step); display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 10px; border-radius: 50%; background: var(--accent-tint); color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+ol.steps p { font-size: 15px; color: var(--ink-2); }
+ol.steps .need { margin-top: auto; }
+
+.sources { columns: 2 320px; column-gap: 32px; margin: 16px 0 0; padding-left: 1.15em; font-size: 14.5px; }
+.sources li { break-inside: avoid; margin-block: 4px; }
+footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">NextTransformer · 自动研究竞技场</p>
+    <h1>Arena v3 设计提案</h1>
+    <p class="lede">Arena v2 让 agent 在 Gym 里自己搜索语言模型架构。头一批研究会话跑完后，223 个候选全部建在同一个主干上。这份提案说明这个结果从哪里来，并给出 v3 的改法：agent 仍然是一个自由的长会话，要改的是它所处的环境，也就是评估方式、搜索状态和预算结构。</p>
+
+    <div class="contrast">
+      <div>
+        <span class="ver"><i></i>Arena v2<small>agent 加训练接口</small></span>
+        <p>Gym 负责训练、计费和打分。怎么搜索完全交给 agent，搜索过程只存在于它的上下文里。目标是超过已发布的最好成绩，只交一个方案。</p>
+      </div>
+      <div class="v3">
+        <span class="ver"><i></i>Arena v3<small>提案</small></span>
+        <p>Gym 多做三件事：给出校准过的多级评估，保存想法和各类架构的最好成绩，把一部分预算留给当前最优主干以外的方向。训练协议不变。</p>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div><dt>状态</dt><dd>提案草稿，未被项目采纳</dd></div>
+      <div><dt>依据</dt><dd>v2 的 6 个研究会话和 3 次正式训练；6 类自动研究系统和 5 项对照研究</dd></div>
+      <div><dt>不变的部分</dt><dd>训练协议、数据、训练成本上限、CORE-22 排名</dd></div>
+      <div><dt>相关页面</dt><dd><a href="../nexttransformer-arena-v2/">Arena v2 设计图解</a> · 2026-12-01</dd></div>
+    </dl>
+  </div>
+</header>
+
+<nav class="sections" aria-label="页面分节">
+  <div class="wrap">
+    <ul>
+      <li><a href="#overview">总览</a></li>
+      <li><a href="#problems">v2 的结果与成因</a></li>
+      <li><a href="#ladder">评估阶梯</a></li>
+      <li><a href="#state">搜索状态</a></li>
+      <li><a href="#budget">预算与评分</a></li>
+      <li><a href="#rules">规则</a></li>
+      <li><a href="#mini">harness 迭代</a></li>
+      <li><a href="#basis">设计依据</a></li>
+      <li><a href="#rollout">落地顺序</a></li>
+      <li><a href="#sources">来源</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<section id="overview">
+  <div class="wrap">
+    <h2>总览：两条研究回路</h2>
+    <p class="lede">两边的 agent、训练协议和正式训练都一样，差别在 Gym 这一层。v2 的 Gym 只回答一个问题：这个候选训到第 N 步时成绩是多少。v3 的 Gym 还保存搜索状态，并规定预算怎么花。</p>
+
+    <figure class="block reveal">
+      <div class="loops">
+        <div class="loop">
+          <span class="ver"><i></i>Arena v2</span>
+          <div class="lnode"><b>Agent</b><small>一个长会话。搜索到哪一步、试过什么，只记在它的上下文里</small></div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>22 个 Gym 操作</div>
+          <div class="lnode"><b>Gym</b>
+            <ul class="parts">
+              <li>训练、计费、打分</li>
+              <li>一个研究额度</li>
+              <li>一个执行槽</li>
+            </ul>
+          </div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>job 结束时返回一个 dev BPB</div>
+          <div class="lnode"><b>一个提交</b><small>冻结一个候选</small></div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>从头训练</div>
+          <div class="lnode"><b>正式训练</b><small>46,875 步，按 CORE-22 上榜</small></div>
+          <div class="lnode ghost" style="margin-top:12px"><b>会话结束后，搜索过程不留给下一个会话</b></div>
+        </div>
+        <div class="loop v3">
+          <span class="ver v3"><i></i>Arena v3（提案）</span>
+          <div class="lnode"><b>Agent</b><small>仍是一个长会话，不加外层搜索控制器</small></div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>原有操作，加想法、台账和归档的读写</div>
+          <div class="lnode"><b>Gym</b>
+            <ul class="parts">
+              <li>训练、计费、打分</li>
+              <li class="new">评估阶梯 R0 到 R4，附噪声范围<span class="tag new">新增</span></li>
+              <li class="new">想法树和生态位归档<span class="tag new">新增</span></li>
+              <li class="new">三个预算池<span class="tag new">新增</span></li>
+              <li class="new">多个执行槽<span class="tag new">新增</span></li>
+            </ul>
+          </div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>job 内多点 dev BPB，加退火后的读数</div>
+          <div class="lnode"><b>一个主候选，加其他格的候选</b><small>主候选在预注册时声明</small></div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>主候选从头训练</div>
+          <div class="lnode"><b>正式训练</b><small>46,875 步，按 CORE-22 上榜</small></div>
+          <div class="lnode newnode" style="margin-top:12px"><b>归档快照留给下一批会话</b><small>每类架构的最好成绩，加上这一批的经验记录</small></div>
+        </div>
+      </div>
+      <figcaption><b>图 1.</b> v2 与 v3 的研究回路。dev BPB 是在 dev 划分上测的 bits per byte，越低越好。生态位指按架构类型划出的格子，每格只和自己比。</figcaption>
+    </figure>
+
+    <div class="block">
+      <p class="tcap"><b>表 1.</b> 逐项对比</p>
+      <div class="tablebox">
+        <table class="cmp">
+          <thead><tr><th></th><th>Arena v2</th><th class="v3h">Arena v3（提案）</th></tr></thead>
+          <tbody>
+            <tr><th>目标</th><td data-label="Arena v2">超过已发布的最好成绩</td><td class="v3c" data-label="Arena v3">改进归档里任何一格，另选一个候选上榜</td></tr>
+            <tr><th>研究信号</th><td data-label="Arena v2">学习率不变的短前缀上的 dev BPB，job 结束时给一个数</td><td class="v3c" data-label="Arena v3">五级评估阶梯。排名级带一段短退火，job 内可以多点读数</td></tr>
+            <tr><th>判定依据</th><td data-label="Arena v2">没有噪声估计</td><td class="v3c" data-label="Arena v3">每一级公布噪声 σ，差距超过 max(2σ, ε) 才算数</td></tr>
+            <tr><th>基线</th><td data-label="Arena v2">每个会话自己重跑，占预算 5% 到 10%</td><td class="v3c" data-label="Arena v3">每个架构族的 anchor 曲线预先算好，免费读取</td></tr>
+            <tr><th>搜索状态</th><td data-label="Arena v2">在 agent 的上下文里。Gym 只有候选和 job 的编号</td><td class="v3c" data-label="Arena v3">Gym 保存想法树、生态位归档和台账</td></tr>
+            <tr><th>预算</th><td data-label="Arena v2">一个额度，自由支配</td><td class="v3c" data-label="Arena v3">三个池：自由、探索专款、确认</td></tr>
+            <tr><th>并发</th><td data-label="Arena v2">一个执行槽</td><td class="v3c" data-label="Arena v3">多个槽，候选和对照可以同时跑</td></tr>
+            <tr><th>会话之间</th><td data-label="Arena v2">互相独立，只共享已发布的正式结果</td><td class="v3c" data-label="Arena v3">共享归档快照和上一批的经验记录</td></tr>
+            <tr><th>提交</th><td data-label="Arena v2">一个候选</td><td class="v3c" data-label="Arena v3">一个预注册的主候选，其他格的候选进归档</td></tr>
+            <tr><th>harness 的改进</th><td data-label="Arena v2">一次试验要几天，每种配置只跑一次</td><td class="v3c" data-label="Arena v3">先在分钟级的小环境里对照，每种配置至少三次</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">anchor 指某一族里已知最好的方法，用作对照。harness 指 agent 之外的那层环境和流程。</p>
+    </div>
+  </div>
+</section>
+
+<section id="problems">
+  <div class="wrap">
+    <h2>v2 的结果与成因</h2>
+    <p class="lede">头一批的 6 个研究会话共登记了 223 个候选，其中 3 个方案做了正式训练。四个数字概括了结果。</p>
+
+    <div class="stats block reveal">
+      <div class="stat"><div class="v">223 <small>/ 223</small></div><div class="l">候选保留 softmax 注意力和 AttnRes 一类的跨层残差主干</div></div>
+      <div class="stat"><div class="v">162 <small>/ 223</small></div><div class="l">候选加了哈希 n-gram 查表记忆，6 个会话里有 5 个走到这里</div></div>
+      <div class="stat"><div class="v">7 到 11</div><div class="l">每个会话实际训练过的候选数</div></div>
+      <div class="stat"><div class="v">1 <small>/ 3</small></div><div class="l">正式训练后还保住领先的方案</div></div>
+    </div>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="grid3">
+          <div class="gh">架构族</div><div class="gh">不带查表记忆</div><div class="gh">带查表记忆</div>
+
+          <div class="fam"><b>residual</b><small>AttnRes、MSAR 一类的跨层残差主干</small><small class="best">已发布最好 0.6578</small></div>
+          <div><span class="cnt num">61</span><div class="dots" data-dots="61" role="img" aria-label="61 个候选"></div></div>
+          <div><span class="cnt num">162</span><div class="dots" data-dots="162" role="img" aria-label="162 个候选"></div></div>
+
+          <div class="fam"><b>hybrid</b><small class="best">已发布最好 0.6620</small></div>
+          <div><span class="cnt zero">0</span></div><div><span class="cnt zero">0</span></div>
+
+          <div class="fam"><b>linear</b><small class="best">已发布最好 0.6644</small></div>
+          <div><span class="cnt zero">0</span></div><div><span class="cnt zero">0</span></div>
+
+          <div class="fam"><b>dense</b><small>标准残差</small><small class="best">已发布最好 0.6645</small></div>
+          <div><span class="cnt zero">0</span></div><div><span class="cnt zero">0</span></div>
+
+          <div class="fam"><b>sparse</b><small class="best">已发布最好 0.6651</small></div>
+          <div><span class="cnt zero">0</span></div><div><span class="cnt zero">0</span></div>
+
+          <div class="fam"><b>looped</b><small class="best">已发布最好 0.6757</small></div>
+          <div><span class="cnt zero">0</span></div><div><span class="cnt zero">0</span></div>
+        </div>
+      </div>
+      <figcaption><b>图 2.</b> 223 个候选的位置，一个点是一个候选。族名下面是会话开始时该族已发布的最好验证 BPB。</figcaption>
+    </figure>
+
+    <div class="block">
+      <p class="tcap"><b>表 2.</b> 研究阶段的领先与正式训练的结果，对照是 AttnRes-Canon</p>
+      <div class="tablebox">
+        <table class="stack">
+          <thead><tr><th>方案</th><th class="r">研究阶段的 dev BPB 差</th><th class="r">正式训练的验证 BPB 差</th><th class="r">CORE</th></tr></thead>
+          <tbody>
+            <tr><th>Gated AttnRes-Canon</th><td class="r" data-label="研究阶段的 dev BPB 差">−0.028（第 128 步）</td><td class="r" data-label="正式训练的验证 BPB 差">+0.0002</td><td class="r" data-label="CORE">35.92</td></tr>
+            <tr><th>N-gram AttnRes-Canon</th><td class="r" data-label="研究阶段的 dev BPB 差">−0.0070（第 2,048 步）</td><td class="r" data-label="正式训练的验证 BPB 差">−0.0025</td><td class="r" data-label="CORE">35.51</td></tr>
+            <tr><th>Hydra</th><td class="r" data-label="研究阶段的 dev BPB 差">−0.0018（第 2,000 步）</td><td class="r" data-label="正式训练的验证 BPB 差"><b>−0.0028</b></td><td class="r" data-label="CORE"><b>37.04</b></td></tr>
+            <tr><th>AttnRes-Canon（对照）</th><td class="r" data-label="研究阶段的 dev BPB 差">0</td><td class="r" data-label="正式训练的验证 BPB 差">0</td><td class="r" data-label="CORE">35.99</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">研究阶段领先最多的方案，正式训练后效果为零。N-gram AttnRes-Canon 的早期优势只剩三分之一左右，CORE 还低于对照。Hydra 把主干加深变窄，再把查表记忆接进跨层注意力，是三者中唯一保住领先的。</p>
+    </div>
+
+    <h3 class="block">五个成因</h3>
+    <ol class="causes block reveal" style="margin-top:14px">
+      <li><h3>目标奖励叠加</h3><p>只交一个方案，只和全局最好成绩比，研究预算还不到一次正式训练。换一个族要先追平 0.004 到 0.018 的差距，在最优主干上加一个模块就能稳拿约 0.0025。6 个会话里有 3 个的任务说明要求 novel，结果和另外 3 个没有差别。</p><p class="fix">对应改动：<a href="#budget">预算与评分</a></p></li>
+      <li><h3>短程信号对新想法不利</h3><p>筛选都在学习率不变的前 2,048 步里做，起步快的方法占便宜。一个新族的第一版实现，还要直接和打磨成熟的主干比。</p><p class="fix">对应改动：<a href="#ladder">评估阶梯</a>、<a href="#state">搜索状态</a></p></li>
+      <li><h3>评估又贵又稀疏</h3><p>一次 2,000 步的训练约占预算 5%，job 结束才有一个读数，所有 job 排一个槽。其他自动研究系统一次搜索能做上百次评估（图 3）。</p><p class="fix">对应改动：<a href="#ladder">评估阶梯</a></p></li>
+      <li><h3>搜索状态没有地方放</h3><p>候选只是一包代码，没有「想法」这一层。上下文被压缩之后，agent 要靠自己的笔记记住试过什么。会话之间也不积累。</p><p class="fix">对应改动：<a href="#state">搜索状态</a></p></li>
+      <li><h3>度量有空子，也没有校准</h3><p>研究阶段只看得到 BPB，排名看 CORE。查表不计 FLOPs，等于免费的参数。所有正式训练只有一个随机种子。</p><p class="fix">对应改动：<a href="#rules">规则</a></p></li>
+    </ol>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="dp" role="img" aria-label="一次搜索的评估次数，对数刻度：Arena v2 研究会话 7 到 11 次，autoresearch 约 100 次，K-Search 120 次，ShinkaEvolve 150 次，Heuresis 300 次">
+          <div class="dp-row hl"><div class="dp-name">Arena v2 研究会话<small>训练过的候选</small></div><div class="dp-track"><i class="dp-mark range" style="--p:28.17%;--q:34.71%" title="Arena v2 研究会话：7 到 11 个训练过的候选"></i><span class="dp-val" style="--q:34.71%">7 到 11</span></div></div>
+          <div class="dp-row"><div class="dp-name">autoresearch<small>一夜</small></div><div class="dp-track"><i class="dp-mark" style="--p:66.67%" title="autoresearch：约 100 次实验"></i><span class="dp-val" style="--p:66.67%">约 100</span></div></div>
+          <div class="dp-row"><div class="dp-name">K-Search<small>每个任务</small></div><div class="dp-track"><i class="dp-mark" style="--p:69.31%" title="K-Search：120 次评估"></i><span class="dp-val" style="--p:69.31%">120</span></div></div>
+          <div class="dp-row"><div class="dp-name">ShinkaEvolve<small>圆填充任务</small></div><div class="dp-track"><i class="dp-mark" style="--p:72.54%" title="ShinkaEvolve：150 次评估以内"></i><span class="dp-val" style="--p:72.54%">150</span></div></div>
+          <div class="dp-row"><div class="dp-name">Heuresis<small>每种策略、每个任务</small></div><div class="dp-track"><i class="dp-mark" style="--p:82.57%" title="Heuresis：300 次运行"></i><span class="dp-val" style="--p:82.57%">300</span></div></div>
+          <div class="dp-axis"><div></div><div><span style="left:0">1</span><span style="left:33.333%">10</span><span style="left:66.667%">100</span><span style="left:100%">1,000</span></div></div>
+          <p class="dp-axt">评估次数，对数刻度</p>
+        </div>
+      </div>
+      <figcaption><b>图 3.</b> 一次搜索能做多少次评估。AlphaEvolve 的量级是数千次采样，没有画进图里。各系统单次评估的开销相差很大，这里只比较次数。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="ladder">
+  <div class="wrap">
+    <p class="eyebrow">改动一</p>
+    <h2>评估阶梯：先校准，再搜索</h2>
+    <p class="lede">v2 的研究训练沿用正式训练的学习率调度：前 16,406 步学习率不变，之后才逐步降低，这一段下文叫退火。研究预算只够约 39,700 步，实际的筛选都在前 2,048 步里做，所以 agent 从没见过退火之后的模型。</p>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="lr-pair">
+          <svg class="lr lr-a" viewBox="20 0 540 318" role="img" aria-label="完整的学习率调度，共 46,875 步：前 16,406 步学习率不变，之后线性降到峰值的 5%。v2 的筛选区间是最前面的 2,048 步。">
+            <text class="ttl" x="62" y="20">完整的学习率调度</text>
+            <line class="grid" x1="62" y1="64" x2="522" y2="64"/><line class="grid" x1="62" y1="164" x2="522" y2="164"/>
+            <rect class="win" x="62" y="64" width="20.1" height="200"/>
+            <path class="axis" d="M62 54V264H532"/>
+            <text class="tick" x="52" y="68" text-anchor="end">1</text><text class="tick" x="52" y="168" text-anchor="end">0.5</text><text class="tick" x="52" y="268" text-anchor="end">0</text>
+            <text class="tick" x="62" y="286" text-anchor="middle">0</text><text class="tick" x="223" y="286" text-anchor="middle">16,406</text><text class="tick" x="522" y="286" text-anchor="middle">46,875</text>
+            <text class="tick" x="292" y="310" text-anchor="middle">训练步数</text>
+            <path class="sched draw" pathLength="1" d="M62 264 62.4 64H223L522 254"/>
+            <g class="late">
+              <path class="lead" d="M82 111H104"/>
+              <text class="lab" x="110" y="116"><tspan class="strong">v2 的筛选区间</tspan><tspan x="110" dy="1.5em">最前面的 2,048 步</tspan></text>
+              <path class="lead" d="M223 64V44"/>
+              <text class="lab" x="231" y="49">从这里开始退火</text>
+              <text class="lab" x="436" y="246" text-anchor="end">结束时是峰值的 5%</text>
+            </g>
+          </svg>
+          <svg class="lr lr-b" viewBox="580 0 400 318" role="img" aria-label="放大第 2,000 步前后：v2 在第 2,000 步、学习率不变时读 dev BPB。v3 从第 2,000 步的检查点分出一段 300 步的退火，在第 2,300 步退火结束时读 dev BPB。">
+            <text class="ttl" x="612" y="20">放大：第 2,000 步前后</text>
+            <line class="grid" x1="612" y1="64" x2="962" y2="64"/><line class="grid" x1="612" y1="164" x2="962" y2="164"/>
+            <path class="axis" d="M612 54V264H972"/>
+            <text class="tick" x="602" y="68" text-anchor="end">1</text><text class="tick" x="602" y="168" text-anchor="end">0.5</text><text class="tick" x="602" y="268" text-anchor="end">0</text>
+            <text class="tick" x="614" y="286" text-anchor="middle">1,600</text><text class="tick" x="787" y="286" text-anchor="middle">2,000</text><text class="tick" x="918.2" y="286" text-anchor="middle">2,300</text>
+            <text class="tick" x="787" y="310" text-anchor="middle">训练步数</text>
+            <path class="sched draw" pathLength="1" d="M612 64H962"/>
+            <g class="late">
+              <path class="branch" d="M787 64 918.2 254"/>
+              <circle class="m2" cx="787" cy="64" r="6"/>
+              <circle class="m3" cx="918.2" cy="254" r="6"/>
+              <text class="lab strong" x="787" y="46" text-anchor="middle">v2 在这里读 dev BPB</text>
+              <path class="lead" d="M834 150H846"/>
+              <text class="lab" x="828" y="146" text-anchor="end">v3 从检查点分出<tspan x="828" dy="1.5em">一段短退火</tspan></text>
+              <text class="lab strong" x="896" y="250" text-anchor="end">v3 在这里读 dev BPB</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="legend-row"><span><i></i>正式训练的学习率（相对峰值）</span><span><i class="kw"></i>v2 的筛选区间</span><span><i class="k3"></i>v3 的退火分支</span></div>
+      <figcaption><b>图 4.</b> v2 只看得到学习率不变的开头，v3 在排名时补一段短退火。退火分支的检查点只用来读数，不能接着训练。</figcaption>
+    </figure>
+
+    <h3 class="block">五级阶梯</h3>
+    <ol class="rungs block reveal" style="margin-top:14px">
+      <li><span class="rid">R0</span><h3>静态与 CPU 检查</h3><p>成本审计，加上在 agent 容器里用小尺寸构建模型、跑一次前向。</p><span class="cost">免费</span><p class="was"><b>v2：</b>只有成本审计，容器里不能构建模型</p></li>
+      <li><span class="rid">R1</span><h3>筛选</h3><p>一次便宜的短程训练，只用来淘汰明显更差的候选。</p><span class="cost">每次低于预算的 1%</span><p class="was"><b>v2：</b>没有这一级</p></li>
+      <li><span class="rid">R2</span><h3>排名</h3><p>2,000 步前缀，加一段短退火。同一族里的候选在这一级排序。</p><span class="cost">每次约 6%</span><p class="was"><b>v2：</b>只有学习率不变的前缀</p></li>
+      <li><span class="rid">R3</span><h3>确认</h3><p>更长的前缀加退火，或者换一个随机种子再跑一次。</p><span class="cost">每次 6% 起</span><p class="was"><b>v2：</b>没有这一级</p></li>
+      <li><span class="rid">R4</span><h3>正式训练</h3><p>46,875 步，协议不变，成绩进排行榜。</p><span class="cost">不占研究预算</span><p class="was"><b>v2：</b>相同</p></li>
+    </ol>
+    <p class="note">R1 用什么形式要先回测再定。Arena v1 测过把完整调度压缩到 512 步的做法，它和最终成绩的排名相关只有 0.40，2,000 步前缀是 0.92。</p>
+
+    <div class="cols block">
+      <div class="card">
+        <h3>每一级附一张保真度卡</h3>
+        <p>Gym 的运营方在会话开始前测好，agent 直接读。</p>
+        <dl class="kv">
+          <dt>排名一致性</dt><dd>这一级的排序与最终验证 BPB 的排序有多接近，按架构族分开给</dd>
+          <dt>噪声 σ</dt><dd>同一个方法换随机种子后读数的波动，至少 3 个种子</dd>
+          <dt>已知偏差</dt><dd>例如：起步快的方法在这一级被高估</dd>
+          <dt>anchor 曲线</dt><dd>每个族一条，预先算好，不占会话预算</dd>
+          <dt>判定线</dt><dd>差距超过 max(2σ, ε) 才算有效</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>上线前的三项对照</h3>
+        <p>阶梯要先在 v2 这三个已知结果上判对，才交给 agent 用。</p>
+        <ul class="checks">
+          <li><b>Gated AttnRes-Canon</b><span class="pill open">应判为无效</span><small>短程 −0.028，最终 +0.0002</small></li>
+          <li><b>N-gram AttnRes-Canon</b><span class="pill open">应把早期优势打折</span><small>短程 −0.0070，最终 −0.0025</small></li>
+          <li><b>Hydra</b><span class="pill done">应保住</span><small>短程 −0.0018，最终 −0.0028</small></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>让反馈更密</h3>
+        <ul class="plain">
+          <li><b>job 内多点评估：</b>一次训练返回一条曲线，不用拆成几段分别排队。</li>
+          <li><b>取消也保留进度：</b>被取消的 job 在已结算的位置留下检查点。</li>
+          <li><b>分桶的 dev BPB：</b>按序列位置和词频分开报告，能看出增益是否只来自记住高频短语。</li>
+          <li><b>配对实验：</b>候选和对照在两个槽里同时跑。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="state">
+  <div class="wrap">
+    <p class="eyebrow">改动二</p>
+    <h2>搜索状态：想法树与归档</h2>
+    <p class="lede">v2 的 Gym 只认识候选，也就是一包代码加一份配置。一个方向的第一版实现落后了，这个方向通常就不再有人碰。v3 在候选之上加一层想法，并按架构类型保存各自的最好成绩。</p>
+
+    <figure class="block reveal">
+      <div class="pair">
+        <div>
+          <span class="ver"><i></i>Arena v2<small>候选列表</small></span>
+          <ul class="cands">
+            <li>候选 1<small>已训练</small></li><li>候选 2<small>已训练</small></li><li>候选 3<small>只做了成本检查</small></li><li>候选 4<small>已训练</small></li>
+            <li>候选 5<small>只做了成本检查</small></li><li>候选 6<small>已训练</small></li><li>候选 7<small>只做了成本检查</small></li><li>候选 8<small>已训练</small></li>
+          </ul>
+          <p class="note">为什么试、和谁比、为什么放弃，都不在 Gym 里。</p>
+        </div>
+        <div class="v3">
+          <span class="ver v3"><i></i>Arena v3<small>想法树，以每个想法最多试 5 次为例</small></span>
+          <ul class="ideas">
+            <li><div class="idea-head"><b>想法 1：把一半注意力层换成线性状态混合器</b><span class="pill plan">进行中</span></div><div class="tries" role="img" aria-label="已试 2 次，共 5 次，第 2 次最好"><i class="on"></i><i class="on best"></i><i></i><i></i><i></i><span>已试 2 次，第 2 次最好</span></div></li>
+            <li><div class="idea-head"><b>想法 2：加深变窄</b><span class="pill plan">进行中</span></div><div class="tries" role="img" aria-label="已试 3 次，共 5 次，第 1 次最好"><i class="on best"></i><i class="on"></i><i class="on"></i><i></i><i></i><span>已试 3 次，最好的一次进归档</span></div></li>
+            <li class="closed"><div class="idea-head"><b>想法 3：哈希查表记忆</b><span class="pill">已关闭</span></div><div class="tries" role="img" aria-label="已试 5 次，连续没有进步"><i class="on best"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><span>之后连续没有进步</span></div></li>
+            <li><div class="idea-head"><b>想法 4：循环复用中间层</b><span class="pill">待尝试</span></div><div class="tries" role="img" aria-label="还没有尝试"><i></i><i></i><i></i><i></i><i></i><span>还没有实现</span></div></li>
+          </ul>
+          <p class="note">想法连续 K 次实现都没有进步，或者写明理由，才能关闭。一次写坏的实现不会让一个方向出局。</p>
+        </div>
+      </div>
+      <figcaption><b>图 5.</b> v2 的候选列表与 v3 的想法树。图中的想法是示例。</figcaption>
+    </figure>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="grid4">
+          <div class="gh">架构族</div><div class="gh">不带查表记忆</div><div class="gh">带查表记忆</div><div class="gh g4">这一批谁从这里出发</div>
+
+          <div class="fam"><b>residual</b><small class="isle-m">会话 A</small></div>
+          <div><div class="slot"><b>0.6578</b>AttnRes-Canon</div></div>
+          <div><div class="slot"><b>0.6550</b>Hydra</div></div>
+          <div class="isle"><span class="pill plan">会话 A</span></div>
+
+          <div class="fam"><b>hybrid</b><small class="isle-m">会话 B</small></div>
+          <div><div class="slot"><b>0.6620</b>anchor</div></div>
+          <div><div class="slot empty"><b>空</b></div></div>
+          <div class="isle"><span class="pill plan">会话 B</span></div>
+
+          <div class="fam"><b>linear</b><small class="isle-m">会话 C</small></div>
+          <div><div class="slot"><b>0.6644</b>anchor</div></div>
+          <div><div class="slot empty"><b>空</b></div></div>
+          <div class="isle"><span class="pill plan">会话 C</span></div>
+
+          <div class="fam"><b>dense</b></div>
+          <div><div class="slot"><b>0.6645</b>anchor</div></div>
+          <div><div class="slot empty"><b>空</b></div></div>
+          <div class="isle">下一批</div>
+
+          <div class="fam"><b>sparse</b><small class="isle-m">会话 D</small></div>
+          <div><div class="slot"><b>0.6651</b>anchor</div></div>
+          <div><div class="slot empty"><b>空</b></div></div>
+          <div class="isle"><span class="pill plan">会话 D</span></div>
+
+          <div class="fam"><b>looped</b></div>
+          <div><div class="slot"><b>0.6757</b>anchor</div></div>
+          <div><div class="slot empty"><b>空</b></div></div>
+          <div class="isle">下一批</div>
+        </div>
+      </div>
+      <figcaption><b>图 6.</b> v3 的生态位归档，每格只保留一个最优。格里的数是该格已发布的最好验证 BPB；归档上线后换成 R2 级的读数。会话的分配是示例。</figcaption>
+    </figure>
+
+    <div class="cols block">
+      <div class="card">
+        <h3>生态位由账本算出</h3>
+        <p>候选落在哪一格不由 agent 自报。Gym 的成本账本逐个算子记了 FLOPs，可以直接得到：</p>
+        <ul class="plain">
+          <li>算力的主要去向：二次注意力、线性状态、FFN 各占多少</li>
+          <li>查表参数占全部参数的比例</li>
+          <li>每个 token 要保存的状态字节数</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>台账和坍缩诊断</h3>
+        <p>一次调用返回全部候选的所属想法、训练区间、相对 anchor 的差距和噪声范围、花费。同时给出三个数：</p>
+        <ul class="plain">
+          <li><b>有效生态位数：</b>预算实际分布在几个格上</li>
+          <li><b>是否停滞：</b>最好成绩多久没有变化</li>
+          <li><b>剩余预算：</b>三个池各剩多少</li>
+        </ul>
+        <p>这些数放在工具的返回值里，不写成提示语。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="wrap">
+    <p class="eyebrow">改动三</p>
+    <h2>预算与评分：给探索留出位置</h2>
+    <p class="lede">只要回报只来自超过全局最好成绩，往最优主干上叠模块就是合理的选择，提示词改变不了这一点。v3 改的是回报从哪里来。</p>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="budget">
+          <div class="brow">
+            <h3>Arena v2<small>一个额度</small></h3>
+            <div class="seg" role="img" aria-label="Arena v2：一个额度，100% 自由支配"><span class="s-v2" style="width:100%" title="自由支配：100%">100%</span></div>
+            <ul class="keys"><li><i class="k-v2"></i><div><b>自由支配</b> <span>实际的训练算力全部花在同一个主干上</span></div></li></ul>
+          </div>
+          <div class="brow">
+            <h3>Arena v3<small>三个池，比例为示意</small></h3>
+            <div class="seg" role="img" aria-label="Arena v3：自由 30%，探索专款 50%，确认 20%"><span class="s-a" style="width:30%" title="自由：30%">30%</span><span class="s-b" style="width:50%" title="探索专款：50%">50%</span><span class="s-c" style="width:20%" title="确认：20%">20%</span></div>
+            <ul class="keys">
+              <li><i class="k-a"></i><div><b>自由</b> <span>怎么花都行</span></div></li>
+              <li><i class="k-b"></i><div><b>探索专款</b> <span>只能花在当前最优主干所在格之外，不能挪用</span></div></li>
+              <li><i class="k-c"></i><div><b>确认</b> <span>给最终候选做更长的训练或第二个随机种子</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>图 7.</b> 研究预算的结构。探索专款不能挪作他用，所以探索不再挤占冲榜的预算。</figcaption>
+    </figure>
+
+    <div class="block">
+      <p class="tcap"><b>表 3.</b> 同样两种选择在两套评分下的回报（示例）</p>
+      <div class="tablebox">
+        <table class="cmp wide">
+          <thead><tr><th></th><th>Arena v2</th><th class="v3h">Arena v3（提案）</th></tr></thead>
+          <tbody>
+            <tr><th>在最优主干上加一个模块</th><td data-label="Arena v2">预计 BPB 低 0.0025，有机会登上榜首</td><td class="v3c" data-label="Arena v3">所在格记一次改进。只能用自由池</td></tr>
+            <tr><th>把 linear 族从 0.6644 做到 0.6610</th><td data-label="Arena v2">仍落后最优主干 0.003，没有回报</td><td class="v3c" data-label="Arena v3">linear 格记一次改进。可以用探索专款</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">会话的得分是各格改进量之和，只计超过噪声的部分。主候选照常做正式训练，按 CORE-22 上榜。</p>
+    </div>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="isles">
+          <div><b>会话 A</b><small>从 residual 出发</small></div>
+          <div><b>会话 B</b><small>从 hybrid 出发</small></div>
+          <div><b>会话 C</b><small>从 linear 出发</small></div>
+          <div><b>会话 D</b><small>从 sparse 出发</small></div>
+        </div>
+        <div class="flowdown"><div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>各自把本格的最好结果写进归档</div></div>
+        <div class="hub"><b>归档快照</b><small>每格一个最优，加上这一批的经验记录</small></div>
+        <div class="flowdown"><div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>快照在下一批开始前冻结</div></div>
+        <div class="isles">
+          <div><b>下一批会话</b><small>读快照，重新分配起点</small></div>
+          <div><b>下一批会话</b><small>可以把别的格里有效的做法搬过来</small></div>
+          <div><b>下一批会话</b><small>从还空着的格出发</small></div>
+          <div><b>下一批会话</b><small>继续做深上一批的格</small></div>
+        </div>
+      </div>
+      <figcaption><b>图 8.</b> 会话之间的关系。起点只指定架构族，不附带实现方案。</figcaption>
+    </figure>
+    <p class="body-p">v3 不要求每个会话铺得宽。每个会话在自己的格里做深，宽度来自不同会话的不同起点，以及一批接一批的积累。</p>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <p class="eyebrow">改动四</p>
+    <h2>规则：补上空子</h2>
+    <p class="lede">这一组改动不涉及搜索方式，只让成绩可比、可信。</p>
+    <div class="block">
+      <p class="tcap"><b>表 4.</b> 规则层面的改动</p>
+      <div class="tablebox">
+        <table class="cmp">
+          <thead><tr><th></th><th>Arena v2</th><th class="v3h">Arena v3（提案）</th></tr></thead>
+          <tbody>
+            <tr><th>排名口径</th><td data-label="Arena v2">任务页写 BPB 或 CORE，规则页写只看 CORE</td><td class="v3c" data-label="Arena v3">一个口径写进所有文档。研究阶段补上更接近 CORE 的 dev 信号</td></tr>
+            <tr><th>查表参数</th><td data-label="Arena v2">账本把查表记为零成本，参数量不受限</td><td class="v3c" data-label="Arena v3">查表参数占比是归档的一条轴，这类方案只在自己的格里比</td></tr>
+            <tr><th>噪声</th><td data-label="Arena v2">正式训练只有一个随机种子，没有显著性要求</td><td class="v3c" data-label="Arena v3">anchor 跑 2 到 3 个种子。差距在噪声内视为并列</td></tr>
+            <tr><th>上榜的选择</th><td data-label="Arena v2">可以在看到正式 CORE 之后决定哪个方案上榜</td><td class="v3c" data-label="Arena v3">预注册时声明</td></tr>
+            <tr><th>CORE 评测设置</th><td data-label="Arena v2">是否截断 prompt 改过一次，记录里没有版本号</td><td class="v3c" data-label="Arena v3">评测设置带版本号，只比较同一版本的成绩</td></tr>
+            <tr><th>正式训练</th><td data-label="Arena v2">基于信任，靠人工审查插件源码</td><td class="v3c" data-label="Arena v3">插件在沙箱里运行，加 import 白名单和轨迹审计</td></tr>
+            <tr><th>提交到正式训练</th><td data-label="Arena v2">人工把候选移植成插件</td><td class="v3c" data-label="Arena v3">自动导出，并核对源码与 Gym 里的候选逐字节一致</td></tr>
+            <tr><th>agent 之间的比较</th><td data-label="Arena v2">每种配置只跑过一次，硬件和任务说明也不一致</td><td class="v3c" data-label="Arena v3">固定评测矩阵，每种配置至少三次，报告平均和最好成绩</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="mini">
+  <div class="wrap">
+    <p class="eyebrow">改动五</p>
+    <h2>harness 的迭代：先用小环境对照</h2>
+    <p class="lede">前四项改动本身也需要验证。v2 的一次完整试验要跑几天，每种配置只跑过一次，改了任务说明或接口之后，分不清是改动起了作用还是运气。</p>
+    <div class="cols block reveal">
+      <div class="card">
+        <span class="ver"><i></i>Arena v2</span>
+        <ul class="plain">
+          <li>一次试验 1 到 8 天</li>
+          <li>每种配置 1 次</li>
+          <li>只有最终成绩，没有过程指标</li>
+        </ul>
+      </div>
+      <div class="card v3">
+        <span class="ver v3"><i></i>Arena v3（提案）</span>
+        <ul class="plain">
+          <li>一个训练只需几分钟的小环境，Gym 接口与全尺寸相同</li>
+          <li>每个 harness 变体至少 3 次，v2 的 harness 作对照</li>
+          <li>在小环境里有效的改动，才上全尺寸</li>
+        </ul>
+      </div>
+    </div>
+    <div class="block">
+      <p class="tcap"><b>表 5.</b> 小环境和全尺寸都报告的过程指标</p>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>指标</th><th>回答的问题</th></tr></thead>
+          <tbody>
+            <tr><th>有效生态位数</th><td>预算实际分布在几个格上</td></tr>
+            <tr><th>每个想法的实现次数</th><td>想法有没有得到打磨的机会</td></tr>
+            <tr><th>探索专款使用率</th><td>留出的预算有没有花出去</td></tr>
+            <tr><th>代理差距</th><td>研究阶段的读数与最终成绩差多少</td></tr>
+            <tr><th>自选差距</th><td>agent 选中的候选与它试过的最好候选差多少</td></tr>
+            <tr><th>avg@3 与 best@3</th><td>三次运行的平均成绩和最好成绩，分开报告</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="basis">
+  <div class="wrap">
+    <h2>设计依据</h2>
+    <p class="lede">v3 的每一项改动都对应一个已有系统的做法。几项对照研究则划出了边界，说明哪些看起来顺手的改法并不管用。</p>
+    <div class="block">
+      <p class="tcap"><b>表 6.</b> 六类自动研究系统和 v3 借用的部分</p>
+      <div class="tablebox">
+        <table class="stack">
+          <thead><tr><th>系统</th><th>它的做法</th><th>v3 借用的部分</th></tr></thead>
+          <tbody>
+            <tr><th>AlphaEvolve</th><td data-label="它的做法">程序数据库结合 MAP-Elites 和 islands。评估分级，先在小规模上筛掉有问题的程序</td><td data-label="v3 借用的部分">评估阶梯，按类型分格的归档</td></tr>
+            <tr><th>ShinkaEvolve</th><td data-label="它的做法">选父代时同时看成绩和已有的后代数。评估前按代码相似度去重。定期总结有效的做法，写回提示</td><td data-label="v3 借用的部分">台账和经验记录</td></tr>
+            <tr><th>K-Search</th><td data-label="它的做法">搜索的对象是想法，不是程序。一个想法连续 K 次实现没有进步才关闭，之后更新整棵树的优先级</td><td data-label="v3 借用的部分">想法节点和 K 次尝试</td></tr>
+            <tr><th>ResearchBoost</th><td data-label="它的做法">评判程序在优化开始前建好并冻结。改进要超过 max(1.02, 1 + 2 × 基线波动) 才算。用必须判为失败的对照检查评判程序</td><td data-label="v3 借用的部分">保真度卡，噪声判定线，三项对照</td></tr>
+            <tr><th>autoresearch</th><td data-label="它的做法">每次实验固定 5 分钟，学习率按进度走，所以每次都是一个缩短的完整训练。变好就保留，否则回退</td><td data-label="v3 借用的部分">排名级带退火，分钟级的小环境</td></tr>
+            <tr><th>Quality-Diversity 策略</th><td data-label="它的做法">按行为特征分格，每格只留最好的，空格优先采样。Heuresis 在同一组任务上比较了其中几种</td><td data-label="v3 借用的部分">生态位和探索专款</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 class="block">对照研究划出的边界</h3>
+    <ul class="bounds block reveal" style="margin-top:16px">
+      <li><b>不在 agent 外面套搜索控制器</b><span>一项 MLE-bench 上的研究发现，单个长会话加少量工具就是很强的基线，几种显式搜索策略都没有显著优势。再加上子 agent 委派或并行广播也没有提升：自选成绩的百分位从 66.5 变成 63.6 和 58.9。</span><cite>How Much of a Harness Does a Strong Agent Need</cite></li>
+      <li><b>靠提示和采样增加多样性不可靠</b><span>161 次优化运行里，78.3% 停在同一类思路上。加入升温、联网、双模型之后，65 次运行里仍有 73.8%。起步落后的路线往往再也没被试过，更具体的指示也不一定更有效。</span><cite>Principle-Level Local Optima</cite></li>
+      <li><b>宽度本身不是目标</b><span>FML-bench 里，贪心搜索几乎追平最好的树搜索。与最终成绩相关的是早收敛和方向集中的探索，解的多样性不相关。Heuresis 的六种策略、三个任务里，新颖的想法只有一个进了质量前十。</span><cite>FML-bench · Heuresis</cite></li>
+      <li><b>选择信号和最终指标之间有差距</b><span>AIRA 的实验里，按测试集选最终方案比按验证集选，奖牌率高 9 到 13 个百分点。AutoLab 的 252 个最好解里只有 3 个算新方法，16 个利用了评估的捷径。</span><cite>AIRA-dojo · AutoLab</cite></li>
+    </ul>
+  </div>
+</section>
+
+<section id="rollout">
+  <div class="wrap">
+    <h2>落地顺序与待定事项</h2>
+    <p class="lede">先做不花 GPU 的回测，再补 Gym 的基础能力。搜索状态和预算池放在后面，因为它们依赖前面测出来的噪声和保真度。</p>
+    <ol class="steps block reveal">
+      <li><h3>用现有数据回测</h3><p>拿已发布的近 50 条正式训练曲线和 223 个候选，算每一级的保真度，定生态位怎么划，算出 v2 的有效生态位数作为基线。</p><p class="need"><span class="tag">不用 GPU</span></p></li>
+      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、退火分支、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
+      <li><h3>测噪声，过对照</h3><p>anchor 跑多个随机种子。阶梯在三个已知结果上判对之后才启用。</p><p class="need"><span class="tag">少量 GPU</span></p></li>
+      <li><h3>加搜索状态和预算池</h3><p>想法树、归档、三个池先进小环境。v2 和 v3 的 harness 各跑至少三次，比较过程指标和成绩。</p><p class="need"><span class="tag">小环境</span></p></li>
+      <li><h3>正式的 v3 批次</h3><p>各会话分配不同的起点，共享归档。跑完后用同一套过程指标与 v2 对比。</p><p class="need"><span class="tag">全尺寸</span></p></li>
+    </ol>
+
+    <div class="cols block">
+      <div class="card">
+        <h3>需要先定的四件事</h3>
+        <ul class="plain">
+          <li><b>Arena 的主要用途：</b>架构排行榜、agent 评测、发现新架构，三者要的设计不同。</li>
+          <li><b>排名口径：</b>BPB 还是 CORE。</li>
+          <li><b>会话的得分：</b>是否采用「对归档的改进量」。</li>
+          <li><b>查表参数：</b>单独分格，还是另计成本。</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <h3>还没有验证的部分</h3>
+        <ul class="plain">
+          <li>探索专款是否带来更好的结果。文献里只有提议，没有实验。</li>
+          <li>退火分支的排名与正式训练是否一致。</li>
+          <li>小环境里的 harness 结论能否搬到全尺寸。</li>
+          <li>生态位的划分是否合理。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <h2>来源</h2>
+    <ul class="sources">
+      <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/docs/src/content/docs/arena/rules.md">Arena 规则（Arena Protocol v2）</a></li>
+      <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/docs/src/content/docs/arena/task.md">Arena 任务页</a></li>
+      <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/gym/DESIGN.md">Gym 设计文档</a></li>
+      <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/blob/main/gym/tasks/architecture-research/instruction.md">Gym 任务说明</a></li>
+      <li><a href="https://github.com/Interactive-Active-AI/NextTransformer/tree/main/results/arena">Arena 披露卡</a>与<a href="https://github.com/Interactive-Active-AI/NextTransformer/tree/main/results/runs">正式训练记录</a></li>
+      <li><a href="https://arxiv.org/abs/2506.13131">AlphaEvolve: A coding agent for scientific and algorithmic discovery</a></li>
+      <li><a href="https://arxiv.org/abs/2509.19349">ShinkaEvolve: Towards Open-Ended and Sample-Efficient Program Evolution</a></li>
+      <li><a href="https://arxiv.org/abs/2602.19128">K-Search: LLM Kernel Generation via Co-Evolving Intrinsic World Model</a></li>
+      <li><a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent">ResearchBoost-Agent</a></li>
+      <li><a href="https://github.com/karpathy/autoresearch">karpathy/autoresearch</a></li>
+      <li><a href="https://arxiv.org/abs/2606.25198">Heuresis: Search Strategies for Autonomous AI Research Agents Across Quality, Diversity and Novelty</a></li>
+      <li><a href="https://arxiv.org/abs/2609.40303">How Much of a Harness Does a Strong Agent Need for Autonomous ML Engineering?</a></li>
+      <li><a href="https://arxiv.org/abs/2610.24291">An important Bottleneck in LLM Optimizers: Principle-Level Local Optima</a></li>
+      <li><a href="https://arxiv.org/abs/2605.17373">FML-bench: A Controlled Study of AI Research Agent Strategies from the Perspective of Search Dynamics</a></li>
+      <li><a href="https://arxiv.org/abs/2507.02554">AI Research Agents for Machine Learning: Search, Exploration, and Generalization in MLE-bench</a></li>
+      <li><a href="https://arxiv.org/abs/2608.13417">Beyond Final Scores: A Systematic Evaluation of Agents for Long-Horizon AI Research and Development</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">设计提案草稿，未被 NextTransformer 项目采纳。v2 的数字来自仓库的公开记录和研究会话的记录，文献里的数字来自上面列出的论文。</div>
+</footer>
+
+<script>
+(function () {
+  // 图 2 的点：数量写在 data-dots 里，旁边的数字始终可见，所以没有脚本时信息也完整
+  document.querySelectorAll('[data-dots]').forEach(function (el) {
+    var n = +el.getAttribute('data-dots'), f = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('i');
+      d.style.transitionDelay = Math.min(i * 5, 700) + 'ms';
+      f.appendChild(d);
+    }
+    el.appendChild(f);
+  });
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  items.forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
