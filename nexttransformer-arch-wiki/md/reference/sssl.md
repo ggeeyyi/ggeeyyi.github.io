@@ -20,6 +20,24 @@ Historical SSSL measurements are not results for the new full-attention Dense Ba
 
 No audited final result under the reference protocol.
 
+## Complexity and static cost
+
+No per-operator cost record or admitted configuration for this method in the repository.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Sources
 
 - Paper: [nanochat · GPT d24 implementation](https://github.com/karpathy/nanochat/tree/92d63d4e8bb4df75c3b71618f31ddde2378b2bcd)

@@ -34,6 +34,35 @@ Single seed 42. Read results as paired differences from Standard Residual (both 
 
 Rank 6 at update 2,000, rank 7 at the end: **steady**. The learning-rate decay lowered BPB by 0.1016 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 5,600 | 4,157 | 1.3× |
+| of which in the forward pass | 1,493 | 1,239 | 1.2× |
+| Distinct operators | 31 | 32 |  |
+| Plugin source, code lines | 82 | built in |  |
+| Settings changed from Dense Baseline | 0 |  |  |
+| Declared plugin options | 4 |  |  |
+| Parameters | 1.36 B | 1.36 B | 1.0× |
+| Lookup parameters (read by index, not by a matrix product) | 0.65 B, 48.2% | 0.65 B, 48.3% | +0 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/simplehc-20261113/simplehc.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Multi-stream residual (hyper-connections)](../patterns/multi-stream-residual.md)

@@ -33,6 +33,35 @@ A control for MLA's decoupled RoPE, not a published model. The QK normalization 
 
 Rank 41 at update 2,000, rank 40 at the end: **steady**. The learning-rate decay lowered BPB by 0.1113 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 4,586 | 4,157 | 1.1× |
+| of which in the forward pass | 1,251 | 1,239 | 1.0× |
+| Distinct operators | 32 | 32 |  |
+| Plugin source, code lines | 77 | built in |  |
+| Settings changed from Dense Baseline | 1: layers |  |  |
+| Declared plugin options | 5 |  |  |
+| Parameters | 0.74 B | 1.36 B | 0.5× |
+| Lookup parameters (read by index, not by a matrix product) | 0.05 B, 6.8% | 0.65 B, 48.3% | −604 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/mla-qknorm-20261130/mla_nope_qknorm.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Key and value compression (GQA, MQA, MLA)](../patterns/kv-compression.md)

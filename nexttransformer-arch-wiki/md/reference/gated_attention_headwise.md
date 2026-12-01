@@ -33,6 +33,35 @@ Single seed 42. It differs from the Dense Baseline only by the gate, so the pair
 
 Rank 13 at update 2,000, rank 18 at the end: **steady**. The learning-rate decay lowered BPB by 0.1049 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 4,824 | 4,157 | 1.2× |
+| of which in the forward pass | 1,308 | 1,239 | 1.1× |
+| Distinct operators | 32 | 32 |  |
+| Plugin source, code lines | 63 | built in |  |
+| Settings changed from Dense Baseline | 0 |  |  |
+| Declared plugin options | 1 |  |  |
+| Parameters | 1.36 B | 1.36 B | 1.0× |
+| Lookup parameters (read by index, not by a matrix product) | 0.65 B, 48.2% | 0.65 B, 48.3% | +0 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/gated-attention-20261105/gated_attention_headwise.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Attention output gates](../patterns/attention-output-gates.md)

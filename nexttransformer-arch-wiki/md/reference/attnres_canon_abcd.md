@@ -20,6 +20,35 @@ Found by an LLM agent with NextT-Gym in arena v1 (involvement L2) and selected o
 
 No audited final result under the reference protocol.
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 10,510 | 4,157 | 2.5× |
+| of which in the forward pass | 2,412 | 1,239 | 1.9× |
+| Distinct operators | 35 | 32 |  |
+| Plugin source, code lines | 112 | built in |  |
+| Settings changed from Dense Baseline | 0 |  |  |
+| Declared plugin options | 1 |  |  |
+| Parameters | 1.36 B | 1.36 B | 1.0× |
+| Lookup parameters (read by index, not by a matrix product) | 0.65 B, 48.2% | 0.65 B, 48.3% | +0 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/arena-v1-stage3-20261103/attnres_canon_abcd.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Sources
 
 - Paper: [Physics of Language Models: Part 4.1, Architecture Design and the Magic of Canon Layers](https://arxiv.org/abs/2512.17351)

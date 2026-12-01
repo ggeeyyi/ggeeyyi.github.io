@@ -23,6 +23,7 @@ Ways a research reading or the protocol misleads.
 - [The learning-rate decay reorders close candidates](pitfalls/anneal-reorders.md)
 - [Validation BPB and CORE can disagree](pitfalls/bpb-core-divergence.md)
 - [Early gaps shrink to about a third](pitfalls/early-gaps-shrink.md)
+- [Equal FLOPs is not equal time](pitfalls/equal-flops-unequal-time.md)
 - [Lookup tables are free parameters](pitfalls/free-lookup-parameters.md)
 - [An operator the ledger cannot charge fails the cost audit](pitfalls/ledger-coverage.md)
 - [The optimizer group of a new parameter depends on its name and shape](pitfalls/optimizer-groups.md)
@@ -54,9 +55,11 @@ Papers not implemented here, by area. Claims are the papers' own and untested un
 Numbers to cite. Generated from the run records.
 
 - [Anchors](tables/anchors.md)
+- [Complexity and static cost](tables/complexity.md)
 - [Landscape](tables/landscape.md)
 - [Protocol constants](tables/protocol.md)
 - [Proxy fidelity](tables/proxy-fidelity.md)
+- [Reference hardware](tables/reference-hardware.md)
 
 ## Families
 

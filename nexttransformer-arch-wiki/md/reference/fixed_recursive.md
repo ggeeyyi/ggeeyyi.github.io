@@ -35,6 +35,35 @@ Rank 22 at update 2,000, rank 36 at the end: **fast starter**. The learning-rate
 
 The run record is not marked complete; treat its numbers as provisional.
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 4,283 | 4,157 | 1.0× |
+| of which in the forward pass | 1,289 | 1,239 | 1.0× |
+| Distinct operators | 32 | 32 |  |
+| Plugin source, code lines | built into the shared model code | built in |  |
+| Settings changed from Dense Baseline | 2: layers, window_pattern |  |  |
+| Declared plugin options | 0 |  |  |
+| Parameters | 0.93 B | 1.36 B | 0.7× |
+| Lookup parameters (read by index, not by a matrix product) | 0.45 B, 48.8% | 0.65 B, 48.3% | −201 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/plugin-interface-20261031/fixed_recursive.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Weight sharing and loops](../patterns/weight-sharing-loops.md)

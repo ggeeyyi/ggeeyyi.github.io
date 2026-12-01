@@ -33,6 +33,35 @@ Found by an LLM agent (Claude Opus 5.5) with NextT-Gym in Arena v2 (involvement 
 
 Rank 2 at update 2,000, rank 1 at the end: **steady**. The learning-rate decay lowered BPB by 0.1014 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 18,745 | 4,157 | 4.5× |
+| of which in the forward pass | 4,547 | 1,239 | 3.7× |
+| Distinct operators | 35 | 32 |  |
+| Plugin source, code lines | 306 | built in |  |
+| Settings changed from Dense Baseline | 2: layers, mlp_width |  |  |
+| Declared plugin options | 14 |  |  |
+| Parameters | 1.78 B | 1.36 B | 1.3× |
+| Lookup parameters (read by index, not by a matrix product) | 1.09 B, 61.2% | 0.65 B, 48.3% | +436 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/hydra-20261121/hydra.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Depth and width reallocation](../patterns/depth-width-reallocation.md)

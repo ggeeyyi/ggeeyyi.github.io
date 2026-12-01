@@ -35,6 +35,35 @@ Rank 45 at update 2,000, rank 28 at the end: **slow starter**. The learning-rate
 
 The run record is not marked complete; treat its numbers as provisional.
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 68,603 | 4,157 | 16.5× |
+| of which in the forward pass | 40,431 | 1,239 | 32.6× |
+| Distinct operators | 38 | 32 |  |
+| Plugin source, code lines | built into the shared model code | built in |  |
+| Settings changed from Dense Baseline | 1: window_pattern |  |  |
+| Declared plugin options | 0 |  |  |
+| Parameters | 1.38 B | 1.36 B | 1.0× |
+| Lookup parameters (read by index, not by a matrix product) | 0.65 B, 47.5% | 0.65 B, 48.3% | +0 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/plugin-interface-20261031/qsa.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Sparse attention](../patterns/sparse-attention.md)

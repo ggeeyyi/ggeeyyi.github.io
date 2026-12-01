@@ -34,6 +34,24 @@ Single-seed, 2K-context result from frozen source revision 4926c5de832968957cd84
 
 Rank 21 at update 2,000, rank 14 at the end: **slow starter**. The learning-rate decay lowered BPB by 0.1017 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+No per-operator cost record or admitted configuration for this method in the repository.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Hybrid stacks (linear blocks plus attention blocks)](../patterns/hybrid-stacks.md)

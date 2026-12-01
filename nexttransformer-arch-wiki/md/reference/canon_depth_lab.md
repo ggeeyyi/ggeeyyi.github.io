@@ -33,6 +33,35 @@ Found by an LLM agent (gpt-6-astra) with NextT-Gym in Arena v2 (involvement L0) 
 
 Rank 3 at update 2,000, rank 4 at the end: **steady**. The learning-rate decay lowered BPB by 0.1007 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 15,019 | 4,157 | 3.6× |
+| of which in the forward pass | 3,522 | 1,239 | 2.8× |
+| Distinct operators | 35 | 32 |  |
+| Plugin source, code lines | 126 | built in |  |
+| Settings changed from Dense Baseline | 0 |  |  |
+| Declared plugin options | 5 |  |  |
+| Parameters | 1.36 B | 1.36 B | 1.0× |
+| Lookup parameters (read by index, not by a matrix product) | 0.65 B, 48.2% | 0.65 B, 48.3% | +0 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/costs/canon-depth-lab-20261121/canon_depth_lab.json`), with the `reference` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Attention output gates](../patterns/attention-output-gates.md)

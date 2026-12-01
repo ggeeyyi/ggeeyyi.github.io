@@ -33,6 +33,24 @@ Trained from scratch, not uptrained from a multi-head checkpoint. Value embeddin
 
 Rank 25 at update 2,000, rank 35 at the end: **fast starter**. The learning-rate decay lowered BPB by 0.1017 (mean of all runs 0.1055).
 
+## Complexity and static cost
+
+No per-operator cost record or admitted configuration for this method in the repository.
+
+## Measured on the reference hardware
+
+Reference hardware: **NVIDIA H200**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
+
+| Metric | Value |
+|---|---:|
+| Training throughput, tokens per second per GPU | not measured |
+| Training throughput relative to Dense Baseline, same machine | not measured |
+| Median step time at the formal batch, seconds | not measured |
+| Peak memory per GPU, GiB | not measured |
+| Model FLOPs utilisation | not measured |
+| Decode throughput, tokens per second (batch 1 and 64) | not measured |
+| Prefill latency at 2,048 tokens, seconds | not measured |
+
 ## Design patterns
 
 - [Key and value compression (GQA, MQA, MLA)](../patterns/kv-compression.md)
