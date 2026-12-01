@@ -1,6 +1,6 @@
 /* The mark (design 25): candidate n-6-14 of logo/condense.html, "a fat letter condensing into a thin green one".
    A fat, dark, dusty n is the repository as it was; the thin green n inside it, a few stars joined by a line, is what
-   Nanolize keeps. Its still form (n-S6-14) is the fat letter half condensed: stardust round the thin letter. Its
+   nanolize keeps. Its still form (n-S6-14) is the fat letter half condensed: stardust round the thin letter. Its
    moving form (n-D6-14) is the dust falling in until only the thin letter is left.
    This file is that one candidate taken out of the page of candidates, which draws thirty-six marks and thirty
    variations with one script: the lower-case letter, the sixth way (stars joined, in stardust), its fourteenth
