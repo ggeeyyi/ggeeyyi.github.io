@@ -43,40 +43,40 @@ pre{margin:0;padding:16px;overflow:auto;font-family:ui-monospace,SFMono-Regular,
 <body>
 <main>
 <h1>Table 1 更新版：22 个仓库，README 的 token 口径</h1>
-<p class="sub">去掉了 Goal mode，新增 Language 和 Scope 两列，Domain 改用 README 的写法。数据截至 2026-11-30。</p>
+<p class="sub">去掉了 Goal mode，新增 Language 和 Scope 两列，Domain 改用 README 的写法。Detectron2 是本机的 core 运行。数据截至 2026-11-30。</p>
 
 <div class="fig"><img src="table1.png" alt="更新后的 Table 1：22 个仓库的 Name、Domain、Language、Scope、Tok Δ、Behavior checks、Cost、Time；数值见下方的 Markdown 源码"></div>
 <div class="links"><a class="btn" href="table1.pdf">PDF</a><a class="btn" href="table1.tex">LaTeX 源码</a><a class="btn" href="table1.md">Markdown</a></div>
 
 <h2>和原图相比改了什么</h2>
 <ul>
-<li>行数从 9 增到 22：原来的 8 个 Python 库和 Detectron2，加上 project page 的 demo 和 11-30 压缩包里的 13 个仓库。前 9 行保持原图的顺序。</li>
+<li>行数从 9 增到 22：原来的 8 个 Python 库和 Detectron2，加上 project page 的 demo 和 11-30 压缩包里的 13 个仓库。前 9 行保持原图的顺序。Detectron2 用的是本机的 core 运行，不再是全量运行。</li>
 <li>Tok Δ 改成 README 的算法：1 − nano 仓库的源码 token ÷ 原始仓库的源码 token，两边都数整个仓库（tiktoken <code>cl100k_base</code>）。21 行直接读 README 的表，所以和 README 一致；Detectron2 不在 README 里，按同一算法在本机数出来。</li>
 <li>新增 Scope 一列（All / Core / Selected）。整仓口径下，只保留一部分能力的仓库降幅会很大（rea −96.9%），没有这一列就看不出原因。不需要的话可以删掉。</li>
 <li>Domain 用 README 表里 Area 的写法；Detectron2 用 project page 上的 “Object detection”。</li>
-<li>Mean 一行是 22 行 Tok Δ 的平均（−50.8%）和 checks 的合计（1,174/1,175）。Cost 和 Time 缺数据，没有算平均：有记录的 8 行平均 $133.85，19 行平均 1h 50min。</li>
+<li>Mean 一行是 22 行 Tok Δ 的平均（−52.6%）和 checks 的合计（1,044/1,045）。Cost 和 Time 缺数据，没有算平均：有记录的 8 行平均 $105.76，19 行平均 1h 47min。</li>
 </ul>
 
 <h2>三处需要你知道的地方</h2>
-<div class="note"><b>Detectron2 按 README 口径只有 −17.9%。</b>整个仓库的源码是 808,356 → 664,053 token。原图的 −36.29% 是“重写范围内”的口径；这次运行按那个口径是 −38.1%（406,419 → 251,474）。差别来自仓库里 415,147 token 的文件交付时和原版完全相同：LVIS 的三个类别表 160,343（是数据）、<code>projects/</code> 166,234、C++/CUDA 算子 51,146、其他 37,424。被改写的文件是 393,209 → 248,906（−36.7%）。本机四次全量运行按 README 口径都在 −16.3% 到 −17.9% 之间。</div>
+<div class="note"><b>Detectron2 换成了本机的 core 运行（d21，11-26），按 README 口径是 −59.4%。</b>整个仓库的源码是 808,356 → 328,557 token：没保留的能力 400,208 token 整个去掉；保留的 24 个能力（共 68 个）从 192,946 改写成 113,355（−41.3%）；另有 215,202 token 的文件原样留在 nano 仓库里（LVIS 的三个类别表 160,343，是数据；C++/CUDA 算子 46,688；其他 8,171）。运行自己报告的是 −82.1%（633,182 → 113,539），它的统计不含原样保留的这部分。本机六次 core 运行按 README 口径在 −52.5% 到 −59.5% 之间，四次全量运行在 −16.3% 到 −17.9% 之间。</div>
 <div class="note"><b>八个 Python 库（带 †）的 Tok Δ 没有按 README 口径重数。</b>这八行用的是 project page 结果条上的那批运行，数字是运行自己报告的；那批运行交付的代码不在本机，没法重数。checks 来自结果条，Time 来自团队最初主页的结果表（同一批运行），那里没有 Cost。原图里这八行是另一批运行（例如 bidict −55.31%、49/49、$73.94、37min），和 project page 的数字不同。两种口径可以差很多：本机的 tqdm（fz1）运行自己报告 −42.8%，按 README 口径是 −24.6%。</div>
-<div class="note"><b>Cost 缺 14 行，Time 缺 3 行。</b>没有 Cost 记录的：bidict、click、more-itertools、packaging、python-dotenv、requests、tomli、tqdm、nerfstudio、llm-awq、LongLive、DeepInfer、React、rea。没有 Time 记录的：DeepInfer、React、rea。Detectron2 的 $349.51 只含各个 job 的模型调用，不含 host 会话。</div>
+<div class="note"><b>Cost 缺 14 行，Time 缺 3 行。</b>没有 Cost 记录的：bidict、click、more-itertools、packaging、python-dotenv、requests、tomli、tqdm、nerfstudio、llm-awq、LongLive、DeepInfer、React、rea。没有 Time 记录的：DeepInfer、React、rea。Detectron2 的 $124.76 含 host 会话（$20.10）和两个 job（$104.66）。</div>
 
 <h2>每一行的数据来自哪里</h2>
 <div class="wrap"><table>
 <thead><tr><th>行</th><th>Tok Δ</th><th>Behavior checks</th><th>Cost 和 Time</th></tr></thead>
 <tbody>
 <tr><th scope="row">8 个 Python 库</th><td>README 的表（project page 结果条的数字，运行自己报告的）</td><td>project page 的结果条</td><td>Time：团队最初主页的结果表；Cost：没有</td></tr>
-<tr><th scope="row">Detectron2</th><td>本机按 README 口径数：运行 fz3 的原始树和交付树</td><td colspan="2">本机的运行 fz3（全部功能，开性能验收，<span class="mono">claude/scope-parallel-plan</span> 的 <span class="mono">c1c5ed3a</span>，11-30）</td></tr>
+<tr><th scope="row">Detectron2</th><td>本机按 README 口径数：运行 d21 的原始树和交付树</td><td colspan="2">本机的 core 运行 d21（68 个能力里的 24 个，pair 和 parallel 开着，没开性能验收，运行时 <span class="mono">cbf27b83</span>，11-26）</td></tr>
 <tr><th scope="row">nerfstudio、llm-awq、LongLive、DeepInfer、React、rea</th><td>README 的表（运行的报告，或在本机数两棵树）</td><td>project page 的 demo 面板</td><td>Time：nerfstudio 和 llm-awq 来自各自运行的报告，LongLive 来自运行记录（约数）；其余没有</td></tr>
 <tr><th scope="row">llama.cpp、lz4、httparse、uuid、nanoid、superjson、antfu/utils</th><td>README 的表（压缩包里的交付树对原始仓库）</td><td colspan="2">压缩包 <span class="mono">nanolized-code-20261130</span> 的 README</td></tr>
 </tbody></table></div>
 
 <h2>本机上这些仓库的其他运行</h2>
-<p>想换一次运行时可以直接替换。Cost 是 job 的模型调用（mini-swe-agent 的含 host）。mini-swe-agent 不在 README 和 project page 上，没有放进表里。</p>
+<p>想换一次运行时可以直接替换。Cost 的范围不完全一样：d21、d2m、d2/on、mini-swe-agent 的含 host 会话（d2/on 和 d2m r2 还含被取消的第一对 job），其余只含 job 的模型调用。d2ab 两次的 checks 和运行自己的口径没有查。mini-swe-agent 不在 README 和 project page 上，没有放进表里。</p>
 <div class="wrap"><table>
-<thead><tr><th>仓库</th><th>运行</th><th>nanolize</th><th>README 口径</th><th>运行自己的口径</th><th>Checks</th><th>Cost</th><th>Time</th><th>状态</th></tr></thead>
-<tbody><tr class=used><th scope="row">Detectron2</th><td>fz3</td><td class="mono">c1c5ed3a</td><td class="num">−17.9%</td><td>−38.1%（406,419 → 251,474）</td><td class="num">197/197</td><td class="num">$349.51</td><td class="num">2h 24min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>fz2r</td><td class="mono">960a5e66</td><td class="num">−17.6%</td><td>−35.6%（429,454 → 276,661）</td><td class="num">218/218</td><td class="num">$331.57</td><td class="num">3h 22min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>sp2（没开性能验收）</td><td class="mono">e4e8cdd0</td><td class="num">−16.3%</td><td>−34.9%（407,363 → 265,357）</td><td class="num">173/173</td><td class="num">$279.70</td><td class="num">2h 56min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2f r1</td><td class="mono">33ad9e91</td><td class="num">−16.9%</td><td>−38.4%</td><td class="num">225/226</td><td class="num">$484.01</td><td class="num">8h 15min</td><td class="mono">delivered_with_failures</td></tr><tr><th scope="row">tqdm</th><td>fz1</td><td class="mono">960a5e66</td><td class="num">−24.6%</td><td>−42.8%（63,798 → 36,482）</td><td class="num">82/82</td><td class="num">$95.48</td><td class="num">1h 24min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">mini-swe-agent</th><td>msa r3</td><td class="mono">9760780d</td><td class="num">−22.1%</td><td>−61.8%（130,297 → 49,786）</td><td class="num">51/51</td><td class="num">$66.07</td><td class="num">58min</td><td class="mono">succeeded</td></tr></tbody></table></div>
+<thead><tr><th>仓库</th><th>运行</th><th>Scope</th><th>nanolize</th><th>README 口径</th><th>运行自己的口径</th><th>Checks</th><th>Cost</th><th>Time</th><th>状态</th></tr></thead>
+<tbody><tr class=used><th scope="row">Detectron2</th><td>d21</td><td>Core</td><td class="mono">cbf27b83</td><td class="num">−59.4%</td><td>−82.1%（633,182 → 113,539）</td><td>67/67</td><td class="num">$124.76</td><td class="num">1h 38min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2m r2（开性能验收）</td><td>Core</td><td class="mono">a003430d</td><td class="num">−52.5%</td><td>−73.1%（633,182 → 170,161）</td><td>158/158</td><td class="num">$1,032.03</td><td class="num">20h 12min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2m r1</td><td>Core</td><td class="mono">a003430d</td><td class="num">−57.6%</td><td>−79.8%（633,182 → 127,649）</td><td>67/67，另 4 个没验证</td><td class="num">$178.47</td><td class="num">2h 54min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2ab b</td><td>Core</td><td class="mono">PR #45</td><td class="num">−56.6%</td><td>—</td><td>—</td><td class="num">$170.32</td><td class="num">4h 3min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2ab a</td><td>Core</td><td class="mono">PR #43</td><td class="num">−56.1%</td><td>—</td><td>—</td><td class="num">$153.09</td><td class="num">3h 54min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2/on</td><td>Core</td><td class="mono">30d4c861</td><td class="num">−59.5%</td><td>−81.2%（641,353 → 120,326）</td><td>90/90</td><td class="num">$320.63</td><td class="num">3h 50min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>fz3（开性能验收）</td><td>All</td><td class="mono">c1c5ed3a</td><td class="num">−17.9%</td><td>−38.1%（406,419 → 251,474）</td><td>197/197</td><td class="num">$349.51</td><td class="num">2h 24min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>fz2r（开性能验收）</td><td>All</td><td class="mono">960a5e66</td><td class="num">−17.6%</td><td>−35.6%（429,454 → 276,661）</td><td>218/218</td><td class="num">$331.57</td><td class="num">3h 22min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>sp2</td><td>All</td><td class="mono">e4e8cdd0</td><td class="num">−16.3%</td><td>−34.9%（407,363 → 265,357）</td><td>173/173</td><td class="num">$279.70</td><td class="num">2h 56min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">Detectron2</th><td>d2f r1（开性能验收）</td><td>All</td><td class="mono">33ad9e91</td><td class="num">−16.9%</td><td>−38.4%</td><td>225/226</td><td class="num">$484.01</td><td class="num">8h 15min</td><td class="mono">delivered_with_failures</td></tr><tr><th scope="row">tqdm</th><td>fz1（开性能验收）</td><td>All</td><td class="mono">960a5e66</td><td class="num">−24.6%</td><td>−42.8%（63,798 → 36,482）</td><td>82/82</td><td class="num">$95.48</td><td class="num">1h 24min</td><td class="mono">completed_with_gaps</td></tr><tr><th scope="row">mini-swe-agent</th><td>msa r3（开性能验收）</td><td>All</td><td class="mono">9760780d</td><td class="num">−22.1%</td><td>−61.8%（130,297 → 49,786）</td><td>51/51</td><td class="num">$66.07</td><td class="num">58min</td><td class="mono">succeeded</td></tr></tbody></table></div>
 
 <div class="bar"><h2>LaTeX 源码</h2><button class="btn" data-copy="tex">复制</button></div>
 <pre id="tex">\begin{table}[t]
@@ -99,7 +99,7 @@ python-dotenv &amp; Configuration &amp; Python &amp; All &amp; $-48.8\%^{\dagger
 requests &amp; HTTP client &amp; Python &amp; All &amp; $-50.5\%^{\dagger}$ &amp; 91/91 &amp; -- &amp; 1h\,29min \\
 tomli &amp; TOML parsing &amp; Python &amp; All &amp; $-46.6\%^{\dagger}$ &amp; 18/18 &amp; -- &amp; 49min \\
 tqdm &amp; Progress bars &amp; Python &amp; All &amp; $-44.8\%^{\dagger}$ &amp; 84/84 &amp; -- &amp; 1h\,16min \\
-Detectron2 &amp; Object detection &amp; Python &amp; All &amp; $-17.9\%$ &amp; 197/197 &amp; \$349.51 &amp; 2h\,24min \\
+Detectron2 &amp; Object detection &amp; Python &amp; Core &amp; $-59.4\%$ &amp; 67/67 &amp; \$124.76 &amp; 1h\,38min \\
 \addlinespace[3pt]
 nerfstudio &amp; 3D reconstruction &amp; Python &amp; All &amp; $-54.5\%$ &amp; 59/59 &amp; -- &amp; 7h\,42min \\
 llm-awq &amp; LLM quantization &amp; Python &amp; All &amp; $-27.1\%$ &amp; 30/30 &amp; -- &amp; 1h\,55min \\
@@ -115,7 +115,7 @@ nanoid &amp; ID generation &amp; JavaScript &amp; Core &amp; $-57.6\%$ &amp; 4/4
 superjson &amp; Serialization &amp; TypeScript &amp; All &amp; $-35.4\%$ &amp; 9/9 &amp; \$60.32 &amp; 1h\,42min \\
 antfu/utils &amp; Utilities &amp; TypeScript &amp; Core &amp; $-56.1\%$ &amp; 9/9 &amp; \$22.19 &amp; 23min \\
 \midrule
-Mean &amp; &amp; &amp; &amp; $-50.8\%$ &amp; 1,174/1,175 &amp; -- &amp; -- \\
+Mean &amp; &amp; &amp; &amp; $-52.6\%$ &amp; 1,044/1,045 &amp; -- &amp; -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -131,7 +131,7 @@ Mean &amp; &amp; &amp; &amp; $-50.8\%$ &amp; 1,174/1,175 &amp; -- &amp; -- \\
 | requests | HTTP client | Python | All | −50.5%† | 91/91 | — | 1h 29min |
 | tomli | TOML parsing | Python | All | −46.6%† | 18/18 | — | 49min |
 | tqdm | Progress bars | Python | All | −44.8%† | 84/84 | — | 1h 16min |
-| Detectron2 | Object detection | Python | All | −17.9% | 197/197 | $349.51 | 2h 24min |
+| Detectron2 | Object detection | Python | Core | −59.4% | 67/67 | $124.76 | 1h 38min |
 | nerfstudio | 3D reconstruction | Python | All | −54.5% | 59/59 | — | 7h 42min |
 | llm-awq | LLM quantization | Python | All | −27.1% | 30/30 | — | 1h 55min |
 | LongLive | Video generation | Python | Core | −77.0% | 31/31 | — | 3h 15min |
@@ -145,7 +145,7 @@ Mean &amp; &amp; &amp; &amp; $-50.8\%$ &amp; 1,174/1,175 &amp; -- &amp; -- \\
 | nanoid | ID generation | JavaScript | Core | −57.6% | 4/4 | $29.15 | 39min |
 | superjson | Serialization | TypeScript | All | −35.4% | 9/9 | $60.32 | 1h 42min |
 | antfu/utils | Utilities | TypeScript | Core | −56.1% | 9/9 | $22.19 | 23min |
-| **Mean** (22) | | | | **−50.8%** | **1,174/1,175** | — | — |
+| **Mean** (22) | | | | **−52.6%** | **1,044/1,045** | — | — |
 </pre>
 </main>
 <script>
