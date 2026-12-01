@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Index Design patterns What has been built, with its evidence and what is untried. Attention output gates — explored, no BPB gain Depth attention residual — heavily explored Depth a">
+<meta name="description" content="Index Tools The wiki and the cost checks as callable tools, with the gates of the cohort. Tools Design patterns What has been built, with its evidence and what is untried. Attentio">
 <title>Index · Architecture design wiki</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235746c9'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,12 +16,13 @@
 <body data-root=".">
 <header class="bar">
   <a class="brand" href="./index.html"><b>Architecture design wiki</b><span>NextTransformer · unofficial</span></a>
-  <div class="search"><input id="q" type="search" placeholder="Search 99 pages" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></div>
+  <div class="search"><input id="q" type="search" placeholder="Search 100 pages" aria-label="Search the wiki" autocomplete="off"><ul id="hits" hidden></ul></div>
   <nav class="links" aria-label="Related pages"><a href="./../nexttransformer-arena-v2/">Arena v2</a><a href="./../nexttransformer-arena-v3/">Arena v3 proposal</a><a href="./md/INDEX.md">Markdown</a></nav>
 </header>
 <div class="shell">
 <details class="menu"><summary>Pages</summary><nav class="side" aria-label="Wiki pages">
 <h2>Start</h2><ul><li><a href="./index.html">Home</a></li><li><a href="./pages.html" aria-current=page>Index of pages</a></li><li><a href="./log/coverage.html">What this wiki covers and what it does not</a></li><li><a href="./log/open-questions.html">Open questions and empty cells</a></li></ul>
+<h2>Tools</h2><ul><li><a href="./tools.html">Tools</a></li></ul>
 <h2>Design patterns</h2><ul><li><a href="./patterns/attention-output-gates.html">Attention output gates</a></li><li><a href="./patterns/depth-attention-residual.html">Depth attention residual</a></li><li><a href="./patterns/depth-width-reallocation.html">Depth and width reallocation</a></li><li><a href="./patterns/hashed-ngram-memory.html">Hashed n-gram memory</a></li><li><a href="./patterns/hybrid-stacks.html">Hybrid stacks (linear blocks plus attention blocks)</a></li><li><a href="./patterns/kv-compression.html">Key and value compression (GQA, MQA, MLA)</a></li><li><a href="./patterns/linear-state-mixers.html">Linear state mixers</a></li><li><a href="./patterns/local-convolution-mixing.html">Local convolution mixing (Canon layers, ShortConv)</a></li><li><a href="./patterns/multi-stream-residual.html">Multi-stream residual (hyper-connections)</a></li><li><a href="./patterns/sparse-attention.html">Sparse attention</a></li><li><a href="./patterns/weight-sharing-loops.html">Weight sharing and loops</a></li></ul>
 <h2>Literature</h2><ul><li><a href="./literature/depth-attention.html">Attention over depth and dense connections</a></li><li><a href="./literature/hybrid-stacks.html">Hybrid stacks, ratio and placement</a></li><li><a href="./literature/hyper-connections.html">Hyper-connections after mHC</a></li><li><a href="./literature/linear-state-mixers.html">Linear state mixers after Gated DeltaNet and KDA</a></li><li><a href="./literature/looped.html">Looped and weight-shared models</a></li><li><a href="./literature/sparse-attention.html">Trainable sparse attention</a></li></ul>
 <h2>Pitfalls</h2><ul><li><a href="./pitfalls/anneal-reorders.html">The learning-rate decay reorders close candidates</a></li><li><a href="./pitfalls/bpb-core-divergence.html">Validation BPB and CORE can disagree</a></li><li><a href="./pitfalls/early-gaps-shrink.html">Early gaps shrink to about a third</a></li><li><a href="./pitfalls/equal-flops-unequal-time.html">Equal FLOPs is not equal time</a></li><li><a href="./pitfalls/free-lookup-parameters.html">Lookup tables are free parameters</a></li><li><a href="./pitfalls/ledger-coverage.html">An operator the ledger cannot charge fails the cost audit</a></li><li><a href="./pitfalls/optimizer-groups.html">The optimizer group of a new parameter depends on its name and shape</a></li><li><a href="./pitfalls/small-early-gaps.html">A small gap at 2,000 updates is close to a coin flip</a></li></ul>
@@ -34,6 +35,9 @@
 <main>
 <p class="kicker">Wiki</p>
 <h1>Index</h1>
+<h2 id="tools">Tools</h2>
+<p>The wiki and the cost checks as callable tools, with the gates of the cohort.</p>
+<ul><li><a href="tools.html">Tools</a></li></ul>
 <h2 id="design-patterns">Design patterns</h2>
 <p>What has been built, with its evidence and what is untried.</p>
 <ul><li><a href="patterns/attention-output-gates.html">Attention output gates</a> — explored, no BPB gain</li><li><a href="patterns/depth-attention-residual.html">Depth attention residual</a> — heavily explored</li><li><a href="patterns/depth-width-reallocation.html">Depth and width reallocation</a> — open (confounded)</li><li><a href="patterns/hashed-ngram-memory.html">Hashed n-gram memory</a> — heavily explored</li><li><a href="patterns/hybrid-stacks.html">Hybrid stacks (linear blocks plus attention blocks)</a> — explored on the standard trunk only</li><li><a href="patterns/kv-compression.html">Key and value compression (GQA, MQA, MLA)</a> — explored, behind on BPB</li><li><a href="patterns/linear-state-mixers.html">Linear state mixers</a> — explored on the standard trunk only</li><li><a href="patterns/local-convolution-mixing.html">Local convolution mixing (Canon layers, ShortConv)</a> — explored</li><li><a href="patterns/multi-stream-residual.html">Multi-stream residual (hyper-connections)</a> — explored</li><li><a href="patterns/sparse-attention.html">Sparse attention</a> — explored on the standard trunk only</li><li><a href="patterns/weight-sharing-loops.html">Weight sharing and loops</a> — explored, behind on BPB</li></ul>

@@ -1,0 +1,1473 @@
+{
+ "reference_hardware": "NVIDIA H200",
+ "dense": "dense_full",
+ "static": {
+  "attnres": {
+   "backend": "reference",
+   "calls_backward": 4545,
+   "calls_forward": 2136,
+   "calls_optimizer": 655,
+   "calls_total": 7336,
+   "config": "configs/residual/attnres.json",
+   "declared_options": [],
+   "family": "residual",
+   "flops_total": 4907186073252157,
+   "groups": {
+    "depth_queries": 72192,
+    "lm_head": 50331648,
+    "smear_gate": 24,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 18,
+   "kinds_total": 33,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.997773957058285,
+   "params": 1355882760,
+   "proof": "evidence/costs/plugin-interface-20261031/attnres.json",
+   "settings_changed": [
+    "attnres_groups"
+   ],
+   "stages": 1
+  },
+  "attnres_canon_abcd": {
+   "backend": "reference",
+   "calls_backward": 4821,
+   "calls_forward": 2412,
+   "calls_optimizer": 3277,
+   "calls_total": 10510,
+   "config": "configs/residual/attnres_canon_abcd.json",
+   "declared_options": [
+    "groups"
+   ],
+   "family": "residual",
+   "flops_total": 4915854408804001,
+   "groups": {
+    "canon": 282624,
+    "depth_queries": 72192,
+    "lm_head": 50331648,
+    "transformer.h": 652156608,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9976422372516397,
+   "params": 1357154568,
+   "plugin_lines": 112,
+   "plugin_packages": [
+    "attnres_canon_abcd"
+   ],
+   "proof": "evidence/costs/arena-v1-stage3-20261103/attnres_canon_abcd.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "attnres_full_canon_abcd": {
+   "backend": "reference",
+   "calls_backward": 7622,
+   "calls_forward": 3453,
+   "calls_optimizer": 3277,
+   "calls_total": 14352,
+   "config": "configs/residual/attnres_full_canon_abcd.json",
+   "declared_options": [],
+   "family": "residual",
+   "flops_total": 4923179576731297,
+   "groups": {
+    "canon": 282624,
+    "depth_queries": 72192,
+    "lm_head": 50331648,
+    "transformer.h": 652156608,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9968487900982468,
+   "params": 1357154568,
+   "plugin_lines": 123,
+   "plugin_packages": [
+    "attnres_canon_abcd",
+    "attnres_full_canon_abcd"
+   ],
+   "proof": "evidence/costs/audit-42818390581/attnres_full_canon_abcd.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "canon_depth_lab": {
+   "backend": "reference",
+   "calls_backward": 7783,
+   "calls_forward": 3522,
+   "calls_optimizer": 3714,
+   "calls_total": 15019,
+   "config": "configs/others/canon_depth_lab.json",
+   "declared_options": [
+    "canon_size",
+    "depth_heads",
+    "ffn_kind",
+    "head_gate",
+    "source_granularity"
+   ],
+   "family": "others",
+   "flops_total": 4926033714263943,
+   "groups": {
+    "canon": 282624,
+    "depth_queries": 72192,
+    "lm_head": 50331648,
+    "transformer.h": 652580544,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9968126618730458,
+   "params": 1357578504,
+   "plugin_lines": 126,
+   "plugin_packages": [
+    "canon_depth_lab"
+   ],
+   "proof": "evidence/costs/canon-depth-lab-20261121/canon_depth_lab.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "circle": {
+   "family": "looped"
+  },
+  "deeploop": {
+   "backend": "reference",
+   "calls_backward": 2761,
+   "calls_forward": 1505,
+   "calls_optimizer": 541,
+   "calls_total": 4807,
+   "config": "configs/looped/deeploop.json",
+   "declared_options": [],
+   "family": "looped",
+   "flops_total": 4886919096105982,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 12,
+    "smear_gate": 24,
+    "transformer.h": 339739488,
+    "transformer.wte": 50331648,
+    "value_embeds": 301989888
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 352321536,
+   "matrix_share": 0.9984988219701096,
+   "params": 742392722,
+   "proof": "evidence/costs/plugin-interface-20261031/deeploop.json",
+   "settings_changed": [
+    "core_layers",
+    "layers",
+    "post_layers",
+    "pre_layers",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "deltanet": {
+   "backend": "reference",
+   "calls_backward": 872839,
+   "calls_forward": 410819,
+   "calls_optimizer": 3087,
+   "calls_total": 1286745,
+   "config": "configs/linear/deltanet.json",
+   "declared_options": [],
+   "family": "linear",
+   "flops_total": 4902071194702993,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 25,
+    "transformer.h": 708715472,
+    "transformer.wte": 50331648,
+    "value_embeds": 654311424,
+    "x0_lambdas": 25
+   },
+   "kinds_forward": 19,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 704643072,
+   "matrix_share": 0.9797227489172851,
+   "params": 1463690268,
+   "proof": "evidence/costs/plugin-interface-20261031/deltanet.json",
+   "settings_changed": [
+    "layers",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "deltanet_hybrid": {
+   "backend": "fla_chunk64",
+   "calls_backward": 11115,
+   "calls_forward": 6085,
+   "calls_optimizer": 2783,
+   "calls_total": 19983,
+   "config": "configs/hybrid/deltanet_hybrid.json",
+   "declared_options": [],
+   "family": "hybrid",
+   "flops_total": 4902434405045704,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 24,
+    "transformer.h": 699167168,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776,
+    "x0_lambdas": 24
+   },
+   "kinds_forward": 23,
+   "kinds_total": 37,
+   "layer_mixers": [
+    "attention",
+    "deltanet"
+   ],
+   "lookup": 654311424,
+   "matrix_share": 0.9984930035323536,
+   "params": 1403810314,
+   "proof": "evidence/costs/plugin-interface-20261031/deltanet_hybrid.json",
+   "settings_changed": [
+    "backend",
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 1
+  },
+  "dense_full": {
+   "backend": "reference",
+   "calls_backward": 2225,
+   "calls_forward": 1239,
+   "calls_optimizer": 693,
+   "calls_total": 4157,
+   "config": "configs/baseline/dense_full.json",
+   "declared_options": [],
+   "family": "baseline",
+   "flops_total": 4901738059886504,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9983959727070104,
+   "params": 1355810568,
+   "proof": "evidence/costs/plugin-interface-20261031/dense_full.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "dsa": {
+   "backend": "reference",
+   "calls_backward": 33410,
+   "calls_forward": 41290,
+   "calls_optimizer": 2764,
+   "calls_total": 77464,
+   "config": "configs/sparse/dsa.json",
+   "declared_options": [],
+   "family": "sparse",
+   "flops_total": 4873188781270798,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 22,
+    "smear_gate": 24,
+    "transformer.h": 661924912,
+    "transformer.wte": 50331648,
+    "value_embeds": 553648128
+   },
+   "kinds_forward": 24,
+   "kinds_total": 39,
+   "layer_mixers": [],
+   "lookup": 603979776,
+   "matrix_share": 0.9957037558759293,
+   "params": 1316236406,
+   "proof": "evidence/costs/plugin-interface-20261031/dsa.json",
+   "settings_changed": [
+    "layers",
+    "mlp_width",
+    "window_pattern"
+   ],
+   "stages": 2
+  },
+  "elu_qknorm": {
+   "backend": "fla_chunk64",
+   "calls_backward": 2814,
+   "calls_forward": 1444,
+   "calls_optimizer": 1187,
+   "calls_total": 5445,
+   "config": "configs/linear/elu_qknorm.json",
+   "declared_options": [],
+   "family": "linear",
+   "flops_total": 4878230338433193,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 25,
+    "transformer.h": 707793872,
+    "transformer.wte": 50331648,
+    "value_embeds": 654311424,
+    "x0_lambdas": 25
+   },
+   "kinds_forward": 20,
+   "kinds_total": 34,
+   "layer_mixers": [],
+   "lookup": 704643072,
+   "matrix_share": 0.9988234237281258,
+   "params": 1462768668,
+   "proof": "evidence/costs/plugin-interface-20261031/elu_qknorm.json",
+   "settings_changed": [
+    "backend",
+    "layers",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "fixed_recursive": {
+   "backend": "reference",
+   "calls_backward": 2377,
+   "calls_forward": 1289,
+   "calls_optimizer": 617,
+   "calls_total": 4283,
+   "config": "configs/looped/fixed_recursive.json",
+   "declared_options": [],
+   "family": "looped",
+   "flops_total": 4889566829477324,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 15,
+    "smear_gate": 24,
+    "transformer.h": 424674432,
+    "transformer.wte": 50331648,
+    "value_embeds": 402653184
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 452984832,
+   "matrix_share": 0.998625158773235,
+   "params": 927990968,
+   "proof": "evidence/costs/plugin-interface-20261031/fixed_recursive.json",
+   "settings_changed": [
+    "layers",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "gated_attention": {
+   "backend": "reference",
+   "calls_backward": 2162,
+   "calls_forward": 1197,
+   "calls_optimizer": 1073,
+   "calls_total": 4432,
+   "config": "configs/others/gated_attention.json",
+   "declared_options": [
+    "granularity"
+   ],
+   "family": "others",
+   "flops_total": 4867399476582812,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 21,
+    "smear_gate": 24,
+    "transformer.h": 652346928,
+    "transformer.wte": 50331648,
+    "value_embeds": 553648128
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 603979776,
+   "matrix_share": 0.9984333436081007,
+   "params": 1306658420,
+   "plugin_lines": 63,
+   "plugin_packages": [
+    "gated_attention"
+   ],
+   "proof": "evidence/costs/gated-attention-20261105/gated_attention.json",
+   "settings_changed": [
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 1
+  },
+  "gated_attention_headwise": {
+   "backend": "reference",
+   "calls_backward": 2386,
+   "calls_forward": 1308,
+   "calls_optimizer": 1130,
+   "calls_total": 4824,
+   "config": "configs/others/gated_attention_headwise.json",
+   "declared_options": [
+    "granularity"
+   ],
+   "family": "others",
+   "flops_total": 4904592197419150,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 651591360,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.998358786184668,
+   "params": 1356234504,
+   "plugin_lines": 63,
+   "plugin_packages": [
+    "gated_attention_headwise"
+   ],
+   "proof": "evidence/costs/gated-attention-20261105/gated_attention_headwise.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "gdn": {
+   "backend": "fla_chunk64",
+   "calls_backward": 14553,
+   "calls_forward": 7426,
+   "calls_optimizer": 4626,
+   "calls_total": 26605,
+   "config": "configs/linear/gdn.json",
+   "declared_options": [],
+   "family": "linear",
+   "flops_total": 4914882389683629,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 706706536,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 25,
+   "kinds_total": 40,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9982658807605604,
+   "params": 1411349680,
+   "proof": "evidence/costs/plugin-interface-20261031/gdn.json",
+   "settings_changed": [
+    "backend",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "gdn_hybrid": {
+   "backend": "fla_chunk64",
+   "calls_backward": 11963,
+   "calls_forward": 6131,
+   "calls_optimizer": 3771,
+   "calls_total": 21865,
+   "config": "configs/hybrid/gdn_hybrid.json",
+   "declared_options": [],
+   "family": "hybrid",
+   "flops_total": 4932291657612060,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 24,
+    "transformer.h": 694632816,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776,
+    "x0_lambdas": 24
+   },
+   "kinds_forward": 26,
+   "kinds_total": 41,
+   "layer_mixers": [
+    "attention",
+    "gdn"
+   ],
+   "lookup": 654311424,
+   "matrix_share": 0.9982507448051933,
+   "params": 1399275962,
+   "proof": "evidence/costs/plugin-interface-20261031/gdn_hybrid.json",
+   "settings_changed": [
+    "backend",
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 1
+  },
+  "gdn_hybrid_swa": {
+   "backend": "fla_chunk64",
+   "calls_backward": 8022,
+   "calls_forward": 4143,
+   "calls_optimizer": 2555,
+   "calls_total": 14720,
+   "config": "configs/hybrid/gdn_hybrid_swa.json",
+   "declared_options": [],
+   "family": "hybrid",
+   "flops_total": 4872823960592609,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 22,
+    "smear_gate": 24,
+    "transformer.h": 675370168,
+    "transformer.wte": 50331648,
+    "value_embeds": 553648128
+   },
+   "kinds_forward": 26,
+   "kinds_total": 41,
+   "layer_mixers": [
+    "gdn",
+    "swa"
+   ],
+   "lookup": 603979776,
+   "matrix_share": 0.9983761003364302,
+   "params": 1329681662,
+   "proof": "evidence/costs/plugin-interface-20261031/gdn_hybrid_swa.json",
+   "settings_changed": [
+    "backend",
+    "layers",
+    "mlp_width",
+    "sliding_window"
+   ],
+   "stages": 1
+  },
+  "gdn_hybrid_swa512": {
+   "family": "hybrid"
+  },
+  "gla": {
+   "backend": "reference",
+   "calls_backward": 520093,
+   "calls_forward": 236506,
+   "calls_optimizer": 2441,
+   "calls_total": 759040,
+   "config": "configs/linear/gla.json",
+   "declared_options": [],
+   "family": "linear",
+   "flops_total": 4867539751766231,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 706564672,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 36,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9834467780829438,
+   "params": 1411207816,
+   "proof": "evidence/costs/plugin-interface-20261031/gla.json",
+   "settings_changed": [
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "gqa": {
+   "family": "others"
+  },
+  "gsa_qknorm": {
+   "family": "linear"
+  },
+  "hc": {
+   "backend": "reference",
+   "calls_backward": 3534,
+   "calls_forward": 1859,
+   "calls_optimizer": 5880,
+   "calls_total": 11273,
+   "config": "configs/residual/hc.json",
+   "declared_options": [],
+   "family": "residual",
+   "flops_total": 4926716328951991,
+   "groups": {
+    "lm_head": 50331648,
+    "residual_maps": 425132,
+    "smear_gate": 24,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 18,
+   "kinds_total": 31,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9973041862482324,
+   "params": 1356235700,
+   "proof": "evidence/costs/plugin-interface-20261031/hc.json",
+   "settings_changed": [
+    "residual_gate_init",
+    "residual_streams"
+   ],
+   "stages": 1
+  },
+  "huginn": {
+   "backend": "reference",
+   "calls_backward": 2694,
+   "calls_forward": 2429,
+   "calls_optimizer": 681,
+   "calls_total": 5804,
+   "config": "configs/looped/huginn.json",
+   "declared_options": [],
+   "family": "looped",
+   "flops_total": 5810859832770087,
+   "groups": {
+    "lm_head": 50331648,
+    "smear_gate": 24,
+    "state_adapter": 4718592,
+    "transformer.h": 412877808,
+    "transformer.wte": 50331648,
+    "value_embeds": 352321536
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 402653184,
+   "matrix_share": 0.9984685241316095,
+   "params": 870581286,
+   "proof": "evidence/costs/plugin-interface-20261031/huginn.json",
+   "settings_changed": [
+    "core_layers",
+    "layers",
+    "max_loops",
+    "mlp_width",
+    "window_pattern"
+   ],
+   "stages": 4
+  },
+  "hydra": {
+   "backend": "reference",
+   "calls_backward": 10268,
+   "calls_forward": 4547,
+   "calls_optimizer": 3930,
+   "calls_total": 18745,
+   "config": "configs/others/hydra.json",
+   "declared_options": [
+    "expert_width",
+    "moe_aux",
+    "moe_capacity",
+    "moe_experts",
+    "moe_topk",
+    "ngram_dim",
+    "ngram_heads",
+    "ngram_init",
+    "ngram_inject",
+    "ngram_orders",
+    "ngram_rows",
+    "router_init",
+    "shared_width",
+    "value_embeds"
+   ],
+   "family": "others",
+   "flops_total": 4930728518935748,
+   "groups": {
+    "canon": 331776,
+    "lm_head": 50331648,
+    "memory": 1572864,
+    "transformer.h": 638007264,
+    "transformer.wte": 50331648,
+    "value_embeds": 1040168960
+   },
+   "kinds_forward": 19,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 1090500608,
+   "matrix_share": 0.9960215739834344,
+   "params": 1780828720,
+   "plugin_lines": 306,
+   "plugin_packages": [
+    "hydra"
+   ],
+   "proof": "evidence/costs/hydra-20261121/hydra.json",
+   "settings_changed": [
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 1
+  },
+  "inkling_rel": {
+   "backend": "reference",
+   "calls_backward": 2148,
+   "calls_forward": 1052,
+   "calls_optimizer": 840,
+   "calls_total": 4040,
+   "config": "configs/others/inkling_rel.json",
+   "declared_options": [
+    "d_rel",
+    "rel_extent",
+    "rel_init_std"
+   ],
+   "family": "others",
+   "flops_total": 4854479826320822,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 22,
+    "smear_gate": 24,
+    "transformer.h": 638715440,
+    "transformer.wte": 50331648,
+    "value_embeds": 553648128
+   },
+   "kinds_forward": 18,
+   "kinds_total": 34,
+   "layer_mixers": [],
+   "lookup": 603979776,
+   "matrix_share": 0.9082765071749471,
+   "params": 1293026934,
+   "plugin_lines": 264,
+   "plugin_packages": [
+    "inkling_rel"
+   ],
+   "proof": "evidence/costs/inkling-rel-20261114/inkling_rel.json",
+   "settings_changed": [
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 1
+  },
+  "kda": {
+   "backend": "fla_chunk64",
+   "calls_backward": 14392,
+   "calls_forward": 7426,
+   "calls_optimizer": 5063,
+   "calls_total": 26881,
+   "config": "configs/linear/kda.json",
+   "declared_options": [],
+   "family": "linear",
+   "flops_total": 4920383344138811,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 707483200,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 25,
+   "kinds_total": 40,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9980532704983718,
+   "params": 1412126344,
+   "proof": "evidence/costs/plugin-interface-20261031/kda.json",
+   "settings_changed": [
+    "backend",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "kda_hybrid": {
+   "backend": "fla_chunk64",
+   "calls_backward": 11639,
+   "calls_forward": 5981,
+   "calls_optimizer": 4134,
+   "calls_total": 21754,
+   "config": "configs/hybrid/kda_hybrid.json",
+   "declared_options": [],
+   "family": "hybrid",
+   "flops_total": 4920242639102889,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 24,
+    "smear_gate": 24,
+    "transformer.h": 692879616,
+    "transformer.wte": 50331648,
+    "x0_lambdas": 24
+   },
+   "kinds_forward": 26,
+   "kinds_total": 41,
+   "layer_mixers": [
+    "kda",
+    "mla_nope"
+   ],
+   "lookup": 50331648,
+   "matrix_share": 0.9981665121788145,
+   "params": 793542986,
+   "proof": "evidence/costs/plugin-interface-20261031/kda_hybrid.json",
+   "settings_changed": [
+    "backend",
+    "kv_rank",
+    "layers",
+    "mlp_width",
+    "q_rank",
+    "qk_nope_dim",
+    "qk_rope_dim",
+    "v_head_dim"
+   ],
+   "stages": 1
+  },
+  "loopformer": {
+   "family": "looped"
+  },
+  "mhc": {
+   "backend": "reference",
+   "calls_backward": 13056,
+   "calls_forward": 13083,
+   "calls_optimizer": 3258,
+   "calls_total": 29397,
+   "config": "configs/residual/mhc.json",
+   "declared_options": [],
+   "family": "residual",
+   "flops_total": 4901425202564925,
+   "groups": {
+    "lm_head": 50331648,
+    "residual_maps": 6784218,
+    "smear_gate": 24,
+    "transformer.h": 642123456,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 22,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.997314690351437,
+   "params": 1353550818,
+   "proof": "evidence/costs/plugin-interface-20261031/mhc.json",
+   "settings_changed": [
+    "mlp_width",
+    "residual_gate_init",
+    "residual_streams",
+    "sinkhorn_iterations"
+   ],
+   "stages": 1
+  },
+  "mla_nope_qknorm": {
+   "backend": "reference",
+   "calls_backward": 2621,
+   "calls_forward": 1251,
+   "calls_optimizer": 714,
+   "calls_total": 4586,
+   "config": "configs/others/mla_nope_qknorm.json",
+   "declared_options": [
+    "kv_rank",
+    "q_rank",
+    "qk_nope_dim",
+    "qk_rope_dim",
+    "v_head_dim"
+   ],
+   "family": "others",
+   "flops_total": 4913175646593543,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 26,
+    "smear_gate": 24,
+    "transformer.h": 644087808,
+    "transformer.wte": 50331648,
+    "x0_lambdas": 26
+   },
+   "kinds_forward": 17,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 50331648,
+   "matrix_share": 0.9983079277035147,
+   "params": 744751182,
+   "plugin_lines": 77,
+   "plugin_packages": [
+    "mla_nope_qknorm"
+   ],
+   "proof": "evidence/costs/mla-qknorm-20261130/mla_nope_qknorm.json",
+   "settings_changed": [
+    "layers"
+   ],
+   "stages": 1
+  },
+  "mla_qknorm": {
+   "backend": "reference",
+   "calls_backward": 3063,
+   "calls_forward": 1615,
+   "calls_optimizer": 714,
+   "calls_total": 5392,
+   "config": "configs/others/mla_qknorm.json",
+   "declared_options": [
+    "kv_rank",
+    "q_rank",
+    "qk_nope_dim",
+    "qk_rope_dim",
+    "v_head_dim"
+   ],
+   "family": "others",
+   "flops_total": 4897331216486791,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 26,
+    "smear_gate": 24,
+    "transformer.h": 641531904,
+    "transformer.wte": 50331648,
+    "x0_lambdas": 26
+   },
+   "kinds_forward": 18,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 50331648,
+   "matrix_share": 0.9982557955935015,
+   "params": 742195278,
+   "plugin_lines": 77,
+   "plugin_packages": [
+    "mla_qknorm"
+   ],
+   "proof": "evidence/costs/mla-qknorm-20261130/mla_qknorm.json",
+   "settings_changed": [
+    "layers"
+   ],
+   "stages": 1
+  },
+  "moba": {
+   "backend": "reference",
+   "calls_backward": 8714,
+   "calls_forward": 4594,
+   "calls_optimizer": 712,
+   "calls_total": 14020,
+   "config": "configs/sparse/moba.json",
+   "declared_options": [],
+   "family": "sparse",
+   "flops_total": 4900541578071368,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 25,
+    "transformer.h": 707790672,
+    "transformer.wte": 50331648,
+    "value_embeds": 654311424,
+    "x0_lambdas": 25
+   },
+   "kinds_forward": 19,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 704643072,
+   "matrix_share": 0.9972996428412878,
+   "params": 1462765468,
+   "proof": "evidence/costs/plugin-interface-20261031/moba.json",
+   "settings_changed": [
+    "layers",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "moba_hybrid": {
+   "backend": "reference",
+   "calls_backward": 7958,
+   "calls_forward": 4204,
+   "calls_optimizer": 712,
+   "calls_total": 12874,
+   "config": "configs/hybrid/moba_hybrid.json",
+   "declared_options": [],
+   "family": "hybrid",
+   "flops_total": 4886352631862466,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 25,
+    "transformer.h": 697960272,
+    "transformer.wte": 50331648,
+    "value_embeds": 654311424,
+    "x0_lambdas": 25
+   },
+   "kinds_forward": 20,
+   "kinds_total": 33,
+   "layer_mixers": [
+    "attention",
+    "moba"
+   ],
+   "lookup": 704643072,
+   "matrix_share": 0.9974124923205538,
+   "params": 1452935068,
+   "proof": "evidence/costs/plugin-interface-20261031/moba_hybrid.json",
+   "settings_changed": [
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 1
+  },
+  "mor": {
+   "family": "looped"
+  },
+  "mqa": {
+   "family": "others"
+  },
+  "msar": {
+   "backend": "reference",
+   "calls_backward": 4567,
+   "calls_forward": 2294,
+   "calls_optimizer": 6678,
+   "calls_total": 13539,
+   "config": "configs/residual/msar.json",
+   "declared_options": [
+    "block_size_layers"
+   ],
+   "family": "residual",
+   "flops_total": 4945350101868812,
+   "groups": {
+    "lm_head": 50331648,
+    "msar_writes": 1658880,
+    "residual_maps": 1382625,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 24,
+   "kinds_total": 39,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9950080677647127,
+   "params": 1358888937,
+   "plugin_lines": 600,
+   "plugin_packages": [
+    "msar"
+   ],
+   "proof": "evidence/costs/msar/msar.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "ngram_canon_attnres": {
+   "backend": "reference",
+   "calls_backward": 7677,
+   "calls_forward": 3507,
+   "calls_optimizer": 3790,
+   "calls_total": 14974,
+   "config": "configs/residual/ngram_canon_attnres.json",
+   "declared_options": [
+    "canon_embed",
+    "canon_readout",
+    "canon_size",
+    "canon_ve",
+    "canon_write",
+    "canon_write_size",
+    "depth_bias",
+    "depth_heads",
+    "depth_qkv",
+    "depth_sources",
+    "mlp_act",
+    "ngram_dim",
+    "ngram_gain",
+    "ngram_group",
+    "ngram_heads",
+    "ngram_inject",
+    "ngram_orders",
+    "ngram_project",
+    "ngram_rows",
+    "ngram_sign",
+    "ngram_value",
+    "softcap"
+   ],
+   "family": "residual",
+   "flops_total": 4934138648786863,
+   "groups": {
+    "canon": 565248,
+    "canon_write": 423936,
+    "lm_head": 50331648,
+    "transformer.h": 653145792,
+    "transformer.wte": 50331648,
+    "value_embeds": 1095499776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 1145831424,
+   "matrix_share": 0.9968361099868718,
+   "params": 1850401032,
+   "plugin_lines": 350,
+   "plugin_packages": [
+    "ngram_canon_attnres"
+   ],
+   "proof": "evidence/costs/ngram-canon-attnres-20261121/ngram_canon_attnres.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "nsa": {
+   "backend": "reference",
+   "calls_backward": 46477,
+   "calls_forward": 19041,
+   "calls_optimizer": 1650,
+   "calls_total": 67168,
+   "config": "configs/sparse/nsa.json",
+   "declared_options": [],
+   "family": "sparse",
+   "flops_total": 4864014483863757,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 676650688,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 20,
+   "kinds_total": 34,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.995927656962135,
+   "params": 1381293832,
+   "proof": "evidence/costs/plugin-interface-20261031/nsa.json",
+   "settings_changed": [
+    "block_size",
+    "compression_size",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "ouro": {
+   "backend": "reference",
+   "calls_backward": 2228,
+   "calls_forward": 1198,
+   "calls_optimizer": 598,
+   "calls_total": 4024,
+   "config": "configs/looped/ouro.json",
+   "declared_options": [],
+   "family": "looped",
+   "flops_total": 4956731460108714,
+   "groups": {
+    "halter": 1537,
+    "lm_head": 50331648,
+    "smear_gate": 24,
+    "transformer.h": 254804688,
+    "transformer.wte": 50331648,
+    "value_embeds": 251658240
+   },
+   "kinds_forward": 21,
+   "kinds_total": 34,
+   "layer_mixers": [],
+   "lookup": 301989888,
+   "matrix_share": 0.9984945282772857,
+   "params": 607127805,
+   "proof": "evidence/costs/plugin-interface-20261031/ouro.json",
+   "settings_changed": [
+    "core_layers",
+    "layers",
+    "window_pattern"
+   ],
+   "stages": 2
+  },
+  "qsa": {
+   "backend": "reference",
+   "calls_backward": 26605,
+   "calls_forward": 40431,
+   "calls_optimizer": 1567,
+   "calls_total": 68603,
+   "config": "configs/sparse/qsa.json",
+   "declared_options": [],
+   "family": "sparse",
+   "flops_total": 4849018960121465,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 673777344,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 24,
+   "kinds_total": 38,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9961298044770946,
+   "params": 1378420488,
+   "proof": "evidence/costs/plugin-interface-20261031/qsa.json",
+   "settings_changed": [
+    "window_pattern"
+   ],
+   "stages": 2
+  },
+  "qsa_hybrid": {
+   "backend": "fla_chunk64",
+   "calls_backward": 18323,
+   "calls_forward": 16355,
+   "calls_optimizer": 3999,
+   "calls_total": 38677,
+   "config": "configs/hybrid/qsa_hybrid.json",
+   "declared_options": [],
+   "family": "hybrid",
+   "flops_total": 4918538848977702,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 24,
+    "transformer.h": 700531056,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776,
+    "x0_lambdas": 24
+   },
+   "kinds_forward": 31,
+   "kinds_total": 47,
+   "layer_mixers": [
+    "gdn",
+    "qsa"
+   ],
+   "lookup": 654311424,
+   "matrix_share": 0.9976675202195696,
+   "params": 1405174202,
+   "proof": "evidence/costs/plugin-interface-20261031/qsa_hybrid.json",
+   "settings_changed": [
+    "backend",
+    "layers",
+    "mlp_width"
+   ],
+   "stages": 2
+  },
+  "residual_standard": {
+   "backend": "reference",
+   "calls_backward": 2015,
+   "calls_forward": 1168,
+   "calls_optimizer": 636,
+   "calls_total": 3819,
+   "config": "configs/residual/residual_standard.json",
+   "declared_options": [],
+   "family": "residual",
+   "flops_total": 4901356344666419,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 17,
+   "kinds_total": 31,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9984737272940378,
+   "params": 1355810568,
+   "proof": "evidence/costs/plugin-interface-20261031/residual_standard.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "retnet": {
+   "backend": "fla_chunk64",
+   "calls_backward": 6641,
+   "calls_forward": 4620,
+   "calls_optimizer": 1567,
+   "calls_total": 12828,
+   "config": "configs/linear/retnet.json",
+   "declared_options": [],
+   "family": "linear",
+   "flops_total": 4854969651441115,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 705434176,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 25,
+   "kinds_total": 38,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9988574542999031,
+   "params": 1410077320,
+   "proof": "evidence/costs/plugin-interface-20261031/retnet.json",
+   "settings_changed": [
+    "backend",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "sconv_dynamic_out": {
+   "backend": "reference",
+   "calls_backward": 3421,
+   "calls_forward": 1837,
+   "calls_optimizer": 2524,
+   "calls_total": 7782,
+   "config": "configs/others/sconv_dynamic_out.json",
+   "declared_options": [
+    "kernel_size"
+   ],
+   "family": "others",
+   "flops_total": 4928788642901323,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 655124160,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 34,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9979678236939673,
+   "params": 1359767304,
+   "plugin_lines": 107,
+   "plugin_packages": [
+    "sconv_dynamic_out"
+   ],
+   "proof": "evidence/costs/sconv-dynamic-out-20261119/sconv_dynamic_out.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "sconv_out": {
+   "backend": "reference",
+   "calls_backward": 2409,
+   "calls_forward": 1423,
+   "calls_optimizer": 2441,
+   "calls_total": 6273,
+   "config": "configs/others/sconv_out.json",
+   "declared_options": [
+    "kernel_size"
+   ],
+   "family": "others",
+   "flops_total": 4905590653465408,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 651732672,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 34,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9983368195870163,
+   "params": 1356375816,
+   "plugin_lines": 77,
+   "plugin_packages": [
+    "sconv_out"
+   ],
+   "proof": "evidence/costs/sconv-out-20261119/sconv_out.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "seer": {
+   "backend": "reference",
+   "calls_backward": 28077,
+   "calls_forward": 41903,
+   "calls_optimizer": 1567,
+   "calls_total": 71547,
+   "config": "configs/sparse/seer.json",
+   "declared_options": [],
+   "family": "sparse",
+   "flops_total": 4882209454628345,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 682821312,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 23,
+   "kinds_total": 37,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.996254960858359,
+   "params": 1387464456,
+   "proof": "evidence/costs/plugin-interface-20261031/seer.json",
+   "settings_changed": [
+    "block_size",
+    "mlp_width",
+    "window_pattern"
+   ],
+   "stages": 2
+  },
+  "simplehc": {
+   "backend": "reference",
+   "calls_backward": 2787,
+   "calls_forward": 1493,
+   "calls_optimizer": 1320,
+   "calls_total": 5600,
+   "config": "configs/residual/simplehc.json",
+   "declared_options": [
+    "alpha_init",
+    "group",
+    "init_std",
+    "streams"
+   ],
+   "family": "residual",
+   "flops_total": 4920952825217527,
+   "groups": {
+    "lm_head": 50331648,
+    "residual_maps": 2261452,
+    "smear_gate": 24,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 18,
+   "kinds_total": 31,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9981109100845087,
+   "params": 1358072020,
+   "plugin_lines": 82,
+   "plugin_packages": [
+    "simplehc"
+   ],
+   "proof": "evidence/costs/simplehc-20261113/simplehc.json",
+   "settings_changed": [],
+   "stages": 1
+  },
+  "sssl": {
+   "family": "others"
+  },
+  "ut_act": {
+   "backend": "reference",
+   "calls_backward": 2497,
+   "calls_forward": 1374,
+   "calls_optimizer": 617,
+   "calls_total": 4488,
+   "config": "configs/looped/ut_act.json",
+   "declared_options": [],
+   "family": "looped",
+   "flops_total": 4886453527876989,
+   "groups": {
+    "halter": 1537,
+    "lm_head": 50331648,
+    "smear_gate": 24,
+    "transformer.h": 339739488,
+    "transformer.wte": 50331648,
+    "value_embeds": 301989888
+   },
+   "kinds_forward": 22,
+   "kinds_total": 35,
+   "layer_mixers": [],
+   "lookup": 352321536,
+   "matrix_share": 0.9985998892072432,
+   "params": 742394259,
+   "proof": "evidence/costs/plugin-interface-20261031/ut_act.json",
+   "settings_changed": [
+    "core_layers",
+    "layers",
+    "window_pattern"
+   ],
+   "stages": 1
+  },
+  "xsa": {
+   "backend": "reference",
+   "calls_backward": 2639,
+   "calls_forward": 1400,
+   "calls_optimizer": 693,
+   "calls_total": 4732,
+   "config": "configs/others/xsa.json",
+   "declared_options": [],
+   "family": "others",
+   "flops_total": 4902663872802728,
+   "groups": {
+    "lm_head": 50331648,
+    "resid_lambdas": 23,
+    "smear_gate": 24,
+    "transformer.h": 651167424,
+    "transformer.wte": 50331648,
+    "value_embeds": 603979776
+   },
+   "kinds_forward": 19,
+   "kinds_total": 32,
+   "layer_mixers": [],
+   "lookup": 654311424,
+   "matrix_share": 0.9982074368597609,
+   "params": 1355810568,
+   "plugin_lines": 52,
+   "plugin_packages": [
+    "xsa"
+   ],
+   "proof": "evidence/costs/xsa-20261114/xsa.json",
+   "settings_changed": [],
+   "stages": 1
+  }
+ },
+ "measured": {}
+}

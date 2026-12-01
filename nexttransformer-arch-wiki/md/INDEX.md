@@ -1,5 +1,11 @@
 # Index
 
+## Tools
+
+The wiki and the cost checks as callable tools, with the gates of the cohort.
+
+- [Tools](tools.md)
+
 ## Design patterns
 
 What has been built, with its evidence and what is untried.
