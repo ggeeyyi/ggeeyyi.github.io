@@ -6274,7 +6274,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
     "Out of scope": "不在范围内", "All assigned checks passed": "已分配检查全部通过",
     "Some assigned checks were not tested": "部分已分配检查未测试",
     "An assigned check failed": "有已分配检查未通过", "Waiting for this round": "等待本轮结果", "Not tested": "未测试",
-    "partial": "部分", "not tested": "未测试", "out of scope": "不在范围内", "waiting": "等待中",
+    "partial": "部分", "not tested": "未测试", "out of scope": "不在范围内", "dropped": "丢弃", "waiting": "等待中",
     "Capabilities {nodes} · in scope {scope} · assigned checks {checks} over {tests} tests · in-scope leaves without a usable test {gaps}":
       "能力 {nodes} 个 · 在范围内 {scope} 个 · 已分配检查 {checks} 项（共 {tests} 个测试）· 在范围内但没有可用测试的叶节点 {gaps} 个",
     " · partly usable {n}": " · 部分可用 {n} 个", " · failing original baseline {n}": " · 原版基线未通过 {n} 个",
@@ -6324,8 +6324,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
     "Depends on {names}": "依赖 {names}", "Descendants: {counts}": "后代：{counts}", "{n} {state}": "{n} 个{state}",
     "Selected source leaf without a usable check": "选中的源码叶节点没有可用检查",
     "No valid test: {why}": "没有有效测试：{why}", "No valid leaf test": "没有有效的叶节点测试", "Exempted: not covered": "已豁免，不算覆盖",
-    "Kept as the original’s": "原样保留", "Kept as the original’s, in part": "部分原样保留",
-    "Kept as the original’s: no author rewrites it": "原样保留：不会被重写", "Exempted by the owner; not covered: {why}": "所有者已豁免，不算覆盖：{why}",
+    "Kept": "保留", "Kept in part": "部分保留",
+    "Kept as the original’s: no author rewrites it": "保留：代码保持原样，不会被重写",
+    "Frozen": "已冻结", "Partly frozen": "部分冻结", "To freeze": "待冻结", "No tests": "无测试", "Dropped": "丢弃",
+    "Verified": "已验证", "Partly verified": "部分验证", "Failed": "未通过", "To verify": "待验证", "Not verified": "未验证", "Exempted by the owner; not covered: {why}": "所有者已豁免，不算覆盖：{why}",
     "no assigned check": "没有分配检查", "fails on the original": "在原版上未通过", "not repeated identically": "重复运行结果不一致",
     "original role not proven": "无法证明是原版测试", "requested case report missing": "缺少要求的用例报告",
     "no passing cases": "没有通过的用例", "uses private names": "使用了私有名称",
@@ -6357,7 +6359,15 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
     results: {passed: "All assigned checks passed", partial: "Some assigned checks were not tested",
       failed: "An assigned check failed", pending: "Waiting for this round", untested: "Not tested", retired: "Out of scope"},
   };
-  const SHORT = {passed: "passed", partial: "partial", failed: "failed", untested: "not tested", retired: "out of scope",
+  /* A node's state in a word, for the legend: the words the overview page gives a capability's state (frozen: its
+     tests stand on the original; verified: they pass on the rewrite; dropped: not selected), and where a state of
+     this graph lies between two of those, the word with "partly" or "to". The sentence of LEGEND is what the
+     legend's entry and the node say when pointed at. */
+  const WORD = {
+    assign: {passed: "Frozen", partial: "Partly frozen", failed: "Failed", pending: "To freeze", untested: "No tests", retired: "Dropped"},
+    results: {passed: "Verified", partial: "Partly verified", failed: "Failed", pending: "To verify", untested: "Not verified", retired: "Dropped"},
+  };
+  const SHORT = {passed: "passed", partial: "partial", failed: "failed", untested: "not tested", retired: "dropped",
     pending: "waiting"};
   const GROUPS = {retained: "Retained", needs_adaptation: "Needs adaptation", retired: "Out of scope"};
   // The original's own result per check: an unstable oracle verifies nothing, so it counts as untested.
@@ -6801,10 +6811,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
       }
       // What the selection removed is drawn only before it, so only there does the legend name it.
       parts.push(h("div", "fg-legend", ...Object.entries(LEGEND[source]).filter(([state]) => state !== "retired" || view === "before")
-        .map(([state, words]) => h("span", "", dot(state), T(words))),
+        .map(([state, words]) => { const entry = h("span", "", dot(state), T(WORD[source][state])); entry.title = T(words); return entry; }),
         // (Where the plan keeps a capability as the original's, the legend names the mark of such a node.)
         nodes.some(node => node.in_scope !== false && node.kept && node.kept.state === "whole")
-          ? h("span", "fg-kept-key", h("i", "fg-kept-dot"), T("Kept as the original’s: no author rewrites it")) : null));
+          ? (() => { const entry = h("span", "fg-kept-key", h("i", "fg-kept-dot"), T("Kept")); entry.title = T("Kept as the original’s: no author rewrites it"); return entry; })() : null));
       // What a node's frame says while somebody works on it: only the looks this graph has now.
       if (worked.length) parts.push(h("div", "fg-legend fg-legend-live", h("b", "", T("Now")), ...LIVE_ORDER.filter(look => look !== "skipped" && worked.includes(look))
         .map(look => h("span", "", h("i", "fg-live-key w-" + look), T(LIVE_WORDS[look])))));
@@ -6837,7 +6847,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
         const held = node.in_scope !== false && node.kept && typeof node.kept === "object" ? node.kept.state : null;
         if (held === "whole" || held === "part") {
           element.className += " kept-" + held;
-          element.append(h("span", "fg-kept", T(held === "whole" ? "Kept as the original’s" : "Kept as the original’s, in part")));
+          element.append(h("span", "fg-kept", T(held === "whole" ? "Kept" : "Kept in part")));
         }
         // Somebody works on it right now: its frame says so, and a line under its name says what they do.
         const now = liveMarks(shared, node.id);

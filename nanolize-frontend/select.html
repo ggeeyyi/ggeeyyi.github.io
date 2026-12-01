@@ -187,6 +187,7 @@ h2 { font-size: var(--text-7); line-height: 1.25; margin: 0; letter-spacing: var
 .legend-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; }
 .kept-dot { background: var(--green-9); }
 .removed-dot { background: var(--gray-8); }
+.original-dot { background: var(--info); }  /* kept: code that stays the original's */
 .mini-lock { position: relative; width: 7px; height: 6px; border: 1px solid currentColor; border-radius: 1px; margin-top: 3px; }
 .mini-lock::before { content: ""; position: absolute; width: 5px; height: 4px; border: 1px solid currentColor; border-bottom: 0; border-radius: 4px 4px 0 0; left: 0; top: -4px; }
 .mini-pin { width: 6px; height: 8px; border: 1px solid currentColor; border-radius: 2px 2px 0 0; transform: rotate(35deg); position: relative; }
@@ -686,7 +687,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
 <div style="max-width:1180px;margin:0 auto;padding:16px 24px 0;font-size:13px;line-height:1.65;color:var(--ink-2,#a8a8a8)">
 <b style="color:var(--ink,#eee)">nanolize frontend · the detailed selection page</b> · <a href="./" style="color:inherit">← overview page</a><br>
 这是复杂版的选择页本身（tqdm，2026-12-01 的 review 当时提供的页面，功能图和数据都是真实的），做成了静态副本：没有服务在后面，Submit 不会提交，对话只回一句固定提示。可以试的新功能：
-① 在功能图上点一个能力，Inspect 面板里的 <b>Keep as the original’s</b> 把它设为原样保留（卡片变蓝，标 “Kept as the original’s”；下方 “Kept as the original’s” 一节列出文件、token 和原因）；
+① 在功能图上点一个能力，Inspect 面板里的 <b>Keep</b> 把它设为保留（代码保持原样、不会被重写；卡片变蓝，标 “Kept”；“Kept as the original’s” 一节列出文件、token 和原因）；节点的状态和简洁页同一套词：To rewrite（待重写）、Dropped（丢弃）、Kept（保留）；
 ② 页面下方 Chat 面板里的开关 <b>Suggest ways to choose</b>：出现的卡片是这次运行里 agent 真实给出的方案，点一张就选好。
 <span style="color:var(--ink-3,#888)">A static copy of the page a real review served (tqdm，2026-12-01): nothing is submitted, and no agent answers a message.</span></div>
   <header class="topbar">
@@ -712,7 +713,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
     </section>
     <div class="overview" aria-label="Selection summary">
       <section class="stat"><span class="stat-label" id="source-stat-label">Code simplification</span><div class="stat-value"><span id="retained-value">—</span><span class="stat-unit">%</span><span id="target-badge" class="pill">Functionality first</span></div><p id="line-summary"></p><p id="estimate-summary" class="size-comparison"></p></section>
-      <section class="stat"><span class="stat-label">Capabilities kept</span><div class="stat-value"><span id="kept-value">—</span><span id="total-value" class="stat-denominator"></span></div><p id="removed-summary"></p></section>
+      <section class="stat"><span class="stat-label">Capabilities selected</span><div class="stat-value"><span id="kept-value">—</span><span id="total-value" class="stat-denominator"></span></div><p id="removed-summary"></p></section>
       <section class="stat"><span class="stat-label" id="check-stat-label">Retained check groups</span><div class="stat-value"><span id="check-value">—</span><span id="check-state" class="pill">Not run</span></div><p id="check-summary">Selection and verification are separate.</p></section>
     </div>
     <div id="plan-notice" class="notice" role="status" hidden></div>
@@ -724,7 +725,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
         <div class="panel-heading"><div><h2 id="tree-heading">Your capability tree</h2><p id="map-description">Start with broad groups, then explore only the details you need.</p></div><button type="button" id="reset-button" class="text-button">Reset choices</button></div>
         <div id="understanding-controls" class="understanding-controls" hidden><div class="tabs" role="group" aria-label="Capability visualization"><button type="button" class="tab active" data-view-mode="tree" aria-pressed="true">Functional tree</button><button type="button" class="tab" data-view-mode="graph" aria-pressed="false">Relationship graph</button></div><span>Same capabilities. Different views.</span></div>
         <div id="relationship-controls" class="relationship-controls" hidden><label for="relationship-filter">Show relationships</label><select id="relationship-filter"><option value="selected">Selected capability</option><option value="required">Required dependencies</option><option value="all">All relationships</option></select><span>Containment stays visible. This changes the view only.</span></div>
-        <div class="tree-toolbar"><div class="tabs" role="group" aria-label="Filter capabilities"><button class="tab active" type="button" data-filter="all" aria-pressed="true">All <span id="all-count"></span></button><button class="tab" type="button" data-filter="kept" aria-pressed="false">Kept <span id="kept-count"></span></button><button class="tab" type="button" data-filter="removed" aria-pressed="false">Removed <span id="removed-count"></span></button></div><label class="search"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m12 12 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr-only">Find a capability</span><input type="search" id="tree-search" placeholder="Find module or function…" autocomplete="off"></label></div>
+        <div class="tree-toolbar"><div class="tabs" role="group" aria-label="Filter capabilities"><button class="tab active" type="button" data-filter="all" aria-pressed="true">All <span id="all-count"></span></button><button class="tab" type="button" data-filter="kept" aria-pressed="false">Selected <span id="kept-count"></span></button><button class="tab" type="button" data-filter="removed" aria-pressed="false">Dropped <span id="removed-count"></span></button></div><label class="search"><svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m12 12 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr-only">Find a capability</span><input type="search" id="tree-search" placeholder="Find module or function…" autocomplete="off"></label></div>
         <div class="scope-navigation">
           <div class="scope-navigation-top"><button type="button" id="scope-back" class="map-button" aria-label="Back one level">← Back</button><nav id="scope-breadcrumbs" aria-label="Capability path"></nav><button type="button" id="scope-overview" class="map-button">Overview</button></div>
           <p id="scope-description">Click a node to expand or collapse its branch. Use checkboxes to choose your scope.</p>
@@ -734,7 +735,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
           <div class="function-controls"><label>Jump to module<select id="function-focus"><option value="">Overview</option></select></label><label>Function details<select id="function-depth"><option value="modules">Hidden</option><option value="detailed">Show all steps</option></select></label><button type="button" id="clear-function-focus" class="text-button">Return to overview</button><span>Steps follow their module; no independent selection or source cost.</span></div>
           <div class="advanced-actions"><button type="button" id="expand-all" class="map-button">Expand all details</button><button type="button" id="collapse-all" class="map-button">Back to overview</button><span>Full detail can be large. These controls never change your choices.</span></div>
         </details>
-        <div class="tree-legend"><span><i class="legend-dot kept-dot"></i>Kept</span><span><i class="legend-dot removed-dot"></i>Removed</span><span><i class="mini-lock" aria-hidden="true"></i> Foundation / necessary dependency</span><span><i class="mini-pin" aria-hidden="true"></i> Pinned</span></div>
+        <div class="tree-legend"><span><i class="legend-dot kept-dot"></i>To rewrite</span><span><i class="legend-dot removed-dot"></i>Dropped</span><span><i class="legend-dot original-dot"></i>Kept</span><span><i class="mini-lock" aria-hidden="true"></i> Foundation / necessary dependency</span><span><i class="mini-pin" aria-hidden="true"></i> Pinned</span></div>
         <div class="map-controls">
           <div class="map-context"><div class="map-context-heading"><span id="semantic-depth" class="depth-chip" aria-label="Current exploration level">Overview</span><span id="zoom-intent" class="zoom-intent" aria-live="polite"></span></div><span id="tree-map-summary" aria-live="polite"></span></div>
           <div class="map-actions" role="group" aria-label="Explore the graph"><span class="scale-label">Zoom</span><button type="button" id="zoom-out" class="map-button zoom-button" aria-label="Zoom out" title="Zoom out (−)">−</button><output id="zoom-level" aria-label="Tree zoom">100%</output><button type="button" id="zoom-in" class="map-button zoom-button" aria-label="Zoom in" title="Zoom in (+)">+</button><span class="control-divider" aria-hidden="true"></span><button type="button" id="fit-tree" class="map-button" title="Fit the visible tree (0)">Fit</button><button type="button" id="toggle-canvas-fullscreen" class="map-button canvas-expand" aria-label="Expand graph" aria-pressed="false" title="Expand graph"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -3002,8 +3003,8 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
       adviceNote.textContent = "";
       const now = selectionPayload();
       for (const option of advised.options) {
-        const counts = ["Keeps " + count(option.kept) + " of " + count(option.of), typeof option.share === "number" ? percent(option.share) + "% of the code" : "",
-          option.held ? count(option.held) + " kept as the original’s" : ""].filter(Boolean).join(" · ");
+        const counts = ["Selects " + count(option.kept) + " of " + count(option.of), typeof option.share === "number" ? percent(option.share) + "% of the code" : "",
+          option.held ? count(option.held) + " kept" : ""].filter(Boolean).join(" · ");
         const card = element("button", {type: "button", class: "advice-way", "aria-pressed": String(globalThis.NanolizeCapabilityExecution.sameSelection(option.selection, now))});
         card.append(element("strong", {}, option.title), element("span", {class: "advice-when"}, option.when),
           element("span", {class: "advice-summary"}, option.summary), element("small", {class: option.held ? "has-kept" : ""}, counts));
@@ -3155,7 +3156,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
         say("assistant", result.reply, shown);
         // What the page now keeps, by its own count, stays in the conversation below the agent's words.
         if (applied) log.append(element("p", {class: "chat-applied"},
-          "Selection updated · " + $("kept-value").textContent + " " + $("total-value").textContent.trim() + " capabilities kept"));
+          "Selection updated · " + $("kept-value").textContent + " " + $("total-value").textContent.trim() + " capabilities selected"));
         if (view === "overview" && !navigating && !unseen) focusScope("");
         else if (view != null && !unknownView && !navigating && !unseen) {
           focusScope(view);
@@ -3209,13 +3210,13 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
       const ownerStatus = capabilityStatus(nodes.get(node.owner));
       return {...ownerStatus, text: "Module: " + ownerStatus.text};
     }
-    if (!current.selection.kept.includes(node.id)) return {text: "Out of scope", color: "", code: "out_of_scope"};
+    if (!current.selection.kept.includes(node.id)) return {text: "Dropped", color: "", code: "out_of_scope"};
     if (verifiedSelection()) {
       const result = (verification.capability_results || []).find(item => item.id === node.id);
       if (result) {
         const statuses = {
           passed: ["Passed mapped checks", "green"], regressed: ["Regression", "red"],
-          unverified: ["Unverified", "amber"], out_of_scope: ["Out of scope", ""]
+          unverified: ["Unverified", "amber"], out_of_scope: ["Dropped", ""]
         };
         const display = statuses[result.status] || ["Unverified", "amber"];
         // Passing checks are not coverage: a leaf without a valid test says so.
@@ -3636,16 +3637,18 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
       // What is kept as the original's of this capability (its own files; a group's count is its whole branch's).
       const keptHere = node.detail || !keptNow ? null : keptNow.capabilities.get(id), keptFiles = tokenBudget && summaryState?.carriedFiles || 0;
       let stateBadge;
-      if (node.detail) stateBadge = badge(kept ? "Function detail" : "Out of scope", kept ? "purple" : "");
+      if (node.detail) stateBadge = badge(kept ? "Function detail" : "Dropped", kept ? "purple" : "");
       else if (summaryState?.indeterminate) stateBadge = badge("Partly selected", "amber");
       // Left out because nothing on this machine can verify it: said, where the card once read like any module its user removed.
       else if (!anyKept && keptHere?.dropped) stateBadge = badge("Not in this edition", "amber");
-      else if (!anyKept) stateBadge = badge(requested.excluded.includes(id) ? "Excluded" : "Removed", "");
+      else if (!anyKept) stateBadge = badge("Dropped", "");
       else if (node.required) stateBadge = badge("Foundation", "purple");
       else if (coreProtected.has(id) || summaryState?.protectedCount === summaryState?.total) stateBadge = badge("Required", "purple");
       else if (pinned) stateBadge = badge("Pinned", "purple");
-      else stateBadge = badge("Kept", "purple");
-      if (wholeKept && !summaryState?.indeterminate) stateBadge = badge("Kept as the original’s", "blue");
+      else stateBadge = badge("To rewrite", "purple");
+      // (The words of a capability's state are the overview page's: to rewrite, dropped, and kept for code that
+      // stays the original's.)
+      if (wholeKept && !summaryState?.indeterminate) stateBadge = badge("Kept", "blue");
       const status = capabilityStatus(node);
       if (kept && status.code === "regressed") stateBadge = badge("Regression", "red");
       const metrics = element("span", {class: "node-metrics"});
@@ -3762,7 +3765,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
     const button = element("button", {type: "button", class: "button keep-original-button" + (keeps.on ? " active" : ""), "data-scope-action": "keep-original",
       "aria-pressed": keeps.on ? "true" : keeps.some ? "mixed" : "false",
       title: "Kept as the original’s, the code stays as it is: no author rewrites it, and it counts on neither side of the size figure."},
-      keeps.on ? "Rewrite again" : "Keep as the original’s");
+      keeps.on ? "Rewrite again" : "Keep");
     button.disabled = !explicitScope || Boolean(payload.report) || !keeps.can;
     button.addEventListener("click", () => keepOriginal(id, !keeps.on));
     return button;
@@ -3774,7 +3777,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
     const kept = current.selection.kept.includes(owner.id), status = capabilityStatus(node);
     $("detail-heading").textContent = node.label;
     $("detail-description").textContent = node.description || "Inspect this function’s purpose and dependencies.";
-    $("detail-badges").replaceChildren(badge(kept ? "Kept scope" : "Out of scope", kept ? "purple" : ""),
+    $("detail-badges").replaceChildren(badge(kept ? "Selected" : "Dropped", kept ? "purple" : ""),
       badge(node.detail ? "Function detail" : "Capability module", ""), badge(status.text, status.color),
       ...(!node.detail && node.surface ? [badge(node.surface !== "external" ? "Internal"
         : node.interface_proposed === true ? "External contract (proposed)" : "External contract", "")] : []));
@@ -4142,10 +4145,10 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
     };
     const list = element("ul", {class: "kept-rows"}), total = keptNow.total;
     // (Files no record gives a reason for have no group to name: their row says how many, and that no reason is on record.)
-    for (const group of keptNow.rows) list.append(row("kept", "Kept as the original’s", [group.group === "unstated" ? "" : group.label, ...sized(group)].filter(Boolean).join(" · "),
+    for (const group of keptNow.rows) list.append(row("kept", "Kept", [group.group === "unstated" ? "" : group.label, ...sized(group)].filter(Boolean).join(" · "),
       "Reason: " + (group.why || "none recorded") + (group.capabilities.length ? " · " + group.capabilities.map(label).join(", ") : ""), {"data-group": group.group}));
     // All of it in one row where there is more than one group, or no group has its files (a plan that only counts them).
-    if (total.files && keptNow.rows.length !== 1) list.append(row("kept", "Kept as the original’s", [keptNow.rows.length ? "all of it" : "", ...sized(total)].filter(Boolean).join(" · "),
+    if (total.files && keptNow.rows.length !== 1) list.append(row("kept", "Kept", [keptNow.rows.length ? "all of it" : "", ...sized(total)].filter(Boolean).join(" · "),
       "No author rewrites these files, and they count on neither side of the size figure a job reports.", {"data-group": "all"}));
     for (const candidate of keptNow.candidates.slice(0, 20)) list.append(row("candidate", "Candidate, not kept",
       [candidate.kind, candidate.paths.slice(0, 3).join(", ") + (candidate.paths.length + candidate.pathsLeftOut > 3
@@ -4345,7 +4348,7 @@ body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--n
     document.body.classList.toggle("graph-only", graphOnly);
     // How much the selection keeps, beside the Submit that sends it: the summary that says so is folded away.
     keptPill.hidden = !graphOnly;
-    keptPill.textContent = "Kept " + $("kept-count").textContent + " of " + $("all-count").textContent;
+    keptPill.textContent = "Selected " + $("kept-count").textContent + " of " + $("all-count").textContent;
     const notes = ["plan-notice", "scope-references"].filter(id => $(id) && !$(id).hidden).length;
     const declared = performanceNotes();
     // What the edition will not include and what is kept as the original's are said beside the Submit, in the
