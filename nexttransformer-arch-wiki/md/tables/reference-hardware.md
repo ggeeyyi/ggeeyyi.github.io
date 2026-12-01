@@ -23,4 +23,4 @@ Measured speed and memory are reported on one machine type: **NVIDIA H20** (the 
 
 ## Status
 
-6 of 50 methods measured for training; see [measured training cost](measured.md). A method's page says so until a record exists. The MoE track measures throughput with its own harness on other GPUs; those numbers are on the multi-stream residual pattern page.
+7 of 50 methods measured for training; see [measured training cost](measured.md). A method's page says so until a record exists. The MoE track measures throughput with its own harness on other GPUs; those numbers are on the multi-stream residual pattern page.

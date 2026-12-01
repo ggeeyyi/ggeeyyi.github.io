@@ -53,7 +53,17 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Not measured yet: training throughput, step time, peak memory, utilisation, decode throughput and prefill latency.
+| Metric | Default path | Exact speedups |
+|---|---:|---:|
+| Training throughput, tokens per second per GPU | 10,846 | 11,543 |
+| Training throughput relative to Dense Baseline, same job | 0.51 | 0.47 |
+| Median time per update, seconds | 12.08 | 11.36 |
+| Peak memory per GPU, GiB | 114.0 | 109.1 |
+| Model FLOPs utilisation | 34.6% | 36.8% |
+| GPU utilisation during the measured updates | 100% | 100% |
+| Decode throughput and prefill latency | not measured | not measured |
+
+1 × NVIDIA H20-3e (140 GiB), 8 micro-batches of 8 rows per GPU and update, one GPU's share of the formal update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 rows per micro-batch.
 
 ## Design patterns
 

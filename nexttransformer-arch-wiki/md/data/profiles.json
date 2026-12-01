@@ -1605,6 +1605,33 @@
    "relative_throughput": 0.615,
    "tokens_per_second_per_gpu": 13413
   },
+  "msar": {
+   "accumulation": 8,
+   "default": {
+    "gpu_utilisation": "100%",
+    "median_step_seconds": "12.08",
+    "mfu": "34.6%",
+    "peak_memory_gib": "114.0",
+    "relative_throughput": "0.51",
+    "runs": 1,
+    "train_tokens_per_second_per_gpu": "10,846"
+   },
+   "exact": {
+    "gpu_utilisation": "100%",
+    "median_step_seconds": "11.36",
+    "mfu": "36.8%",
+    "peak_memory_gib": "109.1",
+    "relative_throughput": "0.47",
+    "runs": 1,
+    "train_tokens_per_second_per_gpu": "11,543"
+   },
+   "gpus": 1,
+   "micro_batch": 8,
+   "note": "1 \u00d7 NVIDIA H20-3e (140 GiB), 8 micro-batches of 8 rows per GPU and update, one GPU's share of the formal update, bfloat16, the formal data stream, 12 updates after 5 warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 rows per micro-batch.",
+   "peak_memory_gib": 114.0,
+   "relative_throughput": 0.507,
+   "tokens_per_second_per_gpu": 10846
+  },
   "ngram_canon_attnres": {
    "accumulation": 4,
    "default": {
