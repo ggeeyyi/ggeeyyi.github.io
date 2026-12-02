@@ -826,11 +826,13 @@ button{font:inherit;color:inherit}
 
 /* foot */
 /* ---------- the film (design 28): the last section. Its ground is the film's own black, and the section fades into it
-   from the page's ground, so the picture has no edge; the film itself begins as stars coming up out of black ---------- */
+   from the page's ground, so the picture has no edge; the film itself begins on its title, on that black ---------- */
 .film{padding-bottom:0}
 .film-stage{margin-top:clamp(4px,1vw,12px);padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);background:linear-gradient(var(--bg),#000 clamp(48px,7vw,96px),#000 calc(100% - clamp(40px,6vw,80px)),var(--bg))}      /* the ground is black before the picture begins and until the bar has ended: no edge on any side */
 .film-view{position:relative;max-width:1216px;margin-inline:auto;background:#000}
 .film-view video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.film-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}      /* the picture as it stood, while another size is fetched */
+.film-view canvas[hidden]{display:none}
 .film-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%)}      /* a scene that fills the frame melts into the ground as the others do */
 .film-start{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s}
 .film-view.idle .film-start{opacity:1}
@@ -1178,13 +1180,13 @@ button{font:inherit;color:inherit}
       </div>
     </div>
     <div class="film-stage">
-      <div class="film-view idle" data-film data-s1080="film/nanolize-film-1080.mp4" data-s720="film/nanolize-film-720.mp4" data-s480="film/nanolize-film-480.mp4" data-kbps="2530,850,325">
-        <video playsinline muted controls preload="none" aria-label="Introducing nanolize in 100 seconds: a film of one minute and forty seconds, with subtitles in the picture"><source src="film/nanolize-film-720.mp4" type="video/mp4"></video>
+      <div class="film-view idle" data-film data-s1080="film/nanolize-film-1080.mp4" data-s720="film/nanolize-film-720.mp4" data-s480="film/nanolize-film-480.mp4" data-kbps="2200,650,240">
+        <video playsinline muted controls preload="none" aria-label="Introducing nanolize in 100 seconds: a film of one minute and fifteen seconds, with subtitles in the picture"><source src="film/nanolize-film-720.mp4" type="video/mp4"></video>
         <button type="button" class="film-start" aria-label="Play the film" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button>
       </div>
       <div class="film-bar" hidden>
         <button type="button" class="film-play" aria-label="Play"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
-        <span class="film-time" aria-live="off">0:00 / 1:40</span>
+        <span class="film-time" aria-live="off">0:00 / 1:15</span>
         <div class="film-line"><i class="buf"></i><i class="at"></i><input type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the film"></div>
         <button type="button" class="film-sound" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="ln" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="ln" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><span>Sound off</span></button>
         <button type="button" class="film-q" aria-label="Picture: chosen by the connection. Activate for another size">auto</button>
@@ -2087,7 +2089,7 @@ button{font:inherit;color:inherit}
   <section class="sec" id="agents" data-reveal style="padding-top:0">
     <div class="wrap">
       <div class="head">
-        <h2 class="h2 grad">Saving tokens.</h2>
+        <h2 class="h2 grad">Saving tokens</h2>
         <p class="lede">Shorter agent trajectory. Fewer token cost.</p>
       </div>
       <div class="race" id="race">
@@ -5445,9 +5447,10 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
      Which size. At first: the largest the window can show, held down to what the connection gives (how fast this
      page itself arrived, or else what the connection says of itself), with room to spare. As it plays: it steps down
      before it stalls (the film arrives slower than it plays and under two seconds are left), or after two stalls, or
-     when nothing has moved for eight seconds; it steps up only where no one sees a seam (in the first second, which
-     is black and silent, or when the visitor moves in the film or starts it again), and only if what arrived shows
-     room for the larger size. A size the visitor chose is kept. */
+     when nothing has moved for eight seconds; it steps up only where no one sees a seam (in the first second, where
+     the film stands on its title, or when the visitor moves in the film or starts it again), and only if what arrived
+     shows room for the larger size. A size the visitor chose is kept. While another size is fetched the picture as it
+     stood is held on a canvas over the film, so that a change of size is not a moment of black. */
   (() => {
     const view = $('[data-film]'); if (!view) return;
     const v = $('video', view), bar = $('.film-bar', view.parentElement), start = $('.film-start', view), playB = $('.film-play', bar), time = $('.film-time', bar),
@@ -5463,7 +5466,11 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
     let size = -1, chosen = -1, auto = !calm && !net.saveData, held = false, inView = false, moving = false, changing = false, stalls = [], seen = null, slow = 0, stuck = 0, gave = 0;
     v.removeAttribute('controls'); v.textContent = ''; v.muted = true; bar.hidden = false; start.hidden = false;      // the page's own bar takes the place of the browser's controls
     const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    const length = () => v.duration || 100.6;
+    const length = () => v.duration || 75;
+    const still = document.createElement('canvas'); still.hidden = true; still.setAttribute('aria-hidden', 'true'); view.insertBefore(still, start);      // the picture as it stood, over the film while another size is fetched
+    const keep = () => { if (!v.videoWidth) return; try { still.width = v.videoWidth; still.height = v.videoHeight; still.getContext('2d').drawImage(v, 0, 0); still.hidden = false; } catch (e) {} };
+    const shown = () => { if (!still.hidden && !changing && !v.seeking && v.readyState >= 2) still.hidden = true; };      // the new size has its picture of that moment
+    ['loadeddata', 'seeked', 'canplay', 'playing', 'timeupdate'].forEach(e => v.addEventListener(e, shown));
     const end = () => { const t = v.currentTime; let e = t; for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= t + .5 && v.buffered.end(i) > e) e = v.buffered.end(i); return e; };      // how far the film has arrived, from where it is
     const name = () => { pick.textContent = ((chosen < 0 ? 'auto ' : '') + (size < 0 ? '' : sizes[size].h + 'p')).trim();
       pick.setAttribute('aria-label', 'Picture: ' + (chosen < 0 ? 'chosen by the connection' : 'kept') + (size < 0 ? '' : ', ' + sizes[size].h + 'p') + '. Activate for another size'); };
@@ -5471,7 +5478,7 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
     const play = () => { load(true); const p = v.play(); if (p) p.catch(() => {}); };
     const swap = i => { size = i; name(); stalls = []; seen = asked = null; slow = stuck = 0;      // the size i, at the same moment of the film
       if (!v.getAttribute('src')) return;                                                  // nothing is fetched yet: the size is taken when it is
-      const t = v.currentTime, on = !v.paused && !v.ended; changing = true; view.classList.add('busy'); v.src = sizes[i].src;
+      const t = v.currentTime, on = !v.paused && !v.ended; keep(); changing = true; view.classList.add('busy'); v.src = sizes[i].src;
       v.addEventListener('loadedmetadata', () => { changing = false; if (t > .05) v.currentTime = t; if (on) play(); else view.classList.remove('busy'); }, { once: true }); };
     const to = i => { i = Math.max(0, Math.min(LAST, i)); if (i !== size) swap(i); };
     const up = () => { if (chosen >= 0 || size <= fits() || gave < ROOM * sizes[size - 1].kbps) return false; to(size - 1); return true; };      // a larger size, if the window can show it and what arrived leaves room for it
@@ -5485,7 +5492,7 @@ def loads(s: str, /, *, parse_float: ParseFloat = float) -> dict[str, Any]:
     let asked = null;      // when the film was last started, and how far it had arrived then
     const heard = () => { if (!asked || changing) return; const dt = (performance.now() - asked.now) / 1000; if (dt < .2) return;
       gave = Math.max(gave, (end() - asked.e) / dt * sizes[size].kbps);                               // what the connection gave since then: at a start the browser takes all it can get
-      if (v.currentTime < .9 && !v.paused && up()) asked = null; };                                   // the first second is black and silent: a larger size there shows no seam
+      if (v.currentTime < .9 && !v.paused && up()) asked = null; };                                   // in the first second the film stands on its title: a larger size there shows no seam
     v.addEventListener('play', () => { asked = { now: performance.now(), e: end() }; });
     ['progress', 'timeupdate'].forEach(e => v.addEventListener(e, heard));
     v.addEventListener('playing', () => view.classList.remove('busy'));

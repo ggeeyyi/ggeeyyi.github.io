@@ -830,11 +830,13 @@ button{font:inherit;color:inherit}
 
 /* foot */
 /* ---------- the film (design 28): the last section. Its ground is the film's own black, and the section fades into it
-   from the page's ground, so the picture has no edge; the film itself begins as stars coming up out of black ---------- */
+   from the page's ground, so the picture has no edge; the film itself begins on its title, on that black ---------- */
 .film{padding-bottom:0}
 .film-stage{margin-top:clamp(4px,1vw,12px);padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);background:linear-gradient(var(--bg),#000 clamp(48px,7vw,96px),#000 calc(100% - clamp(40px,6vw,80px)),var(--bg))}      /* the ground is black before the picture begins and until the bar has ended: no edge on any side */
 .film-view{position:relative;max-width:1216px;margin-inline:auto;background:#000}
 .film-view video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.film-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}      /* the picture as it stood, while another size is fetched */
+.film-view canvas[hidden]{display:none}
 .film-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%)}      /* a scene that fills the frame melts into the ground as the others do */
 .film-start{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s}
 .film-view.idle .film-start{opacity:1}
