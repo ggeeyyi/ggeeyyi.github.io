@@ -21,6 +21,7 @@ The wiki and the checks below are meant to be called, not only read. This page i
 | `acceptance_margin` | parent, child, sigma | the gain the child must show over its parent, raised by what it adds in complexity and cost | free |
 | `lineage_report` | chain | gain and added complexity at every step of the chain | free |
 | `efficiency_report` | candidate, parent | levels A to E for training speed, memory, prefill, decode latency and decode scaling; the hardware and inference verdicts; the components that issue most operator calls; the closest published designs; the quality-cost frontier; and, with a parent, the gain required | free; measured parts appear once a training job or the probe has run |
+| `kernel_ceiling` | candidate, builders, assign | the bracket for the candidate on this GPU: measured today, attained by implementations the sub-agents delivered and trusted code checked, the modelled ceiling and the arithmetic bound; with the plan, the components where the headroom is, and the analyst's judgement | the model: CPU seconds; the sub-agents: model tokens, capped per agent; the timing of what they deliver: one short GPU job |
 | `frontier` | throughput | the published methods no other method beats on both quality and training speed, and the best published result at this cost or cheaper | free |
 
 ## Gates of this cohort
@@ -137,3 +138,55 @@ Published methods that no other method beats on both final BPB and training spee
 | [AttnRes-Canon](reference/attnres_full_canon_abcd.md) | 0.6578 | 0.53 |
 | [N-gram AttnRes-Canon](reference/ngram_canon_attnres.md) | 0.6552 | 0.48 |
 | [Hydra](reference/hydra.md) | 0.6550 | 0.48 |
+
+## Sub-agents: the kernel ceiling
+
+`efficiency_report` says what a candidate costs as it is written. `kernel_ceiling` answers a different question: what would its best implementation attain on this GPU. It is the one tool here that is not a lookup: it launches sub-agents, and it returns a bracket instead of a number.
+
+| Step | Who | What happens | Cost |
+|---|---|---|---|
+| 1. Model | trusted code | Trace the candidate, group the trace into the kernels of an ideally fused implementation, price each with the measured [hardware capability](tables/hardware-capability.md), rank the components by the time the model says they lose today | CPU, about a minute |
+| 2. Analyse | one analyst sub-agent | Read the code of the components, say what is irreducible, where the model is too optimistic or too pessimistic, and give a judged range | one agent session |
+| 3. Build | one builder sub-agent per component and strategy, in parallel | Write an implementation of one component that computes the same function: with ordinary operators, with a hand-written kernel, or by restructuring the computation. Deliver a file of patches and a claim | one agent session each |
+| 4. Check | trusted code | Run every delivered implementation against the reference: logits and every parameter gradient, on two inputs, on a CPU and then on the GPU. The sub-agents' own claims are not used | CPU, then seconds of GPU |
+| 5. Measure | trusted code | Time the reference and each implementation that passed, alone and combined where they touch different components: prefill and one training micro-batch | one short GPU job |
+| 6. Report | trusted code | The bracket: measured today, attained by the best checked implementation, modelled ceiling, arithmetic bound | – |
+
+What keeps it honest:
+
+- **An implementation is a file of patches, nothing else.** It names attributes of the model code and their replacements; the patches are applied while the check and the timing run, and nothing on disk changes. A sub-agent is started with file and shell tools only: no web tools, no job system, no commits, no GPU. It may read the repository and is told to write only in its own directory of the run. In the prototype this is a restriction of the session's tools, not a sandbox.
+- **Equivalence is decided by trusted code, not by the sub-agent.** In FP32 the limits are logits within 1e-3 of their spread and every gradient within 5e-3 of its norm. In BF16 the reference run in FP32 is the truth, and an implementation may be at most 1.25× as far from it as the BF16 reference is. An implementation that fails on the CPU is not timed; one that fails on the GPU is timed but not counted.
+- **The two sides are kept apart.** The modelled ceiling is an estimate from above; the attained level is a measurement from below. The tool never reports the model as an achievement.
+- **One call is one round.** A further round would start from the best checked implementation and the components that still lose time; the kernel-optimisation systems this design borrows from stop when a round no longer moves the measurement. The prototype does not chain rounds yet.
+
+The design follows published kernel-optimisation agents: profile and compare against a hardware bound first, then let parallel workers explore, and accept only what passes a correctness check against a trusted reference before it is benchmarked. What is different here is the target: not a faster kernel for one operator, but the attainable speed of a whole architecture.
+
+### A run: AttnRes-Canon
+
+One analyst and 3 builders, started together; each took 10 to 12 minutes.
+
+| Level | Training, tokens/s per GPU | Of the arithmetic bound | Basis |
+|---|---:|---:|---|
+| Measured today, the current code | 11,644 | 0.37 | eight GPUs, formal settings |
+| Measured today with the exact speedups of the shared shell | 11,977 | 0.38 | eight GPUs, formal settings |
+| **Attained by a checked implementation** | 17,032 | 0.54 | 1.46× on one training micro-batch on one GPU (11,756 to 17,196 tokens/s), applied to the first row |
+| Modelled ceiling | 23,503 | 0.75 | ideal fusion priced with the hardware table |
+| Arithmetic bound | 31,522 | 1.00 | every FLOP at the trainer's constant for this GPU |
+
+The analyst, after reading the code, judged the ceiling to lie between 20,400 and 24,600 tokens/s per GPU, and proposed the order in which to build: `depth_attention`, `CanonMLP.forward`, `CanonAttention.forward`.
+
+| Implementation | FP32 check | BF16 logit error, × reference | BF16 gradient error, × reference | Training | Prefill, 64 rows | Peak memory, GiB | Counted |
+|---|---|---:|---:|---:|---:|---:|---|
+| `Canon.forward` (hand-written kernel) | passed, 1e-05 | 1.00× (identical logits) | 1.00× | 1.35× | 1.50× | 90 (90) | yes |
+| `depth_attention` (hand-written kernel) | passed, 1e-05 | 1.75× | 1.79× | 1.05× | 0.99× | 90 (90) | no |
+| `depth_attention` (ordinary operators) | passed, 1e-05 | 1.01× | 1.00× | 1.07× | 1.03× | 90 (90) | yes |
+| `Canon.forward` (hand-written kernel) + `depth_attention` (hand-written kernel) | passed, 1e-05 | 1.75× | 1.79× | 1.44× | 1.48× | 86 (90) | no |
+| `Canon.forward` (hand-written kernel) + `depth_attention` (ordinary operators) | passed, 1e-05 | 1.01× | 1.00× | 1.46× | 1.57× | 90 (90) | yes |
+
+Training and prefill are speedups over the reference timed in the same process; peak memory is followed by the reference's in brackets; the BF16 columns are the implementation's error against the FP32 truth as a multiple of the BF16 reference's own error.
+
+An implementation is counted when it passes two checks by trusted code. In FP32 on the GPU: logits within 1e-3 of their spread and every gradient within 5e-3 of its norm, on two inputs. In BF16, where a fused kernel rounds at other points than the reference and exact agreement cannot be asked: the reference run in FP32 is taken as the truth, the BF16 reference is itself 0.015 of the logit spread away from it on average, and an implementation may be at most 1.25× as far. 2 of 5 rows fail this: they agree with the reference in FP32 and lose precision in BF16, so their speed is shown and not counted.
+
+The analyst found an error in the model during this run: a square was priced as a transcendental function. The ceiling in its brief was 22,604; the table shows the corrected model.
+
+The full table of modelled ceilings is on the [kernel ceiling](tables/kernel-ceiling.md) page.

@@ -3192,6 +3192,683 @@
    "patterns/weight-sharing-loops.md"
   ]
  },
+ "ceiling": {
+  "attnres": {
+   "training_tokens_per_second_per_gpu": 25457.13276085309,
+   "mfu": 0.8049713274613408,
+   "prefill_64_tokens_per_second": 84465.7354417092,
+   "decode_one_row_ms": 1.7582339143315342,
+   "decode_64_rows_ms": 16.252265078848517,
+   "kernels": 681,
+   "operators": 8069,
+   "headroom_by_component": {
+    "depth_attention": 19.5,
+    "CausalSelfAttention.forward": 16.3,
+    "ReferenceLM._residual_hidden": 7.2,
+    "MLP.forward": 4.5
+   }
+  },
+  "deeploop": {
+   "training_tokens_per_second_per_gpu": 27030.324728167325,
+   "mfu": 0.8511901100947775,
+   "prefill_64_tokens_per_second": 89779.14387066866,
+   "decode_one_row_ms": 1.3793228925167103,
+   "decode_64_rows_ms": 8.083374705401807,
+   "kernels": 402,
+   "operators": 4124,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 17.0,
+    "DeepLoopBlock.forward": 12.7,
+    "MLP.forward": 4.7,
+    "ReferenceLM._readout": 3.2
+   }
+  },
+  "dsa": {
+   "training_tokens_per_second_per_gpu": 22674.326670216233,
+   "mfu": 0.712009935888593,
+   "prefill_64_tokens_per_second": 71574.4785842598,
+   "decode_one_row_ms": 1.521513031007751,
+   "decode_64_rows_ms": 3.3587503855321486,
+   "kernels": 7541,
+   "operators": 136644,
+   "headroom_by_component": {
+    "SparseMixer._projections": 15.6,
+    "FlexibleMLP.forward": 4.5,
+    "ReferenceLM._readout": 3.9,
+    "Block.forward": 3.8
+   }
+  },
+  "gated_attention": {
+   "training_tokens_per_second_per_gpu": 26212.98800069966,
+   "mfu": 0.8221516000149862,
+   "prefill_64_tokens_per_second": 87897.37119700076,
+   "decode_one_row_ms": 1.4685384853760388,
+   "decode_64_rows_ms": 14.693043315027344,
+   "kernels": 396,
+   "operators": 3713,
+   "headroom_by_component": {
+    "GatedAttention.forward": 15.9,
+    "FlexibleMLP.forward": 4.2,
+    "Block.forward": 3.7,
+    "ReferenceLM._readout": 3.1
+   }
+  },
+  "gdn_hybrid": {
+   "training_tokens_per_second_per_gpu": 26061.624729206367,
+   "mfu": 0.8283018131885603,
+   "prefill_64_tokens_per_second": 85015.03884244795,
+   "decode_one_row_ms": 1.6723720895468341,
+   "decode_64_rows_ms": 7.118887110383308,
+   "kernels": 4560,
+   "operators": 49244,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 47.2,
+    "_gdn_chunks": 7.2,
+    "LinearMixer.forward": 4.7,
+    "FlexibleMLP.forward": 4.4
+   }
+  },
+  "hc": {
+   "training_tokens_per_second_per_gpu": 24880.899884079903,
+   "mfu": 0.7898816571844616,
+   "prefill_64_tokens_per_second": 80606.21092990082,
+   "decode_one_row_ms": 1.740288519026393,
+   "decode_64_rows_ms": 16.269885208691708,
+   "kernels": 663,
+   "operators": 7010,
+   "headroom_by_component": {
+    "write": 19.0,
+    "CausalSelfAttention.forward": 16.3,
+    "HyperConnection.read": 8.2,
+    "MLP.forward": 4.5
+   }
+  },
+  "inkling_rel": {
+   "training_tokens_per_second_per_gpu": 940.585876297839,
+   "mfu": 0.02942249685645626,
+   "prefill_64_tokens_per_second": 4686.567088168692,
+   "decode_one_row_ms": 1.443053414210286,
+   "decode_64_rows_ms": 1.5561173386809706,
+   "kernels": 589,
+   "operators": 5018,
+   "headroom_by_component": {
+    "relative_attention_reference": 1105.2,
+    "RelativeSelfAttention.forward": 4.9,
+    "FlexibleMLP.forward": 4.4,
+    "Block.forward": 3.8
+   }
+  },
+  "mhc": {
+   "training_tokens_per_second_per_gpu": 25035.689642310852,
+   "mfu": 0.7907156354997906,
+   "prefill_64_tokens_per_second": 81460.05245299167,
+   "decode_one_row_ms": 1.7848124188360217,
+   "decode_64_rows_ms": 16.308647590263664,
+   "kernels": 709,
+   "operators": 23113,
+   "headroom_by_component": {
+    "write": 19.0,
+    "CausalSelfAttention.forward": 16.3,
+    "ManifoldHyperConnection.maps": 8.2,
+    "normalize": 5.2
+   }
+  },
+  "moba": {
+   "training_tokens_per_second_per_gpu": 22525.286855920756,
+   "mfu": 0.7112999824094476,
+   "prefill_64_tokens_per_second": 76079.2791218726,
+   "decode_one_row_ms": 1.4831408069468461,
+   "decode_64_rows_ms": 3.3233101200554254,
+   "kernels": 8395,
+   "operators": 202730,
+   "headroom_by_component": {
+    "SparseMixer._projections": 18.6,
+    "MLP.forward": 4.9,
+    "Block.forward": 4.4,
+    "ReferenceLM._readout": 3.9
+   }
+  },
+  "ngram_canon_attnres": {
+   "training_tokens_per_second_per_gpu": 23291.420153419524,
+   "mfu": 0.7405352188280194,
+   "prefill_64_tokens_per_second": 75120.22736128095,
+   "decode_one_row_ms": 2.4801305801619264,
+   "decode_64_rows_ms": 17.229597662935337,
+   "kernels": 1375,
+   "operators": 14078,
+   "headroom_by_component": {
+    "Canon.forward": 203.8,
+    "depth_attention": 52.6,
+    "CanonAttention.forward": 14.1,
+    "NGramCanonAttnRes._readout": 3.0
+   }
+  },
+  "qsa": {
+   "training_tokens_per_second_per_gpu": 23550.952941318374,
+   "mfu": 0.7358694543821374,
+   "prefill_64_tokens_per_second": 78171.32596720639,
+   "decode_one_row_ms": 1.5435473922136265,
+   "decode_64_rows_ms": 3.4722897544984255,
+   "kernels": 7862,
+   "operators": 212324,
+   "headroom_by_component": {
+    "SparseMixer._projections": 16.3,
+    "MLP.forward": 4.5,
+    "Block.forward": 4.0,
+    "ReferenceLM._readout": 3.9
+   }
+  },
+  "retnet": {
+   "training_tokens_per_second_per_gpu": 28124.631961246312,
+   "mfu": 0.8798563828788759,
+   "prefill_64_tokens_per_second": 91413.36279652303,
+   "decode_one_row_ms": 1.4616200996946536,
+   "decode_64_rows_ms": 2.5626508967608777,
+   "kernels": 2303,
+   "operators": 31866,
+   "headroom_by_component": {
+    "_simple_gla_chunks": 10.4,
+    "LinearMixer._retention_position": 10.1,
+    "LinearMixer.forward": 7.6,
+    "MLP.forward": 4.5
+   }
+  },
+  "seer": {
+   "training_tokens_per_second_per_gpu": 23807.345722835104,
+   "mfu": 0.7489723602047085,
+   "prefill_64_tokens_per_second": 80375.60391655852,
+   "decode_one_row_ms": 1.5580314216864002,
+   "decode_64_rows_ms": 3.708789312020965,
+   "kernels": 7862,
+   "operators": 222628,
+   "headroom_by_component": {
+    "SparseMixer._projections": 16.3,
+    "FlexibleMLP.forward": 4.6,
+    "Block.forward": 4.0,
+    "ReferenceLM._readout": 3.9
+   }
+  },
+  "xsa": {
+   "training_tokens_per_second_per_gpu": 25796.430402303147,
+   "mfu": 0.8149484183529946,
+   "prefill_64_tokens_per_second": 86669.77768848275,
+   "decode_one_row_ms": 1.4890547836453707,
+   "decode_64_rows_ms": 15.965918045793524,
+   "kernels": 398,
+   "operators": 4036,
+   "headroom_by_component": {
+    "ExclusiveSelfAttention.forward": 16.9,
+    "exclusive_projection": 5.1,
+    "MLP.forward": 4.5,
+    "Block.forward": 4.0
+   }
+  },
+  "attnres_full_canon_abcd": {
+   "training_tokens_per_second_per_gpu": 23503.11944704574,
+   "mfu": 0.7456063262927425,
+   "prefill_64_tokens_per_second": 75803.26715520806,
+   "decode_one_row_ms": 2.4341149843905536,
+   "decode_64_rows_ms": 17.07092980061288,
+   "kernels": 1332,
+   "operators": 13734,
+   "headroom_by_component": {
+    "Canon.forward": 179.8,
+    "depth_attention": 52.6,
+    "CanonAttention.forward": 15.1,
+    "FullCanonAttnRes._ordinary_hidden": 5.2
+   }
+  },
+  "deltanet_hybrid": {
+   "training_tokens_per_second_per_gpu": 26522.05539575075,
+   "mfu": 0.8378327685065439,
+   "prefill_64_tokens_per_second": 86197.61145296163,
+   "decode_one_row_ms": 1.5900298355932379,
+   "decode_64_rows_ms": 4.544247457782766,
+   "kernels": 5352,
+   "operators": 52620,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 57.7,
+    "LinearMixer.forward": 7.5,
+    "FlexibleMLP.forward": 4.9,
+    "Block.forward": 4.2
+   }
+  },
+  "elu_qknorm": {
+   "training_tokens_per_second_per_gpu": 27548.768326802223,
+   "mfu": 0.8659700280044186,
+   "prefill_64_tokens_per_second": 88700.27003804814,
+   "decode_one_row_ms": 1.3775370012079433,
+   "decode_64_rows_ms": 2.2805791816496064,
+   "kernels": 519,
+   "operators": 6480,
+   "headroom_by_component": {
+    "LinearMixer.forward": 10.9,
+    "_elu_numerator": 9.0,
+    "MLP.forward": 4.9,
+    "Block.forward": 4.4
+   }
+  },
+  "gated_attention_headwise": {
+   "training_tokens_per_second_per_gpu": 25856.35920119966,
+   "mfu": 0.8171629417614211,
+   "prefill_64_tokens_per_second": 86896.44969517837,
+   "decode_one_row_ms": 1.5256829673921177,
+   "decode_64_rows_ms": 16.000340262744615,
+   "kernels": 433,
+   "operators": 4059,
+   "headroom_by_component": {
+    "GatedAttention.forward": 17.4,
+    "MLP.forward": 4.5,
+    "Block.forward": 4.0,
+    "ReferenceLM._readout": 3.1
+   }
+  },
+  "gdn_hybrid_swa": {
+   "training_tokens_per_second_per_gpu": 26433.282267968054,
+   "mfu": 0.8299849069128515,
+   "prefill_64_tokens_per_second": 87147.20320589468,
+   "decode_one_row_ms": 1.5421056375766877,
+   "decode_64_rows_ms": 9.489149167384733,
+   "kernels": 2910,
+   "operators": 31308,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 28.9,
+    "CausalSelfAttention.forward": 7.8,
+    "_gdn_chunks": 4.6,
+    "FlexibleMLP.forward": 4.5
+   }
+  },
+  "kda": {
+   "training_tokens_per_second_per_gpu": 26374.08930299055,
+   "mfu": 0.836208896246691,
+   "prefill_64_tokens_per_second": 85183.42382825499,
+   "decode_one_row_ms": 1.676967380946797,
+   "decode_64_rows_ms": 3.574416114249155,
+   "kernels": 5677,
+   "operators": 60110,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 60.4,
+    "LinearMixer.forward": 15.8,
+    "_kda_chunks": 15.7,
+    "MLP.forward": 4.5
+   }
+  },
+  "mla_nope_qknorm": {
+   "training_tokens_per_second_per_gpu": 25527.156253465968,
+   "mfu": 0.8081706951264088,
+   "prefill_64_tokens_per_second": 85781.83024160346,
+   "decode_one_row_ms": 1.5081276775267713,
+   "decode_64_rows_ms": 17.857711108436913,
+   "kernels": 422,
+   "operators": 3864,
+   "headroom_by_component": {
+    "QKNormMLA.forward": 7.6,
+    "MLP.forward": 5.1,
+    "Block.forward": 4.5,
+    "LatentAttentionLM._block": 3.3
+   }
+  },
+  "moba_hybrid": {
+   "training_tokens_per_second_per_gpu": 22909.086020589755,
+   "mfu": 0.7213249556139798,
+   "prefill_64_tokens_per_second": 77377.12820910838,
+   "decode_one_row_ms": 1.4821711601597916,
+   "decode_64_rows_ms": 4.988133612154735,
+   "kernels": 7438,
+   "operators": 178898,
+   "headroom_by_component": {
+    "SparseMixer._projections": 16.4,
+    "FlexibleMLP.forward": 4.8,
+    "Block.forward": 4.4,
+    "ReferenceLM._readout": 3.9
+   }
+  },
+  "nsa": {
+   "training_tokens_per_second_per_gpu": 19405.551373178947,
+   "mfu": 0.6082179515265539,
+   "prefill_64_tokens_per_second": 66234.05466172962,
+   "decode_one_row_ms": 1.6912010151342545,
+   "decode_64_rows_ms": 7.732698471666035,
+   "kernels": 15187,
+   "operators": 308050,
+   "headroom_by_component": {
+    "SparseMixer._projections": 16.1,
+    "SparseMixer.forward": 12.6,
+    "MLP.forward": 4.5,
+    "Block.forward": 4.0
+   }
+  },
+  "qsa_hybrid": {
+   "training_tokens_per_second_per_gpu": 25401.57712609363,
+   "mfu": 0.8050728276460887,
+   "prefill_64_tokens_per_second": 82628.01698693185,
+   "decode_one_row_ms": 1.6957729187337167,
+   "decode_64_rows_ms": 3.870217035633665,
+   "kernels": 6510,
+   "operators": 103640,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 47.2,
+    "_gdn_chunks": 7.2,
+    "LinearMixer.forward": 4.7,
+    "FlexibleMLP.forward": 4.4
+   }
+  },
+  "sconv_dynamic_out": {
+   "training_tokens_per_second_per_gpu": 24932.344972034145,
+   "mfu": 0.791847792186466,
+   "prefill_64_tokens_per_second": 83189.10958430592,
+   "decode_one_row_ms": 1.7680436960551125,
+   "decode_64_rows_ms": 16.29605053132856,
+   "kernels": 686,
+   "operators": 8360,
+   "headroom_by_component": {
+    "DynamicShortConvolution.forward": 59.8,
+    "ShortConvolution.forward": 39.9,
+    "SConvAttention.forward": 15.4,
+    "SConvMLP.forward": 4.5
+   }
+  },
+  "simplehc": {
+   "training_tokens_per_second_per_gpu": 25379.035749388713,
+   "mfu": 0.8047531902174805,
+   "prefill_64_tokens_per_second": 84291.22770903923,
+   "decode_one_row_ms": 1.5654532684740068,
+   "decode_64_rows_ms": 16.059471680957444,
+   "kernels": 492,
+   "operators": 5696,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 16.3,
+    "SimpleHC._ordinary_hidden": 9.4,
+    "MLP.forward": 4.5,
+    "SimpleHC._readout": 2.8
+   }
+  },
+  "canon_depth_lab": {
+   "training_tokens_per_second_per_gpu": 23483.211610153703,
+   "mfu": 0.7454066633196105,
+   "prefill_64_tokens_per_second": 75699.22107873695,
+   "decode_one_row_ms": 2.505953738118761,
+   "decode_64_rows_ms": 17.145745022318774,
+   "kernels": 1378,
+   "operators": 13987,
+   "headroom_by_component": {
+    "Canon.forward": 179.8,
+    "depth_attention": 52.6,
+    "CanonAttention.forward": 16.2,
+    "CanonDepthLM._ordinary_hidden": 5.2
+   }
+  },
+  "dense_full": {
+   "training_tokens_per_second_per_gpu": 25880.49607632332,
+   "mfu": 0.817449785336427,
+   "prefill_64_tokens_per_second": 87033.5805731317,
+   "decode_one_row_ms": 1.4538442136639103,
+   "decode_64_rows_ms": 15.925525041038721,
+   "kernels": 387,
+   "operators": 3806,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 16.3,
+    "MLP.forward": 4.5,
+    "Block.forward": 4.0,
+    "ReferenceLM._readout": 3.1
+   }
+  },
+  "fixed_recursive": {
+   "training_tokens_per_second_per_gpu": 26931.65047899713,
+   "mfu": 0.848541330090276,
+   "prefill_64_tokens_per_second": 89415.00455386215,
+   "decode_one_row_ms": 1.3793570227946799,
+   "decode_64_rows_ms": 8.085558282659514,
+   "kernels": 402,
+   "operators": 3956,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 17.0,
+    "MLP.forward": 4.7,
+    "Block.forward": 4.2,
+    "ReferenceLM._readout": 3.1
+   }
+  },
+  "gdn": {
+   "training_tokens_per_second_per_gpu": 26395.346969034614,
+   "mfu": 0.8359472557438345,
+   "prefill_64_tokens_per_second": 85281.8905964375,
+   "decode_one_row_ms": 1.7018931878460828,
+   "decode_64_rows_ms": 3.841434117006037,
+   "kernels": 5700,
+   "operators": 61674,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 60.4,
+    "_gdn_chunks": 9.0,
+    "LinearMixer.forward": 6.1,
+    "MLP.forward": 4.5
+   }
+  },
+  "gdn_hybrid_swa512": {
+   "training_tokens_per_second_per_gpu": 26742.23954585792,
+   "mfu": 0.8467114577390821,
+   "prefill_64_tokens_per_second": 87430.82590672473,
+   "decode_one_row_ms": 1.5416780589230223,
+   "decode_64_rows_ms": 4.607181839627476,
+   "kernels": 3174,
+   "operators": 34148,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 31.5,
+    "CausalSelfAttention.forward": 8.5,
+    "_gdn_chunks": 5.0,
+    "FlexibleMLP.forward": 4.6
+   }
+  },
+  "hydra": {
+   "training_tokens_per_second_per_gpu": 22622.05931378077,
+   "mfu": 0.718756250767523,
+   "prefill_64_tokens_per_second": 72379.40991526072,
+   "decode_one_row_ms": 2.868559475988816,
+   "decode_64_rows_ms": 20.039389856965233,
+   "kernels": 1732,
+   "operators": 18294,
+   "headroom_by_component": {
+    "Canon.forward": 187.6,
+    "depth_attention": 77.6,
+    "CanonAttention.forward": 17.7,
+    "HydraLM._ordinary_hidden": 6.1
+   }
+  },
+  "kda_hybrid": {
+   "training_tokens_per_second_per_gpu": 26312.40480811142,
+   "mfu": 0.8342292896367826,
+   "prefill_64_tokens_per_second": 85691.34695044778,
+   "decode_one_row_ms": 1.6065311321378932,
+   "decode_64_rows_ms": 6.858728047327203,
+   "kernels": 4500,
+   "operators": 47600,
+   "headroom_by_component": {
+    "CausalDepthwise.forward": 47.2,
+    "_kda_chunks": 12.7,
+    "LinearMixer.forward": 12.0,
+    "FlexibleMLP.forward": 4.6
+   }
+  },
+  "mla_qknorm": {
+   "training_tokens_per_second_per_gpu": 25598.565758480534,
+   "mfu": 0.8078179352452475,
+   "prefill_64_tokens_per_second": 86069.72484470584,
+   "decode_one_row_ms": 1.58561610967165,
+   "decode_64_rows_ms": 17.934778988147166,
+   "kernels": 500,
+   "operators": 5164,
+   "headroom_by_component": {
+    "QKNormMLA.forward": 13.4,
+    "MLP.forward": 5.1,
+    "Block.forward": 4.5,
+    "LatentAttentionLM._block": 3.3
+   }
+  },
+  "msar": {
+   "training_tokens_per_second_per_gpu": 22711.98183891989,
+   "mfu": 0.7237531437102829,
+   "prefill_64_tokens_per_second": 72854.55928467154,
+   "decode_one_row_ms": 1.862999924811366,
+   "decode_64_rows_ms": 16.565414349737825,
+   "kernels": 777,
+   "operators": 8290,
+   "headroom_by_component": {
+    "TemporalAugmentation.forward": 118.8,
+    "completed_read": 60.7,
+    "DepthRead.forward": 19.6,
+    "CausalSelfAttention.forward": 16.3
+   }
+  },
+  "ouro": {
+   "training_tokens_per_second_per_gpu": 26255.445062171973,
+   "mfu": 0.8386006179263616,
+   "prefill_64_tokens_per_second": 81516.97054451716,
+   "decode_one_row_ms": 1.353891382159996,
+   "decode_64_rows_ms": 7.598117120659671,
+   "kernels": 363,
+   "operators": 3614,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 14.9,
+    "MLP.forward": 4.1,
+    "Block.forward": 3.7,
+    "ReferenceLM._loop_hidden": 3.5
+   }
+  },
+  "residual_standard": {
+   "training_tokens_per_second_per_gpu": 25957.075431202127,
+   "mfu": 0.8198047406306825,
+   "prefill_64_tokens_per_second": 87363.49450317377,
+   "decode_one_row_ms": 1.4538100833859404,
+   "decode_64_rows_ms": 15.923341463781014,
+   "kernels": 387,
+   "operators": 3550,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 16.3,
+    "MLP.forward": 4.5,
+    "ReferenceLM._residual_hidden": 3.9,
+    "ReferenceLM._readout": 3.0
+   }
+  },
+  "sconv_out": {
+   "training_tokens_per_second_per_gpu": 25195.556340932955,
+   "mfu": 0.796441067908031,
+   "prefill_64_tokens_per_second": 84248.72563129287,
+   "decode_one_row_ms": 1.6687739532049608,
+   "decode_64_rows_ms": 16.190059880235626,
+   "kernels": 594,
+   "operators": 4542,
+   "headroom_by_component": {
+    "ShortConvolution.forward": 77.8,
+    "SConvAttention.forward": 15.9,
+    "SConvMLP.forward": 4.5,
+    "SConvLM._readout": 3.1
+   }
+  },
+  "ut_act": {
+   "training_tokens_per_second_per_gpu": 26838.019741123047,
+   "mfu": 0.8450540016021645,
+   "prefill_64_tokens_per_second": 89128.75040908919,
+   "decode_one_row_ms": 1.3938928594551065,
+   "decode_64_rows_ms": 8.103996098758797,
+   "kernels": 416,
+   "operators": 4308,
+   "headroom_by_component": {
+    "CausalSelfAttention.forward": 17.0,
+    "MLP.forward": 4.7,
+    "ReferenceLM._block": 4.3,
+    "Block.forward": 3.8
+   }
+  }
+ },
+ "ceiling_runs": {
+  "attnres_full_canon_abcd": {
+   "training": {
+    "measured_now": 11643.718033414716,
+    "measured_with_exact_speedups": 11977.324240155027,
+    "modelled_ceiling": 23503,
+    "arithmetic_bound": 31522,
+    "dense_measured_best": 25417.285270380355,
+    "dense_modelled_ceiling": 25880,
+    "modelled_ceiling_when_the_sub_agents_were_briefed": 22604,
+    "attained_by_best_checked_implementation": {
+     "implementation": "combined__builder_1_kernel__builder_3_operators",
+     "speedup_on_one_gpu": 1.463,
+     "micro_batch_tokens_per_second_on_one_gpu": {
+      "reference": 11756,
+      "implementation": 17196
+     },
+     "tokens_per_second_per_gpu": 17032,
+     "peak_memory_gib": {
+      "reference": 90.1,
+      "implementation": 90.0
+     },
+     "basis": "the measured speedup of one training micro-batch (forward and backward, no optimizer) on one GPU, applied to the eight-GPU measurement of the current code without the exact speedups"
+    }
+   },
+   "prefill_64_rows": {
+    "measured_now": 34380.41522479713,
+    "modelled_ceiling": 75803,
+    "attained_by_best_checked_implementation": {
+     "implementation": "combined__builder_1_kernel__builder_3_operators",
+     "tokens_per_second": 54091,
+     "speedup": 1.573
+    }
+   },
+   "implementations": [
+    {
+     "implementation": "builder_1_kernel",
+     "counted": true,
+     "speedup": {
+      "prefill_1_tokens_per_second": 1.3844634139609178,
+      "prefill_64_tokens_per_second": 1.5035415914035457,
+      "training_tokens_per_second": 1.3478646349104295
+     }
+    },
+    {
+     "implementation": "builder_2_kernel",
+     "counted": false,
+     "speedup": {
+      "prefill_1_tokens_per_second": 1.0684765179214104,
+      "prefill_64_tokens_per_second": 0.9911638734850424,
+      "training_tokens_per_second": 1.048769211340442
+     }
+    },
+    {
+     "implementation": "builder_3_operators",
+     "counted": true,
+     "speedup": {
+      "prefill_1_tokens_per_second": 1.081606188547433,
+      "prefill_64_tokens_per_second": 1.0305390377471202,
+      "training_tokens_per_second": 1.0669649942822212
+     }
+    },
+    {
+     "implementation": "combined__builder_1_kernel__builder_2_kernel",
+     "counted": false,
+     "speedup": {
+      "prefill_1_tokens_per_second": 1.5227398828493854,
+      "prefill_64_tokens_per_second": 1.4841519417220224,
+      "training_tokens_per_second": 1.4382201898377571
+     }
+    },
+    {
+     "implementation": "combined__builder_1_kernel__builder_3_operators",
+     "counted": true,
+     "speedup": {
+      "prefill_1_tokens_per_second": 1.5411280103259648,
+      "prefill_64_tokens_per_second": 1.5733660400681613,
+      "training_tokens_per_second": 1.4627540964975292
+     }
+    }
+   ],
+   "judged_range": {
+    "training_tokens_per_second_per_gpu": {
+     "low": 20400,
+     "high": 24600
+    },
+    "reasoning": "Matrix products and attention are 1.225 s of the modelled 1.443 s micro-batch at rates measured on this GPU, and Dense realises 99.6% of its own model (25,417 of 25,507), so that part is firm and the range comes from the remaining 0.218 s of streams, stencils, lookups and launches. High: batched depth logits, one-pass depth reads with a 2.0x backward and every Canon stencil fused into a neighbouring stream kernel, all at the best measured stream rate, take 0.0554 s off the forward and 0.0619 s off the backward while the measured projection rate adds 0.0017 s, giving a 1.328 s micro-batch and 131,072 / (4 x 1.328 + 0.0251) = 24,563. Low: the model's own grouping with the depth read's backward at 2.85x and every method-specific stream and stencil kernel at 1,758 GB/s (the library RMS norm, the slowest stream row measured at this size) instead of 2,497 to 4,142 GB/s adds 0.159 s, giving 1.602 s and 20,370; the model's 22,604 lies between, and 11,977 is realised today."
+   }
+  }
+ },
  "prediction": {
   "n": 36,
   "spearman": 0.9472329472329473,
