@@ -942,6 +942,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
             <tr><th><code>check_gates</code></th><td data-label="agent 给出">一个候选</td><td data-label="Gym 返回">逐条门限的数值、界限和结论，以及候选落在哪一档</td><td data-label="费用">免费</td></tr>
             <tr><th><code>acceptance_margin</code></th><td data-label="agent 给出">父代和子代</td><td data-label="Gym 返回">子代要比父代好多少才算改进</td><td data-label="费用">免费</td></tr>
             <tr><th><code>frontier</code></th><td data-label="agent 给出">一个训练吞吐</td><td data-label="Gym 返回">已发布方法在成绩和训练速度上的前沿，以及在这个成本以内已发布的最好成绩</td><td data-label="费用">免费</td></tr>
+            <tr><th><code>kernel_ceiling</code></th><td data-label="agent 给出">一个候选，以及派出几个子 agent</td><td data-label="Gym 返回">候选在这块 GPU 上的实现上限，以区间给出：当前实测、通过检查的实现达到的水平、建模上限、算术上限（图 11）</td><td data-label="费用">子 agent 的 token，加一次短的单卡计时</td></tr>
             <tr><th><code>lineage_report</code></th><td data-label="agent 给出">一条从祖先到后代的链</td><td data-label="Gym 返回">每一步换来的成绩和付出的代价，以及累计值</td><td data-label="费用">免费</td></tr>
           </tbody>
         </table>
@@ -1051,6 +1052,75 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       <figcaption><b>图 10.</b> 一次 <code>efficiency_report</code> 调用返回的内容，以一个已发布的方法为例。数字来自原型在实测数据上的输出。</figcaption>
     </figure>
 
+    <h3 class="block">实现上限：慢在架构，还是慢在实现</h3>
+    <p class="body-p">效率报告说的是候选按现在的写法有多慢。同一个架构换一种实现，速度可以差很多。kernel 是直接在 GPU 上执行的一段程序；排行榜上测过的 42 个方法里，17 个带专门写的 kernel，其余由通用算子拼成。直接比它们的吞吐，比的有一部分是各自在实现上花了多少工夫。所以 v3 再设一个工具 <code>kernel_ceiling</code>，回答另一个问题：这个架构在这块 GPU 上，最好的实现能跑多快。它返回一个区间：上界由模型算出，下界由通过检查的实现测出。</p>
+
+    <div class="block">
+      <p class="tcap"><b>表 7.</b> 硬件能力表：NVIDIA H20 上各类基本运算实测能达到的速度</p>
+      <div class="tablebox">
+        <table class="stack">
+          <thead><tr><th>运算</th><th class="r">实测</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><th>大矩阵乘</th><td class="r" data-label="实测">137 到 142 TFLOP/s</td><td data-label="说明">标称 148 TFLOP/s 的 93% 到 96%，是唯一接近标称的一类</td></tr>
+            <tr><th>因果注意力</th><td class="r" data-label="实测">80 TFLOP/s</td><td data-label="说明">标称的 54%。反向的耗时是前向的 2.7 倍</td></tr>
+            <tr><th>逐元素运算，读写一遍</th><td class="r" data-label="实测">约 3.8 TB/s</td><td data-label="说明">四个算子融合成一个 kernel 是 4.1 TB/s，分开执行只有 1.2 TB/s</td></tr>
+            <tr><th>库里的深度卷积</th><td class="r" data-label="实测">0.24 TB/s</td><td data-label="说明">比读写一遍慢 16 倍。只跨 4 个位置的卷积本可以写成一遍读写</td></tr>
+            <tr><th>top-k 选择</th><td class="r" data-label="实测">0.09 TB/s</td><td data-label="说明">最慢的一类</td></tr>
+            <tr><th>单个 token 的矩阵乘</th><td class="r" data-label="实测">约 12 微秒</td><td data-label="说明">64 个 token 以下耗时不随大小变化，花在发起调用和读权重上</td></tr>
+            <tr><th>发起一次 kernel</th><td class="r" data-label="实测">4.4 微秒</td><td data-label="说明">从预先录好的图里重放是 1.0 微秒</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">BF16，形状取自参考模型：宽度 1,536，每个 micro-batch 16 条 2,048 token。TB/s 按运算读写的数据量计。估计一个新 kernel 能达到多少，应当从这张表出发，而不是从标称值出发。完整的表在 wiki 的<a href="../nexttransformer-arch-wiki/tables/hardware-capability.html">硬件能力页</a>。</p>
+    </div>
+
+    <figure class="block reveal">
+      <div class="figbox">
+        <div class="dp" role="img" aria-label="AttnRes-Canon 的训练吞吐，每卡每秒 token 数：当前实测 11,644，通过检查的实现 17,032，建模上限 23,503，算术上限 31,522；Dense Baseline 当前实测 25,417">
+          <div class="dp-row"><div class="dp-name">当前实测<small>现有代码，8 卡正式设置</small></div><div class="dp-track"><i class="dp-mark" style="--p:36.39%" title="当前实测：11,644"></i><span class="dp-val" style="--p:36.39%">11,644</span></div></div>
+          <div class="dp-row"><div class="dp-name">通过检查的实现<small>子 agent 写出，可信代码验证并计时</small></div><div class="dp-track"><i class="dp-mark" style="--p:53.23%" title="通过检查的实现：17,032"></i><span class="dp-val" style="--p:53.23%">17,032</span></div></div>
+          <div class="dp-row"><div class="dp-name">建模上限<small>理想融合，按硬件能力表计价</small></div><div class="dp-track"><i class="dp-mark" style="--p:73.45%" title="建模上限：23,503"></i><span class="dp-val" style="--p:73.45%">23,503</span></div></div>
+          <div class="dp-row"><div class="dp-name">算术上限<small>全部 FLOPs 按标称速率</small></div><div class="dp-track"><i class="dp-mark" style="--p:98.51%" title="算术上限：31,522"></i><span class="dp-val" style="--p:98.51%">31,522</span></div></div>
+          <div class="dp-row hl"><div class="dp-name">实现上限所在的区间<small>第二行与第三行之间</small></div><div class="dp-track"><i class="dp-mark range" style="--p:53.23%;--q:73.45%" title="实现上限所在的区间：17,032 到 23,503"></i><span class="dp-val" style="--q:73.45%">17,032 到 23,503</span></div></div>
+          <div class="dp-row"><div class="dp-name">Dense Baseline<small>当前实测，对照</small></div><div class="dp-track"><i class="dp-mark" style="--p:79.43%" title="Dense Baseline 当前实测：25,417"></i><span class="dp-val" style="--p:79.43%">25,417</span></div></div>
+          <div class="dp-axis"><div></div><div><span style="left:0">0</span><span style="left:25%">8,000</span><span style="left:50%">16,000</span><span style="left:75%">24,000</span><span style="left:100%">32,000</span></div></div>
+          <p class="dp-axt">训练吞吐，每卡每秒处理的 token 数</p>
+        </div>
+      </div>
+      <figcaption><b>图 11.</b> <code>kernel_ceiling</code> 对 AttnRes-Canon 的第一次运行。通过检查的实现一行，是单卡上一个训练 micro-batch 的加速比 1.46 倍，乘到 8 卡的实测值上。</figcaption>
+    </figure>
+    <p class="body-p">这次运行派出 1 个分析 agent 和 3 个实现 agent，同时开始，各用了 10 到 12 分钟。交付的 3 个实现都通过了 FP32 下的等价检查。手写的 Canon 卷积 kernel 单独带来 1.35 倍，再加上跨层注意力的算子重写是 1.46 倍，prefill 是 1.57 倍，显存不变。另一个手写的跨层注意力 kernel 在 FP32 下正确，但在 BF16 下的误差是参考实现的 1.75 倍，没有计入。分析 agent 还查出模型的一处错误：平方被当成超越函数计价，改正后建模上限从 22,604 变为 23,503。</p>
+
+    <div class="cols block">
+      <div class="card">
+        <h3>上界：按实测的硬件能力计价</h3>
+        <ul class="plain">
+          <li>对候选做一次只算张量形状的追踪，把算子归并成理想实现里会有的 kernel。</li>
+          <li>每个 kernel 的时间取两项中较大的一项：运算量除以这类运算实测的最高速率，读写的数据量除以实测的最高带宽。</li>
+          <li><b>不拟合任何常数。</b>Dense Baseline 的建模上限是每卡每秒 25,880 个 token，实测 25,417。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>下界：子 agent 写，可信代码验</h3>
+        <ul class="plain">
+          <li>分析 agent 读代码，指出哪些开销去不掉，模型在哪里估高或估低。</li>
+          <li>实现 agent 各负责一个组件和一种做法：换成更少的通用算子，手写 kernel，或重排计算。交付物只是一份补丁。</li>
+          <li><b>是否等价不听子 agent 的。</b>可信代码核对输出和每个参数的梯度，通过的才计时。</li>
+          <li>BF16 下无法要求逐位一致。以 FP32 的参考实现为准，实现的误差不得超过参考实现自身 BF16 误差的 1.25 倍。</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <h3>这个区间怎么用</h3>
+        <ul class="plain">
+          <li>它回答「可以多快」，不回答「现在多快」。分档和门限仍然只用实测值。</li>
+          <li>它告诉 agent 一个设计的慢值不值得修。AttnRes-Canon 现在是 Dense Baseline 的 0.47，建模上限是 0.91。</li>
+          <li>38 个方法的建模上限落在 Dense Baseline 的 0.75 到 1.09 之间，实测落在 0.42 到 1.00 之间。按这个模型，现在的差距大半来自实现。</li>
+          <li>建模上限是估计，不是成绩。只有通过检查并实测的那一行可以当作已经做到。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">38 个方法的建模上限，以及 prefill 和解码的上限，都在 wiki 的<a href="../nexttransformer-arch-wiki/tables/kernel-ceiling.html">实现上限页</a>。原型一次调用只做一轮；线性递推和循环共享权重这两类方法的上限还没有实现去验证。</p>
+
     <div class="cols block">
       <div class="card">
         <h3>为什么是这几个量</h3>
@@ -1071,7 +1141,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         </ul>
       </div>
     </div>
-    <p class="body-p">wiki 现有 105 页：11 个设计模式、9 条常见误判、5 个做法、6 个方向的文献综述、50 个已发布方法的参考页和 10 张数据表。它是<a href="#state">归档快照</a>里「经验记录」的具体形式，<a href="../nexttransformer-arch-wiki/">可以直接查看</a>。</p>
+    <p class="body-p">wiki 现有 107 页：11 个设计模式、9 条常见误判、5 个做法、6 个方向的文献综述、50 个已发布方法的参考页和 12 张数据表。它是<a href="#state">归档快照</a>里「经验记录」的具体形式，<a href="../nexttransformer-arch-wiki/">可以直接查看</a>。</p>
   </div>
 </section>
 
@@ -1099,7 +1169,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       </div>
     </div>
     <div class="block">
-      <p class="tcap"><b>表 7.</b> 小环境和全尺寸都报告的过程指标</p>
+      <p class="tcap"><b>表 8.</b> 小环境和全尺寸都报告的过程指标</p>
       <div class="tablebox">
         <table>
           <thead><tr><th>指标</th><th>回答的问题</th></tr></thead>
@@ -1124,7 +1194,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <h2>设计依据</h2>
     <p class="lede">v3 的大部分改动都对应一个已有系统的做法。效率约束没有现成的先例，它的依据是对已发布方法的实测。几项对照研究则划出了边界，说明哪些看起来顺手的改法并不管用。</p>
     <div class="block">
-      <p class="tcap"><b>表 8.</b> 七类系统和 v3 借用的部分</p>
+      <p class="tcap"><b>表 9.</b> 七类系统和 v3 借用的部分</p>
       <div class="tablebox">
         <table class="stack">
           <thead><tr><th>系统</th><th>它的做法</th><th>v3 借用的部分</th></tr></thead>
