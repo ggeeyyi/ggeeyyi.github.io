@@ -71,10 +71,12 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.20 T | 3.18 T | 1.01× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.71 G | 1.69 G | 1.01× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 272 | 272 | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.71 G | 1.70 G | 1.01× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 276 | 276 | 1.00× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 276 | 276 | 1.00× |
+| Growth of KV/index cache read per token of context | 138.0 KiB | 138.0 KiB | 1.000× |
 | Decode arithmetic added per token of context, FLOPs | 143 k | 143 k | 1.00× |
-| Operator calls of a one-token forward | 8,024 | 3,694 | 2.2× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 8,040 | 3,710 | 2.2× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -86,7 +88,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Not measured at 64 rows: at 64 rows the process died with a CUDA illegal memory access. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.43.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|

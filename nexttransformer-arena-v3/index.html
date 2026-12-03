@@ -516,7 +516,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
               <li class="new">架构 wiki 和效率画像<span class="tag new">新增</span></li>
             </ul>
           </div>
-          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>job 内多点 dev BPB，加退火后的读数</div>
+          <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>job 内多点 dev BPB，附校准过的平局带</div>
           <div class="lnode"><b>一个主候选，加其他格的候选</b><small>主候选在预注册时声明</small></div>
           <div class="ledge"><svg viewBox="0 0 12 36" aria-hidden="true"><path d="M6 1v32M1.5 28 6 34l4.5-6"/></svg>主候选从头训练</div>
           <div class="lnode"><b>正式训练</b><small>46,875 步，按 CORE-22 上榜</small></div>
@@ -533,8 +533,8 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
           <thead><tr><th></th><th>Arena v2</th><th class="v3h">Arena v3（提案）</th></tr></thead>
           <tbody>
             <tr><th>目标</th><td data-label="Arena v2">超过已发布的最好成绩</td><td class="v3c" data-label="Arena v3">改进归档里任何一格，另选一个候选上榜</td></tr>
-            <tr><th>研究信号</th><td data-label="Arena v2">学习率不变的短前缀上的 dev BPB，job 结束时给一个数</td><td class="v3c" data-label="Arena v3">五级评估阶梯。排名级带一段短退火，job 内可以多点读数</td></tr>
-            <tr><th>判定依据</th><td data-label="Arena v2">没有噪声估计</td><td class="v3c" data-label="Arena v3">每一级公布噪声 σ，差距超过 max(2σ, ε) 才算数</td></tr>
+            <tr><th>研究信号</th><td data-label="Arena v2">学习率不变的短前缀上的 dev BPB，job 结束时给一个数</td><td class="v3c" data-label="Arena v3">五级评估阶梯。短前缀用校准过的平局带过滤噪声，跨级推进确认，job 内多点读数</td></tr>
+            <tr><th>判定依据</th><td data-label="Arena v2">没有噪声估计</td><td class="v3c" data-label="Arena v3">每一级公布跨种子噪声 σ，差距超过 max(2√2 σ, ε) 才判优劣，带内记并列</td></tr>
             <tr><th>基线</th><td data-label="Arena v2">每个会话自己重跑，占预算 5% 到 10%</td><td class="v3c" data-label="Arena v3">每个架构族的 anchor 曲线预先算好，免费读取</td></tr>
             <tr><th>搜索状态</th><td data-label="Arena v2">在 agent 的上下文里。Gym 只有候选和 job 的编号</td><td class="v3c" data-label="Arena v3">Gym 保存想法树、生态位归档和台账</td></tr>
             <tr><th>预算</th><td data-label="Arena v2">一个额度，自由支配</td><td class="v3c" data-label="Arena v3">三个池：自由、探索专款、确认</td></tr>
@@ -638,7 +638,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
   <div class="wrap">
     <p class="eyebrow">改动一</p>
     <h2>评估阶梯：先校准，再搜索</h2>
-    <p class="lede">v2 的研究训练沿用正式训练的学习率调度：前 16,406 步学习率不变，之后才逐步降低，这一段下文叫退火。研究预算只够约 39,700 步，实际的筛选都在前 2,048 步里做，所以 agent 从没见过退火之后的模型。</p>
+    <p class="lede">v2 的研究训练沿用正式训练的学习率调度：前 16,406 步学习率不变，之后才逐步降低，这一段下文叫退火。研究预算只够约 39,700 步，实际的筛选都在前 2,048 步里做。我们实测检验了在 1,000 / 2,000 步补一段短退火、尾段权重平均，以及压缩完整调度的 <code>mini04000</code>：结论是它们都没有改善近距对排序，误判源于 2,000 步之后的轨迹交叉；相比之下，利用 1,000 → 2,000 步 EMA 斜率的倍增外推（<code>trend1-ema</code>）零额外训练步数即可在平局带外达到 19/20（95%），因此 v3 用校准过的平局带加多级推进来替代裸单点排序。</p>
 
     <figure class="block reveal">
       <div class="figbox">
@@ -660,50 +660,50 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
               <text class="lab" x="436" y="246" text-anchor="end">结束时是峰值的 5%</text>
             </g>
           </svg>
-          <svg class="lr lr-b" viewBox="580 0 400 318" role="img" aria-label="放大第 2,000 步前后：v2 在第 2,000 步、学习率不变时读 dev BPB。v3 从第 2,000 步的检查点分出一段 300 步的退火，在第 2,300 步退火结束时读 dev BPB。">
-            <text class="ttl" x="612" y="20">放大：第 2,000 步前后</text>
+          <svg class="lr lr-b" viewBox="580 0 400 318" role="img" aria-label="放大第 2,000 步前后：在 12 个方法的 29 对近距方法上实测，第 2,000 步原始 dev BPB 排对 21/29，而 100–400 步短退火分支仅排对 17–18/29。">
+            <text class="ttl" x="612" y="20">实测检验：2,000 步短退火分支</text>
             <line class="grid" x1="612" y1="64" x2="962" y2="64"/><line class="grid" x1="612" y1="164" x2="962" y2="164"/>
             <path class="axis" d="M612 54V264H972"/>
             <text class="tick" x="602" y="68" text-anchor="end">1</text><text class="tick" x="602" y="168" text-anchor="end">0.5</text><text class="tick" x="602" y="268" text-anchor="end">0</text>
-            <text class="tick" x="614" y="286" text-anchor="middle">1,600</text><text class="tick" x="787" y="286" text-anchor="middle">2,000</text><text class="tick" x="918.2" y="286" text-anchor="middle">2,300</text>
+            <text class="tick" x="614" y="286" text-anchor="middle">1,600</text><text class="tick" x="787" y="286" text-anchor="middle">2,000</text><text class="tick" x="918.2" y="286" text-anchor="middle">2,200</text>
             <text class="tick" x="787" y="310" text-anchor="middle">训练步数</text>
             <path class="sched draw" pathLength="1" d="M612 64H962"/>
             <g class="late">
-              <path class="branch" d="M787 64 918.2 254"/>
-              <circle class="m2" cx="787" cy="64" r="6"/>
-              <circle class="m3" cx="918.2" cy="254" r="6"/>
-              <text class="lab strong" x="787" y="46" text-anchor="middle">v2 在这里读 dev BPB</text>
+              <path class="branch" d="M787 64 918.2 254" stroke-dasharray="5 4"/>
+              <circle class="m3" cx="787" cy="64" r="6"/>
+              <circle class="m2" cx="918.2" cy="254" r="6"/>
+              <text class="lab strong" x="787" y="46" text-anchor="middle">原始 dev BPB：近距对 21/29</text>
               <path class="lead" d="M834 150H846"/>
-              <text class="lab" x="828" y="146" text-anchor="end">v3 从检查点分出<tspan x="828" dy="1.5em">一段短退火</tspan></text>
-              <text class="lab strong" x="896" y="250" text-anchor="end">v3 在这里读 dev BPB</text>
+              <text class="lab" x="828" y="146" text-anchor="end">实测 100–400 步<tspan x="828" dy="1.5em">短退火分支</tspan></text>
+              <text class="lab" x="896" y="250" text-anchor="end">近距对仅 17–18/29</text>
             </g>
           </svg>
         </div>
       </div>
-      <div class="legend-row"><span><i></i>正式训练的学习率（相对峰值）</span><span><i class="kw"></i>v2 的筛选区间</span><span><i class="k3"></i>v3 的退火分支</span></div>
-      <figcaption><b>图 4.</b> v2 只看得到学习率不变的开头，v3 在排名时补一段短退火。退火分支的检查点只用来读数，不能接着训练。</figcaption>
+      <div class="legend-row"><span><i></i>正式训练的学习率（相对峰值）</span><span><i class="kw"></i>v2 的筛选区间</span><span><i class="k3"></i>实测检验过的短退火分支（未优于原始读数）</span></div>
+      <figcaption><b>图 4.</b> 12 个已发布方法（66 对总组合，其中 29 对最终差距 &lt; 0.003）上的实测：第 2,000 步原始 <code>dev BPB</code> 与窗口训练损失在近距对上均排对 21/29（72%，总准确率 85%，Kendall τ = 0.70）；而分出 100 / 200 / 400 步（5% / 10% / 20%）短退火分支仅排对 18/29、18/29、17/29（τ = 0.61、0.58、0.55），尾段权重平均与 EMA 也只有 17/29（59%，τ = 0.58）；在 1,000 步上同样如此（原始 20/29 对短退火与尾平均 18/29）。把完整调度压缩到 4,000 步的 <code>mini04000</code>（已完成 11/12 方法）也只有 19/27（70.4%，τ = 0.56），劣于一半算力的 2,000 步原始读数（同 11 方法 20/27 = 74.1%，τ = 0.67）。原因在于退火和 EMA 只抹去单步抖动（双方法 5 种子汇总 σ 从原始 0.00068 降到 EMA 0.00043），且不同家族从平滑中获益不均，而近距误判来自 2,000 步之后的曲线交叉。相反，按 1,000 → 2,000 步 EMA 斜率倍增外推的 <code>02000-trend1-ema</code>（探索项）近距对达 23/29（79%，τ = 0.82，5 种子 σ = 0.00039），在 2√2 σ（0.00109 BPB）平局带外排对 19/20（95%）；<code>02000-trend2-ema</code> 达 25/29（86%，τ = 0.88，带外 16/17）。v3 因此采用<b>校准过的平局带（2√2 σ）加多级推进</b>，并正在 4,000 / 8,000 步上对 <code>trend1-ema</code> 做确认检验。</figcaption>
     </figure>
 
     <h3 class="block">五级阶梯</h3>
     <ol class="rungs block reveal" style="margin-top:14px">
       <li><span class="rid">R0</span><h3>静态与 CPU 检查</h3><p>成本审计，加上在 agent 容器里用小尺寸构建模型、跑一次前向。</p><span class="cost">免费</span><p class="was"><b>v2：</b>只有成本审计，容器里不能构建模型</p></li>
-      <li><span class="rid">R1</span><h3>筛选</h3><p>一次便宜的短程训练，只用来淘汰明显更差的候选。</p><span class="cost">每次低于预算的 1%</span><p class="was"><b>v2：</b>没有这一级</p></li>
-      <li><span class="rid">R2</span><h3>排名</h3><p>2,000 步前缀，加一段短退火。同一族里的候选在这一级排序。</p><span class="cost">每次约 6%</span><p class="was"><b>v2：</b>只有学习率不变的前缀</p></li>
-      <li><span class="rid">R3</span><h3>确认</h3><p>更长的前缀加退火，或者换一个随机种子再跑一次。</p><span class="cost">每次 6% 起</span><p class="was"><b>v2：</b>没有这一级</p></li>
+      <li><span class="rid">R1</span><h3>筛选</h3><p>一次便宜的短程训练（如 500–1,000 步），只淘汰落后超出宽平局带的候选。</p><span class="cost">每次约预算的 1%–2.5%</span><p class="was"><b>v2：</b>没有这一级</p></li>
+      <li><span class="rid">R2</span><h3>带平局带的比较</h3><p>2,000 步前缀读数（配 1k→2k EMA 倍增外推 <code>trend1-ema</code> 作低方差辅助），差距落入 2√2 σ 平局带内记为并列。</p><span class="cost">每次约 5%</span><p class="was"><b>v2：</b>无噪声平局带，单点微小领先即判胜</p></li>
+      <li><span class="rid">R3</span><h3>跨级推进与确认</h3><p>对 R2 并列或领先的候选升到 4,000–8,000 步更长前缀（4k 已完成 7/12 方法时 <code>04000-trend1-ema</code> 暂报 11/13 = 85%，全量与 8k 验证中），或换第二个随机种子复核。</p><span class="cost">每次 5%–15%</span><p class="was"><b>v2：</b>没有这一级</p></li>
       <li><span class="rid">R4</span><h3>正式训练</h3><p>46,875 步，协议不变，成绩进排行榜。</p><span class="cost">不占研究预算</span><p class="was"><b>v2：</b>相同</p></li>
     </ol>
-    <p class="note">R1 用什么形式要先回测再定。Arena v1 测过把完整调度压缩到 512 步的做法，它和最终成绩的排名相关只有 0.40，2,000 步前缀是 0.92。</p>
+    <p class="note">Arena v1 测过把完整调度压缩到 512 步的做法，它与最终成绩的排名相关只有 0.40，而 2,000 步前缀是 0.92；本次实测压缩到 4,000 步的 <code>mini04000</code>（11/12 方法完成）近距对准确率仅 19/27（70.4%，τ = 0.56），仍低于 2,000 步前缀原始读数（20/27 = 74.1%，τ = 0.67），故不建议取代前缀推进。全 12 方法的 4k–8k 前缀与 <code>trend1-ema</code> 确认检验正在运行。</p>
 
     <div class="cols block">
       <div class="card">
         <h3>每一级附一张保真度卡</h3>
         <p>Gym 的运营方在会话开始前测好，agent 直接读。</p>
         <dl class="kv">
-          <dt>排名一致性</dt><dd>这一级的排序与最终验证 BPB 的排序有多接近，按架构族分开给</dd>
-          <dt>噪声 σ</dt><dd>同一个方法换随机种子后读数的波动，至少 3 个种子</dd>
-          <dt>已知偏差</dt><dd>例如：起步快的方法在这一级被高估</dd>
+          <dt>排名一致性</dt><dd>这一级的排序与最终验证 BPB 的排序有多接近（2,000 步原始近距对 72%，<code>trend1-ema</code> 79% / 带外 95%），按架构族分开给</dd>
+          <dt>噪声 σ</dt><dd>双方法 5 种子实测汇总波动：2,000 步原始 dev BPB 0.00068、EMA 0.00043、<code>trend1-ema</code> 0.00039（同种子重跑单次 SD ≤ 0.00054）</dd>
+          <dt>已知偏差</dt><dd>起步快的方法在短前缀被高估；不同家族对退火/EMA 平滑的响应幅度相差约 0.003 BPB</dd>
           <dt>anchor 曲线</dt><dd>每个族一条，预先算好，不占会话预算</dd>
-          <dt>判定线</dt><dd>差距超过 max(2σ, ε) 才算有效</dd>
+          <dt>平局带判定线</dt><dd>两候选差距超过 max(2√2 σ, ε)（2,000 步原始约 0.00192 BPB，<code>trend1-ema</code> 约 0.00109 BPB）才判优劣，带内记并列并升级确认</dd>
         </dl>
       </div>
       <div class="card">
@@ -920,12 +920,12 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <p class="lede">v2 的 agent 开始搜索时，手里只有任务说明和一张排行榜。哪些方向已经有人试过，早期读数有多可信，一个设计实际跑起来有多慢，它都查不到。协议只约束训练的 FLOPs，而 FLOPs 相同的设计，速度可以差一倍。v3 把这两类信息做成 Gym 的工具：一组用来查已有的知识，一组在训练之前给出候选的效率画像。</p>
 
     <div class="stats block reveal">
-      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们正好是能按正式 batch 训练的 40 个方法里最慢的六个</div></div>
-      <div class="stat"><div class="v">39 <small>/ 42</small></div><div class="l">方法每解码一个 token 的 FLOPs 落在 Dense Baseline 的 0.90 到 1.03 倍之间，FLOPs 区分不了它们</div></div>
-      <div class="stat"><div class="v">3.8 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间，相对 Dense Baseline。它的算子数是 3.7 倍</div></div>
-      <div class="stat"><div class="v">4%</div><div class="l">用一张卡上约一分钟的前向，预测 8 卡训练吞吐的中位误差。算子数做不到：它和训练吞吐的排名相关只有 0.23</div></div>
+      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们正好是在 8 卡上测完的 40 个方法里最慢的六个</div></div>
+      <div class="stat"><div class="v">41 <small>/ 44</small></div><div class="l">方法每解码一个 token 的精确边际 FLOPs 落在 Dense Baseline 的 0.90 到 1.03 倍之间，FLOPs 区分不了它们</div></div>
+      <div class="stat"><div class="v">3.8 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间（eager B=1 算子发起代理），相对 Dense Baseline；单步算子数是 3.7 倍</div></div>
+      <div class="stat"><div class="v">4%</div><div class="l">用一张卡上约一分钟的前向，预测 8 卡训练吞吐的中位误差（Spearman 0.95）。算子数做不到：相关只有 0.23</div></div>
     </div>
-    <p class="note">在参考硬件 NVIDIA H20 上测得，设置与正式训练相同。Dense Baseline 是排行榜上的标准 Transformer，下文所有相对值都以它为 1。排行榜的 45 个方法里有 42 个能在当前代码里构建，它们的训练、prefill 和解码数字都在<a href="../nexttransformer-arch-wiki/tables/efficiency.html">效率总表</a>里。</p>
+    <p class="note">在参考硬件 NVIDIA H20 上测得，设置与正式训练相同。Dense Baseline 是排行榜上的标准 Transformer，下文所有相对值都以它为 1。排行榜的 45 个方法里有 43 个（连同未上榜的基线共 44 个方法卡）能在当前代码里构建，它们的训练、prefill 和解码数字都在<a href="../nexttransformer-arch-wiki/tables/efficiency.html">效率总表</a>里。</p>
 
     <div class="block">
       <p class="tcap"><b>表 5.</b> 两组工具。每个工具是一次 Gym 操作，由可信代码计算</p>
@@ -967,49 +967,50 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <p>越过任何一条，候选不能提交训练。</p>
         <ul class="plain">
           <li>因果性检查不通过：改动后面的 token，前面的输出变了</li>
-          <li>训练吞吐低于 Dense Baseline 的 0.33。训练之前用探针的预测值</li>
-          <li>峰值显存超过一张卡</li>
+          <li>训练吞吐低于 Dense Baseline 的 0.33。训练之前用 64 条 prefill 探针的预测值</li>
+          <li>峰值显存超过 140 GiB（即使把 micro-batch 降到 8 条仍放不下）</li>
         </ul>
       </div>
       <div class="card">
         <h3>预算门限：归入重型档</h3>
         <p>越过任何一条不拒绝。候选进入重型档，在归档里另占一格，只和同档的候选比。</p>
         <ul class="plain">
-          <li>训练吞吐低于 0.5</li>
+          <li>训练吞吐低于 0.5，或在正式 <code>micro_batch = 16</code> 下显存溢出（需降到 8 条才能跑完）</li>
           <li>查表参数比 Dense Baseline 多 1 亿以上，或参数量超过 1.25 倍</li>
-          <li>单 token 前向的算子数超过 3 倍</li>
-          <li>缓存读取量随上下文的增长超过 1.05 倍</li>
+          <li>单 token 前向（eager B=1 算子发起代理）的算子数超过 3 倍</li>
+          <li>实际 KV/索引缓存读取量随上下文的增长超过 1.05 倍</li>
           <li>插件源码超过 400 行，或选项超过 16 个</li>
         </ul>
       </div>
       <div class="card">
         <h3>接受门槛：代价越大，要的增益越多</h3>
         <p>子代要取代同一格里的父代，成绩的增益至少是</p>
-        <p class="formula">max(2σ, ε) × (1 + λ<sub>1</sub>C + λ<sub>2</sub>H)</p>
+        <p class="formula">max(2σ, ε) × max(0, 1 + λ<sub>1</sub>C + λ<sub>2</sub>H)</p>
         <ul class="plain">
-          <li><b>C，新增复杂度：</b>多出的源码、选项和查表参数，各按预算门限折算</li>
-          <li><b>H，新增成本：</b>训练变慢的比例；还没有实测时用探针的预测值</li>
-          <li><b>简化也算改进：</b>成绩在噪声之内、成本更低的子代，同样可以取代父代</li>
+          <li><b>C，复杂度变化：</b>增减的源码、选项和查表参数，各按预算门限折算</li>
+          <li><b>H，成本变化：</b>实测 8 卡慢化比例；尚无实测时优先用 64 条 prefill 探针预测值（r = 0.95），再退回算子数</li>
+          <li><b>简化也算改进：</b>纯简化或提速（两轴均未变差且加权净变化 &lt; −0.05）、成绩落在噪声带内（≥ −max(2σ, ε)）的子代直接接受</li>
         </ul>
       </div>
     </div>
-    <p class="note">σ 是这一级评估的噪声，ε 是最小有意义的差距，与<a href="#ladder">评估阶梯</a>的判定线相同。表中的界限都是对照已发布方法定出的占位值，没有经过项目决定。</p>
+    <p class="note">σ 是这一级评估的噪声，ε 是最小有意义的差距，与<a href="#ladder">评估阶梯</a>的判定线一致。表中的界限都是对照已发布方法定出的占位值，没有经过项目决定。</p>
 
     <div class="block">
-      <p class="tcap"><b>表 6.</b> 把占位的接受门槛放回已发布的方法，逐步回放</p>
+      <p class="tcap"><b>表 6.</b> 把占位的接受门槛放回已发布的方法，逐步回放（与 <code>tools.acceptance_margin</code> 完全一致）</p>
       <div class="tablebox">
         <table class="stack">
-          <thead><tr><th>一步</th><th class="r">最终验证 BPB 的增益</th><th class="r">需要的增益</th><th>结论</th><th>这一步付出的</th></tr></thead>
+          <thead><tr><th>一步</th><th class="r">最终验证 BPB 的增益</th><th class="r">需要的增益</th><th>结论</th><th>这一步的变化</th></tr></thead>
           <tbody>
-            <tr><th>标准残差 → AttnRes</th><td class="r" data-label="最终验证 BPB 的增益">0.0110</td><td class="r" data-label="需要的增益">0.0015</td><td data-label="结论"><span class="pill done">接受</span></td><td data-label="这一步付出的">算子数从 0.9 倍到 1.8 倍</td></tr>
-            <tr><th>AttnRes → AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">0.0024</td><td class="r" data-label="需要的增益">0.0016</td><td data-label="结论"><span class="pill done">接受</span></td><td data-label="这一步付出的">算子数到 3.5 倍，源码多 123 行</td></tr>
-            <tr><th>AttnRes-Canon → Hydra</th><td class="r" data-label="最终验证 BPB 的增益">0.0028</td><td class="r" data-label="需要的增益">0.0040</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步付出的">查表参数多 4.4 亿，源码多 183 行</td></tr>
-            <tr><th>AttnRes-Canon → N-gram AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">0.0026</td><td class="r" data-label="需要的增益">0.0045</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步付出的">查表参数多 4.9 亿，源码多 227 行</td></tr>
-            <tr><th>AttnRes-Canon → Gated AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">−0.0002</td><td class="r" data-label="需要的增益">0.0012</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步付出的">源码多 3 行</td></tr>
+            <tr><th>标准残差 → AttnRes</th><td class="r" data-label="最终验证 BPB 的增益">+0.0110</td><td class="r" data-label="需要的增益">0.0011</td><td data-label="结论"><span class="pill done">接受</span></td><td data-label="这一步的变化">训练吞吐 1.03 → 0.89，算子数 0.92× → 1.76×</td></tr>
+            <tr><th>AttnRes → AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">+0.0024</td><td class="r" data-label="需要的增益">0.0013</td><td data-label="结论"><span class="pill done">接受</span></td><td data-label="这一步的变化">训练吞吐 0.89 → 0.53，算子数到 3.45×，源码多 123 行</td></tr>
+            <tr><th>AttnRes-Canon → Hydra</th><td class="r" data-label="最终验证 BPB 的增益">+0.0028</td><td class="r" data-label="需要的增益">0.0040</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步的变化">查表参数多 4.36 亿，源码多 183 行</td></tr>
+            <tr><th>AttnRes-Canon → N-gram AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">+0.0026</td><td class="r" data-label="需要的增益">0.0045</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步的变化">查表参数多 4.92 亿，源码多 227 行</td></tr>
+            <tr><th>AttnRes-Canon → Gated AttnRes-Canon</th><td class="r" data-label="最终验证 BPB 的增益">−0.0002</td><td class="r" data-label="需要的增益">0.0012</td><td data-label="结论"><span class="pill open">不接受</span></td><td data-label="这一步的变化">源码多 3 行</td></tr>
+            <tr><th>Dynamic ShortConv → Static ShortConv</th><td class="r" data-label="最终验证 BPB 的增益">+0.0026</td><td class="r" data-label="需要的增益">−0.0010</td><td data-label="结论"><span class="pill done">接受（简化）</span></td><td data-label="这一步的变化">源码少 30 行，训练吞吐 0.69 → 0.81</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">算子数相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在 42 个测过的已发布方法里，硬门限拒绝 2 个，都是逐 token 执行递推、训练吞吐只有 Dense Baseline 百分之一二的实现；8 个落入重型档，其中包括排名前六的全部方法。</p>
+      <p class="note">算子数与训练吞吐均相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在 42 个有完整画像的已发布方法里，硬门限拒绝 2 个（DeltaNet 与 GLA：逐 token 递推使训练吞吐只有 Dense Baseline 的 0.01–0.02，且在 <code>micro_batch = 8</code> 下显存溢出，只能降到单卡 <code>micro_batch = 2</code>、每 16 条样本跑一次优化器而非正式的 64 条节奏）；7 个落入重型档，包括排名前六的全部方法（其中 MSAR 同时在正式 <code>micro_batch = 16</code> 下显存溢出）以及在 <code>micro_batch = 16</code> 下显存溢出的 ELU-Norm。MLA 两变体按实际潜在缓存读取增长（0.09–0.12 倍 Dense）留在标准档。</p>
     </div>
 
     <h3 class="block">一次调用：效率报告</h3>
@@ -1020,10 +1021,10 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
           <p><code>efficiency_report</code> 对 AttnRes-Canon 的返回，父代是 AttnRes。</p>
           <dl class="kv">
             <dt>训练速度</dt><dd>0.53，C</dd>
-            <dt>训练显存</dt><dd>101 GiB，C</dd>
+            <dt>训练显存</dt><dd>101.3 GiB，C</dd>
             <dt>prefill</dt><dd>0.48，D</dd>
-            <dt>解码延迟</dt><dd>3.8 倍，D</dd>
-            <dt>随上下文的增长</dt><dd>1.0 倍，B</dd>
+            <dt>解码延迟</dt><dd>3.81 倍（eager B=1 代理），D</dd>
+            <dt>随上下文的增长</dt><dd>1.00 倍，B</dd>
             <dt>硬件友好</dt><dd>C</dd>
             <dt>推理友好</dt><dd>D，归入重型档</dd>
           </dl>
@@ -1041,7 +1042,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <div class="card">
           <h3>要越过的线，要付的代价</h3>
           <dl class="kv">
-            <dt>对父代</dt><dd>需要好 0.0015，实际好 0.0024：接受</dd>
+            <dt>对父代</dt><dd>需要好 0.0013，实际好 0.0024：接受</dd>
             <dt>对全体</dt><dd>在 0.53 或更快的训练速度下，已发布的最好成绩是 0.6589。这个方法是 0.6578，在前沿上</dd>
             <dt>正式训练</dt><dd>1,173 GPU 小时，Dense Baseline 的 1.9 倍</dd>
             <dt>就绪检查</dt><dd>因果性通过；64 条提示能运行；没有增量解码器</dd>
@@ -1049,7 +1050,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
           <p class="note">前沿指成绩和训练速度都没有被别的方法同时超过的那些方法，目前有 12 个。</p>
         </div>
       </div>
-      <figcaption><b>图 10.</b> 一次 <code>efficiency_report</code> 调用返回的内容，以一个已发布的方法为例。数字来自原型在实测数据上的输出。</figcaption>
+      <figcaption><b>图 10.</b> 一次 <code>efficiency_report</code> 调用返回的内容，以一个已发布的方法为例。数字与表 6 及原型在实测数据上的输出逐位一致。</figcaption>
     </figure>
 
     <h3 class="block">实现上限：慢在架构，还是慢在实现</h3>
@@ -1076,28 +1077,28 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
 
     <figure class="block reveal">
       <div class="figbox">
-        <div class="dp" role="img" aria-label="AttnRes-Canon 的训练吞吐，每卡每秒 token 数：当前实测 11,644，通过检查的实现 17,032，建模上限 23,503，算术上限 31,522；Dense Baseline 当前实测 25,417">
-          <div class="dp-row"><div class="dp-name">当前实测<small>现有代码，8 卡正式设置</small></div><div class="dp-track"><i class="dp-mark" style="--p:36.39%" title="当前实测：11,644"></i><span class="dp-val" style="--p:36.39%">11,644</span></div></div>
-          <div class="dp-row"><div class="dp-name">通过检查的实现<small>子 agent 写出，可信代码验证并计时</small></div><div class="dp-track"><i class="dp-mark" style="--p:53.23%" title="通过检查的实现：17,032"></i><span class="dp-val" style="--p:53.23%">17,032</span></div></div>
-          <div class="dp-row"><div class="dp-name">建模上限<small>理想融合，按硬件能力表计价</small></div><div class="dp-track"><i class="dp-mark" style="--p:73.45%" title="建模上限：23,503"></i><span class="dp-val" style="--p:73.45%">23,503</span></div></div>
+        <div class="dp" role="img" aria-label="AttnRes-Canon 的训练吞吐，每卡每秒 token 数：当前实测默认 11,644 / exact 11,977，通过检查的实现（Amdahl 折算）16,957，建模上限 22,970，算术上限 31,522；Dense Baseline 对照默认 21,829 / exact 25,417">
+          <div class="dp-row"><div class="dp-name">当前实测<small>默认 11,644 · exact 11,977</small></div><div class="dp-track"><i class="dp-mark range" style="--p:36.39%;--q:37.43%" title="AttnRes-Canon 当前实测：默认 11,644，exact 11,977"></i><span class="dp-val" style="--q:37.43%">11,644–11,977</span></div></div>
+          <div class="dp-row"><div class="dp-name">通过检查的实现<small>子 agent 写出，Amdahl 折算到 8 卡</small></div><div class="dp-track"><i class="dp-mark" style="--p:52.99%" title="通过检查的实现（Amdahl 折算）：16,957"></i><span class="dp-val" style="--p:52.99%">16,957</span></div></div>
+          <div class="dp-row"><div class="dp-name">建模上限<small>理想融合，按硬件能力表计价</small></div><div class="dp-track"><i class="dp-mark" style="--p:71.78%" title="建模上限：22,970"></i><span class="dp-val" style="--p:71.78%">22,970</span></div></div>
           <div class="dp-row"><div class="dp-name">算术上限<small>全部 FLOPs 按标称速率</small></div><div class="dp-track"><i class="dp-mark" style="--p:98.51%" title="算术上限：31,522"></i><span class="dp-val" style="--p:98.51%">31,522</span></div></div>
-          <div class="dp-row hl"><div class="dp-name">实现上限所在的区间<small>第二行与第三行之间</small></div><div class="dp-track"><i class="dp-mark range" style="--p:53.23%;--q:73.45%" title="实现上限所在的区间：17,032 到 23,503"></i><span class="dp-val" style="--q:73.45%">17,032 到 23,503</span></div></div>
-          <div class="dp-row"><div class="dp-name">Dense Baseline<small>当前实测，对照</small></div><div class="dp-track"><i class="dp-mark" style="--p:79.43%" title="Dense Baseline 当前实测：25,417"></i><span class="dp-val" style="--p:79.43%">25,417</span></div></div>
+          <div class="dp-row hl"><div class="dp-name">实现上限所在的区间<small>第二行与第三行之间</small></div><div class="dp-track"><i class="dp-mark range" style="--p:52.99%;--q:71.78%" title="实现上限所在的区间：16,957 到 22,970"></i><span class="dp-val" style="--q:71.78%">16,957 到 22,970</span></div></div>
+          <div class="dp-row"><div class="dp-name">Dense Baseline<small>默认 21,829 · exact 25,417（上限 25,913）</small></div><div class="dp-track"><i class="dp-mark range" style="--p:68.22%;--q:79.43%" title="Dense Baseline 对照：默认 21,829，exact 25,417，建模上限 25,913"></i><span class="dp-val" style="--q:79.43%">21,829–25,417</span></div></div>
           <div class="dp-axis"><div></div><div><span style="left:0">0</span><span style="left:25%">8,000</span><span style="left:50%">16,000</span><span style="left:75%">24,000</span><span style="left:100%">32,000</span></div></div>
           <p class="dp-axt">训练吞吐，每卡每秒处理的 token 数</p>
         </div>
       </div>
-      <figcaption><b>图 11.</b> <code>kernel_ceiling</code> 对 AttnRes-Canon 的第一次运行。通过检查的实现一行，是单卡上一个训练 micro-batch 的加速比 1.46 倍，乘到 8 卡的实测值上。</figcaption>
+      <figcaption><b>图 11.</b> <code>kernel_ceiling</code> 对 AttnRes-Canon 的第一次运行，与 Dense Baseline 对齐展示默认路径与 <code>--speedups exact</code> 路径。通过检查的实现一行，按 Amdahl 定律仅将单卡前反向 micro-batch 加速比 1.463 倍作用于 8 卡步长的前反向部分（优化器、通信与数据开销保持不缩放，8 卡整步有效加速 1.456 倍）。</figcaption>
     </figure>
-    <p class="body-p">这次运行派出 1 个分析 agent 和 3 个实现 agent，同时开始，各用了 10 到 12 分钟。交付的 3 个实现都通过了 FP32 下的等价检查。手写的 Canon 卷积 kernel 单独带来 1.35 倍，再加上跨层注意力的算子重写是 1.46 倍，prefill 是 1.57 倍，显存不变。另一个手写的跨层注意力 kernel 在 FP32 下正确，但在 BF16 下的误差是参考实现的 1.75 倍，没有计入。分析 agent 还查出模型的一处错误：平方被当成超越函数计价，改正后建模上限从 22,604 变为 23,503。</p>
+    <p class="body-p">这次运行派出 1 个分析 agent 和 3 个实现 agent，同时开始，各用了 10 到 12 分钟。手写的 Canon 卷积 kernel 单独带来 1.35 倍，再加上跨层注意力的算子重写在单卡 micro-batch 上达到 1.463 倍（Amdahl 折算到 8 卡为 16,957 tok/s/GPU），prefill 达到 1.57 倍，显存不变。另一个手写的跨层注意力 kernel 初版误把 BF16 机器精度（0.0078125）当作 RMSNorm 的 ε，在 GPU 上触发 1.75 倍 BF16 舍入红线而未被计入；修正为 FP32 ε（1.19e−7）后，CPU 多分块（M = 576）FP32 与 BF16 分组舍入误差均降到参考实现的 0.88–0.91 倍以内。纳入反向窄矩阵 HBM 带宽下界与激活保存流量后，AttnRes-Canon 的建模上限为 22,970（Dense Baseline 为 25,913）。</p>
 
     <div class="cols block">
       <div class="card">
         <h3>上界：按实测的硬件能力计价</h3>
         <ul class="plain">
-          <li>对候选做一次只算张量形状的追踪，把算子归并成理想实现里会有的 kernel。</li>
+          <li>对候选做一次只算张量形状的追踪，把算子归并成理想实现里会有的 kernel（含分块三角求解独立定价与反向激活保存流量）。</li>
           <li>每个 kernel 的时间取两项中较大的一项：运算量除以这类运算实测的最高速率，读写的数据量除以实测的最高带宽。</li>
-          <li><b>不拟合任何常数。</b>Dense Baseline 的建模上限是每卡每秒 25,880 个 token，实测 25,417。</li>
+          <li><b>不拟合任何常数。</b>Dense Baseline 的建模上限是每卡每秒 25,913 个 token，<code>exact</code> 实测 25,417（相差 2%）。</li>
         </ul>
       </div>
       <div class="card">
@@ -1105,28 +1106,28 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <ul class="plain">
           <li>分析 agent 读代码，指出哪些开销去不掉，模型在哪里估高或估低。</li>
           <li>实现 agent 各负责一个组件和一种做法：换成更少的通用算子，手写 kernel，或重排计算。交付物只是一份补丁。</li>
-          <li><b>是否等价不听子 agent 的。</b>可信代码核对输出和每个参数的梯度，通过的才计时。</li>
-          <li>BF16 下无法要求逐位一致。以 FP32 的参考实现为准，实现的误差不得超过参考实现自身 BF16 误差的 1.25 倍。</li>
+          <li><b>是否等价不听子 agent 的。</b>可信代码在多分块尺寸（M ≥ 576）上核对输出和每个参数的梯度，通过的才计时。</li>
+          <li>BF16 下以 FP32 参考实现为准，全局与各参数组的误差均不得超过参考实现自身 BF16 误差的 1.25 倍。</li>
         </ul>
       </div>
       <div class="callout">
         <h3>这个区间怎么用</h3>
         <ul class="plain">
           <li>它回答「可以多快」，不回答「现在多快」。分档和门限仍然只用实测值。</li>
-          <li>它告诉 agent 一个设计的慢值不值得修。AttnRes-Canon 现在是 Dense Baseline 的 0.47，建模上限是 0.91。</li>
-          <li>38 个方法的建模上限落在 Dense Baseline 的 0.75 到 1.09 之间，实测落在 0.42 到 1.00 之间。按这个模型，现在的差距大半来自实现。</li>
+          <li>它告诉 agent 一个设计的慢值不值得修。AttnRes-Canon 在默认路径下是 Dense Baseline 的 0.53（<code>exact</code> 下 0.47），建模上限是 0.89。</li>
+          <li>41 个可测方法的建模上限落在 Dense Baseline 的 0.75 到 1.11 之间，实测最佳值落在 0.01（逐 token 递推）或 0.42 到 1.00 之间。按这个模型，现在的差距大半来自实现。</li>
           <li>建模上限是估计，不是成绩。只有通过检查并实测的那一行可以当作已经做到。</li>
         </ul>
       </div>
     </div>
-    <p class="note">38 个方法的建模上限，以及 prefill 和解码的上限，都在 wiki 的<a href="../nexttransformer-arch-wiki/tables/kernel-ceiling.html">实现上限页</a>。原型一次调用只做一轮；线性递推和循环共享权重这两类方法的上限还没有实现去验证。</p>
+    <p class="note">43 个方法的建模上限，以及 prefill 和解码的上限，都在 wiki 的<a href="../nexttransformer-arch-wiki/tables/kernel-ceiling.html">实现上限页</a>。原型一次调用只做一轮；线性递推和循环共享权重这两类方法的上限还没有子 agent 实现去验证。</p>
 
     <div class="cols block">
       <div class="card">
         <h3>为什么是这几个量</h3>
         <ul class="plain">
-          <li><b>解码延迟看算子数。</b>单条解码时每个算子约 5.2 微秒，时间与上下文长度无关。49 个配置上，静态算出的算子数与实测解码时间的排名相关是 0.97。</li>
-          <li><b>多条、长上下文看读多少缓存。</b>对缓存做注意力的每个 FLOP，比其他计算贵约 12 倍。只用 Dense Baseline 拟合三个常数，另外三个方法的解码时间预测值在实测的 0.72 到 1.21 倍之间。</li>
+          <li><b>解码延迟看算子数（eager B=1 算子发起代理）。</b>单条逐算子解码时每个算子约 5.2 微秒，时间与上下文长度无关。49 个配置上，静态算出的单步算子数与实测单条解码时间的排名相关是 0.97。</li>
+          <li><b>多条、长上下文看实际读多少缓存。</b>对缓存做注意力的每个 FLOP，比其他计算贵约 13 倍（约 831 GB/s）。按架构配置区分 MLA 压缩潜在缓存、稀疏 top-k 读取与线性固定状态后，只用 Dense Baseline 拟合三个常数，另外三个方法的解码时间预测值在实测的 0.72 到 1.21 倍之间。</li>
           <li><b>训练速度要靠探针。</b>算子数与训练吞吐的排名相关只有 0.23。一张卡上 64 条提示的前向与 8 卡训练吞吐的排名相关是 0.95。</li>
           <li><b>早期差距要打折。</b>2,000 步时差距小于 0.001 的一对方法，最终顺序保持的比例是 55%；大于 0.01 时是 94%。</li>
         </ul>
@@ -1203,7 +1204,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
             <tr><th>ShinkaEvolve</th><td data-label="它的做法">选父代时同时看成绩和已有的后代数。评估前按代码相似度去重。定期总结有效的做法，写回提示</td><td data-label="v3 借用的部分">台账和经验记录</td></tr>
             <tr><th>K-Search</th><td data-label="它的做法">搜索的对象是想法，不是程序。一个想法连续 K 次实现没有进步才关闭，之后更新整棵树的优先级</td><td data-label="v3 借用的部分">想法节点和 K 次尝试</td></tr>
             <tr><th>ResearchBoost</th><td data-label="它的做法">评判程序在优化开始前建好并冻结。改进要超过 max(1.02, 1 + 2 × 基线波动) 才算。用必须判为失败的对照检查评判程序</td><td data-label="v3 借用的部分">保真度卡，噪声判定线，三项对照</td></tr>
-            <tr><th>autoresearch</th><td data-label="它的做法">每次实验固定 5 分钟，学习率按进度走，所以每次都是一个缩短的完整训练。变好就保留，否则回退</td><td data-label="v3 借用的部分">排名级带退火，分钟级的小环境</td></tr>
+            <tr><th>autoresearch</th><td data-label="它的做法">每次实验固定 5 分钟，学习率按进度走，所以每次都是一个缩短的完整训练。变好就保留，否则回退</td><td data-label="v3 借用的部分">对照检验了压缩完整调度的 <code>mini04000</code>（未优于 2,000 步前缀），保留分钟级小环境思路</td></tr>
             <tr><th>AKA 的 GPU Wiki</th><td data-label="它的做法">优化 GPU 内核的 agent 每一轮都查一个人工整理的知识库：参考实现加上按类型分好的文档，引用数字要写明出处</td><td data-label="v3 借用的部分">架构 wiki 和引用核对</td></tr>
             <tr><th>Quality-Diversity 策略</th><td data-label="它的做法">按行为特征分格，每格只留最好的，空格优先采样。Heuresis 在同一组任务上比较了其中几种</td><td data-label="v3 借用的部分">生态位和探索专款</td></tr>
           </tbody>
@@ -1227,7 +1228,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <p class="lede">先做不花 GPU 的回测，再补 Gym 的基础能力。搜索状态和预算池放在后面，因为它们依赖前面测出来的噪声和保真度。</p>
     <ol class="steps block reveal">
       <li><h3>用现有数据回测</h3><p>拿已发布的近 50 条正式训练曲线和 223 个候选，算每一级的保真度，定生态位怎么划，算出 v2 的有效生态位数作为基线。早期读数的可信度和静态成本画像已经算完，写在 wiki 里。</p><p class="need"><span class="tag">不用 GPU</span></p></li>
-      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、退火分支、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。wiki 查询和静态效率画像不需要 GPU，同这一步一起接入；探针作为一种新的短 job 加进来。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
+      <li><h3>补 Gym 的基础能力</h3><p>job 内多点评估、平局带与多级推进接口、多个执行槽、缓存的 anchor 曲线、台账、可读的错误信息、容器内的 CPU 构建。wiki 查询和静态效率画像不需要 GPU，同这一步一起接入；探针作为一种新的短 job 加进来。</p><p class="need"><span class="tag">Gym 开发</span></p></li>
       <li><h3>测噪声，过对照</h3><p>anchor 跑多个随机种子。阶梯在三个已知结果上判对之后才启用。</p><p class="need"><span class="tag">少量 GPU</span></p></li>
       <li><h3>加搜索状态、预算池和门限</h3><p>想法树、归档、三个池、效率门限和接受门槛先进小环境。v2 和 v3 的 harness 各跑至少三次，比较过程指标和成绩。</p><p class="need"><span class="tag">小环境</span></p></li>
       <li><h3>正式的 v3 批次</h3><p>各会话分配不同的起点，共享归档。跑完后用同一套过程指标与 v2 对比。</p><p class="need"><span class="tag">全尺寸</span></p></li>
@@ -1248,7 +1249,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <h3>还没有验证的部分</h3>
         <ul class="plain">
           <li>探索专款是否带来更好的结果。文献里只有提议，没有实验。</li>
-          <li>退火分支的排名与正式训练是否一致。</li>
+          <li>全 12 方法的 4k–8k 跨级推进与 <code>trend1-ema</code> 确认检验（正在 96 卡运行；已完成 7/12 的 4k 暂报 <code>04000-trend1-ema</code> 11/13 = 85%，而 100–400 步短退火 17–18/29、尾平均 17/29 与 <code>mini04000</code> 11/12 的 19/27 均未超过 2,000 步原始 dev BPB 的 21/29）。</li>
           <li>小环境里的 harness 结论能否搬到全尺寸。</li>
           <li>生态位的划分是否合理。</li>
           <li>有了 wiki 和效率工具之后，agent 的搜索是否变宽，设计是否变简单。现有的证据只说明这些量能区分已发布的方法。</li>

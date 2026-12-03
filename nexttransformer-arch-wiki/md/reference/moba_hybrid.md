@@ -70,10 +70,12 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.16 T | 3.18 T | 1.00× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.57 G | 1.69 G | 0.93× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 64 | 272 | 0.24× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.57 G | 1.70 G | 0.93× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 301 | 276 | 1.09× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 62 | 276 | 0.22× |
+| Growth of KV/index cache read per token of context | 18.5 KiB | 138.0 KiB | 0.134× |
 | Decode arithmetic added per token of context, FLOPs | 19 k | 143 k | 0.13× |
-| Operator calls of a one-token forward | 6,673 | 3,694 | 1.8× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 6,689 | 3,710 | 1.8× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -85,7 +87,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 58,473 tokens per second at 64 rows (0.87× the Dense Baseline). The faster of the two sparse execution paths is shown where both ran. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 8.60.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
@@ -102,7 +104,7 @@ Where the operator calls of a one-token forward come from:
 | `SparseMixer._projections` | 30% | shared model code |
 | `block_indices` | 22% | shared model code |
 | `SparseMixer.forward` | 17% | shared model code |
-| `ReferenceLM._block` | 8% | shared model code |
+| `ReferenceLM._block` | 7% | shared model code |
 | `Block.forward` | 7% | shared model code |
 
 ## Design patterns

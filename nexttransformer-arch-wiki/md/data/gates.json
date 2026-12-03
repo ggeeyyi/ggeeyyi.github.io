@@ -2,7 +2,8 @@
  "_note": "Cohort gates for the regularisation tools. Values are a first calibration against the published methods, not a decision. Training speed is gated on the measured value, or on the probe's prediction before any training job; operator counts are not used for it, since they do not predict it.",
  "hard": {
   "relative_throughput_min": 0.33,
-  "peak_memory_gib": 140
+  "peak_memory_gib": 140,
+  "min_micro_batch": 8
  },
  "budget": {
   "added_lookup_parameters_m": 100,
@@ -10,6 +11,7 @@
   "plugin_lines": 400,
   "options": 16,
   "relative_throughput_min": 0.5,
+  "formal_micro_batch": 16,
   "one_token_calls_x_dense": 3,
   "cache_read_growth_x_dense": 1.05
  },

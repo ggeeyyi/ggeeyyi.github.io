@@ -71,10 +71,12 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.19 T | 3.18 T | 1.00× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.70 G | 1.69 G | 1.00× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 272 | 272 | 1.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.70 G | 1.70 G | 1.00× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 276 | 276 | 1.00× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 276 | 276 | 1.00× |
+| Growth of KV/index cache read per token of context | 138.0 KiB | 138.0 KiB | 1.000× |
 | Decode arithmetic added per token of context, FLOPs | 143 k | 143 k | 1.00× |
-| Operator calls of a one-token forward | 5,584 | 3,694 | 1.5× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 5,600 | 3,710 | 1.5× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -86,7 +88,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 53,756 tokens per second at 64 rows (0.80× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 4.51.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
@@ -101,7 +103,7 @@ Where the operator calls of a one-token forward come from:
 | Component | Share of the calls | Defined in |
 |---|---:|---|
 | `CausalSelfAttention.forward` | 43% | shared model code |
-| `SimpleHC._ordinary_hidden` | 32% | the method's plugin |
+| `SimpleHC._ordinary_hidden` | 33% | the method's plugin |
 | `SimpleHC._attention_branch` | 7% | shared model code |
 | `GroupGates.forward` | 7% | the method's plugin |
 | `MLP.forward` | 7% | shared model code |

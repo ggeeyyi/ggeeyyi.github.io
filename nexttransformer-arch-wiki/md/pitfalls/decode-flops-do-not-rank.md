@@ -3,7 +3,7 @@
 > Symptom: a design is called cheap to serve because its arithmetic per decoded token matches the Dense Baseline.
 
 ## What happens
-At 2,048 tokens of context, 40 of the 43 traced methods spend between 0.90 and 1.03
+At 2,048 tokens of context, 41 of the 44 traced methods spend between 0.90 and 1.03
 of the Dense Baseline's arithmetic on one decoded token. Measured time per token differs by several times. Two other
 quantities set it.
 
@@ -12,7 +12,7 @@ quantities set it.
   Dense Baseline takes 10.8 ms per token whatever the context. AttnRes-Canon takes 3.6
   times as long; its one-token forward has 3.7 times the operators.
 - **Many rows and a long context: the bytes of cache that are read.** One FLOP of attention over cached tokens costs
-  about 12 times one FLOP of other arithmetic, because it is a read. At 64 rows and 8,192 tokens of
+  about 13 times one FLOP of other arithmetic, because it is a read. At 64 rows and 8,192 tokens of
   context the Dense Baseline takes 115 ms per token; KDA, with a state of fixed size, is
   5.0 times faster, and DSA, which reads 256 tokens per layer, 3.2 times.
 

@@ -16,9 +16,9 @@ The wiki and the checks below are meant to be called, not only read. This page i
 
 | Tool | Input | Returns | Cost |
 |---|---|---|---|
-| `profile_candidate` | candidate | operator calls, distinct operators, source size, options, parameters, lookup parameters, each against the Dense Baseline; throughput and memory on the reference hardware when measured; and the inference figures: decode arithmetic, one-token operator calls, cache read growth, prefill and the causality check | free (static) or included in a training job (measured) |
-| `check_gates` | candidate | for every gate: value, limit, verdict, and the class the candidate falls into | free |
-| `acceptance_margin` | parent, child, sigma | the gain the child must show over its parent, raised by what it adds in complexity and cost | free |
+| `profile_candidate` | candidate | operator calls, distinct operators, source size, options, parameters, lookup parameters, each against the Dense Baseline; throughput and memory on the reference hardware when measured; and the inference figures: decode arithmetic, eager B=1 one-token op-launch proxy, KV-cache stored and read growth, prefill and the causality check | free (static) or included in a training job (measured) |
+| `check_gates` | candidate | for every gate: value, limit, verdict, and the class the candidate falls into (OOM at formal micro_batch=16 triggers formal_micro_batch_memory -> heavy class; OOM even at micro_batch=8 fails hard peak_memory_gib) | free |
+| `acceptance_margin` | parent, child, sigma | the gain the child must show over its parent, raised by added complexity/cost or lowered to -noise_line for pure simplifications | free |
 | `lineage_report` | chain | gain and added complexity at every step of the chain | free |
 | `efficiency_report` | candidate, parent | levels A to E for training speed, memory, prefill, decode latency and decode scaling; the hardware and inference verdicts; the components that issue most operator calls; the closest published designs; the quality-cost frontier; and, with a parent, the gain required | free; measured parts appear once a training job or the probe has run |
 | `kernel_ceiling` | candidate, builders, assign | the bracket for the candidate on this GPU: measured today, attained by implementations the sub-agents delivered and trusted code checked, the modelled ceiling and the arithmetic bound; with the plan, the components where the headroom is, and the analyst's judgement | the model: CPU seconds; the sub-agents: model tokens, capped per agent; the timing of what they deliver: one short GPU job |
@@ -31,8 +31,9 @@ A first calibration against the published methods, not a decision.
 | Gate | Kind | Limit | Effect |
 |---|---|---:|---|
 | Training throughput against Dense, on NVIDIA H20: measured, or predicted by the probe before any training | hard | at least 0.33 | rejected |
-| Peak memory per GPU | hard | 140 GiB | rejected |
+| Peak memory per GPU (must fit within 140 GiB at micro-batch ≥ 8 rows) | hard | 140 GiB | rejected |
 | Training throughput against Dense, on NVIDIA H20 | budget | at least 0.5 | heavy class |
+| Formal micro-batch memory fit (no OOM at 16 rows per GPU) | budget | fits at micro_batch = 16 | heavy class |
 | Lookup parameters added to the Dense shell | budget | 100 M | heavy class |
 | Parameters against Dense | budget | 1.25× | heavy class |
 | Plugin source | budget | 400 lines | heavy class |
@@ -45,7 +46,7 @@ A hard gate rejects a candidate before any training is paid for. A budget gate d
 
 ## What these gates do to the published methods
 
-Of 42 methods with a profile, 2 would be rejected and 8 would be in the heavy class.
+Of 42 methods with a profile, 2 would be rejected and 7 would be in the heavy class.
 
 | Method | Final BPB rank | Verdict | Gate |
 |---|---:|---|---|
@@ -53,24 +54,25 @@ Of 42 methods with a profile, 2 would be rejected and 8 would be in the heavy cl
 | [N-gram AttnRes-Canon](reference/ngram_canon_attnres.md) | 2 | heavy class | relative_throughput, added_lookup_parameters_m, parameters_x_dense, options, one_token_calls_x_dense |
 | [AttnRes-Canon](reference/attnres_full_canon_abcd.md) | 3 | heavy class | one_token_calls_x_dense |
 | [Gated AttnRes-Canon](reference/canon_depth_lab.md) | 4 | heavy class | one_token_calls_x_dense |
-| [MSAR](reference/msar.md) | 5 | heavy class | relative_throughput, plugin_lines |
+| [MSAR](reference/msar.md) | 5 | heavy class | relative_throughput, formal_micro_batch_memory, plugin_lines |
 | [Manifold-Constrained Hyper-Connections · mHC](reference/mhc.md) | 6 | heavy class | one_token_calls_x_dense |
-| [Gated Linear Attention · GLA](reference/gla.md) | 24 | rejected | relative_throughput |
-| [Multi-head Latent Attention · MLA + QK-norm](reference/mla_qknorm.md) | 34 | heavy class | cache_read_growth_x_dense |
-| [DeltaNet](reference/deltanet.md) | 37 | rejected | relative_throughput |
-| [MLA-NoPE + QK-norm](reference/mla_nope_qknorm.md) | 40 | heavy class | cache_read_growth_x_dense |
+| [Gated Linear Attention · GLA](reference/gla.md) | 24 | rejected | relative_throughput, peak_memory_gib |
+| [DeltaNet](reference/deltanet.md) | 37 | rejected | relative_throughput, peak_memory_gib |
+| [ELU-Norm](reference/elu_qknorm.md) | 42 | heavy class | formal_micro_batch_memory |
 
 ## Acceptance margin
 
-A child replaces its parent in a cell only if it gains at least the noise line, max(2σ, ε) with σ = 0.0004 and ε = 0.001, raised by what it adds: 1 + 0.5 × added complexity + 0.5 × added cost. Added complexity is the sum of added source, options and lookup parameters, each as a fraction of its budget; added cost is the growth in operator calls in doublings, or the measured slowdown once it exists. The weights are placeholders.
+A child replaces its parent in a cell only if it gains at least the noise line, max(2σ, ε) with σ = 0.0004 and ε = 0.001, scaled by what it adds or removes: `factor = max(0, 1 + 0.5 × complexity_delta + 0.5 × cost_delta)`. Complexity delta sums added/removed source lines, options and lookup parameters, each as a fraction of its budget; cost delta uses measured 8-GPU slowdown when available, otherwise the **64-row prefill probe throughput prediction** (`r = 0.95`, `4%` median error), falling back to operator-call doublings (`r = 0.23`) only when neither exists. **Simplification rule:** when a child is strictly simpler/faster (`net weighted delta < −0.05` with neither axis increasing) and its BPB stays within the noise band (`gain ≥ −max(2σ, ε)`), it is accepted (`simplification_within_noise`, `required_gain = −max(2σ, ε)`). The weights are placeholders.
 
 | Step | Final BPB gain | Required | Accepted | Operator calls × Dense | Lookup added | Source added |
 |---|---:|---:|---|---|---:|---:|
 | Standard Residual → Block Attention Residuals · AttnRes | +0.0110 | 0.0011 | yes | 0.92 → 1.76 | +0 M | +0 |
-| Block Attention Residuals · AttnRes → AttnRes-Canon | +0.0024 | 0.0015 | yes | 1.76 → 3.45 | +0 M | +123 |
+| Block Attention Residuals · AttnRes → AttnRes-Canon | +0.0024 | 0.0013 | yes | 1.76 → 3.45 | +0 M | +123 |
 | AttnRes-Canon → Hydra | +0.0028 | 0.0040 | no | 3.45 → 4.51 | +436 M | +183 |
 | AttnRes-Canon → N-gram AttnRes-Canon | +0.0026 | 0.0045 | no | 3.45 → 3.6 | +492 M | +227 |
 | AttnRes-Canon → Gated AttnRes-Canon | −0.0002 | 0.0012 | no | 3.45 → 3.61 | +0 M | +3 |
+| Dynamic-KV ShortConv · MLP output → Static ShortConv · MLP output | +0.0026 | −0.0010 | yes | 1.87 → 1.51 | +0 M | −30 |
+| Manifold-Constrained Hyper-Connections · mHC → SimpleHC | −0.0012 | −0.0010 | no | 7.07 → 1.35 | +0 M | +82 |
 | Dense Baseline → Static ShortConv · MLP output | +0.0022 | 0.0012 | yes | 1.0 → 1.51 | +0 M | +77 |
 | Gated DeltaNet · GDN → Hybrid GDN + MHA 3:1 | +0.0053 | 0.0010 | yes | 6.4 → 5.26 | +0 M | +0 |
 
@@ -117,7 +119,7 @@ Pages the report points to for a design with these traits (many operators per to
 
 ### The bar to clear
 
-- Against its parent: a gain of 0.00148 BPB is required; the observed final gain is 0.0024, so the step is accepted.
+- Against its parent: a gain of 0.0013 BPB is required; the observed final gain is 0.0024, so the step is accepted.
 - Against the field: at 0.53 of the Dense Baseline's training speed or faster, the best published result is 0.6589 (Manifold-Constrained Hyper-Connections · mHC, 0.61). No published method is both better and at least as fast, so this one is on the frontier.
 
 ## The quality-cost frontier
@@ -169,8 +171,8 @@ One analyst and 3 builders, started together; each took 10 to 12 minutes.
 |---|---:|---:|---|
 | Measured today, the current code | 11,644 | 0.37 | eight GPUs, formal settings |
 | Measured today with the exact speedups of the shared shell | 11,977 | 0.38 | eight GPUs, formal settings |
-| **Attained by a checked implementation** | 17,032 | 0.54 | 1.46× on one training micro-batch on one GPU (11,756 to 17,196 tokens/s), applied to the first row |
-| Modelled ceiling | 23,503 | 0.75 | ideal fusion priced with the hardware table |
+| **Attained by a checked implementation** | 16,957 | 0.54 | 1.46× on one 1-GPU training micro-batch (11,756 to 17,196 tokens/s), applied via Amdahl's law to the forward+backward portion of the first row (effective 8-GPU step speedup 1.46×, optimizer/DDP/data overhead unscaled) |
+| Modelled ceiling | 22,970 | 0.73 | ideal fusion priced with the hardware table |
 | Arithmetic bound | 31,522 | 1.00 | every FLOP at the trainer's constant for this GPU |
 
 The analyst, after reading the code, judged the ceiling to lie between 20,400 and 24,600 tokens/s per GPU, and proposed the order in which to build: `depth_attention`, `CanonMLP.forward`, `CanonAttention.forward`.

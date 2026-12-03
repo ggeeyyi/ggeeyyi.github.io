@@ -70,10 +70,12 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.19 T | 3.18 T | 1.01× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.73 G | 1.69 G | 1.02× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 319 | 272 | 1.17× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.73 G | 1.70 G | 1.02× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 324 | 276 | 1.17× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 324 | 276 | 1.17× |
+| Growth of KV/index cache read per token of context | 162.0 KiB | 138.0 KiB | 1.174× |
 | Decode arithmetic added per token of context, FLOPs | 168 k | 143 k | 1.17× |
-| Operator calls of a one-token forward | 18,156 | 3,694 | 4.9× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 18,172 | 3,710 | 4.9× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -85,7 +87,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 29,902 tokens per second at 64 rows (0.44× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 5.74.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|

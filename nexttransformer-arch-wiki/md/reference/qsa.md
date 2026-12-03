@@ -72,10 +72,12 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.06 T | 3.18 T | 0.96× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.51 G | 1.69 G | 0.89× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 35 | 272 | 0.13× |
-| Decode arithmetic added per token of context, FLOPs | 12 k | 143 k | 0.08× |
-| Operator calls of a one-token forward | 10,801 | 3,694 | 2.9× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.50 G | 1.70 G | 0.88× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 279 | 276 | 1.01× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 38 | 276 | 0.14× |
+| Growth of KV/index cache read per token of context | 1.4 KiB | 138.0 KiB | 0.010× |
+| Decode arithmetic added per token of context, FLOPs | 6 k | 143 k | 0.04× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 10,817 | 3,710 | 2.9× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -87,7 +89,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 50,311 tokens per second at 64 rows (0.75× the Dense Baseline). The faster of the two sparse execution paths is shown where both ran. Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 8.05.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|

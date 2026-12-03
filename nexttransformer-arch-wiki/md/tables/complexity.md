@@ -1,6 +1,6 @@
 # Complexity and static cost
 
-Five static measures for the 42 published methods that have a per-operator cost proof, computed from existing records: the cost proofs, the admitted configurations and the plugin sources. Every method here is within 1% of the same training FLOPs, so the differences below are what FLOPs do not show.
+Five static measures for the 44 published methods that have a per-operator cost proof, computed from existing records: the cost proofs, the admitted configurations and the plugin sources. Every method here is within 1% of the same training FLOPs, so the differences below are what FLOPs do not show.
 
 | Method | Family | Operator calls | × Dense | Forward calls | Distinct operators | Traced backend | Plugin lines | Settings changed | Plugin options | Parameters | Lookup share | Lookup vs Dense |
 |---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|
@@ -16,6 +16,7 @@ Five static measures for the 42 published methods that have a per-operator cost 
 | [Manifold-Constrained Hyper-Connections · mHC](../reference/mhc.md) | residual | 29,397 | 7.1 | 13,083 | 35 | reference | – | 4 | 0 | 1.35 B | 48.3% | +0 M |
 | [Hybrid MoBA + MHA](../reference/moba_hybrid.md) | hybrid | 12,874 | 3.1 | 4,204 | 33 | reference | – | 2 | 0 | 1.45 B | 48.5% | +50 M |
 | [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | hybrid | 14,720 | 3.5 | 4,143 | 41 | fla_chunk64 | – | 4 | 0 | 1.33 B | 45.4% | −50 M |
+| [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | hybrid | 16,009 | 3.9 | 4,517 | 41 | fla_chunk64 | – | 4 | 0 | 1.40 B | 46.6% | +0 M |
 | [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | hybrid | 19,983 | 4.8 | 6,085 | 37 | fla_chunk64 | – | 3 | 0 | 1.40 B | 46.6% | +0 M |
 | [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | hybrid | 21,754 | 5.2 | 5,981 | 41 | fla_chunk64 | – | 8 | 0 | 0.79 B | 6.3% | −604 M |
 | [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | hybrid | 21,865 | 5.3 | 6,131 | 41 | fla_chunk64 | – | 3 | 0 | 1.40 B | 46.8% | +0 M |
@@ -37,6 +38,7 @@ Five static measures for the 42 published methods that have a per-operator cost 
 | [DeepLoop](../reference/deeploop.md) | looped | 4,807 | 1.2 | 1,505 | 32 | reference | – | 5 | 0 | 0.74 B | 47.5% | −302 M |
 | [Huginn · Recurrent-depth](../reference/huginn.md) | looped | 5,804 | 1.4 | 2,429 | 32 | reference | – | 5 | 0 | 0.87 B | 46.3% | −252 M |
 | [Inkling REL](../reference/inkling_rel.md) | others | 4,040 | 1.0 | 1,052 | 34 | reference | 264 | 2 | 3 | 1.29 B | 46.7% | −50 M |
+| [SSSL](../reference/sssl.md) | others | 4,289 | 1.0 | 1,283 | 32 | reference | – | 2 | 0 | 1.38 B | 47.3% | +0 M |
 | [Gated Attention · elementwise](../reference/gated_attention.md) | others | 4,432 | 1.1 | 1,197 | 32 | reference | 63 | 2 | 1 | 1.31 B | 46.2% | −50 M |
 | [MLA-NoPE + QK-norm](../reference/mla_nope_qknorm.md) | others | 4,586 | 1.1 | 1,251 | 32 | reference | 77 | 1 | 5 | 0.74 B | 6.8% | −604 M |
 | [XSA · Exclusive Self Attention](../reference/xsa.md) | others | 4,732 | 1.1 | 1,400 | 32 | reference | 52 | 0 | 0 | 1.36 B | 48.3% | +0 M |
@@ -56,4 +58,4 @@ Five static measures for the 42 published methods that have a per-operator cost 
 - **Lookup share** is the fraction of parameters read by index: the token embedding, the shell's value embeddings and any table a method adds. The Dense shell is already about half lookup parameters, so read the last column for what a method adds.
 - Indexing operators cost no FLOPs and are not in the cost proofs, so memory traffic is not visible here.
 
-No per-operator record in the repository for: Circle Loop, Gated Slot Attention · GSA + QK-norm, Grouped-Query Attention · GQA, Hybrid GDN + SWA, LoopFormer-Fixed2, Mixture-of-Recursions · MoR, Multi-Query Attention · MQA, SSSL.
+No per-operator record in the repository for: Circle Loop, Gated Slot Attention · GSA + QK-norm, Grouped-Query Attention · GQA, LoopFormer-Fixed2, Mixture-of-Recursions · MoR, Multi-Query Attention · MQA.

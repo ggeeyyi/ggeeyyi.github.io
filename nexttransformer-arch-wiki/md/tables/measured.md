@@ -29,7 +29,7 @@ Training speed and memory on the reference hardware, **NVIDIA H20**, for every l
 | [Qwen Sparse Attention · QSA](../reference/qsa.md) | 28 | 17,712 | 0.81 | 7.40 | 89.6 | 59.3% | 0.79 | 78.8 | 16.5× |
 | [Static ShortConv · MLP output](../reference/sconv_out.md) | 11 | 17,654 | 0.81 | 7.42 | 83.7 | 55.8% | 0.75 | 71.8 | 1.5× |
 | [Huginn · Recurrent-depth](../reference/huginn.md) | 43 | 17,708 | 0.81 | 7.40 | 74.1 | 54.3% | 0.78 | 61.6 | 1.4× |
-| [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | 14 | 17,623 | 0.81 | 7.44 | 94.1 | 55.8% | 0.76 | 82.2 | – |
+| [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | 14 | 17,623 | 0.81 | 7.44 | 94.1 | 55.8% | 0.76 | 82.2 | 3.9× |
 | [Ouro · LoopLM](../reference/ouro.md) | 44 | 17,084 | 0.78 | 7.67 | 88.8 | 54.6% | 0.78 | 58.1 | 1.0× |
 | [DeepLoop](../reference/deeploop.md) | 45 | 17,014 | 0.78 | 7.70 | 72.7 | 53.6% | 0.74 | 60.1 | 1.2× |
 | [Fixed Recursive](../reference/fixed_recursive.md) | 36 | 16,808 | 0.77 | 7.80 | 72.2 | 53.0% | 0.75 | 59.8 | 1.0× |
@@ -47,8 +47,8 @@ Training speed and memory on the reference hardware, **NVIDIA H20**, for every l
 | [Gated Linear Attention · GLA](../reference/gla.md) | 24 | 454 § | 0.021 | 289 | 96.1 | 1.4% | – | – | 182.6× |
 | [DeltaNet](../reference/deltanet.md) | 37 | 267 § | 0.012 | 491 | 104.0 | 0.8% | – | – | 309.5× |
 
-‡ Ran out of memory at 16 rows per micro-batch and was measured at 8 rows with twice the accumulation: ELU-Norm, MSAR.
-§ Measured on one GPU, at the largest micro-batch that fits, 8 micro-batches per update: DeltaNet, Gated Linear Attention · GLA. Seconds per update are scaled to the formal update.
+‡ Ran out of memory (> 140 GiB) at the formal 16-row micro-batch (`oom_at_formal_micro_batch = True`) and was measured at 8 rows with 8 accumulation steps: ELU-Norm, MSAR. Reduced-batch peak memory is recorded as measured, while the `formal_micro_batch_memory` budget gate classifies these methods as `heavy` (level D on memory).
+§ Ran out of memory at 16 and 8 rows; measured on 1 GPU at `micro_batch = 2` with 8 accumulation steps (16 rows per optimizer step instead of the formal 64-row per-GPU cadence, running the optimizer 4× as often per 64 rows): DeltaNet, Gated Linear Attention · GLA. Fails both the hard throughput gate and the hard `min_micro_batch = 8` memory gate.
 
 One execution path did not complete: DeltaNet (the exact path did not complete at 16 or 8 rows per micro-batch); Gated Linear Attention · GLA (the exact path did not complete at 16 or 8 rows per micro-batch).
 

@@ -61,7 +61,7 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 | Model FLOPs utilisation | 0.8% | – |
 | GPU utilisation during the measured updates | 39% | – |
 
-1 × NVIDIA H20-3e (140 GiB), 8 micro-batches of 2 rows per GPU and update, one GPU's share of the formal update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 and 8 rows per micro-batch. Not completed: the exact path did not complete at 16 or 8 rows per micro-batch.
+1 × NVIDIA H20-3e (140 GiB), 8 micro-batches of 2 rows per GPU and update, 16 rows per optimizer step vs the 64-row formal per-GPU cadence (step time linearly scaled to 64 rows; optimizer runs 4× per 64 rows), bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128. It ran out of memory at 16 and 8 rows per micro-batch. Not completed: the exact path did not complete at 16 or 8 rows per micro-batch.
 
 ## Inference cost
 
@@ -70,10 +70,13 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.17 T | 3.18 T | 1.00× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.55 G | 1.69 G | 0.92× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 0 | 272 | 0.00× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.55 G | 1.70 G | 0.91× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 0 | 276 | 0.00× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 0 | 276 | 0.00× |
+| Growth of KV/index cache read per token of context | 0.0 KiB | 138.0 KiB | 0.000× |
+| Fixed recurrent / conv state per row, MiB | 19.4 | 0.0 | – |
 | Decode arithmetic added per token of context, FLOPs | 0 k | 143 k | 0.00× |
-| Operator calls of a one-token forward | 4,786 | 3,694 | 1.3× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 4,802 | 3,710 | 1.3× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -85,7 +88,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 8,061 tokens per second at 64 rows (0.12× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.67.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
@@ -101,7 +104,7 @@ Where the operator calls of a one-token forward come from:
 |---|---:|---|
 | `LinearMixer.forward` | 40% | shared model code |
 | `recurrent_attention` | 18% | shared model code |
-| `CausalDepthwise.forward` | 13% | shared model code |
+| `CausalDepthwise.forward` | 12% | shared model code |
 | `ReferenceLM._block` | 10% | shared model code |
 | `Block.forward` | 9% | shared model code |
 

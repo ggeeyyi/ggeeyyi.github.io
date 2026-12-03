@@ -36,7 +36,18 @@ Rank 21 at update 2,000, rank 14 at the end: **slow starter**. The learning-rate
 
 ## Complexity and static cost
 
-No per-operator cost record or admitted configuration for this method in the repository.
+| | This method | Dense Baseline | Against Dense |
+|---|---:|---:|---:|
+| Operator calls in one training update | 16,009 | 4,157 | 3.9× |
+| of which in the forward pass | 4,517 | 1,239 | 3.6× |
+| Distinct operators | 41 | 32 |  |
+| Plugin source, code lines | built into the shared model code | built in |  |
+| Settings changed from Dense Baseline | 4: backend, layers, mlp_width, sliding_window |  |  |
+| Declared plugin options | 0 |  |  |
+| Parameters | 1.40 B | 1.36 B | 1.0× |
+| Lookup parameters (read by index, not by a matrix product) | 0.65 B, 46.6% | 0.65 B, 48.3% | +0 M |
+
+Operator calls are those the cost proof charged in one traced update (`evidence/runs/gdn_hybrid_swa512/proofs/gdn_hybrid_swa.json`), with the `fla_chunk64` backend. A fused kernel lowers the count, and indexing operators, which cost no FLOPs, are not recorded.
 
 ## Measured on the reference hardware
 
@@ -60,10 +71,13 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 3.18 T | 3.18 T | 1.00× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.56 G | 1.69 G | 0.92× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 36 | 272 | 0.13× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 1.56 G | 1.70 G | 0.92× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 36 | 276 | 0.13× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 36 | 276 | 0.13× |
+| Growth of KV/index cache read per token of context | 0.0 KiB | 138.0 KiB | 0.000× |
+| Fixed recurrent / conv state per row, MiB | 9.3 | 0.0 | – |
 | Decode arithmetic added per token of context, FLOPs | 0 k | 143 k | 0.00× |
-| Operator calls of a one-token forward | 5,918 | 3,694 | 1.6× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 5,934 | 3,710 | 1.6× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -75,7 +89,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 56,874 tokens per second at 64 rows (0.84× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 7.57.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|

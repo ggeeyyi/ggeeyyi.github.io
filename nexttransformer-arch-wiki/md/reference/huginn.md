@@ -72,10 +72,12 @@ Static figures come from a shape-only trace of the forward pass in evaluation mo
 | | This method | Dense Baseline | Against Dense |
 |---|---:|---:|---:|
 | Prefill arithmetic for one 2,048-token row, FLOPs | 4.12 T | 3.18 T | 1.30× |
-| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 2.07 G | 1.69 G | 1.22× |
-| Cached keys and values read per decoded token at 2,048 tokens of context, MiB | 161 | 272 | 0.59× |
+| Decode arithmetic per token at 2,048 tokens of context, FLOPs | 2.07 G | 1.70 G | 1.22× |
+| KV/index cache stored at 2,048 tokens of context, MiB | 162 | 276 | 0.59× |
+| KV/index cache read per decoded token at 2,048 tokens of context, MiB | 162 | 276 | 0.59× |
+| Growth of KV/index cache read per token of context | 48.0 KiB | 138.0 KiB | 0.348× |
 | Decode arithmetic added per token of context, FLOPs | 50 k | 143 k | 0.35× |
-| Operator calls of a one-token forward | 5,332 | 3,694 | 1.4× |
+| Operator calls of a one-token forward (eager B=1 op-launch proxy) | 5,348 | 3,710 | 1.4× |
 
 Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without gradient.
 
@@ -87,7 +89,7 @@ Prefill measured on one NVIDIA H20: one forward of 2,048-token rows without grad
 
 Logits are computed for the last position only, as a prompt needs. Scoring every position, as evaluation does, runs at 42,283 tokens per second at 64 rows (0.63× the Dense Baseline). Causality check passed: replacing the tokens from position 611 on moved the logits before it by 0.0e+00 of the logit spread, and those after it by 2.38.
 
-Decode latency, measured as a forward over a single token: the operators one decode step issues, without a cache to read.
+Decode latency, measured as an eager `B=1` single-token forward proxy (operator launch overhead without KV-cache bandwidth or `torch.compile`/CUDA-graph fusion).
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
@@ -95,7 +97,7 @@ Decode latency, measured as a forward over a single token: the operators one dec
 | 8 | 14.7 | 1.43× | 2,590 |
 | 64 | 15.5 | 1.47× | 2,646 |
 
-With a cache to read, 64 rows are estimated at 25 ms per token at 2,048 tokens of context and 48 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 56 ms per token at 2,048 tokens of context.
+With a cache to read, 64 rows are estimated at 24 ms per token at 2,048 tokens of context and 47 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 56 ms per token at 2,048 tokens of context.
 
 Where the operator calls of a one-token forward come from:
 

@@ -45,17 +45,17 @@ No published method can decode incrementally through the repository: the shared 
 A step cannot finish before the CPU has issued every operator, nor before the GPU has done the work. The model below has three constants, all fitted on the Dense Baseline alone, and is then applied to the other three methods:
 
 - 5.2 µs per operator call;
-- arithmetic outside attention at 10.5 TFLOP per second;
-- attention over cached tokens at 0.84 TFLOP per second, 12 times dearer per FLOP, because it is a read of the cache and not arithmetic.
+- arithmetic outside attention at 10.9 TFLOP per second;
+- attention over cached tokens at 0.84 TFLOP per second, 13 times dearer per FLOP, because it is a read of the cache and not arithmetic.
 
 Predicted time is the larger of the CPU term and the GPU term.
 
 | Method | Predicted over measured, median | Range over all batch sizes and contexts | Time against Dense at 1 row | Measured calls against Dense | One-token calls of the static trace against Dense |
 |---|---:|---:|---:|---:|---:|
 | Dense Baseline | 1.00 | 0.85 to 1.17 | 1.00 | 1.00 | 1.00 |
-| AttnRes-Canon | 1.18 | 0.77 to 1.21 | 3.57 | 4.34 | 3.69 |
-| Kimi Delta Attention · KDA | 0.94 | 0.92 to 0.97 | 2.00 | 1.96 | 2.03 |
-| DeepSeek Sparse Attention · DSA | 0.86 | 0.72 to 0.88 | 2.71 | 2.40 | 2.42 |
+| AttnRes-Canon | 1.18 | 0.77 to 1.21 | 3.57 | 4.34 | 3.68 |
+| Kimi Delta Attention · KDA | 0.94 | 0.92 to 0.97 | 2.00 | 1.96 | 2.02 |
+| DeepSeek Sparse Attention · DSA | 0.86 | 0.72 to 0.88 | 2.71 | 2.40 | 2.41 |
 
 ## A one-token forward stands in for a decode step
 
@@ -86,11 +86,11 @@ Writing a decoder for every method is not needed to know its decode latency. A f
 
 - Each decoder was first checked against the full-sequence forward in FP32 on a CPU: the logits of every position agree to within 2e-5 of the logit spread for the Dense Baseline, AttnRes-Canon and KDA. For DSA they agree exactly until the first position that selects, and afterwards differ only where tokens with exactly equal index scores are chosen in a different order. In bfloat16 on the GPU the mean difference is about 1% of the logit spread for all four.
 - Timing: one NVIDIA H20, bfloat16, eager PyTorch 2.9.1, the cache filled with random values up to the stated context, 8 warm-up steps and the median of 40 steps.
-- A layer with full attention is treated as attending to the whole cache also beyond 2,048 tokens.
+- By default `stepdecode.py` enforces `ReferenceLM`'s `sequence_len` sliding window (`2,048` tokens on `L` layers and `512` on `S` layers); for the `8,192` and `16,384` KV-scaling study above, `--unbounded-kv` is passed explicitly so full-attention layers attend over the entire long cache.
 - Calls are counted by a dispatch hook on one step of the decoder.
 
 ## Limits
 
-- Eager execution only. A compiled decoder issues far fewer operators, so the call count would matter less and the weight and cache reads more; that was not measured.
+- **Eager `B=1` op-launch proxy only**: one-token counts and timings exclude `torch.compile` and CUDA-graph fusion (and single-token forwards exclude KV-cache HBM traffic). A compiled or CUDA-graphed decoder issues far fewer kernels, shifting the bottleneck from Python dispatch to weight and KV-cache HBM bandwidth.
 - The decoders are a measuring device. They are not an admitted implementation, and no result of the reference protocol depends on them.
 - Four methods. The other methods have the static figures and a measured prefill only.
