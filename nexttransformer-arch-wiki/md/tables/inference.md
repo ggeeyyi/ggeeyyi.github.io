@@ -10,23 +10,23 @@ What it costs to run each published method after training: to read a prompt (pre
 | [Hyper-Connections · HC](../reference/hc.md) | residual | 9 | 1.00 | 276 | 1.00 | 1.9 | 1.82 | 61 | 0.58 | 0.55 | 12.9 | yes |
 | [Block Attention Residuals · AttnRes](../reference/attnres.md) | residual | 8 | 1.00 | 276 | 1.00 | 2.1 | 1.95 | 41 | 0.85 | 0.89 | 16.2 | yes |
 | [MSAR](../reference/msar.md) | residual | 5 | 1.01 | 276 | 1.00 | 2.2 | 3.63 | 65 | 0.54 | – | – | yes |
-| [Block AttnRes with Canon layers A–D](../reference/attnres_canon_abcd.md) | residual | – | 1.00 | 276 | 1.00 | 2.4 | 2.93 | 65 | 0.54 | 0.53 | 16.3 | yes |
+| [Block AttnRes with Canon layers A–D](../reference/attnres_canon_abcd.md) | residual | – | 1.00 | 276 | 1.00 | 2.4 | 2.58 | 65 | 0.54 | 0.53 | 16.3 | yes |
 | [AttnRes-Canon](../reference/attnres_full_canon_abcd.md) | residual | 3 | 1.00 | 276 | 1.00 | 3.7 | 3.81 | 74 | 0.47 | 0.47 | 27.1 | yes |
 | [N-gram AttnRes-Canon](../reference/ngram_canon_attnres.md) | residual | 2 | 1.01 | 276 | 1.00 | 3.8 | 3.81 | 79 | 0.44 | 0.44 | 28.4 | yes |
 | [Manifold-Constrained Hyper-Connections · mHC](../reference/mhc.md) | residual | 6 | 1.00 | 276 | 1.00 | 6.7 | 7.70 | 91 | 0.38 | 0.59 | 11.3 | yes |
-| [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | hybrid | 12 | 0.95 | 132 | 0.48 | 1.5 | 1.55 | 35 | 1.00 | 1.04 | 12.5 | yes |
-| [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | hybrid | 14 | 0.92 | 36 | 0.00 | 1.6 | 1.70 | 43 | 0.82 | 0.83 | 12.7 | yes |
-| [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | hybrid | 29 | 0.92 | 24 | 0.09 | 1.7 | 1.79 | 36 | 0.98 | 1.03 | 9.9 | yes |
-| [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | hybrid | 30 | 0.94 | 6.0 | 0.02 | 1.7 | 1.81 | 40 | 0.88 | 0.99 | 11.2 | yes |
+| [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | hybrid | 12 | 0.95 | 132 | 0.48 | 1.5 | 2.27 | 35 | 1.00 | 1.04 | 12.5 | yes |
+| [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | hybrid | 14 | 0.92 | 36 | 0.00 | 1.6 | 2.46 | 43 | 0.82 | 0.83 | 12.7 | yes |
+| [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | hybrid | 29 | 0.92 | 24 | 0.09 | 1.7 | 2.79 | 36 | 0.98 | 1.03 | 9.9 | yes |
+| [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | hybrid | 30 | 0.94 | 6.0 | 0.02 | 1.7 | 2.74 | 40 | 0.88 | 0.99 | 11.2 | yes |
 | [Hybrid MoBA + MHA](../reference/moba_hybrid.md) | hybrid | 27 | 0.93 | 62 | 0.13 | 1.8 | 2.95 | 57 | 0.61 | 0.86 | 9.7 | yes |
-| [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | hybrid | 10 | 0.94 | 72 | 0.26 | 1.9 | 1.91 | 41 | 0.85 | 1.02 | 13.1 | yes |
-| [Hybrid GDN + QSA](../reference/qsa_hybrid.md) | hybrid | 13 | 0.91 | 9.8 | 0.00 | 2.4 | 2.74 | 59 | 0.59 | 0.93 | 13.1 | yes |
+| [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | hybrid | 10 | 0.94 | 72 | 0.26 | 1.9 | 3.18 | 41 | 0.85 | 1.02 | 13.1 | yes |
+| [Hybrid GDN + QSA](../reference/qsa_hybrid.md) | hybrid | 13 | 0.91 | 9.8 | 0.00 | 2.4 | 3.82 | 59 | 0.59 | 0.93 | 13.1 | yes |
 | [Gated Linear Attention · GLA](../reference/gla.md) | linear | 24 | 0.91 | 0 | 0.00 | 1.1 | 1.34 | 1,815 | 0.02 | 0.13 | 12.7 | yes |
 | [DeltaNet](../reference/deltanet.md) | linear | 37 | 0.91 | 0 | 0.00 | 1.3 | 1.88 | 3,167 | 0.01 | 0.11 | 11.7 | yes |
-| [ELU-Norm](../reference/elu_qknorm.md) | linear | 42 | 0.91 | 0 | 0.00 | 1.5 | 1.44 | 42 | 0.82 | 0.78 | 12.7 | yes |
-| [Kimi Delta Attention · KDA](../reference/kda.md) | linear | 16 | 0.92 | 0 | 0.00 | 2.0 | 2.10 | 49 | 0.71 | 0.96 | 12.7 | yes |
-| [Gated DeltaNet · GDN](../reference/gdn.md) | linear | 26 | 0.92 | 0 | 0.00 | 2.1 | 2.15 | 47 | 0.74 | 1.04 | 13.1 | yes |
-| [RetNet · Retention](../reference/retnet.md) | linear | 38 | 0.91 | 0 | 0.00 | 2.1 | 1.95 | 34 | 1.04 | 1.05 | 11.2 | yes |
+| [ELU-Norm](../reference/elu_qknorm.md) | linear | 42 | 0.91 | 0 | 0.00 | 1.5 | 1.41 | 42 | 0.82 | 0.78 | 12.7 | yes |
+| [Kimi Delta Attention · KDA](../reference/kda.md) | linear | 16 | 0.92 | 0 | 0.00 | 2.0 | 3.74 | 49 | 0.71 | 0.96 | 12.7 | yes |
+| [Gated DeltaNet · GDN](../reference/gdn.md) | linear | 26 | 0.92 | 0 | 0.00 | 2.1 | 3.41 | 47 | 0.74 | 1.04 | 13.1 | yes |
+| [RetNet · Retention](../reference/retnet.md) | linear | 38 | 0.91 | 0 | 0.00 | 2.1 | 2.08 | 34 | 1.04 | 1.05 | 11.2 | yes |
 | [Mixture of Block Attention · MoBA](../reference/moba.md) | sparse | 32 | 0.92 | 29 | 0.00 | 1.9 | 3.10 | 59 | 0.59 | 0.84 | 11.3 | yes |
 | [DeepSeek Sparse Attention · DSA](../reference/dsa.md) | sparse | 21 | 0.92 | 44 | 0.04 | 2.4 | 3.53 | 69 | 0.51 | 0.66 | 13.4 | yes |
 | [Native Sparse Attention · NSA](../reference/nsa.md) | sparse | 20 | 0.90 | 112 | 0.03 | 2.5 | 3.90 | 99 | 0.35 | 0.47 | 27.7 | yes |
@@ -38,13 +38,13 @@ What it costs to run each published method after training: to read a prompt (pre
 | [Universal Transformer · ACT](../reference/ut_act.md) | looped | 41 | 0.94 | 126 | 0.26 | 1.1 | 1.28 | 44 | 0.79 | 0.78 | 9.7 | yes |
 | [Huginn · Recurrent-depth](../reference/huginn.md) | looped | 43 | 1.22 | 162 | 0.35 | 1.4 | 1.41 | 56 | 0.63 | 0.61 | 9.1 | yes |
 | [Gated Attention · elementwise](../reference/gated_attention.md) | others | 25 | 0.99 | 252 | 0.91 | 1.0 | 1.06 | 34 | 1.02 | 1.02 | 9.5 | yes |
-| [SSSL](../reference/sssl.md) | others | – | 0.94 | 126 | 0.26 | 1.0 | 1.03 | 45 † | 0.82 | 0.80 † | 53.5 | yes |
+| [SSSL](../reference/sssl.md) | others | – | 0.94 | 126 | 0.26 | 1.0 | 0.97 | 45 † | 0.82 | 0.80 † | 53.5 | yes |
 | [MLA-NoPE + QK-norm](../reference/mla_nope_qknorm.md) | others | 40 | 1.01 | 26 | 0.09 | 1.0 | 1.03 | 33 | 1.05 | 1.05 | 9.5 | yes |
 | [XSA · Exclusive Self Attention](../reference/xsa.md) | others | 15 | 1.00 | 276 | 1.00 | 1.1 | 1.30 | 37 | 0.93 | 0.93 | 11.4 | yes |
 | [Gated Attention · headwise](../reference/gated_attention_headwise.md) | others | 18 | 1.00 | 276 | 1.00 | 1.1 | 1.16 | 36 | 0.98 | 0.99 | 11.0 | yes |
 | [Static ShortConv · MLP output](../reference/sconv_out.md) | others | 11 | 1.00 | 276 | 1.00 | 1.2 | 1.55 | 46 | 0.76 | 0.75 | 9.5 | yes |
 | [Inkling REL](../reference/inkling_rel.md) | others | 22 | 0.99 | 264 | 0.96 | 1.3 | 1.12 | 35 | 1.01 | – | – | yes |
-| [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | others | 34 | 1.01 | 32 | 0.12 | 1.4 | 1.40 | 36 | 0.98 | 0.99 | 9.5 | yes |
+| [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | others | 34 | 1.01 | 32 | 0.12 | 1.4 | 1.27 | 36 | 0.98 | 0.99 | 9.5 | yes |
 | [Dynamic-KV ShortConv · MLP output](../reference/sconv_dynamic_out.md) | others | 19 | 1.01 | 276 | 1.00 | 2.1 | 2.39 | 52 | 0.67 | 0.65 | 10.7 | yes |
 | [Gated AttnRes-Canon](../reference/canon_depth_lab.md) | others | 4 | 1.00 | 276 | 1.00 | 3.7 | 3.97 | 75 | 0.46 | 0.47 | 27.1 | yes |
 | [Hydra](../reference/hydra.md) | others | 1 | 1.02 | 324 | 1.17 | 4.9 | 4.97 | 85 | 0.41 | 0.43 | 30.5 | yes |

@@ -69,9 +69,9 @@ Decode latency, measured as an eager `B=1` single-token forward proxy (operator 
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
-| 1 | 10.6 | 1.03× | 1,969 |
-| 8 | 10.6 | 1.03× | 1,969 |
-| 64 | 10.8 | 1.02× | 1,969 |
+| 1 | 9.8 | 0.96× | 1,969 |
+| 8 | 9.8 | 0.96× | 1,969 |
+| 64 | 10.2 | 0.96× | 1,969 |
 
 With a cache to read, 64 rows are estimated at 19 ms per token at 2,048 tokens of context and 36 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token.
 

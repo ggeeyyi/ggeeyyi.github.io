@@ -39,7 +39,16 @@ Operator calls are those the cost proof charged in one traced update (`evidence/
 
 Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../tables/reference-hardware.md) page.
 
-Training throughput, step time, peak memory and utilisation are not measured for this method: it has no admitted configuration in the repository.
+| Metric | Default path | Exact speedups |
+|---|---:|---:|
+| Training throughput, tokens per second per GPU | 13,150 | 13,555 |
+| Training throughput relative to Dense Baseline, same job | 0.60 | 0.54 |
+| Median time per update, seconds | 9.97 | 9.67 |
+| Peak memory per GPU, GiB | 101.2 | 89.2 |
+| Model FLOPs utilisation | 41.7% | 42.9% |
+| GPU utilisation during the measured updates | 100% | 100% |
+
+8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
 
 ## Inference cost
 
@@ -69,9 +78,9 @@ Decode latency, measured as an eager `B=1` single-token forward proxy (operator 
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
-| 1 | 30.0 | 2.93× | 4,869 |
-| 8 | 29.7 | 2.89× | 4,869 |
-| 64 | 29.9 | 2.84× | 4,869 |
+| 1 | 26.0 | 2.53× | 4,880 |
+| 8 | 26.3 | 2.56× | 4,880 |
+| 64 | 26.8 | 2.54× | 4,880 |
 
 With a cache to read, 64 rows are estimated at 31 ms per token at 2,048 tokens of context and 97 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 65 ms per token at 2,048 tokens of context.
 

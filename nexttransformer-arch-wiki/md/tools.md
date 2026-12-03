@@ -171,7 +171,7 @@ One analyst and 3 builders, started together; each took 10 to 12 minutes.
 |---|---:|---:|---|
 | Measured today, the current code | 11,644 | 0.37 | eight GPUs, formal settings |
 | Measured today with the exact speedups of the shared shell | 11,977 | 0.38 | eight GPUs, formal settings |
-| **Attained by a checked implementation** | 16,957 | 0.54 | 1.46× on one 1-GPU training micro-batch (11,756 to 17,196 tokens/s), applied via Amdahl's law to the forward+backward portion of the first row (effective 8-GPU step speedup 1.46×, optimizer/DDP/data overhead unscaled) |
+| **Attained by a checked implementation** | 16,952 | 0.54 | 1.46× on one 1-GPU training micro-batch (11,761 to 17,201 tokens/s), applied via Amdahl's law to the forward+backward portion of the first row (effective 8-GPU step speedup 1.46×, optimizer/DDP/data overhead unscaled) |
 | Modelled ceiling | 22,970 | 0.73 | ideal fusion priced with the hardware table |
 | Arithmetic bound | 31,522 | 1.00 | every FLOP at the trainer's constant for this GPU |
 
@@ -179,15 +179,15 @@ The analyst, after reading the code, judged the ceiling to lie between 20,400 an
 
 | Implementation | FP32 check | BF16 logit error, × reference | BF16 gradient error, × reference | Training | Prefill, 64 rows | Peak memory, GiB | Counted |
 |---|---|---:|---:|---:|---:|---:|---|
-| `Canon.forward` (hand-written kernel) | passed, 1e-05 | 1.00× (identical logits) | 1.00× | 1.35× | 1.50× | 90 (90) | yes |
-| `depth_attention` (hand-written kernel) | passed, 1e-05 | 1.75× | 1.79× | 1.05× | 0.99× | 90 (90) | no |
-| `depth_attention` (ordinary operators) | passed, 1e-05 | 1.01× | 1.00× | 1.07× | 1.03× | 90 (90) | yes |
-| `Canon.forward` (hand-written kernel) + `depth_attention` (hand-written kernel) | passed, 1e-05 | 1.75× | 1.79× | 1.44× | 1.48× | 86 (90) | no |
-| `Canon.forward` (hand-written kernel) + `depth_attention` (ordinary operators) | passed, 1e-05 | 1.01× | 1.00× | 1.46× | 1.57× | 90 (90) | yes |
+| `Canon.forward` (hand-written kernel) | passed, 1e-05 | 1.00× (identical logits) | 1.00× | 1.35× | 1.51× | 90 (90) | yes |
+| `depth_attention` (hand-written kernel) | passed, 1e-05 | 0.87× | 0.87× | 1.05× | 0.99× | 90 (90) | yes |
+| `depth_attention` (ordinary operators) | passed, 1e-05 | 0.98× | 0.98× | 1.06× | 1.03× | 90 (90) | yes |
+| `Canon.forward` (hand-written kernel) + `depth_attention` (hand-written kernel) | passed, 1e-05 | 0.87× | 0.87× | 1.44× | 1.48× | 86 (90) | yes |
+| `Canon.forward` (hand-written kernel) + `depth_attention` (ordinary operators) | passed, 1e-05 | 0.98× | 0.98× | 1.46× | 1.57× | 90 (90) | yes |
 
 Training and prefill are speedups over the reference timed in the same process; peak memory is followed by the reference's in brackets; the BF16 columns are the implementation's error against the FP32 truth as a multiple of the BF16 reference's own error.
 
-An implementation is counted when it passes two checks by trusted code. In FP32 on the GPU: logits within 1e-3 of their spread and every gradient within 5e-3 of its norm, on two inputs. In BF16, where a fused kernel rounds at other points than the reference and exact agreement cannot be asked: the reference run in FP32 is taken as the truth, the BF16 reference is itself 0.015 of the logit spread away from it on average, and an implementation may be at most 1.25× as far. 2 of 5 rows fail this: they agree with the reference in FP32 and lose precision in BF16, so their speed is shown and not counted.
+An implementation is counted when it passes two checks by trusted code. In FP32 on the GPU: logits within 1e-3 of their spread and every gradient within 5e-3 of its norm, on two inputs. In BF16, where a fused kernel rounds at other points than the reference and exact agreement cannot be asked: the reference run in FP32 is taken as the truth, the BF16 reference is itself 0.015 of the logit spread away from it on average, and an implementation may be at most 1.25× as far. 
 
 The analyst found an error in the model during this run: a square was priced as a transcendental function. The ceiling in its brief was 22,604; the table shows the corrected model.
 

@@ -70,13 +70,13 @@ Best measured today is the faster of the default settings and the exact speedups
 | 7 | [SimpleHC](../reference/simplehc.md) | 57,030 | 84,521 | 1.48× | 15.9 | 1.5 |
 | 8 | [Block Attention Residuals · AttnRes](../reference/attnres.md) | 64,553 | 84,346 | 1.31× | 20.1 | 1.7 |
 | 9 | [Hyper-Connections · HC](../reference/hc.md) | 40,273 | 80,497 | 2.00× | 18.7 | 1.7 |
-| 10 | [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | 74,137 | 79,105 | 1.07× | 19.5 | 1.9 |
+| 10 | [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | 74,137 | 79,105 | 1.07× | 32.0 | 1.9 |
 | 11 | [Static ShortConv · MLP output](../reference/sconv_out.md) | 54,257 | 84,083 | 1.55× | 15.9 | 1.6 |
-| 12 | [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | 75,374 | 83,268 | 1.10× | 15.9 | 1.7 |
-| 13 | [Hybrid GDN + QSA](../reference/qsa_hybrid.md) | 67,551 | 76,802 | 1.14× | 27.9 | 2.0 |
-| 14 | [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | 60,477 | 83,191 | 1.38× | 17.3 | 1.7 |
+| 12 | [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | 75,374 | 83,268 | 1.10× | 22.8 | 1.7 |
+| 13 | [Hybrid GDN + QSA](../reference/qsa_hybrid.md) | 67,551 | 76,802 | 1.14× | 38.4 | 2.0 |
+| 14 | [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | 60,477 | 83,191 | 1.38× | 24.8 | 1.7 |
 | 15 | [XSA · Exclusive Self Attention](../reference/xsa.md) | 67,298 | 86,967 | 1.29× | 13.3 | 1.4 |
-| 16 | [Kimi Delta Attention · KDA](../reference/kda.md) | 69,432 | 77,113 | 1.11× | 21.4 | 2.0 |
+| 16 | [Kimi Delta Attention · KDA](../reference/kda.md) | 69,432 | 77,113 | 1.11× | 37.7 | 2.0 |
 | 17 | [Dense Baseline](../reference/dense_full.md) | 72,671 | 87,096 | 1.20× | 10.3 | 1.4 |
 | 18 | [Gated Attention · headwise](../reference/gated_attention_headwise.md) | 71,678 | 86,793 | 1.21× | 11.9 | 1.5 |
 | 19 | [Dynamic-KV ShortConv · MLP output](../reference/sconv_dynamic_out.md) | 46,929 | 83,022 | 1.77× | 24.5 | 1.7 |
@@ -85,32 +85,32 @@ Best measured today is the faster of the default settings and the exact speedups
 | 23 | [SeerAttention-style](../reference/seer.md) | 54,389 | 80,010 | 1.47× | 41.0 | 1.5 |
 | 24 | [Gated Linear Attention · GLA](../reference/gla.md) | 9,783 | 93,650 | 9.57× | 13.8 | 1.4 |
 | 25 | [Gated Attention · elementwise](../reference/gated_attention.md) | 73,938 | 88,117 | 1.19× | 10.9 | 1.4 |
-| 26 | [Gated DeltaNet · GDN](../reference/gdn.md) | 75,814 | 77,811 | 1.03× | 22.0 | 2.1 |
+| 26 | [Gated DeltaNet · GDN](../reference/gdn.md) | 75,814 | 77,811 | 1.03× | 34.3 | 2.1 |
 | 27 | [Hybrid MoBA + MHA](../reference/moba_hybrid.md) | 62,441 | 77,173 | 1.24× | 30.2 | 1.5 |
 | 28 | [Qwen Sparse Attention · QSA](../reference/qsa.md) | 53,176 | 77,311 | 1.45× | 39.2 | 1.5 |
-| 29 | [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | 74,893 | 79,596 | 1.06× | 18.3 | 1.9 |
-| 30 | [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | 71,877 | 79,212 | 1.10× | 18.4 | 1.8 |
+| 29 | [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | 74,893 | 79,596 | 1.06× | 28.0 | 1.9 |
+| 30 | [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | 71,877 | 79,212 | 1.10× | 27.6 | 1.8 |
 | 31 | [Standard Residual](../reference/residual_standard.md) | 75,207 | 87,235 | 1.16× | 9.9 | 1.4 |
 | 32 | [Mixture of Block Attention · MoBA](../reference/moba.md) | 61,358 | 75,847 | 1.24× | 31.8 | 1.5 |
-| 34 | [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | 72,262 | 86,327 | 1.19× | 14.3 | 1.3 |
+| 34 | [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | 72,262 | 86,327 | 1.19× | 12.8 | 1.3 |
 | 36 | [Fixed Recursive](../reference/fixed_recursive.md) | 57,478 | 89,485 | 1.56× | 10.9 | 1.3 |
 | 37 | [DeltaNet](../reference/deltanet.md) | 8,108 | 90,523 | 11.16× | 19.3 | 1.6 |
-| 38 | [RetNet · Retention](../reference/retnet.md) | 76,659 | 88,752 | 1.16× | 19.9 | 1.5 |
+| 38 | [RetNet · Retention](../reference/retnet.md) | 76,659 | 88,752 | 1.16× | 20.9 | 1.5 |
 | 40 | [MLA-NoPE + QK-norm](../reference/mla_nope_qknorm.md) | 76,093 | 85,994 | 1.13× | 10.6 | 1.3 |
 | 41 | [Universal Transformer · ACT](../reference/ut_act.md) | 56,771 | 89,104 | 1.57× | 13.1 | 1.3 |
-| 42 | [ELU-Norm](../reference/elu_qknorm.md) | 56,718 | 88,011 | 1.55× | 14.6 | 1.4 |
+| 42 | [ELU-Norm](../reference/elu_qknorm.md) | 56,718 | 88,011 | 1.55× | 14.2 | 1.4 |
 | 43 | [Huginn · Recurrent-depth](../reference/huginn.md) | 44,300 | 67,989 | 1.53× | 14.4 | 1.7 |
 | 44 | [Ouro · LoopLM](../reference/ouro.md) | – | 81,530 | – | 10.3 | 1.3 |
 | 45 | [DeepLoop](../reference/deeploop.md) | 58,486 | 89,632 | 1.53× | 11.6 | 1.3 |
-| – | [Block AttnRes with Canon layers A–D](../reference/attnres_canon_abcd.md) | 38,494 | 78,350 | 2.04× | 30.0 | 2.1 |
-| – | [SSSL](../reference/sssl.md) | 54,176 | 83,762 | 1.55× | 10.6 | 1.4 |
+| – | [Block AttnRes with Canon layers A–D](../reference/attnres_canon_abcd.md) | 38,494 | 78,350 | 2.04× | 26.0 | 2.1 |
+| – | [SSSL](../reference/sssl.md) | 54,176 | 83,762 | 1.55× | 9.8 | 1.4 |
 
 Prompts of 2,048 tokens on one GPU, logits of the last position. Decode is at about 2,048 tokens of context; the measured column is a one-token forward issued operator by operator from Python, which is the only decoder the repository has for most methods.
 
 ## Does the model hold
 
 - For the methods whose training already runs on fused kernels, the model lands on the measurement: Dense Baseline 1.02×, Gated Attention · headwise 1.10×, Gated Attention · elementwise 1.09×, Hybrid MoBA + MHA 1.01×, Standard Residual 1.02×, Mixture of Block Attention · MoBA 1.01×, Multi-head Latent Attention · MLA + QK-norm 1.08×, MLA-NoPE + QK-norm 1.05×. No constant was fitted to make this so; the inputs are the trace and the hardware table.
-- The model's breakdown for the Dense Baseline is 1,258 ms per micro-batch: 983 ms of matrix products, 223 ms of attention, 38 ms of streaming passes. The measured micro-batch with the exact speedups is 1,289 ms.
+- The model's breakdown for the Dense Baseline is 1,258 ms per micro-batch: 983 ms of matrix products, 223 ms of attention, 38 ms of streaming passes. The measured micro-batch with the exact speedups is 1,290 ms.
 - No measured method is above its modelled ceiling by more than 3% except the one marked †. Across 41 methods the headroom runs from 1.01× to 104.78×, median 1.19×.
 - It does not hold where the best kernel is a different algorithm from the reference code that the trace follows (†). It also says nothing about a rewrite nobody has found yet.
 
@@ -131,23 +131,23 @@ The model gives the upper side. The lower side is constructive: an implementatio
 |---|---:|---:|---|
 | Measured today, the current code | 11,644 | 0.37 | eight GPUs, formal settings |
 | Measured today with the exact speedups of the shared shell | 11,977 | 0.38 | eight GPUs, formal settings |
-| **Attained by a checked implementation** | 16,957 | 0.54 | 1.46× on one 1-GPU training micro-batch (11,756 to 17,196 tokens/s), applied via Amdahl's law to the forward+backward portion of the first row (effective 8-GPU step speedup 1.46×, optimizer/DDP/data overhead unscaled) |
+| **Attained by a checked implementation** | 16,952 | 0.54 | 1.46× on one 1-GPU training micro-batch (11,761 to 17,201 tokens/s), applied via Amdahl's law to the forward+backward portion of the first row (effective 8-GPU step speedup 1.46×, optimizer/DDP/data overhead unscaled) |
 | Modelled ceiling | 22,970 | 0.73 | ideal fusion priced with the hardware table |
 | Arithmetic bound | 31,522 | 1.00 | every FLOP at the trainer's constant for this GPU |
 
-The checked implementation closes 47% of the distance from the current code to the modelled ceiling. Prefill of 64 rows: 34,380 tokens/s measured today, 54,091 with the best checked implementation (1.57×), 75,379 at the modelled ceiling.
+The checked implementation closes 47% of the distance from the current code to the modelled ceiling. Prefill of 64 rows: 34,380 tokens/s measured today, 54,072 with the best checked implementation (1.57×), 75,379 at the modelled ceiling.
 
 | Implementation | FP32 check | BF16 logit error, × reference | BF16 gradient error, × reference | Training | Prefill, 64 rows | Peak memory, GiB | Counted |
 |---|---|---:|---:|---:|---:|---:|---|
-| `Canon.forward` (hand-written kernel) | passed, 1e-05 | 1.00× (identical logits) | 1.00× | 1.35× | 1.50× | 90 (90) | yes |
-| `depth_attention` (hand-written kernel) | passed, 1e-05 | 1.75× | 1.79× | 1.05× | 0.99× | 90 (90) | no |
-| `depth_attention` (ordinary operators) | passed, 1e-05 | 1.01× | 1.00× | 1.07× | 1.03× | 90 (90) | yes |
-| `Canon.forward` (hand-written kernel) + `depth_attention` (hand-written kernel) | passed, 1e-05 | 1.75× | 1.79× | 1.44× | 1.48× | 86 (90) | no |
-| `Canon.forward` (hand-written kernel) + `depth_attention` (ordinary operators) | passed, 1e-05 | 1.01× | 1.00× | 1.46× | 1.57× | 90 (90) | yes |
+| `Canon.forward` (hand-written kernel) | passed, 1e-05 | 1.00× (identical logits) | 1.00× | 1.35× | 1.51× | 90 (90) | yes |
+| `depth_attention` (hand-written kernel) | passed, 1e-05 | 0.87× | 0.87× | 1.05× | 0.99× | 90 (90) | yes |
+| `depth_attention` (ordinary operators) | passed, 1e-05 | 0.98× | 0.98× | 1.06× | 1.03× | 90 (90) | yes |
+| `Canon.forward` (hand-written kernel) + `depth_attention` (hand-written kernel) | passed, 1e-05 | 0.87× | 0.87× | 1.44× | 1.48× | 86 (90) | yes |
+| `Canon.forward` (hand-written kernel) + `depth_attention` (ordinary operators) | passed, 1e-05 | 0.98× | 0.98× | 1.46× | 1.57× | 90 (90) | yes |
 
 Training and prefill are speedups over the reference timed in the same process; peak memory is followed by the reference's in brackets; the BF16 columns are the implementation's error against the FP32 truth as a multiple of the BF16 reference's own error.
 
-An implementation is counted when it passes two checks by trusted code. In FP32 on the GPU: logits within 1e-3 of their spread and every gradient within 5e-3 of its norm, on two inputs. In BF16, where a fused kernel rounds at other points than the reference and exact agreement cannot be asked: the reference run in FP32 is taken as the truth, the BF16 reference is itself 0.015 of the logit spread away from it on average, and an implementation may be at most 1.25× as far. 2 of 5 rows fail this: they agree with the reference in FP32 and lose precision in BF16, so their speed is shown and not counted.
+An implementation is counted when it passes two checks by trusted code. In FP32 on the GPU: logits within 1e-3 of their spread and every gradient within 5e-3 of its norm, on two inputs. In BF16, where a fused kernel rounds at other points than the reference and exact agreement cannot be asked: the reference run in FP32 is taken as the truth, the BF16 reference is itself 0.015 of the logit spread away from it on average, and an implementation may be at most 1.25× as far. 
 
 ## Limits
 

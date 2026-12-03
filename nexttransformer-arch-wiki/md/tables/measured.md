@@ -8,7 +8,7 @@ Training speed and memory on the reference hardware, **NVIDIA H20**, for every l
 | [MLA-NoPE + QK-norm](../reference/mla_nope_qknorm.md) | 40 | 22,448 | 1.03 | 5.84 | 79.3 | 71.1% | 0.96 | 67.4 | 1.1× |
 | [Standard Residual](../reference/residual_standard.md) | 31 | 22,356 | 1.03 | 5.86 | 72.9 | 70.6% | 1.00 | 60.9 | 0.9× |
 | [Gated Attention · elementwise](../reference/gated_attention.md) | 25 | 22,120 | 1.01 | 5.93 | 75.4 | 69.4% | 0.94 | 63.5 | 1.1× |
-| [Dense Baseline](../reference/dense_full.md) | 17 | 21,829 | 1.00 | 6.00 | 75.0 | 68.9% | 1.00 | 63.1 | 1.0× |
+| [Dense Baseline](../reference/dense_full.md) | 17 | 21,822 | 1.00 | 6.01 | 75.0 | 68.9% | 1.00 | 63.1 | 1.0× |
 | [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | 34 | 21,777 | 1.00 | 6.02 | 80.6 | 68.7% | 0.94 | 68.7 | 1.3× |
 | [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | 12 | 21,617 | 0.99 | 6.06 | 89.8 | 67.9% | 0.94 | 77.9 | 3.5× |
 | [Gated Attention · headwise](../reference/gated_attention_headwise.md) | 18 | 21,538 | 0.98 | 6.09 | 77.2 | 68.1% | 0.92 | 65.3 | 1.2× |
@@ -39,6 +39,7 @@ Training speed and memory on the reference hardware, **NVIDIA H20**, for every l
 | [Native Sparse Attention · NSA](../reference/nsa.md) | 20 | 14,472 | 0.66 | 9.06 | 97.3 | 45.4% | 0.63 | 85.4 | 16.2× |
 | [Hyper-Connections · HC](../reference/hc.md) | 9 | 13,638 | 0.62 | 9.61 | 128.9 | 43.3% | 0.58 | 116.9 | 2.7× |
 | [Manifold-Constrained Hyper-Connections · mHC](../reference/mhc.md) | 6 | 13,413 | 0.61 | 9.77 | 116.3 | 42.4% | 0.57 | 104.3 | 7.1× |
+| [Block AttnRes with Canon layers A–D](../reference/attnres_canon_abcd.md) | – | 13,150 | 0.60 | 9.97 | 101.2 | 41.7% | 0.54 | 89.2 | 2.5× |
 | [AttnRes-Canon](../reference/attnres_full_canon_abcd.md) | 3 | 11,644 | 0.53 | 11.26 | 101.3 | 36.9% | 0.47 | 90.4 | 3.5× |
 | [Gated AttnRes-Canon](../reference/canon_depth_lab.md) | 4 | 11,543 | 0.53 | 11.36 | 103.4 | 36.6% | 0.47 | 92.6 | 3.6× |
 | [MSAR](../reference/msar.md) | 5 | 10,916 ‡ | 0.50 | 12.01 | 116.2 | 34.8% | 0.46 | 111.2 | 3.3× |
@@ -56,18 +57,17 @@ One execution path did not complete: DeltaNet (the exact path did not complete a
 
 - Eight NVIDIA H20 (the H20-3e variant, 140 GiB), the formal 512-row update as 4 micro-batches of 16 rows per GPU, bfloat16, the formal data stream, the environment of the formal runs, PyTorch 2.9.1 with CUDA 12.8.
 - The numbers come from the reference trainer's own per-update events in a bounded run (`--smoke-steps 17`): medians over 12 updates after 5 warm-up updates.
-- Relative throughput is against the Dense Baseline measured in the same job on the same node, at the start and at the end of the job. Over 7 runs in different jobs the Dense Baseline varies by 0.6% on the default path.
+- Relative throughput is against the Dense Baseline measured in the same job on the same node, at the start and at the end of the job. Over 8 runs in different jobs the Dense Baseline varies by 0.6% on the default path.
 - The exact speedups (`--speedups exact`) fuse shared components and reproduce the default path bit for bit.
 - Sparse attention ran on the kernel backend, as in the formal runs: DeepSeek Sparse Attention · DSA, Mixture of Block Attention · MoBA, Hybrid MoBA + MHA, Native Sparse Attention · NSA, Qwen Sparse Attention · QSA, Hybrid GDN + QSA, SeerAttention-style.
 - One GPU and eight GPUs agree: per-GPU throughput of the same method differs by 1% to 2% between the two settings.
 
 ## Reading it
 
-- Equal FLOPs are far from equal time. Across 42 methods the training throughput runs from 0.01 to 1.06 of the Dense Baseline's.
+- Equal FLOPs are far from equal time. Across 43 methods the training throughput runs from 0.01 to 1.06 of the Dense Baseline's.
 - The six best-ranked methods measured train at 0.48 to 0.61 of the Dense Baseline's speed: Hydra 0.48, N-gram AttnRes-Canon 0.48, AttnRes-Canon 0.53, Gated AttnRes-Canon 0.53, MSAR 0.50, Manifold-Constrained Hyper-Connections · mHC 0.61.
-- 12 of the other 41 methods are within 10% of the Dense Baseline, and 4 are faster.
+- 12 of the other 42 methods are within 10% of the Dense Baseline, and 4 are faster.
 - The slowest: DeltaNet 0.01, Gated Linear Attention · GLA 0.02, Hydra 0.48, N-gram AttnRes-Canon 0.48, MSAR 0.50.
 - Over all methods quality and speed are only loosely tied: the rank correlation between final BPB and training throughput is +0.30 (positive: better methods train more slowly).
-- At the top the tie is complete: the 6 best-ranked methods are exactly the 6 slowest of the 40 that train at the formal batch.
 - Peak memory runs from 72 to 129 GiB per GPU; the Dense Baseline needs 75 GiB.
 - The exact speedups help the Dense Baseline most, so most other methods fall further behind it on that path.

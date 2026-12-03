@@ -96,7 +96,7 @@ Decode latency, measured as an eager `B=1` single-token forward proxy (operator 
 | 8 | 34.2 | 3.33× | 2,217 |
 | 64 | 34.7 | 3.29× | 2,217 |
 
-The table runs this method's chunk kernel on one token. On the reference backend a one-token forward is one step of the recurrence, which is what a decoder would run: 18.3 ms per token (1.79× the Dense Baseline). With a cache to read, 64 rows are estimated at 19 ms per token at 2,048 tokens of context and 19 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 36 ms per token at 2,048 tokens of context.
+The table runs this method's chunk kernel on one token. On the reference backend a one-token forward is one step of the recurrence, which is what a decoder would run: 28.0 ms per token (2.79× the Dense Baseline). With a cache to read, 64 rows are estimated at 29 ms per token at 2,048 tokens of context and 29 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 36 ms per token at 2,048 tokens of context.
 
 Where the operator calls of a one-token forward come from:
 

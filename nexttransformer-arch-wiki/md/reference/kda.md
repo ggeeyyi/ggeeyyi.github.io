@@ -96,7 +96,7 @@ Decode latency, measured as an eager `B=1` single-token forward proxy (operator 
 | 8 | 42.9 | 4.18× | 2,818 |
 | 64 | 43.5 | 4.12× | 2,818 |
 
-The table runs this method's chunk kernel on one token. On the reference backend a one-token forward is one step of the recurrence, which is what a decoder would run: 21.4 ms per token (2.10× the Dense Baseline).
+The table runs this method's chunk kernel on one token. On the reference backend a one-token forward is one step of the recurrence, which is what a decoder would run: 37.7 ms per token (3.74× the Dense Baseline).
 
 Decode measured token by token with a step decoder written for the measurement; see [measured decode cost](../tables/decode.md).
 

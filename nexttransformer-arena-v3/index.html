@@ -681,7 +681,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         </div>
       </div>
       <div class="legend-row"><span><i></i>正式训练的学习率（相对峰值）</span><span><i class="kw"></i>v2 的筛选区间</span><span><i class="k3"></i>实测检验过的短退火分支（未优于原始读数）</span></div>
-      <figcaption><b>图 4.</b> 12 个已发布方法（66 对总组合，其中 29 对最终差距 &lt; 0.003）上的实测：第 2,000 步原始 <code>dev BPB</code> 与窗口训练损失在近距对上均排对 21/29（72%，总准确率 85%，Kendall τ = 0.70）；而分出 100 / 200 / 400 步（5% / 10% / 20%）短退火分支仅排对 18/29、18/29、17/29（τ = 0.61、0.58、0.55），尾段权重平均与 EMA 也只有 17/29（59%，τ = 0.58）；在 1,000 步上同样如此（原始 20/29 对短退火与尾平均 18/29）。把完整调度压缩到 4,000 步的 <code>mini04000</code>（已完成 11/12 方法）也只有 19/27（70.4%，τ = 0.56），劣于一半算力的 2,000 步原始读数（同 11 方法 20/27 = 74.1%，τ = 0.67）。原因在于退火和 EMA 只抹去单步抖动（双方法 5 种子汇总 σ 从原始 0.00068 降到 EMA 0.00043），且不同家族从平滑中获益不均，而近距误判来自 2,000 步之后的曲线交叉。相反，按 1,000 → 2,000 步 EMA 斜率倍增外推的 <code>02000-trend1-ema</code>（探索项）近距对达 23/29（79%，τ = 0.82，5 种子 σ = 0.00039），在 2√2 σ（0.00109 BPB）平局带外排对 19/20（95%）；<code>02000-trend2-ema</code> 达 25/29（86%，τ = 0.88，带外 16/17）。v3 因此采用<b>校准过的平局带（2√2 σ）加多级推进</b>，并正在 4,000 / 8,000 步上对 <code>trend1-ema</code> 做确认检验。</figcaption>
+      <figcaption><b>图 4.</b> 12 个已发布方法（66 对总组合，其中 29 对最终差距 &lt; 0.003）上的实测：第 2,000 步原始 <code>dev BPB</code> 与窗口训练损失在近距对上均排对 21/29（72.4%，总准确率 84.8%，Kendall τ = 0.70）；而分出 100 / 200 / 400 步（5% / 10% / 20%）短退火分支仅排对 18/29、18/29、17/29（τ = 0.61、0.58、0.55），尾段权重平均与 EMA 也只有 17/29（58.6%，τ = 0.58）；在 1,000 步上同样如此（原始 20/29 对短退火与尾平均 18/29）。把完整调度压缩到 4,000 步的 <code>mini04000</code>（全 12/12 方法完成）同样仅排对 20/29（69.0%，τ = 0.61），耗费双倍算力却劣于 2,000 步原始读数。原因在于退火和 EMA 只抹去单步抖动（双方法 5 种子汇总 σ 从原始 0.00068 降到 EMA 0.00043），且不同家族从平滑中获益不均，而近距误判来自 2,000 步之后的曲线交叉。相反，按 1,000 → 2,000 步 EMA 斜率倍增外推的 <code>02000-trend1-ema</code>（探索项）近距对达 23/29（79.3%，τ = 0.82，5 种子 σ = 0.00039），在 2√2 σ（0.00109 BPB）平局带外排对 19/20（95%）；<code>02000-trend2-ema</code> 达 25/29（86.2%，τ = 0.88，带外 16/17）。v3 因此采用<b>校准过的平局带（2√2 σ）加多级推进</b>，并正在 4,000 / 8,000 步上对 <code>trend1-ema</code> 做确认检验（4k 已完成 8/12 方法，暂报 14/16 = 87.5%）。</figcaption>
     </figure>
 
     <h3 class="block">五级阶梯</h3>
@@ -689,10 +689,10 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
       <li><span class="rid">R0</span><h3>静态与 CPU 检查</h3><p>成本审计，加上在 agent 容器里用小尺寸构建模型、跑一次前向。</p><span class="cost">免费</span><p class="was"><b>v2：</b>只有成本审计，容器里不能构建模型</p></li>
       <li><span class="rid">R1</span><h3>筛选</h3><p>一次便宜的短程训练（如 500–1,000 步），只淘汰落后超出宽平局带的候选。</p><span class="cost">每次约预算的 1%–2.5%</span><p class="was"><b>v2：</b>没有这一级</p></li>
       <li><span class="rid">R2</span><h3>带平局带的比较</h3><p>2,000 步前缀读数（配 1k→2k EMA 倍增外推 <code>trend1-ema</code> 作低方差辅助），差距落入 2√2 σ 平局带内记为并列。</p><span class="cost">每次约 5%</span><p class="was"><b>v2：</b>无噪声平局带，单点微小领先即判胜</p></li>
-      <li><span class="rid">R3</span><h3>跨级推进与确认</h3><p>对 R2 并列或领先的候选升到 4,000–8,000 步更长前缀（4k 已完成 7/12 方法时 <code>04000-trend1-ema</code> 暂报 11/13 = 85%，全量与 8k 验证中），或换第二个随机种子复核。</p><span class="cost">每次 5%–15%</span><p class="was"><b>v2：</b>没有这一级</p></li>
+      <li><span class="rid">R3</span><h3>跨级推进与确认</h3><p>对 R2 并列或领先的候选升到 4,000–8,000 步更长前缀（4k 已完成 8/12 方法时 <code>04000-trend1-ema</code> 暂报 14/16 = 87.5%，<code>cov@90%</code> = 94%，全量与 8k 验证中），或换第二个随机种子复核。</p><span class="cost">每次 5%–15%</span><p class="was"><b>v2：</b>没有这一级</p></li>
       <li><span class="rid">R4</span><h3>正式训练</h3><p>46,875 步，协议不变，成绩进排行榜。</p><span class="cost">不占研究预算</span><p class="was"><b>v2：</b>相同</p></li>
     </ol>
-    <p class="note">Arena v1 测过把完整调度压缩到 512 步的做法，它与最终成绩的排名相关只有 0.40，而 2,000 步前缀是 0.92；本次实测压缩到 4,000 步的 <code>mini04000</code>（11/12 方法完成）近距对准确率仅 19/27（70.4%，τ = 0.56），仍低于 2,000 步前缀原始读数（20/27 = 74.1%，τ = 0.67），故不建议取代前缀推进。全 12 方法的 4k–8k 前缀与 <code>trend1-ema</code> 确认检验正在运行。</p>
+    <p class="note">Arena v1 测过把完整调度压缩到 512 步的做法，它与最终成绩的排名相关只有 0.40，而 2,000 步前缀是 0.92；本次实测压缩到 4,000 步的 <code>mini04000</code>（全 12/12 方法完成）近距对准确率仅 20/29（69.0%，τ = 0.61），耗费双倍算力仍低于 2,000 步前缀原始读数（21/29 = 72.4%，τ = 0.70），故不建议取代前缀推进。全 12 方法的 4k–8k 前缀与 <code>trend1-ema</code> 确认检验正在运行。</p>
 
     <div class="cols block">
       <div class="card">
@@ -920,9 +920,9 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
     <p class="lede">v2 的 agent 开始搜索时，手里只有任务说明和一张排行榜。哪些方向已经有人试过，早期读数有多可信，一个设计实际跑起来有多慢，它都查不到。协议只约束训练的 FLOPs，而 FLOPs 相同的设计，速度可以差一倍。v3 把这两类信息做成 Gym 的工具：一组用来查已有的知识，一组在训练之前给出候选的效率画像。</p>
 
     <div class="stats block reveal">
-      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们正好是在 8 卡上测完的 40 个方法里最慢的六个</div></div>
+      <div class="stat"><div class="v">0.48 到 0.61</div><div class="l">排名前六的方法的训练吞吐，相对 Dense Baseline。它们正好是在 8 卡上测完的 41 个方法里最慢的六个（含块级 AttnRes-Canon 0.60×）</div></div>
       <div class="stat"><div class="v">41 <small>/ 44</small></div><div class="l">方法每解码一个 token 的精确边际 FLOPs 落在 Dense Baseline 的 0.90 到 1.03 倍之间，FLOPs 区分不了它们</div></div>
-      <div class="stat"><div class="v">3.8 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间（eager B=1 算子发起代理），相对 Dense Baseline；单步算子数是 3.7 倍</div></div>
+      <div class="stat"><div class="v">3.8 → 2.8 倍</div><div class="l">AttnRes-Canon 单条解码一个 token 的时间相对 Dense：eager B=1 算子代理 3.8 倍，开启 CUDA Graph 后缩至 2.77 倍（8.06 对 2.91 ms；B=64/8K 缩至 1.06 倍）</div></div>
       <div class="stat"><div class="v">4%</div><div class="l">用一张卡上约一分钟的前向，预测 8 卡训练吞吐的中位误差（Spearman 0.95）。算子数做不到：相关只有 0.23</div></div>
     </div>
     <p class="note">在参考硬件 NVIDIA H20 上测得，设置与正式训练相同。Dense Baseline 是排行榜上的标准 Transformer，下文所有相对值都以它为 1。排行榜的 45 个方法里有 43 个（连同未上榜的基线共 44 个方法卡）能在当前代码里构建，它们的训练、prefill 和解码数字都在<a href="../nexttransformer-arch-wiki/tables/efficiency.html">效率总表</a>里。</p>
@@ -1010,7 +1010,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
           </tbody>
         </table>
       </div>
-      <p class="note">算子数与训练吞吐均相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在 42 个有完整画像的已发布方法里，硬门限拒绝 2 个（DeltaNet 与 GLA：逐 token 递推使训练吞吐只有 Dense Baseline 的 0.01–0.02，且在 <code>micro_batch = 8</code> 下显存溢出，只能降到单卡 <code>micro_batch = 2</code>、每 16 条样本跑一次优化器而非正式的 64 条节奏）；7 个落入重型档，包括排名前六的全部方法（其中 MSAR 同时在正式 <code>micro_batch = 16</code> 下显存溢出）以及在 <code>micro_batch = 16</code> 下显存溢出的 ELU-Norm。MLA 两变体按实际潜在缓存读取增长（0.09–0.12 倍 Dense）留在标准档。</p>
+      <p class="note">算子数与训练吞吐均相对 Dense Baseline。不接受的两个查表方案并没有被禁止：它们越过了预算门限，会进重型档，与同档的候选比较。在全部 43 个有完整画像的已发布方法里，硬门限拒绝 2 个（DeltaNet 与 GLA：逐 token 递推使训练吞吐只有 Dense Baseline 的 0.01–0.02，且在 <code>micro_batch = 8</code> 下显存溢出，只能降到单卡 <code>micro_batch = 2</code>、每 16 条样本跑一次优化器而非正式的 64 条节奏）；7 个落入重型档，包括排名前六的全部方法（其中 MSAR 同时在正式 <code>micro_batch = 16</code> 下显存溢出）以及在 <code>micro_batch = 16</code> 下显存溢出的 ELU-Norm；其余 34 个留在标准档（含两项按实际潜在缓存读取增长 0.09–0.12 倍 Dense 的 MLA 变体，以及新补测 8 卡的块级 AttnRes-Canon 0.60×）。</p>
     </div>
 
     <h3 class="block">一次调用：效率报告</h3>
@@ -1077,20 +1077,20 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
 
     <figure class="block reveal">
       <div class="figbox">
-        <div class="dp" role="img" aria-label="AttnRes-Canon 的训练吞吐，每卡每秒 token 数：当前实测默认 11,644 / exact 11,977，通过检查的实现（Amdahl 折算）16,957，建模上限 22,970，算术上限 31,522；Dense Baseline 对照默认 21,829 / exact 25,417">
+        <div class="dp" role="img" aria-label="AttnRes-Canon 的训练吞吐，每卡每秒 token 数：当前实测默认 11,644 / exact 11,977，通过检查的实现（Amdahl 折算）16,952，建模上限 22,970，算术上限 31,522；Dense Baseline 对照默认 21,822 / exact 25,405">
           <div class="dp-row"><div class="dp-name">当前实测<small>默认 11,644 · exact 11,977</small></div><div class="dp-track"><i class="dp-mark range" style="--p:36.39%;--q:37.43%" title="AttnRes-Canon 当前实测：默认 11,644，exact 11,977"></i><span class="dp-val" style="--q:37.43%">11,644–11,977</span></div></div>
-          <div class="dp-row"><div class="dp-name">通过检查的实现<small>子 agent 写出，Amdahl 折算到 8 卡</small></div><div class="dp-track"><i class="dp-mark" style="--p:52.99%" title="通过检查的实现（Amdahl 折算）：16,957"></i><span class="dp-val" style="--p:52.99%">16,957</span></div></div>
+          <div class="dp-row"><div class="dp-name">通过检查的实现<small>子 agent 写出，Amdahl 折算到 8 卡</small></div><div class="dp-track"><i class="dp-mark" style="--p:52.98%" title="通过检查的实现（Amdahl 折算）：16,952"></i><span class="dp-val" style="--p:52.98%">16,952</span></div></div>
           <div class="dp-row"><div class="dp-name">建模上限<small>理想融合，按硬件能力表计价</small></div><div class="dp-track"><i class="dp-mark" style="--p:71.78%" title="建模上限：22,970"></i><span class="dp-val" style="--p:71.78%">22,970</span></div></div>
           <div class="dp-row"><div class="dp-name">算术上限<small>全部 FLOPs 按标称速率</small></div><div class="dp-track"><i class="dp-mark" style="--p:98.51%" title="算术上限：31,522"></i><span class="dp-val" style="--p:98.51%">31,522</span></div></div>
-          <div class="dp-row hl"><div class="dp-name">实现上限所在的区间<small>第二行与第三行之间</small></div><div class="dp-track"><i class="dp-mark range" style="--p:52.99%;--q:71.78%" title="实现上限所在的区间：16,957 到 22,970"></i><span class="dp-val" style="--q:71.78%">16,957 到 22,970</span></div></div>
-          <div class="dp-row"><div class="dp-name">Dense Baseline<small>默认 21,829 · exact 25,417（上限 25,913）</small></div><div class="dp-track"><i class="dp-mark range" style="--p:68.22%;--q:79.43%" title="Dense Baseline 对照：默认 21,829，exact 25,417，建模上限 25,913"></i><span class="dp-val" style="--q:79.43%">21,829–25,417</span></div></div>
+          <div class="dp-row hl"><div class="dp-name">实现上限所在的区间<small>第二行与第三行之间</small></div><div class="dp-track"><i class="dp-mark range" style="--p:52.98%;--q:71.78%" title="实现上限所在的区间：16,952 到 22,970"></i><span class="dp-val" style="--q:71.78%">16,952 到 22,970</span></div></div>
+          <div class="dp-row"><div class="dp-name">Dense Baseline<small>默认 21,822 · exact 25,405（上限 25,913）</small></div><div class="dp-track"><i class="dp-mark range" style="--p:68.19%;--q:79.39%" title="Dense Baseline 对照：默认 21,822，exact 25,405，建模上限 25,913"></i><span class="dp-val" style="--q:79.39%">21,822–25,405</span></div></div>
           <div class="dp-axis"><div></div><div><span style="left:0">0</span><span style="left:25%">8,000</span><span style="left:50%">16,000</span><span style="left:75%">24,000</span><span style="left:100%">32,000</span></div></div>
           <p class="dp-axt">训练吞吐，每卡每秒处理的 token 数</p>
         </div>
       </div>
       <figcaption><b>图 11.</b> <code>kernel_ceiling</code> 对 AttnRes-Canon 的第一次运行，与 Dense Baseline 对齐展示默认路径与 <code>--speedups exact</code> 路径。通过检查的实现一行，按 Amdahl 定律仅将单卡前反向 micro-batch 加速比 1.463 倍作用于 8 卡步长的前反向部分（优化器、通信与数据开销保持不缩放，8 卡整步有效加速 1.456 倍）。</figcaption>
     </figure>
-    <p class="body-p">这次运行派出 1 个分析 agent 和 3 个实现 agent，同时开始，各用了 10 到 12 分钟。手写的 Canon 卷积 kernel 单独带来 1.35 倍，再加上跨层注意力的算子重写在单卡 micro-batch 上达到 1.463 倍（Amdahl 折算到 8 卡为 16,957 tok/s/GPU），prefill 达到 1.57 倍，显存不变。另一个手写的跨层注意力 kernel 初版误把 BF16 机器精度（0.0078125）当作 RMSNorm 的 ε，在 GPU 上触发 1.75 倍 BF16 舍入红线而未被计入；修正为 FP32 ε（1.19e−7）后，CPU 多分块（M = 576）FP32 与 BF16 分组舍入误差均降到参考实现的 0.88–0.91 倍以内。纳入反向窄矩阵 HBM 带宽下界与激活保存流量后，AttnRes-Canon 的建模上限为 22,970（Dense Baseline 为 25,913）。</p>
+    <p class="body-p">这次运行派出 1 个分析 agent 和 3 个实现 agent，同时开始，各用了 10 到 12 分钟。手写的 Canon 卷积 kernel 单独带来 1.35 倍，再加上跨层注意力的算子重写在单卡 micro-batch 上达到 1.463 倍（Amdahl 折算到 8 卡为 16,952 tok/s/GPU），prefill 达到 1.57 倍，显存不变。另一个手写的跨层注意力 kernel 初版误把 BF16 机器精度（0.0078125）当作 RMSNorm 的 ε，触发 1.75 倍 BF16 舍入红线；修正为 FP32 ε（1.19e−7）并在 H20 GPU 上完整复测后，全部 5 组实现均通过 FP32 多分块（M = 576）与分组 BF16 舍入检验（该 kernel 误差仅为参考实现的 0.87–0.91 倍），单卡提速 1.05 倍、与 Canon kernel 组合达到 1.44 倍并节省 4 GiB 显存（86 对 90 GiB），而与算子重写组合的 1.46 倍（prefill 1.57 倍）仍保持最高实测下界。纳入反向窄矩阵 HBM 带宽下界与激活保存流量后，AttnRes-Canon 的建模上限为 22,970（Dense Baseline 为 25,913）。</p>
 
     <div class="cols block">
       <div class="card">
@@ -1127,6 +1127,7 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <h3>为什么是这几个量</h3>
         <ul class="plain">
           <li><b>解码延迟看算子数（eager B=1 算子发起代理）。</b>单条逐算子解码时每个算子约 5.2 微秒，时间与上下文长度无关。49 个配置上，静态算出的单步算子数与实测单条解码时间的排名相关是 0.97。</li>
+          <li><b>编译与 CUDA Graph 解码（五类代表架构 H20 实测）。</b>开启 CUDA Graph 后，B=1 延迟整体压低 3.6–7.6 倍（2,048 上下文：Dense 2.91 ms、MLA 3.70 ms、DSA 3.91 ms、KDA 4.15 ms、AttnRes-Canon 8.06 ms），AttnRes-Canon 与 Dense 的单条差距从 eager 3.88 倍缩至 2.77 倍，而在 B=64、8,192 上下文下更是缩至 1.06 倍（117.4 对 110.5 ms）；同期 KDA（8.63 ms）与 DSA（8.54 ms）反超 Dense 12.8–12.9 倍。非权重吸收版 MLA 虽将 KV 缓存压缩 9.6 倍（允许大幅提升批大小），但因每步展开 <code>kv_b_proj(c_kv)</code>，在固定 B=64 下反慢 2.23–2.33 倍——验证了 MLA 的解码吞吐优势必须配合权重吸收实现。</li>
           <li><b>多条、长上下文看实际读多少缓存。</b>对缓存做注意力的每个 FLOP，比其他计算贵约 13 倍（约 831 GB/s）。按架构配置区分 MLA 压缩潜在缓存、稀疏 top-k 读取与线性固定状态后，只用 Dense Baseline 拟合三个常数，另外三个方法的解码时间预测值在实测的 0.72 到 1.21 倍之间。</li>
           <li><b>训练速度要靠探针。</b>算子数与训练吞吐的排名相关只有 0.23。一张卡上 64 条提示的前向与 8 卡训练吞吐的排名相关是 0.95。</li>
           <li><b>早期差距要打折。</b>2,000 步时差距小于 0.001 的一对方法，最终顺序保持的比例是 55%；大于 0.01 时是 94%。</li>
@@ -1249,11 +1250,11 @@ footer { margin-top: 56px; padding-block: 24px 48px; border-top: 1px solid var(-
         <h3>还没有验证的部分</h3>
         <ul class="plain">
           <li>探索专款是否带来更好的结果。文献里只有提议，没有实验。</li>
-          <li>全 12 方法的 4k–8k 跨级推进与 <code>trend1-ema</code> 确认检验（正在 96 卡运行；已完成 7/12 的 4k 暂报 <code>04000-trend1-ema</code> 11/13 = 85%，而 100–400 步短退火 17–18/29、尾平均 17/29 与 <code>mini04000</code> 11/12 的 19/27 均未超过 2,000 步原始 dev BPB 的 21/29）。</li>
+          <li>全 12 方法的 4k–8k 跨级推进与 <code>trend1-ema</code> 确认检验（正在 96 卡运行；已完成 8/12 的 4k 暂报 <code>04000-trend1-ema</code> 14/16 = 87.5%、<code>cov@90%</code> = 94%；而 100–400 步短退火 17–18/29、尾平均 17/29 与全 12/12 完成的 <code>mini04000</code> 20/29 = 69.0% 均未超过 2,000 步原始 dev BPB 的 21/29）。</li>
           <li>小环境里的 harness 结论能否搬到全尺寸。</li>
           <li>生态位的划分是否合理。</li>
           <li>有了 wiki 和效率工具之后，agent 的搜索是否变宽，设计是否变简单。现有的证据只说明这些量能区分已发布的方法。</li>
-          <li>解码的结论来自逐算子执行的实现。编译之后算子数的影响会变小，还没有测。</li>
+          <li>五类代表架构（Dense、AttnRes-Canon、KDA、DSA、MLA）的 <code>torch.compile</code> 与 CUDA Graph 解码已在 H20 实测完成（详见<a href="../nexttransformer-arch-wiki/tables/decode.html">解码实测表</a>）；尚未实测权重吸收版 MLA 与其余架构的编译解码。</li>
         </ul>
       </div>
     </div>

@@ -91,11 +91,11 @@ Decode latency, measured as an eager `B=1` single-token forward proxy (operator 
 
 | Rows | Milliseconds per token | Against Dense | Operator calls |
 |---:|---:|---:|---:|
-| 1 | 14.3 | 1.40× | 2,383 |
-| 8 | 14.5 | 1.42× | 2,383 |
-| 64 | 14.9 | 1.41× | 2,383 |
+| 1 | 12.8 | 1.25× | 2,394 |
+| 8 | 13.0 | 1.26× | 2,394 |
+| 64 | 13.1 | 1.24× | 2,394 |
 
-With a cache to read, 64 rows are estimated at 15 ms per token at 2,048 tokens of context and 19 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 36 ms per token at 2,048 tokens of context.
+With a cache to read, 64 rows are estimated at 13 ms per token at 2,048 tokens of context and 19 ms at 8,192 (the model on the [measured decode cost](../tables/decode.md) page). The repository has no incremental decoder for this method, so generation reruns the whole prefix for every new token: 36 ms per token at 2,048 tokens of context.
 
 Where the operator calls of a one-token forward come from:
 

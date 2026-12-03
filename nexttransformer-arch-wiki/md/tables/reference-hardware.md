@@ -25,4 +25,4 @@ Measured speed and memory are reported on one machine type: **NVIDIA H20** (the 
 
 ## Status
 
-42 of the 45 methods on the leaderboard are measured for training, and 49 configurations for prefill and decode; the rest have no implementation or admitted configuration in the repository. One table has every number: [efficiency of every leaderboard method](efficiency.md). The MoE track measures throughput with its own harness on other GPUs; those numbers are on the multi-stream residual pattern page.
+43 of the 45 methods on the leaderboard are measured for training, and 49 configurations for prefill and decode; the rest have no implementation or admitted configuration in the repository. One table has every number: [efficiency of every leaderboard method](efficiency.md). The MoE track measures throughput with its own harness on other GPUs; those numbers are on the multi-stream residual pattern page.

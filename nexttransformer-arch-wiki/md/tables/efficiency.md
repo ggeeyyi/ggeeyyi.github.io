@@ -13,14 +13,14 @@ One row per method with an audited result under the reference protocol, in the o
 | 7 | [SimpleHC](../reference/simplehc.md) | 0.6601 | 18,236 | 0.84 | 7.19 | 92.8 | 0.79 | 0.80 | 0.78 | 15.9 | 1.55 | 1.00 |
 | 8 | [Block Attention Residuals · AttnRes](../reference/attnres.md) | 0.6602 | 19,408 | 0.89 | 6.75 | 81.7 | 0.85 | 0.85 | 0.89 | 20.1 | 1.95 | 1.00 |
 | 9 | [Hyper-Connections · HC](../reference/hc.md) | 0.6617 | 13,638 | 0.62 | 9.61 | 128.9 | 0.58 | 0.58 | 0.55 | 18.7 | 1.82 | 1.00 |
-| 10 | [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | 0.6620 | 20,546 | 0.94 | 6.38 | 101.6 | 0.88 | 0.85 | 1.02 | 19.5 ¶ | 1.91 | 0.26 |
+| 10 | [Hybrid GDN + MHA 3:1](../reference/gdn_hybrid.md) | 0.6620 | 20,546 | 0.94 | 6.38 | 101.6 | 0.88 | 0.85 | 1.02 | 32.0 ¶ | 3.18 | 0.26 |
 | 11 | [Static ShortConv · MLP output](../reference/sconv_out.md) | 0.6623 | 17,654 | 0.81 | 7.42 | 83.7 | 0.75 | 0.76 | 0.75 | 15.9 | 1.55 | 1.00 |
-| 12 | [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | 0.6629 | 21,617 | 0.99 | 6.06 | 89.8 | 0.94 | 1.00 | 1.04 | 15.9 ¶ | 1.55 | 0.48 |
-| 13 | [Hybrid GDN + QSA](../reference/qsa_hybrid.md) | 0.6638 | 19,372 | 0.89 | 6.77 | 105.4 | 0.82 | 0.59 | 0.93 | 27.9 ¶ | 2.74 | 0.00 |
-| 14 | [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | 0.6638 | 17,623 | 0.81 | 7.44 | 94.1 | 0.76 | 0.82 | 0.83 | 17.3 ¶ | 1.70 | 0.00 |
+| 12 | [Hybrid GDN + MHA 1:1](../reference/gdn_hybrid_swa.md) | 0.6629 | 21,617 | 0.99 | 6.06 | 89.8 | 0.94 | 1.00 | 1.04 | 22.8 ¶ | 2.27 | 0.48 |
+| 13 | [Hybrid GDN + QSA](../reference/qsa_hybrid.md) | 0.6638 | 19,372 | 0.89 | 6.77 | 105.4 | 0.82 | 0.59 | 0.93 | 38.4 ¶ | 3.82 | 0.00 |
+| 14 | [Hybrid GDN + SWA](../reference/gdn_hybrid_swa512.md) | 0.6638 | 17,623 | 0.81 | 7.44 | 94.1 | 0.76 | 0.82 | 0.83 | 24.8 ¶ | 2.46 | 0.00 |
 | 15 | [XSA · Exclusive Self Attention](../reference/xsa.md) | 0.6641 | 20,187 | 0.93 | 6.49 | 90.2 | 0.86 | 0.93 | 0.93 | 13.3 | 1.30 | 1.00 |
-| 16 | [Kimi Delta Attention · KDA](../reference/kda.md) | 0.6644 | 18,968 | 0.87 | 6.91 | 123.3 | 0.80 | 0.71 | 0.96 | 21.4 ¶ | 2.10 | 0.00 |
-| 17 | [Dense Baseline](../reference/dense_full.md) | 0.6645 | 21,829 | 1.00 | 6.00 | 75.0 | 1.00 | 1.00 | 1.00 | 10.3 | 1.00 | 1.00 |
+| 16 | [Kimi Delta Attention · KDA](../reference/kda.md) | 0.6644 | 18,968 | 0.87 | 6.91 | 123.3 | 0.80 | 0.71 | 0.96 | 37.7 ¶ | 3.74 | 0.00 |
+| 17 | [Dense Baseline](../reference/dense_full.md) | 0.6645 | 21,822 | 1.00 | 6.01 | 75.0 | 1.00 | 1.00 | 1.00 | 10.3 | 1.00 | 1.00 |
 | 18 | [Gated Attention · headwise](../reference/gated_attention_headwise.md) | 0.6647 | 21,538 | 0.98 | 6.09 | 77.2 | 0.92 | 0.98 | 0.99 | 11.9 | 1.16 | 1.00 |
 | 19 | [Dynamic-KV ShortConv · MLP output](../reference/sconv_dynamic_out.md) | 0.6649 | 15,078 | 0.69 | 8.69 | 92.6 | 0.63 | 0.67 | 0.65 | 24.5 | 2.39 | 1.00 |
 | 20 | [Native Sparse Attention · NSA](../reference/nsa.md) | 0.6651 | 14,472 | 0.66 | 9.06 | 97.3 | 0.63 | 0.35 | 0.47 | 40.0 | 3.90 | 0.03 |
@@ -29,23 +29,23 @@ One row per method with an audited result under the reference protocol, in the o
 | 23 | [SeerAttention-style](../reference/seer.md) | 0.6659 | 18,183 | 0.83 | 7.21 | 80.2 | 0.81 | 0.46 | 0.75 | 41.0 | 3.99 | 0.00 |
 | 24 | [Gated Linear Attention · GLA](../reference/gla.md) | 0.6663 | 454 § | 0.021 | 289 | 96.1 | – | 0.02 | 0.13 | 13.8 | 1.34 | 0.00 |
 | 25 | [Gated Attention · elementwise](../reference/gated_attention.md) | 0.6667 | 22,120 | 1.01 | 5.93 | 75.4 | 0.94 | 1.02 | 1.02 | 10.9 | 1.06 | 0.91 |
-| 26 | [Gated DeltaNet · GDN](../reference/gdn.md) | 0.6673 | 20,629 | 0.94 | 6.35 | 108.2 | 0.86 | 0.74 | 1.04 | 22.0 ¶ | 2.15 | 0.00 |
+| 26 | [Gated DeltaNet · GDN](../reference/gdn.md) | 0.6673 | 20,629 | 0.94 | 6.35 | 108.2 | 0.86 | 0.74 | 1.04 | 34.3 ¶ | 3.41 | 0.00 |
 | 27 | [Hybrid MoBA + MHA](../reference/moba_hybrid.md) | 0.6676 | 19,398 | 0.89 | 6.76 | 82.2 | 0.89 | 0.61 | 0.86 | 30.2 | 2.95 | 0.13 |
 | 28 | [Qwen Sparse Attention · QSA](../reference/qsa.md) | 0.6681 | 17,712 | 0.81 | 7.40 | 89.6 | 0.79 | 0.49 | 0.73 | 39.2 | 3.82 | 0.01 |
-| 29 | [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | 0.6703 | 21,327 | 0.97 | 6.15 | 89.6 | 0.91 | 0.98 | 1.03 | 18.3 ¶ | 1.79 | 0.09 |
-| 30 | [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | 0.6712 | 19,927 | 0.91 | 6.58 | 109.0 | 0.84 | 0.88 | 0.99 | 18.4 ¶ | 1.81 | 0.02 |
+| 29 | [Hybrid DeltaNet + MHA](../reference/deltanet_hybrid.md) | 0.6703 | 21,327 | 0.97 | 6.15 | 89.6 | 0.91 | 0.98 | 1.03 | 28.0 ¶ | 2.79 | 0.09 |
+| 30 | [Hybrid KDA + MLA-NoPE](../reference/kda_hybrid.md) | 0.6712 | 19,927 | 0.91 | 6.58 | 109.0 | 0.84 | 0.88 | 0.99 | 27.6 ¶ | 2.74 | 0.02 |
 | 31 | [Standard Residual](../reference/residual_standard.md) | 0.6712 | 22,356 | 1.03 | 5.86 | 72.9 | 1.00 | 1.05 | 1.03 | 9.9 | 0.97 | 1.00 |
 | 32 | [Mixture of Block Attention · MoBA](../reference/moba.md) | 0.6714 | 19,232 | 0.88 | 6.82 | 83.0 | 0.88 | 0.59 | 0.84 | 31.8 | 3.10 | 0.00 |
 | 33 | [Grouped-Query Attention · GQA](../reference/gqa.md) | 0.6714 | – | – | – | – | – | – | – | – | – | – |
-| 34 | [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | 0.6732 | 21,777 | 1.00 | 6.02 | 80.6 | 0.94 | 0.98 | 0.99 | 14.3 | 1.40 | 0.12 |
+| 34 | [Multi-head Latent Attention · MLA + QK-norm](../reference/mla_qknorm.md) | 0.6732 | 21,777 | 1.00 | 6.02 | 80.6 | 0.94 | 0.98 | 0.99 | 12.8 | 1.27 | 0.12 |
 | 35 | [Multi-Query Attention · MQA](../reference/mqa.md) | 0.6743 | – | – | – | – | – | – | – | – | – | – |
 | 36 | [Fixed Recursive](../reference/fixed_recursive.md) | 0.6757 | 16,808 | 0.77 | 7.80 | 72.2 | 0.75 | 0.81 | 0.79 | 10.9 | 1.06 | 0.26 |
 | 37 | [DeltaNet](../reference/deltanet.md) | 0.6760 | 267 § | 0.012 | 491 | 104.0 | – | 0.01 | 0.11 | 19.3 | 1.88 | 0.00 |
-| 38 | [RetNet · Retention](../reference/retnet.md) | 0.6797 | 23,015 | 1.06 | 5.70 | 82.2 | 0.98 | 1.04 | 1.05 | 19.9 ¶ | 1.95 | 0.00 |
+| 38 | [RetNet · Retention](../reference/retnet.md) | 0.6797 | 23,015 | 1.06 | 5.70 | 82.2 | 0.98 | 1.04 | 1.05 | 20.9 ¶ | 2.08 | 0.00 |
 | 39 | [Gated Slot Attention · GSA + QK-norm](../reference/gsa_qknorm.md) | 0.6826 | – | – | – | – | – | – | – | – | – | – |
 | 40 | [MLA-NoPE + QK-norm](../reference/mla_nope_qknorm.md) | 0.6830 | 22,448 | 1.03 | 5.84 | 79.3 | 0.96 | 1.05 | 1.05 | 10.6 | 1.03 | 0.09 |
 | 41 | [Universal Transformer · ACT](../reference/ut_act.md) | 0.6866 | 16,501 | 0.76 | 7.94 | 72.0 | 0.73 | 0.79 | 0.78 | 13.1 | 1.28 | 0.26 |
-| 42 | [ELU-Norm](../reference/elu_qknorm.md) | 0.6970 | 17,817 ‡ | 0.81 | 7.36 | 90.0 | 0.74 | 0.82 | 0.78 | 14.6 ¶ | 1.44 | 0.00 |
+| 42 | [ELU-Norm](../reference/elu_qknorm.md) | 0.6970 | 17,817 ‡ | 0.81 | 7.36 | 90.0 | 0.74 | 0.82 | 0.78 | 14.2 ¶ | 1.41 | 0.00 |
 | 43 | [Huginn · Recurrent-depth](../reference/huginn.md) | 0.7009 | 17,708 | 0.81 | 7.40 | 74.1 | 0.78 | 0.63 | 0.61 | 14.4 | 1.41 | 0.35 |
 | 44 | [Ouro · LoopLM](../reference/ouro.md) | 0.7047 | 17,084 | 0.78 | 7.67 | 88.8 | 0.78 | 0.83 | – | 10.3 | 1.00 | 0.26 |
 | 45 | [DeepLoop](../reference/deeploop.md) | 0.7145 | 17,014 | 0.78 | 7.70 | 72.7 | 0.74 | 0.83 | 0.80 | 11.6 | 1.13 | 0.26 |

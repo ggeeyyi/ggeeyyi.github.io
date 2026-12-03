@@ -54,11 +54,11 @@ Reference hardware: **NVIDIA H20**. Settings are on the [reference hardware](../
 
 | Metric | Default path | Exact speedups |
 |---|---:|---:|
-| Training throughput, tokens per second per GPU | 21,829 | 25,417 |
+| Training throughput, tokens per second per GPU | 21,822 | 25,405 |
 | Training throughput relative to Dense Baseline, same job | 1.00 | 1.00 |
-| Median time per update, seconds | 6.00 | 5.16 |
+| Median time per update, seconds | 6.01 | 5.16 |
 | Peak memory per GPU, GiB | 75.0 | 63.1 |
-| Model FLOPs utilisation | 68.9% | 80.3% |
+| Model FLOPs utilisation | 68.9% | 80.2% |
 | GPU utilisation during the measured updates | 100% | 100% |
 
 8 × NVIDIA H20-3e (140 GiB), 4 micro-batches of 16 rows per GPU and update, the formal 512-row update, bfloat16, the formal data stream, medians over the updates after the warm-up, the environment of the formal runs; PyTorch 2.9.1+cu128.
