@@ -7118,6 +7118,33 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"detectron2-attended","title":"detect
 });
 
 </script>
-<script>window.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(a&&a.getAttribute("href")==="/"){e.preventDefault();e.stopImmediatePropagation();location.href="./?scenario=detectron2-attended";}},true);</script>
+<style>
+/* Added for the published copy: the links from a replay's bar to the run's report page and trajectory page. */
+.demo-bar .demo-links { display: inline-flex; gap: 6px; align-items: center; }
+.demo-bar a.demo-link { font-size: 13px; color: var(--ink); background: var(--panel-3); border: 1px solid var(--line); border-radius: 7px; padding: 3px 9px; text-decoration: none; }
+.demo-bar a.demo-link:hover, .demo-bar a.demo-link:focus-visible { border-color: var(--green); }
+</style>
+<script>
+(function(){
+  var RUNS={"detectron2-attended":{"overview":"./?scenario=detectron2-attended","detail":"detectron2-attended-detail.html","report":"detectron2-attended-report/","trajectory":"detectron2-attended-trajectory.html"}},FIRST=null,FIXED="detectron2-attended",KIND="detail";
+  var query=new URLSearchParams(location.search),zh=query.get("lang")==="zh-CN";
+  var id=FIXED||(RUNS[query.get("scenario")]?query.get("scenario"):FIRST),run=RUNS[id]||{};
+  function to(page){return page+(zh&&!/\/$/.test(page)?(page.indexOf("?")<0?"?":"&")+"lang=zh-CN":"");}
+  window.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(!a)return;
+    var href=a.getAttribute("href"),page=KIND==="overview"&&/^\/detail(?![\w-])/.test(href)?run.detail:KIND==="detail"&&href==="/"?run.overview:href==="/report/"?run.report:null;
+    if(page){e.preventDefault();e.stopImmediatePropagation();location.href=to(page);}
+  },true);
+  document.addEventListener("DOMContentLoaded",function(){
+    var row=document.querySelector("#demo-bar .demo-row"),box=document.createElement("span");if(!row)return;
+    box.className="demo-links";
+    [["report","Report","\u62a5\u544a"],["trajectory","Trajectory replay","\u8f68\u8ff9\u56de\u653e"]].forEach(function(item){
+      if(!run[item[0]])return;
+      var a=document.createElement("a");a.className="demo-link";a.href=to(run[item[0]]);a.textContent=zh?item[2]:item[1];box.appendChild(a);
+    });
+    if(box.firstChild)row.appendChild(box);
+  });
+})();
+</script>
 </body>
 </html>
