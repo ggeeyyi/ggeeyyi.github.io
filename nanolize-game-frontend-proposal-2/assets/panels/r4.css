@@ -1,0 +1,186 @@
+/* r4 · Verification before the freeze: the line of counts, the lap table, who sees what, the freeze strip.
+   Colours only by the theme's names; a colour says a state, a role is a letter. */
+.p-r4 { --p-r4-bk: 64px; }
+.p-r4 i { font-style: normal; }
+.p-r4 b.is-zero { color: var(--ok-text); }
+.p-r4-quiet { color: var(--ink-3); font-size: var(--text-2); }
+.p-r4-fly { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-family: var(--mono); font-size: var(--text-2); color: var(--info-text); }
+.p-r4-hint { margin-top: 10px; }
+
+/* ----- the line of counts ----- */
+.p-r4-counts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 30px; font-family: var(--mono); font-size: var(--text-3); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.p-r4-ct { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.p-r4-ct b { font-weight: 600; color: var(--ink); }
+.p-r4-seq { display: inline-flex; gap: 10px; }
+.p-r4-two { display: inline-flex; gap: 3px; }
+
+/* ----- the head of the views: a label, how the chips are grouped, which view ----- */
+.p-r4-sub { flex-wrap: wrap; row-gap: 8px; }
+.p-r4 .p-r4-group { margin-left: 0; border-color: var(--line); }
+.p-r4-group button { padding: 3px 11px; color: var(--ink-3); }
+.p-r4-group button[aria-pressed="true"] { background: var(--gray-a4); color: var(--ink); font-weight: 500; }
+
+/* ----- the lap table: a row for each round ----- */
+.p-r4-lap { position: relative; }
+.p-r4-round { display: grid; grid-template-columns: minmax(0, 1fr) var(--p-r4-bk); }
+.p-r4-row { display: grid; grid-template-columns: 58px minmax(0, 1.35fr) minmax(0, 1fr) 156px; column-gap: 16px; align-items: center; min-width: 0; padding: 7px 0; border-top: 1px solid var(--line-2); }
+.p-r4-head .p-r4-row { padding: 0 0 7px; border-top: 0; }
+.p-r4-bkh { padding-left: 10px; }
+.p-r4-lane { display: contents; }
+.p-r4-rn { grid-column: 1; grid-row: 1 / span var(--l, 1); align-self: start; display: flex; flex-direction: column; padding-top: 3px; font-family: var(--mono); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.p-r4-rn b { font-size: var(--text-5); font-weight: 600; color: var(--ink); }
+.p-r4-rn span { font-size: var(--text-1); color: var(--ink-3); }
+.p-r4-round.is-flight .p-r4-rn b { color: var(--info-text); }
+.p-r4-lm, .p-r4-lr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; min-height: 28px; }
+.p-r4-lm { grid-column: 2; }
+.p-r4-lr { grid-column: 3; }
+.p-r4-count { grid-column: 4; grid-row: 1 / span var(--l, 1); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; font-family: var(--mono); }
+.p-r4-count b { min-width: 1.1ch; font-size: var(--text-6); font-weight: 600; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.p-r4-bar { display: inline-flex; gap: 2px; }
+.p-r4-bar i { width: 9px; height: 9px; border-radius: 2px; background: var(--gray-10); }
+.p-r4-ring { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ok); }
+.p-r4-fault { flex-basis: 100%; font-size: var(--text-1); color: var(--warn-text); }
+/* a later lap: the row where the run came back, and why */
+.p-r4-sep { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 10px 0 2px; padding: 3px 0 3px 10px; border-left: 2px solid var(--warn); font-size: var(--text-2); }
+.p-r4-round.is-sep { border-top: 1px solid var(--line-2); }
+.p-r4-sep b { font-family: var(--mono); font-size: var(--text-1); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink); }
+/* the stop rule: a bracket over the clean rounds at the end; open below while one more is needed */
+.p-r4-bk { position: relative; display: block; margin-left: 10px; }
+.p-r4-bk::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 9px; }
+.p-r4-bk.is-first::before, .p-r4-bk.is-only::before { top: 13px; border-top: 1.5px solid var(--ok); border-right: 1.5px solid var(--ok); border-top-right-radius: 3px; }
+.p-r4-bk.is-last::before { bottom: 13px; border-bottom: 1.5px solid var(--ok); border-right: 1.5px solid var(--ok); border-bottom-right-radius: 3px; }
+.p-r4-bk.is-through::before { border-right: 1.5px solid var(--ok); }
+.p-r4-bk.is-hope::before { bottom: 13px; border-bottom: 1.5px dashed var(--line-strong); border-right: 1.5px dashed var(--line-strong); border-bottom-right-radius: 3px; }
+.p-r4-bk b { position: absolute; left: 17px; white-space: nowrap; font-family: var(--mono); font-size: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.p-r4-bk.is-first b { bottom: 0; transform: translateY(50%); color: var(--ok-text); }
+.p-r4-bk.is-only b { top: 50%; transform: translateY(-50%); color: var(--ink-2); }
+.p-r4-bkey { display: inline-block; width: 6px; height: 11px; border: 1.5px solid var(--ok); border-left: 0; border-radius: 0 3px 3px 0; }
+
+/* a session: the role's letter, the id, the state */
+.p-r4-let { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border: 1px solid var(--line-strong); border-radius: 4px;
+  font-family: var(--mono); font-size: var(--text-1); font-weight: 600; line-height: 1; color: var(--ink); }
+.p-r4-sess { align-items: center; gap: 7px; padding: 2px 9px 2px 4px; font-family: var(--mono); font-size: var(--text-2); white-space: nowrap; }
+.p-r4-sid { font-family: var(--mono); font-size: var(--text-2); font-variant-numeric: tabular-nums; color: var(--ink); }
+.p-r4-sw { font-size: var(--text-1); color: var(--ink-2); }
+.p-r4-sess.s-active > .p-r4-sw { color: var(--info-text); }
+.p-r4-iss.s-failed > .p-r4-sw, .p-r4-sess.s-failed > .p-r4-sw, .p-r4-sw.is-bad { color: var(--bad-text); }
+.p-r4-then { flex: none; width: 12px; height: 1px; background: var(--line-strong); }
+.p-r4-handed { margin-left: 4px; font-size: var(--text-2); color: var(--ink-3); }
+.p-r4-handed.is-alone { margin-left: 0; }
+
+/* an issue: the mark's size is its priority, its colour its state; hollow while something is still due */
+.p-r4-iss { align-items: center; gap: 6px; padding: 2px 8px 2px 7px; font-family: var(--mono); font-size: var(--text-2); font-weight: 500; white-space: nowrap; }
+.p-r4-iss.is-p0 { font-weight: 700; }
+.p-r4-iss.is-p2 { padding-left: 5px; background: none; font-weight: 400; color: var(--ink-3); }
+.p-r4-iss.is-re { padding-left: 5px; background: none; font-weight: 400; color: var(--ink-2); }
+.p-r4-iss.is-re.s-failed { background: var(--bad-soft); color: var(--ink); }
+.p-r4-iss.is-re.is-past { background: none; border-color: transparent; color: var(--ink-2); }      /* settled since: history */
+.p-r4-iss.is-thread, .p-r4-iss.is-picked, .p-r4-sess.is-picked { outline: 1.5px solid var(--gray-11); outline-offset: 1px; }
+.p-r4-iid { font-variant-numeric: tabular-nums; }
+.p-r4-mk { display: inline-block; flex: none; width: 7px; height: 7px; border: 0 solid var(--gray-10); border-radius: 2px; background: var(--gray-10); }
+.p-r4-mk.is-p0 { width: 11px; height: 11px; }
+.p-r4-mk.is-p2 { width: 5px; height: 5px; border-radius: 50%; background: var(--gray-8); }
+.p-r4-mk.s-done { background: var(--ok); border-color: var(--ok); }
+.p-r4-mk.s-warn { background: var(--warn); border-color: var(--warn); }
+.p-r4-mk.s-failed { background: var(--bad); border-color: var(--bad); }
+.p-r4-mk.is-hollow { background: none; border-width: 1.5px; }
+.p-r4-tick { display: inline-block; flex: none; width: 5px; height: 9px; margin: 0 2px 2px 1px; border: solid var(--ok); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.p-r4-tick.is-p2 { border-color: var(--gray-9); }
+.p-r4-grp { display: contents; }                       /* a group's label and its chips flow with the others */
+.p-r4-gl { margin-left: 10px; font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); white-space: nowrap; }
+.p-r4-grp:first-child > .p-r4-gl { margin-left: 0; }
+.p-r4-threads { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.p-r4-threads path { fill: none; stroke: var(--ink-2); stroke-width: 1.25; }
+.p-r4-threads circle { fill: var(--ink); }
+.p-r4-key { margin-top: 12px; padding-top: 2px; border-top: 1px solid var(--line-2); }
+.p-r4-key .ng-key + .ng-key { margin-top: 5px; }
+
+/* the card of an opened session or issue */
+.p-r4-card { position: relative; z-index: 1; grid-column: 2 / 5; min-width: 0; margin: 6px 0 3px; padding: 11px 14px 13px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--panel-2); }
+.p-r4-sightbox > .p-r4-card { margin-top: 14px; }
+.p-r4-card-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.p-r4-card-h .p-r4-sid { font-size: var(--text-3); font-weight: 600; }
+.p-r4-card-who { color: var(--ink-2); font-size: var(--text-3); }
+.p-r4-card-title { min-width: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.p-r4-card-t { margin: 7px 0 0; color: var(--ink-2); font-size: var(--text-3); }
+.p-r4-card .ng-facts div { background: var(--panel); }
+.p-r4-card .ng-facts dd { font-size: var(--text-3); }
+.p-r4-card .ng-facts .is-mono dd { font-family: var(--mono); font-size: var(--text-2); font-weight: 500; line-height: 1.65; }
+.p-r4-card .ng-facts .is-bad dd { color: var(--bad-text); }
+.p-r4-card-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 10px; color: var(--ink-2); font-size: var(--text-2); }
+.p-r4-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.p-r4-life { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 0; padding: 0; list-style: none; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-2); }
+.p-r4-life li { position: relative; display: inline-flex; align-items: center; gap: 7px; }
+.p-r4-life li + li::before { content: ""; position: absolute; left: -17px; top: 50%; width: 12px; height: 1px; background: var(--line-strong); }
+
+/* ----- who sees what ----- */
+.p-r4-sight { min-width: 720px; }
+.p-r4-sight th, .p-r4-sight td { padding-top: 5px; padding-bottom: 5px; vertical-align: middle; }
+.p-r4-sight thead th { vertical-align: bottom; }
+.p-r4-sight tbody th { font-family: var(--mono); font-size: var(--text-2); white-space: nowrap; }
+.p-r4-sight tbody th span { margin-left: 9px; font-family: var(--sans); color: var(--ink-3); }
+.p-r4-sight .p-r4-sc { width: 104px; text-align: center; }
+.p-r4-role { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.p-r4-rshort { display: none; }
+.p-r4-rsub { display: block; margin-top: 2px; font-size: var(--text-1); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.p-r4-sc.is-off { opacity: .45; }
+.p-r4-sc.is-lit { background: var(--info-soft); box-shadow: inset 1px 0 0 var(--info-line), inset -1px 0 0 var(--info-line); }
+thead .p-r4-sc.is-lit { box-shadow: inset 1px 0 0 var(--info-line), inset -1px 0 0 var(--info-line), inset 0 1px 0 var(--info-line); }
+thead .p-r4-sc.is-lit .p-r4-role, thead .p-r4-sc.is-lit .p-r4-rsub { color: var(--info-text); }
+.p-r4-see { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
+.p-r4-see.is-r { background: var(--ink); }
+.p-r4-see.is-w { background: var(--ink); outline: 1.5px solid var(--ink); outline-offset: 2px; }
+.p-r4-see.is-p { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); box-shadow: inset 0 0 0 1px var(--ink-2); }
+.p-r4-see.is-n { width: 3px; height: 3px; background: var(--gray-7); }
+.p-r4-sight sup { margin-left: 3px; font-family: var(--mono); font-size: var(--text-1); line-height: 0; color: var(--ink-3); }
+.p-r4-why { color: var(--ink-3); font-size: var(--text-2); }
+.p-r4-sightbox .ng-key .p-r4-see.is-w { margin: 0 3px; }
+
+/* ----- the freeze strip ----- */
+.p-r4-freeze { margin-top: 28px; }
+.p-r4-th { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.p-r4-cond { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 9px 11px 10px; border: 1px solid var(--line-2); border-radius: var(--radius-s); background: var(--panel-2); }
+.p-r4-cond.is-ledger { background: none; border-color: var(--line-strong); }      /* no program vouches for it: an outline */
+.p-r4-vouch { display: flex; align-items: center; gap: 5px; min-height: 18px; }
+.p-r4-cl { font-size: var(--text-3); font-weight: 600; line-height: 1.3; color: var(--ink); }
+.p-r4-cond.is-ledger > .p-r4-cl { font-weight: 500; color: var(--ink-2); }
+.p-r4-cv { margin-top: auto; padding: 0; text-align: left; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.p-r4-cond.is-met > .p-r4-cv { color: var(--ok-text); }
+.p-r4-fz { margin-top: 10px; }
+.p-r4-fz tbody th { white-space: nowrap; }
+.p-r4-fz th .ng-sq { margin-right: 9px; }
+.p-r4-hash { font-family: var(--mono); font-size: var(--text-2); }
+.p-r4-fz .is-old .p-r4-hash { color: var(--ink-3); text-decoration: line-through; }
+.p-r4-fz .is-old td { color: var(--ink-3); }
+
+@media (max-width: 1000px) {
+  .p-r4-th { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .p-r4-row { grid-template-columns: 50px minmax(0, 1.5fr) minmax(0, 1fr) 124px; column-gap: 12px; }
+}
+@media (max-width: 640px) {                                /* a phone: a round is a block, its sessions one under the other */
+  .p-r4 { --p-r4-bk: 50px; }
+  .p-r4-head { display: none; }
+  .p-r4-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; padding: 9px 0; }
+  .p-r4-rn { grid-column: 1; grid-row: 1; flex-direction: row; align-items: baseline; gap: 9px; padding: 0; }
+  .p-r4-rn b::before { content: "Round "; }
+  .p-r4-rn b { white-space: nowrap; }
+  .p-r4-count { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+  .p-r4-count b { font-size: var(--text-5); }
+  .p-r4-fault { text-align: right; }
+  .p-r4-lane { display: block; grid-column: 1 / -1; min-width: 0; }
+  .p-r4-lr { min-height: 0; padding: 1px 0 4px 28px; }      /* what a session re-tested, under it */
+  .p-r4-lr:empty { display: none; }
+  .p-r4-card { grid-column: 1 / -1; padding: 10px 11px 12px; }
+  .p-r4-bk { margin-left: 6px; }
+  .p-r4-bk b { left: 14px; font-size: var(--text-1); }
+  .p-r4-th { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p-r4-life li + li::before { display: none; }
+  /* who sees what: the letters alone, no reasons, so the matrix fits the window */
+  .p-r4-sight { min-width: 0; }
+  .p-r4-sight thead th:first-child { white-space: normal; }
+  .p-r4-sight .p-r4-sc { width: 37px; padding-left: 2px; padding-right: 2px; letter-spacing: 0; }
+  .p-r4-sight tbody th { white-space: normal; overflow-wrap: anywhere; font-size: var(--text-1); }
+  .p-r4-sight tbody th span { display: block; margin-left: 0; }
+  .p-r4-whyh, .p-r4-why, .p-r4-rsub, .p-r4-rname { display: none; }
+  .p-r4-rshort { display: inline; }
+}

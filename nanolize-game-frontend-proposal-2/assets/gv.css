@@ -1,0 +1,37 @@
+/* The game views: what they share. Colours only by the theme's names; a canvas paints the game in its own colours. */
+.gv-fig { margin: 0; min-width: 0; }
+.gv-cv { display: block; width: 100%; aspect-ratio: 3 / 2; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg); }
+.gv-cap { padding: 6px 2px 0; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); line-height: 1.45; }
+.gv-cap.is-other { color: var(--ink); }
+.gv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.gv-strip { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 14px; }
+.gv-strip-c { min-width: 0; }
+.gv-strip-h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--text-3); color: var(--ink-2); min-height: 24px; }
+.gv-strip-h b { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+.gv-strip-h span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-ref { margin-left: auto; font-family: var(--mono); font-size: var(--text-1); letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
+.gv-strip-f { margin-top: 6px; min-height: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.gv-effect { font-family: var(--mono); font-size: var(--text-2); color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+@media (max-width: 620px) { .gv-pair, .gv-strip { grid-template-columns: 1fr; } }
+/* a picture slot: the run's page in a frame, or a canvas of the contract painter */
+.gv-box { position: relative; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.gv-box .gv-cv { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+.hs-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; pointer-events: none; background: var(--bg); }
+.gv-lack { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 96px; padding: 14px 16px; border: 1px dashed var(--gray-8); border-radius: 10px; color: var(--ink-3); }
+.gv-lack p { margin: 0; font-size: var(--text-3); line-height: 1.5; max-width: 46em; }
+/* a comparison: its replays in a row, their scores under it */
+.gv-cmp { display: grid; gap: 14px; }
+.gv-strip-c.is-picked .gv-box { border-color: var(--ink-3); }
+.gv-strip-c { cursor: pointer; }
+.gv-score { margin-top: 2px; }
+.sc { position: relative; width: 100%; min-height: 40px; }
+.sc-cv { display: block; }
+.sc-head { position: absolute; top: 0; width: 1px; background: var(--info); pointer-events: none; }
+/* the game in words (R1) and as a trace (R2), where a picture will stand later */
+.sw { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 18px; overflow: hidden; }
+.sw-card { position: relative; display: inline-flex; align-items: baseline; gap: 10px; padding: 7px 12px 9px; border: 1px dashed var(--gray-8); border-radius: 9px; color: var(--ink-3); font-size: var(--text-3); }
+.sw-card b { font-family: var(--mono); font-weight: 500; } .sw-card i { font-style: normal; font-family: var(--mono); font-size: var(--text-1); }
+.sw-card u { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--ink-2) calc(var(--f) * 100%), var(--line-2) 0); }
+.sw-card.is-part, .sw-card.is-done { border-style: solid; border-color: var(--line-strong); color: var(--ink-2); } .sw-card.is-done b { color: var(--ink); }
+.sw.is-small { gap: 3px; padding: 6px; } .sw.is-small .sw-card { padding: 1px 5px 4px; font-size: 9px; gap: 4px; border-radius: 5px; } .sw.is-small .sw-card i { display: none; } .sw.is-small .sw-card u { left: 5px; right: 5px; bottom: 2px; height: 1px; }
+.sw-trace { position: absolute; inset: 0; display: flex; align-items: center; padding: 14px 16px; } .sw-trace .sc { flex: 1; } .sw-trace.is-small { padding: 6px; }

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize game frontend, design proposal: the detailed page, replaying a dry run.">
+<title>nanolize game · detailed progress (dry run)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 1.5 21 21'%3E%3Crect x='1.5' y='1.5' width='21' height='21' rx='4.4' fill='%23050607'/%3E%3Cpath d='M4.5 20V4h3.9l2.6 3.7v5.9L8.4 9.9V20z' fill='%2376B900'/%3E%3Cpath d='M13 10.4l2.6 3.7V4h3.9v16h-3.9L13 16.3z' fill='%23ECEEF0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/theme-assets.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="assets/ng.css">
+<link rel="stylesheet" href="assets/detail.css">
+<link rel="stylesheet" href="assets/panels/s01.css"><link rel="stylesheet" href="assets/panels/r0.css"><link rel="stylesheet" href="assets/panels/r1.css"><link rel="stylesheet" href="assets/panels/r2.css">
+<link rel="stylesheet" href="assets/gv.css"><link rel="stylesheet" href="assets/gv/r1.css"><link rel="stylesheet" href="assets/gv/r2.css"><link rel="stylesheet" href="assets/gv/r3.css"><link rel="stylesheet" href="assets/gv/r4.css"><link rel="stylesheet" href="assets/gv/r5.css"><link rel="stylesheet" href="assets/gv/r6.css">
+<link rel="stylesheet" href="assets/panels/r3.css"><link rel="stylesheet" href="assets/panels/r4.css"><link rel="stylesheet" href="assets/panels/r5.css"><link rel="stylesheet" href="assets/panels/r6.css">
+</head>
+<body>
+<div class="ng-wrap">
+  <div class="ng-masthead">
+    <span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span>
+    <span class="ng-masthead-tag">Detailed progress</span>
+    <a class="ng-button ng-end" id="overview">Overview</a>
+  </div>
+  <header class="ng-head">
+    <div><h1 id="title"></h1><p class="dt-sub" id="sub"></p></div>
+    <div class="ng-meta"><span class="ng-pill" id="pill"></span><span id="msn"></span><span class="ng-num" id="ran"></span></div>
+  </header>
+
+  <section class="ng-card" aria-label="Where the run is now">
+    <div class="ng-now" id="now"><span class="ng-who" id="who"></span><div><p class="ng-now-line" id="now-line"></p><p class="ng-now-sub" id="now-sub"></p></div></div>
+    <dl class="ng-facts" id="facts"></dl>
+    <ol class="ng-miles" id="miles"></ol>
+  </section>
+
+  <section class="ng-card" aria-label="Making of">
+    <div class="ng-card-head"><h2>Making of</h2><p class="ng-note">The game as it stood when each milestone ended, from R1 on: one seed, one moment. The frame of the milestone at work follows the run; a frame plays under the pointer and opens its stage.</p></div>
+    <div class="mk-strip" data-scrolls id="making"></div>
+  </section>
+
+  <section class="ng-card" aria-label="Run flow">
+    <div class="ng-card-head"><h2>Flow</h2><p class="ng-note">A row is a lap: a new one only when the run goes back (a re-freeze after a kernel fault, a resume after BLOCKED). A refused gate is a knock, not a lap.</p></div>
+    <div class="ng-flow-scroll" data-scrolls id="flow"></div>
+  </section>
+
+  <section class="ng-card" aria-label="Activity">
+    <div class="ng-card-head"><h2>Activity</h2><p class="ng-note">The run on its clock. Sessions that ran at the same time are stacked.</p><div class="ng-seg ng-end" id="spans"></div></div>
+    <div class="dt-activity" data-scrolls id="activity"></div>
+    <ul class="ng-key"><li><i class="dt-k dt-k-ok"></i>gate passed</li><li><i class="dt-k dt-k-bad"></i>gate refused</li><li><i class="dt-k dt-k-commit"></i>commit</li><li><i class="dt-k dt-k-stop"></i>pulled back</li><li><i class="dt-k dt-k-guard"></i>clean-room refusal</li><li><i class="dt-k dt-k-freeze"></i>freeze</li><li>V verifier · P player · A auditor · X adversary</li></ul>
+  </section>
+
+  <div class="dt-pick"><span class="ng-label">Stage detail</span><div class="ng-seg" id="picker"></div><span class="dt-following" id="following">follows the run</span><button type="button" class="ng-text-button" id="follow" hidden>follow the run again</button></div>
+  <section id="stage"></section>
+</div>
+<script src="assets/boot.js"></script>
+<script src="assets/fold.js"></script>
+<script src="assets/stage.js"></script>
+<script src="assets/host.js"></script><script src="assets/score.js"></script><script src="assets/gv.js"></script><script src="assets/screen.js"></script><script src="assets/making.js"></script>
+<script src="assets/boot-data.js"></script>
+<script src="assets/panels/s01.js"></script><script src="assets/panels/r0.js"></script><script src="assets/panels/r1.js"></script><script src="assets/panels/r2.js"></script>
+<script src="assets/panels/r3.js"></script><script src="assets/panels/r4.js"></script><script src="assets/panels/r5.js"></script><script src="assets/panels/r6.js"></script>
+<script src="assets/gv/r1.js"></script><script src="assets/gv/r2.js"></script><script src="assets/gv/r3.js"></script><script src="assets/gv/r4.js"></script><script src="assets/gv/r5.js"></script><script src="assets/gv/r6.js"></script>
+<script src="assets/player.js"></script>
+<script src="assets/detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+/* r5 on screen: the same seed, one level lower */
+.gv-r5-sub { flex-wrap: wrap; row-gap: 6px; }
+.gv-r5-sub .ng-label { flex: 0 1 auto; }
+.gv-r5-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-left: auto; }
+.gv-r5-follow[hidden] { display: none; }
+/* the elements: a dot of its state, the id, where its line stands, its name */
+.gv-r5-chips { display: grid; grid-template-columns: repeat(var(--n, 12), minmax(0, 1fr)); gap: 6px; }
+.gv-r5-chip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; align-content: start; gap: 1px 5px; min-width: 0; padding: 5px 7px 6px; }
+.gv-r5-chip b { font-family: var(--mono); font-size: var(--text-2); font-weight: 600; }
+.gv-r5-chip-l { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-2); }
+.gv-r5-chip-n { grid-column: 1 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--text-1); line-height: 1.3; text-align: left; overflow-wrap: anywhere; color: var(--ink-3); }
+.gv-r5-body { margin-top: 16px; min-width: 0; }
+/* the line over the picture: the element, its situation and strategy pairs (or the level and the seed of a whole match) */
+.gv-r5-what { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 12px; font-size: var(--text-3); color: var(--ink-2); }
+.gv-r5-what > b { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+.gv-r5-name { font-weight: 600; color: var(--ink); }
+.gv-r5-scene { min-width: 0; }
+.gv-r5-scene i { margin-right: 8px; font-style: normal; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.gv-r5-strat { display: inline-flex; align-items: baseline; gap: 7px; margin-left: auto; }
+.gv-r5-strat code { color: var(--ink); }
+.gv-r5-seed { margin-left: auto; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.gv-r5-lv1 { font-family: var(--mono); font-size: var(--text-2); font-weight: 600; color: var(--ink); }
+.gv-r5-pv { display: inline-flex; }
+/* the strip: a rule under the cell where the kernel's line stands */
+.gv-r5-strip .gv-strip-c { padding-bottom: 7px; border-bottom: 2px solid transparent; }
+.gv-r5-strip .gv-strip-c.gv-r5-line { border-bottom-color: var(--ok); }
+.gv-r5-two { max-width: calc((100% - 28px) / 3 * 2 + 14px); }
+.gv-r5-linew { margin-left: auto; font-family: var(--mono); font-size: var(--text-1); font-weight: 500; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ok-text); }
+.gv-r5-lab { margin: 14px 0 6px; }
+.gv-r5-lab:first-of-type { margin-top: 0; }
+.gv-r5-try { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); }
+/* two whole matches, and where in the match their rule states part */
+.gv-r5-whole .gv-pair, .gv-r5-whole .gv-r5-what, .gv-r5-part { max-width: 1040px; }
+.gv-r5-part { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-2); }
+.gv-r5-part b { font-weight: 600; color: var(--ink); }
+.gv-r5-whole .gv-cap { display: grid; gap: 1px; }
+.gv-r5-out { min-height: 1.45em; font-weight: 600; color: var(--ink); }
+.gv-r5-bar-m[hidden] { display: none; }
+.gv-r5-bar { position: relative; flex: 1 1 180px; height: 4px; border-radius: 2px; background: var(--gray-a4); }
+.gv-r5-bar-f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: var(--gray-9); }
+.gv-r5-bar-m { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+.gv-r5-part-e { color: var(--ink-3); }
+/* under the picture: who moved the line, and what the picture is */
+.gv-r5-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 10px; }
+.gv-r5-state { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; font-size: var(--text-3); color: var(--ink-2); }
+.gv-r5-state:empty { display: none; }
+.gv-r5-flag { color: var(--warn-text); }
+.gv-r5-note { margin: 0 0 0 auto; font-size: var(--text-1); color: var(--ink-3); }
+@media (max-width: 1240px) { .gv-r5-chips { grid-template-columns: repeat(var(--n2, 6), minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+  .gv-r5-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .gv-r5-chip-n { display: none; }
+  .gv-r5-two { max-width: none; }
+  .gv-r5-strat, .gv-r5-note { margin-left: 0; }
+}
+@media (max-width: 360px) { .gv-r5-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
