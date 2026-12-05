@@ -90,7 +90,7 @@
     for (const id in v.elements) {
       const el = v.elements[id], def = EL[id], ref = idx(def, def.reference), pairs = rec.pairs[id]; el.ref = def.reference; el.status = {};
       def.levels.forEach((l, k) => { if (k >= ref) return; const rows = Object.values(el.cells).filter(c => c.level === l.id);
-        const planned = pairs.length; total += planned; rows.forEach(r => { twins += r.n || 0; if (r.verdict === 'equivalent' || r.verdict === 'effect' || (r.verdict === 'uncertain' && r.look === 3)) decided++; });
+        const planned = pairs.length; total += planned; rows.forEach(r => { twins += r.n || 0; if (pairs.includes(r.policy) && (r.verdict === 'equivalent' || r.verdict === 'effect' || (r.verdict === 'uncertain' && r.look === 3))) decided++; });
         let s = 'norun';
         if (!planned) s = 'uncovered';
         else if (rows.some(r => r.verdict === 'void')) s = 'void';

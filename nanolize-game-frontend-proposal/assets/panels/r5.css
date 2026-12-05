@@ -1,1 +1,254 @@
-/* r5: not written yet */
+/* R5 · Boundary experiments and validation: the steps, the ladders, the δ band, the four locks.
+   Colours only by the theme's names. A state is a colour; an effect is a crisp form in the ink colour. */
+
+/* ------------------------------ the eight steps, the amendment ------------------------------ */
+.p-r5-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.p-r5-steps.ng-miles { flex: 1 1 auto; margin: 0; padding: 0; border: 0; }
+.p-r5-steps .ng-mile.s-active { color: var(--info-text); font-weight: 600; }
+.p-r5-amend { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 12px 0 0; padding: 7px 12px; border-left: 2px solid var(--warn);
+  border-radius: 0 7px 7px 0; background: var(--gray-a2); font-size: var(--text-3); color: var(--ink-2); }
+.p-r5-amend b { font-weight: 600; white-space: nowrap; color: var(--warn-text); }
+.p-r5-amend-n { font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+
+/* ------------------------------ the header line of counts ------------------------------ */
+.p-r5-hint { margin-left: auto; font-size: var(--text-2); color: var(--ink-3); }
+.p-r5-counts { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 0 0 14px; }
+.p-r5-count { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.p-r5-count b { font-family: var(--mono); font-size: var(--text-5); font-weight: 500; letter-spacing: var(--tracking-small); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.p-r5-count b i { font-style: normal; font-weight: 400; color: var(--ink-3); }
+
+/* ------------------------------ the ladders ------------------------------
+   One grid for every row: the name, three rungs each behind a gutter that can hold the line, the tail. */
+.p-r5-ladder { --name: 196px; --tail: 186px; min-width: 900px; padding-bottom: 2px; }
+.p-r5-axis, .p-r5-dim, .p-r5-row { display: grid; grid-template-columns: var(--name) repeat(3, 15px minmax(0, 1fr)) var(--tail); }
+.p-r5-axis { align-items: center; }
+.p-r5-axis-a { grid-column: 3 / 8; display: flex; align-items: center; gap: 10px; }
+.p-r5-axis-a i { position: relative; flex: 1; height: 1px; background: var(--line); }
+.p-r5-axis-a i::after { content: ""; position: absolute; right: -1px; top: -3.5px; border: 4px solid transparent; border-right: 0; border-left: 6px solid var(--gray-8); }
+.p-r5-axis-t { grid-column: 8; display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 8px; padding-left: 16px; }
+.p-r5-axis-t .ng-label:last-child { text-align: center; }
+.p-r5-dim > .ng-label { grid-column: 1; grid-row: 1; margin: 12px 0 2px; color: var(--ink-2); }
+.p-r5-rule { grid-column: 1 / -1; grid-row: 1; align-self: start; height: 1px; margin-top: 5px; background: var(--line-2); }
+.p-r5-name { grid-column: 1; grid-row: 1; align-self: center; min-width: 0; padding: 4px 12px 4px 0; line-height: 1.3; }
+.p-r5-id { margin-right: 8px; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.p-r5-el { font-size: var(--text-3); font-weight: 500; color: var(--ink); }
+.p-r5-flags { display: flex; flex-direction: column; gap: 1px; margin-top: 3px; white-space: nowrap; font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--tracking-small); }
+.p-r5-flag { display: inline-flex; align-items: center; gap: 7px; }
+.p-r5-flag.is-decl { color: var(--warn-text); }
+.p-r5-flag.is-decl::before { content: ""; flex: none; width: 0; height: 11px; margin: 0 2px 0 3px; border-left: 2px dashed var(--warn); }
+.p-r5-flag.is-refused { color: var(--bad-text); }
+.p-r5-flag .ng-diamond { width: 8px; height: 8px; }
+
+/* a rung: a level. A lowered level is a box with its bars; the reference is hollow. */
+.p-r5-rung { grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) 40%; align-items: center; gap: 4px 10px; min-width: 0; margin: 2px 0; padding: 4px 9px;
+  border: 1px solid var(--line-2); border-radius: 7px; background: var(--gray-a2); color: var(--ink); font: inherit; text-align: left; }
+button.p-r5-rung { cursor: pointer; }
+button.p-r5-rung:hover { border-color: var(--gray-9); }
+button.p-r5-rung[aria-pressed="true"] { outline: 1.5px solid var(--gray-11); outline-offset: 2px; }
+.p-r5-rung-t { display: block; min-width: 0; }
+.p-r5-lv { display: block; font-size: var(--text-2); line-height: 1.25; overflow-wrap: anywhere; }
+.p-r5-lv i { margin-right: 6px; font-family: var(--mono); font-style: normal; color: var(--ink-3); }
+.p-r5-word { display: block; font-family: var(--mono); font-size: var(--text-1); line-height: 1.3; letter-spacing: var(--tracking-small); color: var(--ink-3); }
+.p-r5-rung.is-eq { background: var(--ok-soft); border-color: var(--ok-line); }
+.p-r5-rung.is-eq .p-r5-word { color: var(--ok-text); }
+.p-r5-rung.is-eq.is-kept { border-color: var(--green-8); }
+.p-r5-rung.is-effect { background: none; border-color: var(--gray-7); border-radius: 3px; }
+.p-r5-rung.is-effect .p-r5-word { color: var(--ink); }
+.p-r5-rung.is-unc { background: var(--warn-soft); border-color: var(--warn-line); }
+.p-r5-rung.is-unc .p-r5-word { color: var(--warn-text); }
+.p-r5-rung.is-void { background: var(--bad-soft); border-color: var(--bad-line); }
+.p-r5-rung.is-void .p-r5-word { color: var(--bad-text); }
+.p-r5-rung.is-measuring { background: var(--info-soft); border-color: var(--info-line); }
+.p-r5-rung.is-measuring .p-r5-word { color: var(--info-text); }
+.p-r5-rung.is-partial .p-r5-word { color: var(--ink-2); }
+.p-r5-rung.is-norun, .p-r5-rung.is-uncovered { background: none; border-style: dashed; border-color: var(--line); }
+.p-r5-rung.is-uncovered { grid-template-columns: minmax(0, 1fr); }
+.p-r5-rung.is-uncovered .p-r5-lv { color: var(--ink-2); }
+.p-r5-rung.is-uncovered .p-r5-word { color: var(--warn-text); }
+.p-r5-rung.is-passed { border-style: dashed; }
+.p-r5-rung.is-unreach { background-image: repeating-linear-gradient(135deg, var(--ok-line) 0 1px, transparent 1px 7px); }
+.p-r5-rung.is-unreach .p-r5-bars { opacity: .75; }
+.p-r5-rung.is-soft { opacity: .62; }
+.p-r5-rung.is-ref { grid-template-columns: minmax(0, 1fr); padding: 4px 15px; border-radius: 22px; background: none; border-color: var(--gray-7); }
+.p-r5-rung.is-ref.is-kept .p-r5-word { color: var(--ink-2); }
+.p-r5-rung.is-ref.is-soft { opacity: 1; border-style: dashed; border-color: var(--line); }
+.p-r5-rung.is-ref.is-soft .p-r5-lv { color: var(--ink-3); }
+.p-r5-gap { grid-column: 4 / 6; grid-row: 1; align-self: center; height: 0; margin: 0 2px; border-top: 1px dashed var(--line-2); }
+
+/* a bar: one paired strategy. Its colour and form say the verdict, its fill the matches run of the registered maximum.
+   A decided cell is solid over its whole length (the brighter part is what was run before it stopped). */
+.p-r5-bars { display: flex; flex-direction: column; min-width: 0; }
+.p-r5-barw { display: block; padding: 1.5px 0; }
+.p-r5-barw.is-adv { margin-top: 3px; }
+.p-r5-bar { position: relative; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--gray-a4); }
+.p-r5-bar > b { position: absolute; left: 0; top: 0; bottom: 0; width: var(--f, 0%); background: var(--gray-9); }
+.p-r5-bar.v-eq { background: var(--green-8); }
+.p-r5-bar.v-eq > b { background: var(--ok); }
+.p-r5-bar.v-effect { border-radius: 0; background: var(--gray-10); }
+.p-r5-bar.v-effect > b { background: var(--ink); }
+.p-r5-bar.v-unc { background: var(--warn); }
+.p-r5-bar.v-unc > b, .p-r5-bar.v-open > b { background: var(--warn); }
+.p-r5-bar.v-measuring { background: var(--info-line); animation: p-r5-beat 1.4s ease-in-out infinite; }
+.p-r5-bar.v-measuring > b { background: var(--info); }
+.p-r5-bar.v-void { background: none; border: 1px solid var(--bad); }
+.p-r5-bar.v-void > b, .p-r5-bar.v-norun > b { display: none; }
+.p-r5-bar.v-norun { background: none; border: 1px dashed var(--gray-8); }
+@keyframes p-r5-beat { 50% { opacity: .55; } }
+
+/* the boundary line: in the gutter at the coarse edge of the rung the kernel keeps. A strong mark in every row,
+   joined down the rows by a thin line (a jog at the top of a row whose line stands elsewhere than the row above). */
+.p-r5-mark { position: relative; grid-row: 1 / span 2; justify-self: center; width: 1px; background: var(--gray-10); }
+.p-r5-mark::after { content: ""; position: absolute; left: -1px; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+.p-r5-dim .p-r5-mark { grid-row: 1; }
+.p-r5-mark.is-thin::after { display: none; }
+.p-r5-jog { grid-row: 1; align-self: start; height: 1px; margin: 0 7px; background: var(--gray-10); }
+.p-r5-decl { grid-row: 1 / span 2; justify-self: start; width: 0; margin: 6px 0 6px 6px; border-left: 2px dashed var(--warn); }
+.p-r5-raise { grid-row: 2; display: flex; align-items: center; gap: 7px; min-width: 0; margin: -1px 8px 5px 7px; font-family: var(--mono); font-size: var(--text-1);
+  letter-spacing: var(--tracking-small); white-space: nowrap; color: var(--ink); }
+.p-r5-raise::before { content: ""; flex: none; height: 12px; margin-left: -1px; border-left: 3px dotted var(--gray-10); }
+.p-r5-raise i { flex: 1 1 10px; min-width: 6px; border-top: 1px dashed var(--gray-10); }
+.p-r5-raise::after { content: ""; flex: none; margin-left: -7px; border: 4px solid transparent; border-right: 0; border-left: 7px solid var(--ink); }
+
+/* the tail: class and basis, visibility */
+.p-r5-tail { grid-column: 8; grid-row: 1; align-self: center; display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px; align-items: center; gap: 8px; padding-left: 16px; }
+.p-r5-cls { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--gray-10); border-radius: 50%; font-family: var(--mono); font-size: var(--text-1); font-weight: 600; color: var(--ink); }
+.p-r5-cls.is-d { border-color: var(--ok); color: var(--ok-text); }
+.p-r5-cls.is-ring { border-color: var(--warn); color: var(--warn-text); }
+.p-r5-basis { min-width: 0; font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--tracking-small); color: var(--ink-2); overflow-wrap: anywhere; }
+.p-r5-tail.is-ring .p-r5-basis { color: var(--warn-text); }
+.p-r5-vis { font-family: var(--mono); font-size: var(--text-2); text-align: center; color: var(--ink); }
+
+/* the legend: only the marks this moment shows */
+.p-r5-key { margin-top: 12px; }
+.p-r5-bar.is-key { display: inline-block; width: 26px; }
+.p-r5-keybox { display: inline-block; width: 22px; height: 11px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.p-r5-keybox.is-unreach { border-color: var(--ok-line); background: var(--ok-soft) repeating-linear-gradient(135deg, var(--ok-line) 0 1px, transparent 1px 5px); }
+.p-r5-keybox.is-soft { border-style: dashed; border-color: var(--line); border-radius: 6px; }
+.p-r5-keyline { display: inline-block; width: 0; height: 12px; margin: 0 3px; border-left: 3px solid var(--ink); }
+.p-r5-keyline.is-decl { border-left: 2px dashed var(--warn); }
+
+/* ------------------------------ the δ band of a chosen rung ------------------------------ */
+.p-r5-band { margin-top: 18px; padding: 14px 16px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.p-r5-band-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
+.p-r5-band-h b { font-size: var(--text-4); font-weight: 600; }
+.p-r5-band-meta { font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.p-r5-band-h .ng-text-button { margin-left: auto; }
+.p-r5-brow { display: grid; grid-template-columns: minmax(150px, 240px) 50px minmax(200px, 1fr) 156px minmax(210px, 300px); align-items: center; border-top: 1px solid var(--line-2); }
+.p-r5-brow.is-head, .p-r5-brow.is-group, .p-r5-brow.is-group + .p-r5-brow { border-top: 0; }
+.p-r5-bname { min-width: 0; padding: 6px 12px 6px 0; font-family: var(--mono); font-size: var(--text-2); color: var(--ink); overflow-wrap: anywhere; }
+.p-r5-brow.is-noise .p-r5-bname { color: var(--ink-2); }
+.p-r5-brow.is-noise .p-r5-bfig span:first-child { color: var(--ink-2); }
+.p-r5-brow.is-group .p-r5-bname { padding: 9px 12px 3px 0; color: var(--ink-2); }
+.p-r5-brow.is-head .p-r5-bname, .p-r5-brow.is-head .p-r5-bverdict, .p-r5-brow.is-head .p-r5-bfig { padding-top: 0; padding-bottom: 2px; color: var(--ink-3); }
+.p-r5-brow .ng-label { font-size: var(--text-1); }
+.p-r5-keep.ng-label { text-transform: none; }
+.p-r5-btag { display: inline-block; margin-left: 8px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font-size: var(--text-1); color: var(--ink-3); }
+.p-r5-lls { display: flex; flex-direction: column; justify-content: center; padding: 6px 0; }
+.p-r5-lls span { height: 15px; font-family: var(--mono); font-size: var(--text-1); line-height: 15px; white-space: nowrap; color: var(--ink-3); }
+.p-r5-lls span.is-last { color: var(--ink-2); }
+.p-r5-lls span.is-live { color: var(--info-text); }
+.p-r5-tracks { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-height: 27px; padding: 6px 0; }
+.p-r5-brow.is-group .p-r5-tracks { min-height: 0; padding: 0; }
+.p-r5-zone { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--ok) 9%, transparent); border-left: 1px dashed var(--ok-line); border-right: 1px dashed var(--ok-line); }
+.p-r5-zero { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px; background: var(--line-strong); }
+.p-r5-ticks { position: relative; height: 18px; }
+.p-r5-ticks span { position: absolute; bottom: 2px; transform: translateX(-50%); font-family: var(--mono); font-size: var(--text-1); line-height: 1.2; color: var(--ink-3); }
+.p-r5-ticks span.is-d { color: var(--ok-text); }
+.p-r5-ticks span.is-edge { left: 0; transform: none; }
+.p-r5-ticks span.is-edge.is-end { left: auto; right: 0; }
+.p-r5-lane { --c: var(--gray-9); position: relative; display: block; height: 15px; opacity: .6; }
+.p-r5-lane.is-last { opacity: 1; }
+.p-r5-lane.v-eq { --c: var(--ok); }
+.p-r5-lane.v-effect { --c: var(--ink); }
+.p-r5-lane.v-unc { --c: var(--warn); }
+.p-r5-wh { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--c); }
+.p-r5-wh::before, .p-r5-wh::after { content: ""; position: absolute; top: -3px; width: 2px; height: 8px; background: var(--c); }
+.p-r5-wh::before { left: 0; }
+.p-r5-wh::after { right: 0; }
+.p-r5-pt { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--panel-2); }
+.p-r5-lane.v-effect .p-r5-pt { border-radius: 0; }
+.p-r5-lane.is-live::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--info-line); }
+.p-r5-lane.is-none::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--line); }
+.p-r5-bverdict { padding: 6px 12px; }
+.p-r5-bfig { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 6px 0; font-family: var(--mono); font-size: var(--text-2); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.p-r5-bfig span:first-child { color: var(--ink); }
+.p-r5-bfig .is-over { color: var(--warn-text); }
+.p-r5-bfig .is-none, .p-r5-bfig span.is-none:first-child { color: var(--ink-3); }
+.p-r5-mbar { --c: var(--gray-9); position: relative; display: block; width: 100%; max-width: 230px; height: 5px; border-radius: 3px; background: var(--gray-a4); }
+.p-r5-mbar > b { position: absolute; left: 0; top: 0; bottom: 0; width: var(--f, 0%); border-radius: 3px; background: var(--c); }
+.p-r5-mbar.v-eq { --c: var(--ok); }
+.p-r5-mbar.v-effect { --c: var(--ink); }
+.p-r5-mbar.v-effect > b { border-radius: 0; }
+.p-r5-mbar.v-unc, .p-r5-mbar.v-open { --c: var(--warn); }
+.p-r5-mtick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+.p-r5-mtick.is-key { position: static; display: inline-block; width: 2px; height: 11px; margin: 0 3px; }
+.p-r5-effect { --st-soft: transparent; --st-line: var(--gray-11); --st-text: var(--ink); }      /* an effect: a finding, in the ink colour */
+.p-r5-band .p-r5-key { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line-2); }
+
+/* ------------------------------ the four locks ------------------------------ */
+.p-r5-locks { display: grid; grid-template-columns: 1.45fr 1.45fr 1fr 1fr; gap: 10px; align-items: start; }
+.p-r5-lock { position: relative; min-width: 0; padding: 12px 13px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--gray-a2); }
+.p-r5-lock::before { content: ""; position: absolute; left: 13px; top: -1px; width: 22px; height: 2px; border-radius: 0 0 2px 2px; background: var(--st); }
+.p-r5-lock.s-pending { background: none; border-style: dashed; border-color: var(--line); }
+.p-r5-lock.s-pending::before { display: none; }
+.p-r5-lock header { display: flex; align-items: center; gap: 8px; }
+.p-r5-lock header b { font-size: var(--text-4); font-weight: 600; }
+.p-r5-lock header .ng-pill { margin-left: auto; }
+.p-r5-lock-n { font-family: var(--mono); font-size: var(--text-1); font-weight: 500; color: var(--st-text); }
+.p-r5-lock-what { margin: 2px 0 0; font-size: var(--text-2); color: var(--ink-3); }
+.p-r5-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.p-r5-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; padding: 7px 0 6px; border-top: 1px solid var(--line-2); font-family: var(--mono); font-size: var(--text-2); color: var(--ink-2); }
+.p-r5-li-n { min-width: 52px; color: var(--ink); }
+.p-r5-li-d { font-variant-numeric: tabular-nums; color: var(--ink); }
+.p-r5-li-p { color: var(--ink-3); overflow-wrap: anywhere; }
+.p-r5-li-x { flex-basis: 100%; font-size: var(--text-1); color: var(--ink-3); }
+.p-r5-li-r { flex-basis: 100%; font-weight: 500; color: var(--ink); }
+.p-r5-li-r::before { content: "→ "; color: var(--ink-3); }
+.p-r5-screen { flex-basis: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 9px; align-items: center; }
+.p-r5-screen > .p-r5-li-x { grid-column: 1 / -1; }
+.p-r5-screen-row { display: contents; }
+.p-r5-screen-row code { color: var(--ink); }
+.p-r5-screen-row i { position: relative; height: 6px; background: var(--gray-a3); }
+.p-r5-screen-row i b { position: absolute; left: 0; top: 0; bottom: 0; width: var(--f, 0%); background: var(--gray-11); }
+.p-r5-screen-row span { font-size: var(--text-1); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.p-r5-plays { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 3px 6px; }
+.p-r5-plays code { padding: 0 6px; border: 1px solid var(--line-2); border-radius: 4px; font-size: var(--text-1); color: var(--ink-3); }
+.p-r5-plays code.is-hit { border-color: var(--gray-11); color: var(--ink); }
+.p-r5-aoh { margin: 8px 0 0; }
+.p-r5-aoh span { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line-2); font-size: var(--text-2); color: var(--ink-2); }
+.p-r5-aoh code { color: var(--ink); font-weight: 600; }
+.p-r5-aoh b { margin-left: auto; font-family: var(--mono); font-size: var(--text-3); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+.p-r5-lock-line { margin: 9px 0 0; font-size: var(--text-2); line-height: 1.45; color: var(--ink-2); }
+.p-r5-lock-line b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+.p-r5-lock-big { margin: 10px 0 0; font-size: var(--text-3); color: var(--ink-2); }
+.p-r5-lock-big b { display: block; font-family: var(--serif); font-weight: var(--serif-display-weight); font-size: var(--text-9); line-height: 1.1; font-variant-numeric: lining-nums; color: var(--ink); }
+
+.p-r5-tip { max-width: 340px; font-family: var(--mono); line-height: 1.5; }
+.p-r5-tip b { margin-bottom: 2px; font-family: var(--sans); }
+
+/* ------------------------------ narrower windows ------------------------------ */
+@media (max-width: 1100px) {
+  .p-r5-locks { grid-template-columns: 1fr 1fr; }
+  .p-r5-brow { grid-template-columns: minmax(130px, 200px) 50px minmax(180px, 1fr) 150px minmax(190px, 250px); }
+}
+@media (max-width: 900px) {
+  .p-r5-ladder { --name: 136px; --tail: 160px; min-width: 1070px; }
+  .p-r5-flags { white-space: normal; }
+  .p-r5-name { position: sticky; left: 0; z-index: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; background: var(--panel); }
+  .p-r5-name > span { display: block; }
+  .p-r5-dim > .ng-label { position: sticky; left: 0; z-index: 2; white-space: nowrap; }
+  .p-r5-hint { display: none; }
+  .p-r5-brow { grid-template-columns: 50px minmax(0, 1fr); grid-template-areas: "name name" "ll tracks" "verdict verdict" "fig fig"; padding: 4px 0; }
+  .p-r5-brow > .p-r5-bname { grid-area: name; padding-bottom: 2px; }
+  .p-r5-brow > .p-r5-lls { grid-area: ll; }
+  .p-r5-brow > .p-r5-tracks, .p-r5-brow > .p-r5-ticks { grid-area: tracks; }
+  .p-r5-brow > .p-r5-bverdict { grid-area: verdict; padding: 4px 0 0; }
+  .p-r5-brow > .p-r5-bfig { grid-area: fig; padding: 5px 0 4px; }
+  .p-r5-brow.is-head > .p-r5-bverdict, .p-r5-brow.is-head > .p-r5-bfig, .p-r5-brow.is-head > .p-r5-bname { display: none; }
+  .p-r5-brow.is-group { padding: 0; }
+}
+@media (max-width: 640px) {
+  .p-r5-locks { grid-template-columns: 1fr; }
+  .p-r5-counts { gap: 10px 24px; }
+  .p-r5-band { padding: 12px 12px 10px; }
+}

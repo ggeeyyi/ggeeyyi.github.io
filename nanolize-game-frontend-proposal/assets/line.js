@@ -109,7 +109,7 @@
     function showCard(h) {
       if (!h) { card.hidden = true; return; } let html = '';
       if (h.rule) { const r = NG.RULE[h.rule], s = v.rules[h.rule], f = v.ruleFlag[h.rule], d = (NG.data.r1 && NG.data.r1.rules && NG.data.r1.rules[h.rule]) || {};
-        html = '<b class="ng-hover-title">' + h.rule + (d.title ? ' · ' + NG.esc(d.title) : '') + '</b><p class="ng-hover-state">' + (f === 'issue' ? 'an open issue names it' : f === 'waived' ? 'waived, with a reason' : WORD[s]) + '</p><p class="ng-hover-text">' + r.category + (r.elements.length ? ' · read by ' + r.elements.join(', ') : ' · no element reads it') + '</p>'; }
+        html = '<b class="ng-hover-title">' + h.rule + '</b>' + (d.text ? '<p class="ng-hover-text ln-rule">' + NG.esc(d.text) + '</p>' : '') + '<p class="ng-hover-state">' + (f === 'issue' ? 'an open issue names it' : f === 'waived' ? 'waived, with a reason' : WORD[s]) + '</p><p class="ng-hover-text">' + r.category + (r.elements.length ? ' · read by ' + r.elements.join(', ') : ' · no element reads it') + '</p>'; }
       else { const e = NG.EL[h.el], el = v.elements[h.el];
         html = '<b class="ng-hover-title">' + e.id + ' · ' + e.name + '</b><p class="ng-hover-state">' + e.dimension + (el.cls ? ' · class ' + el.cls + (el.basis ? ' (' + el.basis + ')' : '') : '') + '</p><dl class="ng-hover-rows">'
           + e.levels.map((l, j) => '<div><dt>' + l.id + ' ' + NG.esc(l.name) + '</dt><dd>' + (l.id === e.reference ? 'the reference' : LV[el.levels[l.id]] || '') + (el.line === l.id ? ' · the line' : '') + '</dd></div>').join('') + '</dl>'

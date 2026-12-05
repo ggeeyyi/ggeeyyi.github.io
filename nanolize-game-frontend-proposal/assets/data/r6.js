@@ -1,1 +1,62 @@
-/* r6: not written yet */
+/* R6 · illustrative content the recording does not hold: for each element, the three texts boundary.json carries at
+   delivery (what the white-box draws, the one sentence given to diffusion) and the play that tests it, or would.
+   Ids, levels and classes are the recording's; `late` names the fields the r6 gate found missing at its first try. */
+window.NG = window.NG || {}; NG.data = NG.data || {};
+NG.data.r6 = {
+  vis: { A: 'anchored', O: 'overlay', H: 'hidden' },
+  visTitle: { A: 'anchored: the player decides by it, so the white-box draws it from the kernel’s geometry and diffusion may not move it',
+    O: 'overlay: the player needs the value, not a shape; a deterministic overlay shows it',
+    H: 'hidden: the rules use it; the player does not see it' },
+  late: { E09: ['whitebox', 'diffusion'] },
+  elements: {
+    E01: { whitebox: 'a circle of the hit radius under every unit',
+      diffusion: 'A soldier in full gear whose body stays inside its round footprint.',
+      play: 'exploit-E01-tip-shot: beams aimed at the tips of the capsule' },
+    E02: { whitebox: 'a 120° arc at the Warden’s front, in the block colour',
+      diffusion: 'A tower shield held forward that covers exactly the drawn arc.',
+      play: 'exploit-E02-flank: attacks from just outside the arc' },
+    E03: { whitebox: 'a band 0.4 m wide along the beam’s path',
+      diffusion: 'A bright lance of light as wide as the band, with a soft glow around it.',
+      play: 'exploit-E03-graze, with every other element at its boundary level' },
+    E04: { whitebox: 'the landing ring from the shot on, and a ball that reaches it after 1.0 s',
+      diffusion: 'A glowing shell that arcs high and trails smoke into the ring.',
+      play: 'exploit-E04-sidestep: steps out of the ring while the shell flies' },
+    E05: { whitebox: 'a wedge that warns during the wind-up and fills for the active window',
+      diffusion: 'The swing itself, frame by frame, between the warning and the hit.',
+      play: 'exploit-E05-bait: draws the wind-up out and steps back in' },
+    E06: { whitebox: 'a countdown over the spawn pad',
+      diffusion: 'A unit that shimmers into place on the pad as the counter ends.',
+      play: 'a push timed to the tick of an enemy respawn; no registered strategy uses the timer' },
+    E07: { whitebox: 'nothing of its own: the unit’s circle moves as the kernel moves it',
+      diffusion: 'Units stagger back from the blast and skid to a stop.',
+      play: 'exploit-E07-knock-off: mortar hits that push units off a node' },
+    E08: { whitebox: 'the units’ circles, which never overlap',
+      diffusion: 'Units that shoulder past each other without merging.',
+      play: 'a longer run of exploit-E08-body-block: at 3,600 twin matches its interval still crosses +δ' },
+    E09: { whitebox: 'a facing tick that snaps to the new direction',
+      diffusion: 'Units that swing round to face their target instead of snapping.',
+      play: 'exploit-E09-circle and exploit-E02-flank: circling a unit to out-turn it' },
+    E10: { whitebox: 'every wall as its exact segments, corners included',
+      diffusion: 'Stone and metal walls whose surface detail stays inside the segments.',
+      play: 'adv-cornercut: fires past wall corners, where a grid cell and the exact segment differ' },
+    E11: { whitebox: 'plateaus as outlined areas; a unit on one shows its longer range ring',
+      diffusion: 'Raised terraces with ramps and cliff edges along the outline.',
+      play: 'exploit-E11-high-ground: fights only from the plateaus' },
+    E12: { whitebox: 'each prism as a triangle, and the beam’s path bent by 30° through it',
+      diffusion: 'Crystal prisms that scatter colour where the beam bends.',
+      play: 'exploit-E12-bank-shot: hits round a wall through a prism' },
+    E13: { whitebox: 'a vision circle round each of the player’s units; nothing is drawn outside the circles',
+      diffusion: 'Mist that thickens towards the edge of every vision circle.',
+      play: 'exploit-E13-ambush: waits just outside the vision radius' },
+    E14: { whitebox: 'nothing: a destroyed unit leaves the arena at once',
+      diffusion: 'The unit collapses and fades over half a second.',
+      play: 'exploit-E14-corpse-screen: shelters behind fresh corpses' }
+  },
+  files: {
+    game: 'the game as one page; it plays at the boundary levels, the reference is a switch',
+    table: 'the boundary for readers: a row per element with its evidence, then what a one-box-per-unit cut would lose',
+    json: 'the same boundary, machine-read: level, class, basis, visibility, evidence, the two texts',
+    retro: 'how the boundary was found: refusals, laps, sessions, matches'
+  },
+  proposed: 'Which levels the built page runs is not machine-read today: a field in dist/game.manifest.json (or window.GAME_DEBUG) naming the active level of every element.'
+};

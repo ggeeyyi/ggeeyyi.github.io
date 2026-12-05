@@ -8,9 +8,9 @@
   NG.esc = esc;
   /* h('div.cls', {attr}, [children | strings]) */
   NG.h = function (sel, attrs, kids) { const [tag, ...cls] = sel.split('.'); const e = document.createElement(tag || 'div'); if (cls.length) e.className = cls.join(' ');
-    if (Array.isArray(attrs) || typeof attrs === 'string' || attrs instanceof Node) { kids = attrs; attrs = null; }
+    if (Array.isArray(attrs) || typeof attrs === 'string' || typeof attrs === 'number' || attrs instanceof Node) { kids = attrs; attrs = null; }
     for (const k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'html') e.innerHTML = attrs[k]; else if (k.startsWith('on')) e[k] = attrs[k]; else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]); }
-    [].concat(kids === undefined || kids === null ? [] : kids).forEach(c => e.append(c instanceof Node ? c : document.createTextNode(String(c)))); return e; };
+    [].concat(kids === undefined || kids === null ? [] : kids).forEach(c => { if (c === null || c === undefined || c === false) return; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }); return e; };
   const WORD = { done: 'passed', active: 'at work', warn: 'blocked here', pending: 'not reached' };
   const DOES = { s01: 'Fix what is being rebuilt and from what: source class, version, mode, scope, and the clean room.',
     r0: 'A bench that can test, build and run experiments.', r1: 'Every rule on a card with its source; every rule-relevant element with a ladder of levels, coarse to reference.',
