@@ -9,7 +9,7 @@
   'use strict';
   const NG = window.NG, RUN = window.NG_RUN; NG.run = RUN; NG.has = k => !!(RUN && RUN.caps && RUN.caps[k]);
   const calm = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]calm=1/.test(location.search);
-  const frames = new Set(), groups = new Set(), KERNEL = ['seed', 'levels', 'policy', 'thing'], FAR = 1e7; let last = 0, on = false;
+  const frames = new Set(), groups = new Set(), KERNEL = ['seed', 'levels', 'policy', 'thing'], FAR = (RUN.match && RUN.match.scan) || 20000;   /* how far a replay is played through unseen, at most */ let last = 0, on = false;
   addEventListener('message', e => { const m = e.data; if (!m || m.ng !== 1 || !m.ev) return; for (const f of frames) if (f.el.contentWindow === e.source) { f.got(m); return; } });
   const url = src => RUN.base + src + (src.includes('?') ? '&' : '?') + 'embed=1';
 
