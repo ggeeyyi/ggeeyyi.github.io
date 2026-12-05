@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const NG = window.NG, rec = NG.rec, MS = rec.milestones, $ = id => document.getElementById(id);
-  const line = NG.mountLine($('sky'));
+  const line = NG.mountLine($('sky'), { screen: new URLSearchParams(location.search).get('pic') !== 'line' });
   const total = MS.reduce((a, m) => a + m.weight, 0); let acc = 0; const ends = MS.map(m => (acc += m.weight) / total * 100);
   // the bar: a tick where each milestone ends (its gate); names under their share
   const bar = $('bar'); ends.slice(0, -1).forEach((at, i) => { const t = document.createElement('i'); t.className = 'ng-bar-tick'; t.style.setProperty('--at', at + '%'); t.dataset.gate = MS[i + 1] ? MS[i].id : ''; bar.append(t); });

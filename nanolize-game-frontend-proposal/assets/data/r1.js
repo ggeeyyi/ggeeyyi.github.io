@@ -8,8 +8,8 @@
   const H = 'high', M = 'medium', L = 'low';
   const RULES = {
     // rules/economy.md
-    'R-001': ['Each side starts with 100 energy.', ['2.1'], H],
-    'R-002': ['A held Prism Node pays 2 energy every second.', ['2.1'], H],
+    'R-001': ['Each side starts with 200 energy.', ['2.1'], H],
+    'R-002': ['A held Prism Node pays 3 energy every second.', ['2.1'], H],
     'R-003': ['A node both sides stand on pays nobody.', ['2.2'], M],
     'R-004': ['A node changes hands after one side alone stands on it for 3 s.', ['2.2'], H],
     'R-005': ['Costs: Lancer 50, Mortar 80, Warden 60 energy.', ['2.3'], H],

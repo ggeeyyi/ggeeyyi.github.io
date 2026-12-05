@@ -2,8 +2,10 @@
    the gate's attempts with their lines word for word) and the registry of panels. A panel draws only its own body. */
 (function () {
   'use strict';
-  const NG = window.NG; NG.panels = {}; NG.data = NG.data || {};
+  const NG = window.NG; NG.panels = {}; NG.gameViews = {}; NG.data = NG.data || {};
   NG.panel = (id, def) => { NG.panels[id] = def; };
+  /* the game itself at this milestone (what is on screen), drawn above the records: same contract as a panel */
+  NG.gameView = (id, def) => { NG.gameViews[id] = def; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   NG.esc = esc;
   /* h('div.cls', {attr}, [children | strings]) */
@@ -40,16 +42,18 @@
 
   /* mount(container) -> show(view, id): draws the stage frame for milestone id and lets its panel draw the body */
   NG.mountStage = function (box) {
-    const st = { id: null, seq: -1, ctx: {} };
+    const st = { id: null, seq: -1, ctx: {}, gctx: {} };
     return function show(v, id, force) {
       const m = NG.msOf(id), state = v.msState[id];
-      if (st.id !== id) { st.id = id; st.seq = -1; st.ctx = { state: {}, redraw: () => show(st.last, st.id, true) }; box.innerHTML = '';
-        box.className = 'ng-detail s-' + state; st.head = NG.h('div.ng-detail-h'); st.does = NG.h('p.ng-does', DOES[id]); st.body = NG.h('div.ng-stage-body.p-' + id); st.gate = NG.h('div.ng-stage-gate');
-        box.append(st.head, st.does, st.body, st.gate); }
+      if (st.id !== id) { st.id = id; st.seq = -1; st.ctx = { state: {}, redraw: () => show(st.last, st.id, true) }; st.gctx = { state: {}, redraw: () => show(st.last, st.id, true) }; box.innerHTML = '';
+        box.className = 'ng-detail s-' + state; st.head = NG.h('div.ng-detail-h'); st.does = NG.h('p.ng-does', DOES[id]); st.game = NG.h('div.ng-stage-game.gv-' + id); st.body = NG.h('div.ng-stage-body.p-' + id); st.gate = NG.h('div.ng-stage-gate');
+        box.append(st.head, st.does, st.game, st.body, st.gate); }
       st.last = v; if (!force && st.seq === v.seq) return; st.seq = v.seq;
       box.className = 'ng-detail s-' + state;
       st.head.innerHTML = '<span class="ng-detail-n">' + m.name + '</span><h2>' + m.title + '</h2><span class="ng-pill s-' + state + ' ng-end">' + WORD[state] + '</span>';
-      const p = NG.panels[id];
+      const p = NG.panels[id], gw = NG.gameViews[id];
+      if (state === 'pending') { st.game.innerHTML = ''; st.gctx.drawn = false; }
+      else if (gw) { st.gctx.first = !st.gctx.drawn; st.gctx.drawn = true; try { gw.render(st.game, v, st.gctx); } catch (err) { st.game.innerHTML = '<p class="ng-stage-empty">This view failed: ' + esc(err.message) + '</p>'; console.error(err); } }
       if (state === 'pending') { st.body.innerHTML = '<p class="ng-stage-empty">Not reached yet at this moment of the run.</p>'; st.ctx.drawn = false; }
       else if (p) { if (!st.ctx.drawn) st.body.innerHTML = ''; st.ctx.first = !st.ctx.drawn; st.ctx.drawn = true; try { p.render(st.body, v, st.ctx); } catch (err) { st.body.innerHTML = '<p class="ng-stage-empty">This panel failed: ' + esc(err.message) + '</p>'; console.error(err); } }
       else st.body.innerHTML = '<p class="ng-stage-empty">The panel of this milestone is not built yet.</p>';

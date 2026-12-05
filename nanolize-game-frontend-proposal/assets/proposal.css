@@ -56,10 +56,23 @@ body.pp { font-size: var(--text-5); line-height: 1.7; }
 .pp-g-notch::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 3px; border-radius: 2px; background: var(--info); }
 .pp-g-notch::after { content: ""; position: absolute; left: 12px; top: 0; width: 3px; height: 14px; border-radius: 1px; background: var(--bad); }
 .pp-g-you::before { content: ""; position: absolute; inset: 1px 2px; border-radius: 999px; border: 1px solid var(--warn-line); background: var(--warn-soft); }
+.pp-head-2 { margin-top: 56px; }
+.pp-mk { padding: 18px 22px 20px; }
+.pp-mk-cv { display: block; width: 100%; max-width: 1020px; margin: 0 auto; aspect-ratio: 3 / 2; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg); }
+.pp-mk-say { max-width: 46em; margin: 14px auto 0; text-align: center; color: var(--ink-2); font-size: var(--text-4); min-height: 3.4em; }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pp-chips .ng-chip { cursor: pointer; font-family: var(--mono); font-size: var(--text-2); } .pp-chips .ng-chip span { font-family: var(--sans); color: var(--ink-3); }
+.pp-chips .ng-chip[aria-pressed="true"] { border-color: var(--ink-2); color: var(--ink); } .pp-chips .ng-chip[aria-pressed="true"] span { color: var(--ink-2); }
+.pp-lv-say { margin: 16px 0 12px; color: var(--ink); font-size: var(--text-4); }
+.pp-left { margin-left: 0; text-align: left; }
+.pp-bar-2 { flex-wrap: wrap; gap: 10px 18px; justify-content: center; }
+.pp-gap { margin-top: 22px; }
+.pp-g-screen::before { content: ""; position: absolute; inset: 1px 2px; border-radius: 3px; border: 1px solid var(--ink-2); }
+.pp-g-screen::after { content: ""; position: absolute; left: 8px; top: 5px; width: 5px; height: 4px; border-radius: 2px; background: var(--ink-2); }
 @media (max-width: 860px) {
   .pp-nav { gap: 12px; padding: 0 16px; overflow-x: auto; } .pp-nav .ng-masthead-tag { display: none; }
   .pp-hero { padding: 64px 16px 24px; } .pp-sec { padding-left: 16px; padding-right: 16px; }
   .pp-cols, .pp-two, .pp-stage { grid-template-columns: 1fr; } .pp-notes { border-right: 0; border-bottom: 1px solid var(--line-2); }
-  .pp-bar { justify-content: flex-start; } .pp-frame iframe { height: 640px; } .pp-frame iframe.is-tall { height: 760px; }
+  .pp-bar { justify-content: flex-start; } .pp-mk { padding: 12px; } .pp-chips .ng-chip span { display: none; } .pp-frame iframe { height: 640px; } .pp-frame iframe.is-tall { height: 760px; }
   .pp-rows > div, .pp-wide > div { grid-template-columns: 1fr; gap: 4px; } .pp-table td:first-child { white-space: normal; } .pp-frame.pp-pad { padding: 16px; }
 }

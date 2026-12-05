@@ -4,7 +4,7 @@
   const NG = window.NG, rec = NG.rec, MS = rec.milestones, EV = rec.events, $ = id => document.getElementById(id), h = NG.h, q = new URLSearchParams(location.search);
   const WORD = { done: 'passed', active: 'at work', warn: 'blocked here', pending: 'not reached' }, LETTER = { verifier: 'V', player: 'P', auditor: 'A', adversary: 'X' };
   let picked = q.get('m'), span = 'all', lastSeq = -1, lastSel = null;
-  const showStage = NG.mountStage($('stage'));
+  const showStage = NG.mountStage($('stage')), showMaking = NG.mountMaking($('making'));
   $('title').textContent = rec.run.game;
   $('sub').textContent = rec.run.mode + ' · source ' + rec.run.source_class + ' (a design document) · ' + rec.run.agent + ' ' + rec.run.model + ', ' + rec.run.effort + ' · sandbox ' + rec.run.sandbox + ' · unattended';
 
@@ -85,6 +85,7 @@
   $('follow').onclick = () => { picked = null; lastSeq = -1; NG.player.set(NG.player.t, true); };
 
   NG.player.on(v => {
+    showMaking(v);
     const c = v.counts, st = v.state === 'delivered' ? 's-done' : v.state === 'needs_you' ? 's-warn' : 's-active', sel = picked || (v.done ? 'r6' : v.ms.id);
     $('pill').className = 'ng-pill ' + st; $('pill').innerHTML = v.state === 'running' ? '<i class="ng-spin" aria-hidden="true"></i>Running' : v.state === 'needs_you' ? 'Needs you' : 'Delivered';
     $('msn').innerHTML = 'Milestone <b>' + v.ms.n + ' of 8 · ' + v.ms.name + '</b>'; $('ran').textContent = 'ran ' + NG.dur(v.elapsed) + ' · ' + v.percent + '%';
