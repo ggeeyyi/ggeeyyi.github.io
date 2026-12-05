@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>总览与核心结论 · Anti-Error-Accumulation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b5bdb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #EBF0F4;
+  --ink: #131E29;
+  --ink-2: #41505E;
+  --ink-3: #617181;
+  --line: #D6DFE7;
+  --line-2: #BCC8D3;
+  --accent: #3B5BDB;
+  --accent-tint: #EDF2FF;
+  --teal: #0CA678;
+  --teal-tint: #E6FCF5;
+  --amber: #D9480F;
+  --amber-tint: #FFF4E6;
+  --purple: #6741D9;
+  --purple-tint: #F3F0FF;
+  --danger: #C92A2A;
+  --danger-tint: #FFF5F5;
+  --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
+    --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
+    --line: #2C3744; --line-2: #3F4E5F;
+    --accent: #748FFC; --accent-tint: #1B2444;
+    --teal: #38D9A9; --teal-tint: #10322A;
+    --amber: #FF922B; --amber-tint: #382312;
+    --purple: #B197FC; --purple-tint: #281E44;
+    --danger: #FF6B6B; --danger-tint: #3A191B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
+  --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
+  --line: #2C3744; --line-2: #3F4E5F;
+  --accent: #748FFC; --accent-tint: #1B2444;
+  --teal: #38D9A9; --teal-tint: #10322A;
+  --amber: #FF922B; --amber-tint: #382312;
+  --purple: #B197FC; --purple-tint: #281E44;
+  --danger: #FF6B6B; --danger-tint: #3A191B;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15.5px; line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
+code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 4px; }
+pre {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55;
+}
+pre code { background: none; padding: 0; }
+img { max-width: 100%; height: auto; display: block; }
+.num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 0.88em; }
+
+/* Top bar */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-in {
+  max-width: 1220px; margin: 0 auto; padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand-link {
+  font-family: var(--font-display); font-weight: 700; font-size: 15.5px; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+}
+.brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
+.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nav-links a {
+  padding: 5px 10px; border-radius: 7px; font-size: 13.5px; font-weight: 500;
+  color: var(--ink-2); text-decoration: none;
+}
+.nav-links a:hover, .nav-links a.active { background: var(--accent-tint); color: var(--accent); }
+.theme-btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  border-radius: 7px; padding: 5px 10px; font-size: 12.5px; cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 32px 32px 28px; margin-bottom: 24px;
+}
+.eyebrow {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 10px;
+}
+.eyebrow span {
+  background: var(--accent-tint); padding: 2px 9px; border-radius: 999px;
+}
+.eyebrow .ok { background: var(--teal-tint); color: var(--teal); }
+.hero h1 {
+  font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 12px;
+}
+.hero .lead { color: var(--ink-2); font-size: 16px; max-width: 920px; margin: 0 0 22px; }
+
+.kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+}
+.kpi {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+}
+.kpi b {
+  display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.kpi.good b { color: var(--teal); }
+.kpi.acc b { color: var(--accent); }
+.kpi span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+
+/* Portal cards */
+.portals {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+  margin-bottom: 28px;
+}
+.portal {
+  display: block; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px 18px; color: inherit; text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.portal:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+.portal .tag {
+  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
+  border-radius: 999px; background: var(--accent-tint); color: var(--accent); margin-bottom: 8px;
+}
+.portal h3 { font-family: var(--font-display); font-size: 16.5px; margin: 0 0 6px; color: var(--ink); }
+.portal p { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+
+/* Sections */
+.sec {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  padding: 28px 28px 26px; margin-bottom: 22px;
+}
+.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.05em; }
+.sec h2 { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); margin: 4px 0 6px; }
+.sec .sub { color: var(--ink-2); font-size: 14.5px; margin: 0; }
+.sec h3 { font-family: var(--font-display); font-size: 17px; margin: 20px 0 8px; }
+
+/* Cards / Callouts */
+.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0; }
+.cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.card {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+}
+.card h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 8px; }
+.card p { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
+.card p:last-child { margin-bottom: 0; }
+.callout {
+  border-left: 4px solid var(--accent); background: var(--accent-tint);
+  padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14.5px;
+}
+.callout.good { border-color: var(--teal); background: var(--teal-tint); }
+.callout.warn { border-color: var(--amber); background: var(--amber-tint); }
+
+/* Badges */
+.badge {
+  display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+}
+.b-good { background: var(--teal-tint); color: var(--teal); }
+.b-acc { background: var(--accent-tint); color: var(--accent); }
+.b-warn { background: var(--amber-tint); color: var(--amber); }
+.b-bad { background: var(--danger-tint); color: var(--danger); }
+.b-purp { background: var(--purple-tint); color: var(--purple); }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+table.data-tbl th, table.data-tbl td {
+  padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle;
+}
+table.data-tbl thead th {
+  background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--ink-2);
+  white-space: nowrap; position: sticky; top: 0;
+}
+table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-tint) 45%, transparent); }
+table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 65%, transparent); }
+table.data-tbl tbody tr:last-child td { border-bottom: none; }
+table.sortable th { cursor: pointer; user-select: none; }
+table.sortable th:hover { color: var(--accent); }
+table.sortable th.sort-asc::after { content: " ▲"; font-size: 10px; }
+table.sortable th.sort-desc::after { content: " ▼"; font-size: 10px; }
+
+/* Filter controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.pill {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 500;
+}
+.pill.active, .pill:hover { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+.search-in {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 6px 12px; font-size: 13.5px; min-width: 220px;
+}
+
+/* Figures & Lightbox */
+figure.fig-card, figure.md-fig {
+  margin: 16px 0; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px; overflow: hidden;
+}
+figure.fig-card img, figure.md-fig img {
+  border-radius: 8px; width: 100%; background: #fff; cursor: zoom-in;
+}
+figure.fig-card figcaption, figure.md-fig figcaption {
+  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.5;
+}
+figure.fig-card figcaption b { color: var(--ink); }
+.fig-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 100; background: rgba(10, 14, 20, 0.9);
+  display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+
+/* Doc reader layout */
+.doc-shell { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
+.doc-toc {
+  position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px;
+}
+.doc-toc h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 8px; }
+.doc-toc a {
+  display: block; font-size: 13px; color: var(--ink-2); padding: 4px 6px; border-radius: 6px;
+  line-height: 1.4; text-decoration: none;
+}
+.doc-toc a.lvl3 { padding-left: 16px; font-size: 12.2px; color: var(--ink-3); }
+.doc-toc a:hover { background: var(--accent-tint); color: var(--accent); }
+.doc-body {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px;
+  min-width: 0;
+}
+.doc-body h1 { font-family: var(--font-display); font-size: 28px; margin: 0 0 14px; }
+.doc-body h2 { font-family: var(--font-display); font-size: 22px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.doc-body h3 { font-family: var(--font-display); font-size: 17px; margin: 22px 0 8px; }
+.doc-body h4 { font-size: 15px; margin: 16px 0 6px; }
+.doc-body p { margin: 10px 0; }
+.doc-body ul, .doc-body ol { margin: 8px 0 12px; padding-left: 22px; }
+.doc-body li { margin: 4px 0; }
+.doc-body blockquote {
+  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
+  background: var(--accent-tint); border-radius: 0 8px 8px 0;
+}
+.doc-body hr { border: none; border-top: 1px solid var(--line); margin: 24px 0; }
+
+footer.site-foot {
+  max-width: 1140px; margin: 0 auto; padding: 0 20px 44px;
+  color: var(--ink-3); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+
+@media (max-width: 920px) {
+  .doc-shell { grid-template-columns: 1fr; }
+  .doc-toc { position: static; max-height: 280px; }
+  .doc-body { padding: 20px 18px; }
+  .hero, .sec { padding: 20px 18px; }
+  .fig-grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand-link" href="index.html"><span class="brand-dot"></span>Anti-Error-Accumulation · Drift Bench R1–R22</a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">总览与核心结论</a><a href="atlas/index.html" class="">交互图谱 (304组)</a><a href="diagnosis.html" class="">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="">总账检索 (3,133次)</a>
+      <button id="theme-toggle" class="theme-btn" type="button" title="切换明暗主题">明/暗</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">
+      <span>Drift Bench · Round 1–22 终版签收</span>
+      <span class="ok">9/9 收官包 + 31/31 官方 GPU VBench · 0 缺陷</span>
+    </div>
+    <h1>自回归视频生成的误差累积机理与无冻结长程缓解机制</h1>
+    <p class="lead">
+      面向 <strong>Self Forcing (Wan2.1-1.3B)</strong>、<strong>SolarWM-Wan2.2-5B</strong> 与 <strong>SolarWM-H3-33B</strong> 三个因果视频生成模型，
+      通过 22 轮共 <strong>304 组条件 / 3,133 次长程运行（60–1,200 s）</strong> 与 <strong>31 组官方 GPU VBench（2,139 段 5 s clip / 384 条长视频）</strong>，
+      完整刻画了误差累积的架构特异反馈环路，并提出无需自身场景锚点、无需 RoPE 外推、无需冻结画面的读/写协同稳定机制，实现 <strong>SF 20 分钟（240× 训练视野）0/3 零崩塌</strong>、<strong>5B 10 分钟跨 7 场景 0/19 零崩塌</strong> 与 <strong>全量 9 场景未见 OOD9 零训练双料 VBench #1</strong>。
+    </p>
+    <div class="kpis">
+      <div class="kpi acc"><b>304 / 3,133</b><span>实验条件 / 长程运行（60–1,200 s）</span></div>
+      <div class="kpi good"><b>0/27 · 1/27</b><span>全量 OOD9 300 s（基线 25/27，p ≤ 1e-11）</span></div>
+      <div class="kpi good"><b>0/3 · 0/19</b><span>SF 20 分钟（零 RoPE 外推）&amp; 5B 10 分钟</span></div>
+      <div class="kpi acc"><b>31 / 31</b><span>官方 GPU VBench（2,139 clips · 100% 校验一致）</span></div>
+      <div class="kpi good"><b>0.5808 / 0.7275</b><span>全库 #1 LAION &amp; MUSIQ（Cyclic-RoPE+A3 OOD9）</span></div>
+    </div>
+  </section>
+
+  <section class="portals" aria-label="子页面导航">
+    <a class="portal" href="atlas/index.html">
+      <span class="tag">交互式图谱</span>
+      <h3>Drift Bench 实验全景图谱 →</h3>
+      <p>R1–R21 机理交互图表 + 全部 304 组 / 3,133 次运行底层数据浏览器（含 Kaplan–Meier 队列中位时间）。</p>
+    </a>
+    <a class="portal" href="diagnosis.html">
+      <span class="tag">机理诊断 · §§0–17</span>
+      <h3>R22_DIAGNOSIS 完整报告 →</h3>
+      <p>SF 双通道与 RoPE-Beat 脉冲归零、Wrap 连续性、15 vs 18 帧窗口阈值、5B 双正交特征模态与写侧反演定律。</p>
+    </a>
+    <a class="portal" href="benchmark.html">
+      <span class="tag">统一基准 · §§1–18</span>
+      <h3>R22_BENCHMARK 完整报告 →</h3>
+      <p>31/31 官方 GPU VBench 存活控制配对检验、B6 历史回跳审计、C4 光照变化测试、非蒸馏对照与 23 张关键帧图谱。</p>
+    </a>
+    <a class="portal" href="ledger.html">
+      <span class="tag">可检索总账</span>
+      <h3>全部 304 组条件总账表 →</h3>
+      <p>按模型、轮次、标签实时筛选与排序，覆盖 60 s / 300 s / 600 s / 1,200 s 全部 3,133 次长程运行。</p>
+    </a>
+  </section>
+
+  <!-- SECTION 1 -->
+  <section class="sec" id="sec-mech">
+    <div class="sec-head">
+      <div class="sec-num">SECTION 01 · STEP 1 &amp; STEP 4</div>
+      <h2>统一机理图景：不同模型坏在不同反馈通道，且 HF 正增益源于 4 步 DMD 蒸馏</h2>
+      <p class="sub">先定位物理机制，再做精准干预：证明单靠局部修复不可跨架构迁移，并区分“基座固有漂移”与“少步蒸馏正增益”。</p>
+    </div>
+    <div class="cards-3">
+      <div class="card">
+        <h4>1. Self Forcing 1.3B（双通道正反馈）</h4>
+        <p><strong>快路径（HF 正增益）：</strong>首块被挤出滚动窗口（21 帧）后，去噪步少数头失去零-value 停放位，高频能量逐块放大（<code>g_HF &gt; 1</code>）并在约 54 s 触发条纹/霓虹崩塌。</p>
+        <p><strong>慢路径（中频相锁 + 均值漂移）：</strong>压住高频后，中频（<code>4 ≤ r &lt; 12</code>）傅里叶相位相干锁死（<code>coh_mid 0.68 → 0.97</code>，AUC <code>0.988</code>）叠加未钉住的通道均值/方差漂移，驱动晚期缓慢退化。</p>
+      </div>
+      <div class="card">
+        <h4>2. Wan2.2-5B &amp; H3-33B（耦合低频状态逃逸）</h4>
+        <p><strong>Wan2.2-5B：</strong>存在两条正交失稳特征模态——整体色偏均值漂移（<code>+b5_dir</code>，主导 <code>book/urban</code> 品红纯色翻转）与空间对比度/方差失控（主导 <code>sekai</code> 过曝崩坏），单治其一均无法闭环。</p>
+        <p><strong>H3-33B：</strong>常驻前缀提供 <code>-0.033/chunk</code> 加性注意力分母去偏与超线性阻尼；H3 增益曲线在 <code>+2.0</code> 见顶（<code>0.793/0.856</code>）后回落，与 5B 共同验证纯色逃逸需“均值 × 空间平滑”耦合。</p>
+      </div>
+      <div class="card">
+        <h4>3. 非蒸馏对照与 B6 历史回跳审计</h4>
+        <p><strong>非蒸馏 50 步 Wan2.1-1.3B：</strong>颜色各向异性（<code>1.94×</code>，<code>18/18, p=7.63e-6</code>）与单步偏置 <code>b_0 &gt; 0</code> 是基座固有属性；但 <strong>HF 闭环增益均值仅 <code>0.299</code>（<code>18/18 &lt; 1.0</code>）</strong>，证明 <code>g_HF &gt; 1</code> 是 4 步 DMD 蒸馏特有的病症。</p>
+        <p><strong>B6 历史回跳（History-Return）：</strong>传统内容锚点 <strong><code>36/36 (100%)</code></strong> 诱发画面跳回首帧锁死，而零-value 停放锚点与无锚方案降至 <strong><code>1/81 (1.2%)</code></strong>（<code>p = 7.56e-17</code>）。</p>
+      </div>
+    </div>
+    <div class="fig-grid-2">
+      <figure class="fig-card">
+        <img src="img/fig_nd_openloop_rollout.png" alt="Non-distilled Wan2.1-1.3B open-loop vs closed-loop dynamics" class="zoomable" loading="lazy">
+        <figcaption><b>非蒸馏 Wan2.1-1.3B 对照：</b>颜色各向异性与非零偏置为基座固有，但非蒸馏高频增益 <code>0.299 &lt; 1</code>（<code>18/18</code>），实锤 <code>g_HF &gt; 1</code> 是 4 步 DMD 蒸馏产物。</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="img/fig_b6_history_return.png" alt="B6 history-return comparison" class="zoomable" loading="lazy">
+        <figcaption><b>B6 历史回跳定量审计：</b>内容型 sink <code>36/36 (100%)</code> 触发首帧回跳锁死；去噪步零-value 停放将回跳率压至 <code>1/27 (3.7%)</code> / 整体 B1–B4 <code>1/81 (1.2%)</code>。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="sec" id="sec-ood9">
+    <div class="sec-head">
+      <div class="sec-num">SECTION 02 · LANDMARK OOD9 BENCHMARK</div>
+      <h2>全量 9 场景未见 OOD9（27 × 300 s）：四大旗舰路线全面碾压基线与 VQ 冻结</h2>
+      <p class="sub">所有 4 套核心方案在 9 个完全未见场景 × 3 种子（8,100 s 视频）上均实现 <code>p ≤ 1.01e-11</code> 稳定性突破，且全票 27/27 击败静态冻结的 VQ-4096。</p>
+    </div>
+    <div class="callout good">
+      <strong>全库总冠军（31/31 官方 GPU VBench）：</strong>
+      <strong><code>Cyclic-RoPE 18:180 + A3</code>（零训练、零自身场景锚点、零 RoPE 外推）</strong>在全量 OOD9（162 段 5 s clip）上拿下
+      <strong>总 LAION 美学 <code>0.5808</code>（#1）、晚期 LAION <code>0.5784</code>（#1，几乎零衰减）、非崩塌总 MUSIQ <code>0.7275</code>（#1）与晚期 MUSIQ <code>0.7202</code>（#1）</strong>，
+      显著同时战胜 <code>C3-A3</code>（<code>p ≤ 3.81e-4</code>）、<code>B3-Loop30+A3</code>（<code>p ≤ 1.59e-5</code>）与 <code>T1-v2</code>（<code>p ≤ 9.54e-6</code>）。
+      而纯训练读侧方案 <strong><code>T1-v2</code>（2 小时纯回归 LoRA，零锚点 / 零 RoPE / 零写侧约束）</strong>则实现 <strong><code>0/27</code> 崩塌、全 OOD9 最低 <code>bf=0.010</code>（比基线低 70.9×）与最高运动平滑度 <code>AMT=0.9809</code></strong>。
+    </div>
+    <div class="tbl-wrap">
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th>OOD9 评测组（n=27 × 300 s）</th>
+            <th>部署前提 / 约束</th>
+            <th>300 s 崩塌</th>
+            <th>bad_frac</th>
+            <th>官方 LAION</th>
+            <th>官方 MUSIQ</th>
+            <th>官方 RAFT</th>
+          </tr>
+        </thead>
+        <tbody><tr class=""><td><strong>Baseline (r20gbase)</strong></td><td>无干预（滚动 KV w=21）</td><td><span class="badge b-bad">25/27</span></td><td class="num">0.683</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class=""><td><strong>Own-Scene Anchor (r20ganc)</strong></td><td>保留自身首块零-V 锚点（对照上限）</td><td><span class="badge b-acc">0/27</span></td><td class="num">0.024</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class=""><td><strong>VQ-4096 (r20gvq)</strong></td><td>离散码本写回（静态冻结）</td><td><span class="badge b-warn">1/27 (冻结)</span></td><td class="num">0.010</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class="hl"><td><strong>Cyclic-RoPE 18:180 + A3 (r22oodcyca3)</strong></td><td>零训练 · 零自身锚点 · 零 RoPE 外推</td><td><span class="badge b-good">1/27 (b20=0)</span></td><td class="num">0.017</td><td class="num"><strong>0.5808</strong></td><td class="num"><strong>0.7275</strong></td><td class="num">0.7037</td></tr><tr class="hl"><td><strong>C3 = B1_univ + A3 (r22oodc3a3)</strong></td><td>零训练 · 零自身锚点（单外场景零-V锚）</td><td><span class="badge b-good">0/27</span></td><td class="num">0.029</td><td class="num"><strong>0.5554</strong></td><td class="num"><strong>0.7051</strong></td><td class="num">0.7654</td></tr><tr class="hl"><td><strong>T1-v2 step-232 (r22t1v2ood)</strong></td><td>2h 纯回归 LoRA · 零锚点 · 零 RoPE · 零写约束</td><td><span class="badge b-good">0/27</span></td><td class="num">0.010</td><td class="num"><strong>0.5466</strong></td><td class="num"><strong>0.6757</strong></td><td class="num">0.6049</td></tr><tr class="hl"><td><strong>B3-Loop30 + A3 (r22oodb3loopa3)</strong></td><td>零锚点 · 零 RoPE 外推 · 零训练 · k0</td><td><span class="badge b-good">1/27 (8/9全0)</span></td><td class="num">0.035</td><td class="num"><strong>0.5410</strong></td><td class="num"><strong>0.6966</strong></td><td class="num">0.7143</td></tr></tbody>
+      </table>
+    </div>
+    <figure class="fig-card">
+      <img src="img/fig_vbench_official.png" alt="Official GPU VBench Validation across all 31 arms" class="zoomable" loading="lazy">
+      <figcaption><b>全部 31 组官方 GPU VBench 综合图谱（2,139 段存活 5 s clip / 384 条长视频，31/31 与 CPU 检测 100% 精确一致）：</b>左图展示 SF 25 组与 5B 6 组在画质、美学与动态度上的帕累托前沿；两大 VQ 组（<code>SF_VQ4096 RAFT=0.278</code>、<code>SF_T2a RAFT=0.204</code>）明显落入静态冻结区，而 <code>OOD9_cyca3</code>、<code>OOD9_c3a3</code>、<code>T1v2_ood9</code> 与 <code>5B_C2_r50</code> 占据无冻结高画质前沿。</figcaption>
+    </figure>
+    <div class="fig-grid-2">
+      <figure class="fig-card">
+        <img src="img/fig_pack8_ood9_c4_frames.jpg" alt="Pack 8 OOD9 Cyclic-RoPE+A3 and C4 visual audit" class="zoomable" loading="lazy">
+        <figcaption><b>Pack 8 视觉审计（<code>Cyclic-RoPE 18:180 + A3</code> OOD9 &amp; <code>B3L+A3</code> C4 300 s）：</b>8/9 未见 OOD9 场景在 <code>t=290 s</code> 保持写实细节，<code>B3L+A3</code> 在全部 4 个 300 s C4 合法光照切换场景中 <code>0/4 (bf=0.008)</code> 全程清晰。</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="img/fig_t1v2_pack7_frames.jpg" alt="Pack 7 T1-v2 OOD9 visual audit" class="zoomable" loading="lazy">
+        <figcaption><b>Pack 7 视觉审计（<code>T1-v2</code> step-232 零锚点 / 零 RoPE / 零写侧约束）：</b>全部 9/9 未见 OOD9 场景在 <code>t=290 s</code> 保持自然一致（<code>0/27</code> 崩塌、<code>bf=0.010</code>），且 <code>urban</code> 与 <code>sekai</code> 双双零锚点跑满 600 s。</figcaption>
+      </figure>
+    </div>
+    <figure class="fig-card">
+      <img src="img/fig_ood9_frames.jpg" alt="Landmark OOD9 C3-A3 vs B3-Loop30+A3 vs Base visual audit" class="zoomable" loading="lazy">
+      <figcaption><b>Landmark OOD9 视觉对比（<code>Base</code> vs <code>C3-A3 0/27</code> vs <code>B3-Loop30+A3 1/27</code>）：</b>基线 9/9 在 <code>t=290 s</code> 彻底毁损，而零训练的 <code>C3-A3</code> 与零锚点零 RoPE 的 <code>B3-Loop30+A3</code> 全部 9/9 保持写实连贯。</figcaption>
+    </figure>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="sec" id="sec-horizon">
+    <div class="sec-head">
+      <div class="sec-num">SECTION 03 · INFINITE HORIZON &amp; CROSS-ARCHITECTURE 5B</div>
+      <h2>无限视野实证（SF 20 分钟 &amp; 5B 10 分钟）与 Wan2.2-5B 精确 2×2 因子闭环</h2>
+      <p class="sub">突破 300 s 边界：在 SF 上实现 1,200 s（240× 训练视野）零 RoPE 外推零崩塌，在 Wan2.2-5B 上实现 600 s 跨 7 场景 0/19 零退化，并用精确 2×2 因子证实双正交失稳模态。</p>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <h4>SF 1.3B · 1,200 s（20 分钟 = 240× 训练视野）</h4>
+        <p><span class="badge b-good">0/3 崩塌</span> <strong><code>B3-Loop30 + A3</code></strong>（零视频锚点 / 零 RoPE 外推 / 零训练）：<code>bf = 0.021</code>、<code>B6 = 0/3</code>、<code>cam = 8.18 %H/s</code>（<code>urban 0.00, book 0.01, sekai 0.05</code>），甚至优于无界 RoPE 的 <code>C3 (bf=0.036)</code>。</p>
+        <p><span class="badge b-good">0/3 崩塌</span> <strong><code>Cyclic-RoPE 18:180 + A3</code></strong>（零自身锚点 / 零 RoPE 外推，26.7 个周期）：<code>bf = 0.060</code>、<code>B6 = 0/3</code>，四个 5 分钟分位段 <code>|Δμ|</code> 与 <code>hfR (0.86–1.08)</code> 完全平稳，且在 <code>book</code> 上于 900 s 短暂异常后自动恢复。</p>
+      </div>
+      <div class="card">
+        <h4>Wan2.2-5B · 600 s（10 分钟）与精确 2×2 因子</h4>
+        <p><span class="badge b-good">0/19 崩塌</span> <strong><code>5B C2_r50</code> 600 s</strong>（15 条 <code>w5</code> + 4 条未见 OOD = 7 场景，零训练零锚点）：<code>pix=0, B6=0/19, bf=0.067</code>（OOD4 仅 <code>0.051</code>），300 s → 600 s 零退化（<code>bf p=0.845, iqa p=0.489</code>），<code>t=300 s</code> 相机接缝零跳变（<code>p=0.494</code>）。</p>
+        <p><span class="badge b-acc">双正交特征模态实锤</span> <code>std-only</code> 虽按住 <code>sekai</code>（<code>1/5</code>），但在 <code>book/urban</code> <code>9/10</code> 全爆纯色（总 <code>10/15</code>，全 31 组最低 <code>MUSIQ=0.3880</code>）；<code>mean-only</code> 锁住色偏却泄漏至 <code>sekai</code>（<code>3/15</code>）；唯有耦合 <code>mean+log-std C2_r50</code> 双线锁定（<code>0/15, p=2.00e-4</code>）。</p>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th>Wan2.2-5B 实验组</th>
+            <th>视野 / 样本</th>
+            <th>崩塌率</th>
+            <th>bad_frac</th>
+            <th>官方 LAION</th>
+            <th>官方 MUSIQ</th>
+            <th>官方 RAFT</th>
+            <th>官方 AMT</th>
+          </tr>
+        </thead>
+        <tbody><tr class=""><td><strong>5B_baseline</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-bad">11/15</span></td><td class="num">0.451</td><td class="num">0.4235</td><td class="num"><strong>0.4718</strong></td><td class="num">0.9565</td><td class="num">0.9660</td></tr><tr class=""><td><strong>5B_VQ4096</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-warn">1/15</span></td><td class="num">0.244</td><td class="num">0.4099</td><td class="num"><strong>0.4011</strong></td><td class="num">0.8778</td><td class="num">0.9542</td></tr><tr class=""><td><strong>5B_C2_std50 (仅方差)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-bad">10/15</span></td><td class="num">0.498</td><td class="num">0.4157</td><td class="num"><strong>0.3880</strong></td><td class="num">0.8939</td><td class="num">0.9728</td></tr><tr class=""><td><strong>5B_mean_pull50 (仅均值)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-warn">3/15</span></td><td class="num">0.139</td><td class="num">0.4484</td><td class="num"><strong>0.5984</strong></td><td class="num">0.9529</td><td class="num">0.9694</td></tr><tr class="hl"><td><strong>5B_C2_r50 (均值+方差)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-good">0/15</span></td><td class="num">0.059</td><td class="num">0.4652</td><td class="num"><strong>0.6115</strong></td><td class="num">0.9889</td><td class="num">0.9731</td></tr><tr class=""><td><strong>5B_C2_r80 (弱回拉)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-acc">1/15 (292 s)</span></td><td class="num">0.051</td><td class="num">0.4625</td><td class="num"><strong>0.5715</strong></td><td class="num">0.9111</td><td class="num">0.9631</td></tr><tr class="hl"><td><strong>5B_C2_r50 600 s (7 场景)</strong></td><td>600 s (15 w5 + 4 OOD)</td><td><span class="badge b-good">0/19 (B6=0/19)</span></td><td class="num">0.067</td><td class="num">—</td><td class="num"><strong>—</strong></td><td class="num">—</td><td class="num">—</td></tr></tbody>
+      </table>
+    </div>
+    <div class="fig-grid-2">
+      <figure class="fig-card">
+        <img src="img/fig_pack6_20min_frames.jpg" alt="Pack 6 20-minute 1200s zero-RoPE-extrapolation visual audit" class="zoomable" loading="lazy">
+        <figcaption><b>SF 20 分钟（1,200 s）零 RoPE 外推视觉审计：</b><code>B3-Loop30+A3</code>（<code>0/3, bf=0.021</code>）与 <code>Cyclic-RoPE+A3</code>（<code>0/3, bf=0.060</code>）在 <code>t=1,190 s</code>（19.8 分钟）依然保持清晰场景结构。</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="img/fig_pack9_5b_closing_frames.jpg" alt="Pack 9 Wan2.2-5B 10-minute 7-scene and 2x2 factorial visual audit" class="zoomable" loading="lazy">
+        <figcaption><b>Wan2.2-5B 10 分钟（600 s）跨 7 场景与 2×2 因子视觉审计：</b><code>C2_r50</code> 在 <code>t=590 s</code> 跨 <code>urban/book/sekai/city OOD/snow OOD</code> 全线写实（<code>0/19</code>），底层对照直观呈现 <code>std-only</code> 与 <code>base</code> 同款品红纯色崩塌。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section class="sec" id="sec-laws">
+    <div class="sec-head">
+      <div class="sec-num">SECTION 04 · CAUSAL ABLATIONS &amp; DESIGN LAWS</div>
+      <h2>四大核心机理消融与设计定律</h2>
+      <p class="sub">不仅给出有效方法，还逐一用对照实验证明“为什么这样才有效、踩哪些坑必然失败”。</p>
+    </div>
+    <div class="cards-2">
+      <div class="card">
+        <h4>定律 1：RoPE-Beat 脉冲归零与 Wrap 连续性</h4>
+        <p>固定 RoPE 距离（<code>B4 d64/d256/d1024</code>）均大面积崩塌（<code>5/9, 6/9, 5/9</code>），傅里叶谱分析揭示 <strong>71.9% 的门控时序方差锁定在最快 5 个时间 RoPE 通道（<code>j=0..4</code>，周期 1.6–8.4 s）</strong>。静态距离踩中相消干涉谷。</p>
+        <p><strong>因果验证：</strong>周期循环 RoPE <code>P=180</code> 在低谷（<code>D=186–195</code>）平滑折返，实现 <strong><code>0/9</code>（vs 合并 B4 <code>p=0.00191</code>）</strong> 且 162 次 OOD9 折返零跳变（<code>p=0.323</code>）；而 <code>P=120</code> 在峰值 <code>D=132</code> 后反相折返，触发 <strong><code>1.49×</code> latent 跳变（<code>p=2.02e-6</code>）</strong> 与 <code>dino_prev</code> 骤降（<code>p=5.24e-15</code>），导致 <code>2/9</code> 尾段崩塌。</p>
+      </div>
+      <div class="card">
+        <h4>定律 2：15 帧 vs 18 帧滚动历史窗口增益阈值</h4>
+        <p>同样是 30 s 循环外场景标量门控，<code>w21/k3 + SINK_STEPS=none</code> 实现 <strong><code>0/9 (bf=0.100)</code></strong>，而 <code>w21/k0</code> 却 <strong><code>6/9 (bf=0.245, p=0.00905)</code></strong>。</p>
+        <p><strong>因果隔离：</strong>代码审计确认 <code>SINK_STEPS=none</code> 在全部 5 趟（含 commit）都隐藏 sink，差异纯粹是有效滚动历史长度（15 帧 vs 18 帧，+20% 历史 token）。零 sink 槽的 <strong><code>w18/k0</code> 隔离实验</strong>将 <code>w21/k0</code> 救回至 <strong><code>2/9 (bf=0.098, p=0.0117)</code></strong>，与 <code>w21/k3</code> 统计无差（<code>p=0.875</code>）；叠加 <code>A3</code> 后 <code>w21/k0+A3</code> 更直接清零至 <strong><code>0/9 (bf=0.033)</code></strong>。</p>
+      </div>
+      <div class="card">
+        <h4>定律 3：写侧非可逆 / 增益反演定律（T2 证伪）</h4>
+        <p>为什么不能简单用写侧收缩微调去噪器（FramePack 思路）？<strong><code>T2-CanonA3</code></strong> 用平滑可逆的 <code>canon_a3</code> 训练 196 步去噪 LoRA（损失降 39.7%），结果模型学会了逆算子 <code>F_θ ≈ F_0 ∘ Q⁻¹</code>：</p>
+        <p>在干净历史上（<code>r22t2ca3b</code>），尚未触发窗口驱逐（<code>blk 7</code>）高频已单调暴走，<strong><code>9/9</code> 于 <code>KM=6.0 s</code> 爆发霓虹边缘</strong>；在匹配评测下（<code>r22t2ca3</code>）也将零训练 <code>C1-A3</code> 从 <code>3/9</code> 恶化至 <strong><code>8/9 (p=0.0498)</code></strong>（SF 最低 <code>LAION=0.4146</code>）。相反，不可逆硬量化 <code>T2-VQ64</code> 仅靠画面冻结（<code>RAFT=0.204</code>）避免反演。结论：<strong>写侧规范化必须保留为推理期非反演投影，训练期稳态应放在读侧（<code>T1-v2</code>）</strong>。</p>
+      </div>
+      <div class="card">
+        <h4>定律 4：C4 合法光照切换不误伤（非均匀钳制）</h4>
+        <p>均匀全局回拉（<code>C1 r50</code>）虽能压漂移，却把 60 s 合法日夜/进出隧道的亮度动态范围压缩到基线的 <code>58.4%</code>。而 <strong>Read × 非均匀 A3 / 读侧 T1</strong> 在 4 个极端光照转换场景上全面保留动态范围：</p>
+        <p>300 s C4 上，<strong><code>B3-Loop30+A3</code> 拿下 <code>0/4, bf=0.008</code>（全 8 组最低，保留 95.5% Rec.709 亮度范围）</strong>，<strong><code>Cyclic-RoPE+A3</code> 拿下 <code>0/4, bf=0.052</code>（保留 98.3%）</strong>，<strong><code>C3</code> 拿下 <code>0/4, bf=0.038</code>（保留 96.0%）</strong>，全面优于基线 <code>4/4 (KM 66 s)</code>。</p>
+      </div>
+    </div>
+    <div class="fig-grid-2">
+      <figure class="fig-card">
+        <img src="img/fig_f2_pulse_frames.jpg" alt="F2 pulsed reset visual audit" class="zoomable" loading="lazy">
+        <figcaption><b>RoPE-Beat 脉冲归零视觉对比（F2）：</b><code>Cyclic-RoPE 18:180</code>（<code>0/9</code>）在 300 s 与 600 s <code>urban/book</code> 上均保持写实清晰，显著优于开环 <code>B3-Loop30 600 s</code> 与 <code>w21/k0</code>。</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="img/fig_pack6_300s_c4_frames.jpg" alt="Pack 6 w18 causal rescue and C4 visual audit" class="zoomable" loading="lazy">
+        <figcaption><b><code>w18/k0</code> 窗口阈值因果隔离与 C4 300 s（Pack 6）：</b>Row 3 直观展示零 sink 槽 <code>w18/k0</code> 将 <code>w21/k0</code> 崩塌画面完整救回；Row 1–2 展示 <code>Cyclic-RoPE+A3</code> 完整保留 300 s C4 光照渐变。</figcaption>
+      </figure>
+    </div>
+    <div class="fig-grid-2">
+      <figure class="fig-card">
+        <img src="img/fig_t2ca3_frames.jpg" alt="T2-CanonA3 deconvolution inversion falsification" class="zoomable" loading="lazy">
+        <figcaption><b>写侧增益反演定律实拍（<code>T2-CanonA3</code>）：</b>干净历史对照 <code>r22t2ca3b</code> 在 <code>t=15 s</code> 即爆发霓虹高频边缘（<code>KM=6.0 s</code>），评测态 <code>r22t2ca3</code> 亦显著劣于零训练 <code>C1-A3</code>。</figcaption>
+      </figure>
+      <figure class="fig-card">
+        <img src="img/fig_c4_luma_curves.png" alt="C4 luminance tracking curves" class="zoomable" loading="lazy">
+        <figcaption><b>C4 合法光照切换亮度轨迹：</b><code>C3 (B1+A3)</code>、<code>B3L+A3</code> 与 <code>Cyc+A3</code> 紧贴基线目标亮度转变（95.5–98.3% 动态范围），而不像均匀强钳制 <code>C1 r50</code> 将明暗变化抹平。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Interactive 31-arm VBench Table -->
+  <section class="sec" id="sec-vbench">
+    <div class="sec-head">
+      <div class="sec-num">SECTION 05 · OFFICIAL GPU VBENCH (31/31 ARMS · 2,139 CLIPS)</div>
+      <h2>全部 31 组官方 GPU VBench 完整成绩表（可筛选 / 点击表头排序）</h2>
+      <p class="sub">严格执行预崩塌存活过滤（<code>t_end ≤ t_collapse</code>），31/31 与离线 CPU 崩塌/B6 检测 100% 精确一致；全部 5 项离线代理指标与官方 GPU VBench 呈强正相关（<code>n=31</code>，<code>LAION ρ=+0.882, RAFT ρ=+0.851, AMT ρ=+0.793, DINO ρ=+0.770, MUSIQ ρ=+0.696</code>，均 <code>p ≤ 1.38e-5</code>）。</p>
+    </div>
+    <div class="controls">
+      <button class="pill active" data-fam="ALL" type="button">全部 (31)</button>
+      <button class="pill" data-fam="SF" type="button">Self Forcing 1.3B (25)</button>
+      <button class="pill" data-fam="5B" type="button">Wan2.2-5B (6)</button>
+      <input id="vb-search" class="search-in" type="search" placeholder="搜索 arm 名称（如 ood9 / cyca3 / t1v2 / 5B）...">
+    </div>
+    <div class="tbl-wrap">
+      <table class="data-tbl sortable" id="vb-table">
+        <thead>
+          <tr>
+            <th data-col="arm">Arm</th>
+            <th data-col="family">模型</th>
+            <th data-col="collapsed">崩塌</th>
+            <th data-col="bad_frac">bad_frac</th>
+            <th data-col="n_clips">存活 Clips</th>
+            <th data-col="subj">Subj (DINO)</th>
+            <th data-col="bg">BG (CLIP)</th>
+            <th data-col="smooth">Smooth (AMT)</th>
+            <th data-col="dyn">Dyn (RAFT)</th>
+            <th data-col="aes">LAION 美学</th>
+            <th data-col="aes_late">晚期 LAION</th>
+            <th data-col="img">MUSIQ 画质</th>
+            <th data-col="img_late">晚期 MUSIQ</th>
+          </tr>
+        </thead>
+        <tbody id="vb-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览"><img id="lightbox-img" alt=""></div>
+<footer class="site-foot">
+  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（Round 1–22，截至 2026-12-06）</span>
+  <span>原始数据：<a href="raw/R22_DIAGNOSIS.md">R22_DIAGNOSIS.md</a> · <a href="raw/R22_BENCHMARK.md">R22_BENCHMARK.md</a> · <a href="raw/results_ledger.csv">results_ledger.csv</a> · <a href="raw/vbench_summary.json">vbench_summary.json</a></span>
+</footer>
+<script>
+(function() {
+  const root = document.documentElement;
+  const saved = localStorage.getItem('aea-theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const cur = root.getAttribute('data-theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('aea-theme', next);
+    });
+  }
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  if (lb && lbImg) {
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest('img.zoomable');
+      if (img) {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt || '';
+        lb.classList.add('open');
+      } else if (e.target === lb || e.target === lbImg) {
+        lb.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lb.classList.remove('open');
+    });
+  }
+})();
+</script>
+
+<script>
+const VB_DATA = [{"arm": "SF_baseline_r18base", "family": "SF", "n_videos": 9, "collapsed": 9, "bad_frac": 0.7026, "km": "54.0", "n_clips": 23, "n_clips_max": 54, "subj": 0.972733, "bg": 0.960409, "smooth": 0.988705, "dyn": 0.478261, "aes": 0.521711, "aes_late": 0.410066, "img": 0.648696, "img_late": 0.667641}, {"arm": "SF_zero_anchor_r19lanc", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.1083, "km": ">599", "n_clips": 51, "n_clips_max": 54, "subj": 0.939423, "bg": 0.929259, "smooth": 0.973877, "dyn": 0.823529, "aes": 0.526374, "aes_late": 0.516641, "img": 0.657768, "img_late": 0.662816}, {"arm": "SF_VQ4096_r18vq4k", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0044, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.965278, "bg": 0.961115, "smooth": 0.989543, "dyn": 0.277778, "aes": 0.448311, "aes_late": 0.434761, "img": 0.587546, "img_late": 0.581531}, {"arm": "SF_B1_univ_r22b1", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.0826, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.948149, "bg": 0.938387, "smooth": 0.979001, "dyn": 0.685185, "aes": 0.532502, "aes_late": 0.527891, "img": 0.668648, "img_late": 0.654886}, {"arm": "SF_B3_repcyc_r22b3", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.0863, "km": ">299", "n_clips": 53, "n_clips_max": 54, "subj": 0.936599, "bg": 0.932546, "smooth": 0.975757, "dyn": 0.679245, "aes": 0.515109, "aes_late": 0.483696, "img": 0.661461, "img_late": 0.622336}, {"arm": "SF_C3_b1r50_r22c3", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0078, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.947203, "bg": 0.936809, "smooth": 0.983531, "dyn": 0.722222, "aes": 0.494444, "aes_late": 0.461593, "img": 0.580727, "img_late": 0.528622}, {"arm": "SF_C3_b1a3_r22c3", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0193, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.941182, "bg": 0.940025, "smooth": 0.980875, "dyn": 0.722222, "aes": 0.515002, "aes_late": 0.49805, "img": 0.595521, "img_late": 0.529037}, {"arm": "SF_T1v2_r22t1v2", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.03, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.934685, "bg": 0.932569, "smooth": 0.980839, "dyn": 0.592593, "aes": 0.492375, "aes_late": 0.449951, "img": 0.62749, "img_late": 0.634368}, {"arm": "SF_T2a_r22t2a", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0048, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.968121, "bg": 0.961987, "smooth": 0.989041, "dyn": 0.203704, "aes": 0.46665, "aes_late": 0.458266, "img": 0.562088, "img_late": 0.563972}, {"arm": "SF_T1v3_r22t1v3", "family": "SF", "n_videos": 9, "collapsed": 2, "bad_frac": 0.1052, "km": ">299", "n_clips": 51, "n_clips_max": 54, "subj": 0.936616, "bg": 0.93553, "smooth": 0.97897, "dyn": 0.686275, "aes": 0.503404, "aes_late": 0.481915, "img": 0.615173, "img_late": 0.590899}, {"arm": "SF_T1v3_ood6_r22t1v3", "family": "SF", "n_videos": 6, "collapsed": 0, "bad_frac": 0.0295, "km": ">299", "n_clips": 36, "n_clips_max": 36, "subj": 0.911954, "bg": 0.931228, "smooth": 0.961044, "dyn": 0.638889, "aes": 0.544355, "aes_late": 0.494175, "img": 0.692129, "img_late": 0.705347}, {"arm": "SF_T2ca3_r22t2ca3", "family": "SF", "n_videos": 9, "collapsed": 8, "bad_frac": 0.5467, "km": "135.0", "n_clips": 37, "n_clips_max": 54, "subj": 0.955735, "bg": 0.955206, "smooth": 0.983941, "dyn": 0.297297, "aes": 0.414644, "aes_late": 0.330636, "img": 0.678241, "img_late": 0.66214}, {"arm": "SF_T2ca3b_r22t2ca3b", "family": "SF", "n_videos": 9, "collapsed": 9, "bad_frac": 0.9767, "km": "6.0", "n_clips": 4, "n_clips_max": 54, "subj": 0.947165, "bg": 0.942455, "smooth": 0.994653, "dyn": 0.25, "aes": 0.516245, "aes_late": null, "img": 0.751322, "img_late": null}, {"arm": "SF_F2_cycrope_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0641, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.945416, "bg": 0.934048, "smooth": 0.977721, "dyn": 0.611111, "aes": 0.540443, "aes_late": 0.539306, "img": 0.666121, "img_late": 0.661123}, {"arm": "SF_F2_cycrope120_r22", "family": "SF", "n_videos": 9, "collapsed": 2, "bad_frac": 0.0252, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.934735, "bg": 0.929345, "smooth": 0.973061, "dyn": 0.759259, "aes": 0.518891, "aes_late": 0.509927, "img": 0.66176, "img_late": 0.664973}, {"arm": "SF_F2_b3loop30_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.1007, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.936853, "bg": 0.932014, "smooth": 0.974285, "dyn": 0.722222, "aes": 0.513967, "aes_late": 0.513177, "img": 0.673027, "img_late": 0.671688}, {"arm": "SF_F2_b3loop30k0_r22", "family": "SF", "n_videos": 9, "collapsed": 6, "bad_frac": 0.2452, "km": "274.0", "n_clips": 47, "n_clips_max": 54, "subj": 0.924529, "bg": 0.928778, "smooth": 0.971199, "dyn": 0.680851, "aes": 0.497525, "aes_late": 0.490506, "img": 0.649187, "img_late": 0.648566}, {"arm": "SF_P6_b3loop30w18_r22", "family": "SF", "n_videos": 9, "collapsed": 2, "bad_frac": 0.0978, "km": ">299", "n_clips": 52, "n_clips_max": 54, "subj": 0.935728, "bg": 0.930273, "smooth": 0.974491, "dyn": 0.673077, "aes": 0.516762, "aes_late": 0.515733, "img": 0.656471, "img_late": 0.647427}, {"arm": "SF_P6_cyca3_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.013, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.945248, "bg": 0.929872, "smooth": 0.981503, "dyn": 0.611111, "aes": 0.516325, "aes_late": 0.522893, "img": 0.608538, "img_late": 0.600832}, {"arm": "SF_P6_b3la3_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0096, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.920213, "bg": 0.924357, "smooth": 0.978481, "dyn": 0.740741, "aes": 0.502444, "aes_late": 0.4863, "img": 0.615899, "img_late": 0.623194}, {"arm": "SF_P8_b3loop30k0a3_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.033, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.926982, "bg": 0.930127, "smooth": 0.978872, "dyn": 0.722222, "aes": 0.483398, "aes_late": 0.470623, "img": 0.577791, "img_late": 0.521419}, {"arm": "SF_OOD9_c3a3_r22", "family": "SF", "n_videos": 27, "collapsed": 0, "bad_frac": 0.029, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.91768, "bg": 0.934025, "smooth": 0.97757, "dyn": 0.765432, "aes": 0.555418, "aes_late": 0.514031, "img": 0.705075, "img_late": 0.671514}, {"arm": "SF_OOD9_b3loopa3_r22", "family": "SF", "n_videos": 27, "collapsed": 1, "bad_frac": 0.0348, "km": ">299", "n_clips": 161, "n_clips_max": 162, "subj": 0.916426, "bg": 0.93301, "smooth": 0.976398, "dyn": 0.714286, "aes": 0.540956, "aes_late": 0.51261, "img": 0.6966, "img_late": 0.668968}, {"arm": "SF_OOD9_cyca3_r22", "family": "SF", "n_videos": 27, "collapsed": 1, "bad_frac": 0.017, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.923029, "bg": 0.932642, "smooth": 0.977026, "dyn": 0.703704, "aes": 0.580821, "aes_late": 0.578392, "img": 0.727545, "img_late": 0.720151}, {"arm": "SF_T1v2_ood9_r22t1v2", "family": "SF", "n_videos": 27, "collapsed": 0, "bad_frac": 0.0096, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.917275, "bg": 0.930897, "smooth": 0.980858, "dyn": 0.604938, "aes": 0.546632, "aes_late": 0.524742, "img": 0.675722, "img_late": 0.66851}, {"arm": "5B_baseline_r19w5base", "family": "5B", "n_videos": 15, "collapsed": 11, "bad_frac": 0.4515, "km": "179.0", "n_clips": 69, "n_clips_max": 90, "subj": 0.881499, "bg": 0.927523, "smooth": 0.965983, "dyn": 0.956522, "aes": 0.423497, "aes_late": 0.374127, "img": 0.47179, "img_late": 0.47183}, {"arm": "5B_mean_pull50_r19w5m50", "family": "5B", "n_videos": 15, "collapsed": 3, "bad_frac": 0.1387, "km": ">299", "n_clips": 85, "n_clips_max": 90, "subj": 0.893556, "bg": 0.929322, "smooth": 0.969372, "dyn": 0.952941, "aes": 0.448352, "aes_late": 0.458155, "img": 0.598414, "img_late": 0.601628}, {"arm": "5B_VQ4096_r19w5vq", "family": "5B", "n_videos": 15, "collapsed": 3, "bad_frac": 0.1209, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.857213, "bg": 0.912862, "smooth": 0.954205, "dyn": 0.877778, "aes": 0.409927, "aes_late": 0.410559, "img": 0.401118, "img_late": 0.410931}, {"arm": "5B_C2_r50_r22w5", "family": "5B", "n_videos": 15, "collapsed": 0, "bad_frac": 0.0593, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.901534, "bg": 0.927364, "smooth": 0.973144, "dyn": 0.988889, "aes": 0.465156, "aes_late": 0.455911, "img": 0.611502, "img_late": 0.617734}, {"arm": "5B_C2_r80_r22w5", "family": "5B", "n_videos": 15, "collapsed": 1, "bad_frac": 0.0511, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.892391, "bg": 0.928592, "smooth": 0.963069, "dyn": 0.911111, "aes": 0.462485, "aes_late": 0.449221, "img": 0.571549, "img_late": 0.594949}, {"arm": "5B_C2_std50_r22w5", "family": "5B", "n_videos": 15, "collapsed": 10, "bad_frac": 0.498, "km": "208.0", "n_clips": 66, "n_clips_max": 90, "subj": 0.883685, "bg": 0.933523, "smooth": 0.972837, "dyn": 0.893939, "aes": 0.415727, "aes_late": 0.398756, "img": 0.388048, "img_late": 0.302358}];
+let vbFam = 'ALL', vbQuery = '', vbSort = { col: 'aes', dir: 'desc' };
+const fmt4 = v => v == null ? '—' : Number(v).toFixed(4);
+function renderVB() {
+  let rows = VB_DATA.filter(r => (vbFam === 'ALL' || r.family === vbFam) && (!vbQuery || r.arm.toLowerCase().includes(vbQuery)));
+  rows.sort((a, b) => {
+    const k = vbSort.col;
+    let va = a[k], vb = b[k];
+    if (va == null) return 1;
+    if (vb == null) return -1;
+    if (typeof va === 'string') return vbSort.dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    return vbSort.dir === 'asc' ? va - vb : vb - va;
+  });
+  const tbody = document.getElementById('vb-tbody');
+  tbody.innerHTML = rows.map(r => {
+    const rate = r.collapsed / r.n_videos;
+    const bcls = r.collapsed === 0 ? 'b-good' : (rate <= 0.15 ? 'b-acc' : (rate <= 0.4 ? 'b-warn' : 'b-bad'));
+    const hl = ['SF_OOD9_cyca3_r22', 'SF_OOD9_c3a3_r22', 'SF_T1v2_ood9_r22t1v2', '5B_C2_r50_r22w5'].includes(r.arm) ? 'hl' : '';
+    return `<tr class="${hl}">
+      <td><code>${r.arm}</code></td>
+      <td>${r.family}</td>
+      <td><span class="badge ${bcls}">${r.collapsed}/${r.n_videos}</span></td>
+      <td class="num">${fmt4(r.bad_frac)}</td>
+      <td class="num">${r.n_clips}/${r.n_clips_max}</td>
+      <td class="num">${fmt4(r.subj)}</td>
+      <td class="num">${fmt4(r.bg)}</td>
+      <td class="num">${fmt4(r.smooth)}</td>
+      <td class="num">${fmt4(r.dyn)}</td>
+      <td class="num"><strong>${fmt4(r.aes)}</strong></td>
+      <td class="num">${fmt4(r.aes_late)}</td>
+      <td class="num"><strong>${fmt4(r.img)}</strong></td>
+      <td class="num">${fmt4(r.img_late)}</td>
+    </tr>`;
+  }).join('');
+  document.querySelectorAll('#vb-table th').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.col === vbSort.col) th.classList.add(vbSort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+  });
+}
+document.querySelectorAll('.pill[data-fam]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill[data-fam]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    vbFam = btn.dataset.fam;
+    renderVB();
+  });
+});
+document.getElementById('vb-search').addEventListener('input', e => {
+  vbQuery = e.target.value.trim().toLowerCase();
+  renderVB();
+});
+document.querySelectorAll('#vb-table th[data-col]').forEach(th => {
+  th.addEventListener('click', () => {
+    const c = th.dataset.col;
+    if (vbSort.col === c) vbSort.dir = vbSort.dir === 'desc' ? 'asc' : 'desc';
+    else vbSort = { col: c, dir: c === 'arm' || c === 'family' || c === 'bad_frac' || c === 'collapsed' ? 'asc' : 'desc' };
+    renderVB();
+  });
+});
+renderVB();
+</script>
+
+</body>
+</html>
