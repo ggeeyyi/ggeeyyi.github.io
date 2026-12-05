@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize game 前端的实施计划：两张页面的规格、数据接口、建议新增的记录、分步实现。">
+<title>nanolize game 前端 · 实施计划</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 1.5 21 21'%3E%3Crect x='1.5' y='1.5' width='21' height='21' rx='4.4' fill='%23050607'/%3E%3Cpath d='M4.5 20V4h3.9l2.6 3.7v5.9L8.4 9.9V20z' fill='%2376B900'/%3E%3Cpath d='M13 10.4l2.6 3.7V4h3.9v16h-3.9L13 16.3z' fill='%23ECEEF0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/theme-assets.css"><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/kit.css"><link rel="stylesheet" href="assets/ng.css"><link rel="stylesheet" href="assets/proposal.css">
+<style>
+.doc { max-width: 920px; margin: 0 auto; padding: 40px 28px 96px; font-size: var(--text-5); line-height: 1.75; color: var(--ink-2); }
+.doc h1 { font-family: var(--serif); font-weight: 430; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.2; color: var(--ink); margin: 24px 0 12px; }
+.doc h2 { font-family: var(--serif); font-weight: 430; font-size: 1.55rem; color: var(--ink); margin: 52px 0 12px; padding-top: 18px; border-top: 1px solid var(--line-2); }
+.doc h3 { font-size: var(--text-6); color: var(--ink); margin: 30px 0 8px; }
+.doc a { color: var(--ink); } .doc strong { color: var(--ink); }
+.doc code { font-family: var(--mono); font-size: .9em; color: var(--ink); }
+.doc pre { overflow-x: auto; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); font-size: var(--text-2); line-height: 1.6; }
+.doc .tw { overflow-x: auto; margin: 14px 0; }
+.doc table { border-collapse: collapse; width: 100%; font-size: var(--text-3); line-height: 1.6; }
+.doc th { text-align: left; font-family: var(--mono); font-size: var(--text-1); font-weight: 500; letter-spacing: .04em; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.doc td { padding: 8px 10px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.doc td:first-child { color: var(--ink); }
+@media (max-width: 640px) { .doc { padding: 24px 16px 72px; } }
+</style></head><body class="pp">
+<nav class="pp-nav"><span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span><span class="ng-masthead-tag">Implementation plan</span><span class="ng-grow"></span><a href="index.html">方案页</a><a href="simple.html">简洁版</a><a href="detail.html">详细版</a><a href="implementation-plan.md">markdown</a></nav>
+<main class="doc"><h1>nanolize game 前端：实施计划</h1>
+<p>2026-12-05。这份文档是<a href="index.html">设计方案页</a>的细节部分：页面上只放核心的画面，其余都在这里。原型（<a href="simple.html">简洁版</a>、<a href="detail.html">详细版</a>）回放的是一次 dry run，数据为演示而编。</p>
+<h2>1. 要做的东西</h2>
+<p>给 nanogame（<code>nanolize-game</code> 仓库里可执行的 harness）一个前端，方法和风格跟 nanolize 的前端一致：</p>
+<ul>
+<li><strong>简洁版</strong>：打开就是它。一幅贯穿全程的画面、一句话、一条进度条、一个去详细页的按钮。</li>
+<li><strong>详细版</strong>：Now、Flow、Activity、Stage detail 四块，按读的人会问的顺序排。</li>
+<li><strong>一个只读服务</strong>：Python 标准库，把运行目录里已有的文件变成一串事件；不往运行目录写任何东西。</li>
+<li><strong>回放</strong>：把服务的回答存成一个文件，同样两张页面就能回放一次运行。</li>
+</ul>
+<p>不做：在页面上操作运行（确认任务卡、解除 BLOCKED）；D 类来源；渲染一侧（白模到成品画面）的页面。</p>
+<h2>2. 沿用 nanolize 前端的规则</h2>
+<ol>
+<li>颜色只表示状态：绿 = 完成、通过、等价；蓝 = 进行中、正在测、被选中；黄 = 部分、不确定、等人、豁免、保守；红 = 失败、被拒、未关的问题、作废；灰虚线 = 未到、未跑。角色用字母（V、P、A、X）。</li>
+<li>“会改变胜负”是一个结论，不是失败：画成白色实心的硬边形状，不用红色。</li>
+<li>只画记录里有的东西。一格 = 一份工作；同时发生的上下叠放；只有运行回头时才新开一行，并写明原因。</li>
+<li>字少：每块一句话说明用途；已经定下来的折叠成一行；同一幅图的变体放在一个位置用按钮切换。</li>
+<li>两张页面共用一个决定状态和百分比的函数（原型里是 <code>assets/fold.js</code>），所以不会互相矛盾。</li>
+<li>主题文件原样沿用（<code>theme.css</code>、<code>theme-assets.css</code>：三款字体、深色、星空底、标志），标志旁加小标签 <code>game</code>。不加载任何外部资源。</li>
+<li>手机宽度下页面不横向滚动；宽的图在自己的框里滚。</li>
+</ol>
+<h2>3. 简洁版</h2>
+<h3>3.1 画面“边界线”</h3>
+<p>项目的一句话是：只有决定胜负的部分留在代码内核里，外观交给 diffusion，分界线在哪由实验逐个要素测出来。画面把这句话直接画出来。</p>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>画什么</th>
+<th>数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左半：内核</td>
+<td>每条规则卡一颗星。被某个要素读的卡站在那个要素旁边，被两个要素读的站在中间，没有要素读的（经济、胜负条件）靠里</td>
+<td>规则编号、类别、读哪些要素</td>
+</tr>
+<tr>
+<td>右半：要素</td>
+<td>每个要素一行，按维度分组，带名字。行就是它的档位阶梯：L0 在内核一侧，参考档在最远端</td>
+<td>要素、维度、档位、参考档</td>
+</tr>
+<tr>
+<td>连线</td>
+<td>规则卡到读它的要素，很淡；指向一行或一颗星时变亮</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>边界线</td>
+<td>每行在“内核运行的那一档”画一道竖线，行与行之间淡淡连起来。R2 起站在参考档；R5 里逐行往里退；R6 是交付的边界</td>
+<td><code>gates.log</code>（r2 通过）、<code>cells.jsonl</code>、<code>boundary.json</code></td>
+</tr>
+<tr>
+<td>柔光</td>
+<td>线到参考档之间的一段：比需要的更细，交给 diffusion</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<p>状态对照（左边是 nanolize 星空的四个状态）：</p>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>nanolize 的星</th>
+<th>规则卡</th>
+<th>档位和线</th>
+<th>依据的记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>暗白</td>
+<td>写成了卡，带来源标签</td>
+<td>档位已列出（灰色虚线圈）</td>
+<td><code>rules/*.md</code>、<code>boundary/elements.md</code></td>
+</tr>
+<tr>
+<td>亮白</td>
+<td>进了参考内核</td>
+<td>每档有开关，线站在参考档；冻结后更亮</td>
+<td>r2 的门；<code>FREEZE.json</code></td>
+</tr>
+<tr>
+<td>暗绿</td>
+<td>有期望引用它</td>
+<td>它的格子已经给出边界档</td>
+<td>期望的 <code>source</code>；<code>cells.jsonl</code></td>
+</tr>
+<tr>
+<td>亮绿</td>
+<td>两轮干净后冻结</td>
+<td>组合、对抗、外观检验都过了</td>
+<td>r4 的门；<code>boundary.json</code></td>
+</tr>
+<tr>
+<td>黄圈</td>
+<td>豁免</td>
+<td>未覆盖（U）；保守的 K；局数不够</td>
+<td><code>docs/VERIFY.md</code>；<code>classBasis</code></td>
+</tr>
+<tr>
+<td>蓝色脉动</td>
+<td>—</td>
+<td>正在测的档</td>
+<td>最新的结果行</td>
+</tr>
+<tr>
+<td>红</td>
+<td>有未关的 P0/P1 点名它</td>
+<td>被内核修复作废的格子；门的拒绝点名的行</td>
+<td><code>rounds/N.json</code>；<code>gates.log</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>档位上的形状：等价 = 一团柔光；会改变胜负 = 白色实心短竖；不确定或没测到 = 黄圈；正在测 = 蓝圈。于是 harness 关心的几件事都是形状：一条直线（全在参考档）、整行柔光（D）、短竖后面的一团柔光（非单调的阶梯）、黄圈（U 或保守）。</p>
+<p>行尾的标签：线所在的档（<code>L1</code>）；D 类写 <code>D</code>，未覆盖写 <code>U</code>；被组合检验或对抗者抬过档的加 <code>↑</code>；<code>boundary.json</code> 写的和格子推出来的不一致时加 <code>≠</code>。</p>
+<p>悬停：星 → 编号、标题、状态、读它的要素；行 → 每一档的状态、线在哪、类别和依据。点击 → 详细版对应的里程碑。页脚的计数就是图例：指向“rules”时规则亮起、其余变暗。</p>
+<p>规模：10 个要素时行距约 40 px；40 个要素时桌面上约 13 px，手机上按维度折叠。500 张卡时星变小，连线只画当前指向的那一行。手机上规则卡排成画面上方的一条带子，不画连线。</p>
+<p>实现：2D canvas 画光，DOM 放名字，不用图形库（原型 <code>assets/line.js</code> 约 150 行）。尊重“减少动态”的系统设置；标签页不可见时不画。</p>
+<h3>3.2 一句话</h3>
+<p>主控正常工作时，直接用它自己写在 <code>docs/STATUS.md</code> 里的那句；记录知道而主控没说的，由页面来说：</p>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>情况</th>
+<th>句子（示例）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有角色会话在跑</td>
+<td>Round 3: 2 players and an auditor are checking the game.</td>
+</tr>
+<tr>
+<td>门刚拒绝</td>
+<td>The r4 gate refused the tag (2 things missing); the lead is fixing them.</td>
+</tr>
+<tr>
+<td>正在测某个要素</td>
+<td>Measuring E04 mortar shell flight time at L0, L1: look 1 of 3, 8 of 53 cells decided.</td>
+</tr>
+<tr>
+<td>BLOCKED</td>
+<td>Blocked at R5: waiting for you.（上方另有一个黄色提示框，写明要人做什么）</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>Delivered. 11 elements stay in the kernel, 2 go to diffusion, 1 is uncovered.</td>
+</tr>
+</tbody>
+</table></div>
+<p>句子后面跟“已经这样多久了”。句子下面一小行：R4 里每轮一个小方块（红 = 这轮有新的 P0/P1，绿 = 干净）和 <code>clean n / 2</code>；R5 里八个步骤（plan、pilot、formal、judge、combined、adversary、visibility、appearance）走到哪。</p>
+<h3>3.3 进度条</h3>
+<p><code>percent = Σ 已通过里程碑的权重 + 当前里程碑的权重 × 0.95 × g</code>，只进不退（取出现过的最大值），100% 只在 r6 通过时。</p>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>权重</th>
+<th>g：这道门要查的东西，记录里已经有多少</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 01</td>
+<td>2</td>
+<td>初始化、任务卡、净室规则</td>
+</tr>
+<tr>
+<td>R0</td>
+<td>4</td>
+<td>骨架和三条命令</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>12</td>
+<td>0.6 × 已写规则数的进度 + 0.3 × 已列要素</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>13</td>
+<td>0.5 × 进内核的规则 + 0.35 × 测过的开关 + 0.15 × 使用计数已出</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>8</td>
+<td>页面已构建、无外部请求、清单</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>26</td>
+<td>0.2 × 期望 + 0.4 ×（1 − 0.6^k，k = 找到问题的轮数）+ 每个干净轮 0.15 + 冻结 0.1</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>30</td>
+<td>计划 0.05、试跑 0.05、已判定格子 0.55、组合、对抗、可见、外观</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>5</td>
+<td>构建、文档</td>
+</tr>
+</tbody>
+</table></div>
+<p>权重是判断：没有公开的分段耗时。第一次真实运行后按各道门通过的时间校准。每道门所在位置画一个刻度；每被拒一次，在刻度前画一个红缺口。BLOCKED 时填充变黄，数值不动。</p>
+<h2>4. 详细版</h2>
+<h3>4.1 Now</h3>
+<p>一句话，取第一条成立的规则；旁边写谁在做、谁决定的：</p>
+<ol>
+<li>r6 已通过 → Delivered。</li>
+<li>STATUS 是 BLOCKED → Waiting for you：原因和要做的事，等了多久。</li>
+<li>有会话已开始未结束 → n role sessions at work（列出），主控在等。</li>
+<li>当前门最近一次尝试被拒 → 门拒绝了（缺 n 项），主控在修。</li>
+<li>重新冻结的一圈还没冻结 → 主控在修内核（第 n 圈）。</li>
+<li>STATUS 是 WAITING → 主控在等后台任务。</li>
+<li>其他 → 主控在做 <code>&lt;里程碑&gt;</code>。</li>
+</ol>
+<p>下面一行引用主控自己的状态句，再下面几个数：门（通过 / 被拒）、无新提交的停止次数 k / 30、角色会话、净室拦截、提交数、等人的时间。</p>
+<h3>4.2 Flow</h3>
+<ul>
+<li>列：Stage 01、R0 … R6。</li>
+<li>行 = 圈。只有两种情况新开一行：<strong>重新冻结</strong>（r4 通过后有提交改了冻结范围内的文件：这一行从 R2 开始，经过 R4 的复验，在下一次冻结处回到 R5）；<strong>续跑</strong>（BLOCKED 之后的第一个活动）。行首写原因。</li>
+<li>门被拒不是一圈：运行没有离开这一列。每次尝试是格子里的一次“敲门”（红色菱形加缺几项，或绿色通过），把这一格切成几段工作（work、fix、fix…），每段写时长。</li>
+<li>格子里还有：这段时间启动的角色会话（按角色计数，在跑的和失败的单独说）、提交数、被拉回次数、净室拦截次数、BLOCKED。</li>
+<li>点任何一格，Stage detail 跳到那个里程碑。</li>
+</ul>
+<h3>4.3 Activity</h3>
+<p>横轴是时钟。泳道：里程碑带、门的尝试、主控（提交的刻度，下面是被拉回和净室拦截）、角色会话（同时进行的上下叠放，字母表示角色，颜色表示状态）、冻结。BLOCKED 画成一段黄色虚线框并写时长。右上角可以切换时间范围：整次运行、到可玩为止、R4、R5 和 R6。</p>
+<h3>4.4 Stage detail</h3>
+<p>外框固定：编号、标题、状态、一句“这个里程碑是做什么的”，面板主体，最下面是<strong>这道门每次尝试的拒绝原话</strong>（一行一项要求，一列一次尝试，看得出主控是在收敛还是在打转）。</p>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>里程碑</th>
+<th>主视图</th>
+<th>副视图</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stage 01</td>
+<td>运行护照：来源三岔和理由、范围、版本、机器配额、净室（禁什么、筛哪些工具、拦了什么）</td>
+<td>—</td>
+<td>净室只说“筛了什么”，不夸大</td>
+</tr>
+<tr>
+<td>R0</td>
+<td>门要查的清单，区分“门查过”“页面数过”“只是写了”</td>
+<td>—</td>
+<td>很小的一块</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>来源织图：来源 → 规则 → 要素阶梯三栏，悬停和点选联动</td>
+<td>覆盖扫描表（八种扫法）</td>
+<td>500 条规则时规则栏折叠成卡文件</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>开关板：要素 × 档位，格子 = 开关和它的测试；使用计数条</td>
+<td>同位置切到“策略”：按使用计数生成的配对矩阵；点开一行看每档四句话</td>
+<td>不同要素的计数不可比，只比同一行内的倍数</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>一帧两种读法：按渲染契约画的场地 + 契约树（规则字段 / 外观字段）</td>
+<td>单文件条：大小、门查过的和只是写了的</td>
+<td>画面必须是玩家视角（带迷雾）</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>圈数表：一行一轮，会话叠放，问题挂在找到它的会话后面，最右是新增 P0/P1 和“连续两轮干净”</td>
+<td>谁能看见什么（目录 × 角色的读写表）、会话卡片（输入哈希、退出码、输出哈希）、冻结条</td>
+<td>重开的问题门不算新问题，但页面仍画红</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>边界阶梯：一行一个要素，一格一档，格里每个配对策略一条横条；标记连成边界线；“不可达”的等价档打斜纹</td>
+<td>δ 带（配对差和区间对 ±δ、局数对所需局数、逐次查看的收窄）；四把锁（组合、对抗、可见、外观）</td>
+<td>页面按门的单调规则自己推边界，和 <code>boundary.json</code> 不一致时标出来</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>分界图：左内核（档位、怎么上屏）、右 diffusion（一句外观描述）</td>
+<td>复盘的数：每道门被拒次数、会话数、对局数、圈数</td>
+<td>“等价”是统计意义上的，不并排放两局录像</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个里程碑探索过但没采用的画法，见设计方案页“每个里程碑怎么画”一节。</p>
+<h2>5. 数据接口</h2>
+<h3>5.1 服务</h3>
+<p><code>python3 nanogame_page.py RUN_DIR</code>：<code>http.server</code>，单线程，只监听本机，只有 GET，页面的密钥放在 cookie 里（和 nanolize 一样）。</p>
+<pre><code>/  /detail                    两张页面
+/api/catalog                  一次：里程碑（标题、用途、权重、门的检查项）、角色、状态词
+/api/recording?after=&lt;seq&gt;    {schema, rev, run, events, last}；ETag = rev，没变化回 304
+</code></pre>
+<p>服务只做一件事：把记录变成事件。页面折叠：<code>view = fold(recording, t)</code>，实时页面 t = 现在，回放 t = 播放器的时间。运行中每 5 秒问一次，BLOCKED 或交付后每 30 秒；服务自己最多每 2 秒看一次文件。</p>
+<h3>5.2 事件</h3>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>字段</th>
+<th>来自</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>phase、status</td>
+<td>到哪个阶段；状态词、里程碑、句子、谁写的</td>
+<td><code>config.json</code> 和 <code>STATUS.md</code> 的 git 历史</td>
+</tr>
+<tr>
+<td>commit</td>
+<td>短哈希、标题、落在哪个里程碑的列</td>
+<td><code>git log --name-only</code>（路径只用来分列，不上页面）</td>
+</tr>
+<tr>
+<td>gate</td>
+<td>哪道门、是否通过、缺什么 → 怎么修、门跑了什么</td>
+<td><code>gates.log</code></td>
+</tr>
+<tr>
+<td>blocked、resume</td>
+<td>原因（主控 / 登录 / 连续失败 / 30 次停止）、等了多久</td>
+<td><code>gates.log</code>、驱动器日志</td>
+</tr>
+<tr>
+<td>role_start、role_end</td>
+<td>编号、角色、任务、轮次、沙箱；退出码、轮数、输出个数</td>
+<td><code>roles.log</code></td>
+</tr>
+<tr>
+<td>guard、stop</td>
+<td>谁、哪种工具、六种原因之一；第几次</td>
+<td><code>guard.log</code>、<code>stop.json</code>（采样）</td>
+</tr>
+<tr>
+<td>freeze</td>
+<td>哈希、前一个哈希、文件数、原因</td>
+<td><code>FREEZE.json</code> 的 git 历史</td>
+</tr>
+<tr>
+<td>round</td>
+<td>轮次、会话、问题（编号、优先级、新旧、谁找到的、分诊、状态）、新增 P0/P1、当时的报告</td>
+<td><code>verify/rounds/N.json</code>、<code>verify/report.json</code></td>
+</tr>
+<tr>
+<td>plan、pilot、look、noise</td>
+<td>计划的数；每次查看时各格子的行（档、策略、局数、均值、标准差、结论）</td>
+<td><code>cells.jsonl</code>（每次查看提交一次）或建议新增的 <code>looks.jsonl</code></td>
+</tr>
+<tr>
+<td>boundary、combined、adv、visibility、appearance</td>
+<td><code>boundary.json</code> 的每次提交；三项验证结果</td>
+<td><code>boundary.json</code></td>
+</tr>
+<tr>
+<td>card、element、unit、usage、build</td>
+<td>R1 到 R3 的进度</td>
+<td>建议新增的记录（见 6）</td>
+</tr>
+</tbody>
+</table></div>
+<p>原型的 dry run（<code>assets/dryrun.js</code>）就是这个格式，共 303 个事件。</p>
+<h3>5.3 不离开服务的内容</h3>
+<p><code>guard.json</code> 的正则和路径；<code>guard.log</code> 里被拦下的命令、网址、路径原文；<code>config.json</code> 里的插件路径、隐藏和挂回的目录、命令串；驱动器的会话文件和提示词；每个会话的 <code>session.jsonl</code>；门命令的输出；输出文件的哈希和费用；任何绝对路径（运行目录内的改成相对路径，其余写成 <code>&lt;path&gt;</code>）；交接、进度、决策的全文（只给标题和条数）。</p>
+<p>B 类来源的运行做公开导出时，规则编号、提交标题、状态句可能点名那款游戏，按正则涂掉只能尽力：导出默认保持私有，由负责人看过再公开。</p>
+<h2>6. 建议 nanogame 新增的小记录</h2>
+<p>都不改变 harness 的做法，门可以不理会它们。按对页面的价值排序：</p>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>记录</th>
+<th>内容</th>
+<th>没有它时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rules/index.jsonl</code></td>
+<td>每条规则一行：<code>id, card, category, tags[], confidence, conflict, depends[]</code></td>
+<td>规则和要素的连线只能解析文字；R1 没有可信的进度</td>
+</tr>
+<tr>
+<td>要素静态字段提前到 R1</td>
+<td><code>boundary.json</code> 已定义的 <code>id, name, dimension, rules, levels, reference</code>，早三个里程碑写出</td>
+<td>阶梯到 R5 才画得出</td>
+</tr>
+<tr>
+<td><code>boundary/results/looks.jsonl</code></td>
+<td>每次查看结果时追加（格子的行 + <code>look</code>、<code>time</code>）</td>
+<td>R5 里页面只在提交 <code>cells.jsonl</code> 时才动</td>
+</tr>
+<tr>
+<td><code>verify/unit.json</code></td>
+<td><code>commands.test</code> 写：每条规则、每个开关的测试结果</td>
+<td>R2 是一个只有文字的里程碑</td>
+</tr>
+<tr>
+<td><code>boundary/policies/usage.json</code></td>
+<td>配对矩阵的机读版：策略、使用计数、倍数、是否配对</td>
+<td>画不出配对矩阵和“没人用它”</td>
+</tr>
+<tr>
+<td><code>gates.log</code> 里四种新行</td>
+<td>被拉回（<code>stop</code>）、门开始检查（<code>check</code>）、续跑（<code>resumed</code>）、冻结（<code>freeze</code>，带原因）</td>
+<td>被拉回只有当前计数；说不出“门正在检查”；圈靠推断</td>
+</tr>
+<tr>
+<td>轮次文件的问题里加 <code>title, rule, ref</code></td>
+<td>和角色交回的 <code>issues.json</code> 对上</td>
+<td>问题只有编号</td>
+</tr>
+<tr>
+<td>渲染契约里几何带 <code>el</code>、<code>level</code></td>
+<td>一个通用的画法就能画任何游戏的白模，并按要素着色</td>
+<td>R3 的场地要每款游戏单写</td>
+</tr>
+</tbody>
+</table></div>
+<p>另有两处需要 harness 的负责人定：组合检验抬档的要素怎么记（现在的门会按“格子都等价”要求它是 D）；门把“最粗一档等价”一律判 D，而方法里 D 指“内核里没有”。</p>
+<h2>7. 探索过的简洁版概念</h2>
+<div class="tw" data-scrolls><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阶梯场</td>
+<td>每个要素一把阶梯，标记落在边界档上</td>
+<td>对边界最忠实，但 R0 到 R4 没有动静，也没有规则。并入现方案的右半</td>
+</tr>
+<tr>
+<td>两堆</td>
+<td>内核和 diffusion 各一侧，要素最后落到某一侧</td>
+<td>丢掉了“档位”这个结果。保留了它的左右轴</td>
+</tr>
+<tr>
+<td>规则星座</td>
+<td>规则卡绕着要素的 3D 星空</td>
+<td>对规则最忠实，但旋转的星云里档位的顺序和边界线都没了。并入现方案的左半（压成 2D）</td>
+</tr>
+<tr>
+<td>白模场地</td>
+<td>直接画游戏的规则几何，随边界档变粗</td>
+<td>前三个里程碑是空的；时间和运动类要素画不出来；什么都数不了。只留成“Play white-box”按钮和 R3 的面板</td>
+</tr>
+<tr>
+<td><strong>边界线</strong>（采用）</td>
+<td>左规则、右阶梯、中间一条线</td>
+<td>从 R1 起每个里程碑都有真东西在动；数据是有序的，保住了轴；行带名字，不用悬停</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. 分步实现</h2>
+<ol>
+<li><strong>服务和事件</strong>：<code>nanogame_page.py</code>（读文件、转事件、涂敏感内容、导出回放文件），用 <code>tests/</code> 里已有的记录样例写测试。</li>
+<li><strong>折叠函数和简洁版</strong>：<code>fold.js</code>、<code>line.js</code>、简洁页；先只用已有记录（没有新记录时规则只按文件计数，阶梯从 <code>elements.md</code> 解析）。</li>
+<li><strong>详细版外框</strong>：Now、Flow、Activity、门的拒绝表。</li>
+<li><strong>各里程碑面板</strong>：按 R5、R4、R1、R2、R3、R6、Stage 01、R0 的顺序（越靠前价值越大）。</li>
+<li><strong>新记录</strong>：和 harness 的负责人逐条定，定一条接一条。</li>
+<li><strong>真实运行</strong>：在一次原创设计文档的运行上从头看到尾，校准权重，修正句子。</li>
+<li><strong>回放页</strong>：导出一次运行，做成公开的回放（如需要）。</li>
+</ol>
+<p>测试：折叠函数对整份回放逐事件检查“百分比不回退”“里程碑不倒退”；页面在无头浏览器里逐时刻截图并检查控制台和横向溢出（原型的 <code>tools/shots.py</code>）；涂敏感内容的测试用带路径的假记录。</p>
+<h2>9. 这个分支里的文件</h2>
+<pre><code>frontend/proposal/            设计方案站点（就是发布出去的那份）
+  index.html                  方案页
+  simple.html  detail.html    两张页面的原型，回放 dry run
+  panel.html                  单个里程碑面板的工作台
+  implementation-plan.md      本文
+  assets/theme*.css kit.css   沿用 nanolize 前端的主题和组件（kit.css 是提炼后的版本）
+  assets/dryrun.js            dry run 的回放数据（由 tools/gen_dryrun.py 生成）
+  assets/fold.js              记录 → 某一时刻的状态
+  assets/line.js simple.js    简洁版
+  assets/detail.js stage.js   详细版的外框
+  assets/panels/*.js|css      八个里程碑的面板；assets/data/*.js 是它们的演示内容
+frontend/tools/               生成 dry run、截图检查的脚本
+frontend/research/            七份调研报告（各里程碑的可视化方案、整体运行、设计规范、简洁版概念）
+</code></pre>
+<h2>10. dry run 是什么</h2>
+<p>原创游戏“棱镜前哨 v1”（俯视角 1v1，对电脑），设计文档类来源。60 条规则写在 9 张卡上，14 个要素共 35 档，16 个策略，53 组实验格子，26 个角色会话。全程 2 天 2 小时：</p>
+<ul>
+<li>R0、R1、R3、R6 的门各被拒一次，R4 两次，R5 一次。</li>
+<li>R4 七轮自验证，新增 P0/P1 依次是 5、3、1、1、0、0，以及重新冻结后的第 7 轮 0。</li>
+<li>R5 第一次查看后发现一个内核错误，回到规则主线修复并重新冻结（第 2 圈），9 个格子重跑。</li>
+<li>登录过期，BLOCKED 6 小时 26 分钟后续跑（第 3 圈）。</li>
+<li>正式实验后：组合检验不等价，E03 抬回参考档；对抗者第 1 轮找到一种玩法，E10 抬回参考档；门拒绝了把 E07、E08 写成 D 的 <code>boundary.json</code>（E07 的阶梯不单调，E08 局数不够）。</li>
+<li>交付：11 个要素留在内核（其中 4 个比参考档粗），2 个交给 diffusion，1 个未覆盖。</li>
+</ul>
+<p>数据是脚本生成的，没有真实的 nanogame 运行产生它；格子里的数按门的算式自洽（等价行满足 |均值| + z·标准差／√n ≤ δ）。</p>
+</main></body></html>

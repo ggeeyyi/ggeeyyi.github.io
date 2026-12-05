@@ -1,0 +1,40 @@
+/* The simple page's own: the picture's labels, what stands under the sentence, the notches of refused gates. */
+.ng-skybox .ln-canvas { position: absolute; inset: 0; display: block; }
+.ng-skybox { padding: 0; }
+body.ng-simple .ng-skybox { top: 0; }
+.ln-labels { position: absolute; inset: 0; pointer-events: none; }
+.ln-labels span { position: absolute; transform: translateY(-50%); white-space: nowrap; transition: opacity .7s ease, color .7s ease; }
+.ln-labels .is-off { opacity: 0; }
+.ln-name { font-family: var(--sans); font-size: var(--text-2); color: var(--ink-2); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.ln-name.is-live { color: var(--info-text); }
+.ln-dim, .ln-cap { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.ln-cap-c { transform: translate(-50%, -50%) !important; }
+.ln-cap-r { transform: translate(-100%, -50%) !important; }
+.ln-tag { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ln-tag.is-ok { color: var(--ok-text); } .ln-tag.is-warn { color: var(--warn-text); } .ln-tag.is-bad { color: var(--bad-text); } .ln-tag.is-soft { color: var(--ink-2); }
+.ln-card { position: absolute; z-index: 5; pointer-events: none; }
+.ln-card dl { margin: 6px 0 0; } .ln-card dl div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-2); padding: 2px 0; }
+.ln-card dt { color: var(--ink-2); } .ln-card dd { margin: 0; color: var(--ink-3); text-align: right; }
+/* the scene: the picture is fitted between the bars; the sentence and what stands under it sit at its foot */
+body.ng-simple .ng-skybox { margin: 60px 28px 150px; grid-row: top / end; overflow: visible; }
+.sp-start { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); }
+.sp-miles { display: flex; gap: 18px; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.sp-miles li { display: inline-flex; align-items: center; gap: 7px; }
+.sp-notice { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 14px; max-width: min(94%, 760px); padding: 10px 14px;
+  border: 1px solid var(--warn-line); border-radius: 12px; background: var(--warn-soft); color: var(--warn-text); font-size: var(--text-3); }
+.sp-notice b { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.sp-notice span { color: var(--ink); min-width: 0; }
+.sp-notice .ng-button { flex: none; }
+.sp-under { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 16px; font-family: var(--mono); font-size: var(--text-1); letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; }
+.sp-u-l { margin-right: 6px; text-transform: uppercase; } .sp-u-r { margin-left: 8px; }
+.sp-step { padding: 0 7px; text-transform: uppercase; } .sp-step.is-done { color: var(--ink-2); } .sp-step.is-now { color: var(--info-text); border: 1px solid var(--info-line); border-radius: 999px; background: var(--info-soft); }
+.ng-line { bottom: 22px; }
+.sp-notch { position: absolute; top: -4px; width: 3px; height: 13px; border-radius: 1px; background: var(--bad); }
+.ng-bar-tick.is-passed { background: var(--ok); }
+.sp-names span { flex-basis: 0; }
+@media (max-width: 760px) {
+  body.ng-simple .ng-skybox { margin: 96px 0 150px; }
+  .ln-name { font-size: var(--text-1); max-width: 46vw; }
+  .sp-under { display: none; } .sp-notice { flex-wrap: wrap; gap: 6px 12px; }
+  .sp-miles { gap: 8px; flex-wrap: wrap; justify-content: center; width: 86vw; }
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize game 前端设计方案：简洁版与详细版两张页面，用一次 dry run 展示。">
+<title>nanolize game 前端设计方案</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 1.5 21 21'%3E%3Crect x='1.5' y='1.5' width='21' height='21' rx='4.4' fill='%23050607'/%3E%3Cpath d='M4.5 20V4h3.9l2.6 3.7v5.9L8.4 9.9V20z' fill='%2376B900'/%3E%3Cpath d='M13 10.4l2.6 3.7V4h3.9v16h-3.9L13 16.3z' fill='%23ECEEF0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/theme-assets.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="assets/ng.css">
+<link rel="stylesheet" href="assets/proposal.css">
+</head>
+<body class="pp">
+<nav class="pp-nav">
+  <span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span>
+  <span class="ng-masthead-tag">Frontend design proposal</span>
+  <span class="ng-grow"></span>
+  <a href="#simple">简洁版</a><a href="#detail">详细版</a><a href="#stages">各里程碑</a><a href="#data">数据</a><a href="#open">待你决定</a>
+</nav>
+
+<header class="pp-hero">
+  <p class="pp-kicker"><i class="ng-dot s-done"></i>nanogame · 2026-12-05</p>
+  <h1><i class="pp-nz">nanolize</i> game 前端设计方案</h1>
+  <p class="pp-lede">沿用 <i class="nz-word">nanolize</i> 前端的做法：一张简洁页看全局，一张详细页看每个里程碑。两张页面读同一份记录，下面用一次 dry run 展示。</p>
+  <p class="pp-actions"><a class="ng-button is-solid" href="simple.html">打开简洁版</a><a class="ng-button" href="detail.html">打开详细版</a><a class="ng-button is-quiet" href="implementation-plan.html">实施计划</a></p>
+  <p class="pp-fine">dry run 是原创游戏“棱镜前哨 v1”（设计文档类来源）的一次脚本化运行：60 条规则、14 个要素、53 组实验、26 个角色会话、7 道门被拒 7 次。数据是为演示编的，没有真实的 nanogame 运行产生它；记录的格式照 nanogame 现有的文件。</p>
+</header>
+
+<section class="pp-sec" id="simple">
+  <div class="pp-head"><h2>简洁版：一条线</h2><p>一幅贯穿全程的画面、一句话、一条进度条、一个去详细页的按钮。</p></div>
+  <div class="pp-frame">
+    <div class="pp-bar"><div class="ng-seg pp-moments" data-for="f-simple"></div></div>
+    <iframe id="f-simple" title="简洁版 dry run" src="simple.html?embed=1&amp;t=139260" loading="lazy"></iframe>
+  </div>
+  <div class="pp-cols">
+    <dl class="pp-rows">
+      <div><dt><i class="pp-g pp-g-star"></i>左边的星</dt><dd>一条规则卡。暗白 = 已写成卡，亮白 = 进了内核，暗绿 = 有期望引用它，亮绿 = 冻结时验证过。黄圈 = 豁免，红 = 有未关的问题点名它。</dd></div>
+      <div><dt><i class="pp-g pp-g-row"></i>右边的一行</dt><dd>一个要素的档位阶梯，从 L0（最粗）到参考档（最细）。连线表示哪条规则的结算读它。</dd></div>
+      <div><dt><i class="pp-g pp-g-line"></i>竖线</dt><dd>内核运行在哪一档。R2 起站在参考档上，R5 里逐行往里退，R6 就是交付的白模边界。</dd></div>
+      <div><dt><i class="pp-g pp-g-haze"></i>线右侧的柔光</dt><dd>比需要的更细的部分，交给 diffusion。整行都是柔光 = 这个要素不进内核。</dd></div>
+    </dl>
+    <dl class="pp-rows">
+      <div><dt><i class="pp-g pp-g-stop"></i>实心短竖</dt><dd>这一档会改变胜负。它是一个结论，不是失败，所以不用红色。</dd></div>
+      <div><dt><i class="pp-g pp-g-ring"></i>黄圈</dt><dd>没有策略用到它，或局数不够判不了：保守留在内核。</dd></div>
+      <div><dt><i class="pp-g pp-g-notch"></i>进度条上的红缺口</dt><dd>某道门拒绝了一次打 tag。进度只进不退。</dd></div>
+      <div><dt><i class="pp-g pp-g-you"></i>黄色“Needs you”</dt><dd>运行 BLOCKED，在等人。画面停住，给出要做的事和去详细页的按钮。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="pp-sec" id="detail">
+  <div class="pp-head"><h2>详细版：现在、流程、活动、阶段详情</h2><p>按读的人会问的顺序排：现在在干什么 → 一路怎么走过来的 → 时间花在哪 → 这个里程碑里有什么。</p></div>
+  <div class="pp-frame">
+    <div class="pp-bar"><div class="ng-seg pp-moments" data-for="f-detail"></div></div>
+    <iframe id="f-detail" class="is-tall" title="详细版 dry run" src="detail.html?embed=1&amp;t=163260" loading="lazy"></iframe>
+  </div>
+  <dl class="pp-rows pp-wide">
+    <div><dt>Now</dt><dd>一句话：运行在做什么或在等什么，谁在做，谁决定的。下面是主控自己写的状态行，以及门、被拉回次数、角色会话、净室拦截这几个数。</dd></div>
+    <div><dt>Flow</dt><dd>八列是八个里程碑。只有运行回头时才新开一行：内核出错后重新冻结，或 BLOCKED 之后续跑。门被拒不算回头，画成这一格里的一次“敲门”。</dd></div>
+    <div><dt>Activity</dt><dd>整次运行放在时钟上：门的每次尝试、提交、被拉回、净室拦截、冻结，同时进行的角色会话上下叠放。</dd></div>
+    <div><dt>Stage detail</dt><dd>每个里程碑一块面板，下面固定列出这道门每次被拒的原话。默认跟着运行走，也可以点任何一个里程碑。</dd></div>
+  </dl>
+</section>
+
+<section class="pp-sec" id="stages">
+  <div class="pp-head"><h2>每个里程碑怎么画</h2><p>每个里程碑都探索了简洁版和详细版的画法。右边是详细版面板在 dry run 里的样子，可以直接操作。</p></div>
+  <div class="pp-frame">
+    <div class="pp-bar"><div class="ng-seg" id="st-tabs"></div></div>
+    <div class="pp-stage">
+      <div class="pp-notes" id="st-notes"></div>
+      <iframe id="f-stage" class="is-tall" title="阶段面板 dry run" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<section class="pp-sec" id="carry">
+  <div class="pp-head"><h2>从 <i class="pp-nz">nanolize</i> 前端沿用了什么</h2></div>
+  <div class="pp-frame pp-pad"><div class="ng-table-wrap" data-scrolls><table class="ng-table pp-table">
+    <thead><tr><th></th><th>nanolize 前端</th><th>nanogame 前端（本方案）</th></tr></thead>
+    <tbody>
+      <tr><td>简洁页的画面</td><td>仓库真实的功能图，画成 3D 星空</td><td>规则卡和要素阶梯，中间一条边界线；2D，因为档位有先后顺序</td></tr>
+      <tr><td>一个点的状态</td><td>测试备好 → 作者写完 → 测试通过</td><td>规则：成卡 → 进内核 → 被期望引用 → 冻结验证；档位：列出 → 有开关 → 冻结 → 实验结论</td></tr>
+      <tr><td>进度</td><td>六个阶段加权，只进不退</td><td>八个里程碑加权，一个里程碑内按它的门要查的东西已有多少来填；门被拒画红缺口</td></tr>
+      <tr><td>Flow 的“圈”</td><td>回到更早的阶段就新开一行，写明原因</td><td>同样；原因只有两种：重新冻结、BLOCKED 后续跑</td></tr>
+      <tr><td>颜色</td><td colspan="2">只表示状态：绿 完成，蓝 进行中，黄 等人或不确定，红 失败，灰虚线 未到。角色用字母，不用颜色</td></tr>
+      <tr><td>回放</td><td>真实页面喂录下来的接口回答</td><td>同样：服务只把记录变成事件，页面用同一个函数折叠成任意时刻的状态，回放和实时共用</td></tr>
+      <tr><td>字体与底色</td><td colspan="2">同一套主题文件（三款字体、深色、星空底），标志旁加一个小标签 game</td></tr>
+    </tbody></table></div></div>
+</section>
+
+<section class="pp-sec" id="data">
+  <div class="pp-head"><h2>页面读什么</h2><p>一个只读的小服务（Python 标准库）把运行目录里已有的文件变成一串事件。它不往运行目录里写任何东西。</p></div>
+  <div class="pp-frame pp-pad"><div class="ng-table-wrap" data-scrolls><table class="ng-table pp-table">
+    <thead><tr><th>已有的记录</th><th>页面上用在哪</th></tr></thead>
+    <tbody>
+      <tr><td><code>docs/STATUS.md</code>、git tag、<code>.nanogame/config.json</code></td><td>那一句话、第几个里程碑、页头</td></tr>
+      <tr><td><code>.nanogame/gates.log</code></td><td>进度条的门和红缺口、Flow 的敲门、每个阶段下方的拒绝原话</td></tr>
+      <tr><td><code>.nanogame/roles.log</code>、<code>verify/rounds/N.json</code>、<code>verify/report.json</code></td><td>活动时间线、R4 的圈数表和停止规则</td></tr>
+      <tr><td><code>.nanogame/guard.log</code>、<code>stop.json</code>、<code>boundary/FREEZE.json</code>、git 提交</td><td>净室拦截、被拉回、冻结、重新冻结的那一圈</td></tr>
+      <tr><td><code>boundary/results/cells.jsonl</code>、<code>boundary/boundary.json</code></td><td>边界线、边界阶梯、δ 带、K / D / U</td></tr>
+    </tbody></table></div>
+    <div class="pp-two">
+      <div><h3>建议 nanogame 多写的小记录</h3><ul class="pp-list">
+        <li><code>rules/index.jsonl</code>：每条规则的编号、类别、来源标签、读哪些要素。没有它，规则和要素的连线只能从文字里猜。</li>
+        <li>要素的静态字段在 R1 就写出（现在到 R5 才进 <code>boundary.json</code>）。</li>
+        <li><code>verify/unit.json</code>、<code>boundary/policies/usage.json</code>：R2 里每个档位开关的测试结果和使用计数。</li>
+        <li>每次查看结果时追加一行（<code>looks.jsonl</code>），否则 R5 里页面只在提交时才动。</li>
+        <li><code>gates.log</code> 里加四种行：被拉回、门开始检查、续跑、冻结。</li>
+      </ul></div>
+      <div><h3>不离开服务的内容</h3><ul class="pp-list">
+        <li>净室规则里的正则和路径、<code>guard.log</code> 里被拦下的命令原文。</li>
+        <li>任何绝对路径、会话文件、提示词、命令输出。</li>
+        <li>主控写的交接和决策全文（只给标题和条数）。</li>
+      </ul><p class="pp-fine">页面上凡是依赖新记录的块，都带一个黄色虚线小标签。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pp-sec" id="open">
+  <div class="pp-head"><h2>待你决定</h2></div>
+  <div class="pp-frame pp-pad"><ol class="pp-open">
+    <li><b>简洁版的画面。</b>探索了四个概念：阶梯场、内核与 diffusion 两堆、规则星座、白模场地本身。推荐现在这幅“边界线”：它把前三个合在一起，白模场地只留成一个按钮。要不要换别的概念做主画面？</li>
+    <li><b>能不能给 nanogame 加上面那几种小记录。</b>加了，R1、R2、R5 的视图才有数据；不加，页面只能在提交时刻更新，规则和要素的连线要靠解析文字。</li>
+    <li><b>“会改变胜负”的档位用什么颜色。</b>现在是白色实心（它是结论，不是失败）；有人会期待红色。</li>
+    <li><b>进度条的权重。</b>现在是 2 · 4 · 12 · 13 · 8 · 26 · 30 · 5，R4 和 R5 合占一半多；没有真实运行的分段耗时，第一次真实运行后可以校准。</li>
+    <li><b>界面语言和公开回放。</b>现在界面是英文；nanogame 的记录默认是中文。要不要中英两套，要不要像 <i class="nz-word">nanolize</i> 前端那样做一个公开的回放页？</li>
+    <li><b>下一步。</b>方案确认后，在分支 <code>nanogame-frontend</code> 上把只读服务和两张页面接到真实的运行目录上。</li>
+  </ol></div>
+</section>
+
+<footer class="pp-foot"><span>详细内容在<a href="implementation-plan.html">实施计划</a>里。</span><span>dry run 的数据是演示用的。</span></footer>
+
+<script>
+(function () {
+  const at = (d, h, m) => d * 86400 + h * 3600 + m * 60 - 9 * 3600;
+  const MOMENTS = [['开始', 200], ['R1 规则卡', at(0, 10, 11)], ['R2 内核', at(0, 11, 22)], ['R4 第 3 轮', at(0, 18, 0)], ['R4 门拒绝', at(0, 22, 22)], ['R5 测量中', at(1, 2, 44)], ['内核出错', at(1, 4, 55)],
+    ['等人', at(1, 15, 30)], ['边界线', at(1, 23, 41)], ['对抗者', at(2, 3, 11)], ['门抓住阶梯', at(2, 6, 21)], ['交付', at(2, 11, 10)]];
+  const START = { 'f-simple': 8, 'f-detail': 10 };
+  document.querySelectorAll('.pp-moments').forEach(seg => { const f = document.getElementById(seg.dataset.for);
+    seg.innerHTML = MOMENTS.map((m, i) => '<button type="button" data-t="' + m[1] + '" aria-pressed="' + (i === START[seg.dataset.for]) + '">' + m[0] + '</button>').join('');
+    seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); f.contentWindow.postMessage({ ng_t: +b.dataset.t, ng_m: null }, '*'); }; });
+  // a click inside the embedded simple page on a star or a row asks for the detailed page
+  addEventListener('message', e => { if (e.data && e.data.ng_open) location.href = e.data.ng_open.replace('embed=1', ''); });
+
+  const STAGES = [
+    { id: 's01', name: 'Stage 01', t: 330, simple: '画面还是空的。中间是八个里程碑的标记和主控的一句话。', main: '运行护照：来源的三岔（开源代码 / 公开资料 / 设计文档）选了哪条、为什么；范围；机器配额；净室禁什么、拦了什么。', second: '—',
+      alt: '把任务卡全文搬上页面（太长，改成护照式的一屏）。', rec: '有人值守时“在等用户确认”没有记录。' },
+    { id: 'r0', name: 'R0', t: 1500, simple: '同上；进度条在 R0 一段里推进，门拒绝一次出现第一个红缺口。', main: '门要查的清单：任务卡、环境说明、六份记录、三条命令，各自现在有没有。区分“门查过的”和“只是写了的”。', second: '—', alt: '单独的环境仪表盘（没有可画的数据）。', rec: '—' },
+    { id: 'r1', name: 'R1', t: 4790, simple: '规则卡一张张变成左边的星；要素一行行出现，档位是灰色虚线圈。', main: '来源织图：三栏。来源（设计文档各节和待定问题）→ 规则 → 要素阶梯。指向任何一个，另外两栏相关的亮起来。', second: '覆盖扫描表：实体 × 动作等八种扫法，哪一格没有规则。',
+      alt: '规则卡树状图（看不出来源到要素的关系）；只列表格。', rec: 'rules/index.jsonl；要素静态字段提前到 R1；覆盖扫描的记录。' },
+    { id: 'r2', name: 'R2', t: 8530, simple: '星变亮白（进了内核）；每个档位变成实心点（有了开关）；竖线第一次出现，站在参考档上。', main: '开关板：要素 × 档位，一格一个开关，颜色是它的测试结果；右边是使用计数。同一位置可切到“策略”，变成按使用计数生成的配对矩阵。', second: '点开一行看这个要素每一档：内核存什么、怎么结算、白模画什么、diffusion 补什么。',
+      alt: '内核代码行数曲线（不说明问题）；手工挑的配对表。', rec: 'verify/unit.json；boundary/policies/usage.json。' },
+    { id: 'r3', name: 'R3', t: 12790, simple: '画面不变；顶栏多一个“Play white-box”按钮。', main: '一帧两种读法：左边按渲染契约画出场地，右边是这一帧的契约，字段分成“规则”和“外观”。可切换“渲染器收到的样子 / 按要素着色”。', second: '单文件条：大小对 12 MB 上限；哪些是程序查过的，哪些只是写了的。',
+      alt: '把白模场地当简洁版主画面（R3 之前没东西可画，时间和运动类要素画不出来）。', rec: '渲染契约里给几何加 el、level 两个标签；一份样例帧文件。' },
+    { id: 'r4', name: 'R4', t: 48300, simple: '星按被期望引用的进度变绿；句子下面每轮一个小方块：红 = 这轮有新的严重问题，绿 = 干净；要连续两个绿。冻结后全部变亮。', main: '圈数表：一行一轮自验证；同时跑的角色会话上下叠放；每个会话后面是它找到的问题；最右是新增 P0/P1 数和“连续两轮干净”的括号。', second: '谁能看见什么：运行目录各部分 × 主控和四种角色的读写表；会话卡片带输出哈希。再加一条冻结条。',
+      alt: '期望墙（每条期望一个方块；要有逐条结果的记录才画得出）；问题看板。', rec: '轮次文件里给问题加标题、规则、出处；每条期望的结果；每轮的内核哈希。' },
+    { id: 'r5', name: 'R5', t: 163500, simple: '被测的行变蓝；每证明一档等价，竖线往里退一格；测出影响就停住；组合检验或对抗者会把线推回去。句子下面是八个步骤走到哪。', main: '边界阶梯：一行一个要素，一格一档，格里每个配对策略一条小横条，颜色是结论；标记连起来就是边界线。非单调的阶梯（最粗一档等价、中间一档有影响）一眼可见。', second: 'δ 带：一个档位各策略的配对差和区间，对着 ±δ 画；局数够不够直接看得见。再加四把锁：组合检验、对抗轮、可见性、外观无关。',
+      alt: '白模逐步变粗的动画（时间类要素没有形状；等价是统计意义上的，两局并排会误导）；热力图。', rec: 'looks.jsonl；计划和配对矩阵的机读版；组合检验抬档怎么记（现在的门会拒绝）。' },
+    { id: 'r6', name: 'R6', t: 180600, simple: '边界线定住，整条亮一次。句子给出 K / D / U 的个数。', main: '分界图：左边是留在内核的每个要素和它的档位、怎么上屏；右边是交给 diffusion 的部分和一句外观描述。未覆盖和保守的要素写明缺什么玩法。', second: '复盘用的数：每道门被拒几次、角色会话数、对局数、几圈和原因。',
+      alt: '只放 BOUNDARY.md 的表格。', rec: '网页当前运行在哪些档位，没有机读的地方。' }];
+  const tabs = document.getElementById('st-tabs'), notes = document.getElementById('st-notes'), frame = document.getElementById('f-stage');
+  function show(i) { const s = STAGES[i]; tabs.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    notes.innerHTML = '<dl class="pp-rows"><div><dt>简洁版这时</dt><dd>' + s.simple + '</dd></div><div><dt>详细版主视图</dt><dd>' + s.main + '</dd></div><div><dt>副视图</dt><dd>' + s.second + '</dd></div><div><dt>探索过、没采用</dt><dd>' + s.alt + '</dd></div><div><dt>需要的新记录</dt><dd>' + s.rec + '</dd></div></dl>';
+    frame.src = 'panel.html?embed=1&m=' + s.id + '&t=' + s.t; }
+  tabs.innerHTML = STAGES.map((s, i) => '<button type="button" data-i="' + i + '">' + s.name + '</button>').join('');
+  tabs.onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  show(6);
+})();
+</script>
+</body>
+</html>

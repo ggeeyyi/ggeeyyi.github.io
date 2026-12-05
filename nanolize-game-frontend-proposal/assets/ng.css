@@ -1,0 +1,26 @@
+/* nanogame frontend, proposal prototype: what the pages share beyond the kit (kit.css) and the theme (theme.css).
+   Colours only by the theme's names. A state is one of s-done, s-active, s-warn, s-failed, s-pending. */
+.ng-detail { margin-top: 18px; }
+.ng-detail-h h2 { margin: 0; }
+.ng-stage-body { margin-top: 18px; min-width: 0; }
+.ng-stage-gate { margin-top: 22px; }
+.ng-stage-empty, .ng-gate-none { margin: 6px 0 0; color: var(--ink-3); font-size: var(--text-3); }
+.ng-table.ng-gate th.ng-gate-at { text-align: center; white-space: nowrap; font-weight: 500; }
+.ng-table.ng-gate th.ng-gate-at span { color: var(--ink-3); margin-left: 6px; }
+.ng-gate-what { font-family: var(--mono); font-size: var(--text-2); color: var(--ink); max-width: 720px; overflow-wrap: anywhere; }
+.ng-gate-fix { display: block; margin-top: 2px; color: var(--ink-3); }
+.ng-gate-cell { text-align: center; white-space: nowrap; }
+.ng-gate-sum td { color: var(--ink-3); font-family: var(--mono); font-size: var(--text-2); border-bottom: 0; }
+.ng-sq { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--gray-7); }
+.ng-sq.s-failed { background: var(--bad); } .ng-sq.s-done { background: var(--ok); } .ng-sq.s-active { background: var(--info); } .ng-sq.s-warn { background: var(--warn); }
+.ng-sq.s-pending { background: none; border: 1px dashed var(--gray-8); }
+/* a label over a block inside a panel; a segmented switch of variants; a legend line */
+.ng-sub { display: flex; align-items: center; gap: 12px; margin: 22px 0 10px; }
+.ng-sub:first-child { margin-top: 0; }
+.ng-sub .ng-label { flex: none; }
+.ng-sub .ng-seg { margin-left: auto; }
+.ng-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--ink-3); font-size: var(--text-2); font-family: var(--mono); }
+.ng-key li { display: inline-flex; align-items: center; gap: 6px; }
+.ng-proposed { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .04em; color: var(--warn-text); border: 1px dashed var(--warn-line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+.ng-illustrative { color: var(--ink-3); font-size: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

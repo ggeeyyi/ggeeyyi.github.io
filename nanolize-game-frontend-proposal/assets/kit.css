@@ -1,0 +1,422 @@
+/* kit.css: the shared components of the nanolize frontend, distilled for a sibling product.
+   Load order: theme-assets.css (fonts, sky tiles, the mark), theme.css (tokens, the ground, the lockup), this file.
+   Every color is one of the theme's names; nothing here writes a value (the one exception the theme allows:
+   the pure white a filled button turns to under the pointer).
+
+   A state is a class: s-done (green), s-active (blue), s-warn (yellow), s-failed (red), s-pending (gray, dashed).
+   A modifier that is no state begins with is-. Color says a state, never a role. */
+
+:root { --label-tracking: var(--tracking-wide); }
+:lang(zh) { --label-tracking: .02em; }                     /* no wide tracking on Han characters */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-size: var(--text-4); line-height: 1.5; }       /* the detailed page's size; theme.css gives 15px */
+[hidden] { display: none !important; }
+a { color: var(--ink); text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+a:hover { text-decoration-color: currentColor; }
+h1, h2 { margin: 0; font-family: var(--serif); font-weight: var(--serif-display-weight);
+  font-variation-settings: "opsz" var(--serif-display-opsz); letter-spacing: var(--tracking-display); }
+h1 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; overflow-wrap: anywhere; }
+h2 { font-size: var(--text-8); line-height: 1.2; letter-spacing: var(--tracking-tight); }
+:lang(zh) h1, :lang(zh) h2 { letter-spacing: 0; }
+code, .ng-mono { font-family: var(--mono); font-size: var(--text-2); letter-spacing: 0; }
+.ng-num { font-variant-numeric: tabular-nums; }
+/* A label: the mono, small, in spaced capitals. */
+.ng-label { font-family: var(--mono); font-size: var(--text-1); font-weight: 500; letter-spacing: var(--label-tracking);
+  text-transform: uppercase; color: var(--ink-3); }
+.ng-note { margin: 0; color: var(--ink-3); font-size: var(--text-2); }
+
+/* ------------------------------ states ------------------------------
+   The components below read four variables. Each component that shows a state starts neutral (so a state
+   never leaks in from a parent), and one class on it then sets all four. Keep this order: neutral first. */
+.ng-pill, .ng-chip, .ng-stagecard, .ng-detail, .ng-mile, .ng-item {
+  --st: var(--gray-9); --st-text: var(--ink-2); --st-soft: var(--panel-2); --st-line: var(--line); }
+.s-done    { --st: var(--ok);     --st-text: var(--ok-text);   --st-soft: var(--ok-soft);   --st-line: var(--ok-line); }
+.s-active  { --st: var(--info);   --st-text: var(--info-text); --st-soft: var(--info-soft); --st-line: var(--info-line); }
+.s-warn    { --st: var(--warn);   --st-text: var(--warn-text); --st-soft: var(--warn-soft); --st-line: var(--warn-line); }
+.s-failed  { --st: var(--bad);    --st-text: var(--bad-text);  --st-soft: var(--bad-soft);  --st-line: var(--bad-line); }
+.s-pending { --st: var(--gray-9); --st-text: var(--ink-3);     --st-soft: transparent;      --st-line: var(--line); }
+
+/* A pill: a soft ground, a border, the state's text, and nothing solid. */
+.ng-pill { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 3px 11px; border-radius: var(--radius-pill);
+  font-family: var(--mono); font-size: var(--text-2); font-weight: 500; letter-spacing: var(--tracking-small); white-space: nowrap;
+  background: var(--st-soft); color: var(--st-text); border: 1px solid var(--st-line); }
+.ng-pill.s-pending { border-style: dashed; }
+.ng-pill.is-outline { background: transparent; }           /* the same word, nothing failed: an outline */
+.ng-pill.is-small { padding: 2px 9px; font-size: var(--text-1); }
+.ng-spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor; animation: ng-spin .9s linear infinite; }
+@keyframes ng-spin { to { transform: rotate(360deg); } }
+
+/* A dot: one mark for a step, a stage, a milestone. It takes the color of the component it stands in, or of
+   its own state class. Its shape says the state too (at work: a halo that beats; not reached: a dashed ring):
+   for that the class stands on the dot itself, or the dot is the direct child of the component that has it. */
+.ng-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--st, var(--gray-9)); }
+.ng-dot.s-active, .s-active > .ng-dot:not([class*=" s-"]) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 22%, transparent); animation: ng-pulse 1.4s ease-in-out infinite; }
+.ng-dot.s-pending, .s-pending > .ng-dot:not([class*=" s-"]) { background: none; border: 1.5px dashed var(--gray-9); }
+.ng-dot.is-ring { background: none; border: 1.5px solid var(--gray-9); }      /* skipped, not run */
+@keyframes ng-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--info) 6%, transparent); } }
+/* A gate or a decision: a small diamond, filled once it is settled. */
+.ng-diamond { display: inline-block; flex: none; width: 11px; height: 11px; transform: rotate(45deg); border-radius: 2px;
+  border: 1.5px solid var(--st, var(--gray-9)); background: var(--st, transparent); }
+.ng-diamond.s-pending, .ng-diamond.s-active { background: var(--panel); }      /* not settled yet: an outline */
+
+/* The picture's states in small: the dot of a legend or a count is the look a point has in the picture.
+   (run-overview.css .t-dim … .t-out) */
+.ng-star { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gray-9); }
+.ng-star.t-dim { background: var(--gray-8); }
+.ng-star.t-ready { background: var(--gray-12); box-shadow: 0 0 7px var(--gray-a10); }
+.ng-star.t-wrote { background: var(--green-7); }
+.ng-star.t-pass { background: var(--green-10); box-shadow: 0 0 8px var(--green-9); }
+.ng-star.t-fail { background: var(--bad); }
+.ng-star.t-kept { background: var(--info-text); box-shadow: 0 0 7px var(--info-line); }
+.ng-star.t-gap { background: var(--green-8); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--warn); }
+.ng-star.t-out { background: transparent; box-shadow: inset 0 0 0 1px var(--gray-8); }
+
+/* ------------------------------ buttons ------------------------------ */
+.ng-button { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 15px; border-radius: var(--radius-pill); cursor: pointer;
+  font-family: inherit; font-weight: 600; font-size: var(--text-3); line-height: 1.5; white-space: nowrap;
+  background: transparent; color: var(--ink); border: 1px solid var(--line-strong); text-decoration: none; }
+.ng-button:hover { border-color: var(--gray-10); background: var(--gray-a2); }
+.ng-button:disabled { opacity: .55; cursor: default; }
+.ng-button.is-quiet { font-weight: 500; color: var(--ink-2); border-color: var(--line); }
+.ng-button.is-quiet:hover { color: var(--ink); }
+.ng-button.is-quiet[aria-pressed="true"] { color: var(--ink); background: var(--gray-a3); border-color: var(--line-strong); }
+.ng-button.is-solid { background: var(--gray-12); color: var(--gray-1); border-color: transparent; }   /* one a page at most */
+.ng-button.is-solid:hover { background: #fff; }
+.ng-text-button { padding: 2px 4px; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--text-3); color: var(--ink-2);
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ng-text-button:hover { color: var(--ink); text-decoration-color: currentColor; }
+/* Variants of one picture share one panel: a row of segments chooses which is shown. */
+.ng-seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); overflow: hidden; }
+.ng-seg button { padding: 4px 13px; border: 0; background: none; cursor: pointer; font: inherit; font-size: var(--text-2); color: var(--ink-2); }
+.ng-seg button + button { border-left: 1px solid var(--line); }
+.ng-seg button[aria-pressed="true"] { background: var(--gray-12); color: var(--gray-1); font-weight: 600; }
+
+/* ------------------------------ the detailed page's frame ------------------------------ */
+.ng-wrap { --wrap: 1328px; max-width: var(--wrap); margin: 0 auto; padding: 0 28px 72px; }
+/* The mark's row: 60px high; in a window wider than the column it reaches out to the window's gutter, so the
+   mark stands where it stands on the simple page. */
+.ng-masthead { display: flex; align-items: center; gap: 16px; height: 60px; margin: 0 min(0px, (var(--wrap) - 100vw) / 2); }
+.ng-masthead .nz-mark { flex: none; }
+.ng-masthead-tag { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; padding-left: 16px; border-left: 1px solid var(--line);
+  font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--label-tracking); text-transform: uppercase; white-space: nowrap; color: var(--ink-3); }
+.ng-masthead-tag::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--green-9); }
+.ng-end { margin-left: auto; }
+/* The product's tag in the lockup, after the name: quiet, the mono's small capitals in a hairline box. */
+.ng-lockup-tag { padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: var(--text-1); font-weight: 500;
+  line-height: 1.4; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
+.ng-head { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: flex-end; justify-content: space-between; padding: 20px 0 6px; }
+.ng-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--ink-2); font-size: var(--text-3); }
+.ng-meta b { color: var(--ink); font-weight: 600; }
+
+/* A card: the ground of every part of the detailed page. */
+.ng-card { margin-top: 18px; padding: 18px 22px; background: var(--card); border: 1px solid var(--line-2); border-radius: var(--radius); box-shadow: var(--shadow); }
+.ng-card-head { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; margin-bottom: 12px; }
+.ng-row-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+/* Facts: a small box for each, its name over its value. */
+.ng-facts { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 10px 0 0; }
+.ng-facts div { min-width: 0; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: var(--radius-s); background: var(--panel-2); }
+.ng-facts dt { font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
+.ng-facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ng-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink-2); font-size: var(--text-3); }
+.ng-legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Now: who, and one sentence. */
+.ng-now { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ng-who { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-top: 1px; padding: 3px 11px; border-radius: var(--radius-pill); font-weight: 600; font-size: var(--text-3);
+  color: var(--actor, var(--ink-2)); background: color-mix(in srgb, var(--actor, var(--ink-2)) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--actor, var(--ink-2)) 26%, transparent); }
+.ng-now.is-working .ng-who { --actor: var(--info-text); }
+.ng-now.is-waiting .ng-who { --actor: var(--warn-text); }
+.ng-now-line { margin: 0; font-size: var(--text-6); font-weight: 600; line-height: 1.4; letter-spacing: -.005em; color: var(--ink); overflow-wrap: anywhere; }
+.ng-now.is-waiting .ng-now-line { color: var(--warn-text); }
+.ng-now-sub { margin: 3px 0 0; color: var(--ink-2); font-size: var(--text-3); overflow-wrap: anywhere; }
+.ng-since { color: var(--ink-3); font-family: var(--mono); font-weight: 400; font-size: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Milestones: dots joined by short lines; a line turns green behind a milestone that is reached. */
+.ng-miles { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line-2); display: flex; flex-wrap: wrap; gap: 6px 4px; align-items: center; }
+.ng-mile { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-2); color: var(--ink-3); }
+.ng-mile:not(:last-child)::after { content: ""; width: 18px; height: 1px; margin-left: 2px; background: var(--line-strong); }
+.ng-mile.s-done { color: var(--ink); }
+.ng-mile.s-done:not(:last-child)::after { background: var(--ok); }
+.ng-mile.s-warn { color: var(--warn-text); }
+.ng-mile.s-failed { color: var(--bad-text); }
+.ng-mile.is-next { color: var(--ink-2); }
+.ng-mile.is-next .ng-dot { background: none; border: 1.5px solid var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 16%, transparent); }
+
+/* ------------------------------ progress: the bar with its stage and its percentage ------------------------------
+   On the simple page it stands in .ng-foot, with no rule and no box. --value is the fill; --now-left and
+   --now-width mark the part of the bar that is the stage the run is in. */
+.ng-progress-row { display: flex; align-items: baseline; gap: 4px 24px; }
+.ng-progress-stage { flex: none; font-family: var(--mono); font-size: var(--text-4); font-weight: 500; letter-spacing: var(--tracking-small); color: var(--ink); }
+.ng-progress-counts { display: flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 2px 20px; min-width: 0; min-height: 1.5em; margin: 0;
+  font-family: var(--mono); font-size: var(--text-3); letter-spacing: var(--tracking-small); color: var(--ink-2); }
+.ng-progress-counts span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.ng-progress-percent { flex: none; font-family: var(--serif); font-weight: var(--serif-display-weight); font-variation-settings: "opsz" var(--serif-display-opsz);
+  font-size: var(--text-9); line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.ng-bar { position: relative; height: 5px; margin: 10px 0 8px; border-radius: 3px; background: var(--gray-a4); }
+.ng-bar::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--now-left, 0%); width: var(--now-width, 0%); background: var(--gray-a6); }
+.ng-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--value, 0%); border-radius: 3px; background: var(--info); transition: width .6s ease; }
+.ng-bar.s-done .ng-bar-fill { background: var(--ok); }        /* blue while the run goes on; its outcome's color once it ended */
+.ng-bar.s-warn .ng-bar-fill { background: var(--warn); }
+.ng-bar.s-failed .ng-bar-fill { background: var(--bad); }
+.ng-bar-tick { position: absolute; top: -3px; bottom: -3px; left: var(--at, 0%); width: 1px; background: var(--gray-8); }
+/* Under the bar each stage's name stands below its own part of it (give each its share as flex-grow or a width). */
+.ng-bar-names { display: flex; }
+.ng-bar-names span { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; font-family: var(--mono); font-size: var(--text-2);
+  letter-spacing: var(--tracking-small); color: var(--gray-9); }
+.ng-bar-names .is-done { color: var(--ink-3); }
+.ng-bar-names .is-now { color: var(--ink); font-weight: 600; }
+
+/* ------------------------------ Flow: a column for each stage, a row for each lap ------------------------------
+   Set --cols on .ng-grid. The grid keeps its least width and scrolls sideways inside .ng-flow-scroll. */
+.ng-flow-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 4px; }
+.ng-grid { min-width: calc(86px + var(--cols, 6) * 128px); }
+.ng-row { display: grid; grid-template-columns: 78px repeat(var(--cols, 6), minmax(0, 1fr)); column-gap: 8px; }
+.ng-row.is-lap { margin-top: 8px; align-items: stretch; }
+.ng-gutter { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; font-size: var(--text-2); color: var(--ink-3); }
+.ng-gutter b { font-weight: 600; color: var(--ink); }
+.ng-back { color: var(--warn-text); font-weight: 600; overflow-wrap: anywhere; }      /* why the run went back */
+/* A stage in the head of the grid: its number, its name, its state. The mark on its upper edge, the number and
+   the state's word take the state's color; a stage not reached is an outline. */
+.ng-stagecard { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 12px 9px; border-radius: 10px; cursor: pointer;
+  font: inherit; text-align: left; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); }
+.ng-stagecard::before { content: ""; position: absolute; left: 12px; top: -1px; width: 22px; height: 2px; border-radius: 0 0 2px 2px; background: var(--st); }
+.ng-stagecard:hover { border-color: var(--line-strong); }
+.ng-stagecard:focus-visible, .ng-chip:focus-visible, .ng-seg button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.ng-stage-n { font-family: var(--mono); font-size: var(--text-1); font-weight: 500; letter-spacing: var(--tracking-small); color: var(--st-text); font-variant-numeric: tabular-nums; }
+.ng-stage-name { font-weight: 600; font-size: var(--text-4); line-height: 1.25; overflow-wrap: anywhere; }
+.ng-stage-state { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: var(--text-2); color: var(--st-text); }
+.ng-stagecard.s-done { border-color: rgba(var(--g), .22); }
+.ng-stagecard.s-failed { border-color: var(--bad-line); }
+.ng-stagecard.s-pending { background: transparent; border-style: dashed; border-color: var(--line); }
+.ng-stagecard.s-pending::before { display: none; }
+.ng-stagecard.s-pending .ng-stage-name { color: var(--ink-2); font-weight: 500; }
+.ng-stagecard.is-here { background: var(--st-soft); border-color: var(--st-line); border-style: solid; }      /* the stage the run is in */
+.ng-stagecard.is-selected { outline: 1.5px solid var(--gray-11); outline-offset: 2px; }                         /* the stage whose detail is open */
+/* A cell holds one visit of its stage. A line leaves a visit toward the next stage of its lap and passes the
+   stages in between. */
+.ng-cell { position: relative; display: flex; min-width: 0; }
+.ng-cell.is-through::before, .ng-visit.goes-on::after { content: ""; position: absolute; top: 50%; height: 1px; background: var(--line-strong); }
+.ng-cell.is-through::before { left: -8px; right: -8px; }
+.ng-visit.goes-on::after { left: 100%; width: 9px; }
+.ng-visit { position: relative; flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 7px 7px;
+  border: 1px solid var(--line-2); border-radius: 10px; background: var(--gray-a2); }
+.ng-visit.s-active { border-color: var(--info-line); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 12%, transparent); }
+.ng-visit.s-failed { border-color: var(--bad-line); }
+.ng-visit.s-pending { border-style: dashed; background: none; }
+.ng-visit.is-return { border-left: 2px solid var(--warn); }       /* where a lap begins after going back */
+/* Inside a visit: the steps in batches, each under who chose them. */
+.ng-batch { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.ng-by { padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; font-family: var(--mono); font-size: var(--text-1); font-weight: 500;
+  letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
+.ng-by.is-solid { color: var(--gray-1); background: var(--gray-11); border-color: var(--gray-11); font-weight: 600; }
+.ng-by.is-owner { color: var(--warn-text); border-color: var(--warn-line); }
+/* A step: a dot of its state and what it does, in words. One cell is one piece of work. */
+.ng-chip { display: inline-flex; align-items: baseline; gap: 5px; max-width: 100%; padding: 3px 8px 3px 7px; border-radius: 7px; cursor: pointer;
+  font: inherit; text-align: left; border: 1px solid transparent; background: var(--gray-a3); color: var(--ink); }
+.ng-chip > .ng-dot, .ng-chip > .ng-diamond { align-self: center; }
+.ng-chip-t { min-width: 0; font-size: var(--text-2); line-height: 1.35; overflow-wrap: break-word; }
+.ng-chip:hover { border-color: var(--line-strong); }
+.ng-chip.s-pending { border-color: var(--line); border-style: dashed; background: none; color: var(--ink-3); }
+.ng-chip.s-active { border-color: var(--info-line); background: var(--info-soft); }
+.ng-chip.s-failed { border-color: var(--bad-line); background: var(--bad-soft); }
+.ng-chip.s-warn { background: var(--warn-soft); }
+.ng-chip.is-picked { outline: 1.5px solid var(--gray-11); outline-offset: 1px; }
+/* What happens at the same time stands one under the other, joined by a rule at the left. */
+.ng-chip.is-group { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 5px; }
+.ng-together { grid-column: 1 / -1; display: grid; gap: 2px; margin: 0 0 2px 3px; padding-left: 8px; border-left: 1px solid var(--line-strong); }
+.ng-together > span { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: var(--text-1); color: var(--ink-2); overflow-wrap: anywhere; }
+.ng-together .ng-dot { width: 7px; height: 7px; }
+/* Under a step that runs: how far it is, as a thin bar (--value) and in words. */
+.ng-chip-bar { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--gray-a4); overflow: hidden; }
+.ng-chip-bar i { display: block; width: var(--value, 0%); height: 100%; border-radius: 2px; background: var(--info); transition: width .4s ease; }
+.ng-chip-far { grid-column: 1 / -1; font-size: var(--text-1); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------ Stage detail ------------------------------ */
+.ng-detail { position: relative; margin-top: 18px; padding: 22px 24px 20px; background: var(--card); border: 1px solid var(--line-2);
+  border-radius: var(--radius); box-shadow: var(--shadow); }
+.ng-detail::before { content: ""; position: absolute; left: 24px; top: -1px; width: 44px; height: 2px; border-radius: 0 0 2px 2px; background: var(--st); }
+.ng-detail.s-failed { border-color: var(--bad-line); }
+.ng-detail-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.ng-detail-n { font-family: var(--serif); font-weight: var(--serif-display-weight); font-variation-settings: "opsz" var(--serif-display-opsz);
+  font-size: 30px; line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums lining-nums; color: var(--st-text); }
+.ng-detail-h h2 { font-size: var(--text-9); }
+.ng-detail-h .ng-pill { margin-left: auto; align-self: center; }
+.ng-does { flex-basis: 100%; order: 9; margin: -2px 0 0; color: var(--ink-2); font-size: var(--text-3); }     /* what the stage is for, in a line */
+/* The stage's items (gates, records): a rail of markers, the item's name, its value, its status at the right. */
+.ng-items { position: relative; list-style: none; margin: 14px 0 0; padding: 0; }
+.ng-items::before { content: ""; position: absolute; left: 11.5px; top: 12px; bottom: 12px; width: 1px; background: var(--line); }
+.ng-item { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 6px 0; }
+.ng-item-mark { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; background: var(--panel); }
+.ng-item-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.ng-item-label { font-weight: 600; }
+.ng-item.s-pending .ng-item-label { color: var(--ink-2); font-weight: 500; }
+.ng-item-value { color: var(--ink-2); font-size: var(--text-3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ng-item-status { margin-left: auto; white-space: nowrap; font-family: var(--mono); font-size: var(--text-1); font-weight: 500; letter-spacing: var(--tracking-small); color: var(--st-text); }
+.ng-item-lines { margin: 4px 0 0; padding: 0; list-style: none; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-2); }   /* e.g. what a refusal lists */
+
+/* ------------------------------ tables ------------------------------ */
+.ng-table-wrap { overflow-x: auto; }
+.ng-table { width: 100%; border-collapse: collapse; font-size: var(--text-3); font-variant-numeric: tabular-nums; }
+.ng-table th, .ng-table td { padding: 7px 8px; text-align: left; vertical-align: top; }
+.ng-table thead th { padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; font-family: var(--mono); font-size: var(--text-1); font-weight: 500;
+  letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
+.ng-table tbody th, .ng-table td { border-bottom: 1px solid var(--line-2); font-weight: 400; color: var(--ink-2); }
+.ng-table tbody th { color: var(--ink); overflow-wrap: anywhere; }
+.ng-table .is-num { text-align: right; font-family: var(--mono); font-size: var(--text-2); white-space: nowrap; }
+.ng-table td > .ng-dot, .ng-table td > .ng-star { margin-right: 8px; }
+/* .is-stack: on a phone a row is a block, its first cell on a line of its own and the rest in two columns under it. */
+@media (max-width: 640px) {
+  .ng-table.is-stack, .ng-table.is-stack tbody { display: block; }
+  .ng-table.is-stack thead { display: none; }
+  .ng-table.is-stack tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 2px 9px; border-bottom: 1px solid var(--line-2); }
+  .ng-table.is-stack tbody th, .ng-table.is-stack td { display: block; padding: 0; border: 0; }
+  .ng-table.is-stack tbody th { grid-column: 1 / -1; font-size: var(--text-4); }
+}
+
+/* ------------------------------ tooltips ------------------------------
+   .ng-tip: a box a script places (position: fixed) at the pointer. .ng-has-tip[data-tip]: the same box from
+   the stylesheet alone, over its element (not inside a part that scrolls: use the script's there). */
+.ng-tip, .ng-has-tip[data-tip]:hover::after, .ng-has-tip[data-tip]:focus-visible::after { z-index: 100; max-width: 380px; padding: 9px 12px; border-radius: 10px;
+  background: var(--gray-4); color: var(--ink); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+  font-family: var(--sans); font-size: var(--text-2); font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none; white-space: normal; pointer-events: none; }
+.ng-tip { position: fixed; }
+.ng-tip b { display: block; font-size: var(--text-3); font-weight: 600; }
+.ng-has-tip { position: relative; }
+.ng-has-tip[data-tip]:hover::after, .ng-has-tip[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 6px);
+  width: max-content; max-width: min(280px, 70vw); }
+
+/* ------------------------------ the replay bar ------------------------------
+   Over a page that replays a recorded run: the run, the frame, play and pause, the speed. It is the player's,
+   not the product's: plainer than the page under it. */
+.ng-replay { position: sticky; top: 0; z-index: 30; padding: 8px 24px; color: var(--ink-2);
+  background: color-mix(in srgb, var(--gray-2) 92%, transparent); border-bottom: 1px solid var(--line); }
+.ng-replay-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; max-width: 1320px; margin: 0 auto; }
+.ng-replay-title { margin-right: 8px; font-weight: 700; color: var(--ink); }
+.ng-replay-l { font-size: var(--text-2); opacity: .75; }
+.ng-replay select, .ng-replay button, .ng-replay-link { padding: 3px 9px; border: 1px solid var(--line); border-radius: 7px; cursor: pointer;
+  font: inherit; font-size: var(--text-3); color: var(--ink); background: var(--panel-3); text-decoration: none; }
+.ng-replay select { min-width: 0; max-width: 100%; }
+.ng-replay button.ng-replay-play { min-width: 64px; font-weight: 600; background: var(--gray-12); color: var(--gray-1); border-color: transparent; }
+.ng-replay input[type=range] { flex: 1 1 160px; min-width: 120px; accent-color: var(--green); }
+.ng-replay-frame { min-width: 128px; font-size: var(--text-2); font-variant-numeric: tabular-nums; }
+.ng-replay-note { max-width: 1320px; margin: 5px auto 0; font-size: var(--text-2); opacity: .85; }
+.ng-replay :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* ------------------------------ the simple page: the picture under the whole window ------------------------------
+   <body class="ng-simple">: a bar at the top, the scene, the progress at the foot; the canvas lies under all
+   three, and the bars have no rule and no box: the picture goes on under them and fades. */
+html:has(> body.ng-simple) { height: 100%; }
+body.ng-simple { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: [top] auto [scene] minmax(0, 1fr) [foot] auto [end];
+  height: 100vh; height: 100dvh; overflow: hidden; font-size: var(--text-5); }
+body.ng-simple.has-replay { grid-template-rows: auto [top] auto [scene] minmax(0, 1fr) [foot] auto [end]; }
+body.ng-simple .ng-replay { grid-column: 1; grid-row: 1; max-height: 60vh; overflow: auto; }
+.ng-skybox { grid-column: 1; grid-row: top / end; position: relative; min-height: 0; overflow: hidden; }
+.ng-sky { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.ng-top { grid-column: 1; grid-row: top; position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 28px; min-width: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 86%, transparent) 40%, transparent); }
+.ng-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink);
+  font-family: var(--serif); font-weight: var(--serif-display-weight); font-variation-settings: "opsz" var(--serif-display-opsz);
+  font-size: var(--text-8); line-height: 1.5; letter-spacing: var(--tracking-display); }
+.ng-time { flex: none; font-family: var(--mono); font-size: var(--text-2); letter-spacing: var(--tracking-small); white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ng-grow { flex: 1; }
+.ng-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+/* What stands over the picture between the bars. The pointer goes through it to the canvas. */
+.ng-scene { grid-column: 1; grid-row: scene; position: relative; z-index: 1; min-height: 0; pointer-events: none; }
+.ng-scene > * { pointer-events: auto; }
+/* The scene's one line, at the foot of the picture; only where there is something to say. */
+.ng-line { position: absolute; left: 50%; bottom: 20px; z-index: 2; transform: translateX(-50%); margin: 0; width: max-content; max-width: min(92%, 780px);
+  text-align: center; pointer-events: none; font-family: var(--mono); font-size: var(--text-4); line-height: 1.5; letter-spacing: var(--tracking-small); color: var(--ink-2); }
+.ng-line.s-done { color: var(--ok-text); }
+.ng-line.s-warn { color: var(--warn-text); }
+.ng-line.s-failed { color: var(--bad-text); }
+.ng-foot { grid-column: 1; grid-row: foot; position: relative; z-index: 2; padding: 22px 28px 10px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 90%, transparent) 55%, transparent); }
+/* The card of the point under the pointer. It never lies over what it speaks of: place it beside the point. */
+.ng-hover { position: absolute; z-index: 6; width: 300px; max-width: calc(100% - 16px); padding: 13px 15px 14px; pointer-events: none;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line-strong); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ng-hover-title { display: block; font-family: var(--serif); font-weight: 500; font-size: var(--text-6); line-height: 1.25; letter-spacing: var(--tracking-tight); color: var(--ink); overflow-wrap: anywhere; }
+.ng-hover-text { margin: 5px 0 0; font-size: var(--text-3); line-height: 1.45; color: var(--ink-2); }
+.ng-hover-state { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-family: var(--mono); font-size: var(--text-2); color: var(--ink); }
+.ng-hover-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; margin: 10px 0 0; font-size: var(--text-2); }
+.ng-hover-rows dt { font-family: var(--mono); color: var(--ink-3); }
+.ng-hover-rows dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* ------------------------------ the picture laid flat: an outline in columns ------------------------------
+   Nested lists; a rail joins a group to what stands under it. A row: the fold mark of a group, the point of
+   light (.ng-star) or, while a scope is chosen, a tick box (.ng-box), the name, a group's count, and what is
+   done there right now (.ng-otag). data-state on the row gives the name the ink of the point's look. */
+.ng-outline { columns: 3 260px; column-gap: 28px; margin: 0; padding: 0; list-style: none; font-size: var(--text-2); }
+.ng-outline ul { list-style: none; margin: 0 0 0 8px; padding: 0 0 0 10px; border-left: 1px solid var(--gray-a5); }
+.ng-outline > li { break-inside: avoid; }
+.ng-orow { display: flex; align-items: center; height: 24px; padding: 0 6px 0 2px; border-radius: 6px; white-space: nowrap; line-height: 1.3; color: var(--ink-2); }
+.ng-orow:not(.is-group) { padding-left: 16px; }          /* a leaf has no fold mark: its point stands in line with a group's */
+.ng-orow:hover, .ng-orow:focus-within { background: var(--gray-a3); }
+.ng-orow > .ng-star, .ng-orow > .ng-box { margin: 0 8px 0 3px; }
+.ng-oname { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; transition: color .5s ease; }
+.ng-orow.is-group > .ng-oname { font-weight: 600; }
+.ng-orow[data-state="ready"] > .ng-oname { color: var(--ink); }
+.ng-orow[data-state="wrote"] > .ng-oname { color: var(--green-9); }
+.ng-orow[data-state="pass"] > .ng-oname { color: var(--green-12); }
+.ng-orow[data-state="fail"] > .ng-oname { color: var(--bad-text); }
+.ng-orow[data-state="kept"] > .ng-oname { color: var(--info-text); }
+.ng-orow[data-state="out"] > .ng-oname { color: var(--ink-3); opacity: .62; }
+.ng-ocount { flex: none; margin-left: 8px; font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); }
+.ng-otag { flex: 0 100 auto; min-width: 11px; margin-left: 10px; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: var(--text-1);
+  letter-spacing: var(--tracking-small); color: var(--ink-2); }
+.ng-otag::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 6px 1px 0; border-radius: 50%; background: currentColor; animation: ng-blink 1.6s ease-in-out infinite; }
+@keyframes ng-blink { 50% { opacity: .35; } }
+/* The fold mark: a chevron. Down: open. To the right: shut. */
+.ng-fold { flex: none; display: grid; place-content: center; width: 14px; height: 100%; padding: 0; border: 0; border-radius: 4px; cursor: pointer; background: none; color: var(--ink-3); }
+.ng-fold::before { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1.5px) rotate(45deg); }
+.ng-fold[aria-expanded="false"] { color: var(--ink); }
+.ng-fold[aria-expanded="false"]::before { transform: translateX(-1.5px) rotate(-45deg); }
+.ng-fold:hover { color: var(--ink); background: var(--gray-a4); }
+.ng-box { appearance: none; -webkit-appearance: none; display: grid; place-content: center; flex: none; width: 14px; height: 14px; cursor: pointer;
+  border-radius: 4px; background: var(--bg); border: 1px solid var(--gray-8); }
+.ng-orow:hover > .ng-box { border-color: var(--gray-11); }
+.ng-box:checked { background: var(--green-9); border-color: var(--green-9); }
+.ng-box:checked::after { content: ""; width: 7px; height: 3px; margin-top: -2px; border: solid var(--green-contrast); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+
+/* ------------------------------ narrower windows ------------------------------ */
+@media (max-width: 900px) {
+  .ng-bar-names { display: none; }                        /* the line above the bar says the stage */
+}
+@media (max-width: 640px) {                                /* a phone */
+  .nz-mark > .nz-word { display: none; }                   /* the symbol (and the product's tag) alone: the word gives way, it is not shrunk */
+  .ng-masthead { gap: 12px; }
+  .ng-masthead-tag { padding-left: 12px; }
+  .ng-masthead .ng-button, .ng-actions .ng-button { padding: 5px 12px; }
+  /* The top bar is two rows that keep their places: the mark, the title and the state; then the time and the ways out. */
+  .ng-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark title state" "ways ways ways";
+    height: auto; padding: 10px 16px 8px; gap: 7px 10px; }
+  .ng-top > .nz-mark { grid-area: mark; }
+  .ng-top > .ng-title { grid-area: title; font-size: var(--text-6); }
+  .ng-top > .ng-pill { grid-area: state; }
+  .ng-top > .ng-grow { display: none; }
+  .ng-top > .ng-actions { grid-area: ways; justify-content: flex-end; }
+  .ng-top > .ng-time { grid-area: ways; justify-self: start; align-self: center; }
+  /* The counts stand under the stage and the percentage. */
+  .ng-foot { padding: 16px 16px 12px; }
+  .ng-progress-row { flex-wrap: wrap; }
+  .ng-progress-stage { flex: 1 1 auto; }
+  .ng-progress-counts { order: 3; flex-basis: 100%; justify-content: flex-start; gap: 3px 14px; }
+  .ng-progress-percent { font-size: var(--text-8); }
+  .ng-line { font-size: var(--text-3); }
+  .ng-hover { left: 8px !important; right: 8px; width: auto; max-width: none; padding: 11px 14px 12px; }      /* a sheet across the stage */
+  .ng-outline { columns: 1; }
+  .ng-orow { height: 40px; }                               /* a row a finger can hit */
+  .ng-replay { padding: 6px 12px; }
+}
+@media (max-width: 560px) {
+  .ng-wrap { padding: 0 16px 48px; }
+  .ng-masthead { height: 56px; }
+  .ng-card, .ng-detail { padding-left: 14px; padding-right: 14px; }
+  .ng-detail::before { left: 14px; }
+  .ng-item-status { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

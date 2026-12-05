@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>nanolize game · one stage panel (workbench)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/theme-assets.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/kit.css">
+<link rel="stylesheet" href="assets/ng.css">
+</head>
+<body>
+<!-- A workbench: the Stage detail of ONE milestone as the detailed page shows it, with the replay bar.
+     panel.html?m=r4&t=40000   m: s01 r0 r1 r2 r3 r4 r5 r6   t: seconds into the run (or c=chapter) -->
+<div class="ng-wrap">
+  <div class="ng-masthead"><span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span><span class="ng-masthead-tag">Stage panel workbench</span></div>
+  <section id="stage"></section>
+</div>
+<script src="assets/dryrun.js"></script>
+<script src="assets/fold.js"></script>
+<script src="assets/stage.js"></script>
+<script>
+  (function () { const m = new URLSearchParams(location.search).get('m') || 'r1'; window.NG_M = m;
+    document.write('<link rel="stylesheet" href="assets/panels/' + m + '.css"><script src="assets/data/' + m + '.js"><\/script><script src="assets/panels/' + m + '.js"><\/script>'); })();
+</script>
+<script src="assets/player.js"></script>
+<script>
+  if (NG.player.embed) { document.querySelector('.ng-masthead').hidden = true; document.querySelector('.ng-wrap').style.paddingTop = '8px'; }
+  const show = NG.mountStage(document.getElementById('stage'));
+  NG.player.on(v => show(v, window.NG_M));
+</script>
+</body>
+</html>
