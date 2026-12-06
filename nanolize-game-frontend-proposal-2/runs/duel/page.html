@@ -36,13 +36,15 @@
     w = Math.min(w, W); h = Math.min(h, H); const ax = Math.max(0, Math.min(W - w, (x0 + x1) / 2 - w / 2)), ay = Math.max(0, Math.min(H - h, (y0 + y1) / 2 - h / 2)); return [ax, ay, ax + w, ay + h]; }
   if (!embed) { DU.reel(cv, { seed: +q.get('seed') || 6, policy: q.get('policy') || undefined, hud: true, seeds: 8, fault: fault || undefined }); return; }
   addEventListener('message', e => { const m = e.data; if (!m || m.ng !== 1 || !m.cmd) return; const back = x => e.source.postMessage(Object.assign({ ng: 1, ev: 'at' }, x), '*');
+    try {   /* whatever goes wrong is said, in place of the answer */
     if (m.cmd === 'load') { thing = null; S = thing ? null : mk(m); cam = null; draw(); back({ step: 0, of: S ? S.limit : 0, hash: S ? K.hash(S) : 0, done: !S, events: [] }); }
     else if (m.cmd === 'step') { if (!S) return; const hashes = [], events = [];
       for (let i = 0; i < m.n && !S.done; i++) { S.step(); hashes.push(K.hash(S)); const now = []; for (let k = S.log.length - 1; k >= 0 && S.log[k].tick === S.tick; k--) now.push(S.log[k]);
         now.reverse().forEach(l => events.push({ step: l.tick, kind: l.type, who: l.text.match(WHO) || [], text: l.text, element: l.el || undefined })); }
       if (m.draw !== false) draw(); back({ step: S.tick, hash: K.hash(S), hashes, done: S.done, outcome: S.done ? K.outcome(S) : null, events }); }
     else if (m.cmd === 'look') { cam = rectOf(m.who); draw(); }
-    else if (m.cmd === 'mark') { marks = m.elements && Object.keys(m.elements).length ? m.elements : null; draw(); } });
+    else if (m.cmd === 'mark') { marks = m.elements && Object.keys(m.elements).length ? m.elements : null; draw(); }
+    } catch (err) { e.source.postMessage({ ng: 1, ev: 'error', text: String(err && err.message || err) }, '*'); } });
   addEventListener('resize', () => { if (S || thing) draw(); });
   parent.postMessage({ ng: 1, ev: 'hello', protocol: 2, rate: K.TPS, can: ['events', 'look', 'mark'] }, '*');
 })();

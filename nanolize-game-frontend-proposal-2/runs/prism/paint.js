@@ -23,7 +23,7 @@
     const f = o.focus || [0, 0, PO.W, PO.H], pad = o.pad === undefined ? 6 : o.pad, s = Math.min((cw - 2 * pad) / (f[2] - f[0]), (ch - 2 * pad) / (f[3] - f[1]));
     const ox = (cw - (f[2] - f[0]) * s) / 2 - f[0] * s, oy = (ch - (f[3] - f[1]) * s) / 2 - f[1] * s, X = x => ox + x * s, Y = y => oy + y * s;
     const look = o.look || 'white', L = S ? S.L : PO.levels(o.levels), T = S ? S.tick : 0, known = o.known || {}, kn = id => known[id] === undefined ? 2 : known[id];
-    const tint = el => { const t = o.tint && o.tint[el]; return !t ? null : t === 'haze' ? c.ok : c[t] || null; }, hazy = el => o.tint && o.tint[el] === 'haze';
+    const tint = el => { const t = o.tint && o.tint[el]; return !t ? null : t === 'haze' ? c.ok : c[t] || t; }   /* a colour the frontend sends is used as it is */, hazy = el => o.tint && o.tint[el] === 'haze';
     const D = { g, c, s, X, Y, o, S, L, T, look, cw, ch, kn, tint, hazy, f };
     g.save(); g.beginPath(); g.rect(X(Math.max(0, f[0])) - 1, Y(Math.max(0, f[1])) - 1, (Math.min(PO.W, f[2]) - Math.max(0, f[0])) * s + 2, (Math.min(PO.H, f[3]) - Math.max(0, f[1])) * s + 2); g.clip();
     if (look === 'final') finalLook(D); else plainLook(D);

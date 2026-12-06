@@ -23,7 +23,7 @@
     const band = o.hud ? (cw < 420 ? 24 : 30) : 0;                                                    // the heads-up line has its own band over the picture
     const s = Math.min((cw - 2 * pad) / (f[2] - f[0]), (ch - 2 * pad - band) / (f[3] - f[1])), ox = (cw - (f[2] - f[0]) * s) / 2 - f[0] * s, top = band + (ch - band - (f[3] - f[1]) * s) / 2, oy = top + f[3] * s, X = x => ox + x * s, Y = y => oy - y * s;
     const L = S ? S.L : DU.levels(o.levels), T = S ? S.tick : 0, open = L.F08 === 0, xa = open ? -80 : 0, xb = open ? W + 80 : W;
-    const tint = el => { const t = o.tint && o.tint[el]; return !t ? null : t === 'haze' ? c.ok : c[t] || null; }, hazy = el => !!(o.tint && o.tint[el] === 'haze');
+    const tint = el => { const t = o.tint && o.tint[el]; return !t ? null : t === 'haze' ? c.ok : c[t] || t; }   /* a colour the frontend sends is used as it is */, hazy = el => !!(o.tint && o.tint[el] === 'haze');
     const glow = el => { if (hazy(el)) { g.shadowColor = c.ok; g.shadowBlur = 10; g.globalAlpha = .55; } }, unglow = () => { g.shadowBlur = 0; g.globalAlpha = 1; };
     const dash = on => g.setLineDash(on ? [Math.max(2, s * .12), Math.max(2, s * .1)] : []);
     const line = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(X(x0), Y(y0)); g.lineTo(X(x1), Y(y1)); g.stroke(); };

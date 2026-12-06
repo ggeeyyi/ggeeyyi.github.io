@@ -1,5 +1,7 @@
 /* The rulebook (book.js): full, compact, mini. Colours only by the theme's names. A rule's state is said by four
-   pips (written · in the engine · tested · verified) and by their colour; waived is yellow, an open issue red. */
+   pips (written · in the kernel · tested · verified) and by their colour; a rule left untested for a written reason
+   is the colour of "kept to be safe", one an open issue names is red. In the plain form a rule has one mark in three
+   states. No sentence in the mono, none under 12 px. */
 .bk { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; width: 100%; height: 100%; min-width: 0; min-height: 0; color: var(--ink-2); text-align: left; }
 .bk-slot { position: absolute; inset: 0; }                 /* a tile's picture: what the mini forms fill (screen.js) */
 .bk-mark { display: inline-grid; grid-auto-flow: column; gap: 2px; flex: none; }
@@ -7,7 +9,12 @@
 .bk [data-s="1"] { --bk-c: var(--gray-11); } .bk [data-s="2"] { --bk-c: var(--gray-12); } .bk [data-s="3"] { --bk-c: var(--green-8); } .bk [data-s="4"] { --bk-c: var(--ok); }
 .bk [data-f="waived"] { --bk-c: var(--warn); } .bk [data-f="issue"] { --bk-c: var(--bad); }
 .bk [data-s="1"] .bk-mark u:nth-child(-n+1), .bk [data-s="2"] .bk-mark u:nth-child(-n+2), .bk [data-s="3"] .bk-mark u:nth-child(-n+3), .bk [data-s="4"] .bk-mark u { background: var(--bk-c); }
-.bk-key { flex: none; align-items: center; margin: 0 0 10px; gap: 4px 14px; }
+.bk-key { flex: none; align-items: center; margin: 0 0 10px; gap: 4px 14px; font-family: var(--sans); }
+/* plain: one mark a rule, in three states (written · in the kernel · verified) */
+.bk-plain .bk-mark u { width: 8px; height: 8px; border-radius: 2px; } .bk-plain .bk-mark u + u { display: none; }
+.bk-plain [data-s="0"] .bk-mark u { background: none; box-shadow: inset 0 0 0 1px var(--gray-7); }
+.bk-plain [data-s="1"][data-f=""] { --bk-c: var(--gray-9); } .bk-plain [data-s="3"][data-f=""] { --bk-c: var(--gray-12); }
+.bk-plain .bk-key { gap: 4px 18px; }
 .bk-key .bk-total { color: var(--ink-2); }
 .bk-k { cursor: default; } .bk-k b { font-weight: 500; color: var(--ink-2); } .bk-k.is-zero { opacity: .45; }
 
@@ -28,7 +35,7 @@
 .bk-card-h { display: flex; align-items: baseline; gap: 8px; padding: 0 7px 5px; }
 .bk-name { min-width: 0; font-size: var(--text-3); font-weight: 600; color: var(--ink); }
 .bk-card.is-empty .bk-name, .bk-crow.is-empty .bk-name { font-weight: 500; color: var(--ink-3); }
-.bk-count { margin-left: auto; font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); white-space: nowrap; }
+.bk-count { margin-left: auto; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); white-space: nowrap; }
 .bk-rules { margin: 0; padding: 0; list-style: none; }
 .bk-rule { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding: 3px 7px; border-radius: 6px; font-size: var(--text-3); line-height: 1.4; color: var(--ink-2); cursor: default; outline-offset: -2px; }
 .bk-rule:hover, .bk-rule.is-open { background: var(--gray-a3); }

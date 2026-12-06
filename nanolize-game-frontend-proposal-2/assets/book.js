@@ -1,18 +1,22 @@
 /* The rulebook: the game as written rules, which is all there is of it at R1. One card per rule card of the run, one
-   line per rule: how far the rule has come (not written · written · in the engine · tested · verified), its
+   line per rule: how far the rule has come (not written · written · in the kernel · tested · verified), its
    statement as the card holds it, the parts of the game that read it. Three sizes: full (to be read), compact (a row
    per card), mini (a picture for a tile). Nothing here knows a game: the cards, rules and parts are the recording's,
    the statements the run's extras (NG.data.r1.rules), the states the view's.
-   NG.book(box, {compact, mini}) → {show(view)}   build once, patch on every view; the box may have any size */
+   NG.book(box, {compact, mini, plain}) → {show(view)}   build once, patch on every view; the box may have any size
+     plain (with full): for a reader who knows nothing of the project. No codes (a rule's and a part's id show only in
+            the line's detail), one mark a rule in three states (written · in the kernel · verified), every count
+            a count of the rules that have come at least that far */
 (function () {
   'use strict';
   const NG = window.NG, h = NG.h, esc = NG.esc, rec = NG.rec;
   const PIPS = '<i class="bk-mark"><u></u><u></u><u></u><u></u></i>';
   /* how far a rule has come, as the legend says it and as a line's detail says it */
-  const KEY = [['0', 'not written'], ['1', 'written'], ['2', 'in the engine'], ['3', 'tested'], ['4', 'verified'], ['waived', 'waived'], ['issue', 'open issue']];
-  const WORDS = ['not written yet', 'written on a card · not in the engine yet', 'in the engine · no test cites it yet', 'in the engine · a test cites it', 'verified when the engine was frozen'];
-  const FLAG = { waived: 'waived: it has no test, with a reason', issue: 'an open issue names it' };
-  const STAGE = [null, 'written', 'in the engine', 'tested', 'verified'];
+  const KEY = [['0', 'not written'], ['1', 'written'], ['2', 'in the kernel'], ['3', 'tested'], ['4', 'verified'], ['waived', 'not tested, reason given'], ['issue', 'open issue']];
+  const WORDS = ['not written yet', 'written on a card · not in the kernel yet', 'in the kernel · no test cites it yet', 'in the kernel · a test cites it', 'verified when the kernel was frozen'];
+  const FLAG = { waived: 'not tested, with a written reason', issue: 'an open issue names it' };
+  const STAGE = [null, 'written', 'in the kernel', 'tested', 'verified'];
+  const PLAIN = [['1', 'written'], ['2', 'in the kernel'], ['4', 'verified']];
 
   /* the cards and their rules as the recording lists them, found once; a rule on no card goes to a last one */
   let CARDS = null;
@@ -26,14 +30,14 @@
   const listed = (v, el) => !!(v.elements && v.elements[el] && v.elements[el].listed);
 
   /* ---- full: to be read ---- */
-  function full(box) {
+  function full(box, plain) {
     const D = (NG.data && NG.data.r1) || {}, TEXT = D.rules || {}, SEC = {}; (D.sections || []).forEach(s => { SEC[s.id] = s.name; });
     const key = h('ul.ng-key.bk-key'), cols = h('div.bk-cols'), scroll = h('div.bk-scroll', [cols]), tip = h('div.ng-tip.bk-tip', { hidden: '' });
     /* the parts of the game the rules are read by, as far as the run has listed them: the key to the chips at the lines' ends */
     const PART = {}, bar = h('div.bk-parts-bar', { 'data-scrolls': '', hidden: '' }, [h('span.ng-label', 'Parts that read rules')].concat(rec.elements.map(e => PART[e.id] = h('button.bk-pchip', { type: 'button', 'data-el': e.id, 'aria-pressed': 'false', hidden: '' }, [h('code', e.id), e.name]))));
-    const root = h('div.bk.bk-full', [key, bar, scroll, tip]);
+    const root = h('div.bk.bk-full' + (plain ? '.bk-plain' : ''), [key, plain ? null : bar, scroll, tip]);
     const L = {}, C = cards().map(c => { const count = h('span.bk-count'), list = h('ol.bk-rules'), el = h('section.bk-card', [h('div.bk-card-h', [h('b.bk-name', c.name), count]), list]);
-      c.ids.forEach(id => { const d = TEXT[id], say = d && d.text ? d.text : id, text = h('span.bk-text'), parts = h('span.bk-parts'), code = say === id ? null : h('code.bk-id', id);
+      c.ids.forEach(id => { const d = TEXT[id], say = d && d.text ? d.text : id, text = h('span.bk-text'), parts = h('span.bk-parts'), code = say === id || plain ? null : h('code.bk-id', id);
         const li = h('li.bk-rule', { 'data-id': id, tabindex: '0' }, [h('span.bk-m', { html: PIPS }), h('span.bk-say', [text, ' ', h('span.bk-tail', [parts, code])])]);
         /* a rule not written yet keeps its place: a line of the same length with nothing to read in it */
         L[id] = { id, li, text, parts, say, ghost: say.replace(/\S/g, 'n'), card: c.name, els: (NG.RULE[id] && NG.RULE[id].elements) || [], doc: d || {}, k: null }; list.append(li); });
@@ -64,28 +68,32 @@
     const more = () => scroll.classList.toggle('is-more', scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight > 6);
     scroll.addEventListener('scroll', () => { if (open) place(open); else tip.hidden = true; more(); }, { passive: true });
     new ResizeObserver(more).observe(scroll);
-    key.addEventListener('pointerover', e => { const k = e.target.closest('[data-k]'); if (k) lit(l => (flagOf(view, l.id) || String(stateOf(view, l.id))) === k.dataset.k); else part(null); });
+    key.addEventListener('pointerover', e => { const k = e.target.closest('[data-k]'); if (!k) { part(null); return; }
+      if (plain && k.dataset.k.length === 1) lit(l => stateOf(view, l.id) >= +k.dataset.k); else lit(l => (flagOf(view, l.id) || String(stateOf(view, l.id))) === k.dataset.k); });
     key.addEventListener('pointerleave', () => part(null));
     bar.addEventListener('pointerover', e => { const b = e.target.closest('.bk-pchip'); part(b ? b.dataset.el : null); });
     bar.addEventListener('pointerleave', () => part(null));
     bar.addEventListener('click', e => { const b = e.target.closest('.bk-pchip'); if (!b) return; held = held === b.dataset.el ? null : b.dataset.el; for (const id in PART) PART[id].setAttribute('aria-pressed', String(id === held)); part(null); });
 
     return { el: root, show(v) { view = v; if (v.seq !== undefined && v.seq === seq) return; seq = v.seq;
-      const n = {}, stage = stageOf(v, 4); KEY.forEach(k => { n[k[0]] = 0; });
-      C.forEach(c => { let w = 0, far = 0; c.ids.forEach(id => { const l = L[id], s = stateOf(v, id), f = flagOf(v, id), els = s ? l.els.filter(e => listed(v, e)) : [], k = s + '|' + f + '|' + els.join(',');
-          n[f || s]++; if (s) w++; if (s >= stage) far++; if (k === l.k) return; l.k = k; l.li.dataset.s = s; l.li.dataset.f = f; l.text.textContent = s ? l.say : l.ghost;
+      /* plain: a test that cites a rule is not said apart from the kernel playing by it; counts are of the rules that came at least so far */
+      const n = {}, top = stageOf(v, 4), stage = plain && top === 3 ? 2 : top; KEY.forEach(k => { n[k[0]] = 0; }); const atLeast = [0, 0, 0, 0, 0];
+      C.forEach(c => { let w = 0, far = 0; c.ids.forEach(id => { const l = L[id], s = stateOf(v, id), f = flagOf(v, id), els = s && !plain ? l.els.filter(e => listed(v, e)) : [], k = s + '|' + f + '|' + els.join(',');
+          n[f || s]++; for (let a = 1; a <= s; a++) atLeast[a]++; if (s) w++; if (s >= stage) far++; if (k === l.k) return; l.k = k; l.li.dataset.s = s; l.li.dataset.f = f; l.text.textContent = s ? l.say : l.ghost;
           l.parts.innerHTML = els.map(e => '<i class="bk-part" data-el="' + esc(e) + '" title="' + esc(NG.EL[e] ? NG.EL[e].name : e) + '">' + esc(e) + '</i>').join(''); });
         const k = w + '|' + far + '|' + stage; if (k === c.k) return; c.k = k; c.el.classList.toggle('is-empty', !w); c.count.textContent = far + ' / ' + c.ids.length + ' ' + STAGE[stage]; });
-      const kk = JSON.stringify(n); if (kk !== keyK) { keyK = kk; key.innerHTML = '<li class="bk-total">' + rec.rules.length + ' rules on ' + rec.cards.length + ' cards</li>'
-        + KEY.filter(k => n[k[0]] || k[0].length === 1).map(k => '<li class="bk-k' + (n[k[0]] ? '' : ' is-zero') + '" data-k="' + k[0] + '" data-s="' + (k[0].length === 1 ? k[0] : 2) + '" data-f="' + (k[0].length === 1 ? '' : k[0]) + '">' + PIPS + k[1] + ' <b>' + n[k[0]] + '</b></li>').join(''); }
+      const kk = JSON.stringify(n); if (kk !== keyK) { keyK = kk; const flags = KEY.filter(k => k[0].length > 1 && n[k[0]]).map(k => '<li class="bk-k" data-k="' + k[0] + '" data-s="2" data-f="' + k[0] + '">' + PIPS + k[1] + ' <b>' + n[k[0]] + '</b></li>').join('');
+        key.innerHTML = '<li class="bk-total">' + rec.rules.length + ' rules on ' + rec.cards.length + ' cards</li>'
+        + (plain ? PLAIN.map(k => '<li class="bk-k' + (atLeast[+k[0]] ? '' : ' is-zero') + '" data-k="' + k[0] + '" data-s="' + k[0] + '" data-f="">' + PIPS + k[1] + ' <b>' + atLeast[+k[0]] + '</b></li>').join('') + flags
+          : KEY.filter(k => n[k[0]] || k[0].length === 1).map(k => '<li class="bk-k' + (n[k[0]] ? '' : ' is-zero') + '" data-k="' + k[0] + '" data-s="' + (k[0].length === 1 ? k[0] : 2) + '" data-f="' + (k[0].length === 1 ? '' : k[0]) + '">' + PIPS + k[1] + ' <b>' + n[k[0]] + '</b></li>').join('')); }
       const bk = rec.elements.map(e => listed(v, e.id) ? 1 : 0).join(''); if (bk !== barK) { barK = bk; rec.elements.forEach(e => { PART[e.id].hidden = !listed(v, e.id); }); bar.hidden = bk.indexOf('1') < 0; if (held && !listed(v, held)) { held = null; part(null); } }
       if (open || over) tipFor(open || over); more(); } };
   }
 
-  /* ---- compact: a row per card, a bar in three tones (written · in the engine · verified), one cell a rule ---- */
+  /* ---- compact: a row per card, a bar in three tones (written · in the kernel · verified), one cell a rule ---- */
   function compact(box) {
     const total = h('span.bk-total'), rows = h('ol.bk-crows'), root = h('div.bk.bk-compact', [h('div.bk-chead', [h('span.ng-label', 'Rulebook'), total]),
-      h('ul.ng-key.bk-key', { html: [['1', 'written'], ['2', 'in the engine'], ['4', 'verified']].map(k => '<li><i class="bk-cell" data-s="' + k[0] + '"></i>' + k[1] + '</li>').join('') }), rows]);
+      h('ul.ng-key.bk-key', { html: PLAIN.map(k => '<li><i class="bk-cell" data-s="' + k[0] + '"></i>' + k[1] + '</li>').join('') }), rows]);
     const C = cards().map(c => { const n = h('span.bk-count'), cells = c.ids.map(() => h('i.bk-cell')), el = h('li.bk-crow', [h('b.bk-name', c.name), n, h('span.bk-cbar', cells)]); rows.append(el); return { ids: c.ids, name: c.name, el, n, cells, k: null }; });
     box.append(root); let seq = null;
     /* a box too low for two-line rows: the name, the bar and the count on one line */
@@ -93,7 +101,7 @@
     return { el: root, show(v) { if (v.seq !== undefined && v.seq === seq) return; seq = v.seq; const top = stageOf(v, 4), stage = top === 3 ? 2 : top; let all = 0;
       C.forEach(c => { let far = 0, w = 0, e = 0, ok = 0; const ks = c.ids.map(id => { const s = stateOf(v, id); if (s >= stage) far++; if (s) w++; if (s >= 2) e++; if (s >= 4) ok++; return (s === 3 ? 2 : s) + flagOf(v, id); }); all += far;
         const k = ks.join(',') + '|' + stage; if (k === c.k) return; c.k = k; c.cells.forEach((x, i) => { x.dataset.s = ks[i].charAt(0); x.dataset.f = ks[i].slice(1); });
-        c.n.textContent = far + ' / ' + c.ids.length; c.el.classList.toggle('is-empty', !w); c.el.title = c.name + ': ' + w + ' of ' + c.ids.length + ' written · ' + e + ' in the engine · ' + ok + ' verified'; });
+        c.n.textContent = far + ' / ' + c.ids.length; c.el.classList.toggle('is-empty', !w); c.el.title = c.name + ': ' + w + ' of ' + c.ids.length + ' written · ' + e + ' in the kernel · ' + ok + ' verified'; });
       total.textContent = all + ' / ' + rec.rules.length + ' ' + STAGE[stage]; } };
   }
 
@@ -121,5 +129,5 @@
     return { el: root, show(v) { view = v; draw(false); } };
   }
 
-  NG.book = function (box, o) { o = o || {}; return o.mini ? mini(box) : o.compact ? compact(box) : full(box); };
+  NG.book = function (box, o) { o = o || {}; return o.mini ? mini(box) : o.compact ? compact(box) : full(box, !!o.plain); };
 })();

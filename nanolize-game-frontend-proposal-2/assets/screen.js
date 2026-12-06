@@ -20,7 +20,7 @@
     rec.elements.forEach(e => { const el = view.elements[e.id], ref = e.levels.length - 1, k = el.lineIndex === null || el.lineIndex === undefined ? ref : el.lineIndex; levels[e.id] = k; if (k < ref) low++; if (!view.r5.plan) return;
       const unsure = el.basis === 'conservative' || el.basis === 'uncovered' || Object.values(el.status).some(x => x === 'uncertain' || x === 'uncovered');
       const t = el.flag === 'refused' ? 'bad' : el.measuring ? 'info' : unsure && el.settled ? 'warn' : k < ref ? (k === 0 && el.cls === 'D' ? 'haze' : 'ok') : el.raisedBy ? 'ink' : null; if (t) marks[e.id] = t; });
-    if (p.hover) marks[p.hover] = 'info';
+    if (p.hover) marks[p.hover] = 'ink';                      /* pointing is ink: blue says "at work now" and nothing else */
     const fin = !!(view.done || (view.build && view.build.levels === 'boundary')), open = Object.values(view.issues || {}).filter(i => i.open).length;
     return { kind: 'page', levels, marks, fin, caption: fin ? 'delivered · the page at the boundary levels' : view.r5.plan ? 'the page · at the levels the kernel runs at now' : 'the page · reference levels' + (view.freeze ? ' · frozen ' + String(view.freeze.hash).slice(0, 7) : '') + (open ? ' · ' + open + ' open issue' + (open > 1 ? 's' : '') : '') }; };
 
@@ -31,7 +31,7 @@
     const t1 = view.msSpan[id] && view.msSpan[id].t1; let at = view; if (st === 'done' && t1) at = ended[id] && ended[id].t === t1 ? ended[id].v : (ended[id] = { t: t1, v: NG.fold(t1 - 1) }).v;
     return NG.screenOpts(at, { phone: true }); };
 
-  /* the slot. small: a tile of the making-of strip. Words and events are shown by the rulebook and the engine bench
+  /* the slot. small: a tile of the making-of strip. Words and events are shown by the rulebook and the kernel bench
      (book.js, bench.js), which read a view: the view of a moment that has this screen (the snapshot's own, or the
      card after which the cards stood so) */
   const moments = {}, momentOf = o => { const key = o.kind === 'trace' ? o.file : o.cards.map(c => c.written).join(','); if (moments[key]) return moments[key];
@@ -42,7 +42,7 @@
     return { show(o) {
         if (o.kind !== kind) { box.innerHTML = ''; kind = o.kind; fr = grp = part = null; key = '';
           if (kind === 'words' || kind === 'trace') { const slot = small ? h('div.bk-slot') : box; if (small) box.append(slot); part = kind === 'words' ? NG.book(slot, { mini: !!small }) : NG.bench(slot, { mini: !!small }); if (part.pause) part.pause(paused); }
-          else if (kind === 'page') { fr = NG.host.frame(box, { levels: o.levels, marks: o.marks, seed }); grp = NG.host.group([fr], { hold: 2200, next: () => { seed = seed % (RUN.match.seeds || 1) + 1; fr.set({ seed }); } }); grp.paused = paused; }
+          else if (kind === 'page') { fr = NG.host.frame(box, { levels: o.levels, marks: o.marks, seed }); grp = NG.host.group([fr], { hold: 2200, next: () => { seed = NG.host.nextSeed(seed); fr.set({ seed }); } }); grp.paused = paused; }
           else if (kind === 'lack') box.append(NG.gv.lack(o.text, null)); }
         const k = JSON.stringify(o); if (k === key) return; key = k;
         if (part) part.show(momentOf(o));

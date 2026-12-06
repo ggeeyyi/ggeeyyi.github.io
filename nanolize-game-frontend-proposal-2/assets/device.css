@@ -1,0 +1,271 @@
+/* The device (device.js): five layers in the slot along its top edge, one at the front; open, they stand side by
+   side. Flat: no 3-D, nothing without a state or a click. Colours by the names of game-theme.css; --c is a layer's
+   own colour, --tc the colour of a state (.t-ok, .t-info, … in simple.css). Radii 16 / 10 / 6; cut corners 8 + 22 px
+   (a card), 6 + 16 (the screen, open); lines 1 px; the seam 1.5 px. */
+.dv { --s: 8px; --l: 22px; --c: var(--white); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-bottom: 8px; }
+@keyframes dv-beat { 50% { opacity: .35; } }
+@keyframes dv-in { from { opacity: 0; } }
+
+/* ------------------------------ the slots: a card per layer ------------------------------ */
+.dv-slots { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 5px; flex: none; height: 38px; min-width: 0; margin-bottom: -2px; padding-left: 22px; }
+.dv-slot { position: relative; display: flex; align-items: center; gap: 7px; flex: none; height: 32px; padding: 0 16px 0 11px; border: 0; cursor: pointer;
+  font: 500 11.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap;
+  background: color-mix(in srgb, var(--c) 55%, transparent); clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%); }
+.dv-slot::before { content: ""; position: absolute; inset: 1px 1px 0; z-index: -1; background: var(--glass, #090B0E); clip-path: polygon(0 0, calc(100% - 10.6px) 0, 100% 10.6px, 100% 100%, 0 100%); }
+.dv-slot > i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.dv-slot > small { font-size: 10.5px; color: var(--ink-3); }
+.dv-slot > b { font-weight: 600; color: var(--ink); }
+.dv-slot > span { letter-spacing: 0; text-transform: none; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.dv-slot > span:empty { display: none; }
+.dv-slot:hover::before { background: #12161C; }
+.dv-slot:focus-visible { outline: 0; } .dv-slot:focus-visible > b { text-decoration: underline; text-underline-offset: 3px; }
+.dv-slot.is-on { height: 38px; background: var(--c); cursor: default; } .dv-slot.is-on::before { inset: 1.5px 1.5px 0; }
+.dv-slot.is-off { background: none; clip-path: none; border: 1px dashed var(--mute); border-bottom: 0; color: var(--mute); }
+.dv-slot.is-off::before, .dv-slot.is-off > i { display: none; } .dv-slot.is-off > b { color: var(--ink-3); } .dv-slot.is-off > span { color: var(--ink-3); }
+.dv-slot[aria-disabled="true"] { cursor: default; }
+.dv-slot.is-off.is-wait { border-color: color-mix(in srgb, var(--render) 60%, transparent); } .dv-slot.is-off.is-wait > b { color: var(--render); }
+.dv-slot.is-off.is-on { border-style: solid; border-color: var(--c); }
+.dv-slot.is-work > i { background: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 22%, transparent); animation: dv-beat 1.4s ease-in-out infinite; }
+/* a narrow device: the slots keep their names; only the one at the front keeps its number */
+.dv.is-tight .dv-slots { overflow-x: auto; scrollbar-width: none; padding-left: 14px; }
+.dv.is-tight .dv-slot { padding: 0 12px 0 9px; } .dv.is-tight .dv-slot > small, .dv.is-tight .dv-slot:not(.is-on) > span, .dv.is-tight .dv-following { display: none; }
+.dv.is-tight .dv-aside { position: sticky; right: 0; z-index: 1; align-self: stretch; flex: none; margin: 0 0 2px auto; padding: 0 2px 6px 10px; background: linear-gradient(90deg, transparent, var(--bg) 10px); }      /* "follow the run" stays in reach while the slots scroll under it */
+/* the slots' own corner: the rounds of the checks, the seam, who holds the front */
+.dv-aside { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; margin: 0 2px 8px auto; padding-left: 10px; font-size: 12.5px; line-height: 1.3; color: var(--ink-3); white-space: nowrap; }
+.dv-following { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dv-follow { flex: none; padding: 1px 2px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.dv-follow:hover { text-decoration-color: currentColor; }
+.dv-rounds { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.dv-rounds small { margin-right: 4px; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); cursor: help; }
+.dv-sq { display: block; width: 9px; height: 9px; border-radius: 2px; background: var(--tc, var(--mute)); }
+.dv-sq.is-next { background: none; border: 1px dashed var(--mute); }
+.dv-aside .dv-tagbox { padding: 3px 6px; font-size: 10px; }
+
+/* ------------------------------ the stage: the layers, one at the front ------------------------------ */
+.dv-shelf { position: relative; isolation: isolate; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
+.dv-stage { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; }
+.dv-layer { position: absolute; inset: 0; display: flex; min-width: 0; opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s linear .16s; }
+.dv-layer.is-front { z-index: 1; opacity: 1; visibility: visible; transition: opacity .16s ease; }
+/* a plate with cut corners (the larger cuts top right and bottom left) and a seam of light in the layer's colour */
+.dv-plate { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--c) 26%, transparent)); }
+.dv-cut { display: flex; flex: 1; min-width: 0; min-height: 0; padding: 1.5px; background: var(--c);
+  clip-path: polygon(var(--s) 0, calc(100% - var(--l)) 0, 100% var(--l), 100% calc(100% - var(--s)), calc(100% - var(--s)) 100%, var(--l) 100%, 0 calc(100% - var(--l)), 0 var(--s)); }
+.dv-in { --s2: calc(var(--s) - .6px); --l2: calc(var(--l) - .6px); position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #0A0D12, #06080B);
+  clip-path: polygon(var(--s2) 0, calc(100% - var(--l2)) 0, 100% var(--l2), 100% calc(100% - var(--s2)), calc(100% - var(--s2)) 100%, var(--l2) 100%, 0 calc(100% - var(--l2)), 0 var(--s2)); }
+/* the kernel is frozen: the seam is lit */
+.dv.is-frozen .dv-plate { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ok) 40%, transparent)); }
+
+/* a card: the header every layer has (its number, its name, its state, its bar), then its body */
+.dv-card { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; padding: 18px 22px 12px;
+  background-image: linear-gradient(rgba(255, 255, 255, .028) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .028) 1px, transparent 1px); background-size: 24px 24px; }
+.dv-card::before, .dv-card::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--c); opacity: .9; pointer-events: none; }
+.dv-card::before { left: 9px; top: 9px; border-right: 0; border-bottom: 0; } .dv-card::after { right: 9px; bottom: 9px; border-left: 0; border-top: 0; }
+.dv-lh { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 16px; align-items: center; flex: none; padding-left: 14px; }
+.dv-lh small { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+.dv-lh h3 { margin: 0; font: 700 23px/1.1 var(--mono); letter-spacing: .03em; text-transform: uppercase; color: var(--ink); }
+.dv-layer[data-k="cart"] .dv-lh h3 { text-transform: none; }
+.dv-lh p { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.dv-tagbox { grid-column: 2; grid-row: 1 / 4; padding: 6px 9px; border: 1.5px solid var(--tc, var(--white)); color: var(--tc, var(--white)); font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.dv-size { flex: none; height: 5px; margin: 12px 0 0 14px; background: rgba(255, 255, 255, .07); }
+.dv-size i { display: block; width: var(--v, 0%); height: 100%; background: var(--c); transition: width .5s ease; }
+.dv-full { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; margin-top: 14px; }
+.dv-mini { display: none; }
+.dv-sub { margin: 0 0 8px; font: 500 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.dv-lede { margin: 0 0 10px; max-width: 46em; font-size: 15px; line-height: 1.5; color: var(--ink); } .dv-lede i { font-style: italic; color: var(--ink-2); }
+.dv-note { margin: 10px 0 0; max-width: 52em; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.dv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.dv-chips > span, .dv-chip { padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 6px; background: none; font: 500 11px/1.6 var(--mono); color: var(--c); }
+.dv-chip { cursor: pointer; } .dv-chip:hover { border-color: var(--c); }
+.dv-chips > small { flex-basis: 100%; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+
+/* the cartridge: the game chosen, what the run was asked, and at delivery the result */
+.dv-layer[data-k="cart"] .dv-full { overflow: hidden auto; padding: 6px 14px 16px; }
+.dv-cart { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; }
+.dv-facts { display: grid; gap: 9px; margin: 0; }
+.dv-facts div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.dv-facts dt { font-size: 13px; color: var(--ink-3); } .dv-facts dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.dv-ask { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid var(--line-2); font-size: 13.5px; line-height: 1.45; }
+.dv-ask b { font-weight: 600; color: var(--ink); } .dv-ask span { color: var(--ink-2); } .dv-ask.is-out b, .dv-ask.is-out span { color: var(--ink-3); }
+.dv-result { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+/* the renderer: what it is, and the parts left to it */
+.dv-rend { max-width: 760px; padding: 6px 14px 16px; overflow: hidden auto; }
+.dv-rend .dv-sub { margin-top: 18px; }
+.dv-look { display: block; width: min(100%, 520px); margin: 6px 0 0; }
+.dv-mrows { display: grid; }
+.dv-mrow { display: grid; grid-template-columns: minmax(0, 1fr) 54px; align-items: center; gap: 10px; width: 100%; height: 23px; padding: 0 4px 0 0; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.dv-mrow > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dv-mrow:hover { background: rgba(255, 255, 255, .05); }
+.dv-mrow.is-wide { grid-template-columns: minmax(0, 220px) 64px minmax(0, 1fr); height: 30px; padding: 0 8px; margin: 0 -8px; width: calc(100% + 16px); font-size: 14px; }
+.dv-mrow em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: normal 400 12px var(--mono); color: var(--ink-2); }
+.dv-mrow { --dial-bg: #080A0E; }
+.dv-lackbox { display: grid; place-items: center; flex: 1; padding: 0 14px 20px; text-align: center; } .dv-lackbox p { max-width: 34em; color: var(--ink-2); }
+
+/* ------------------------------ the screen: the run's own page in a frame, edge to edge inside the bezel ------------------------------ */
+.dv-scr { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 0; min-height: 0; padding: 8px 8px 0; }
+.dv-scr-body { display: flex; justify-content: center; flex: none; max-width: 100%; }
+.dv-pane { flex: none; min-width: 0; }
+.dv-pbox { position: relative; width: var(--aw, 300px); height: var(--ah, 200px); max-width: 100%; overflow: hidden; background: var(--bg); cursor: pointer; }
+.dv-pane.is-b .dv-pbox { width: var(--sw, 300px); height: var(--sh, 200px); }
+.dv-scr:not(.is-cmp) > .cm-head, .dv-scr:not(.is-cmp) > .cm-lines, .dv-scr:not(.is-cmp) .cm-rows, .dv-scr:not(.is-cmp) .dv-phead, .dv-scr:not(.is-cmp) .dv-pane.is-b { display: none; }
+.dv-cap { display: flex; align-items: baseline; gap: 14px; align-self: stretch; flex: none; margin: 0; padding: 6px 8px 7px; font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }
+.dv-cap-step { margin-left: auto; font: 400 12px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dv-scr.is-held .dv-cap-step::after, .dv-scr.is-held .cm-step::after { content: " · paused"; color: var(--ink); }
+/* a wide game leaves a band under its picture: what happens in the match, in the game's own words */
+.dv-log { display: flex; flex-direction: column; justify-content: flex-end; align-self: stretch; flex: 1 1 0; min-height: 0; margin: 0; padding: 4px 10px 10px; list-style: none; overflow: hidden; border-top: 1px solid var(--line-2);
+  -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.dv-log li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; flex: none; height: 20px; font-size: 12.5px; line-height: 20px; color: var(--ink-3); white-space: nowrap; }
+.dv-log li i { font: normal 400 12px/20px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.dv-log li span { overflow: hidden; text-overflow: ellipsis; }
+.dv-log li:nth-last-child(2) { color: var(--ink-2); } .dv-log li:last-child { color: var(--ink); }
+
+/* ------------------------------ the levels of one part: the verdict first, then at most two pictures ------------------------------ */
+.dv-scr.is-cmp { align-items: stretch; gap: 12px; padding: 12px 16px; }
+.dv-scr.is-cmp > .dv-cap, .dv-scr.is-cmp > .dv-log { display: none; }
+.cm-head { display: flex; align-items: baseline; gap: 14px; flex: none; min-width: 0; }
+.cm-head h3 { margin: 0; font: 430 21px/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.cm-head p { margin: 0; min-width: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.cm-step { margin-left: auto; padding-left: 8px; font: 400 12px var(--mono); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dv-x { flex: none; margin-left: auto; padding: 2px 4px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.cm-step + .dv-x { margin-left: 0; } .dv-x:hover { color: var(--ink); }
+.dv-scr.is-cmp .dv-scr-body { display: grid; justify-content: stretch; gap: 10px 12px; min-height: 0; }
+.dv-scr.is-cmp .dv-pbox { outline: 1px solid var(--line-strong); outline-offset: -1px; }
+.dv-phead { display: flex; align-items: center; gap: 8px; height: 26px; overflow: hidden; font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.dv-tags { display: inline-flex; gap: 5px; }
+.dv-tag { padding: 2px 6px; border: 1px solid var(--line-strong); font: 600 10px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.dv-tag.is-use { color: var(--ok); border-color: var(--ok); }
+.dv-scr.is-side .dv-scr-body { grid-template-columns: var(--aw) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: calc(var(--ah) + 26px); }
+.dv-scr.is-side .dv-pane.is-a { grid-area: 1 / 1 / 3 / 2; } .dv-scr.is-side .cm-rows { grid-area: 1 / 2; } .dv-scr.is-side .dv-pane.is-b { grid-area: 2 / 2; }
+.dv-scr.is-stack .dv-scr-body { grid-template-columns: var(--aw) minmax(0, 1fr); grid-template-rows: auto auto; }
+.dv-scr.is-stack .dv-pane.is-a { grid-area: 1 / 1; } .dv-scr.is-stack .dv-pane.is-b { grid-area: 2 / 1; } .dv-scr.is-stack .cm-rows { grid-area: 1 / 2 / 3 / 3; }
+.dv-scr.is-col .dv-scr-body { grid-template-columns: minmax(0, 1fr); }
+.dv-scr.is-col { overflow: hidden auto; } .dv-scr.is-col > *, .dv-scr.is-col .cm-rows { flex: none; overflow: visible; }
+.dv-scr.is-col .cm-head { flex-wrap: wrap; gap: 4px 12px; } .dv-scr.is-col .cm-head p { order: 3; flex-basis: 100%; } .dv-scr.is-col .cm-head h3 { white-space: normal; }
+/* what the run's own tests say of each level; a click makes a level the large picture */
+.cm-rows { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden auto; }
+.cm-rows-h { flex: none; margin: 0 0 6px; padding-top: 4px; font: 600 10.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); cursor: help; }
+.cm-row { display: grid; gap: 2px; flex: none; width: 100%; padding: 6px 8px 7px; border: 0; border-top: 1px solid var(--line-2); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.cm-row { cursor: pointer; } button.cm-row:hover { background: rgba(255, 255, 255, .04); }
+.cm-row.is-big { background: rgba(255, 255, 255, .06); box-shadow: inset 2px 0 0 var(--ink); }
+.cm-r1 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13.5px; } .cm-r1 b { font-weight: 600; color: var(--ink); }
+.cm-r2 { font-size: 13px; line-height: 1.35; }
+.cm-v { display: inline-flex; align-items: baseline; gap: 7px; color: var(--tc, var(--ink-3)); } .cm-v i { flex: none; align-self: center; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+.cm-v.t-none i { background: none; border: 1px dashed var(--mute); }
+.cm-r3 { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.35; color: var(--ink-3); } .cm-r3:empty { display: none; }
+/* the largest change the tests measured, as a dot in a band of the margin on either side */
+.cm-band { position: relative; flex: none; width: 52px; height: 8px; border: solid var(--mute); border-width: 0 1px; background: linear-gradient(90deg, transparent 25%, rgba(255, 255, 255, .13) 25% 75%, transparent 75%); }
+.cm-band::after { content: ""; position: absolute; left: var(--x, 50%); top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--tc, var(--ink-2)); }
+/* under the pictures: this one match, a line per level shown, the playhead, and a tick where it leaves full detail */
+.cm-lines { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 8px 14px; align-items: center; flex: none; padding-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+.cm-ln { white-space: nowrap; } .cm-ln b { font-weight: 600; color: var(--ink); }
+.cm-track { position: relative; display: block; height: 8px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .14) var(--p, 100%), var(--white) var(--p, 100%)); }
+.cm-track.is-ref { background: rgba(255, 255, 255, .14); }
+.cm-track::before { content: ""; position: absolute; left: var(--h, 0%); top: -4px; bottom: -4px; width: 1px; background: var(--info); }
+.cm-tick { position: absolute; left: var(--p); bottom: 0; height: 15px; border-left: 1px dashed rgba(230, 233, 238, .7); text-decoration: none; }
+.cm-tick::after { content: attr(data-s); position: absolute; left: 5px; bottom: 9px; font: 500 11px/1 var(--mono); color: var(--ink); white-space: nowrap; }
+.cm-say { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.cm-lines.is-one .cm-ln, .cm-lines.is-one .cm-track { display: none; }
+/* a part's levels as plain cards, for a run whose page cannot be played here */
+.dv-sheet { position: absolute; inset: 2px; z-index: 3; display: flex; flex-direction: column; gap: 16px; padding: 14px 20px 18px; overflow: hidden auto; background: linear-gradient(180deg, #0A0D12, #06080B);
+  clip-path: polygon(var(--s) 0, calc(100% - var(--l)) 0, 100% var(--l), 100% calc(100% - var(--s)), calc(100% - var(--s)) 100%, var(--l) 100%, 0 calc(100% - var(--l)), 0 var(--s)); }
+.dv-lcards { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px 32px; margin: 0; padding: 0; list-style: none; }
+.dv-lcard { position: relative; display: grid; align-content: start; gap: 6px; width: 236px; padding: 12px 14px 13px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .02); }
+.dv-lcard + .dv-lcard::before { content: "→"; position: absolute; left: -24px; top: 50%; transform: translateY(-50%); color: var(--ink-3); }
+.dv-lcard.is-use { border-color: var(--ok-line); }
+.dv-lcard > b { font-size: 15px; font-weight: 600; color: var(--ink); }
+.dv-sheet .dv-note { margin: 0; }
+
+/* ------------------------------ the device opened: every layer side by side ------------------------------ */
+.dv-floor, .dv-lights, .dv-band[hidden] { display: none; }
+.dv.is-open { padding-bottom: 0; }
+.dv.is-open .dv-slots { display: none; }
+.dv.is-open .dv-shelf { justify-content: center; padding: 92px 0 30px; }              /* the room above is the callouts' */
+.dv.is-open .dv-floor { display: block; position: absolute; left: 8%; right: 8%; bottom: -8px; z-index: -1; height: 230px; opacity: .4; transform: perspective(520px) rotateX(62deg); transform-origin: 50% 100%;
+  background-image: linear-gradient(rgba(139, 226, 52, .55) 1px, transparent 1px), linear-gradient(90deg, rgba(139, 226, 52, .55) 1px, transparent 1px); background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(50% 75% at 50% 70%, #000, transparent 78%); mask-image: radial-gradient(50% 75% at 50% 70%, #000, transparent 78%); }
+/* the outline of the device: dashed while the game is being chosen, drawn once the tools are set up, lit when the kernel is frozen */
+.dv.is-open .dv-stage { display: flex; align-items: flex-end; justify-content: center; gap: 16px; flex: none; align-self: center; max-width: 100%; padding: 18px; border: 1px solid var(--line-strong); border-radius: 16px; background: rgba(5, 6, 7, .5); }
+.dv.is-open.is-sketch .dv-stage { border: 1px dashed var(--mute); }
+.dv.is-open.is-frozen .dv-stage, .dv.is-open.is-sealed .dv-stage { border: 1.5px solid var(--ok); box-shadow: 0 0 16px rgba(139, 226, 52, .22); }
+.dv.is-open .dv-layer { --s: 7px; --l: 18px; position: relative; inset: auto; flex: 0 1 204px; height: var(--ch, 300px); opacity: 1; visibility: visible; cursor: pointer; animation: dv-in .24s ease; }
+.dv.is-open .dv-layer[data-k="screen"]:not(.is-off) { --s: 6px; --l: 16px; flex: 0 1 var(--scw, 330px); height: var(--sch, 220px); }
+.dv.is-open .dv-layer.is-off { cursor: default; }
+.dv.is-open .dv-layer.is-lack, .dv.is-open .dv-layer.is-wait { cursor: pointer; }
+.dv.is-open .dv-layer.is-off .dv-plate { filter: none; }
+.dv.is-open .dv-layer.is-off .dv-cut { padding: 0; background: none; clip-path: none; border: 1px dashed var(--mute); border-radius: 10px; }
+.dv.is-open .dv-layer.is-off.is-wait .dv-cut { border-color: color-mix(in srgb, var(--render) 60%, transparent); }
+.dv.is-open .dv-layer.is-off .dv-in { background: none; clip-path: none; }
+.dv.is-open .dv-layer.is-off .dv-card { background: none; } .dv.is-open .dv-layer.is-off .dv-card::before, .dv.is-open .dv-layer.is-off .dv-card::after { display: none; }
+.dv.is-open .dv-layer.is-off .dv-lh h3 { color: var(--ink-3); } .dv.is-open .dv-layer.is-off .dv-lh p { color: var(--ink-3); }
+.dv.is-open .dv-layer.is-off .dv-tagbox, .dv.is-open .dv-layer.is-off .dv-size, .dv.is-open .dv-layer.is-off .dv-mini { display: none; }
+.dv.is-open .dv-layer:not(.is-off):hover .dv-in { background: linear-gradient(180deg, #0D1117, #080A0E); }
+.dv.is-open .dv-card { padding: 14px 14px 10px; }
+.dv.is-open .dv-lh { padding-left: 8px; row-gap: 6px; }
+.dv.is-open .dv-lh h3 { grid-column: 1 / -1; font-size: 16px; overflow-wrap: anywhere; }
+.dv.is-open .dv-lh p { grid-column: 1 / -1; font-size: 12px; line-height: 1.35; }
+.dv.is-open .dv-tagbox { grid-row: 1; padding: 4px 6px; font-size: 10px; }
+.dv.is-open .dv-size { margin: 9px 0 10px 8px; }
+.dv.is-open .dv-full { display: none; }
+.dv.is-open .dv-mini { display: block; position: relative; flex: 1 1 0; min-height: 0; margin-left: 8px; overflow: hidden; }
+.dv.is-open .dv-mini > .bk { position: absolute; inset: 0; width: auto; height: auto; }
+.dv.is-open .dv-layer[data-k="kernel"] .dv-mini { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.dv.is-open .dv-scr { padding: 8px; }
+.dv.is-open .dv-cap, .dv.is-open .dv-log { display: none; }
+.dv.is-open .dv-pbox { cursor: pointer; }
+/* callouts on dotted leaders: what each made layer holds */
+.dv-co { position: absolute; left: 50%; bottom: calc(100% + 30px); z-index: 2; width: 196px; padding: 8px 10px; border-radius: 10px; transform: translateX(-50%); background: rgba(8, 10, 12, .82); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); pointer-events: none; }
+.dv-co b { display: block; font: 600 10.5px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.dv-co span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--ink-2); }
+.dv-co::after { content: ""; position: absolute; left: 50%; top: 100%; height: 30px; border-left: 1px dashed color-mix(in srgb, var(--c) 75%, transparent); }
+/* the three tools a run sets up first, as lights on the outline */
+.dv.is-open .dv-lights:not([hidden]) { display: flex; align-items: center; gap: 14px; position: absolute; left: 22px; bottom: -10px; z-index: 2; padding: 0 10px; background: var(--bg); font-size: 12.5px; line-height: 20px; color: var(--ink-2); white-space: nowrap; }
+.dv-lights small { font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.dv-light { display: inline-flex; align-items: center; gap: 6px; }
+.dv-light i { width: 8px; height: 8px; border-radius: 50%; background: var(--tc); box-shadow: 0 0 8px var(--tc); }
+.dv-light.t-off i { background: none; box-shadow: none; border: 1px dashed var(--mute); }
+.dv-light.t-info i { animation: dv-beat 1.4s ease-in-out infinite; }
+/* the sentence as a band under the layers */
+.dv-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 56px; align-items: end; flex: none; padding: 0 0 16px; }
+.dv-band h2 { margin: 12px 0 0; font: 430 30px/1.1 var(--serif); letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.dv-band h2 i { font-style: italic; color: var(--ink-2); }
+.dv-band-r p { margin: 0; max-width: 42em; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.dv-hstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.dv-hstats li { padding-top: 11px; border-top: 1px solid var(--line); }
+.dv-hstats b { display: block; font: 500 17px/1 var(--mono); color: var(--tc); }
+.dv-hstats span { display: block; margin-top: 7px; font-size: 13px; line-height: 1.4; color: var(--ink-3); }
+
+/* ------------------------------ a phone: one column; the slots are a strip, the front layer has its own height ------------------------------ */
+@media (max-width: 760px) {
+  .dv { padding-bottom: 0; }
+  .dv-slots { padding-left: 0; overflow-x: auto; scrollbar-width: none; }
+  .dv-slot { padding: 0 13px 0 9px; } .dv-slot > small { display: none; } .dv-slot:not(.is-on) > span { display: none; }
+  .dv-following { display: none; } .dv-aside { position: sticky; right: 0; z-index: 1; align-self: stretch; flex: none; margin: 0 0 2px auto; padding: 0 2px 6px 10px; background: linear-gradient(90deg, transparent, var(--bg) 10px); }
+  .dv-shelf, .dv-stage { flex: none; }
+  .dv-layer { position: relative; inset: auto; display: none; transition: none; }
+  .dv-layer.is-front { display: flex; animation: dv-in .16s ease; }
+  .dv-card { padding: 16px 14px 14px; }
+  .dv-lh { padding-left: 10px; } .dv-lh h3 { font-size: 20px; } .dv-size { margin-left: 10px; }
+  .dv-full { flex: none; }
+  .dv-layer[data-k="rules"] .dv-full { height: 420px; }
+  .dv-layer[data-k="cart"] .dv-full { overflow: visible; padding: 6px 10px 4px; }
+  .dv-cart { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .dv-rend { padding: 6px 10px 4px; overflow: visible; } .dv-mrow.is-wide { grid-template-columns: minmax(0, 1fr) 64px; } .dv-mrow.is-wide em { display: none; }
+  .dv-scr { padding: 6px 6px 0; } .dv-cap { flex-wrap: wrap; gap: 2px 14px; }
+  .dv-scr.is-cmp { padding: 12px; }
+  .cm-head { flex-wrap: wrap; gap: 4px 12px; } .cm-head p { order: 3; flex-basis: 100%; } .cm-head h3 { white-space: normal; }
+  .dv-scr.is-cmp .dv-scr-body { height: auto; }
+  .cm-rows { overflow: visible; }
+  .cm-lines { grid-template-columns: minmax(0, 1fr); gap: 5px; } .cm-ln + .cm-track { margin: 14px 0 8px; }          /* room over the line for the tick's words */
+  .dv-sheet { position: relative; inset: auto; clip-path: none; padding: 14px; }
+  .dv-lcard { width: 100%; } .dv-lcard + .dv-lcard::before { content: "↓"; left: 50%; top: -17px; transform: translateX(-50%); } .dv-lcards { gap: 22px; }
+  /* open: the layers one under the other, each with its callout as a line above it */
+  .dv.is-open .dv-shelf { padding: 0; }
+  .dv.is-open .dv-floor { display: none; }
+  .dv.is-open .dv-layer[data-k="kernel"] .dv-mini { -webkit-mask-image: none; mask-image: none; }
+  .dv.is-open .dv-stage { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+  .dv.is-open .dv-layer, .dv.is-open .dv-layer[data-k="screen"]:not(.is-off) { display: flex; flex-direction: column; flex: none; height: auto; }
+  .dv.is-open .dv-co { position: static; width: auto; margin: 0 0 6px; padding: 6px 10px; transform: none; } .dv.is-open .dv-co::after { display: none; }
+  .dv.is-open .dv-mini { flex: none; } .dv.is-open .dv-layer[data-k="rules"] .dv-mini { height: 84px; }
+  .dv.is-open .dv-lights:not([hidden]) { position: static; padding: 0 2px; background: none; flex-wrap: wrap; }
+  .dv-band { display: none; }
+}

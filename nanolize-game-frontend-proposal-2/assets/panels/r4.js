@@ -147,7 +147,7 @@
         it('Expectations', [h('b', NG.num(v.expectations))]),
         it('Rules cited', [h('b', String(c.rules.cited)), h('span', '/ ' + c.rules.total), h('span.p-r4-quiet', '· ' + c.rules.waived + ' waived')], 'Rules an expectation names. Waived: ' + NG.rec.waived.join(', ')),
         it('Rounds', K(h('b', String(c.rounds)), fly && h('span.p-r4-fly', [h('i.ng-dot.s-active'), 'round ' + fly.n + (fly.working ? ' at work' : ' in triage')]))),
-        c.newByRound.length > 0 && it('New P0/P1', [h('span.p-r4-seq', c.newByRound.map(n => h('b' + (n === 0 ? '.is-zero' : ''), String(n))))], 'New issues that could change who wins, round by round'),
+        c.newByRound.length > 0 && it('New P0/P1', [h('span.p-r4-seq', c.newByRound.map(n => h('b' + (n === 0 ? '.is-zero' : ''), String(n))))], 'New issues that could change ' + (NG.gv && NG.gv.words ? NG.gv.words().what : 'the result') + ', round by round'),
         it('Clean', [h('span.p-r4-two', [0, 1].map(k => h('i.ng-sq.' + (k < c.clean ? 's-done' : 's-pending')))), h('b' + (c.clean === 2 ? '.is-zero' : ''), c.clean + ' / 2')], 'The stop rule: two rounds in a row with no new P0 or P1')));
     }
 

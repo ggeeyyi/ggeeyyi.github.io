@@ -94,7 +94,7 @@
 
   /* ---------- whole match: two matches of one seed on one clock, the reference and one lowered level ---------- */
   function buildWhole(id, l, st, ctx) {
-    const E = NG.EL[id], ref = REF[id], seed = RUN.match.seed, lid = E.levels[l].id, tps = RUN.tps;
+    const E = NG.EL[id], ref = REF[id], seed = RUN.match.seed, lid = E.levels[l].id, tps = RUN.tps || RUN.rate || 30;
     const outA = h('b.gv-r5-out'), outB = h('b.gv-r5-out'), bar = h('i.gv-r5-bar-f'), at = h('i.gv-r5-bar-m', { hidden: '' }), say = h('span', 'finding where the two part …'), endN = h('span.gv-r5-part-e');
     const pair = gv.pair({ seed, style: { hud: true } }, { seed, levels: { [id]: l }, style: { hud: true, ghost: true, tint: { [id]: 'info' } } },
       [h('span', 'reference'), outA], [h('span', lid + ' ' + E.levels[l].name), outB], { speed: tps * 10, hold: 2600 });
@@ -103,7 +103,7 @@
     A.onTick = B.onTick = move;
     /* both matches played aside to their ends: where their rule states part, and how each ends */
     NG.host.parting(A, B).then(p => { if (part.gone || !part.el.isConnected) return; total = Math.max(p.a.ticks || 0, p.b.ticks || 0, 1);
-      say.innerHTML = ''; if (p.tick === null) say.append('the rule states never part on this seed'); else { say.append('the rule states part at tick ', h('b', NG.num(p.tick))); at.style.left = (Math.min(1, p.tick / total) * 100).toFixed(2) + '%'; at.hidden = false; }
+      say.innerHTML = ''; if (p.tick === null) say.append(p.failed ? 'the page stopped answering: ' + p.failed : p.whole ? 'on this seed the rule states stay the same to the end' : 'no difference in the first ' + NG.num(p.upto || 0) + ' steps of this seed'); else { say.append('the rule states part at tick ', h('b', NG.num(p.tick))); at.style.left = (Math.min(1, p.tick / total) * 100).toFixed(2) + '%'; at.hidden = false; }
       endN.textContent = NG.num(total) + ' ticks'; if (p.a.outcome) outA.textContent = p.a.outcome.text; if (p.b.outcome) outB.textContent = p.b.outcome.text;
       if (p.a.outcome && p.b.outcome && p.a.outcome.key !== p.b.outcome.key) pair.B.cap.classList.add('is-other');
       if (NG.host.calm()) pair.group.set({ still: total }); else pair.group.o.speed = Math.max(tps * 2, Math.min(tps * 12, total / 30)); move(); const sc = gv.score('The two matches as scores'); part.el.append(sc.el); sc.score.set([p.a, p.b], { part: p.tick, pick: id, names: ['reference', lid] }); const mv = A.onTick; A.onTick = B.onTick = f => { mv(f); sc.score.head(f.step); }; });

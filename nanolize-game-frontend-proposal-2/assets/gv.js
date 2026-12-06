@@ -5,8 +5,12 @@
   'use strict';
   const NG = window.NG, RUN = window.NG_RUN, h = NG.h, gv = NG.gv = {};
   const box = r => { const b = h('div.gv-box'); b.style.aspectRatio = String(r || RUN.aspect || 1.6); return b; };
-  /* how the records' metric is said: an effect on it */
-  gv.effect = () => (NG.rec.stats && NG.rec.stats.metric === 'winRate') ? 'changes who wins' : 'changes the outcome';
+  /* How the run's measure is said, in one place: what the experiments compare (`what`), a level that leaves it as it
+     was (`same`) and one that moves it (`changes`). A run measures who wins (`stats.metric: 'winRate'`), or names its
+     own measure in words (`stats.metricName`, e.g. "points per possession"); with neither it is "the result". */
+  gv.words = () => { const s = NG.rec.stats || {}, what = s.metric === 'winRate' ? 'who wins' : s.metricName || 'the result';
+    return { what, same: what + ': unchanged', changes: 'changes ' + what }; };
+  gv.effect = () => gv.words().changes;
 
   /* what the run would have to give for this picture */
   gv.lack = (text, r) => { const b = h('div.gv-lack', [h('span.ng-label', 'not in this run'), h('p', text)]); if (r !== null) b.style.aspectRatio = String(r || RUN.aspect || 1.6); return b; };
@@ -31,8 +35,10 @@
       cells.push({ fig, head, foot, cap: fig.cap, el: h('div.gv-strip-c', [head, fig.el, foot]), end: null, parts: null, same: true }); row.append(cells[i].el); });
     row.style.setProperty('--n', cells.length); const sc = gv.score(null); el.append(row, sc.el); const R = cells[0], rest = cells.slice(1), frames = cells.map(c => c.fig.frame);
     const done = Promise.all(rest.map(c => NG.host.parting(R.fig.frame, c.fig.frame, o.to || null))).then(ps => { let first = null; if (ps.length) { R.end = ps[0].a.outcome; R.run = ps[0].a; }
-      ps.forEach((p, i) => { const c = rest[i]; c.parts = p.tick; c.end = p.b.outcome; c.run = p.b; c.who = p.who; if (p.tick !== null && (first === null || p.tick < first.parts)) first = c; });
-      cells.forEach(c => { c.same = c === R || !c.end || !R.end || c.end.key === R.end.key; c.cap.textContent = (c === R ? '' : c.parts === null ? 'never differs · ' : 'differs from step ' + c.parts + ' · ') + (c.end ? c.end.text : 'not over'); c.cap.classList.toggle('is-other', !c.same); });
+      ps.forEach((p, i) => { const c = rest[i]; c.parts = p.tick; c.upto = p.upto; c.whole = p.whole; c.failed = p.failed; c.end = p.b.outcome; c.run = p.b; c.who = p.who; if (p.tick !== null && (first === null || p.tick < first.parts)) first = c; });
+      /* said of this one replay only: where it leaves the first one's course, or how far the two were compared */
+      const course = c => c.failed ? 'the page stopped answering · ' : c.parts !== null ? 'another course from step ' + NG.num(c.parts) + ' · ' : c.whole ? 'the same course to the end · ' : 'no difference in the first ' + NG.num(c.upto || 0) + ' steps · ';
+      cells.forEach(c => { c.same = c === R || !c.end || !R.end || c.end.key === R.end.key; c.cap.textContent = (c === R ? '' : course(c)) + (c.end ? c.end.text : 'not over'); c.cap.classList.toggle('is-other', !c.same); });
       const rate = frames[0].rate, T = first ? first.parts : null, whole = !!o.whole, from = whole || T === null ? 0 : Math.max(0, T - rate * 2), to = whole ? null : T === null ? rate * 8 : T + rate * 4;
 
       const pick = c => { if (!c.run || !R.run) return; sc.score.set(c === R ? [R.run] : [R.run, c.run], { from: whole ? 0 : Math.max(0, (c.parts || T || 0) - rate * 6), to: whole ? null : (c.parts || T || 0) + rate * 10, part: c.parts, pick: o.pick, names: [sides[0].label, sides[cells.indexOf(c)].label] }); cells.forEach(x => x.el.classList.toggle('is-picked', x === c)); };

@@ -18,7 +18,7 @@
     r0: 'A bench that can test, build and run experiments.', r1: 'Every rule on a card with its source; every rule-relevant element with a ladder of levels, coarse to reference.',
     r2: 'All rules in a deterministic kernel at the reference level, with a switch for every level of every element.',
     r3: 'One self-contained page that plays the kernel as a white-box and exports what a renderer would be given.',
-    r4: 'Independent sessions test, play and audit until two rounds in a row find nothing that could change who wins; then the kernel is frozen.',
+    r4: 'Independent sessions test, play and audit until two rounds in a row find nothing that could change the result; then the kernel is frozen.',
     r5: 'Same-seed twin matches decide, level by level, how coarse each element may be; then the boundary is attacked as a whole.',
     r6: 'The game at the boundary levels, the boundary table, and the record of how it was found.' };
 

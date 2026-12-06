@@ -1,4 +1,4 @@
-/* r2 on screen: the engine plays by itself. Before there is a page, a game can still be watched as what happens in
+/* r2 on screen: the kernel plays by itself. Before there is a page, a game can still be watched as what happens in
    it: at each snapshot of its tests the kernel plays one match and writes down every event and where things are (a
    trace). The bench replays it (bench.js) beside the rulebook, card by card, as its rules enter the kernel (book.js).
    Once the page exists, any element can be played at every one of its levels. No game here. */
@@ -7,7 +7,7 @@
   const NG = window.NG, h = NG.h, gv = NG.gv, rec = NG.rec;
   NG.gameView('r2', { render(root, v, ctx) { const st = ctx.state;
     if (ctx.first) { st.els = h('div.gv-r2-els'); st.stripBox = h('div.gv-r2-strip'); const book = h('div.gv-r2-book'), bench = h('div.gv-r2-bench');
-      root.append(h('div.ng-sub', [h('span.ng-label', 'On screen · the engine plays by itself'), h('span.ng-proposed', { title: 'a trace: the events of one match (step, kind, who, text) and where things are, written by the kernel at each unit-test snapshot' }, 'needs a new record')]),
+      root.append(h('div.ng-sub', [h('span.ng-label', 'On screen · the kernel plays by itself'), h('span.ng-proposed', { title: 'a trace: the events of one match (step, kind, who, text) and where things are, written by the kernel at each unit-test snapshot' }, 'needs a new record')]),
         h('div.gv-r2-top', [book, bench]), h('div.ng-sub', [h('span.ng-label', 'Any element at every level')]), st.els, st.stripBox);
       st.book = NG.book(book, { compact: true }); st.bench = NG.bench(bench);
       st.els.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.el = b.dataset.id; ctx.redraw(); } }); }

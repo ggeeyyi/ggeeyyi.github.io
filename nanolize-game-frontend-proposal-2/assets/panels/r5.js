@@ -11,7 +11,8 @@
   const STEP_NAME = { formal: 'formal run' };
   const VIS = { A: 'anchored: drawn from the kernel’s geometry', O: 'overlay: a value the interface shows', H: 'hidden: the rules use it, the player does not see it' };
   const CLS = { K: 'K: stays in the kernel', D: 'D: given to diffusion', U: 'U: uncovered, kept at the reference level' };
-  const WORD = { eq: 'equivalent', effect: 'changes who wins', unc: 'uncertain', open: 'uncertain so far', measuring: 'measuring', void: 'voided', norun: 'not run' };
+  const EFFECT = () => NG.gv && NG.gv.effect ? NG.gv.effect() : 'changes the result';   /* in the words of the run's own measure */
+  const WORD = { eq: 'equivalent', get effect() { return EFFECT(); }, unc: 'uncertain', open: 'uncertain so far', measuring: 'measuring', void: 'voided', norun: 'not run' };
   const RUNG = { norun: 'norun', partial: 'partial', equivalent: 'eq', effect: 'effect', uncertain: 'unc', void: 'void', uncovered: 'uncovered', measuring: 'measuring' };
 
   const fx = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d === undefined ? 3 : d);
@@ -188,7 +189,7 @@
     const bar = (s, text) => h('li', [h('i.p-r5-bar.is-key.v-' + s, { style: '--f:' + (s === 'effect' ? 34 : 100) + '%' }, h('b')), text]);
     const ul = h('ul.ng-key.p-r5-key');
     if (seen.eq) ul.append(bar('eq', 'equivalent'));
-    if (seen.effect) ul.append(bar('effect', 'changes who wins (an effect)'));
+    if (seen.effect) ul.append(bar('effect', EFFECT() + ' (an effect)'));
     if (seen.unc || seen.open) ul.append(bar('unc', 'uncertain'));
     if (seen.measuring) ul.append(bar('measuring', 'being measured'));
     if (seen.void) ul.append(bar('void', 'voided by the kernel fix'));
@@ -321,7 +322,7 @@
   }
   function tipHtml(v, key, s) {
     const p = key.split('|'), id = p[0], lv = p[1], pol = p[2], def = NG.EL[id], c = v.elements[id].cells[lv + '|' + pol];
-    const say = { eq: 'equivalent: the interval lies inside ±δ', effect: 'an effect: this level changes who wins' + (c ? ' (p ' + c.p_adj + ' < α ' + S.alpha + ')' : ''),
+    const say = { eq: 'equivalent: the interval lies inside ±δ', effect: 'an effect: this level ' + EFFECT() + (c ? ' (p ' + c.p_adj + ' < α ' + S.alpha + ')' : ''),
       unc: 'uncertain at the registered maximum of ' + NG.num(NMAX), open: 'uncertain so far' + (c && c.look ? ' (look ' + c.look + ' of ' + S.looks.length + ')' : ''),
       measuring: 'being measured', void: 'voided' + (v.r5.amend ? ' by amendment ' + v.r5.amend.id : '') + ': reruns on the fixed kernel', norun: 'not run yet' }[s];
     const L = [esc(pol) + (PAIRS[id].indexOf(pol) < 0 ? ' · an adversary’s play' : ''), esc(say)];
