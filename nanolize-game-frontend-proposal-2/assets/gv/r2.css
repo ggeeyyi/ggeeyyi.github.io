@@ -1,14 +1,7 @@
-/* r2 on screen */
-.gv-r2-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; }
-.gv-r2-top .ng-sub { margin-top: 0; }
-.gv-r2-groups { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.gv-r2-groups b { font-family: var(--mono); font-weight: 500; margin-left: 4px; }
-.gv-r2-bench { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
-.gv-r2-cards { margin: 0; padding: 0; list-style: none; }
-.gv-r2-cards button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 8px; background: none; cursor: pointer; font: inherit; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-2); text-align: left; }
-.gv-r2-cards button:hover { background: var(--gray-a4); }
-.gv-r2-cards button[aria-pressed="true"] { background: var(--gray-a4); color: var(--ink); }
-.gv-r2-cards b { margin-left: auto; font-weight: 500; color: var(--ink-3); }
+/* r2 on screen: the rulebook by card (book.css) beside the engine bench (bench.css), then any element at every level */
+.gv-r2-top { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 26px; }
+.gv-r2-book { min-width: 0; padding-right: 26px; border-right: 1px solid var(--line-2); }
+.gv-r2-bench { min-width: 0; }
 .gv-r2-els { display: flex; flex-wrap: wrap; gap: 6px; }
 .gv-r2-el { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-family: var(--mono); font-size: var(--text-2); }
 .gv-r2-el span { font-family: var(--sans); color: var(--ink-3); }
@@ -16,4 +9,5 @@
 .gv-r2-el[aria-pressed="true"] span { color: var(--ink-2); }
 .gv-r2-line { margin: 14px 0 10px; color: var(--ink-2); font-size: var(--text-3); }
 .gv-r2-strip { max-width: 1080px; }
-@media (max-width: 860px) { .gv-r2-top, .gv-r2-bench { grid-template-columns: 1fr; } .gv-r2-cards { display: flex; flex-wrap: wrap; gap: 2px; } .gv-r2-cards li { flex: 1 1 150px; } .gv-r2-el span { display: none; } }
+@media (max-width: 860px) { .gv-r2-top { grid-template-columns: minmax(0, 1fr); gap: 18px; } .gv-r2-book { padding: 0 0 16px; border-right: 0; border-bottom: 1px solid var(--line-2); } .gv-r2-el span { display: none; } }
+.gv-r2 > .ng-sub { flex-wrap: wrap; gap: 4px 12px; } .gv-r2 > .ng-sub .ng-label { flex: 0 1 auto; }

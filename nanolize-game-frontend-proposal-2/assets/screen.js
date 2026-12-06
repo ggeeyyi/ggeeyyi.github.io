@@ -31,17 +31,21 @@
     const t1 = view.msSpan[id] && view.msSpan[id].t1; let at = view; if (st === 'done' && t1) at = ended[id] && ended[id].t === t1 ? ended[id].v : (ended[id] = { t: t1, v: NG.fold(t1 - 1) }).v;
     return NG.screenOpts(at, { phone: true }); };
 
-  /* the slot. small: a tile of the making-of strip */
-  NG.mountScreen = function (box, small) { let kind = null, fr = null, grp = null, sc = null, words = null, key = '', paused = false, seed = RUN.match.seed;
+  /* the slot. small: a tile of the making-of strip. Words and events are shown by the rulebook and the engine bench
+     (book.js, bench.js), which read a view: the view of a moment that has this screen (the snapshot's own, or the
+     card after which the cards stood so) */
+  const moments = {}, momentOf = o => { const key = o.kind === 'trace' ? o.file : o.cards.map(c => c.written).join(','); if (moments[key]) return moments[key];
+    let t = null; if (o.kind === 'trace') { const k = (RUN.traces || []).find(x => x.file === o.file); if (k) t = k.t; }
+    else { const all = o.cards.reduce((a, c) => a + c.written, 0); NG.events('card').forEach(e => { if (t === null || NG.fold(e.t).counts.rules.written <= all) t = e.t; }); }
+    return moments[key] = NG.fold(t === null ? 0 : t); };
+  NG.mountScreen = function (box, small) { let kind = null, fr = null, grp = null, part = null, key = '', paused = false, seed = RUN.match.seed;
     return { show(o) {
-        if (o.kind !== kind) { box.innerHTML = ''; kind = o.kind; fr = grp = sc = words = null; key = '';
-          if (kind === 'words') { words = h('div.sw' + (small ? '.is-small' : '')); box.append(words); }
-          else if (kind === 'trace') { const b = h('div.sw-trace' + (small ? '.is-small' : '')); box.append(b); sc = NG.score(b, small); }
+        if (o.kind !== kind) { box.innerHTML = ''; kind = o.kind; fr = grp = part = null; key = '';
+          if (kind === 'words' || kind === 'trace') { const slot = small ? h('div.bk-slot') : box; if (small) box.append(slot); part = kind === 'words' ? NG.book(slot, { mini: !!small }) : NG.bench(slot, { mini: !!small }); if (part.pause) part.pause(paused); }
           else if (kind === 'page') { fr = NG.host.frame(box, { levels: o.levels, marks: o.marks, seed }); grp = NG.host.group([fr], { hold: 2200, next: () => { seed = seed % (RUN.match.seeds || 1) + 1; fr.set({ seed }); } }); grp.paused = paused; }
           else if (kind === 'lack') box.append(NG.gv.lack(o.text, null)); }
         const k = JSON.stringify(o); if (k === key) return; key = k;
-        if (kind === 'words') words.innerHTML = o.cards.map(c => '<span class="sw-card' + (c.written === c.n ? ' is-done' : c.written ? ' is-part' : '') + '"><b>' + NG.esc(c.name) + '</b><i>' + c.written + ' / ' + c.n + '</i>' + '<u style="--f:' + (c.written / c.n) + '"></u></span>').join('');
-        else if (kind === 'trace') { const file = o.file; NG.trace(file).then(t => { if (kind === 'trace' && sc && key === k) sc.set([t], {}); }); }
+        if (part) part.show(momentOf(o));
         else if (kind === 'page') fr.set({ levels: o.levels, marks: o.marks }, true); },
-      pause(b) { paused = b; if (grp) grp.paused = b; } }; };
+      pause(b) { paused = b; if (grp) grp.paused = b; if (part && part.pause) part.pause(b); } }; };
 })();

@@ -12,11 +12,10 @@
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="assets/ng.css">
-<link rel="stylesheet" href="assets/gv.css">
+<link rel="stylesheet" href="assets/gv.css"><link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/bench.css">
 <link rel="stylesheet" href="assets/simple.css">
 </head>
 <body class="ng-simple">
-<div class="ng-skybox" id="sky"></div>
 <header class="ng-top">
   <span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span>
   <h1 class="ng-title" id="title"></h1>
@@ -28,27 +27,60 @@
     <a class="ng-button" id="detail">Detailed progress</a>
   </div>
 </header>
-<main class="ng-scene">
-  <div class="sp-start" id="start" hidden><ol class="sp-miles" id="miles"></ol></div>
-  <div class="sp-notice" id="notice" hidden><b>Needs you</b><span id="notice-text"></span><a class="ng-button is-solid" id="notice-go">Open the detailed page</a></div>
-  <div class="sp-under" id="under"></div>
-  <p class="ng-line" id="line"></p>
+<main class="ng-scene sp-main">
+  <!-- the canvas: the game being made. Its rulebook, its engine, then the run's own page playing -->
+  <section class="sp-canvas" aria-label="The game being made">
+    <div class="sp-chead">
+      <p class="ng-label sp-cap" id="cap"></p>
+      <button type="button" class="ng-text-button sp-tb" id="close" hidden>× close</button>
+      <button type="button" class="ng-text-button sp-tb" id="follow" hidden>follow the run</button>
+      <div class="ng-seg" id="tabs" role="group" aria-label="What the canvas shows" hidden>
+        <button type="button" data-k="rules" aria-pressed="false">Rules</button><button type="button" data-k="engine" aria-pressed="false">Engine</button><button type="button" data-k="game" aria-pressed="false">Game</button>
+      </div>
+    </div>
+    <div class="sp-cbody" id="cbody"></div>
+  </section>
+  <!-- the panel: where the run is, in plain words -->
+  <aside class="sp-panel" aria-label="The run in short">
+    <section class="sp-sec">
+      <h2 class="ng-label">Now</h2>
+      <p class="sp-say" id="say"></p>
+      <p class="sp-log" id="log" hidden></p>
+      <div class="sp-notice" id="notice" hidden><b>Needs you</b><span id="notice-text"></span><a class="ng-button is-solid" id="notice-go">Open the detailed page</a></div>
+      <p class="sp-step" id="step"></p>
+      <p class="sp-for" id="for"></p>
+      <div class="sp-under" id="under" hidden></div>
+    </section>
+    <section class="sp-sec">
+      <h2 class="ng-label">Parts of the game</h2>
+      <p class="sp-lead" id="parts-lead"></p>
+      <div class="sp-rows" id="rows"></div>
+      <p class="sp-keyline" id="parts-key"></p>
+    </section>
+    <section class="sp-sec">
+      <div class="sp-sech"><h2 class="ng-label">Rules</h2><button type="button" class="ng-text-button sp-tb" id="book" hidden>open the rulebook</button></div>
+      <div class="sp-rbar" id="rbar" role="img"><i class="r-ver"></i><i class="r-tst"></i><i class="r-eng"></i><i class="r-wri"></i><i class="r-not"></i></div>
+      <div class="sp-figs is-4" id="rnums"></div>
+      <p class="sp-keyline" id="rflags" hidden></p>
+    </section>
+    <section class="sp-sec">
+      <h2 class="ng-label">Checks</h2>
+      <div class="sp-figs" id="checks"></div>
+    </section>
+  </aside>
 </main>
-<footer class="ng-foot">
-  <div class="ng-progress-row">
-    <span class="ng-progress-stage" id="stage"></span>
-    <p class="ng-progress-counts" id="counts"></p>
-    <span class="ng-progress-percent" id="percent"></span>
+<footer class="ng-foot sp-foot">
+  <div class="sp-track">
+    <div class="sp-steps" id="steps" aria-hidden="true"></div>
+    <div class="ng-bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i class="ng-bar-fill"></i></div>
   </div>
-  <div class="ng-bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i class="ng-bar-fill"></i></div>
-  <div class="ng-bar-names sp-names" id="names" aria-hidden="true"></div>
+  <div class="sp-pct"><span class="sp-stage" id="stage"></span><span class="ng-progress-percent" id="percent"></span></div>
 </footer>
 <script src="assets/boot.js"></script>
 <script src="assets/fold.js"></script>
 <script src="assets/stage.js"></script>
 <script>document.write('<script src="' + NG_BASE + 'data/r1.js"><\/script>')</script>
-<script src="assets/host.js"></script><script src="assets/score.js"></script><script src="assets/gv.js"></script><script src="assets/screen.js"></script>
-<script src="assets/line.js"></script>
+<script src="assets/host.js"></script><script src="assets/score.js"></script><script src="assets/gv.js"></script><script src="assets/book.js"></script><script src="assets/bench.js"></script><script src="assets/screen.js"></script>
 <script src="assets/player.js"></script>
 <script src="assets/simple.js"></script>
 </body>

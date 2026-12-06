@@ -1,47 +1,178 @@
-/* The simple page's own: the picture's labels, what stands under the sentence, the notches of refused gates. */
-.ng-skybox .ln-canvas { position: absolute; inset: 0; display: block; }
-.ng-skybox { padding: 0; }
-body.ng-simple .ng-skybox { top: 0; }
-.ln-labels { position: absolute; inset: 0; pointer-events: none; }
-.ln-labels span { position: absolute; transform: translateY(-50%); white-space: nowrap; transition: opacity .7s ease, color .7s ease; }
-.ln-labels .is-off { opacity: 0; }
-.ln-name { font-family: var(--sans); font-size: var(--text-2); color: var(--ink-2); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-.ln-name.is-live { color: var(--info-text); }
-.ln-dim, .ln-cap { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
-.ln-cap-c { transform: translate(-50%, -50%) !important; }
-.ln-cap-r { transform: translate(-100%, -50%) !important; }
-.ln-tag { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.ln-tag.is-ok { color: var(--ok-text); } .ln-tag.is-warn { color: var(--warn-text); } .ln-tag.is-bad { color: var(--bad-text); } .ln-tag.is-soft { color: var(--ink-2); }
-.ln-card { position: absolute; z-index: 5; pointer-events: none; }
-.ln-screen { position: absolute; z-index: 1; display: block; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg); cursor: pointer; overflow: hidden; }
-.ln-screen .gv-cv, .ln-screen .hs-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
-.ln-screen .gv-lack { position: absolute; inset: 0; border: 0; }
-.ln-look { position: absolute; z-index: 2; transform: translate(-100%, -50%); background: var(--bg); }
-.ln-look button, .ln-tabs button { padding: 2px 10px; font-size: var(--text-1); }
-.ln-tabs { position: absolute; z-index: 2; right: 12px; top: 0; background: var(--bg); }
-.ln-scap { max-width: 56%; overflow: hidden; text-overflow: ellipsis; }
-.ln-card dl { margin: 6px 0 0; } .ln-card dl div { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-2); padding: 2px 0; }
-.ln-card dt { color: var(--ink-2); } .ln-card dd { margin: 0; color: var(--ink-3); text-align: right; }
-/* the scene: the picture is fitted between the bars; the sentence and what stands under it sit at its foot */
-body.ng-simple .ng-skybox { margin: 60px 28px 150px; grid-row: top / end; overflow: visible; }
-.sp-start { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); }
-.sp-miles { display: flex; gap: 18px; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
-.sp-miles li { display: inline-flex; align-items: center; gap: 7px; }
-.sp-notice { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 14px; max-width: min(94%, 760px); padding: 10px 14px;
-  border: 1px solid var(--warn-line); border-radius: 12px; background: var(--warn-soft); color: var(--warn-text); font-size: var(--text-3); }
-.sp-notice b { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.sp-notice span { color: var(--ink); min-width: 0; }
-.sp-notice .ng-button { flex: none; }
-.sp-under { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 16px; font-family: var(--mono); font-size: var(--text-1); letter-spacing: .04em; color: var(--ink-3); white-space: nowrap; }
-.sp-u-l { margin-right: 6px; text-transform: uppercase; } .sp-u-r { margin-left: 8px; }
-.sp-step { padding: 0 7px; text-transform: uppercase; } .sp-step.is-done { color: var(--ink-2); } .sp-step.is-now { color: var(--info-text); border: 1px solid var(--info-line); border-radius: 999px; background: var(--info-soft); }
-.ng-line { bottom: 22px; }
+/* The simple page (second round): the canvas (the game being made), the panel a newcomer can read, the eight steps
+   at the foot. Colours only by the theme's names; a colour says a state. */
+body.ng-simple .ng-top { height: 54px; background: none; }
+.ng-scene.sp-main { pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 30%, 440px); gap: 22px; padding: 2px 28px 0; }
+
+/* ------------------------------ the canvas ------------------------------ */
+.sp-canvas { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.sp-chead { display: flex; align-items: center; gap: 6px 12px; min-height: 30px; margin: 0 0 10px; }
+.sp-cap { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.sp-tb { flex: none; padding: 2px 4px; font-family: var(--mono); font-size: var(--text-2); white-space: nowrap; }
+.sp-chead .ng-seg { flex: none; }
+.sp-cbody { position: relative; flex: 1 1 0; min-height: 0; }
+.sp-view { position: absolute; inset: 0; min-width: 0; }
+.sp-note { margin: 0; font-family: var(--mono); font-size: var(--text-2); line-height: 1.5; color: var(--ink-3); text-align: center; }
+.sp-note b { font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* before any rule is written: the eight steps */
+.sp-start { display: grid; place-items: safe center; overflow: hidden auto; }
+.sp-start ol { display: grid; gap: 2px; width: min(100%, 760px); margin: 0; padding: 0; list-style: none; }
+.sp-start li { display: grid; grid-template-columns: 26px 170px minmax(0, 1fr); align-items: baseline; gap: 0 8px; padding: 9px 14px; border-radius: 10px; color: var(--ink-3); }
+.sp-start li > .ng-dot { grid-row: 1 / span 2; align-self: center; }
+.sp-start li > b { grid-column: 2; font-family: var(--serif); font-weight: var(--serif-display-weight); font-size: var(--text-8); line-height: 1.2; letter-spacing: var(--tracking-tight); color: var(--ink-2); }
+.sp-start li > small { grid-column: 2; grid-row: 2; font-family: var(--mono); font-size: var(--text-1); letter-spacing: .04em; }
+.sp-start li > span { grid-column: 3; grid-row: 1 / span 2; align-self: center; font-size: var(--text-4); line-height: 1.4; }
+.sp-start li.s-done > b { color: var(--ink); } .sp-start li.s-done > span { color: var(--ink-2); }
+.sp-start li.s-active, .sp-start li.s-warn { background: var(--gray-a3); box-shadow: inset 2px 0 0 var(--st); }
+.sp-start li.s-active > b, .sp-start li.s-warn > b { color: var(--ink); } .sp-start li.s-active > span, .sp-start li.s-warn > span { color: var(--ink); }
+/* the rulebook and the engine: the other builder's components in boxes with a real size */
+.sp-slot { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.sp-rules > .sp-slot { position: absolute; inset: 0; }
+.sp-engine { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); grid-template-rows: minmax(0, 1fr); gap: 18px; }
+.sp-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; border: 1px dashed var(--gray-7); border-radius: 12px; color: var(--ink-3); text-align: center; }
+.sp-wait p { margin: 0; font-size: var(--text-3); }
+/* the game: the run's page, fitted with the game's own proportions */
+.sp-game { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: hidden; }
+.sp-gbox { position: relative; flex: none; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); cursor: pointer; }
+.sp-gbox:hover { border-color: var(--line-strong); }
+.sp-gkey { margin: 0; justify-content: center; }
+.sp-gkey-h { color: var(--ink-2); }
+.sp-why { flex: none; max-width: 760px; margin: 0 auto; font-size: var(--text-4); line-height: 1.45; color: var(--ink-2); text-align: center; text-wrap: balance; }
+.ng-sq.is-ink { background: var(--ink); } .ng-sq.is-soft { opacity: .5; }
+.sp-lack { display: grid; place-items: center; }
+.sp-lack .gv-lack { width: min(100%, 560px); }
+/* all the levels of one part */
+.sp-levels { display: flex; flex-direction: column; gap: 12px; overflow: hidden auto; }            /* a window too small for the panes: they scroll in their place */
+.sp-air { flex: 1 1 0; min-height: 0; }                                   /* the reason and the panes stand together in the middle; the note at the foot */
+.sp-panes { flex: none; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.sp-pane { flex: none; min-width: 0; }
+.sp-pbox { position: relative; width: var(--bw, 240px); height: var(--bh, 160px); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.sp-pane.is-use .sp-pbox { border-color: var(--gray-10); }
+.sp-phead { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 26px; margin: 0 0 6px; }
+.sp-pname { min-width: 0; font-size: var(--text-4); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.sp-ptags { display: inline-flex; gap: 5px; }
+.sp-tag { padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 4px; font-family: var(--mono); font-size: var(--text-1); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.sp-tag.is-use { color: var(--ink); border-color: var(--gray-10); }
+/* under a pane: what this one match shows (live), and what the run's own tests say of the level */
+.sp-pfoot { display: grid; gap: 5px; align-content: start; min-height: 72px; margin: 8px 0 0; font-family: var(--mono); font-size: var(--text-2); line-height: 1.5; }
+.sp-kv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; min-width: 0; }
+.sp-pfoot dt { flex: none; font-size: var(--text-1); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.sp-pfoot dd { display: grid; justify-items: start; gap: 3px; min-width: 0; margin: 0; }
+.is-last > .sp-pfoot .sp-t { display: none; }
+.sp-badge { padding: 0 9px; border: 1px solid var(--line); border-radius: 11px; color: var(--ink-3); }
+.sp-badge.is-same { color: var(--ok-text); border-color: var(--ok-line); background: var(--ok-soft); }
+.sp-badge.is-diff { color: var(--ink); border-color: var(--ink); }                 /* a difference is a finding, not a failure: crisp ink */
+.sp-badge.is-base { padding: 0; border: 0; border-radius: 0; }
+.sp-out { color: var(--ink-3); } .sp-out.is-other { color: var(--ink); font-weight: 600; }
+.sp-out:empty, .sp-prec:empty { display: none; }
+.sp-prec { display: inline-flex; align-items: baseline; gap: 6px; color: var(--ink-2); }
+.sp-prec .s-done { color: var(--ok-text); } .sp-prec .s-warn { color: var(--warn-text); } .sp-prec .s-active { color: var(--info-text); } .sp-prec .s-failed { color: var(--bad-text); } .sp-prec .is-ink { color: var(--ink); } .sp-prec .s-pending { color: var(--ink-3); }
+.sp-prec > i { flex: none; }
+.sp-panes.is-row { display: grid; grid-auto-flow: column; grid-auto-columns: var(--bw); align-content: center; align-items: start; }      /* the row stands in the middle; its panes hang from one line */
+.sp-panes.is-col { flex-direction: column; }
+.sp-panes.is-col .sp-pane { display: grid; grid-template-columns: 240px var(--bw); grid-template-rows: auto minmax(0, 1fr); column-gap: 20px; }
+.sp-panes.is-col .sp-pbox { grid-column: 2; grid-row: 1 / span 2; }
+.sp-panes.is-col .sp-phead { grid-column: 1; grid-row: 1; margin: 2px 0 6px; }
+.sp-panes.is-col .sp-pfoot { grid-column: 1; grid-row: 2; align-content: start; margin: 0; min-height: 0; }
+.sp-panes.is-stack { flex-direction: column; align-items: stretch; }
+.sp-panes.is-stack .sp-pbox { width: 100%; }
+.sp-panes.is-stack .sp-pfoot { min-height: 0; }
+/* a part's levels as plain cards */
+.sp-cards { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; overflow: hidden auto; }
+.sp-cards ol { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 12px 34px; margin: 0; padding: 0; list-style: none; }
+.sp-card { position: relative; display: grid; align-content: start; justify-items: start; gap: 8px; width: 220px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-family: var(--mono); font-size: var(--text-2); }
+.sp-card + .sp-card::before { content: "→"; position: absolute; left: -25px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: var(--text-5); }
+.sp-card .sp-pname { font-family: var(--sans); font-size: var(--text-5); }
+.sp-card .sp-pfoot { min-height: 0; margin: 0; }
+
+/* ------------------------------ the panel ------------------------------ */
+.sp-panel { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 0; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); }
+.sp-panel::after { content: ""; position: sticky; bottom: 0; display: block; height: 26px; margin: 0 -16px; background: linear-gradient(to bottom, transparent, var(--panel) 85%); pointer-events: none; }     /* it goes on below: the last lines fade */
+.sp-sec + .sp-sec { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line-2); }
+.sp-sec h2 { margin: 0 0 7px; line-height: 1.5; }
+.sp-sech { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.sp-say { margin: 0; font-size: var(--text-5); line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.sp-say.s-done { color: var(--ok-text); } .sp-say.s-warn { color: var(--warn-text); } .sp-say.s-failed { color: var(--bad-text); }
+.sp-log { margin: 5px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); }
+.sp-notice { display: grid; justify-items: start; gap: 7px; margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--warn-line); border-radius: 10px; background: var(--warn-soft); font-size: var(--text-3); line-height: 1.45; color: var(--ink); }
+.sp-notice b { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .06em; text-transform: uppercase; color: var(--warn-text); }
+.sp-step { margin: 11px 0 0; font-size: var(--text-3); font-weight: 600; color: var(--ink); }
+.sp-step small { margin-left: 8px; font-family: var(--mono); font-size: var(--text-1); font-weight: 400; letter-spacing: .04em; color: var(--ink-3); }
+.sp-for { margin: 1px 0 0; font-size: var(--text-3); line-height: 1.45; color: var(--ink-2); }
+.sp-under { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin: 9px 0 0; font-family: var(--mono); font-size: var(--text-1); line-height: 1.6; color: var(--ink-3); }
+.sp-u-l { margin-right: 4px; letter-spacing: var(--label-tracking); text-transform: uppercase; } .sp-u-r { margin-left: 5px; }
+.sp-sub { padding: 0 7px; border: 1px solid transparent; border-radius: 999px; white-space: nowrap; } .sp-sub.is-done { color: var(--ink-2); } .sp-sub.is-now { color: var(--info-text); border-color: var(--info-line); background: var(--info-soft); }
+.sp-lead { margin: 0; font-size: var(--text-3); line-height: 1.45; color: var(--ink-2); }
+.sp-none { margin: 8px 8px 0; font-size: var(--text-3); color: var(--ink-3); }
+.sp-keyline { margin: 8px 0 0; font-family: var(--mono); font-size: var(--text-1); line-height: 1.5; color: var(--ink-3); }
+.sp-keyline .s-warn { color: var(--warn-text); } .sp-keyline .s-failed { color: var(--bad-text); }
+/* a part: its name, how detailed it runs (bars), the level in use and its state in words */
+.sp-rows { display: grid; margin: 8px -8px 0; }
+.sp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name meter" "say meter"; align-items: center; column-gap: 12px; width: 100%; padding: 3px 8px 4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sp-row:hover { background: var(--gray-a3); }
+.sp-row.is-open { background: var(--info-soft); box-shadow: inset 2px 0 0 var(--info); }
+.sp-r-name { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-3); line-height: 1.35; color: var(--ink); }
+.sp-r-say { grid-area: say; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-2); line-height: 1.35; color: var(--ink-3); }
+.sp-r-lv { color: var(--ink-2); } .sp-r-lv:not(:empty)::after { content: " · "; color: var(--ink-3); }
+.sp-r-w.s-done { color: var(--ok-text); } .sp-r-w.s-active { color: var(--info-text); } .sp-r-w.s-warn { color: var(--warn-text); } .sp-r-w.s-failed { color: var(--bad-text); } .sp-r-w.is-ink { color: var(--ink); }
+.sp-meter { grid-area: meter; display: inline-flex; align-items: flex-end; gap: 3px; width: calc(var(--max, 3) * 11px - 3px); height: 18px; }
+.sp-meter i { display: block; flex: none; width: 8px; height: calc(8px + var(--j, 0) * 5px); border: 1px solid var(--gray-8); border-radius: 2px; }
+.t-ink .sp-meter i.on { background: var(--ink); border-color: var(--ink); }
+.t-ok .sp-meter i.on { background: var(--ok); border-color: var(--ok); }
+.t-soft .sp-meter i.on { background: var(--ok-line); border-color: var(--ok-line); }
+.t-warn .sp-meter i.on { background: var(--warn); border-color: var(--warn); }
+.t-bad .sp-meter i.on { background: var(--bad); border-color: var(--bad); }
+.sp-row .sp-meter i.is-test { background: var(--info); border-color: var(--info); }
+.sp-row .sp-meter i.is-live { animation: sp-beat 1.3s ease-in-out infinite; }
+@keyframes sp-beat { 50% { opacity: .35; } }
+/* the rules by state in one bar; figures with plain labels */
+.sp-rbar { display: flex; gap: 1px; height: 8px; margin: 2px 0 0; border-radius: 4px; overflow: hidden; background: var(--gray-a4); }
+.sp-rbar i { flex: 0 0 0; min-width: 0; }
+.r-ver { background: var(--ok); } .r-tst { background: var(--ok-line); } .r-eng { background: var(--ink-2); } .r-wri { background: var(--gray-8); } .r-not { background: none; }
+.sp-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 9px 0 0; }
+.sp-figs.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sp-fig b { display: block; font-family: var(--mono); font-size: var(--text-6); font-weight: 500; line-height: 1.25; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sp-fig span { display: block; font-size: var(--text-2); line-height: 1.35; color: var(--ink-3); }
+.sp-fig span span { display: inline; } .sp-fig .s-done { color: var(--ok-text); } .sp-fig .s-warn { color: var(--warn-text); } .sp-fig .s-failed { color: var(--bad-text); }
+.sp-fig span > i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 2px; }
+
+/* ------------------------------ the foot ------------------------------ */
+.sp-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 24px; padding: 12px 28px 10px; background: none; }
+.sp-steps { display: flex; }
+.sp-steps span { flex: 0 0 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-align: center; font-size: var(--text-2); line-height: 1.4; color: var(--gray-9); }
+.sp-steps b { font-weight: 500; } .sp-steps small { margin-left: 5px; font-family: var(--mono); font-size: var(--text-1); color: var(--gray-9); }
+.sp-steps .is-done b { color: var(--ink-2); }
+.sp-steps .is-now b { color: var(--ink); font-weight: 700; } .sp-steps .is-now small { color: var(--ink-2); }
+.sp-foot .ng-bar { margin: 7px 0 8px; }
 .sp-notch { position: absolute; top: -4px; width: 3px; height: 13px; border-radius: 1px; background: var(--bad); }
 .ng-bar-tick.is-passed { background: var(--ok); }
-.sp-names span { flex-basis: 0; }
+.sp-pct { display: flex; align-items: baseline; gap: 12px; padding-bottom: 2px; }
+.sp-stage { display: none; font-family: var(--mono); font-size: var(--text-3); color: var(--ink); }
+
+/* ------------------------------ a phone: one column that scrolls ------------------------------ */
 @media (max-width: 760px) {
-  body.ng-simple .ng-skybox { margin: 96px 0 150px; }
-  .ln-name { font-size: var(--text-1); max-width: 46vw; }
-  .sp-under { display: none; } .sp-notice { flex-wrap: wrap; gap: 6px 12px; }
-  .sp-miles { gap: 8px; flex-wrap: wrap; justify-content: center; width: 86vw; }
+  html:has(> body.ng-simple) { height: auto; }
+  body.ng-simple, body.ng-simple.has-replay { display: block; height: auto; min-height: 100dvh; overflow: visible; }
+  .ng-scene.sp-main { display: block; padding: 4px 16px 0; }
+  .sp-chead { flex-wrap: wrap; }
+  .sp-cap { flex-basis: 100%; white-space: normal; }
+  .sp-chead .ng-seg { margin-left: auto; }
+  .sp-cbody { flex: none; min-height: 56vw; }
+  .sp-view { position: relative; inset: auto; min-height: 56vw; overflow: visible; }
+  .sp-rules { height: 135vw; } .sp-rules > .sp-slot { position: absolute; }
+  .sp-engine { grid-template-columns: minmax(0, 1fr); grid-template-rows: 80vw 135vw; }
+  .sp-start li { grid-template-columns: 22px minmax(0, 1fr); padding: 8px 10px; }
+  .sp-start li > span { grid-column: 2; grid-row: 3; font-size: var(--text-3); }
+  .sp-start li > b { font-size: var(--text-7); }
+  .sp-note span { display: block; }
+  .sp-card { width: 100%; } .sp-card + .sp-card::before { content: "↓"; left: 50%; top: -17px; transform: translateX(-50%); }
+  .sp-cards ol { gap: 22px; width: 100%; }
+  .sp-panel { margin-top: 18px; overflow: visible; }
+  .sp-panel::after { height: 14px; background: none; }
+  .sp-air { display: none; } .sp-why { text-align: left; }
+  .sp-canvas { scroll-margin-top: 190px; }
+  .sp-foot { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 14px; }
+  .sp-steps { display: none; }
+  .sp-pct { order: -1; justify-content: space-between; }
+  .sp-stage { display: inline; }
 }
+@media (max-width: 640px) { body.ng-simple .ng-top { height: auto; } }

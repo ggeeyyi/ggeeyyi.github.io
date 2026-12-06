@@ -19,7 +19,7 @@
   <span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span>
   <span class="ng-masthead-tag">Frontend design proposal 2</span>
   <span class="ng-grow"></span>
-  <a href="#why">问题</a><a href="#design">设计</a><a href="#demo">两个游戏</a><a href="#iface">接口</a><a href="#stages">各里程碑</a><a href="#open">待你决定</a>
+  <a href="#why">问题</a><a href="#design">设计</a><a href="#simple">简洁版</a><a href="#demo">两个游戏</a><a href="#iface">接口</a><a href="#stages">各里程碑</a><a href="#open">待你决定</a>
 </nav>
 
 <header class="pp-hero">
@@ -61,14 +61,23 @@
     <div class="ng-table-wrap pp-gap" data-scrolls><table class="ng-table pp-table">
       <thead><tr><th>里程碑</th><th>游戏这时是什么</th><th>前端显示</th></tr></thead>
       <tbody>
-        <tr><td>R1</td><td>文字：规则卡</td><td>规则卡和要素（记录）</td></tr>
-        <tr><td>R2</td><td>事件：内核能跑了，但没有画面</td><td>事件谱：内核在每次测试快照时打一局，记下发生的事。规则进得越多，谱上的行越多</td></tr>
+        <tr><td>R1</td><td>文字：规则卡</td><td>规则书：每张规则卡一栏，每条规则一行原文，带它的状态和读它的要素。规则一条条写出来，画布一点点填满</td></tr>
+        <tr><td>R2</td><td>事件：引擎能跑了，但没有画面</td><td>引擎台：引擎自己打一局。东西的位置画成点（游戏有位置的话），旁边滚动它说发生了什么，下面是事件谱；再加每个要素每一档的开关、每个要素在一局里起作用的次数</td></tr>
         <tr><td>R3</td><td>画面：页面</td><td>画框 + 实时的事件谱</td></tr>
         <tr><td>R4</td><td>验证过的画面</td><td>比较：修复前的页面 ↔ 现在的页面</td></tr>
         <tr><td>R5</td><td>变粗的画面</td><td>比较：参考档 ↔ 低一档；画框按内核当前的档位运行</td></tr>
         <tr><td>R6</td><td>交付</td><td>画框按边界档运行；有渲染输出时叠上成品画面</td></tr>
       </tbody></table></div>
   </div>
+</section>
+
+<section class="pp-sec" id="simple">
+  <div class="pp-head"><h2>简洁版：一块画布，一个看得懂的面板</h2><p>屏幕的主体是游戏本身的画布，从 R1 到 R6 不空：规则书 → 引擎台 → 白模。右边的面板不需要读过这个项目也能看懂。</p></div>
+  <div class="pp-frame pp-pad"><div class="p2-three">
+    <div><span class="ng-label">画布 · 约七成</span><h3>游戏做到了哪一步，就显示哪一步</h3><p>R1 是能读的规则书，R2 是引擎在没有画面时自己打的一局，R3 起是运行自己的白模页面。做过的东西不消失：右上角可以随时切回规则书或引擎台。</p></div>
+    <div><span class="ng-label">交互</span><h3>点一个部分，看它的每一档</h3><p>画布分成几格，这个部分的每一档各占一格，同一个种子同时播放。每格实时标出“到现在都一样”还是“从第几步起不同”，下面是运行自己的测试结论。</p></div>
+    <div><span class="ng-label">面板 · 约三成</span><h3>用平常的话</h3><p>现在在做什么、这一步是干什么的；游戏的每个部分用了多细的一档（一格格的“细节条”，格子越少越简单）；规则写了多少、验证了多少；打了多少局、发现了几个问题。</p></div>
+  </div></div>
 </section>
 
 <section class="pp-sec" id="demo">
@@ -95,7 +104,7 @@
       </tbody></table></div>
     <div class="pp-two">
       <div><h3>另外三种可选的文件</h3><ul class="pp-list">
-        <li><b>内核的事件记录</b>（R2）：页面出现之前，内核在每次测试快照时打一局，把事件写成一个文件。格式和上面的 <code>events</code> 相同。</li>
+        <li><b>内核的事件记录</b>（R2）：页面出现之前，内核在每次测试快照时打一局，把事件写成一个文件。格式和上面的 <code>events</code> 相同；游戏里的东西有位置的话，可以再带上每隔几步的位置（只是点，不是画面）。</li>
         <li><b>修复之前的页面</b>（R4）：按修复前的提交构建一版页面。</li>
         <li><b>渲染输出</b>（R6）：成品画面的视频，标明对应哪个种子、哪些档位、从第几步开始。</li>
       </ul></div>
@@ -157,8 +166,8 @@
   const STAGES = [
     { id: 's01', name: 'Stage 01', pic: '没有：这时只有任务卡。', need: '—', lack: '—' },
     { id: 'r0', name: 'R0', pic: '没有：这时只有环境。', need: '—', lack: '—' },
-    { id: 'r1', name: 'R1', pic: '游戏这时只是文字。简洁版的画面位置显示各张规则卡写了多少条；详细版直接是记录面板里的规则、来源和要素。', need: '只要记录。', lack: '—' },
-    { id: 'r2', name: 'R2', pic: '事件谱：内核在每次测试快照时打的一局，可按快照切换，规则进得越多谱上的行越多。页面建好之后，任一要素的每一档可以并排比较。', need: '内核的事件记录；逐档比较要页面的回放入口。', lack: '只显示各组规则进了多少条。' },
+    { id: 'r1', name: 'R1', pic: '规则书：每张规则卡一栏，每条规则一行原文，带状态（写成卡、进了引擎、有测试、冻结时验证过）和读它的要素。没写到的规则是灰色占位行。', need: '只要记录（规则原文要能按编号取到）。', lack: '—' },
+    { id: 'r2', name: 'R2', pic: '引擎台：引擎在每次测试快照时自己打的一局，循环播放：位置点、事件流、事件谱，可按快照切换；每个要素每一档的开关；每个要素在一局里起作用的次数。页面建好之后，任一要素的每一档可以并排比较。', need: '内核的事件记录（可带位置）；逐档比较要页面的回放入口。', lack: '只剩档位开关和使用次数。' },
     { id: 'r3', name: 'R3', pic: '运行自己的页面在框里播放，旁边是这一局到现在的事件谱和页面说的最后几件事。页面能单独展示东西时，下面列出游戏里有什么。', need: '页面的回放入口；事件谱要页面报告事件。', lack: '一句“缺什么”。' },
     { id: 'r4', name: 'R4', pic: '选一个问题：修复之前构建的页面和现在的页面，同一个种子，放在第一次不同的那一步前后；两张事件谱叠在下面。', need: '页面的回放入口；修复之前的页面。', lack: '问题只在记录面板的圈数表里。' },
     { id: 'r5', name: 'R5', pic: '选一个要素：它的每一档并排，同一个种子，放在第一次和参考档不同的那一步前后，每档下面是记录里的结论；也可以整局并排看。', need: '页面的回放入口。', lack: '只有记录面板里的边界阶梯和 δ 带。' },
