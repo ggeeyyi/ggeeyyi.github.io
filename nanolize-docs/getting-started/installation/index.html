@@ -57,16 +57,17 @@
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>git clone https://github.com/NVlabs/nanolize.git
 python3 -m venv ~/.local/share/nanolize/venv
 ~/.local/share/nanolize/venv/bin/pip install ./nanolize
+mkdir -p ~/.local/bin
 ln -s ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
-nanolize --version</code></pre></figure>
+nanolize --version          <span class="c"># 1.0</span></code></pre></figure>
 <aside class="aside note"><p class="aside-title">Note</p><p>Keep this environment where a job's agents can read it: not under <code>/tmp</code>, and not inside the repository you <i class="nz">nanolize</i> or its working folder.</p>
 </aside><h2 id="2-add-the-plugin">2. Add the plugin<a class="anchor" href="#2-add-the-plugin" aria-label="Link to this section">#</a></h2>
 <p>The plugin brings three skills (<code>nanolize</code>, <code>nanolize-run</code> and <code>simplify-code</code>) and the <i class="nz">nanolize</i> MCP server. Pick your agent:</p>
 <div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Antigravity CLI</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Pi</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Other agents</button></div><div class="tabpanel" role="tabpanel"><p>The repository is its own plugin marketplace. A path to a clean clone works in place of the address.</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin marketplace add git@github.com:NVlabs/nanolize.git
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin marketplace add https://github.com/NVlabs/nanolize.git
 claude plugin install nanolize@nanolize</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><p>The repository is its own plugin marketplace. A path to a clean clone works in place of the address.</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin marketplace add git@github.com:NVlabs/nanolize.git
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin marketplace add https://github.com/NVlabs/nanolize.git
 codex plugin add nanolize@nanolize</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><p>The repository holds an Antigravity plugin (<code>.antigravity-plugin/plugin.json</code> and <code>mcp_config.json</code>). Validate and install it from the clone of step 1:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>agy plugin validate ./nanolize
@@ -83,7 +84,7 @@ agy plugin install ./nanolize</code></pre></figure>
 claude mcp list           <span class="c"># plugin:nanolize:nanolize ... ✔ Connected</span></code></pre></figure>
 <p>A conversation that was already open loads the plugin with <code>/reload-plugins</code>.</p>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin list</code></pre></figure>
-</div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>agy plugin list           <span class="c"># nanolize (enabled, 0.8.0) ... 3 skills, 1 MCP server</span></code></pre></figure>
+</div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>agy plugin list           <span class="c"># nanolize (enabled, 1.0) ... 3 skills, 1 MCP server</span></code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>pi list</code></pre></figure>
 </div></div><p>If the server fails to connect, the runtime was usually not found on <code>PATH</code>. The runtime and the plugin have to be the same version: the plugin does not start a runtime of another version.</p>
 <h2 id="4-call-it-from-your-agent">4. Call it from your agent<a class="anchor" href="#4-call-it-from-your-agent" aria-label="Link to this section">#</a></h2>
