@@ -29,7 +29,7 @@
 
   function split(v) {
     const box = h('div.p-r6-split');
-    box.append(h('div.p-r6-row.is-title', [h('div.p-r6-side', [h('b', 'Kernel'), h('span', 'at the boundary level: what decides who wins')]), h('i.p-r6-cut'),
+    box.append(h('div.p-r6-row.is-title', [h('div.p-r6-side', [h('b', 'Kernel'), h('span', 'at the boundary level: what decides ' + (NG.gv && NG.gv.words ? NG.gv.words().what : 'the result'))]), h('i.p-r6-cut'),
       h('div.p-r6-side.is-dif', [h('b', 'Diffusion'), h('span', 'what it is given to paint')])]));
     box.append(h('div.p-r6-row.is-head', [h('span.ng-label.p-r6-el', 'element'), h('span.ng-label.p-r6-level', 'level kept'), h('span.ng-label.p-r6-vis', 'on screen'),
       h('span.ng-label.p-r6-wb', 'the white-box draws'), h('i.p-r6-cut'), h('span.ng-label.p-r6-dif', 'diffusion fills')]));

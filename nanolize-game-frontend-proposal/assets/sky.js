@@ -8,7 +8,7 @@
        looks: {done: "#76B900", open: {color: "#E6ECFF", a: .5, g: .7}},      // state -> color, or a whole look
        onHover(hit) {}, onChoose(hit) {}                                       // hit: {id, x, y, node} or null
      });
-     sky.states({E07: "pass"});   sky.emphasize(["E01", "E02"]);   sky.live(["E07"]);   sky.freeze(12);
+     sky.states({a: "pass"});   sky.emphasize(["a", "b"]);   sky.live(["a"]);   sky.freeze(12);
 
    A node: id; x, y, z in any unit (y is up; the picture is centered and scaled to the stage); size (1 a leaf,
    1.4 a group, 2.4 the root); state (a name of `looks`); optional label, sats (small stars round it, 40 at

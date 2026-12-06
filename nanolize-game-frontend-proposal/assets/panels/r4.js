@@ -147,7 +147,7 @@
         it('Expectations', [h('b', NG.num(v.expectations))]),
         it('Rules cited', [h('b', String(c.rules.cited)), h('span', '/ ' + c.rules.total), h('span.p-r4-quiet', '· ' + c.rules.waived + ' waived')], 'Rules an expectation names. Waived: ' + NG.rec.waived.join(', ')),
         it('Rounds', K(h('b', String(c.rounds)), fly && h('span.p-r4-fly', [h('i.ng-dot.s-active'), 'round ' + fly.n + (fly.working ? ' at work' : ' in triage')]))),
-        c.newByRound.length > 0 && it('New P0/P1', [h('span.p-r4-seq', c.newByRound.map(n => h('b' + (n === 0 ? '.is-zero' : ''), String(n))))], 'New issues that could change who wins, round by round'),
+        c.newByRound.length > 0 && it('New P0/P1', [h('span.p-r4-seq', c.newByRound.map(n => h('b' + (n === 0 ? '.is-zero' : ''), String(n))))], 'New issues that could change ' + (NG.gv && NG.gv.words ? NG.gv.words().what : 'the result') + ', round by round'),
         it('Clean', [h('span.p-r4-two', [0, 1].map(k => h('i.ng-sq.' + (k < c.clean ? 's-done' : 's-pending')))), h('b' + (c.clean === 2 ? '.is-zero' : ''), c.clean + ' / 2')], 'The stop rule: two rounds in a row with no new P0 or P1')));
     }
 
@@ -218,6 +218,7 @@
     /* ----- who sees what ----- */
     function sight() {
       const R = D.sight, sel = open && open.kind === 'session' ? M.byId[open.id] : null, lit = sel ? sel.role : null;
+      if (!R) return h('p.ng-note.p-r4-hint', 'This run gave no table of what each role can read (roles/roles.json).');
       const cls = c => (lit === c ? '.is-lit' : '') + (c === 'adversary' ? '.is-off' : '');
       const t = h('table.ng-table.p-r4-sight'), hr = h('tr', [h('th', 'In the session’s file system')]);
       R.cols.forEach(c => {

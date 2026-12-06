@@ -1,21 +1,24 @@
-/* r3 on screen: the page itself. The white-box match as the page plays it (in a real run: the run's own
-   web/index.html in a frame), what the player sees or everything, and the events the page exports as they happen. */
+/* r3 on screen: the page itself. The run's own page in a frame, on the frontend's clock, and beside it what the
+   page says is happening: the score of the match so far and the last events in its own words. If the page can show
+   its things one at a time, they are listed under it. */
 (function () {
   'use strict';
-  const NG = window.NG, PO = window.PO, h = NG.h, gv = NG.gv;
-  function opts(v, st) { const o = NG.frameOpts(v, 'r3') || NG.screenOpts(v); return Object.assign(o, { at: 240, seed: 5, next: true, seeds: 8, hud: true, hp: true, pins: null, stamp: null, spy: false, view: o.look === 'white' ? st.side : null, speed: st.speed }); }
-  NG.gameView('r3', { render(root, v, ctx) { const st = ctx.state;
-    if (ctx.first) { st.side = 0; st.speed = 60; st.key = ''; st.last = -99;
-      st.fig = gv.fig(Object.assign(opts(v, st), { ratio: 1.5 }), ''); st.feed = h('ol.gv-r3-feed'); st.facts = h('p.gv-r3-facts');
-      st.fig.reel.o.on = r => { const S = r.S; if (!S || Math.abs(S.tick - st.last) < 8) return; st.last = S.tick;
-        st.facts.textContent = 'tick ' + S.tick + ' · seed ' + S.seed + ' · ' + S.units.filter(u => !u.side).length + ' against ' + S.units.filter(u => u.side).length + ' units';
-        st.feed.innerHTML = S.log.slice(-9).map(l => '<li><span>' + l.tick + '</span>' + NG.esc(l.text) + (l.el ? '<i>' + l.el + '</i>' : '') + '</li>').join(''); };
-      const set = () => { st.key = ''; ctx.redraw(); };
-      st.seg = gv.seg([['0', 'What the player sees'], ['all', 'Everything']], '0', k => { st.side = k === '0' ? 0 : null; set(); }, 'Whose view');
-      st.sp = gv.seg([['30', '1×'], ['60', '2×'], ['180', '6×']], '60', k => { st.speed = +k; set(); }, 'Speed');
-      root.append(h('div.ng-sub', [h('span.ng-label', 'On screen · the page itself'), h('div.gv-r3-ctl', [st.sp, st.seg])]),
-        h('div.gv-r3-grid', [st.fig.el, h('div.gv-r3-side', [h('span.ng-label', 'Events, as the page exports them'), st.feed, st.facts])])); }
-    const o = opts(v, st), key = JSON.stringify(o); if (key === st.key) return; st.key = key; st.fig.reel.set(o); st.seg.hidden = o.look !== 'white';
-    st.fig.cap.textContent = !v.build ? 'no page yet · the kernel as it runs without one' : 'the white-box page · one file, ' + NG.num(v.build.bytes) + ' bytes' + (v.build.external ? ' · ' + v.build.external + ' request to outside' : '') + ' · in a real run, the run’s own page in a frame';
+  const NG = window.NG, RUN = window.NG_RUN, h = NG.h, gv = NG.gv;
+  NG.gameView('r3', { render(root, v, ctx) { const st = ctx.state, kind = !v.build ? 'none' : NG.has('page') ? 'page' : 'lack';
+    if (kind !== st.kind) { st.kind = kind; root.innerHTML = '';
+      if (kind === 'page') { let seed = RUN.match.seed; st.ev = []; st.last = -1; st.n = 0;
+        st.fig = gv.page({ seed }, '', { hold: 2200, next: () => { seed = seed % (RUN.match.seeds || 1) + 1; st.fig.frame.set({ seed }); } });
+        st.sc = gv.score(null); st.feed = h('ol.gv-r3-feed'); st.facts = h('p.gv-r3-facts'); st.things = h('div.gv-r3-things'); const f = st.fig.frame;
+        f.onStep = (fr, m) => { if (m.step < st.last) st.ev = []; st.last = m.step; const add = m.events || []; add.forEach(e => st.ev.push(e));
+          if (add.length || st.n++ % 12 === 0) st.sc.score.set([{ events: st.ev, ticks: fr.of || m.step }], {}); st.sc.score.head(m.step);
+          if (add.length) st.feed.innerHTML = st.ev.slice(-8).map(l => '<li><span>' + l.step + '</span>' + NG.esc(l.text) + (l.element ? '<i>' + l.element + '</i>' : '') + '</li>').join('');
+          st.facts.textContent = 'step ' + fr.step + ' · seed ' + fr.o.seed + ' · state ' + ('0000000' + (fr.hash >>> 0).toString(16)).slice(-8) + (fr.outcome ? ' · ' + fr.outcome.text : '');
+          if (!st.listed) { st.listed = true; if (fr.things.length) { let one = null; const pic = h('div.gv-r3-thing'), say = h('p.gv-cap');
+              st.things.append(h('div.ng-sub', [h('span.ng-label', 'What the page can show alone')]), h('div.gv-r3-tgrid', [h('div.gv-r3-tlist', fr.things.map(t => h('button.ng-chip', { type: 'button', onclick: e => { st.things.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+                say.textContent = t.name + (t.kind ? ' · ' + t.kind : '') + (t.about ? ' · ' + t.about : ''); if (!one) { one = NG.host.frame(pic, { thing: t.id }); } else one.set({ thing: t.id }); } }, t.name))), h('div', [pic, say])])); } } };
+        const sp = gv.seg([['1', '1×'], ['2', '2×'], ['6', '6×']], '2', k => { st.fig.group.o.speed = f.rate * +k; }, 'Speed');
+        root.append(h('div.ng-sub', [h('span.ng-label', 'On screen · the page itself'), h('div.gv-r3-ctl', [sp])]), h('div.gv-r3-grid', [st.fig.el, h('div.gv-r3-side', [h('span.ng-label', 'What the page says is happening'), st.sc.el, st.feed, st.facts])]), st.things); }
+      else root.append(h('div.ng-sub', [h('span.ng-label', 'On screen · the page itself')]), gv.lack(kind === 'none' ? 'The page is not built yet.' : 'The run has its page, but the page cannot be told what to play. It could only be shown as it is, playing by itself: no events, no levels to pick, nothing to compare.', 3)); }
+    if (kind === 'page') { const k = v.build.bytes + '|' + v.build.external; if (k !== st.k) { st.k = k; st.fig.cap.textContent = 'the run’s own page in a frame · one file, ' + NG.num(v.build.bytes) + ' bytes' + (v.build.external ? ' · ' + v.build.external + ' request to outside' : ''); } }
   } });
 })();

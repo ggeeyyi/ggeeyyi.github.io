@@ -20,12 +20,12 @@
 /* ------------------------------ the ladders ------------------------------
    One grid for every row: the name, three rungs each behind a gutter that can hold the line, the tail. */
 .p-r5-ladder { --name: 196px; --tail: 186px; min-width: 900px; padding-bottom: 2px; }
-.p-r5-axis, .p-r5-dim, .p-r5-row { display: grid; grid-template-columns: var(--name) repeat(3, 15px minmax(0, 1fr)) var(--tail); }
+.p-r5-axis, .p-r5-dim, .p-r5-row { display: grid; grid-template-columns: var(--name) repeat(var(--slots, 3), 15px minmax(0, 1fr)) var(--tail); }   /* --slots: the most levels an element of the run has */
 .p-r5-axis { align-items: center; }
-.p-r5-axis-a { grid-column: 3 / 8; display: flex; align-items: center; gap: 10px; }
+.p-r5-axis-a { grid-column: 3 / -2; display: flex; align-items: center; gap: 10px; }
 .p-r5-axis-a i { position: relative; flex: 1; height: 1px; background: var(--line); }
 .p-r5-axis-a i::after { content: ""; position: absolute; right: -1px; top: -3.5px; border: 4px solid transparent; border-right: 0; border-left: 6px solid var(--gray-8); }
-.p-r5-axis-t { grid-column: 8; display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 8px; padding-left: 16px; }
+.p-r5-axis-t { grid-column: -2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 8px; padding-left: 16px; }
 .p-r5-axis-t .ng-label:last-child { text-align: center; }
 .p-r5-dim > .ng-label { grid-column: 1; grid-row: 1; margin: 12px 0 2px; color: var(--ink-2); }
 .p-r5-rule { grid-column: 1 / -1; grid-row: 1; align-self: start; height: 1px; margin-top: 5px; background: var(--line-2); }
@@ -110,7 +110,7 @@ button.p-r5-rung[aria-pressed="true"] { outline: 1.5px solid var(--gray-11); out
 .p-r5-raise::after { content: ""; flex: none; margin-left: -7px; border: 4px solid transparent; border-right: 0; border-left: 7px solid var(--ink); }
 
 /* the tail: class and basis, visibility */
-.p-r5-tail { grid-column: 8; grid-row: 1; align-self: center; display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px; align-items: center; gap: 8px; padding-left: 16px; }
+.p-r5-tail { grid-column: -2 / -1; grid-row: 1; align-self: center; display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px; align-items: center; gap: 8px; padding-left: 16px; }
 .p-r5-cls { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--gray-10); border-radius: 50%; font-family: var(--mono); font-size: var(--text-1); font-weight: 600; color: var(--ink); }
 .p-r5-cls.is-d { border-color: var(--ok); color: var(--ok-text); }
 .p-r5-cls.is-ring { border-color: var(--warn); color: var(--warn-text); }

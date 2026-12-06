@@ -5,7 +5,11 @@
    of the run: later milestones only change a square's state. */
 (function () {
   'use strict';
-  const NG = window.NG, h = NG.h, esc = NG.esc, REC = NG.rec, D = NG.data.r1;
+  const NG = window.NG, h = NG.h, esc = NG.esc, REC = NG.rec;
+  /* the run's extras; a run that gives none still shows its rules, elements and what reads what */
+  const D = Object.assign({ rules: {}, sections: [], questions: [], elements: {} }, NG.data.r1);
+  const LATE = Object.assign({ commit: null, rules: [], question: null, element: null }, D.late);
+  const ruleOf = id => D.rules[id] || { text: '', doc: [], conf: null, calc: false, assume: false }, elOf = id => D.elements[id] || { origin: 'not recorded', basis: 'not recorded' };
   const WORD = ['not written', 'on a card', 'in the kernel', 'cited by an expectation', 'verified at the freeze'];
   const NEEDS = 'rules/index.jsonl, a line for each rule: id, card, category, tags, confidence, conflict, depends. '
     + 'boundary/elements.json at R1: id, name, dimension, origin, levels, reference, basis.';
@@ -17,7 +21,9 @@
   NG.events('card').forEach(e => { cardT[e.card] = e.t; });
   D.questions.forEach(q => q.rules.forEach(r => (qsOf[r] = qsOf[r] || []).push(q)));
   REC.rules.forEach(r => r.elements.forEach(e => (readers[e] = readers[e] || []).push(r.id)));
-  const fix = REC.events.find(e => e.type === 'commit' && e.subject.indexOf(D.late.commit) === 0), fixT = fix ? fix.t : Infinity;
+  const fix = LATE.commit ? REC.events.find(e => e.type === 'commit' && e.subject.indexOf(LATE.commit) === 0) : null, fixT = fix ? fix.t : Infinity;
+  /* is this id named in a line of the gate (as a word of its own, not inside another name)? */
+  const idRe = {}, hasId = (w, id) => (idRe[id] = idRe[id] || new RegExp('(?:^|[^A-Za-z0-9-])' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9])')).test(w);
   const secOf = ref => String(ref).split('.')[0];
   const refIndex = e => e.levels.findIndex(l => l.id === e.reference);
   let onResize = null;
@@ -26,28 +32,33 @@
   /* the weave at one moment */
   function model(v) {
     const fixed = v.t >= fixT, g = v.gates.r1, last = g[g.length - 1], open = !!last && !last.ok && !fixed;
-    const named = s => open && last.fails.some(f => f.what.indexOf(s) >= 0);
-    const m = { rules: {}, secs: {}, none: { assumed: [], untagged: [] }, qs: [], refused: named('has no source tags'), cards: NG.events('card', undefined, v.t).length };
+    /* what the standing refusal names, in the gate's own lines: a rule by its id, or every rule of a card file a
+       line names without naming a rule; an element by its id */
+    const lines = open ? last.fails.map(f => f.what) : [], byCard = lines.filter(w => !REC.rules.some(r => hasId(w, r.id)));
+    const named = id => lines.some(w => hasId(w, id)) || byCard.some(w => w.indexOf(cardOf[id]) >= 0);
+    const m = { rules: {}, secs: {}, none: { assumed: [], untagged: [] }, qs: [], refused: false, cards: NG.events('card', undefined, v.t).length };
     D.sections.forEach(s => { m.secs[s.id] = { id: s.id, name: s.name, rules: [] }; });
     REC.rules.forEach(r => {
-      const d = D.rules[r.id], s = v.rules[r.id], late = D.late.rules.includes(r.id) && !fixed;
+      const d = ruleOf(r.id), s = v.rules[r.id], late = LATE.rules.includes(r.id) && !fixed;
       const tags = late ? [] : d.doc.map(x => 'DOC §' + x).concat(d.calc ? ['CALC'] : [], d.assume ? ['ASSUME'] : []);
       const x = m.rules[r.id] = { id: r.id, s, flag: v.ruleFlag[r.id] || null, tags, only: s > 0 && !late && d.assume && !d.doc.length,
-        untagged: s > 0 && late, refused: s > 0 && late && named(cardOf[r.id] + ' has no source tags'), src: [] };
+        untagged: s > 0 && late, refused: s > 0 && named(r.id), src: [] };
       if (!s) return;
       if (x.untagged) { m.none.untagged.push(r.id); x.src = ['none:untagged']; }
       else if (x.only) { m.none.assumed.push(r.id); x.src = ['none:assumed']; }
-      else [...new Set(d.doc.map(secOf))].forEach(k => { m.secs[k].rules.push(r.id); x.src.push('sec:' + k); });
+      else [...new Set(d.doc.map(secOf))].forEach(k => { if (!m.secs[k]) return; m.secs[k].rules.push(r.id); x.src.push('sec:' + k); });
     });
-    m.qs = D.questions.filter(q => q.rules.some(r => v.rules[r] > 0) && (q.id !== D.late.question || fixed));
-    m.dup = named('element ids repeated') && last.fails.some(f => f.what.indexOf("'" + D.late.element + "'") >= 0) ? D.late.element : null;
+    m.refused = m.none.untagged.some(id => m.rules[id].refused);
+    m.qs = D.questions.filter(q => q.rules.some(r => v.rules[r] > 0) && (q.id !== LATE.question || fixed));
+    m.dup = LATE.element && lines.some(w => hasId(w, LATE.element)) ? LATE.element : null;
     return m;
   }
   const lookOf = r => 'p-r1-sqi ' + (!r.s ? 'is-s0' : r.flag === 'issue' ? 'is-issue' : r.flag === 'waived' ? 'is-waived' : 'is-s' + r.s) + (r.refused ? ' is-refused' : r.only ? ' is-only' : '');
   const KEY = [['s0', 'not written', r => !r.s], ['s1', 'on a card', r => r.s === 1 && !r.flag], ['s2', 'in the kernel', r => r.s === 2 && !r.flag],
     ['s3', 'cited by an expectation', r => r.s === 3 && !r.flag], ['s4', 'verified at the freeze', r => r.s === 4 && !r.flag], ['issue', 'open issue', r => r.flag === 'issue'],
-    ['waived', 'waived: no expectation', r => r.flag === 'waived'], ['only', 'only assumed', r => r.only], ['refused', 'no source tag', r => r.refused]];
-  const KEYLOOK = { only: 'is-only', refused: 'is-refused' };
+    ['waived', 'waived: no expectation', r => r.flag === 'waived'], ['only', 'only assumed', r => r.only], ['refused', 'no source tag', r => r.refused && r.untagged],
+    ['named', 'named by gate r1', r => r.refused && !r.untagged]];
+  const KEYLOOK = { only: 'is-only', refused: 'is-refused', named: 'is-refused' };
   const CONF = ['high', 'medium', 'low'].map(c => ['c-' + c, c + ' confidence', (r, d) => r.s > 0 && d.conf === c, c]);
   const meter = c => h('i.p-r1-conf.is-' + c, [h('i'), h('i'), h('i')]);
 
@@ -61,7 +72,7 @@
     else if (a.k === 'sec') { m.secs[a.id].rules.forEach(id => left(id, 'sec:' + a.id)); m.qs.forEach(q => { if (q.sec === a.id) lit.add('q:' + q.id); }); }
     else if (a.k === 'q') { const q = D.questions.find(x => x.id === a.id); lit.add('sec:' + q.sec); q.rules.forEach(id => { if (m.rules[id].s) left(id, 'q:' + q.id); }); }
     else if (a.k === 'none') m.none[a.id].forEach(id => left(id, 'none:' + a.id));
-    else if (a.k === 'key') { const k = KEY.concat(CONF).find(x => x[0] === a.id); REC.rules.forEach(r => { if (k[2](m.rules[r.id], D.rules[r.id])) lit.add('rule:' + r.id); }); }
+    else if (a.k === 'key') { const k = KEY.concat(CONF).find(x => x[0] === a.id); REC.rules.forEach(r => { if (k[2](m.rules[r.id], ruleOf(r.id))) lit.add('rule:' + r.id); }); }
     return { lit, links };
   }
   const alive = (m, v, a) => a.k === 'rule' ? m.rules[a.id].s > 0 : a.k === 'el' ? v.elements[a.id].listed : a.k === 'q' ? m.qs.some(q => q.id === a.id)
@@ -79,17 +90,17 @@
   function card(m, v, a, pinned) {
     const box = h('div.p-r1-box.is-card'), dl = h('dl.p-r1-dl');
     if (a.k === 'rule') {
-      const r = m.rules[a.id], d = D.rules[a.id], els = NG.RULE[a.id].elements, issues = Object.values(v.issues).filter(i => i.rule === a.id && i.open);
+      const r = m.rules[a.id], d = ruleOf(a.id), els = NG.RULE[a.id].elements, issues = Object.values(v.issues).filter(i => i.rule === a.id && i.open);
       box.append(boxHead(h('i', { class: lookOf(r) }), a.id, null, pinned), h('p.p-r1-card-t', d.text));
       dl.append(...pair('Card', cardOf[a.id] + ' · ' + NG.clock(cardT[cardOf[a.id]])));
       dl.append(...pair('Source', r.tags.length ? r.tags.map(t => h('span.p-r1-tag' + (t === 'ASSUME' ? '.is-assume' : ''), t)) : h('span.p-r1-bad', r.refused ? 'no source tag: gate r1 refused' : 'no source tag')));
-      dl.append(...pair('Confidence', [meter(d.conf), d.conf]));
+      if (d.conf) dl.append(...pair('Confidence', [meter(d.conf), d.conf]));
       (qsOf[a.id] || []).filter(q => m.qs.includes(q)).forEach(q => dl.append(...pair('Open question', [qRef(q), ' ' + q.q + ' → ' + q.decision])));
       dl.append(...pair('Settlement depends on', els.length ? els.map(elRef) : 'no element'));
-      dl.append(...pair('State', [WORD[r.s], r.flag === 'waived' ? h('span.p-r1-warn', ' · waived: no expectation') : '',
+      dl.append(...pair('State', [WORD[r.s], r.flag === 'waived' ? h('span.p-r1-warn', ' · waived: no expectation') : '', r.refused && !r.untagged ? h('span.p-r1-bad', ' · named by gate r1’s refusal') : '',
         ...issues.map(i => h('span.p-r1-bad', ' · open issue ' + i.id + (i.title ? ': ' + i.title : '')))]));
     } else if (a.k === 'el') {
-      const e = NG.EL[a.id], d = D.elements[a.id], rs = (readers[a.id] || []).filter(id => m.rules[id].s), ref = refIndex(e);
+      const e = NG.EL[a.id], d = elOf(a.id), rs = (readers[a.id] || []).filter(id => m.rules[id].s), ref = refIndex(e);
       box.append(boxHead(null, a.id, e.dimension, pinned), h('p.p-r1-card-t', e.name));
       dl.append(...pair('Found from', d.origin));
       if (m.dup === a.id) dl.append(...pair('Rows', h('span.p-r1-bad', 'two in boundary/elements.md: gate r1 refused')));
@@ -118,13 +129,14 @@
   function key(m, v) {
     const ul = h('ul.p-r1-key'), all = REC.rules.map(r => m.rules[r.id]);
     KEY.forEach(([id, word, test]) => { const n = all.filter(test).length; if (n) ul.append(h('li', { 'data-k': 'key', 'data-id': id }, [h('i', { class: 'p-r1-sqi ' + (KEYLOOK[id] || 'is-' + id) }), h('span', word), h('b', String(n))])); });
-    const listed = REC.elements.filter(e => v.elements[e.id].listed), below = listed.reduce((s, e) => s + refIndex(e), 0), inferred = listed.filter(e => D.elements[e.id].basis === 'inferred').length;
+    const listed = REC.elements.filter(e => v.elements[e.id].listed), below = listed.reduce((s, e) => s + refIndex(e), 0), inferred = listed.filter(e => elOf(e.id).basis === 'inferred').length;
     const row = (mark, word, n) => ul.append(h('li', [mark, h('span', word), h('b', String(n))]));
     if (all.some(r => r.s)) { ul.append(h('li.p-r1-key-sep'));
-      CONF.forEach(([id, word, test, c]) => { const n = all.filter(r => test(r, D.rules[r.id])).length; if (n) ul.append(h('li', { 'data-k': 'key', 'data-id': id }, [meter(c), h('span', word), h('b', String(n))])); }); }
+      CONF.forEach(([id, word, test, c]) => { const n = all.filter(r => test(r, ruleOf(r.id))).length; if (n) ul.append(h('li', { 'data-k': 'key', 'data-id': id }, [meter(c), h('span', word), h('b', String(n))])); }); }
     if (m.qs.length || listed.length) ul.append(h('li.p-r1-key-sep'));
     if (m.qs.length) row(h('i.p-r1-q.is-mark', 'Q'), 'open question, decided', m.qs.length);
-    if (listed.length) { row(h('i.p-r1-rung', 'L0'), 'level to test', below); row(h('i.p-r1-rung.is-ref', 'L2'), 'reference level', listed.length); }
+    if (listed.length) { const top = listed.reduce((a, e) => refIndex(e) > refIndex(a) ? e : a, listed[0]);      // the glyphs: the coarsest level's id, the finest reference's
+      row(h('i.p-r1-rung', listed[0].levels[0].id), 'level to test', below); row(h('i.p-r1-rung.is-ref', top.reference), 'reference level', listed.length); }
     if (inferred) row(h('i.p-r1-inf', '?'), 'reference inferred', inferred);
     return h('div.p-r1-box', [h('div.p-r1-box-h', h('span.ng-label', 'Key')), ul, h('p.p-r1-hint', 'Point at anything to follow it · click to keep')]);
   }
@@ -142,7 +154,7 @@
       const ticks = (n, cls) => h('span.p-r1-ticks' + (cls || ''), Array.from({ length: n }, () => h('i')));
 
       /* sources: the document's sections, each with the rules that cite it and what it leaves open */
-      const colS = h('div.p-r1-col.p-r1-src', head('Document', null, m.qs.length ? m.qs.length + (m.qs.length === 1 ? ' open question' : ' open questions') : '§1–§8'));
+      const colS = h('div.p-r1-col.p-r1-src', head('Document', null, m.qs.length ? m.qs.length + (m.qs.length === 1 ? ' open question' : ' open questions') : D.sections.length ? '§' + D.sections[0].id + '–§' + D.sections[D.sections.length - 1].id : ''));
       D.sections.forEach(s => {
         const x = m.secs[s.id], qs = m.qs.filter(q => q.sec === s.id);
         const line = reg('sec:' + s.id, h('button.p-r1-b.p-r1-sec-l' + (x.rules.length ? '' : '.is-empty'), { type: 'button' },
@@ -160,7 +172,7 @@
       REC.categories.forEach(c => {
         const rs = REC.rules.filter(r => r.category === c), on = rs.filter(r => v.rules[r.id] > 0).length, row = h('div.p-r1-sqs');
         rs.forEach((r, k) => { const x = m.rules[r.id];
-          row.append(reg('rule:' + r.id, h('button.p-r1-b.p-r1-sq' + (k && cardOf[r.id] !== cardOf[rs[k - 1].id] ? '.is-gap' : ''), { type: 'button', 'aria-label': r.id + ', ' + (x.s ? D.rules[r.id].text : WORD[0]) }, h('i', { class: lookOf(x) })), x.s > 0)); });
+          row.append(reg('rule:' + r.id, h('button.p-r1-b.p-r1-sq' + (k && cardOf[r.id] !== cardOf[rs[k - 1].id] ? '.is-gap' : ''), { type: 'button', 'aria-label': r.id + ', ' + (x.s ? ruleOf(r.id).text : WORD[0]) }, h('i', { class: lookOf(x) })), x.s > 0)); });
         colR.append(h('div.p-r1-cat', [h('div.p-r1-cat-h', [h('span.ng-label', c), h('b', on === rs.length ? String(on) : on ? on + ' / ' + rs.length : '')]), row]));
       });
 
@@ -174,7 +186,7 @@
           box.append(reg('el:' + e.id, h('button.p-r1-b.p-r1-el' + (on ? '' : '.is-none'), { type: 'button', 'aria-label': e.id + (on ? ', ' + e.name : ', not listed yet') }, [h('span.p-r1-el-id', e.id), h('span.p-r1-el-name', on ? e.name : ''),
             m.dup === e.id ? h('em.p-r1-dup', { title: 'two rows in boundary/elements.md' }, '×2') : h('span'),
             h('span.p-r1-rungs', on ? e.levels.slice(0, ref + 1).map((l, k) => h('i.p-r1-rung' + (k === ref ? '.is-ref' : ''), l.id)) : ''),
-            h('i.p-r1-inf', on && D.elements[e.id].basis === 'inferred' ? '?' : '')]), on));
+            h('i.p-r1-inf', on && elOf(e.id).basis === 'inferred' ? '?' : '')]), on));
         });
         colE.append(box);
       });

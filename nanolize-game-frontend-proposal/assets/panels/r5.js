@@ -5,20 +5,22 @@
 (function () {
   'use strict';
   const NG = window.NG, h = NG.h, esc = NG.esc, S = NG.rec.stats, NMAX = S.looks[S.looks.length - 1], PAIRS = NG.rec.pairs;
-  const D = NG.data.r5 || { plays: {}, proposed: {} };
+  const D = Object.assign({ plays: {}, proposed: {} }, NG.data.r5);
+  const LOOKS = S.looks.length, SLOTS = Math.max.apply(null, NG.rec.elements.map(e => e.levels.length));      // the last look; the columns of the ladder: the most levels an element has
   const STEPS = ['plan', 'pilot', 'formal', 'judge', 'combined', 'adversary', 'visibility', 'appearance'];
   const STEP_NAME = { formal: 'formal run' };
   const VIS = { A: 'anchored: drawn from the kernel’s geometry', O: 'overlay: a value the interface shows', H: 'hidden: the rules use it, the player does not see it' };
   const CLS = { K: 'K: stays in the kernel', D: 'D: given to diffusion', U: 'U: uncovered, kept at the reference level' };
-  const WORD = { eq: 'equivalent', effect: 'changes who wins', unc: 'uncertain', open: 'uncertain so far', measuring: 'measuring', void: 'voided', norun: 'not run' };
+  const EFFECT = () => NG.gv && NG.gv.effect ? NG.gv.effect() : 'changes the result';   /* in the words of the run's own measure */
+  const WORD = { eq: 'equivalent', get effect() { return EFFECT(); }, unc: 'uncertain', open: 'uncertain so far', measuring: 'measuring', void: 'voided', norun: 'not run' };
   const RUNG = { norun: 'norun', partial: 'partial', equivalent: 'eq', effect: 'effect', uncertain: 'unc', void: 'void', uncovered: 'uncovered', measuring: 'measuring' };
 
   const fx = (x, d) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(d === undefined ? 3 : d);
   const half = c => S.z * c.sd / Math.sqrt(c.n);                                              // half of the interval the gate rechecks
   const need = c => Math.abs(c.mean) >= S.delta ? Infinity : Math.pow(S.z * c.sd / (S.delta - Math.abs(c.mean)), 2);   // matches equivalence would need
-  const isDecided = c => !!c && (c.verdict === 'equivalent' || c.verdict === 'effect' || (c.verdict === 'uncertain' && c.look === 3));
+  const isDecided = c => !!c && (c.verdict === 'equivalent' || c.verdict === 'effect' || (c.verdict === 'uncertain' && c.look === LOOKS));
   const idx = (def, lv) => def.levels.findIndex(l => l.id === lv);
-  const slotOf = (def, k) => (k >= idx(def, def.reference) ? 2 : k);                          // the reference rung always stands in the last column
+  const slotOf = (def, k) => (k >= idx(def, def.reference) ? SLOTS - 1 : k);                  // the reference rung always stands in the last column
   const last = a => a[a.length - 1];
 
   /* the paired strategies of a rung, then whoever else has a cell there (an adversary's play) */
@@ -41,7 +43,7 @@
     if (c.verdict === 'void') return live ? 'measuring' : 'void';
     if (c.verdict === 'equivalent') return 'eq';
     if (c.verdict === 'effect') return 'effect';
-    if (c.look === 3) return 'unc';
+    if (c.look === LOOKS) return 'unc';
     return live && !rerun ? 'measuring' : 'open';
   }
   function rowModel(v, id, mlev) {
@@ -151,7 +153,7 @@
     if (flags.childNodes.length) name.append(flags);
     node.append(name);
     m.rungs.forEach(r => node.append(rung(m, r, ctx, seen)));
-    if (def.levels.length === 2) node.append(h('i.p-r5-gap'));
+    if (def.levels.length < SLOTS) node.append(h('i.p-r5-gap', { style: 'grid-column:' + (2 + 2 * m.ref) + '/' + 2 * SLOTS }));      // the columns this element has no level for
     // the line: a jog from where it stood in the row above, then down this row
     if (prev !== null && prev !== m.slot) node.append(h('i.p-r5-jog', { style: 'grid-column:' + (2 + 2 * Math.min(prev, m.slot)) + '/' + (3 + 2 * Math.max(prev, m.slot)) }));
     node.append(h('i.p-r5-mark', { style: 'grid-column:' + (2 + 2 * m.slot) }));
@@ -170,7 +172,7 @@
     return node;
   }
   function ladders(v, ctx, seen) {
-    const mlev = measuredLevels(v), box = h('div.p-r5-ladder');
+    const mlev = measuredLevels(v), box = h('div.p-r5-ladder', { style: '--slots:' + SLOTS });
     box.append(h('div.p-r5-axis', [h('span.p-r5-axis-a', [h('span.ng-label', 'coarse'), h('i'), h('span.ng-label', 'reference')]),
       h('span.p-r5-axis-t', [h('span.ng-label', 'class · basis'), h('span.ng-label', { title: 'visibility: A anchored · O overlay · H hidden' }, 'vis')])]));
     const groups = NG.rec.dimensions.map(dim => ({ dim, ms: NG.rec.elements.filter(e => e.dimension === dim).map(e => rowModel(v, e.id, mlev)) })).filter(g => g.ms.length);
@@ -187,7 +189,7 @@
     const bar = (s, text) => h('li', [h('i.p-r5-bar.is-key.v-' + s, { style: '--f:' + (s === 'effect' ? 34 : 100) + '%' }, h('b')), text]);
     const ul = h('ul.ng-key.p-r5-key');
     if (seen.eq) ul.append(bar('eq', 'equivalent'));
-    if (seen.effect) ul.append(bar('effect', 'changes who wins (an effect)'));
+    if (seen.effect) ul.append(bar('effect', EFFECT() + ' (an effect)'));
     if (seen.unc || seen.open) ul.append(bar('unc', 'uncertain'));
     if (seen.measuring) ul.append(bar('measuring', 'being measured'));
     if (seen.void) ul.append(bar('void', 'voided by the kernel fix'));
@@ -245,7 +247,7 @@
         else if (x.s === 'effect') fig.append(h('span', NG.num(c.n) + ' run · p ' + c.p_adj + ' < α ' + S.alpha + (c.look ? ' · stopped at look ' + c.look : '')));
         else if (isFinite(nd)) fig.append(h('span' + (x.s === 'unc' ? '.is-over' : ''), NG.num(c.n) + ' run · about ' + NG.num(Math.ceil(nd)) + ' needed' + (x.s === 'unc' ? ' · the plan stops at ' + NG.num(NMAX) : '')));
         else fig.append(h('span', NG.num(c.n) + ' run · the mean lies outside ±δ, not yet significant'));
-      } else fig.append(h('span.is-none', x.s === 'void' ? 'voided by amendment A1 · reruns on the fixed kernel' : x.noise ? 'run with the last look' : x.s === 'measuring' ? 'first look running' : 'not run yet'));
+      } else fig.append(h('span.is-none', x.s === 'void' ? 'voided' + (v.r5.amend ? ' by amendment ' + v.r5.amend.id : '') + ' · reruns on the fixed kernel' : x.noise ? 'run with the last look' : x.s === 'measuring' ? 'first look running' : 'not run yet'));
       const name = h('div.p-r5-bname', x.p); if (x.adv) name.append(h('span.p-r5-btag', 'adversary’s play'));
       return h('div.p-r5-brow' + (x.noise ? '.is-noise' : ''), [name, labels, tracks, verdict, fig]);
     };
@@ -320,9 +322,9 @@
   }
   function tipHtml(v, key, s) {
     const p = key.split('|'), id = p[0], lv = p[1], pol = p[2], def = NG.EL[id], c = v.elements[id].cells[lv + '|' + pol];
-    const say = { eq: 'equivalent: the interval lies inside ±δ', effect: 'an effect: this level changes who wins' + (c ? ' (p ' + c.p_adj + ' < α ' + S.alpha + ')' : ''),
+    const say = { eq: 'equivalent: the interval lies inside ±δ', effect: 'an effect: this level ' + EFFECT() + (c ? ' (p ' + c.p_adj + ' < α ' + S.alpha + ')' : ''),
       unc: 'uncertain at the registered maximum of ' + NG.num(NMAX), open: 'uncertain so far' + (c && c.look ? ' (look ' + c.look + ' of ' + S.looks.length + ')' : ''),
-      measuring: 'being measured', void: 'voided by amendment A1: reruns on the fixed kernel', norun: 'not run yet' }[s];
+      measuring: 'being measured', void: 'voided' + (v.r5.amend ? ' by amendment ' + v.r5.amend.id : '') + ': reruns on the fixed kernel', norun: 'not run yet' }[s];
     const L = [esc(pol) + (PAIRS[id].indexOf(pol) < 0 ? ' · an adversary’s play' : ''), esc(say)];
     if (c && c.n) {
       L.push('mean ' + fx(c.mean) + ' · sd ' + c.sd.toFixed(2) + ' · n ' + NG.num(c.n) + (c.look ? ' · look ' + c.look : ''));

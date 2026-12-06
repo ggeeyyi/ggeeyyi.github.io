@@ -6,7 +6,9 @@
   const NG = window.NG, end = NG.rec.run.end, q = new URLSearchParams(location.search), embed = q.get('embed') === '1';
   const SPEED = 1500;                                  // seconds of the run for one second of replay, at 1x
   let t = 0, playing = false, speed = 1, last = 0, raf = 0; const subs = [];
-  const start = q.has('t') ? +q.get('t') : q.has('c') ? NG.CHAPTERS[+q.get('c')].t : null;
+  /* ?at=r5 opens the middle of a milestone (the same word for any run); ?at=end the delivered run */
+  const atOf = id => { if (id === 'end') return end; const sp = NG.fold(end).msSpan[id]; return sp ? Math.round(sp.t0 + ((sp.t1 || end) - sp.t0) * .62) : 0; };
+  const start = q.has('t') ? +q.get('t') : q.has('at') ? atOf(q.get('at')) : q.has('c') ? NG.CHAPTERS[+q.get('c')].t : null;
   const bar = document.createElement('div'); bar.className = 'ng-replay'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Replayed dry run');
   bar.innerHTML = '<div class="ng-replay-row"><b class="ng-replay-title">Dry run</b>'
     + '<select id="rp-ch" aria-label="Moment">' + NG.CHAPTERS.map((c, i) => '<option value="' + i + '">' + c.label + '</option>').join('') + '</select>'
@@ -16,7 +18,7 @@
     + '<input type="range" id="rp-range" min="0" max="' + end + '" step="60" value="0" aria-label="Time in the run">'
     + '<span class="ng-replay-frame" id="rp-time"></span>'
     + '<label class="ng-replay-l" for="rp-speed">Speed</label><select id="rp-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>'
-    + '<p class="ng-replay-note">A scripted run of an original game, with illustrative data: no nanogame run produced it.</p>';
+    + '<p class="ng-replay-note">A scripted run of an original game, with illustrative data: no nanogame run produced it. <label>Run <select id="rp-run">' + (window.NG_RUNS || []).map(r => '<option value="' + r.id + '"' + (r.id === NG_RUN.id ? ' selected' : '') + '>' + r.title + '</option>').join('') + '</select></label> <label>The run gives <select id="rp-caps"><option value="full">everything it has</option><option value="page"' + (NG_RUN.pretend === 'page' ? ' selected' : '') + '>its page only</option><option value="records"' + (NG_RUN.pretend === 'records' ? ' selected' : '') + '>records only</option></select></label></p>';
   if (!embed) { document.body.prepend(bar); document.body.classList.add('has-replay'); }
   const $ = id => bar.querySelector('#' + id);
   function chapterAt(x) { let k = 0; NG.CHAPTERS.forEach((c, i) => { if (c.t <= x + 1) k = i; }); return k; }
@@ -39,10 +41,12 @@
     $('rp-prev').onclick = () => { const k = chapterAt(t); set(NG.CHAPTERS[Math.max(0, NG.CHAPTERS[k].t < t - 1 ? k : k - 1)].t); };
     $('rp-next').onclick = () => { const k = NG.CHAPTERS.findIndex(c => c.t > t + 1); set(k < 0 ? end : NG.CHAPTERS[k].t); };
     $('rp-speed').onchange = e => { speed = +e.target.value; };
+    const go = () => { const p = new URLSearchParams(location.search); p.set('run', $('rp-run').value); if ($('rp-caps').value === 'full') p.delete('caps'); else p.set('caps', $('rp-caps').value); p.set('t', Math.round(t)); location.search = p.toString(); };
+    $('rp-run').onchange = () => { t = Math.min(t, 1e9); const p = new URLSearchParams(location.search); p.set('run', $('rp-run').value); p.delete('t'); p.delete('m'); location.search = p.toString(); }; $('rp-caps').onchange = go;
   }
-  window.addEventListener('message', e => { if (e.data && typeof e.data.ng_t === 'number') set(e.data.ng_t); });
+  window.addEventListener('message', e => { if (e.data && typeof e.data.ng_t === 'number') set(e.data.ng_t); else if (e.data && e.data.ng_at) set(atOf(e.data.ng_at)); });
   NG.player = { on(f) { subs.push(f); f(NG.fold(t)); }, set, play, stop, get t() { return t; }, embed,
     /* a link to another page of the prototype that opens at the same moment */
-    href(page, extra) { return page + '?t=' + Math.round(t) + (extra || ''); } };
-  window.addEventListener('DOMContentLoaded', () => { if (start !== null) set(start); else if (embed || matchMedia('(prefers-reduced-motion: reduce)').matches) set(NG.CHAPTERS[7].t); else { set(0, true); play(); } });
+    href(page, extra) { return page + '?t=' + Math.round(t) + (q.get('run') ? '&run=' + q.get('run') : '') + (q.get('caps') ? '&caps=' + q.get('caps') : '') + (extra || ''); } };
+  window.addEventListener('DOMContentLoaded', () => { if (start !== null) set(start); else if (embed || matchMedia('(prefers-reduced-motion: reduce)').matches) set(NG.CHAPTERS[Math.min(7, NG.CHAPTERS.length - 1)].t); else { set(0, true); play(); } });
 })();

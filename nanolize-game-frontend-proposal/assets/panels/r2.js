@@ -4,10 +4,13 @@
 (function () {
   'use strict';
   const NG = window.NG, h = NG.h, rec = NG.rec, D = (NG.data && NG.data.r2) || { ladder: {}, failing: {} };
-  const POL = rec.policies, BH = POL.find(p => p.id === 'baseline-hard'), BE = POL.find(p => p.id === 'baseline-easy'), EXP = POL.filter(p => p.kind === 'exploit');
+  const POL = rec.policies, BASE = POL.filter(p => p.kind === 'baseline'), EXP = POL.filter(p => p.kind === 'exploit');
+  /* the baseline the counts are measured against: the one the recording pairs with the elements (else the last) */
+  const BH = BASE.find(p => rec.elements.some(e => rec.pairs[e.id].includes(p.id))) || BASE[BASE.length - 1];
+  const MAXL = Math.max.apply(null, rec.elements.map(e => e.levels.length));                     // the level columns of the board
   const THRESH = 1.3;
   const ownOf = id => EXP.find(p => p.exploits === id);
-  const short = p => p.id.replace(/^exploit-E\d\d-/, '').replace(/^baseline-/, '');
+  const short = p => (p.exploits && p.id.indexOf('exploit-' + p.exploits + '-') === 0 ? p.id.slice(9 + p.exploits.length) : p.id).replace(/^(exploit|baseline)-/, '');
   const nice = s => s.replace(/ deg\b/g, '°');
   const ratio = (p, id) => p.ratio[id] !== undefined ? p.ratio[id] : p.counts[id] / BH.counts[id];
   const MAXC = Math.max.apply(null, Object.values(BH.counts));
@@ -78,11 +81,12 @@
 
   /* Levels: element | one cell per level, coarse to fine | used per match | its own exploit strategy */
   function boardLevels(view, open, toggle) {
-    const t = h('table.ng-table.p-r2-board'), SPAN = 6, body = h('tbody');
-    t.append(h('colgroup', [h('col.p-r2-c-el'), h('col.p-r2-c-lv'), h('col.p-r2-c-lv'), h('col.p-r2-c-lv'), h('col.p-r2-c-use'), h('col.p-r2-c-own')]));
-    t.append(h('thead', h('tr', [h('th', 'Element'), h('th', { colspan: 3, html: 'Levels, coarse → fine' }),
-      h('th', { title: 'Mean count per match at the reference level: +1 whenever the element decided a settlement or a decision. Log scale. Each element counts in its own way: compare along a row, not between rows.', html: 'Used per match <span>baseline-hard</span>' }),
-      h('th', { title: 'The count under the element’s own exploit strategy over the count under baseline-hard. The check passes at ' + THRESH + ' or more.', html: 'Own exploit strategy <span>count over baseline-hard</span>' })])));
+    const t = h('table.ng-table.p-r2-board'), SPAN = 3 + MAXL, body = h('tbody');
+    const lvCol = () => h('col.p-r2-c-lv', MAXL === 3 ? {} : { style: 'width:' + (48 / MAXL).toFixed(2) + '%' });      // the style sheet shares the room among three
+    t.append(h('colgroup', [h('col.p-r2-c-el')].concat(Array.from({ length: MAXL }, lvCol), [h('col.p-r2-c-use'), h('col.p-r2-c-own')])));
+    t.append(h('thead', h('tr', [h('th', 'Element'), h('th', { colspan: MAXL, html: 'Levels, coarse → fine' }),
+      h('th', { title: 'Mean count per match at the reference level: +1 whenever the element decided a settlement or a decision. Log scale. Each element counts in its own way: compare along a row, not between rows.', html: 'Used per match <span>' + BH.id + '</span>' }),
+      h('th', { title: 'The count under the element’s own exploit strategy over the count under ' + BH.id + '. The check passes at ' + THRESH + ' or more.', html: 'Own exploit strategy <span>count over ' + BH.id + '</span>' })])));
     rec.dimensions.forEach(dim => {
       body.append(h('tr.p-r2-dim', h('th', { colspan: SPAN }, dim)));
       rec.elements.filter(e => e.dimension === dim).forEach(el => {
@@ -90,12 +94,13 @@
         const tr = h('tr.p-r2-row' + (isOpen ? '.is-open' : ''), { 'data-el': el.id, onclick: () => toggle(el.id) }, nameCell(el, isOpen));
         el.levels.forEach(l => { const lk = look(ve.levels[l.id]), ref = l.id === el.reference;
           tr.append(h('td.p-r2-lvc', h('span.p-r2-lv' + lk.cls + (ref ? '.is-ref' : ''), { title: l.id + ' · ' + nice(l.name) + ' · ' + lk.word + (ref ? ' · the reference level' : '') }, [h('b', l.id), h('span', nice(l.name))]))); });
-        for (let k = el.levels.length; k < 3; k++) tr.append(h('td.p-r2-nolv'));
+        for (let k = el.levels.length; k < MAXL; k++) tr.append(h('td.p-r2-nolv'));
         if (!view.usage) { tr.append(h('td.p-r2-usec.is-not', h('span.p-r2-use.is-not')), h('td.p-r2-own.is-not')); }
         else {
-          const n = BH.counts[el.id], o = ownOf(el.id), r = ratio(o, el.id), ok = o.check === 'pass';
+          const n = BH.counts[el.id], o = ownOf(el.id), r = o ? ratio(o, el.id) : 0, ok = !!o && o.check === 'pass';
           tr.append(h('td.p-r2-usec', [h('span.p-r2-use', {}, h('i', { style: '--value:' + barOf(n) + '%' })), h('span.p-r2-usen', n.toFixed(1))]));
-          tr.append(h('td.p-r2-own', { title: o.id + ': ×' + r.toFixed(2) + ' of the ' + n + ' a match under baseline-hard' },
+          if (!o) tr.append(h('td.p-r2-own', { title: 'No strategy was written to exploit this element' }, h('span.p-r2-nobody', 'no strategy of its own')));
+          else tr.append(h('td.p-r2-own', { title: o.id + ': ×' + r.toFixed(2) + ' of the ' + n + ' a match under ' + BH.id },
             [h('span.p-r2-pn', short(o)), h('b' + (ok ? '' : '.s-warn'), '×' + r.toFixed(2)), h('i.ng-sq' + (ok ? '.s-done' : '.s-warn')), ok ? '' : h('span.p-r2-nobody', 'nobody uses it')]));
         }
         body.append(tr);
@@ -105,19 +110,19 @@
     t.append(body); return t;
   }
 
-  /* Strategies: the same rows under the 16 strategies. A mark where a strategy uses an element at least 1.3 times as
-     much as baseline-hard does: such a pair goes into R5's grid. */
+  /* Strategies: the same rows under the the strategies. A mark where a strategy uses an element at least 1.3 times as
+     much as the strongest baseline does: such a pair goes into R5's grid. */
   function boardMatrix(view, open, toggle) {
-    const t = h('table.ng-table.p-r2-mx'), SPAN = 4 + EXP.length, body = h('tbody');
-    t.append(h('colgroup', [h('col.p-r2-c-el')].concat([0, 1].map(() => h('col.p-r2-c-b')), EXP.map(() => h('col.p-r2-c-x')), [h('col.p-r2-c-p')])));
-    t.append(h('thead', [h('tr', [h('th', { rowspan: 2 }, 'Element'), h('th.p-r2-grp', { colspan: 2, title: 'Mean count per match under the two baselines' }, 'Baselines'), h('th.p-r2-grp', { colspan: EXP.length }, 'Exploit strategies · count over baseline-hard'), h('th', { rowspan: 2, title: 'Pairs of this element with a strategy, and the cells they make in R5: pairs × lowered levels', html: 'Pairs → cells' })]),
-      h('tr', [h('th.is-num', { title: BE.id }, 'easy'), h('th.is-num', { title: BH.id }, 'hard')].concat(EXP.map(p => h('th.p-r2-pol', { title: p.id }, [h('b', p.exploits), h('span', short(p))]))))]));
+    const t = h('table.ng-table.p-r2-mx'), SPAN = 2 + BASE.length + EXP.length, body = h('tbody');
+    t.append(h('colgroup', [h('col.p-r2-c-el')].concat(BASE.map(() => h('col.p-r2-c-b')), EXP.map(() => h('col.p-r2-c-x')), [h('col.p-r2-c-p')])));
+    t.append(h('thead', [h('tr', [h('th', { rowspan: 2 }, 'Element'), h('th.p-r2-grp', { colspan: BASE.length, title: 'Mean count per match under the ' + (BASE.length === 2 ? 'two ' : '') + 'baselines' }, 'Baselines'), h('th.p-r2-grp', { colspan: EXP.length }, 'Exploit strategies · count over ' + BH.id), h('th', { rowspan: 2, title: 'Pairs of this element with a strategy, and the cells they make in R5: pairs × lowered levels', html: 'Pairs → cells' })]),
+      h('tr', BASE.map(p => h('th.is-num', { title: p.id }, short(p))).concat(EXP.map(p => h('th.p-r2-pol', { title: p.id }, [h('b', p.exploits), h('span', short(p))]))))]));
     rec.dimensions.forEach(dim => {
       body.append(h('tr.p-r2-dim', h('th', { colspan: SPAN }, dim)));
       rec.elements.filter(e => e.dimension === dim).forEach(el => {
         const isOpen = open === el.id, pairs = rec.pairs[el.id];
         const tr = h('tr.p-r2-row' + (isOpen ? '.is-open' : ''), { 'data-el': el.id, onclick: () => toggle(el.id) }, nameCell(el, isOpen));
-        tr.append(h('td.is-num', BE.counts[el.id].toFixed(1)), h('td.is-num.p-r2-hard', BH.counts[el.id].toFixed(1)));
+        BASE.forEach(p => tr.append(h('td.is-num' + (p === BH ? '.p-r2-hard' : ''), p.counts[el.id].toFixed(1))));
         EXP.forEach(p => { const r = ratio(p, el.id), isOwn = p.exploits === el.id, tip = short(p) + ' on ' + el.id + ' ' + el.name + ': ×' + r.toFixed(2);
           if (isOwn && r >= THRESH) tr.append(h('td.p-r2-x.is-own', { title: tip + ' (its own strategy)' }, [h('i.p-r2-m.is-own'), r.toFixed(2)]));
           else if (isOwn) tr.append(h('td.p-r2-x.is-under', { title: tip + ' (its own strategy, under ' + THRESH + ')' }, [h('i.p-r2-m.is-under'), r.toFixed(2)]));
@@ -129,7 +134,7 @@
       });
     });
     t.append(body);
-    t.append(h('tfoot', h('tr', [h('th', 'Exploit check'), h('td'), h('td')].concat(EXP.map(p => h('td.p-r2-chk' + (p.check === 'pass' ? '.s-done' : '.s-warn'), { title: p.id + ': its own element ×' + ratio(p, p.exploits).toFixed(2) }, p.check)),
+    t.append(h('tfoot', h('tr', [h('th', 'Exploit check')].concat(BASE.map(() => h('td')), EXP.map(p => h('td.p-r2-chk' + (p.check === 'pass' ? '.s-done' : '.s-warn'), { title: p.id + ': its own element ×' + ratio(p, p.exploits).toFixed(2) }, p.check)),
       [h('td.p-r2-pairs', { html: '<b>' + PAIRS.total + '</b> → ' + PAIRS.cells })]))));
     return t;
   }
@@ -162,7 +167,7 @@
       } else {
         root.append(h('div.ng-table-wrap.p-r2-wrap', { 'data-scrolls': '' }, boardMatrix(view, open, toggle)));
         key.append(h('li', [h('i.p-r2-m.is-own'), 'its own strategy, ×' + THRESH.toFixed(1) + ' or more · ' + PAIRS.own]), h('li', [h('i.p-r2-m.is-found'), 'found by the counts · ' + PAIRS.found]),
-          h('li', [h('i.p-r2-m.is-under'), 'its own strategy, under ×' + THRESH.toFixed(1)]), h('li', 'baseline-hard pairs with every element a strategy uses · ' + PAIRS.base));
+          h('li', [h('i.p-r2-m.is-under'), 'its own strategy, under ×' + THRESH.toFixed(1)]), h('li', BH.id + ' pairs with every element a strategy uses · ' + PAIRS.base));
       }
       if (key.firstChild) root.append(key);
       const wrap = root.querySelector('.p-r2-wrap'); if (wrap && st.left) wrap.scrollLeft = st.left;

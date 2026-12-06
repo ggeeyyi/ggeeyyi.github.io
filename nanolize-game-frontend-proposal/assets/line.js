@@ -13,16 +13,16 @@
   function sprite(c) { const k = c.join(); if (sprites[k]) return sprites[k]; const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d');
     const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, rgba(c, .9)); gr.addColorStop(.25, rgba(c, .35)); gr.addColorStop(1, rgba(c, 0)); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return sprites[k] = s; }
 
-  /* opt.screen: the left half is the game's own screen (game.js, paint.js) instead of the field of rule stars:
-     a sketch from the cards in R1, the kernel's state in R2, the white-box page from R3, the same page at the
-     kernel's levels as the line moves in R5, the finished look once delivered. The rules become a strip under it. */
+  /* opt.screen: the left half is the game's own screen instead of the field of rule stars: whatever the run has
+     at that moment (screen.js: a sketch from its rule cards, its kernel's recording, its page). The rules become a
+     strip under it. */
   NG.mountLine = function (box, opt) {
-    opt = opt || {}; const PO = window.PO;
-    const cv = document.createElement('canvas'), labels = document.createElement('div'), card = document.createElement('div'), scv = document.createElement('canvas'), looks = document.createElement('div');
+    opt = opt || {};
+    const cv = document.createElement('canvas'), labels = document.createElement('div'), card = document.createElement('div'), scv = document.createElement('div'), looks = document.createElement('div');
     cv.className = 'ln-canvas'; labels.className = 'ln-labels'; card.className = 'ng-hover ln-card'; card.hidden = true; scv.className = 'ln-screen'; scv.hidden = true; looks.className = 'ng-seg ln-look'; looks.hidden = true; box.append(cv, labels, card);
     const tabs = document.createElement('div'); tabs.className = 'ng-seg ln-tabs'; tabs.hidden = true; let tab = 'game';
     if (opt.screen) { box.append(scv, looks, tabs); tabs.innerHTML = '<button type="button" data-k="game" aria-pressed="true">Game</button><button type="button" data-k="line" aria-pressed="false">Boundary</button>'; looks.innerHTML = '<button type="button" data-k="final" aria-pressed="true">Finished look</button><button type="button" data-k="white" aria-pressed="false">White-box</button>'; }
-    let reel = null, scap = null, lookPick = 'final';
+    let scr = null, scap = null, lookPick = 'final';
     const CARD_OF = {}; rec.cards.forEach((c, i) => { let on = false; rec.rules.forEach(r => { if (r.id === c.first) on = true; if (on) CARD_OF[r.id] = i; if (r.id === c.last) on = false; }); });
     const g = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, v = null, geo = null, hover = null, emph = null, raf = 0, t0 = performance.now();
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,10 +32,10 @@
       const phone = W < 760, G = { phone, rule: {}, rowY: {}, rung: {}, pitch: 0, screen: null };
       const rows = (top, bot, a, b) => { const n = rec.elements.length, groups = rec.dimensions.length, gap = 0.75, pitch = (bot - top) / (n + gap * (groups - 1)); let gi = -1, prev = null;
         rec.elements.forEach((e, i) => { if (e.dimension !== prev) { gi++; prev = e.dimension; } G.rowY[e.id] = top + pitch * (i + gap * gi + 0.5); const k = e.levels.length; G.rung[e.id] = e.levels.map((_, j) => a + (b - a) * j / (k - 1)); }); return pitch; };
-      if (opt.screen && !phone) { const top = 30, sw = Math.min(W * 0.58, (H - top - 40) * 1.5), sh = sw / 1.5, lx = sw + Math.max(26, W * 0.03), a = lx + Math.min(214, (W - lx) * 0.44), b = W - 52;
+      if (opt.screen && !phone) { const top = 30, sw = Math.min(W * 0.58, (H - top - 40) * 1.5), sh = sw / 1.5, asp = Math.max(1.3, Math.min(2.2, NG.run.aspect || 1.5)), ph = sw / asp, lx = sw + Math.max(26, W * 0.03), a = lx + Math.min(214, (W - lx) * 0.44), b = W - 52;
         const pitch = rows(top + 14, Math.max(top + 240, Math.min(H, top + sh + 34)), a, b), tot = 59 + 8 * 1.6;
         rec.rules.forEach((r, i) => G.rule[r.id] = [8 + (i + CARD_OF[r.id] * 1.6) / tot * (sw - 16), top + sh + 20]);
-        Object.assign(G, { xStar: null, xLabel: lx, xL0: a, xRef: b, xTag: b + 12, pitch, s: 1, capY: top - 14, xKernel: 2, xEnd: W, screen: [0, top, sw, sh] });
+        Object.assign(G, { xStar: null, xLabel: lx, xL0: a, xRef: b, xTag: b + 12, pitch, s: 1, capY: top - 14, xKernel: 2, xEnd: W, screen: [0, top + (sh - ph) / 2, sw, ph] });
       } else if (opt.screen && (H >= 560 || tab === 'game')) { const both = H >= 560, sh = both ? Math.min(W / 1.5, H - 330) : Math.min(W / 1.5, H - 84), sw = sh * 1.5, y0 = (both ? 0 : 30) + sh + 16;   // a phone: both if they fit, else one at a time
         rec.rules.forEach((r, i) => G.rule[r.id] = [18 + (i % 20) * (W - 36) / 19, y0 + Math.floor(i / 20) * 12 + (i % 2) * 3]);
         const pitch = both ? rows(y0 + 66, H * 0.99, W * 0.56, W * 0.84) : 0;
@@ -119,8 +119,8 @@
       labels.querySelectorAll('.ln-dim').forEach(n => n.classList.toggle('is-off', !v.counts.elements.listed));
       labels.querySelectorAll('.ln-cap').forEach(n => n.classList.toggle('is-off', !v.counts.rules.written));
     }
-    function screen(view) { const G = geo; if (!opt.screen || !G || !PO) return; const shown = !!G.screen && view.counts.rules.written > 0; scv.hidden = !shown; if (!shown) { looks.hidden = true; return; }
-      const o = NG.screenOpts(view, { hover: hover && hover.el, look: lookPick, phone: G.phone }); if (!reel) reel = PO.reel(scv, o); else reel.set(o); if (scap) scap.textContent = G.phone ? o.caption.split(' · ')[0] : o.caption; looks.hidden = !o.fin; }
+    function screen(view) { const G = geo; if (!opt.screen || !G) return; const o = NG.screenOpts(view, { hover: hover && hover.el, look: lookPick, phone: G.phone }), shown = !!G.screen && o.kind !== 'none'; scv.hidden = !shown; if (!shown) { looks.hidden = true; return; }
+      if (!scr) scr = NG.mountScreen(scv); scr.show(o); if (scap) scap.textContent = G.phone ? o.caption.split(' · ')[0] : o.caption; looks.hidden = true; }
     tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.k === tab) return; tab = b.dataset.k; tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); layout(); });
     looks.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lookPick = b.dataset.k; looks.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (v) screen(v); });
     scv.addEventListener('click', () => { if (!v) return; const page = NG.player.href('detail.html', '&m=' + v.ms.id); if (window.top !== window) window.top.postMessage({ ng_open: page }, '*'); else location.href = page; });

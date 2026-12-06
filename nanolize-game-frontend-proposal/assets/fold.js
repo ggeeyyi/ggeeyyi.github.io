@@ -14,6 +14,17 @@
     return d ? d + ' d ' + two(h) + ' h' : h ? h + ' h ' + two(m) + ' min' : m ? m + ' min' : s + ' s'; }
   const num = n => Number(n).toLocaleString('en-US');
   const idx = (e, lv) => e.levels.findIndex(l => l.id === lv);
+  /* what this recording holds in all, found once: the totals the shares of progress are measured against, and how
+     an element is named in a gate's line. Nothing here is a game's: every figure is counted from the events. */
+  const first = pred => EV.find(pred), count = pred => EV.filter(pred).length;
+  const T_RUN = (first(e => e.type === 'phase' && e.to === 'running') || { t: 0 }).t, passAt = g => (first(e => e.type === 'gate' && e.gate === g && e.ok) || { t: Infinity }).t;
+  const ROUND1 = first(e => e.type === 'role_start' && e.role !== 'adversary' && e.round > 0), EXPECTS = EV.filter(e => e.type === 'expect');
+  const ALL = { levels: rec.elements.reduce((a, e) => a + e.levels.length, 0), looks: rec.stats.looks.length,
+    s01Commits: count(e => e.type === 'commit' && e.t <= T_RUN), r0Commits: count(e => e.type === 'commit' && e.t > T_RUN && e.t <= passAt('r0')),
+    expectations: (EXPECTS.filter(e => !ROUND1 || e.t <= ROUND1.t).pop() || EXPECTS[EXPECTS.length - 1] || { total: 0 }).total,        // written before the first round
+    combined: count(e => e.type === 'combined'), adv: count(e => e.type === 'adv') };
+  const NAMED = rec.elements.map(e => [e.id, new RegExp('(?:element |\\()' + e.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b')]);
+  const share = (n, of) => of ? Math.min(1, n / of) : 0;
 
   function fold(t) {
     t = Math.max(0, Math.min(rec.run.end, t));
@@ -59,7 +70,7 @@
         case 'noise': v.r5.noise = e.rows; v.r5.stage = 'judge'; break;
         case 'boundary': v.r5.declared = e; break;
         case 'combined': v.r5.combined.push(e); v.r5.stage = 'combined';
-          if (e.verdict === 'equivalent') for (const id of e.raised) { const el = EL[id], cur = v.elements[id]; if (e.try === 2) { cur.raisedTo = el.levels[1].id; cur.raisedBy = 'combined'; } } break;
+          if (e.verdict === 'equivalent') for (const id of e.raised) { const cur = v.elements[id]; if (cur && !cur.raisedBy) cur.raisedBy = 'combined'; } break;   // settled below: only where the cells alone leave it lower
         case 'adv': v.r5.adv.push(e); v.r5.stage = 'adversary';
           for (const f of e.found) { const cur = v.elements[f.element]; cur.cells[f.level + '|' + f.policy] = Object.assign({ p_adj: 0.0034, sd: 0.72 }, f); cur.raisedBy = 'adversary'; } break;
         case 'visibility': v.r5.visibility = e; v.r5.stage = 'visibility'; break;
@@ -90,18 +101,21 @@
     for (const id in v.elements) {
       const el = v.elements[id], def = EL[id], ref = idx(def, def.reference), pairs = rec.pairs[id]; el.ref = def.reference; el.status = {};
       def.levels.forEach((l, k) => { if (k >= ref) return; const rows = Object.values(el.cells).filter(c => c.level === l.id);
-        const planned = pairs.length; total += planned; rows.forEach(r => { twins += r.n || 0; if (pairs.includes(r.policy) && (r.verdict === 'equivalent' || r.verdict === 'effect' || (r.verdict === 'uncertain' && r.look === 3))) decided++; });
+        const planned = pairs.length; total += planned; rows.forEach(r => { twins += r.n || 0; if (pairs.includes(r.policy) && (r.verdict === 'equivalent' || r.verdict === 'effect' || (r.verdict === 'uncertain' && r.look === ALL.looks))) decided++; });
         let s = 'norun';
         if (!planned) s = 'uncovered';
         else if (rows.some(r => r.verdict === 'void')) s = 'void';
         else if (rows.some(r => r.verdict === 'effect')) s = 'effect';
         else if (rows.length >= planned && rows.every(r => r.verdict === 'equivalent')) s = 'equivalent';
-        else if (rows.length && rows.every(r => r.verdict !== 'uncertain' || r.look === 3) && rows.length >= planned) s = 'uncertain';
+        else if (rows.length && rows.every(r => r.verdict !== 'uncertain' || r.look === ALL.looks) && rows.length >= planned) s = 'uncertain';
         else if (rows.length) s = 'partial';
         el.status[l.id] = s; if (v.r5.plan && s !== 'norun') el.levels[l.id] = s === 'partial' ? 'measuring' : s; });
       el.measuring = id in live;
       let k = ref; while (k > 0 && el.status[def.levels[k - 1].id] === 'equivalent') k--;
       el.derived = def.levels[k].id;
+      /* a combined check that passes with this element in its `raised` list raised it one level, unless the cells
+         alone (an adversary's play among them) already hold it at the reference: then nothing was raised here */
+      if (el.raisedBy === 'combined') { if (k < ref) el.raisedTo = def.levels[k + 1].id; else el.raisedBy = null; }
       if (el.raisedTo && idx(def, el.raisedTo) > k) k = idx(def, el.raisedTo);
       el.line = lineOn ? def.levels[k].id : null; el.lineIndex = lineOn ? k : null;
       const dec = v.r5.declared && v.r5.declared.elements[id]; el.declared = dec ? dec.boundary : null; el.cls = dec ? dec.class : null; el.basis = dec ? dec.basis : null;
@@ -112,7 +126,7 @@
     }
     if (v.r5.noise) twins += v.r5.noise.reduce((a, r) => a + r.n, 0);
     const lastR5 = v.gates.r5[v.gates.r5.length - 1];
-    if (lastR5 && !lastR5.ok) for (const f of lastR5.fails) { const m = /element (E\d\d)|\((E\d\d) /.exec(f.what); if (m) v.elements[m[1] || m[2]].flag = 'refused'; }
+    if (lastR5 && !lastR5.ok) for (const f of lastR5.fails) for (const [id, re] of NAMED) if (re.test(f.what)) v.elements[id].flag = 'refused';
     // sessions: lanes (first free row), who runs now
     const lanes = []; v.sessions.forEach(s => { let k = lanes.findIndex(end => end !== null && end <= s.t0); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = s.t1 === null ? null : s.t1; s.lane = k; });
     v.running = v.sessions.filter(s => s.t1 === null); v.lanes = lanes.length;
@@ -120,7 +134,7 @@
     const rs = Object.values(v.rules); const clean = (() => { let c = 0; for (let i = v.rounds.length - 1; i >= 0 && v.rounds[i].newP0P1 === 0; i--) c++; return c; })();
     const cls = { K: 0, D: 0, U: 0 }; if (v.r5.declared) for (const id in v.elements) if (v.elements[id].cls) cls[v.elements[id].cls]++;
     v.counts = { rules: { total: rs.length, written: rs.filter(x => x >= 1).length, kernel: rs.filter(x => x >= 2).length, cited: rs.filter(x => x >= 3).length, verified: rs.filter(x => x >= 4).length, waived: rec.waived.length },
-      elements: { total: rec.elements.length, listed: Object.values(v.elements).filter(e => e.listed).length, settled }, levels: { total: 35, switched: Object.values(v.elements).reduce((a, e) => a + Object.values(e.levels).filter(s => s !== 'none' && s !== 'listed' && s !== 'failing').length, 0) },
+      elements: { total: rec.elements.length, listed: Object.values(v.elements).filter(e => e.listed).length, settled }, levels: { total: ALL.levels, switched: Object.values(v.elements).reduce((a, e) => a + Object.values(e.levels).filter(s => s !== 'none' && s !== 'listed' && s !== 'failing').length, 0) },
       expectations: v.expectations, rounds: v.rounds.length, clean: Math.min(2, clean), newByRound: v.rounds.map(r => r.newP0P1), cells: { decided, total }, twins, classes: cls,
       gateAttempts: GATES.reduce((a, g) => a + v.gates[g].length, 0), gateRefused: GATES.reduce((a, g) => a + v.gates[g].filter(x => !x.ok).length, 0), sessions: v.sessions.length };
     v.freeze = v.freezes[v.freezes.length - 1] || null; v.status = status; v.word = v.done ? 'DONE' : v.blocked ? 'BLOCKED' : status ? status.word : 'RUNNING';
@@ -134,13 +148,13 @@
   function inside(v) {
     const c = v.counts, id = v.ms.id, g = v.gates[id] || [], knocked = g.length ? 0.1 : 0;
     switch (id) {
-      case 's01': return Math.min(1, v.commits / 3);
-      case 'r0': return Math.min(0.85, (v.commits - 3) * 0.3) + knocked;
+      case 's01': return ALL.s01Commits ? Math.min(1, v.commits / ALL.s01Commits) : 1;
+      case 'r0': return Math.min(0.85, (ALL.r0Commits ? 3 * (v.commits - ALL.s01Commits) / ALL.r0Commits : 0) * 0.3) + knocked;      // the share of R0's own commits
       case 'r1': return 0.6 * c.rules.written / c.rules.total + 0.3 * c.elements.listed / c.elements.total + knocked;
       case 'r2': return 0.5 * c.rules.kernel / c.rules.total + 0.35 * c.levels.switched / c.levels.total + (v.usage ? 0.15 : 0);
       case 'r3': return (v.build ? 0.65 : 0.3) + (v.build && !v.build.external ? 0.2 : 0) + knocked;
-      case 'r4': { const k = c.newByRound.filter(n => n > 0).length; return 0.2 * Math.min(1, c.expectations / 236) + 0.4 * (1 - Math.pow(0.6, k)) + 0.15 * c.clean + (v.freeze ? 0.1 : 0); }
-      case 'r5': { const s = v.r5; return (s.plan ? 0.05 : 0) + (s.pilot ? 0.05 : 0) + 0.55 * (c.cells.total ? c.cells.decided / c.cells.total : 0) + 0.04 * Math.min(4, s.combined.length) + 0.04 * Math.min(3, s.adv.length) + (s.visibility ? 0.03 : 0) + (s.appearance ? 0.04 : 0); }
+      case 'r4': { const k = c.newByRound.filter(n => n > 0).length; return 0.2 * share(c.expectations, ALL.expectations) + 0.4 * (1 - Math.pow(0.6, k)) + 0.15 * c.clean + (v.freeze ? 0.1 : 0); }
+      case 'r5': { const s = v.r5; return (s.plan ? 0.05 : 0) + (s.pilot ? 0.05 : 0) + 0.55 * (c.cells.total ? c.cells.decided / c.cells.total : 0) + 0.04 * (4 * share(s.combined.length, ALL.combined)) + 0.04 * (3 * share(s.adv.length, ALL.adv)) + (s.visibility ? 0.03 : 0) + (s.appearance ? 0.04 : 0); }   // the tries and rounds of this run
       case 'r6': return Math.min(0.9, (v.build && v.build.levels ? 0.4 : 0.1) + knocked * 3);
     }
     return 0;
@@ -171,15 +185,35 @@
     return say('The lead works on ' + m.name + ' · ' + m.title + '.', 'lead', 'lead', v.msSpan[m.id].t0 || 0);
   }
 
-  const CHAPTERS = (() => { const out = []; const add = (t, label, ms) => out.push({ t, label, ms });
-    const first = (pred) => EV.find(pred);
-    add(0, 'Stage 01 · the task is set', 's01'); add(first(e => e.type === 'gate' && e.gate === 'r0').t + 60, 'R0 · the gate refuses once', 'r0');
-    add(first(e => e.type === 'card' && e.card.includes('abilities')).t + 30, 'R1 · rule cards and elements arrive', 'r1'); add(first(e => e.type === 'unit' && e.failed).t + 120, 'R2 · the kernel, a switch per level', 'r2');
-    add(first(e => e.type === 'gate' && e.gate === 'r3' && !e.ok).t + 60, 'R3 · playable, the gate refuses', 'r3'); add(first(e => e.type === 'role_start' && e.id === 'role-0009').t + 900, 'R4 · round 3 of self-verification', 'r4');
-    add(first(e => e.type === 'gate' && e.gate === 'r4' && !e.ok).t + 120, 'R4 · the gate refuses the freeze', 'r4'); add(first(e => e.type === 'look' && e.look === 1 && e.element === 'E07').t + 60, 'R5 · look 1 of the formal run', 'r5');
-    add(first(e => e.type === 'amend').t + 1500, 'R5 · a kernel fault: back to the rules', 'r5'); add(first(e => e.type === 'blocked').t + 3600, 'R5 · blocked: needs you', 'r5');
-    add(first(e => e.type === 'boundary').t + 60, 'R5 · the line after the formal run', 'r5'); add(first(e => e.type === 'adv').t + 60, 'R5 · the adversary finds a play', 'r5');
-    add(first(e => e.type === 'gate' && e.gate === 'r5' && !e.ok).t + 60, 'R5 · the gate catches the ladder', 'r5'); add(rec.run.end, 'R6 · delivered', 'r6'); return out; })();
+  /* The moments the replay can jump to, made from what this recording holds: one for what each milestone has to
+     show (a refusal where its gate refused, else the thing it built), then the turns of the experiments. A chapter
+     exists only if its event does. */
+  const CHAPTERS = (() => { const out = [], add = (t, label, ms) => { if (t >= 0 && t <= rec.run.end) out.push({ t, label, ms }); };
+    const refused = g => first(e => e.type === 'gate' && e.gate === g && !e.ok), once = g => count(e => e.type === 'gate' && e.gate === g && !e.ok) === 1 ? ' once' : '';
+    add(0, 'Stage 01 · the task is set', 's01');
+    const g0 = refused('r0'), c0 = first(e => e.type === 'commit' && e.t > T_RUN);
+    if (g0) add(g0.t + 60, 'R0 · the gate refuses' + once('r0'), 'r0'); else add((c0 ? c0.t : T_RUN) + 60, 'R0 · the bench is built', 'r0');
+    const cards = EV.filter(e => e.type === 'card'), units = EV.filter(e => e.type === 'unit'), unit = units.find(e => e.failed) || units[Math.floor(units.length / 2)];
+    if (cards.length) add(cards[Math.min(cards.length - 1, Math.floor(cards.length * 0.75))].t + 30, 'R1 · rule cards and elements arrive', 'r1');     // most cards are written
+    if (unit) add(unit.t + 120, 'R2 · the kernel, a switch per level', 'r2');
+    const g3 = refused('r3'), b3 = first(e => e.type === 'build');
+    if (g3) add(g3.t + 60, 'R3 · playable, the gate refuses', 'r3'); else if (b3) add(b3.t + 60, 'R3 · playable, in one file', 'r3');
+    const rounds = EV.filter(e => e.type === 'round' && e.t <= passAt('r4')), mid = rounds.length ? rounds[Math.ceil(rounds.length / 2) - 1].round : null;      // the middle round before the freeze
+    const s4 = mid === null ? null : first(e => e.type === 'role_start' && e.role !== 'adversary' && e.round === mid);
+    if (s4) add(s4.t + 900, 'R4 · round ' + mid + ' of self-verification', 'r4');
+    const g4 = refused('r4'), f4 = first(e => e.type === 'freeze');
+    if (g4) add(g4.t + 120, 'R4 · the gate refuses the freeze', 'r4'); else if (f4) add(f4.t + 60, 'R4 · the kernel is frozen', 'r4');
+    const look = first(e => e.type === 'look' && e.look === 1), amend = first(e => e.type === 'amend'), blocked = first(e => e.type === 'blocked');
+    if (look) add(look.t + 60, 'R5 · look 1 of the formal run', 'r5');
+    if (amend) add(amend.t + 1500, 'R5 · a kernel fault: back to the rules', 'r5');
+    if (blocked) { const back = first(e => e.type === 'resume' && e.t > blocked.t), m = msOf(blocked.gate);
+      add(Math.min(blocked.t + 3600, back ? (blocked.t + back.t) / 2 : blocked.t + 3600), (m ? m.name : 'R5') + ' · blocked: needs you', m ? m.id : 'r5'); }
+    const line = first(e => e.type === 'boundary'), found = first(e => e.type === 'adv' && e.found.length), adv = found || first(e => e.type === 'adv'), g5 = refused('r5');
+    if (line) add(line.t + 60, 'R5 · the line after the formal run', 'r5');
+    if (adv) add(adv.t + 60, found ? 'R5 · the adversary finds a play' : 'R5 · the adversary finds nothing', 'r5');
+    if (g5) add(g5.t + 60, 'R5 · the gate catches the ladder', 'r5');
+    add(rec.run.end, first(e => e.type === 'deliver') ? 'R6 · delivered' : 'The latest record', 'r6');
+    return out.sort((x, y) => x.t - y.t); })();
 
   window.NG = { rec, fold, clock, dur, num, msOf, EL, RULE, CHAPTERS, GATES,
     events: (type, a, b) => EV.filter(e => e.type === type && e.t > (a === undefined ? -1 : a) && e.t <= (b === undefined ? Infinity : b)) };
