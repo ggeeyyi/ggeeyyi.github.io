@@ -119,6 +119,9 @@ button{font:inherit;color:inherit}
 .nav nav{display:flex;gap:30px;font-size:var(--text-5);color:var(--ink-2)}
 .nav nav a:hover{color:var(--ink)}
 @media (max-width:759px){.nav nav{display:none}}
+.nav-btns{display:flex;gap:8px}      /* 12-06: Docs and Paper, side by side */
+@media (min-width:760px) and (max-width:919px){.nav nav.six{gap:18px}}      /* six links and two buttons in a tablet's bar: the links stand closer */
+@media (max-width:399px){.nav-btns .btn.sm{padding:0 13px}}      /* a narrow phone: the mark and both buttons on one line */
 
 /* ---------- hero: shared type; the container and the scene come from the version ----------
    Quiet type with room round it, on one centred axis. Three voices: the serif says the claim and the big figures,
@@ -349,8 +352,8 @@ button{font:inherit;color:inherit}
    what was kept, the frozen checks, and the way to the repository's own page. The right half is the repository's
    own: what its standard looks like, drawn (renders of a trained scene, an axis of perplexity, strips of video
    frames, runs on twelve GPUs, the layers of a library, the executables a reader was given), and under it the
-   figures that meet it. Two of the repositories were asked for their core only (design 19): there the size is the
-   core's, and what was left out is said on the repository's page. The same frame opens the repository's own
+   figures that meet it. Some of the repositories were asked for a selected scope (design 19): there the size is that
+   scope's, and what was left out is said on the repository's page. The same frame opens the repository's own
    page (src/results/<name>/). The pictures are the only files the homepage does not carry inside itself: they are
    that page's, loaded when the section comes near. Green is the nano code and a passed gate, as everywhere on the
    page; the original is a ring or a grey bar. The frames are written by a script, all from one mould (see the README). */
@@ -817,6 +820,8 @@ button{font:inherit;color:inherit}
 .vt-out b{font-weight:var(--w-medium);color:var(--ink-2)}
 .vt-out li.ok i{background:var(--green-f)}
 .vt-note{max-width:920px;margin:18px auto 0;text-align:center;color:var(--ink-3);font-size:var(--text-5)}
+.vt-note a{color:var(--ink-2);text-decoration:underline;text-decoration-color:rgba(var(--hi),.3);text-underline-offset:4px}
+.vt-note a:hover{color:var(--ink);text-decoration-color:rgb(var(--hi))}
 @media (max-width:759px){
   .vt{--rh:38px}
   .vt-line{flex-wrap:wrap;gap:0 .45em;font-size:clamp(.74rem,3.55vw,.9rem)}
@@ -875,6 +880,15 @@ button{font:inherit;color:inherit}
   .film-sound{padding:0!important} .film-sound span{display:none}
   .film-q{display:none!important}      /* a phone: the size is chosen for it */
 }
+/* ---------- community (12-06): the two ways in, each a code to scan with its name under it. The codes are the
+   README's own cards (a night sky with light dots), so they stand on the page without a frame of their own. ---------- */
+.join{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:clamp(20px,5vw,64px);margin:clamp(36px,5vw,60px) auto 0;text-align:center}
+.join-it{display:grid;justify-items:center;gap:4px}
+.join-it img{display:block;width:100%;height:auto;aspect-ratio:1;margin-bottom:14px;border-radius:7%;transition:box-shadow .2s}
+a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
+.join-it b{font-weight:var(--w-medium);font-size:var(--text-7);line-height:1.3}
+.join-it .m{color:var(--ink-3)}
+@media (max-width:519px){.join{gap:14px}}
 .foot{border-top:1px solid var(--line-2);padding-top:clamp(56px,8vw,104px);overflow:hidden}
 .foot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);max-width:1080px;margin-inline:auto;align-items:start}
 .foot h2{font-weight:var(--w-medium);font-size:var(--text-9);line-height:1.2;letter-spacing:-.025em;margin-bottom:16px}
@@ -991,8 +1005,8 @@ button{font:inherit;color:inherit}
 <header class="nav">
   <div class="wrap">
     <a class="mark" href="#top" aria-label="nanolize"><canvas class="cv" data-mark data-intro aria-hidden="true"></canvas><span class="wm">nanolize</span></a>
-    <nav aria-label="Sections"><a href="#film">Film</a><a href="#use">Use it</a><a href="#method">Method</a><a href="#repos">Demos</a><a href="#cite">Cite</a></nav>
-    <a class="btn gh sm" href="#">Paper</a>
+    <nav class="six" aria-label="Sections"><a href="#film">Film</a><a href="#use">Use it</a><a href="#method">Method</a><a href="#repos">Demos</a><a href="#community">Community</a><a href="#cite">Cite</a></nav>
+    <span class="nav-btns"><a href="https://nvlabs.github.io/nanolize/doc" target="_blank" rel="noopener" class="btn gh sm">Docs</a><a class="btn gh sm" href="#">Paper</a></span>
   </div>
 </header>
 <script>
@@ -1238,7 +1252,7 @@ button{font:inherit;color:inherit}
           </ol>
         </div>
       </div>
-      <p class="vt-note">Plugins for Codex and Claude Code ship with the repository. Any agent that speaks MCP connects the same way.</p>
+      <p class="vt-note">Plugins for Claude Code, Codex, Antigravity and Pi ship with the repository. Any agent that speaks MCP connects the same way. Every option is in the <a href="https://nvlabs.github.io/nanolize/doc" target="_blank" rel="noopener">documentation</a>.</p>
     </div>
   </section>
 
@@ -1511,7 +1525,7 @@ button{font:inherit;color:inherit}
               <div class="nano"><span class="k">nano</span><span class="track" style="--w:14.38%"><i></i></span><b>372,833 tokens</b></div>
             </div>
             <ul class="gate">
-              <li><span>Rewritten</span><b class="t">6 core packages, 254 files</b></li>
+              <li><span>Rewritten</span><b class="t">6 runtime packages, 254 files</b></li>
               <li><span>Kept as the original</span><b class="t">what they run on, 656 files</b></li>
               <li><span>Behavior check groups pass</span><b>52 / 52</b></li>
             </ul>
@@ -1888,7 +1902,7 @@ button{font:inherit;color:inherit}
               <div class="nano"><span class="k">nano</span><span class="track" style="--w:0.84%"><i></i></span><b>66,133 tokens</b></div>
             </div>
             <ul class="gate">
-              <li><span>Rewritten</span><b class="t">the domain core, 72 files</b></li>
+              <li><span>Rewritten</span><b class="t">domain and kernel, 72 files</b></li>
               <li><span>Kept as the original</span><b class="t">what it leans on, 102 files</b></li>
               <li><span>Behavior check groups pass</span><b>8 / 8</b></li>
             </ul>
@@ -2246,6 +2260,19 @@ button{font:inherit;color:inherit}
     </div>
   </section>
 
+  <section class="sec" id="community" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="h2 grad">Join the <i class="nz">nanolize</i> community</h2>
+        <p class="lede">Ask questions, share nano repositories, and discuss ideas.<br>Scan to join Discord or WeChat.</p>
+      </div>
+      <div class="join">
+        <a class="join-it" href="https://discord.gg/dfVuTAB4GD" target="_blank" rel="noopener"><img src="img/discord-qr.png" width="440" height="440" loading="lazy" decoding="async" alt="QR code of the invitation to the nanolize server on Discord"><b>Discord</b><span class="m">discord.gg/dfVuTAB4GD</span></a>
+        <div class="join-it"><img src="img/wechat-qr.png" width="440" height="440" loading="lazy" decoding="async" alt="QR code of the nanolize community group on WeChat"><b>WeChat</b><span class="m">scan in WeChat</span></div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot" id="cite">
@@ -2265,6 +2292,7 @@ button{font:inherit;color:inherit}
       <div class="links">
         <h2>Read on</h2>
         <a href="#">The technical report</a>
+        <a href="https://nvlabs.github.io/nanolize/doc" target="_blank" rel="noopener">The documentation</a>
         <a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">The code</a>
         <p><i class="nz">nanolize</i> is released under the Apache 2.0 license.</p>
       </div>

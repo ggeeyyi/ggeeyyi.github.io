@@ -123,6 +123,9 @@ button{font:inherit;color:inherit}
 .nav nav{display:flex;gap:30px;font-size:var(--text-5);color:var(--ink-2)}
 .nav nav a:hover{color:var(--ink)}
 @media (max-width:759px){.nav nav{display:none}}
+.nav-btns{display:flex;gap:8px}      /* 12-06: Docs and Paper, side by side */
+@media (min-width:760px) and (max-width:919px){.nav nav.six{gap:18px}}      /* six links and two buttons in a tablet's bar: the links stand closer */
+@media (max-width:399px){.nav-btns .btn.sm{padding:0 13px}}      /* a narrow phone: the mark and both buttons on one line */
 
 /* ---------- hero: shared type; the container and the scene come from the version ----------
    Quiet type with room round it, on one centred axis. Three voices: the serif says the claim and the big figures,
@@ -353,8 +356,8 @@ button{font:inherit;color:inherit}
    what was kept, the frozen checks, and the way to the repository's own page. The right half is the repository's
    own: what its standard looks like, drawn (renders of a trained scene, an axis of perplexity, strips of video
    frames, runs on twelve GPUs, the layers of a library, the executables a reader was given), and under it the
-   figures that meet it. Two of the repositories were asked for their core only (design 19): there the size is the
-   core's, and what was left out is said on the repository's page. The same frame opens the repository's own
+   figures that meet it. Some of the repositories were asked for a selected scope (design 19): there the size is that
+   scope's, and what was left out is said on the repository's page. The same frame opens the repository's own
    page (src/results/<name>/). The pictures are the only files the homepage does not carry inside itself: they are
    that page's, loaded when the section comes near. Green is the nano code and a passed gate, as everywhere on the
    page; the original is a ring or a grey bar. The frames are written by a script, all from one mould (see the README). */
@@ -821,6 +824,8 @@ button{font:inherit;color:inherit}
 .vt-out b{font-weight:var(--w-medium);color:var(--ink-2)}
 .vt-out li.ok i{background:var(--green-f)}
 .vt-note{max-width:920px;margin:18px auto 0;text-align:center;color:var(--ink-3);font-size:var(--text-5)}
+.vt-note a{color:var(--ink-2);text-decoration:underline;text-decoration-color:rgba(var(--hi),.3);text-underline-offset:4px}
+.vt-note a:hover{color:var(--ink);text-decoration-color:rgb(var(--hi))}
 @media (max-width:759px){
   .vt{--rh:38px}
   .vt-line{flex-wrap:wrap;gap:0 .45em;font-size:clamp(.74rem,3.55vw,.9rem)}
@@ -879,6 +884,15 @@ button{font:inherit;color:inherit}
   .film-sound{padding:0!important} .film-sound span{display:none}
   .film-q{display:none!important}      /* a phone: the size is chosen for it */
 }
+/* ---------- community (12-06): the two ways in, each a code to scan with its name under it. The codes are the
+   README's own cards (a night sky with light dots), so they stand on the page without a frame of their own. ---------- */
+.join{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:clamp(20px,5vw,64px);margin:clamp(36px,5vw,60px) auto 0;text-align:center}
+.join-it{display:grid;justify-items:center;gap:4px}
+.join-it img{display:block;width:100%;height:auto;aspect-ratio:1;margin-bottom:14px;border-radius:7%;transition:box-shadow .2s}
+a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
+.join-it b{font-weight:var(--w-medium);font-size:var(--text-7);line-height:1.3}
+.join-it .m{color:var(--ink-3)}
+@media (max-width:519px){.join{gap:14px}}
 .foot{border-top:1px solid var(--line-2);padding-top:clamp(56px,8vw,104px);overflow:hidden}
 .foot-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);max-width:1080px;margin-inline:auto;align-items:start}
 .foot h2{font-weight:var(--w-medium);font-size:var(--text-9);line-height:1.2;letter-spacing:-.025em;margin-bottom:16px}
@@ -1276,7 +1290,7 @@ figure{margin:0}
     <div class="wrap">
       <p class="chip"><i></i><a href="../../#repos">Demos</a><span>/</span>React</p>
       <h1 class="h2 grad">A rewritten React runtime passes React's own tests.</h1>
-      <p class="sub">Asked for the core of React only, <i class="nz">nanolize</i> took the six packages of its runtime: react, react-dom, react-dom-bindings, react-reconciler, scheduler and shared. It rewrote them and kept the server and the other renderers as they were: the kept files not counted, the repository's source has 85.6% fewer tokens. The nano code passes all 52 frozen check groups and builds with React's own build. Every test of its packages was run afterwards on both: with three left-out parts put back, 6,815 of 6,826 cases give the original's result, and the other 11 test an entry of the scheduler that the nano code does not have.</p>
+      <p class="sub">Asked for a selected scope of React, <i class="nz">nanolize</i> took the six packages of its runtime: react, react-dom, react-dom-bindings, react-reconciler, scheduler and shared. It rewrote them and kept the server and the other renderers as they were: the kept files not counted, the repository's source has 85.6% fewer tokens. The nano code passes all 52 frozen check groups and builds with React's own build. Every test of its packages was run afterwards on both: with three left-out parts put back, 6,815 of 6,826 cases give the original's result, and the other 11 test an entry of the scheduler that the nano code does not have.</p>
       <article class="case" data-reveal>
         <header>
           <div><h3>React</h3><span class="m">The library for web and native user interfaces</span></div>
@@ -1289,7 +1303,7 @@ figure{margin:0}
             <div class="nano"><span class="k">nano</span><span class="track" style="--w:14.38%"><i></i></span><b>372,833 tokens</b></div>
           </div>
           <ul class="gate">
-            <li><span>Rewritten</span><b class="t">6 core packages, 254 files</b></li>
+            <li><span>Rewritten</span><b class="t">6 runtime packages, 254 files</b></li>
             <li><span>Kept as the original</span><b class="t">what they run on, 656 files</b></li>
             <li><span>Behavior check groups pass</span><b>52 / 52</b></li>
           </ul>
@@ -1398,7 +1412,7 @@ figure{margin:0}
     <div class="wrap">
       <div class="head">
         <h2 class="h2 grad">Six packages rewritten, the rest of the runtime kept.</h2>
-        <p class="lede">Asked for the core only, <i class="nz">nanolize</i> took the six packages of React's runtime. It kept what their tests and build load, and left the rest of the repository out.</p>
+        <p class="lede">Asked for a selected scope, <i class="nz">nanolize</i> took the six packages of React's runtime. It kept what their tests and build load, and left the rest of the repository out.</p>
       </div>
       <div class="scroll">
         <table class="rt">
@@ -1443,6 +1457,7 @@ figure{margin:0}
         <h2><i class="nz">nanolize</i></h2>
         <a href="../../#method">A flexible pipeline: how it works</a>
         <a href="https://github.com/NVlabs/nanolize#readme" target="_blank" rel="noopener">The README on GitHub</a>
+        <a href="https://nvlabs.github.io/nanolize/doc" target="_blank" rel="noopener">The documentation</a>
       </div>
     </div>
     <p class="word nz" aria-hidden="true">nanolize</p>
