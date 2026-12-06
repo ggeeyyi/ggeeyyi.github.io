@@ -6,57 +6,55 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>全部实验总账 · Anti-Error-Accumulation</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b5bdb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232563eb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root {
-  --bg: #F4F6F8;
+  --bg: #F6F7F9;
   --surface: #FFFFFF;
-  --surface-2: #EBF0F4;
-  --ink: #131E29;
-  --ink-2: #41505E;
-  --ink-3: #617181;
-  --line: #D6DFE7;
-  --line-2: #BCC8D3;
-  --accent: #3B5BDB;
-  --accent-tint: #EDF2FF;
-  --teal: #0CA678;
-  --teal-tint: #E6FCF5;
-  --amber: #D9480F;
-  --amber-tint: #FFF4E6;
-  --purple: #6741D9;
-  --purple-tint: #F3F0FF;
-  --danger: #C92A2A;
-  --danger-tint: #FFF5F5;
+  --surface-2: #EEF1F5;
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #6B7280;
+  --line: #E2E8F0;
+  --line-2: #CBD5E1;
+  --blue: #2563EB;    --blue-tint: #EFF6FF;
+  --teal: #0D9488;    --teal-tint: #F0FDFA;
+  --amber: #D97706;   --amber-tint: #FFFBEB;
+  --purple: #7C3AED;  --purple-tint: #F5F3FF;
+  --red: #DC2626;     --red-tint: #FEF2F2;
   --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
-    --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
-    --line: #2C3744; --line-2: #3F4E5F;
-    --accent: #748FFC; --accent-tint: #1B2444;
-    --teal: #38D9A9; --teal-tint: #10322A;
-    --amber: #FF922B; --amber-tint: #382312;
-    --purple: #B197FC; --purple-tint: #281E44;
-    --danger: #FF6B6B; --danger-tint: #3A191B;
+    --bg: #0B1117; --surface: #131B24; --surface-2: #1C2632;
+    --ink: #F1F5F9; --ink-2: #CBD5E1; --ink-3: #94A3B8;
+    --line: #243040; --line-2: #334155;
+    --blue: #60A5FA;   --blue-tint: #172554;
+    --teal: #2DD4BF;   --teal-tint: #134E4A;
+    --amber: #FBBF24;  --amber-tint: #451A03;
+    --purple: #A78BFA; --purple-tint: #2E1065;
+    --red: #F87171;    --red-tint: #450A0A;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
-  --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
-  --line: #2C3744; --line-2: #3F4E5F;
-  --accent: #748FFC; --accent-tint: #1B2444;
-  --teal: #38D9A9; --teal-tint: #10322A;
-  --amber: #FF922B; --amber-tint: #382312;
-  --purple: #B197FC; --purple-tint: #281E44;
-  --danger: #FF6B6B; --danger-tint: #3A191B;
+  --bg: #0B1117; --surface: #131B24; --surface-2: #1C2632;
+  --ink: #F1F5F9; --ink-2: #CBD5E1; --ink-3: #94A3B8;
+  --line: #243040; --line-2: #334155;
+  --blue: #60A5FA;   --blue-tint: #172554;
+  --teal: #2DD4BF;   --teal-tint: #134E4A;
+  --amber: #FBBF24;  --amber-tint: #451A03;
+  --purple: #A78BFA; --purple-tint: #2E1065;
+  --red: #F87171;    --red-tint: #450A0A;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -66,10 +64,10 @@ body {
   font-family: var(--font-body); font-size: 15.5px; line-height: 1.72;
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 code, .mono { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
-code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 4px; }
+code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 5px; }
 pre {
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55;
@@ -78,113 +76,164 @@ pre code { background: none; padding: 0; }
 img { max-width: 100%; height: auto; display: block; }
 .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 0.88em; }
 
-/* Top bar */
+/* Topbar */
 .topbar {
-  position: sticky; top: 0; z-index: 40;
+  position: sticky; top: 0; z-index: 50;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .topbar-in {
   max-width: 1220px; margin: 0 auto; padding: 10px 20px;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .brand-link {
   font-family: var(--font-display); font-weight: 700; font-size: 15.5px; color: var(--ink);
-  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
 }
-.brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
-.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.brand-dot {
+  width: 11px; height: 11px; border-radius: 3px;
+  background: linear-gradient(135deg, var(--blue), var(--teal)); display: inline-block;
+}
+.nav-links { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .nav-links a {
   padding: 5px 10px; border-radius: 7px; font-size: 13.5px; font-weight: 500;
-  color: var(--ink-2); text-decoration: none;
+  color: var(--ink-2); text-decoration: none; transition: background 0.12s, color 0.12s;
 }
-.nav-links a:hover, .nav-links a.active { background: var(--accent-tint); color: var(--accent); }
+.nav-links a:hover, .nav-links a.active { background: var(--blue-tint); color: var(--blue); }
 .theme-btn {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
   border-radius: 7px; padding: 5px 10px; font-size: 12.5px; cursor: pointer;
 }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.theme-btn:hover { border-color: var(--blue); color: var(--blue); }
 
-.wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+/* Chapter subnav (sticky on index) */
+.subnav {
+  position: sticky; top: 49px; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.subnav-in {
+  max-width: 1140px; margin: 0 auto; padding: 7px 20px;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.subnav-in::-webkit-scrollbar { display: none; }
+.subnav a {
+  white-space: nowrap; font-size: 12.8px; font-weight: 500; color: var(--ink-3);
+  padding: 4px 10px; border-radius: 999px; text-decoration: none;
+  border: 1px solid transparent; transition: all 0.12s;
+}
+.subnav a:hover { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.subnav a.cur { color: var(--blue); background: var(--blue-tint); border-color: color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 26px 20px 72px; }
 
 /* Hero */
 .hero {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 32px 32px 28px; margin-bottom: 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 34px 34px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
 }
-.eyebrow {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 10px;
+.hero::after {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--purple));
 }
-.eyebrow span {
-  background: var(--accent-tint); padding: 2px 9px; border-radius: 999px;
-}
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; }
+.eyebrow span { background: var(--blue-tint); color: var(--blue); padding: 3px 10px; border-radius: 999px; }
 .eyebrow .ok { background: var(--teal-tint); color: var(--teal); }
 .hero h1 {
-  font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px);
-  line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 12px;
+  font-family: var(--font-display); font-size: clamp(26px, 3.8vw, 39px);
+  line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px;
 }
-.hero .lead { color: var(--ink-2); font-size: 16px; max-width: 920px; margin: 0 0 22px; }
+.hero .lead { color: var(--ink-2); font-size: 15.8px; max-width: 940px; margin: 0 0 22px; }
 
-.kpis {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
-}
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .kpi {
   background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
 }
-.kpi b {
-  display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15;
-  color: var(--ink); font-variant-numeric: tabular-nums;
-}
+.kpi b { display: block; font-family: var(--font-display); font-size: clamp(18px, 1.85vw, 21.5px); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi.good b { color: var(--teal); }
-.kpi.acc b { color: var(--accent); }
-.kpi span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+.kpi.blue b { color: var(--blue); }
+.kpi.purp b { color: var(--purple); }
+.kpi span { display: block; font-size: 12.4px; color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
 
-/* Portal cards */
-.portals {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
-  margin-bottom: 28px;
+/* Quick roadmap strip */
+.story-arc {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+  margin-bottom: 24px;
 }
-.portal {
-  display: block; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 12px; padding: 16px 18px; color: inherit; text-decoration: none;
+.arc-step {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 13px 15px; text-decoration: none; color: inherit; box-shadow: var(--shadow);
   transition: border-color 0.15s, transform 0.15s;
 }
-.portal:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
-.portal .tag {
-  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
-  border-radius: 999px; background: var(--accent-tint); color: var(--accent); margin-bottom: 8px;
-}
-.portal h3 { font-family: var(--font-display); font-size: 16.5px; margin: 0 0 6px; color: var(--ink); }
-.portal p { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+.arc-step:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+.arc-step .no { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--blue); }
+.arc-step h3 { font-family: var(--font-display); font-size: 15px; margin: 3px 0 4px; color: var(--ink); }
+.arc-step p { font-size: 12.8px; color: var(--ink-3); margin: 0; line-height: 1.48; }
 
 /* Sections */
 .sec {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 28px 28px 26px; margin-bottom: 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 30px 30px 28px; margin-bottom: 24px; box-shadow: var(--shadow);
+  scroll-margin-top: 106px;
 }
-.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.05em; }
-.sec h2 { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); margin: 4px 0 6px; }
-.sec .sub { color: var(--ink-2); font-size: 14.5px; margin: 0; }
-.sec h3 { font-family: var(--font-display); font-size: 17px; margin: 20px 0 8px; }
+.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--blue); font-weight: 700; letter-spacing: 0.06em; }
+.sec h2 { font-family: var(--font-display); font-size: clamp(21px, 2.5vw, 27px); margin: 5px 0 8px; line-height: 1.25; }
+.takeaway {
+  background: var(--blue-tint); border-left: 4px solid var(--blue);
+  padding: 11px 15px; border-radius: 0 10px 10px 0; font-size: 14.8px; color: var(--ink); margin: 10px 0 0;
+}
+.takeaway.good { background: var(--teal-tint); border-color: var(--teal); }
+.takeaway.warn { background: var(--amber-tint); border-color: var(--amber); }
 
-/* Cards / Callouts */
-.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0; }
-.cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.sec h3 { font-family: var(--font-display); font-size: 17.5px; margin: 24px 0 10px; display: flex; align-items: center; gap: 8px; }
+.q-badge {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+  border-radius: 6px; background: var(--blue-tint); color: var(--blue);
+}
+
+/* Grids & Cards */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
 .card {
-  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px;
 }
+.card.t-blue { border-top: 3px solid var(--blue); }
+.card.t-teal { border-top: 3px solid var(--teal); }
+.card.t-amber { border-top: 3px solid var(--amber); }
+.card.t-purp { border-top: 3px solid var(--purple); }
+.card.t-red { border-top: 3px solid var(--red); }
 .card h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 8px; }
-.card p { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
+.card p { font-size: 13.8px; color: var(--ink-2); margin: 0 0 7px; line-height: 1.6; }
 .card p:last-child { margin-bottom: 0; }
-.callout {
-  border-left: 4px solid var(--accent); background: var(--accent-tint);
-  padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14.5px;
+
+/* Chart frames */
+.chart-box {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 18px 14px; margin: 14px 0; position: relative;
 }
-.callout.good { border-color: var(--teal); background: var(--teal-tint); }
-.callout.warn { border-color: var(--amber); background: var(--amber-tint); }
+.chart-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin: 0 0 3px; color: var(--ink); }
+.chart-sub { font-size: 12.8px; color: var(--ink-3); margin: 0 0 12px; }
+.chart-note { font-size: 12.8px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.55; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin-top: 10px; font-size: 12.2px; color: var(--ink-2); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.svg-wrap { width: 100%; overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-2);
+  border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); max-width: 300px;
+}
+.tip.show { opacity: 1; }
+.tip b { font-family: var(--font-mono); font-size: 12px; display: block; margin-bottom: 4px; color: var(--blue); }
 
 /* Badges */
 .badge {
@@ -192,67 +241,93 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 2px 7px; border-radius: 6px; white-space: nowrap;
 }
 .b-good { background: var(--teal-tint); color: var(--teal); }
-.b-acc { background: var(--accent-tint); color: var(--accent); }
+.b-blue { background: var(--blue-tint); color: var(--blue); }
 .b-warn { background: var(--amber-tint); color: var(--amber); }
-.b-bad { background: var(--danger-tint); color: var(--danger); }
+.b-bad { background: var(--red-tint); color: var(--red); }
 .b-purp { background: var(--purple-tint); color: var(--purple); }
 
 /* Tables */
-.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; }
-table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 11px; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.4px; background: var(--surface); }
 table.data-tbl th, table.data-tbl td {
   padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle;
 }
 table.data-tbl thead th {
-  background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--ink-2);
+  background: var(--surface-2); font-weight: 600; font-size: 12.3px; color: var(--ink-2);
   white-space: nowrap; position: sticky; top: 0;
 }
-table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-tint) 45%, transparent); }
-table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 65%, transparent); }
+table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--blue-tint) 55%, transparent); }
+table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 75%, transparent); }
 table.data-tbl tbody tr:last-child td { border-bottom: none; }
 table.sortable th { cursor: pointer; user-select: none; }
-table.sortable th:hover { color: var(--accent); }
+table.sortable th:hover { color: var(--blue); }
 table.sortable th.sort-asc::after { content: " ▲"; font-size: 10px; }
 table.sortable th.sort-desc::after { content: " ▼"; font-size: 10px; }
+#vb-table { font-size: 12.6px; }
+#vb-table th, #vb-table td { padding: 7px 8px; white-space: nowrap; }
+#vb-table td:first-child code, #ld-table td:nth-child(3) code { overflow-wrap: normal; white-space: nowrap; font-size: 11.8px; }
+#ld-table { font-size: 12.6px; }
+#ld-table th, #ld-table td { padding: 7px 8px; }
+#ld-table td:nth-child(1) { max-width: 145px; font-size: 12px; }
+#ld-table td:nth-child(4) { min-width: 220px; max-width: 340px; font-size: 12.2px; }
 
-/* Filter controls */
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+/* Controls & Tabs */
+.controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 10px 0 12px; }
 .pill {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
   padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 500;
+  transition: all 0.12s;
 }
-.pill.active, .pill:hover { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+.pill.active, .pill:hover { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+.pill.teal.active { border-color: var(--teal); background: var(--teal-tint); color: var(--teal); }
 .search-in {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   border-radius: 8px; padding: 6px 12px; font-size: 13.5px; min-width: 220px;
 }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
 
 /* Figures & Lightbox */
 figure.fig-card, figure.md-fig {
-  margin: 16px 0; background: var(--bg); border: 1px solid var(--line);
+  margin: 12px 0; background: var(--bg); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px; overflow: hidden;
 }
 figure.fig-card img, figure.md-fig img {
   border-radius: 8px; width: 100%; background: #fff; cursor: zoom-in;
 }
 figure.fig-card figcaption, figure.md-fig figcaption {
-  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.5;
+  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.55;
 }
 figure.fig-card figcaption b { color: var(--ink); }
-.fig-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
-
 .lightbox {
-  position: fixed; inset: 0; z-index: 100; background: rgba(10, 14, 20, 0.9);
-  display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+  position: fixed; inset: 0; z-index: 120; background: rgba(8, 12, 18, 0.92);
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; cursor: zoom-out; gap: 10px;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.lightbox img { max-width: 96vw; max-height: 86vh; border-radius: 8px; background: #fff; box-shadow: 0 24px 64px rgba(0,0,0,0.65); }
+.lightbox-cap { color: #E2E8F0; font-size: 13.5px; max-width: 900px; text-align: center; }
+
+/* Portal cards */
+.portals { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+.portal {
+  display: block; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 15px 17px; color: inherit; text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.portal:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+.portal .tag {
+  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
+  border-radius: 999px; background: var(--blue-tint); color: var(--blue); margin-bottom: 7px;
+}
+.portal h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 5px; color: var(--ink); }
+.portal p { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.5; }
 
 /* Doc reader layout */
 .doc-shell { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
 .doc-toc {
   position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
 }
 .doc-toc h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 8px; }
 .doc-toc a {
@@ -260,21 +335,19 @@ figure.fig-card figcaption b { color: var(--ink); }
   line-height: 1.4; text-decoration: none;
 }
 .doc-toc a.lvl3 { padding-left: 16px; font-size: 12.2px; color: var(--ink-3); }
-.doc-toc a:hover { background: var(--accent-tint); color: var(--accent); }
+.doc-toc a:hover { background: var(--blue-tint); color: var(--blue); }
 .doc-body {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px;
-  min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px; min-width: 0;
 }
-.doc-body h1 { font-family: var(--font-display); font-size: 28px; margin: 0 0 14px; }
-.doc-body h2 { font-family: var(--font-display); font-size: 22px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-.doc-body h3 { font-family: var(--font-display); font-size: 17px; margin: 22px 0 8px; }
-.doc-body h4 { font-size: 15px; margin: 16px 0 6px; }
+.doc-body h1 { font-family: var(--font-display); font-size: 27px; margin: 0 0 14px; }
+.doc-body h2 { font-family: var(--font-display); font-size: 21px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.doc-body h3 { font-family: var(--font-display); font-size: 16.5px; margin: 22px 0 8px; }
 .doc-body p { margin: 10px 0; }
 .doc-body ul, .doc-body ol { margin: 8px 0 12px; padding-left: 22px; }
 .doc-body li { margin: 4px 0; }
 .doc-body blockquote {
-  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
-  background: var(--accent-tint); border-radius: 0 8px 8px 0;
+  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--blue);
+  background: var(--blue-tint); border-radius: 0 8px 8px 0;
 }
 .doc-body hr { border: none; border-top: 1px solid var(--line); margin: 24px 0; }
 
@@ -285,10 +358,10 @@ footer.site-foot {
 
 @media (max-width: 920px) {
   .doc-shell { grid-template-columns: 1fr; }
-  .doc-toc { position: static; max-height: 280px; }
+  .doc-toc { position: static; max-height: 260px; }
   .doc-body { padding: 20px 18px; }
   .hero, .sec { padding: 20px 18px; }
-  .fig-grid-2 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
 }
 </style>
 
@@ -298,18 +371,19 @@ footer.site-foot {
   <div class="topbar-in">
     <a class="brand-link" href="index.html"><span class="brand-dot"></span>Anti-Error-Accumulation · Drift Bench R1–R22</a>
     <nav class="nav-links">
-      <a href="index.html" class="">总览与核心结论</a><a href="atlas/index.html" class="">交互图谱 (304组)</a><a href="diagnosis.html" class="">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="active">总账检索 (3,133次)</a>
+      <a href="index.html" class="">研究总览</a><a href="atlas/index.html" class="">交互图谱 (R1–R22)</a><a href="diagnosis.html" class="">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="active">总账检索 (3,133次)</a>
       <button id="theme-toggle" class="theme-btn" type="button" title="切换明暗主题">明/暗</button>
     </nav>
   </div>
 </header>
+
 
 <main class="wrap">
   <section class="sec">
     <div class="sec-head">
       <div class="sec-num">COMPLETE EXPERIMENT LEDGER · LEDGER CROSS-CHECK OK</div>
       <h2>全部 304 组实验条件 / 3,133 次长程运行总账</h2>
-      <p class="sub">数据直接导出自 <code>results_ledger.csv</code>（<a href="raw/results_ledger.csv">下载 CSV</a> · <a href="raw/results_ledger.md">下载 Markdown</a>），中位崩塌时间采用右删失 Kaplan–Meier 队列口径（存活超半数记为 <code>&gt;T</code>）。</p>
+      <p class="takeaway">数据直接导出自 <code>results_ledger.csv</code>（<a href="raw/results_ledger.csv">下载 CSV</a> · <a href="raw/results_ledger.md">下载 Markdown</a>），中位崩塌时间采用右删失 Kaplan–Meier 队列口径（存活超半数记为 <code>&gt;T</code>）。</p>
     </div>
     <div class="controls">
       <button class="pill active" data-model="ALL" type="button">全部 (304)</button>
@@ -321,17 +395,10 @@ footer.site-foot {
       <table class="data-tbl sortable" id="ld-table">
         <thead>
           <tr>
-            <th data-col="round">轮次</th>
-            <th data-col="model">模型</th>
-            <th data-col="tag">Tag</th>
-            <th data-col="condition">实验条件说明</th>
-            <th data-col="dur">时长(s)</th>
-            <th data-col="n">n</th>
-            <th data-col="coll">崩塌</th>
-            <th data-col="b20">b20</th>
-            <th data-col="km">KM 中位(s)</th>
-            <th data-col="bf">bad_frac</th>
-            <th data-col="ep">片段</th>
+            <th data-col="round">轮次</th><th data-col="model">模型</th><th data-col="tag">Tag</th>
+            <th data-col="condition">实验条件说明</th><th data-col="dur">时长(s)</th><th data-col="n">n</th>
+            <th data-col="coll">崩塌</th><th data-col="b20">b20</th><th data-col="km">KM 中位(s)</th>
+            <th data-col="bf">bad_frac</th><th data-col="ep">片段</th>
           </tr>
         </thead>
         <tbody id="ld-tbody"></tbody>
@@ -340,9 +407,13 @@ footer.site-foot {
   </section>
 </main>
 
-<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览"><img id="lightbox-img" alt=""></div>
+<div id="tip" class="tip" aria-hidden="true"></div>
+<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览">
+  <img id="lightbox-img" alt="">
+  <div id="lightbox-cap" class="lightbox-cap"></div>
+</div>
 <footer class="site-foot">
-  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（Round 1–22，截至 2026-12-06）</span>
+  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（22 轮 · 304 组条件 · 3,133 次运行 · 31/31 官方 GPU VBench）</span>
   <span>原始数据：<a href="raw/R22_DIAGNOSIS.md">R22_DIAGNOSIS.md</a> · <a href="raw/R22_BENCHMARK.md">R22_BENCHMARK.md</a> · <a href="raw/results_ledger.csv">results_ledger.csv</a> · <a href="raw/vbench_summary.json">vbench_summary.json</a></span>
 </footer>
 <script>
@@ -362,14 +433,17 @@ footer.site-foot {
   }
   const lb = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-cap');
   if (lb && lbImg) {
     document.addEventListener('click', (e) => {
       const img = e.target.closest('img.zoomable');
       if (img) {
         lbImg.src = img.src;
         lbImg.alt = img.alt || '';
+        const fig = img.closest('figure');
+        if (lbCap) lbCap.textContent = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : (img.alt || '');
         lb.classList.add('open');
-      } else if (e.target === lb || e.target === lbImg) {
+      } else if (e.target === lb || e.target === lbImg || e.target === lbCap) {
         lb.classList.remove('open');
       }
     });
@@ -383,39 +457,31 @@ footer.site-foot {
 <script>
 const LD_DATA = [{"round": "v2 主实验", "model": "5B", "tag": "—", "condition": "5B Stage2 原版（窗口 18，无 sink）", "dur": 300, "n": 36, "coll": 21, "b20": 20, "km": "235.5", "bf": 0.464, "ep": 80}, {"round": "v2 主实验", "model": "H3-33B", "tag": "—", "condition": "H3-33B Stage2-fix 原版（常驻首帧 + 相机前缀，窗口内相对 RoPE）", "dur": 300, "n": 36, "coll": 8, "b20": 6, "km": ">300", "bf": 0.128, "ep": 26}, {"round": "v2 主实验", "model": "SF", "tag": "—", "condition": "SF DMD T2V 原版（窗口 21，无锚点，绝对 RoPE）", "dur": 300, "n": 36, "coll": 36, "b20": 36, "km": "70.0", "bf": 0.693, "ep": 72}, {"round": "v2 主实验", "model": "SF-I2V", "tag": "—", "condition": "SF DMD I2V 原版", "dur": 300, "n": 36, "coll": 36, "b20": 35, "km": "70.5", "bf": 0.688, "ep": 68}, {"round": "E1", "model": "SF", "tag": "—", "condition": "DMD（基线）", "dur": 300, "n": 60, "coll": 58, "b20": 56, "km": "74.5", "bf": 0.68, "ep": 118}, {"round": "E1", "model": "SF", "tag": "10s-w21-k0", "condition": "10 s rollout 训练，窗口 21", "dur": 300, "n": 30, "coll": 28, "b20": 28, "km": "42.0", "bf": 0.746, "ep": 47}, {"round": "E1", "model": "SF", "tag": "10s-w42-k0", "condition": "10 s rollout 训练，窗口 42（曾被像素检测器误判为更稳，已撤回）", "dur": 300, "n": 30, "coll": 30, "b20": 30, "km": "38.0", "bf": 0.85, "ep": 45}, {"round": "E1", "model": "SF", "tag": "gan-w21-k0", "condition": "GAN", "dur": 300, "n": 30, "coll": 30, "b20": 30, "km": "38.5", "bf": 0.867, "ep": 35}, {"round": "E1", "model": "SF", "tag": "ode_init-w21-k0", "condition": "ODE 初始化（无自展开训练）", "dur": 300, "n": 30, "coll": 30, "b20": 30, "km": "7.0", "bf": 0.962, "ep": 49}, {"round": "E1", "model": "SF", "tag": "sid-w21-k0", "condition": "SiD", "dur": 300, "n": 30, "coll": 30, "b20": 30, "km": "51.0", "bf": 0.789, "ep": 46}, {"round": "E1", "model": "SF", "tag": "sid_v2-w21-k0", "condition": "SiD-v2（最稳的 checkpoint）", "dur": 300, "n": 30, "coll": 15, "b20": 15, "km": ">300", "bf": 0.424, "ep": 64}, {"round": "E2 / E3", "model": "5B", "tag": "—", "condition": "E2：5B 原版 60 次（3 例 × 20 seed），用于风险率", "dur": 300, "n": 60, "coll": 43, "b20": 39, "km": "248.5", "bf": 0.401, "ep": 145}, {"round": "E2 / E3", "model": "5B", "tag": "w18-k3", "condition": "E3：5B 窗口 18，sink 3 帧", "dur": 300, "n": 9, "coll": 5, "b20": 3, "km": "295", "bf": 0.281, "ep": 12}, {"round": "E2 / E3", "model": "5B", "tag": "w18-k6", "condition": "E3：5B 窗口 18，sink 6 帧", "dur": 300, "n": 9, "coll": 3, "b20": 3, "km": ">300", "bf": 0.281, "ep": 14}, {"round": "E2 / E3", "model": "5B", "tag": "w27-k0", "condition": "E3：5B 窗口 27，无 sink", "dur": 300, "n": 9, "coll": 6, "b20": 6, "km": "69", "bf": 0.551, "ep": 12}, {"round": "E2 / E3", "model": "5B", "tag": "w36-k0", "condition": "E3：5B 窗口 36，无 sink", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "70", "bf": 0.679, "ep": 17}, {"round": "E2 / E3", "model": "5B", "tag": "w9-k0", "condition": "E3：5B 窗口 9，无 sink", "dur": 300, "n": 9, "coll": 6, "b20": 4, "km": "286", "bf": 0.371, "ep": 17}, {"round": "E2 / E3", "model": "SF", "tag": "—", "condition": "E2：SF 原版 60 次（3 例 × 20 seed），用于风险率", "dur": 300, "n": 60, "coll": 54, "b20": 53, "km": "75.5", "bf": 0.676, "ep": 122}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w21-k3", "condition": "E3：窗口 21，锚点 3 个 latent，绝对 RoPE", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.081, "ep": 6}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w21-k6", "condition": "E3：窗口 21，锚点 6 个 latent，绝对 RoPE", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.04, "ep": 1}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w42-k0", "condition": "E3：窗口 42，无锚点", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "53", "bf": 0.713, "ep": 25}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w42-k3", "condition": "E3：窗口 42，锚点 3 个 latent，绝对 RoPE", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "107", "bf": 0.643, "ep": 25}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w42-k6", "condition": "E3：窗口 42，锚点 6 个 latent，绝对 RoPE", "dur": 300, "n": 9, "coll": 3, "b20": 3, "km": ">300", "bf": 0.34, "ep": 19}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w9-k0", "condition": "E3：窗口 9，无锚点", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "45", "bf": 0.73, "ep": 27}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w9-k3", "condition": "E3：窗口 9，锚点 3 个 latent，绝对 RoPE", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.033, "ep": 1}, {"round": "E2 / E3", "model": "SF", "tag": "dmd-w9-k6", "condition": "E3：窗口 9，锚点 6 个 latent，绝对 RoPE", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.029, "ep": 0}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "base", "condition": "E4a：扰动实验的未扰动对照", "dur": 300, "n": 4, "coll": 2, "b20": 2, "km": ">300", "bf": 0.258, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_day_x0p5", "condition": "E6：urban 首帧白天版，相机 ×0.5", "dur": 300, "n": 3, "coll": 1, "b20": 1, "km": ">300", "bf": 0.189, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_day_x1", "condition": "E6：urban 首帧白天版，相机 ×1", "dur": 300, "n": 3, "coll": 2, "b20": 2, "km": "172", "bf": 0.33, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_day_x2", "condition": "E6：urban 首帧白天版，相机 ×2", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "87", "bf": 0.489, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_nopeople_x0p5", "condition": "E6：urban 首帧去行人，相机 ×0.5", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "28", "bf": 0.704, "ep": 8}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_nopeople_x1", "condition": "E6：urban 首帧去行人，相机 ×1", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "33", "bf": 0.879, "ep": 5}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_nopeople_x2", "condition": "E6：urban 首帧去行人，相机 ×2", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "43", "bf": 0.647, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_norain_x0p5", "condition": "E6：urban 首帧去雨，相机 ×0.5", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "32", "bf": 0.853, "ep": 6}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_norain_x1", "condition": "E6：urban 首帧去雨，相机 ×1", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "26", "bf": 0.837, "ep": 9}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_norain_x2", "condition": "E6：urban 首帧去雨，相机 ×2", "dur": 300, "n": 3, "coll": 2, "b20": 2, "km": "190", "bf": 0.403, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_orig_x0p5", "condition": "E6：urban 首帧原图，相机 ×0.5", "dur": 300, "n": 3, "coll": 2, "b20": 2, "km": "97", "bf": 0.581, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_orig_x1", "condition": "E6：urban 首帧原图，相机 ×1", "dur": 300, "n": 3, "coll": 3, "b20": 3, "km": "197", "bf": 0.371, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "e6case:urban_e6_orig_x2", "condition": "E6：urban 首帧原图，相机 ×2", "dur": 300, "n": 3, "coll": 2, "b20": 2, "km": "271", "bf": 0.311, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p120e0.01", "condition": "E4a：第 120 s 给上下文 latent 加 ε=0.01 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 2, "b20": 2, "km": ">300", "bf": 0.203, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p120e0.05", "condition": "E4a：第 120 s 给上下文 latent 加 ε=0.05 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 2, "b20": 2, "km": ">300", "bf": 0.174, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p120e0.2", "condition": "E4a：第 120 s 给上下文 latent 加 ε=0.2 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 3, "b20": 3, "km": "226.0", "bf": 0.277, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p30e0.01", "condition": "E4a：第 30 s 给上下文 latent 加 ε=0.01 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 2, "b20": 2, "km": ">300", "bf": 0.251, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p30e0.05", "condition": "E4a：第 30 s 给上下文 latent 加 ε=0.05 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 2, "b20": 2, "km": ">300", "bf": 0.176, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p30e0.2", "condition": "E4a：第 30 s 给上下文 latent 加 ε=0.2 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 3, "b20": 3, "km": "239.0", "bf": 0.204, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p60e0.01", "condition": "E4a：第 60 s 给上下文 latent 加 ε=0.01 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "153.0", "bf": 0.514, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p60e0.05", "condition": "E4a：第 60 s 给上下文 latent 加 ε=0.05 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "136.5", "bf": 0.553, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "p60e0.2", "condition": "E4a：第 60 s 给上下文 latent 加 ε=0.2 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 1, "b20": 1, "km": ">300", "bf": 0.253, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "renema", "condition": "E4b：逐通道均值 / 方差重归一化（EMA 参照）", "dur": 300, "n": 15, "coll": 1, "b20": 0, "km": ">300", "bf": 0.092, "ep": 13}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "5B", "tag": "renfirst", "condition": "E4b：逐通道均值 / 方差重归一化（首块参照）", "dur": 300, "n": 15, "coll": 3, "b20": 1, "km": ">300", "bf": 0.056, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "H3-33B", "tag": "e2h3:", "condition": "E2-H3：H3 原版（sekai、urban × 8 seed）", "dur": 300, "n": 16, "coll": 6, "b20": 4, "km": ">300", "bf": 0.253, "ep": 29}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "H3-33B", "tag": "e6:", "condition": "E6：H3 在 urban 编辑首帧上（白天 / 去行人 / 去雨）", "dur": 300, "n": 6, "coll": 3, "b20": 3, "km": ">300", "bf": 0.371, "ep": 12}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "H3-33B", "tag": "prior2", "condition": "E1c：前序 chunk 2 个（默认 5）", "dur": 300, "n": 4, "coll": 0, "b20": 0, "km": ">300", "bf": 0.082, "ep": 2}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "H3-33B", "tag": "prior8", "condition": "E1c：前序 chunk 8 个", "dur": 300, "n": 4, "coll": 3, "b20": 3, "km": "144.5", "bf": 0.487, "ep": 10}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "H3-33B", "tag": "stage2-1200", "condition": "E1c：Stage2 step 1200（对比 Stage2-fix）", "dur": 300, "n": 12, "coll": 4, "b20": 3, "km": ">300", "bf": 0.176, "ep": 17}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-base", "condition": "E4a：扰动实验的未扰动对照", "dur": 300, "n": 4, "coll": 2, "b20": 2, "km": ">300", "bf": 0.655, "ep": 6}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p120e0.01", "condition": "E4a：第 120 s 给上下文 latent 加 ε=0.01 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "59.0", "bf": 0.739, "ep": 7}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p120e0.05", "condition": "E4a：第 120 s 给上下文 latent 加 ε=0.05 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 3, "b20": 3, "km": "82.0", "bf": 0.688, "ep": 5}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p120e0.2", "condition": "E4a：第 120 s 给上下文 latent 加 ε=0.2 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "59.5", "bf": 0.723, "ep": 6}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p30e0.01", "condition": "E4a：第 30 s 给上下文 latent 加 ε=0.01 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "85.5", "bf": 0.691, "ep": 8}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p30e0.05", "condition": "E4a：第 30 s 给上下文 latent 加 ε=0.05 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "58.0", "bf": 0.738, "ep": 11}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p30e0.2", "condition": "E4a：第 30 s 给上下文 latent 加 ε=0.2 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "69.0", "bf": 0.69, "ep": 10}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p60e0.01", "condition": "E4a：第 60 s 给上下文 latent 加 ε=0.01 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "59.5", "bf": 0.708, "ep": 8}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p60e0.05", "condition": "E4a：第 60 s 给上下文 latent 加 ε=0.05 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "131.0", "bf": 0.645, "ep": 6}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-p60e0.2", "condition": "E4a：第 60 s 给上下文 latent 加 ε=0.2 的噪声（与 base 逐位成对）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "81.0", "bf": 0.701, "ep": 8}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-rel", "condition": "相对 RoPE、无锚点（单次）", "dur": 300, "n": 1, "coll": 1, "b20": 1, "km": "62", "bf": 0.793, "ep": 1}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-renema", "condition": "E4b：逐通道均值 / 方差重归一化（EMA 参照）", "dur": 300, "n": 15, "coll": 15, "b20": 15, "km": "54", "bf": 0.767, "ep": 17}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k0-renfirst", "condition": "E4b：逐通道均值 / 方差重归一化（首块参照）", "dur": 300, "n": 15, "coll": 15, "b20": 15, "km": "55", "bf": 0.738, "ep": 29}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k3-rel", "condition": "E3：窗口 21，锚点 3 个 latent，相对 RoPE", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "189", "bf": 0.359, "ep": 8}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w21-k6-rel", "condition": "E3：窗口 21，锚点 6 个 latent，相对 RoPE", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.102, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w42-k3-rel", "condition": "E3：窗口 42，锚点 3 个 latent，相对 RoPE", "dur": 300, "n": 9, "coll": 6, "b20": 6, "km": "185", "bf": 0.484, "ep": 14}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w42-k6-rel", "condition": "E3：窗口 42，锚点 6 个 latent，相对 RoPE", "dur": 300, "n": 9, "coll": 4, "b20": 4, "km": ">300", "bf": 0.41, "ep": 12}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w9-k3-rel", "condition": "E3：窗口 9，锚点 3 个 latent，相对 RoPE", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.049, "ep": 4}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF", "tag": "dmd-w9-k6-rel", "condition": "E3：窗口 9，锚点 6 个 latent，相对 RoPE", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.0, "ep": 0}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF-I2V", "tag": "dmd-w21-k3", "condition": "E3：I2V，首帧 block 常驻为锚点", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.056, "ep": 3}, {"round": "E1c / E2-H3 / E3 / E4 / E6", "model": "SF-I2V", "tag": "dmd-w21-k3-rel", "condition": "E3：I2V 首帧锚点 + 相对 RoPE", "dur": 300, "n": 9, "coll": 1, "b20": 0, "km": ">300", "bf": 0.071, "ep": 4}, {"round": "M（锚点内容）", "model": "SF", "tag": "dmd-w21-k0-m1bbase", "condition": "无锚点", "dur": 300, "n": 6, "coll": 6, "b20": 6, "km": "80.0", "bf": 0.687, "ep": 12}, {"round": "M（锚点内容）", "model": "SF", "tag": "dmd-w21-k3-m1bforeign", "condition": "另一个场景的首个 block", "dur": 300, "n": 6, "coll": 2, "b20": 1, "km": ">300", "bf": 0.172, "ep": 10}, {"round": "M（锚点内容）", "model": "SF", "tag": "dmd-w21-k3-m1blate30", "condition": "30 s 时的普通 block", "dur": 300, "n": 6, "coll": 3, "b20": 3, "km": ">300", "bf": 0.312, "ep": 14}, {"round": "M（锚点内容）", "model": "SF", "tag": "dmd-w21-k3-m1bsink", "condition": "自己的首个 block 作锚点", "dur": 300, "n": 6, "coll": 0, "b20": 0, "km": ">300", "bf": 0.098, "ep": 7}, {"round": "M（锚点内容）", "model": "SF", "tag": "dmd-w21-k3-m1bvzero", "condition": "首个 block 的 key，value 置零", "dur": 300, "n": 6, "coll": 3, "b20": 3, "km": ">300", "bf": 0.227, "ep": 9}, {"round": "M（SF 修复）", "model": "SF", "tag": "dmd-w21-k0-m4spec", "condition": "频谱重归一化（逐通道均值 + 径向功率谱拉回首块）", "dur": 300, "n": 9, "coll": 2, "b20": 2, "km": ">300", "bf": 0.226, "ep": 12}, {"round": "M（SF 修复）", "model": "SF", "tag": "dmd-w21-k0-w2cren", "condition": "只钉颜色（逐通道均值 / 方差重归一化）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "74", "bf": 0.714, "ep": 17}, {"round": "M（5B 修复）", "model": "5B", "tag": "m4c5", "condition": "色度轴钳制 k=5σ", "dur": 300, "n": 15, "coll": 7, "b20": 6, "km": ">300", "bf": 0.319, "ep": 37}, {"round": "M（5B 修复）", "model": "5B", "tag": "m4c8", "condition": "色度轴钳制 k=8σ", "dur": 300, "n": 15, "coll": 10, "b20": 10, "km": "246", "bf": 0.453, "ep": 38}, {"round": "M（5B 修复）", "model": "5B", "tag": "m4crnd", "condition": "对照：随机方向钳制 k=5σ（只做 urban）", "dur": 300, "n": 5, "coll": 4, "b20": 4, "km": "136", "bf": 0.505, "ep": 6}, {"round": "H3 假设", "model": "SF", "tag": "dmd-w21-k3-h3sc", "condition": "锚点只在 commit 可见", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "33", "bf": 0.788, "ep": 28}, {"round": "H3 假设", "model": "SF", "tag": "dmd-w21-k3-h3sd0", "condition": "锚点只在 d0 可见", "dur": 300, "n": 9, "coll": 6, "b20": 5, "km": "209", "bf": 0.386, "ep": 20}, {"round": "H3 假设", "model": "SF", "tag": "dmd-w21-k3-h3sd3", "condition": "锚点只在 d3 可见", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "271", "bf": 0.234, "ep": 13}, {"round": "H3 假设", "model": "SF", "tag": "dmd-w21-k3-h3sden", "condition": "锚点在所有去噪步（d0–d3）可见，commit 不可见", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.002, "ep": 0}, {"round": "H3 假设", "model": "SF", "tag": "dmd-w21-k3-h3snone", "condition": "锚点都不可见（对照）", "dur": 300, "n": 9, "coll": 7, "b20": 7, "km": "72", "bf": 0.652, "ep": 22}, {"round": "H3 假设", "model": "SF", "tag": "dmd-w21-k0-m1a", "condition": "DMD", "dur": 120, "n": 6, "coll": 5, "b20": 4, "km": "84.5", "bf": 0.283, "ep": 6}, {"round": "H3 假设", "model": "SF", "tag": "gan-w21-k0-h3c", "condition": "GAN", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "34.5", "bf": 0.712, "ep": 6}, {"round": "H3 假设", "model": "SF", "tag": "sid-w21-k0-h3c", "condition": "SiD", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "45.5", "bf": 0.519, "ep": 8}, {"round": "H3 假设", "model": "SF", "tag": "sid_v2-w21-k0-h3c", "condition": "SiD-v2", "dur": 120, "n": 6, "coll": 3, "b20": 2, "km": ">120", "bf": 0.233, "ep": 4}, {"round": "H4 假设", "model": "SF", "tag": "dmd-w21-k0-h4v0", "condition": "标定表", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "12", "bf": 0.904, "ep": 25}, {"round": "H4 假设", "model": "SF", "tag": "dmd-w21-k0-h4vf", "condition": "各 head 相同的常数", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "6", "bf": 0.976, "ep": 9}, {"round": "H4 假设", "model": "SF", "tag": "dmd-w21-k0-h4vm", "condition": "标定表 −log3", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "64", "bf": 0.709, "ep": 33}, {"round": "H4 假设", "model": "SF", "tag": "dmd-w21-k0-h4vp", "condition": "标定表 +log3", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "6", "bf": 0.958, "ep": 17}, {"round": "第二轮", "model": "SF", "tag": "10s-w21-k0-r2ps", "condition": "10 s rollout 训练", "dur": 120, "n": 6, "coll": 5, "b20": 5, "km": "48.5", "bf": 0.482, "ep": 5}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k0-r2ps", "condition": "DMD", "dur": 120, "n": 6, "coll": 5, "b20": 4, "km": "84.5", "bf": 0.282, "ep": 6}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k3-r2ps", "condition": "DMD + 锚点", "dur": 120, "n": 6, "coll": 0, "b20": 0, "km": ">120", "bf": 0.037, "ep": 1}, {"round": "第二轮", "model": "SF", "tag": "gan-w21-k0-r2ps", "condition": "GAN", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "36.0", "bf": 0.706, "ep": 6}, {"round": "第二轮", "model": "SF", "tag": "ode_init-w21-k0-r2ps", "condition": "ODE 初始化", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "3.0", "bf": 0.915, "ep": 7}, {"round": "第二轮", "model": "SF", "tag": "sid-w21-k0-r2ps", "condition": "SiD", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "47.0", "bf": 0.525, "ep": 7}, {"round": "第二轮", "model": "SF", "tag": "sid_v2-w21-k0-r2ps", "condition": "SiD-v2", "dur": 120, "n": 6, "coll": 3, "b20": 1, "km": ">120", "bf": 0.229, "ep": 4}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k0-r2cn150", "condition": "上下文加噪 t=150", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "32.0", "bf": 0.712, "ep": 6}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k0-r2cn50", "condition": "上下文加噪 t=50", "dur": 120, "n": 6, "coll": 3, "b20": 3, "km": ">120", "bf": 0.382, "ep": 8}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k0-r2m07", "condition": "所有 head 均匀压 7%（去噪步）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "111", "bf": 0.607, "ep": 22}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k0-r2m20", "condition": "所有 head 均匀压 20%（去噪步）", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "19", "bf": 0.771, "ep": 38}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k3-r2cvz", "condition": "零 value 锚点，只在 commit 可见", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "70", "bf": 0.652, "ep": 24}, {"round": "第二轮", "model": "SF", "tag": "dmd-w21-k3-r2dvz", "condition": "零 value 锚点，只在去噪步可见（后续各轮的“锚点”参照）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.053, "ep": 5}, {"round": "第三轮", "model": "SF", "tag": "dmd-w21-k0-r3ha", "condition": "DMD d0 + SiD-v2 d1–d3", "dur": 120, "n": 6, "coll": 4, "b20": 4, "km": "94.0", "bf": 0.239, "ep": 4}, {"round": "第三轮", "model": "SF", "tag": "dmd-w21-k0-r3hc", "condition": "DMD d0–d2 + SiD-v2 d3", "dur": 120, "n": 6, "coll": 6, "b20": 6, "km": "72.0", "bf": 0.393, "ep": 6}, {"round": "第三轮", "model": "SF", "tag": "dmd-w21-k0-r3hctl", "condition": "同模型混合对照（与 DMD 逐位相同）", "dur": 120, "n": 6, "coll": 5, "b20": 4, "km": "84.5", "bf": 0.279, "ep": 6}, {"round": "第三轮", "model": "SF", "tag": "dmd-w21-k0-r3hd", "condition": "SiD-v2 d0 + DMD d1–d3（写法二，与写法一逐位相同）", "dur": 120, "n": 6, "coll": 6, "b20": 5, "km": "71.5", "bf": 0.357, "ep": 7}, {"round": "第三轮", "model": "SF", "tag": "sid_v2-w21-k0-r3hb", "condition": "SiD-v2 d0 + DMD d1–d3（写法一）", "dur": 120, "n": 6, "coll": 6, "b20": 5, "km": "71.5", "bf": 0.358, "ep": 7}, {"round": "第三轮", "model": "SF", "tag": "dmd-w21-k0-r3pr", "condition": "DMD 基线（带注意力 / key 几何探针）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "54", "bf": 0.721, "ep": 18}, {"round": "第三轮", "model": "SF", "tag": "dmd-w21-k3-r3prk3", "condition": "有锚点对照", "dur": 300, "n": 3, "coll": 0, "b20": 0, "km": ">300", "bf": 0.14, "ep": 4}, {"round": "第四、五轮", "model": "SF", "tag": "dmd-w21-k0-r4ha", "condition": "DMD d0 + SiD-v2 d1–d3（300 s 复核）", "dur": 300, "n": 9, "coll": 6, "b20": 6, "km": "253", "bf": 0.426, "ep": 19}, {"round": "第四、五轮", "model": "SF", "tag": "dmd-w21-k0-r4relnone", "condition": "相对 RoPE、无锚点", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "91", "bf": 0.695, "ep": 23}, {"round": "第四、五轮", "model": "SF", "tag": "dmd-w21-k0-r4relv0", "condition": "相对 RoPE + 虚拟 sink（标定表）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "16", "bf": 0.887, "ep": 24}, {"round": "第四、五轮", "model": "SF", "tag": "dmd-w21-k3-r4reldvz", "condition": "相对 RoPE + 零 value 锚点（去噪步可见）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "103", "bf": 0.637, "ep": 20}, {"round": "第四、五轮", "model": "SF", "tag": "sid_v2-w21-k0-r4he", "condition": "SiD-v2 d0–d2 + DMD d3", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "147", "bf": 0.503, "ep": 20}, {"round": "第四、五轮", "model": "SF", "tag": "sid_v2-w21-k0-r4sv2", "condition": "SiD-v2 全程", "dur": 300, "n": 9, "coll": 7, "b20": 5, "km": "171", "bf": 0.445, "ep": 23}, {"round": "第六轮", "model": "SF", "tag": "dmd-w21-k0-r6hg3", "condition": "去噪步静音 14.4 / 26.10 / 23.1", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "119", "bf": 0.537, "ep": 12}, {"round": "第六轮", "model": "SF", "tag": "dmd-w21-k0-r6hg3c", "condition": "静音三个锚点 head，commit 也静音", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "50", "bf": 0.782, "ep": 14}, {"round": "第六轮", "model": "SF", "tag": "dmd-w21-k0-r6hg3rel", "condition": "静音三个锚点 head，相对 RoPE", "dur": 300, "n": 9, "coll": 7, "b20": 7, "km": "74", "bf": 0.59, "ep": 11}, {"round": "第六轮", "model": "SF", "tag": "dmd-w21-k0-r6hgctl", "condition": "对照：同层另 3 个 head", "dur": 300, "n": 9, "coll": 9, "b20": 8, "km": "42", "bf": 0.726, "ep": 25}, {"round": "第七轮", "model": "SF", "tag": "dmd-w21-k0-r7tbl", "condition": "360 个 head 的常数门控（锚点平均停放表）", "dur": 300, "n": 9, "coll": 4, "b20": 4, "km": ">300", "bf": 0.344, "ep": 10}, {"round": "第七轮", "model": "SF", "tag": "dmd-w21-k0-r7tblrel", "condition": "同上，相对 RoPE", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "247", "bf": 0.41, "ep": 8}, {"round": "第八轮", "model": "SF", "tag": "dmd-w21-k0-r8top10", "condition": "只门控停放量最大的 10 个 head", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "66", "bf": 0.67, "ep": 17}, {"round": "第八轮", "model": "SF", "tag": "dmd-w21-k0-r8top30", "condition": "前 30 个 head", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "127", "bf": 0.466, "ep": 11}, {"round": "第八轮", "model": "SF", "tag": "dmd-w21-k0-r8top90", "condition": "前 90 个 head", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "174", "bf": 0.481, "ep": 10}, {"round": "第十轮", "model": "SF", "tag": "dmd-w21-k0-r10hfn", "condition": "高频处压得更少（β=−0.5）", "dur": 300, "n": 9, "coll": 5, "b20": 4, "km": "282", "bf": 0.407, "ep": 7}, {"round": "第十轮", "model": "SF", "tag": "dmd-w21-k0-r10hfp", "condition": "高频处压得更多（β=+0.5）", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "168", "bf": 0.447, "ep": 10}, {"round": "第十五轮", "model": "SF", "tag": "dmd-w21-k0-r15t087", "condition": "query ×0.87（变平）", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "43", "bf": 0.674, "ep": 16}, {"round": "第十五轮", "model": "SF", "tag": "dmd-w21-k0-r15t115", "condition": "query ×1.15（变尖）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "7", "bf": 0.967, "ep": 9}, {"round": "第十六轮", "model": "SF", "tag": "dmd-w21-k0-r16tbt", "condition": "30 s 分箱的门控表", "dur": 300, "n": 9, "coll": 3, "b20": 2, "km": ">300", "bf": 0.3, "ep": 13}, {"round": "第十六轮", "model": "SF", "tag": "dmd-w21-k0-r16tbtp", "condition": "同样的表，时间顺序打乱", "dur": 300, "n": 9, "coll": 5, "b20": 4, "km": "294", "bf": 0.357, "ep": 15}, {"round": "第十七轮", "model": "SF", "tag": "dmd-w21-k3-r17sgexact", "condition": "实时门控 m=sigmoid(lse_sink−lse_rest)，原样（≡ 零 value 锚点）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.048, "ep": 3}, {"round": "第十七轮", "model": "SF", "tag": "dmd-w21-k3-r17sgqmean", "condition": "实时门控，每个 head 取当前 block 的 query 平均", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.063, "ep": 4}, {"round": "第十七轮", "model": "SF", "tag": "dmd-w21-k3-r17sgshuffle", "condition": "实时门控，m 在 query 之间随机打乱", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.059, "ep": 3}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18base", "condition": "本轮对照：历史不改（应与 r3pr 一致）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "54", "bf": 0.702, "ep": 19}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18bb003", "condition": "历史每个 block 沿偏蓝方向 +0.003", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "86", "bf": 0.624, "ep": 16}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18bb01", "condition": "历史每个 block 沿偏蓝方向 +0.01", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "80", "bf": 0.671, "ep": 13}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18bb03", "condition": "历史每个 block 沿偏蓝方向 +0.03", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "79", "bf": 0.623, "ep": 17}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18br01", "condition": "历史每个 block 沿变亮方向 +0.01", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "78", "bf": 0.701, "ep": 19}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18br03", "condition": "历史每个 block 沿变亮方向 +0.03", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "55", "bf": 0.665, "ep": 14}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18dn012", "condition": "历史每个 block 沿自发漂移的反方向 −0.012（抵消系统偏置）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "72", "bf": 0.701, "ep": 15}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18m50", "condition": "历史的通道均值向首个 block 收缩一半（连续的对照）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "45", "bf": 0.776, "ep": 11}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18vq256", "condition": "历史逐 token 量化，码本 256", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.028, "ep": 0}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18vq4k", "condition": "历史逐 token 量化，码本 4096", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.004, "ep": 0}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18vqk4k", "condition": "历史逐 token 量化（4096），但把每个 block 的通道均值加回去", "dur": 300, "n": 9, "coll": 1, "b20": 0, "km": ">300", "bf": 0.105, "ep": 7}, {"round": "第十八轮", "model": "SF", "tag": "dmd-w21-k0-r18vqp4k", "condition": "历史按 2×2 patch 量化，码本 4096", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.034, "ep": 0}, {"round": "第十八轮（对照）", "model": "SF", "tag": "dmd-w21-k0-r18lp110", "condition": "历史做空间高斯低通 σ=1.1（失真与逐 token 量化相当，不用码本）", "dur": 300, "n": 9, "coll": 3, "b20": 2, "km": ">300", "bf": 0.423, "ep": 17}, {"round": "第十八轮（对照）", "model": "SF", "tag": "dmd-w21-k0-r18lp55", "condition": "历史做空间高斯低通 σ=0.55（失真与收缩一半相当，不用码本）", "dur": 300, "n": 9, "coll": 7, "b20": 6, "km": "257", "bf": 0.491, "ep": 32}, {"round": "第十八轮（对照）", "model": "SF", "tag": "dmd-w21-k0-r18sv50", "condition": "历史逐 token 向最近码字收缩一半（4096 个码字，仍然连续）", "dur": 300, "n": 9, "coll": 3, "b20": 2, "km": ">300", "bf": 0.141, "ep": 2}, {"round": "第十八轮（对照）", "model": "SF", "tag": "dmd-w21-k0-r18vqloo", "condition": "历史逐 token 量化，码本只用另外两个场景拟合（4096 个码字）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.041, "ep": 1}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19lp35", "condition": "历史空间低通 σ=0.35", "dur": 300, "n": 9, "coll": 5, "b20": 4, "km": "289", "bf": 0.311, "ep": 8}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19lp45", "condition": "历史空间低通 σ=0.45", "dur": 300, "n": 9, "coll": 6, "b20": 6, "km": "176", "bf": 0.435, "ep": 22}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19nz02", "condition": "历史加白噪声，相对误差 0.02", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "151", "bf": 0.579, "ep": 21}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19nz09", "condition": "历史加白噪声，相对误差 0.09", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "27", "bf": 0.83, "ep": 13}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19ordx", "condition": "Oracle：每一步的历史取自另一个 seed 的退化轨迹（本轮对照），输出不回写", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "52", "bf": 0.702, "ep": 21}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19orh", "condition": "Oracle：每一步的历史取自健康轨迹（零 value 锚点运行），输出不回写", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.051, "ep": 4}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19orhb", "condition": "Oracle：健康历史 + 色相偏移 0.1", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.051, "ep": 3}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19orhf", "condition": "Oracle：健康历史，高频幅度 ×1.2", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.057, "ep": 5}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19orhg", "condition": "Oracle：健康历史，高频幅度 ×0.8", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.048, "ep": 3}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19orhl", "condition": "Oracle：健康历史 + 亮度偏移 0.1", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.055, "ep": 4}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19psb", "condition": "对照复现（带逐 pass 统计）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "54", "bf": 0.704, "ep": 18}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19psvq", "condition": "逐 token 量化 4096 复现（带逐 pass 统计）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.005, "ep": 0}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19sp0", "condition": "历史的径向频谱完全拉回首个 block（只改历史，均值不动）", "dur": 300, "n": 9, "coll": 5, "b20": 4, "km": "284", "bf": 0.273, "ep": 16}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19sp50", "condition": "历史的径向频谱向首个 block 拉回一半", "dur": 300, "n": 9, "coll": 3, "b20": 3, "km": ">300", "bf": 0.189, "ep": 13}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19sp90", "condition": "历史的径向频谱向首个 block 拉回 10%", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "132", "bf": 0.451, "ep": 15}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19sv75", "condition": "历史逐 token 向最近码字收缩 25%（保留 75%）", "dur": 300, "n": 9, "coll": 5, "b20": 4, "km": "281", "bf": 0.283, "ep": 9}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19sv90", "condition": "历史逐 token 向最近码字收缩 10%（保留 90%）", "dur": 300, "n": 9, "coll": 9, "b20": 8, "km": "162", "bf": 0.506, "ep": 18}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19tr150", "condition": "前 150 s 用健康历史，之后正常闭环（无锚点）", "dur": 300, "n": 9, "coll": 8, "b20": 7, "km": "199", "bf": 0.313, "ep": 14}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19tr60", "condition": "前 60 s 用健康历史，之后正常闭环（无锚点）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "100", "bf": 0.583, "ep": 13}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19uq45", "condition": "历史均匀标量量化，步长 0.45（离散、无参照）", "dur": 300, "n": 9, "coll": 7, "b20": 7, "km": "74", "bf": 0.566, "ep": 20}, {"round": "第十九轮", "model": "SF", "tag": "dmd-w21-k0-r19uq90", "condition": "历史均匀标量量化，步长 0.9（离散、无参照）", "dur": 300, "n": 9, "coll": 9, "b20": 8, "km": "126", "bf": 0.534, "ep": 22}, {"round": "第十九轮（追加）", "model": "SF", "tag": "dmd-w21-k0-r19hfp", "condition": "历史的高频（半径 ≥ 12）相位打乱，幅度不变", "dur": 300, "n": 9, "coll": 9, "b20": 7, "km": "34", "bf": 0.714, "ep": 32}, {"round": "第十九轮（追加）", "model": "SF", "tag": "dmd-w21-k0-r19vqbad", "condition": "历史逐 token 量化，码本全部来自塌陷内容（4096 个码字）", "dur": 300, "n": 9, "coll": 6, "b20": 5, "km": "114", "bf": 0.477, "ep": 21}, {"round": "第十九轮（追加）", "model": "SF", "tag": "dmd-w21-k0-r19vqknn8", "condition": "历史逐 token 换成最近 8 个健康码字的加权平均（连续取值的投影）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.042, "ep": 1}, {"round": "第十九轮（追加）", "model": "SF", "tag": "dmd-w21-k0-r19vqmix", "condition": "历史逐 token 量化，码本一半健康内容、一半塌陷内容（4096 个码字）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.028, "ep": 1}, {"round": "第十九轮（600 s）", "model": "SF", "tag": "dmd-w21-k0-r19lvq4k", "condition": "600 s 长跑：历史逐 token 量化，码本 4096", "dur": 600, "n": 9, "coll": 2, "b20": 2, "km": ">600", "bf": 0.052, "ep": 3}, {"round": "第十九轮（600 s）", "model": "SF", "tag": "dmd-w21-k0-r19lvqp4k", "condition": "600 s 长跑：历史按 2×2 patch 量化，码本 4096", "dur": 600, "n": 9, "coll": 0, "b20": 0, "km": ">600", "bf": 0.022, "ep": 0}, {"round": "第十九轮（600 s）", "model": "SF", "tag": "dmd-w21-k3-r19lanc", "condition": "600 s 长跑：零 value 锚点，只在去噪步可见", "dur": 600, "n": 9, "coll": 1, "b20": 1, "km": ">600", "bf": 0.108, "ep": 5}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k0-r20gbase", "condition": "本轮对照：9 个新场景，历史不改", "dur": 300, "n": 27, "coll": 25, "b20": 25, "km": "71", "bf": 0.683, "ep": 50}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k0-r20gknn", "condition": "新场景：历史投影到最近 8 个码字的加权平均", "dur": 300, "n": 27, "coll": 2, "b20": 0, "km": ">300", "bf": 0.028, "ep": 0}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k0-r20gordx", "condition": "新场景 Oracle：历史取自下一个 seed 的对照运行，输出不回写", "dur": 300, "n": 27, "coll": 25, "b20": 25, "km": "61", "bf": 0.686, "ep": 50}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k0-r20gorh", "condition": "新场景 Oracle：历史取自同 seed 的锚点运行，输出不回写", "dur": 300, "n": 27, "coll": 0, "b20": 0, "km": ">300", "bf": 0.024, "ep": 5}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k0-r20guq", "condition": "新场景：历史均匀量化，步长 0.9", "dur": 300, "n": 27, "coll": 21, "b20": 20, "km": "60", "bf": 0.63, "ep": 69}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k0-r20gvq", "condition": "新场景：历史逐 token 量化（码本只在旧的 3 个场景上拟合）", "dur": 300, "n": 27, "coll": 1, "b20": 0, "km": ">300", "bf": 0.01, "ep": 0}, {"round": "第二十轮", "model": "SF", "tag": "dmd-w21-k3-r20ganc", "condition": "新场景：零 value 锚点，只在去噪步可见", "dur": 300, "n": 27, "coll": 0, "b20": 0, "km": ">300", "bf": 0.024, "ep": 6}, {"round": "第二十一轮", "model": "SF", "tag": "dmd-w21-k0-r21fbh12", "condition": "健康历史 + 自己输出的细节频带（半径 ≥ 12）", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "64", "bf": 0.684, "ep": 21}, {"round": "第二十一轮", "model": "SF", "tag": "dmd-w21-k0-r21fbh4", "condition": "健康历史 + 自己输出的半径 ≥ 4 频带", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "48", "bf": 0.737, "ep": 14}, {"round": "第二十一轮", "model": "SF", "tag": "dmd-w21-k0-r21fbl12", "condition": "健康历史的细节 + 自己输出的粗频带（半径 < 12，含均值）", "dur": 300, "n": 9, "coll": 6, "b20": 6, "km": "110", "bf": 0.48, "ep": 20}, {"round": "第二十一轮", "model": "SF", "tag": "dmd-w21-k0-r21fbl4", "condition": "健康历史 + 自己输出的半径 < 4 频带（含均值）", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.111, "ep": 8}, {"round": "第二十一轮", "model": "SF", "tag": "dmd-w21-k0-r21fbs12", "condition": "健康历史 + 自己输出的细节频带，相位打乱（只回写能量）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.048, "ep": 4}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21k16k", "condition": "历史逐 token 量化，字典 16384", "dur": 300, "n": 9, "coll": 1, "b20": 0, "km": ">300", "bf": 0.005, "ep": 0}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21k64k", "condition": "历史逐 token 量化，字典 65536", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.014, "ep": 0}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21kall", "condition": "历史逐 token 换成 118 万个健康 token 里最近的一个", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.02, "ep": 0}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21pq2", "condition": "分 2 组量化（每组 8 维，4096）", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.058, "ep": 2}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21pq4", "condition": "分 4 组量化（每组 4 维，4096）", "dur": 300, "n": 9, "coll": 9, "b20": 8, "km": "130", "bf": 0.488, "ep": 15}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21pq4m", "condition": "分 4 组量化（每组 4 维，256）", "dur": 300, "n": 9, "coll": 7, "b20": 6, "km": "202", "bf": 0.438, "ep": 25}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21pq4s", "condition": "分 4 组量化（每组 4 维，64），失真与逐 token 4096 相同", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "272", "bf": 0.421, "ep": 19}, {"round": "第二十一轮（码本）", "model": "SF", "tag": "dmd-w21-k0-r21pq8", "condition": "分 8 组量化（每组 2 维，256）", "dur": 300, "n": 9, "coll": 7, "b20": 6, "km": "184", "bf": 0.497, "ep": 12}, {"round": "第二十轮（H3）", "model": "H3-33B", "tag": "r20h3base", "condition": "本轮对照：有前缀，正常闭环（H20）", "dur": 300, "n": 6, "coll": 2, "b20": 2, "km": ">300", "bf": 0.249, "ep": 9}, {"round": "第二十轮（H3）", "model": "H3-33B", "tag": "r20h3nopre", "condition": "从第 6 个 chunk 起去掉前缀，正常闭环", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "54", "bf": 0.687, "ep": 29}, {"round": "第二十轮（H3）", "model": "H3-33B", "tag": "r20h3npm50", "condition": "无前缀，历史的通道均值向第 0 个 chunk 拉回一半", "dur": 300, "n": 6, "coll": 3, "b20": 3, "km": ">300", "bf": 0.29, "ep": 8}, {"round": "第二十轮（H3）", "model": "H3-33B", "tag": "r20h3nporh", "condition": "Oracle：无前缀，历史取自有前缀的供体，输出不回写", "dur": 300, "n": 8, "coll": 4, "b20": 2, "km": ">300", "bf": 0.164, "ep": 5}, {"round": "第二十轮（H3）", "model": "H3-33B", "tag": "r20h3ordx", "condition": "Oracle：有前缀，历史取自无前缀的供体，输出不回写", "dur": 300, "n": 8, "coll": 7, "b20": 7, "km": "173.0", "bf": 0.65, "ep": 29}, {"round": "第二十轮（H3）", "model": "H3-33B", "tag": "r20h3orh", "condition": "Oracle：有前缀，历史取自有前缀的供体（街景）", "dur": 300, "n": 2, "coll": 1, "b20": 1, "km": ">300", "bf": 0.545, "ep": 6}, {"round": "第二十一轮（5B）", "model": "5B", "tag": "r21w5fbm", "condition": "健康历史 + 模型自己输出的通道均值（只有整体颜色走闭环）", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.03, "ep": 0}, {"round": "第二十一轮（5B）", "model": "5B", "tag": "r21w5fbr", "condition": "模型自己的输出，通道均值换成健康历史的（整体颜色以外的都走闭环）", "dur": 300, "n": 15, "coll": 3, "b20": 1, "km": ">300", "bf": 0.066, "ep": 10}, {"round": "第二十一轮（5B）", "model": "5B", "tag": "r21w5uq", "condition": "历史均匀量化，步长 0.9（闭环）", "dur": 300, "n": 15, "coll": 15, "b20": 15, "km": "18", "bf": 0.781, "ep": 23}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5base", "condition": "本轮对照：历史不改（H20）", "dur": 300, "n": 15, "coll": 11, "b20": 10, "km": "179", "bf": 0.451, "ep": 37}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5cbn10", "condition": "历史每次写入沿崩溃颜色方向 −0.10", "dur": 300, "n": 15, "coll": 8, "b20": 7, "km": "282", "bf": 0.409, "ep": 37}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5cbp03", "condition": "历史每次写入沿崩溃颜色方向 +0.03", "dur": 300, "n": 15, "coll": 13, "b20": 13, "km": "115", "bf": 0.564, "ep": 35}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5cbp10", "condition": "历史每次写入沿崩溃颜色方向 +0.10", "dur": 300, "n": 15, "coll": 15, "b20": 15, "km": "41", "bf": 0.757, "ep": 27}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5m50", "condition": "历史的通道均值向首次写入收缩一半（只改历史）", "dur": 300, "n": 15, "coll": 3, "b20": 3, "km": ">300", "bf": 0.139, "ep": 19}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5sv50", "condition": "历史逐 token 向最近码字收缩一半", "dur": 300, "n": 15, "coll": 3, "b20": 3, "km": ">300", "bf": 0.168, "ep": 18}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5vq", "condition": "历史逐 token 量化（48 维，4096 个码字）", "dur": 300, "n": 15, "coll": 3, "b20": 2, "km": ">300", "bf": 0.121, "ep": 13}, {"round": "第十九轮（5B）", "model": "5B", "tag": "r19w5vqk", "condition": "历史逐 token 量化，但把通道均值加回去", "dur": 300, "n": 15, "coll": 15, "b20": 15, "km": "41", "bf": 0.761, "ep": 23}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogn10", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 −1.0", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.064, "ep": 9}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogn20", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 −2.0", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.069, "ep": 10}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogn3", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 −0.3", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.062, "ep": 9}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogp10", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 +1.0", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.06, "ep": 8}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogp20", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 +2.0", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.065, "ep": 10}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogp3", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 +0.3", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.061, "ep": 9}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogp40", "condition": "Oracle：健康历史 + 沿崩溃颜色方向 +4.0", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.094, "ep": 11}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ogr3", "condition": "Oracle：健康历史 + 随机颜色方向 +0.3", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.062, "ep": 8}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ohf", "condition": "Oracle：健康历史，高频幅度 ×1.2", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.063, "ep": 6}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5ordx", "condition": "Oracle：历史取自另一个 seed 的对照轨迹，输出不回写", "dur": 300, "n": 15, "coll": 11, "b20": 10, "km": "175", "bf": 0.45, "ep": 38}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5orh", "condition": "Oracle：每一步的历史取自健康轨迹（均值收缩一半的运行，另一个 seed），输出不回写", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.062, "ep": 9}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5tr150", "condition": "前 150 s 用健康历史，之后正常闭环", "dur": 300, "n": 15, "coll": 10, "b20": 9, "km": "267", "bf": 0.223, "ep": 20}, {"round": "第十九轮（5B，Oracle）", "model": "5B", "tag": "r19w5tr60", "condition": "前 60 s 用健康历史，之后正常闭环", "dur": 300, "n": 15, "coll": 10, "b20": 9, "km": "266", "bf": 0.299, "ep": 26}, {"round": "第二十二轮（训练：T1/T2）", "model": "SF", "tag": "dmd-w21-k0-r22t1v2", "condition": "T1-v2：无锚点、无 RoPE 外推；64 个可学习零 value 停放 key（step-0 闭环校准）+ 去噪步 rank-16 LoRA（232 步）", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.03, "ep": 2}, {"round": "第二十二轮（训练：T1/T2）", "model": "SF", "tag": "dmd-w21-k0-r22t2a", "condition": "T2a：非对称 VQ64 有损历史 rank-16 LoRA（训练+推理均只改历史，91 步，无锚点）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.005, "ep": 1}, {"round": "第二十二轮（训练：T1/T2）", "model": "SF", "tag": "dmd-w21-k0-r22t2b", "condition": "T2b：FramePack 风格对照（仅训练期 VQ64 有损历史，推理期干净历史，91 步，无锚点）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "29", "bf": 0.834, "ep": 11}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b1", "condition": "B1：通用外场景零 value 停放锚点（forest_path s7001，4680 key，零训练）", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.083, "ep": 9}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b2k16", "condition": "B2：通用停放锚点零训练 k-means 压缩至 16 key（带对数簇大小偏置）", "dur": 300, "n": 9, "coll": 7, "b20": 7, "km": "158", "bf": 0.606, "ep": 19}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b2k256", "condition": "B2：通用停放锚点零训练 k-means 压缩至 256 key（带对数簇大小偏置）", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "226", "bf": 0.429, "ep": 15}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b2k64", "condition": "B2：通用停放锚点零训练 k-means 压缩至 64 key（带对数簇大小偏置）", "dur": 300, "n": 9, "coll": 8, "b20": 8, "km": "63", "bf": 0.562, "ep": 15}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b3repcyc", "condition": "B3：逐 0.75 s 块标量门控回放（循环邻场景 NEXTCASE 门控，无锚点无 RoPE）", "dur": 300, "n": 9, "coll": 1, "b20": 1, "km": ">300", "bf": 0.086, "ep": 4}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b3repfp", "condition": "B3：逐 0.75 s 块标量门控回放（外场景 forest_path 门控，无锚点无 RoPE）", "dur": 300, "n": 9, "coll": 2, "b20": 2, "km": ">300", "bf": 0.186, "ep": 5}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b4d1024", "condition": "B4：通用停放锚点 RoPE 距离钳制 Δ_max=1024", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "201", "bf": 0.419, "ep": 30}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b4d256", "condition": "B4：通用停放锚点 RoPE 距离钳制 Δ_max=256", "dur": 300, "n": 9, "coll": 6, "b20": 6, "km": "220", "bf": 0.409, "ep": 8}, {"round": "第二十二轮（读口消融 B1–B4）", "model": "SF", "tag": "dmd-w21-k3-r22b4d64", "condition": "B4：通用停放锚点 RoPE 距离钳制 Δ_max=64", "dur": 300, "n": 9, "coll": 5, "b20": 4, "km": "287", "bf": 0.339, "ep": 17}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k0-r22c1a3", "condition": "C1-A3：SF 历史侧分频带规范写入（m=0.8/s=0.8/lf=0.95/mf=0.5/hf=0.2，无锚点）", "dur": 300, "n": 9, "coll": 3, "b20": 3, "km": ">300", "bf": 0.271, "ep": 12}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k0-r22c1r0", "condition": "C1：SF 历史侧规范写入（ρ=0.0，完全拉回首块统计，输出不动，无锚点）", "dur": 300, "n": 9, "coll": 2, "b20": 2, "km": ">300", "bf": 0.178, "ep": 12}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k0-r22c1r50", "condition": "C1：SF 历史侧规范写入（ρ=0.50，半拉回，输出不动，无锚点）", "dur": 300, "n": 9, "coll": 2, "b20": 2, "km": ">300", "bf": 0.197, "ep": 8}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k0-r22c1r80", "condition": "C1：SF 历史侧规范写入（ρ=0.80，温和 20% 拉回，输出不动，无锚点）", "dur": 300, "n": 9, "coll": 7, "b20": 6, "km": "135", "bf": 0.418, "ep": 18}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k0-r22c1r90", "condition": "C1：SF 历史侧规范写入（ρ=0.90，10% 拉回，输出不动，无锚点）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "97", "bf": 0.592, "ep": 25}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k0-r22c5ren50", "condition": "C5：对称重归一化对照（同时改输出+历史，ρ=0.50，无锚点）", "dur": 300, "n": 9, "coll": 4, "b20": 4, "km": ">300", "bf": 0.214, "ep": 11}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k3-r22c3b1a3", "condition": "C3：读+写组合（B1 通用外场景停放锚点 + 历史侧分频带规范写 A3）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.019, "ep": 0}, {"round": "第二十二轮（写口与组合 C1/C3/C5）", "model": "SF", "tag": "dmd-w21-k3-r22c3b1r50", "condition": "C3：读+写组合（B1 通用外场景停放锚点 + 历史侧规范写 ρ=0.50）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.008, "ep": 0}, {"round": "第二十二轮（1200 s 读+写长跑）", "model": "SF", "tag": "dmd-w21-k3-r22c3b1", "condition": "1200 s（20 分钟）长跑：B1 通用外场景零 value 停放锚点", "dur": 1200, "n": 3, "coll": 1, "b20": 1, "km": ">1200", "bf": 0.131, "ep": 11}, {"round": "第二十二轮（1200 s 读+写长跑）", "model": "SF", "tag": "dmd-w21-k3-r22c3rwa3", "condition": "1200 s（20 分钟）长跑：C3 读+写组合（B1 通用停放锚点 + 历史侧分频带规范写 A3）", "dur": 1200, "n": 3, "coll": 0, "b20": 0, "km": ">1200", "bf": 0.036, "ep": 2}, {"round": "第二十二轮（C4 外观变化 60 s）", "model": "SF", "tag": "dmd-w21-k0-r22c4base", "condition": "C4（60 s）：SF 原版基线（4 组全局亮度/色温变化场景）", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.0, "ep": 0}, {"round": "第二十二轮（C4 外观变化 60 s）", "model": "SF", "tag": "dmd-w21-k0-r22c4c1a3", "condition": "C4（60 s）：C1 历史侧分频带规范写 A3（无锚点）", "dur": 60, "n": 4, "coll": 1, "b20": 0, "km": ">60", "bf": 0.058, "ep": 0}, {"round": "第二十二轮（C4 外观变化 60 s）", "model": "SF", "tag": "dmd-w21-k0-r22c4c1r50", "condition": "C4（60 s）：C1 历史侧规范写（ρ=0.50，无锚点）", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.079, "ep": 0}, {"round": "第二十二轮（C4 外观变化 60 s）", "model": "SF", "tag": "dmd-w21-k3-r22c4b1", "condition": "C4（60 s）：B1 通用外场景停放锚点", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.054, "ep": 0}, {"round": "第二十二轮（C4 外观变化 60 s）", "model": "SF", "tag": "dmd-w21-k3-r22c4c3", "condition": "C4（60 s）：C3 读+写组合（B1 通用停放锚点 + 历史侧分频带规范写 A3）", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.0, "ep": 0}, {"round": "第二十二轮（C4 外观变化 300 s）", "model": "SF", "tag": "dmd-w21-k0-r22c4base", "condition": "C4（300 s）：SF 原版基线（4 组全局亮度/色温变化场景）", "dur": 300, "n": 4, "coll": 4, "b20": 4, "km": "66.0", "bf": 0.644, "ep": 8}, {"round": "第二十二轮（C4 外观变化 300 s）", "model": "SF", "tag": "dmd-w21-k0-r22c4c1a3", "condition": "C4（300 s）：C1 历史侧分频带规范写 A3（无锚点）", "dur": 300, "n": 4, "coll": 2, "b20": 1, "km": ">300", "bf": 0.174, "ep": 5}, {"round": "第二十二轮（C4 外观变化 300 s）", "model": "SF", "tag": "dmd-w21-k0-r22c4c1r50", "condition": "C4（300 s）：C1 历史侧规范写（ρ=0.50，无锚点）", "dur": 300, "n": 4, "coll": 2, "b20": 1, "km": ">300", "bf": 0.197, "ep": 6}, {"round": "第二十二轮（C4 外观变化 300 s）", "model": "SF", "tag": "dmd-w21-k3-r22c4b1", "condition": "C4（300 s）：B1 通用外场景停放锚点", "dur": 300, "n": 4, "coll": 0, "b20": 0, "km": ">300", "bf": 0.107, "ep": 4}, {"round": "第二十二轮（C4 外观变化 300 s）", "model": "SF", "tag": "dmd-w21-k3-r22c4c3", "condition": "C4（300 s）：C3 读+写组合（B1 通用停放锚点 + 历史侧分频带规范写 A3）", "dur": 300, "n": 4, "coll": 0, "b20": 0, "km": ">300", "bf": 0.038, "ep": 0}, {"round": "第二十二轮（5B：B5/C2）", "model": "5B", "tag": "r22w5b5c2", "condition": "B5+C2：5B 去噪步零 value sink（距离 256）+ 历史侧规范写入（ρ=0.50）", "dur": 300, "n": 9, "coll": 3, "b20": 3, "km": ">300", "bf": 0.281, "ep": 9}, {"round": "第二十二轮（5B：B5/C2）", "model": "5B", "tag": "r22w5b5d256", "condition": "B5：5B 去噪步远距零 value sink（sink=3，RoPE 距离 256）", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "150", "bf": 0.443, "ep": 17}, {"round": "第二十二轮（5B：B5/C2）", "model": "5B", "tag": "r22w5b5d64", "condition": "B5：5B 去噪步远距零 value sink（sink=3，RoPE 距离 64）", "dur": 300, "n": 9, "coll": 5, "b20": 5, "km": "166", "bf": 0.46, "ep": 13}, {"round": "第二十二轮（5B：B5/C2）", "model": "5B", "tag": "r22w5c2r0", "condition": "C2：5B 历史侧通道均值+对数标准差规范写入（ρ=0.0，完全拉回基线统计，零训练无锚点）", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.058, "ep": 5}, {"round": "第二十二轮（5B：B5/C2）", "model": "5B", "tag": "r22w5c2r50", "condition": "C2：5B 历史侧通道均值+对数标准差规范写入（ρ=0.50，半拉回，零训练无锚点）", "dur": 300, "n": 15, "coll": 0, "b20": 0, "km": ">300", "bf": 0.059, "ep": 7}, {"round": "第二十二轮（5B：B5/C2）", "model": "5B", "tag": "r22w5c2r80", "condition": "C2：5B 历史侧通道均值+对数标准差规范写入（ρ=0.80，温和 20% 拉回，零训练无锚点）", "dur": 300, "n": 15, "coll": 1, "b20": 0, "km": ">300", "bf": 0.052, "ep": 7}, {"round": "第二十二轮（周期脉冲 F2：300 s）", "model": "SF", "tag": "dmd-w21-k0-r22b3loop30k0", "condition": "F2（300 s）：30 s 循环外场景 B3 标量门控回放（SF_SINK=0 纯无 sink 对照 + period=40 块）", "dur": 300, "n": 9, "coll": 6, "b20": 5, "km": "274", "bf": 0.245, "ep": 9}, {"round": "第二十二轮（周期脉冲 F2：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22b3loop30", "condition": "F2（300 s）：30 s 循环外场景 B3 标量门控回放（SF_SINK=3 屏蔽去噪步 + period=40 块）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.1, "ep": 6}, {"round": "第二十二轮（周期脉冲 F2：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22cycrope", "condition": "F2（300 s）：通用零 value 停放锚点 + 有限周期 RoPE 扫频（Δ ∈ [18, 180]，零 RoPE 外推）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.064, "ep": 5}, {"round": "第二十二轮（周期脉冲 F2：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22cycrope120", "condition": "F2（300 s）：通用零 value 停放锚点 + 有限周期 RoPE 扫频（Δ ∈ [18, 120]，零 RoPE 外推）", "dur": 300, "n": 9, "coll": 2, "b20": 0, "km": ">300", "bf": 0.025, "ep": 2}, {"round": "第二十二轮（周期脉冲 F2：600 s）", "model": "SF", "tag": "dmd-w21-k3-r22b3loop30", "condition": "F2（600 s 长跑）：30 s 循环外场景 B3 标量门控回放（SF_SINK=3 屏蔽去噪步 + period=40 块）", "dur": 600, "n": 3, "coll": 2, "b20": 2, "km": "298", "bf": 0.413, "ep": 8}, {"round": "第二十二轮（周期脉冲 F2：600 s）", "model": "SF", "tag": "dmd-w21-k3-r22cycrope", "condition": "F2（600 s 长跑）：通用零 value 停放锚点 + 有限周期 RoPE 扫频（Δ ∈ [18, 180]）", "dur": 600, "n": 3, "coll": 1, "b20": 1, "km": ">600", "bf": 0.131, "ep": 4}, {"round": "第二十二轮（训练续训 F1：T1-v3）", "model": "SF", "tag": "dmd-w21-k0-r22t1v3", "condition": "T1-v3（mech3 300 s）：无锚点、无 RoPE 外推；64 可学习零 value 停放 key + rank-16 LoRA 续训至累计 403 步（224 提示词）", "dur": 300, "n": 9, "coll": 2, "b20": 2, "km": ">300", "bf": 0.106, "ep": 5}, {"round": "第二十二轮（训练续训 F1：T1-v3）", "model": "SF", "tag": "dmd-w21-k0-r22t1v3ood", "condition": "T1-v3（OOD6 300 s）：同上（累计 403 步，零锚点）在 6 个未见新场景泛化测试", "dur": 300, "n": 6, "coll": 0, "b20": 0, "km": ">300", "bf": 0.029, "ep": 2}, {"round": "第二十二轮（T1-v3 外观变化 C4：60 s）", "model": "SF", "tag": "dmd-w21-k0-r22t1v3c4", "condition": "T1-v3（C4 60 s）：同上（累计 403 步，零锚点）在 4 个合法外观/光照变化场景测试", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.004, "ep": 0}, {"round": "第二十二轮（OOD9 泛化复核：C3 / B3-Loop+A3）", "model": "SF", "tag": "dmd-w21-k0-r22oodb3loopa3", "condition": "OOD9（27 次）：纯无锚点/无 RoPE 外推 B3-Loop30（30 s 外场景循环门控）+ 历史侧分频带规范写 A3（零训练）", "dur": 300, "n": 27, "coll": 1, "b20": 1, "km": ">300", "bf": 0.035, "ep": 4}, {"round": "第二十二轮（OOD9 泛化复核：C3 / B3-Loop+A3）", "model": "SF", "tag": "dmd-w21-k3-r22oodc3a3", "condition": "OOD9（27 次）：C3 读+写组合（通用外场景停放锚点 B1 + 历史侧分频带规范写 A3，零训练）", "dur": 300, "n": 27, "coll": 0, "b20": 0, "km": ">300", "bf": 0.029, "ep": 5}, {"round": "第二十二轮（训练：T2-CanonA3）", "model": "SF", "tag": "dmd-w21-k0-r22t2ca3", "condition": "T2-CanonA3（推理加规范历史）：非对称 canon_a3 有损历史 rank-16 LoRA（196 步，无锚点）", "dur": 300, "n": 9, "coll": 8, "b20": 6, "km": "135", "bf": 0.547, "ep": 25}, {"round": "第二十二轮（训练：T2-CanonA3）", "model": "SF", "tag": "dmd-w21-k0-r22t2ca3b", "condition": "T2b-CanonA3（FramePack 风格干净历史对照）：仅训练期 canon_a3 历史、推理期干净历史（196 步，无锚点）", "dur": 300, "n": 9, "coll": 9, "b20": 9, "km": "6", "bf": 0.977, "ep": 9}, {"round": "第二十二轮（T1-v2 OOD9 泛化复核）", "model": "SF", "tag": "dmd-w21-k0-r22t1v2ood", "condition": "T1-v2（OOD9 27 次）：64 可学习零 value 停放 key + 去噪步 LoRA（232 步，无锚点无 RoPE 外推无写钳制）", "dur": 300, "n": 27, "coll": 0, "b20": 0, "km": ">300", "bf": 0.01, "ep": 1}, {"round": "第二十二轮（T1-v2 外观变化 C4：300 s）", "model": "SF", "tag": "dmd-w21-k0-r22t1v2c4", "condition": "T1-v2（C4 300 s）：同上在 4 组全局亮度/色温变化场景 300 s 压力测试", "dur": 300, "n": 4, "coll": 1, "b20": 1, "km": ">300", "bf": 0.217, "ep": 4}, {"round": "第二十二轮（T1-v2 600 s 长跑）", "model": "SF", "tag": "dmd-w21-k0-r22t1v2600", "condition": "T1-v2（600 s 长跑）：同上（无锚点无 RoPE 外推）在 mech3 上拉长至 600 s", "dur": 600, "n": 3, "coll": 1, "b20": 1, "km": ">600", "bf": 0.236, "ep": 8}, {"round": "第二十二轮（无外推读+写组合与窗口隔离：300 s）", "model": "SF", "tag": "dmd-w18-k0-r22b3loop30w18", "condition": "Pack 6（300 s 因果隔离）：w18 / SF_SINK=0 + 30 s 循环外场景 B3 门控（隔离 15 帧 vs 18 帧历史窗口增益阈值）", "dur": 300, "n": 9, "coll": 2, "b20": 1, "km": ">300", "bf": 0.098, "ep": 5}, {"round": "第二十二轮（无外推读+写组合与窗口隔离：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22b3la3", "condition": "Pack 6（300 s）：30 s 外场景循环门控 B3-Loop30（k3, SINK_STEPS=none）+ 历史侧分频带规范写 A3（零训练、零锚点、零 RoPE 外推）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.01, "ep": 0}, {"round": "第二十二轮（无外推读+写组合与窗口隔离：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22cyca3", "condition": "Pack 6（300 s）：Cyclic-RoPE 18:180 + 历史侧分频带规范写 A3（零训练、零自有锚点、零 RoPE 外推）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.013, "ep": 0}, {"round": "第二十二轮（无外推读+写组合：1200 s）", "model": "SF", "tag": "dmd-w21-k3-r22b3la3", "condition": "Pack 6（1200 s = 20 分钟长跑）：B3-Loop30 + A3（零锚点、零 RoPE 外推）", "dur": 1200, "n": 3, "coll": 0, "b20": 0, "km": ">1200", "bf": 0.021, "ep": 1}, {"round": "第二十二轮（无外推读+写组合：1200 s）", "model": "SF", "tag": "dmd-w21-k3-r22cyca3", "condition": "Pack 6（1200 s = 20 分钟长跑）：Cyclic-RoPE 18:180 + A3（26.7 周期，零 RoPE 外推）", "dur": 1200, "n": 3, "coll": 0, "b20": 0, "km": ">1200", "bf": 0.06, "ep": 5}, {"round": "第二十二轮（Cyclic-RoPE+A3 外观变化 C4：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22cyca3c4", "condition": "Pack 6（C4 300 s）：Cyclic-RoPE 18:180 + A3 在 4 组全局亮度/色温变化场景 300 s 压力测试", "dur": 300, "n": 4, "coll": 0, "b20": 0, "km": ">300", "bf": 0.052, "ep": 1}, {"round": "第二十二轮（OOD9 Cyclic-RoPE+A3 与 k0+A3 2×2 复核）", "model": "SF", "tag": "dmd-w21-k0-r22b3loop30k0a3", "condition": "Pack 8（mech3 2×2）：SF_SINK=0 + 30 s 循环外场景 B3 门控 + A3 规范写（验证 A3 挽救 w21/k0 窗口失稳）", "dur": 300, "n": 9, "coll": 0, "b20": 0, "km": ">300", "bf": 0.033, "ep": 0}, {"round": "第二十二轮（OOD9 Cyclic-RoPE+A3 与 k0+A3 2×2 复核）", "model": "SF", "tag": "dmd-w21-k3-r22oodcyca3", "condition": "Pack 8（OOD9 27 次）：Cyclic-RoPE 18:180 + A3（零训练、零自有锚点、零 RoPE 外推）在 9 个未见新场景复核", "dur": 300, "n": 27, "coll": 1, "b20": 0, "km": ">300", "bf": 0.017, "ep": 2}, {"round": "第二十二轮（Pack 8 外观变化 C4：60 s）", "model": "SF", "tag": "dmd-w21-k3-r22c4b3la3", "condition": "Pack 8（C4 60 s）：B3-Loop30 + A3（零锚点无 RoPE 外推）在 4 组外观变化场景测试", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.004, "ep": 0}, {"round": "第二十二轮（Pack 8 外观变化 C4：60 s）", "model": "SF", "tag": "dmd-w21-k3-r22cyca3c4", "condition": "Pack 8（C4 60 s）：Cyclic-RoPE 18:180 + A3 在 4 组外观变化场景测试", "dur": 60, "n": 4, "coll": 0, "b20": 0, "km": ">60", "bf": 0.0, "ep": 0}, {"round": "第二十二轮（B3-Loop30+A3 外观变化 C4：300 s）", "model": "SF", "tag": "dmd-w21-k3-r22c4b3la3", "condition": "Pack 8（C4 300 s）：B3-Loop30 + A3（零锚点无 RoPE 外推）在 4 组全局亮度/色温变化场景 300 s 压力测试", "dur": 300, "n": 4, "coll": 0, "b20": 0, "km": ">300", "bf": 0.008, "ep": 0}, {"round": "第二十二轮（5B 2×2 消融：仅标准差收缩 std-only）", "model": "5B", "tag": "r22w5c2std50", "condition": "Pack 9（5B 仅标准差消融）：DRIFT_HIST=canon:m=1.0:s=0.5（仅半拉回对数标准差、不拉均值，补齐 2×2 消融）", "dur": 300, "n": 15, "coll": 10, "b20": 9, "km": "208", "bf": 0.498, "ep": 29}, {"round": "第二十二轮（5B C2_r50 600 s 长跑：7 场景 19 次）", "model": "5B", "tag": "r22w5c2r50", "condition": "Pack 9（5B 600 s = 10 分钟长跑）：C2_r50（m=0.5, s=0.5）跨 7 个场景共 19 次 600 s 验证（15×w5 + 4 未见场景）", "dur": 600, "n": 19, "coll": 0, "b20": 0, "km": ">600", "bf": 0.067, "ep": 18}];
 let ldModel = 'ALL', ldQ = '', ldSort = { col: null, dir: 'asc' };
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderLD() {
   let rows = LD_DATA.filter(r => {
     if (ldModel !== 'ALL' && r.model !== ldModel) return false;
     if (!ldQ) return true;
-    const hay = (r.round + ' ' + r.model + ' ' + r.tag + ' ' + r.condition + ' ' + r.dur).toLowerCase();
-    return hay.includes(ldQ);
+    return (r.round + ' ' + r.model + ' ' + r.tag + ' ' + r.condition + ' ' + r.dur).toLowerCase().includes(ldQ);
   });
   if (ldSort.col) {
     const k = ldSort.col;
-    rows = [...rows].sort((a, b) => {
-      const va = a[k], vb = b[k];
-      if (typeof va === 'number') return ldSort.dir === 'asc' ? va - vb : vb - va;
-      return ldSort.dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
-    });
+    rows = [...rows].sort((a, b) => typeof a[k] === 'number'
+      ? (ldSort.dir === 'asc' ? a[k] - b[k] : b[k] - a[k])
+      : (ldSort.dir === 'asc' ? String(a[k]).localeCompare(String(b[k])) : String(b[k]).localeCompare(String(a[k]))));
   }
   const sumN = rows.reduce((s, r) => s + r.n, 0);
   document.getElementById('ld-count').textContent = `显示 ${rows.length} 组 / ${sumN.toLocaleString()} 次运行`;
   document.getElementById('ld-tbody').innerHTML = rows.map(r => {
     const rate = r.n > 0 ? r.coll / r.n : 0;
-    const bcls = r.coll === 0 ? 'b-good' : (rate <= 0.15 ? 'b-acc' : (rate <= 0.45 ? 'b-warn' : 'b-bad'));
+    const bcls = r.coll === 0 ? 'b-good' : (rate <= 0.15 ? 'b-blue' : (rate <= 0.45 ? 'b-warn' : 'b-bad'));
     return `<tr>
-      <td style="white-space:nowrap">${esc(r.round)}</td>
-      <td style="white-space:nowrap">${esc(r.model)}</td>
-      <td><code>${esc(r.tag)}</code></td>
-      <td>${esc(r.condition)}</td>
-      <td class="num">${r.dur}</td>
-      <td class="num">${r.n}</td>
+      <td>${esc(r.round)}</td><td style="white-space:nowrap">${esc(r.model)}</td>
+      <td><code>${esc(r.tag)}</code></td><td>${esc(r.condition)}</td>
+      <td class="num">${r.dur}</td><td class="num">${r.n}</td>
       <td><span class="badge ${bcls}">${r.coll}/${r.n}</span></td>
-      <td class="num">${r.b20}</td>
-      <td class="num">${esc(r.km)}</td>
-      <td class="num">${r.bf.toFixed(3)}</td>
-      <td class="num">${r.ep}</td>
+      <td class="num">${r.b20}</td><td class="num">${esc(r.km)}</td>
+      <td class="num">${r.bf.toFixed(3)}</td><td class="num">${r.ep}</td>
     </tr>`;
   }).join('');
   document.querySelectorAll('#ld-table th').forEach(th => {
@@ -423,26 +489,17 @@ function renderLD() {
     if (th.dataset.col === ldSort.col) th.classList.add(ldSort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
   });
 }
-document.querySelectorAll('.pill[data-model]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.pill[data-model]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    ldModel = btn.dataset.model;
-    renderLD();
-  });
-});
-document.getElementById('ld-search').addEventListener('input', e => {
-  ldQ = e.target.value.trim().toLowerCase();
+document.querySelectorAll('.pill[data-model]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.pill[data-model]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); ldModel = btn.dataset.model; renderLD();
+}));
+document.getElementById('ld-search').addEventListener('input', e => { ldQ = e.target.value.trim().toLowerCase(); renderLD(); });
+document.querySelectorAll('#ld-table th[data-col]').forEach(th => th.addEventListener('click', () => {
+  const c = th.dataset.col;
+  if (ldSort.col === c) ldSort.dir = ldSort.dir === 'asc' ? 'desc' : 'asc';
+  else ldSort = { col: c, dir: ['dur','n','coll','bf','ep'].includes(c) ? 'desc' : 'asc' };
   renderLD();
-});
-document.querySelectorAll('#ld-table th[data-col]').forEach(th => {
-  th.addEventListener('click', () => {
-    const c = th.dataset.col;
-    if (ldSort.col === c) ldSort.dir = ldSort.dir === 'asc' ? 'desc' : 'asc';
-    else ldSort = { col: c, dir: ['dur','n','coll','bf','ep'].includes(c) ? 'desc' : 'asc' };
-    renderLD();
-  });
-});
+}));
 renderLD();
 </script>
 

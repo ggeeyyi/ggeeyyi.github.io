@@ -6,57 +6,55 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>R22 机理诊断报告 · Anti-Error-Accumulation</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b5bdb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232563eb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root {
-  --bg: #F4F6F8;
+  --bg: #F6F7F9;
   --surface: #FFFFFF;
-  --surface-2: #EBF0F4;
-  --ink: #131E29;
-  --ink-2: #41505E;
-  --ink-3: #617181;
-  --line: #D6DFE7;
-  --line-2: #BCC8D3;
-  --accent: #3B5BDB;
-  --accent-tint: #EDF2FF;
-  --teal: #0CA678;
-  --teal-tint: #E6FCF5;
-  --amber: #D9480F;
-  --amber-tint: #FFF4E6;
-  --purple: #6741D9;
-  --purple-tint: #F3F0FF;
-  --danger: #C92A2A;
-  --danger-tint: #FFF5F5;
+  --surface-2: #EEF1F5;
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #6B7280;
+  --line: #E2E8F0;
+  --line-2: #CBD5E1;
+  --blue: #2563EB;    --blue-tint: #EFF6FF;
+  --teal: #0D9488;    --teal-tint: #F0FDFA;
+  --amber: #D97706;   --amber-tint: #FFFBEB;
+  --purple: #7C3AED;  --purple-tint: #F5F3FF;
+  --red: #DC2626;     --red-tint: #FEF2F2;
   --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
-    --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
-    --line: #2C3744; --line-2: #3F4E5F;
-    --accent: #748FFC; --accent-tint: #1B2444;
-    --teal: #38D9A9; --teal-tint: #10322A;
-    --amber: #FF922B; --amber-tint: #382312;
-    --purple: #B197FC; --purple-tint: #281E44;
-    --danger: #FF6B6B; --danger-tint: #3A191B;
+    --bg: #0B1117; --surface: #131B24; --surface-2: #1C2632;
+    --ink: #F1F5F9; --ink-2: #CBD5E1; --ink-3: #94A3B8;
+    --line: #243040; --line-2: #334155;
+    --blue: #60A5FA;   --blue-tint: #172554;
+    --teal: #2DD4BF;   --teal-tint: #134E4A;
+    --amber: #FBBF24;  --amber-tint: #451A03;
+    --purple: #A78BFA; --purple-tint: #2E1065;
+    --red: #F87171;    --red-tint: #450A0A;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
-  --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
-  --line: #2C3744; --line-2: #3F4E5F;
-  --accent: #748FFC; --accent-tint: #1B2444;
-  --teal: #38D9A9; --teal-tint: #10322A;
-  --amber: #FF922B; --amber-tint: #382312;
-  --purple: #B197FC; --purple-tint: #281E44;
-  --danger: #FF6B6B; --danger-tint: #3A191B;
+  --bg: #0B1117; --surface: #131B24; --surface-2: #1C2632;
+  --ink: #F1F5F9; --ink-2: #CBD5E1; --ink-3: #94A3B8;
+  --line: #243040; --line-2: #334155;
+  --blue: #60A5FA;   --blue-tint: #172554;
+  --teal: #2DD4BF;   --teal-tint: #134E4A;
+  --amber: #FBBF24;  --amber-tint: #451A03;
+  --purple: #A78BFA; --purple-tint: #2E1065;
+  --red: #F87171;    --red-tint: #450A0A;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -66,10 +64,10 @@ body {
   font-family: var(--font-body); font-size: 15.5px; line-height: 1.72;
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 code, .mono { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
-code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 4px; }
+code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 5px; }
 pre {
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55;
@@ -78,113 +76,164 @@ pre code { background: none; padding: 0; }
 img { max-width: 100%; height: auto; display: block; }
 .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 0.88em; }
 
-/* Top bar */
+/* Topbar */
 .topbar {
-  position: sticky; top: 0; z-index: 40;
+  position: sticky; top: 0; z-index: 50;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .topbar-in {
   max-width: 1220px; margin: 0 auto; padding: 10px 20px;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .brand-link {
   font-family: var(--font-display); font-weight: 700; font-size: 15.5px; color: var(--ink);
-  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
 }
-.brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
-.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.brand-dot {
+  width: 11px; height: 11px; border-radius: 3px;
+  background: linear-gradient(135deg, var(--blue), var(--teal)); display: inline-block;
+}
+.nav-links { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .nav-links a {
   padding: 5px 10px; border-radius: 7px; font-size: 13.5px; font-weight: 500;
-  color: var(--ink-2); text-decoration: none;
+  color: var(--ink-2); text-decoration: none; transition: background 0.12s, color 0.12s;
 }
-.nav-links a:hover, .nav-links a.active { background: var(--accent-tint); color: var(--accent); }
+.nav-links a:hover, .nav-links a.active { background: var(--blue-tint); color: var(--blue); }
 .theme-btn {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
   border-radius: 7px; padding: 5px 10px; font-size: 12.5px; cursor: pointer;
 }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.theme-btn:hover { border-color: var(--blue); color: var(--blue); }
 
-.wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+/* Chapter subnav (sticky on index) */
+.subnav {
+  position: sticky; top: 49px; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.subnav-in {
+  max-width: 1140px; margin: 0 auto; padding: 7px 20px;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.subnav-in::-webkit-scrollbar { display: none; }
+.subnav a {
+  white-space: nowrap; font-size: 12.8px; font-weight: 500; color: var(--ink-3);
+  padding: 4px 10px; border-radius: 999px; text-decoration: none;
+  border: 1px solid transparent; transition: all 0.12s;
+}
+.subnav a:hover { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.subnav a.cur { color: var(--blue); background: var(--blue-tint); border-color: color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 26px 20px 72px; }
 
 /* Hero */
 .hero {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 32px 32px 28px; margin-bottom: 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 34px 34px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
 }
-.eyebrow {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 10px;
+.hero::after {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--purple));
 }
-.eyebrow span {
-  background: var(--accent-tint); padding: 2px 9px; border-radius: 999px;
-}
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; }
+.eyebrow span { background: var(--blue-tint); color: var(--blue); padding: 3px 10px; border-radius: 999px; }
 .eyebrow .ok { background: var(--teal-tint); color: var(--teal); }
 .hero h1 {
-  font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px);
-  line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 12px;
+  font-family: var(--font-display); font-size: clamp(26px, 3.8vw, 39px);
+  line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px;
 }
-.hero .lead { color: var(--ink-2); font-size: 16px; max-width: 920px; margin: 0 0 22px; }
+.hero .lead { color: var(--ink-2); font-size: 15.8px; max-width: 940px; margin: 0 0 22px; }
 
-.kpis {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
-}
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .kpi {
   background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
 }
-.kpi b {
-  display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15;
-  color: var(--ink); font-variant-numeric: tabular-nums;
-}
+.kpi b { display: block; font-family: var(--font-display); font-size: clamp(18px, 1.85vw, 21.5px); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi.good b { color: var(--teal); }
-.kpi.acc b { color: var(--accent); }
-.kpi span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+.kpi.blue b { color: var(--blue); }
+.kpi.purp b { color: var(--purple); }
+.kpi span { display: block; font-size: 12.4px; color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
 
-/* Portal cards */
-.portals {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
-  margin-bottom: 28px;
+/* Quick roadmap strip */
+.story-arc {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+  margin-bottom: 24px;
 }
-.portal {
-  display: block; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 12px; padding: 16px 18px; color: inherit; text-decoration: none;
+.arc-step {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 13px 15px; text-decoration: none; color: inherit; box-shadow: var(--shadow);
   transition: border-color 0.15s, transform 0.15s;
 }
-.portal:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
-.portal .tag {
-  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
-  border-radius: 999px; background: var(--accent-tint); color: var(--accent); margin-bottom: 8px;
-}
-.portal h3 { font-family: var(--font-display); font-size: 16.5px; margin: 0 0 6px; color: var(--ink); }
-.portal p { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+.arc-step:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+.arc-step .no { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--blue); }
+.arc-step h3 { font-family: var(--font-display); font-size: 15px; margin: 3px 0 4px; color: var(--ink); }
+.arc-step p { font-size: 12.8px; color: var(--ink-3); margin: 0; line-height: 1.48; }
 
 /* Sections */
 .sec {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 28px 28px 26px; margin-bottom: 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 30px 30px 28px; margin-bottom: 24px; box-shadow: var(--shadow);
+  scroll-margin-top: 106px;
 }
-.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.05em; }
-.sec h2 { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); margin: 4px 0 6px; }
-.sec .sub { color: var(--ink-2); font-size: 14.5px; margin: 0; }
-.sec h3 { font-family: var(--font-display); font-size: 17px; margin: 20px 0 8px; }
+.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--blue); font-weight: 700; letter-spacing: 0.06em; }
+.sec h2 { font-family: var(--font-display); font-size: clamp(21px, 2.5vw, 27px); margin: 5px 0 8px; line-height: 1.25; }
+.takeaway {
+  background: var(--blue-tint); border-left: 4px solid var(--blue);
+  padding: 11px 15px; border-radius: 0 10px 10px 0; font-size: 14.8px; color: var(--ink); margin: 10px 0 0;
+}
+.takeaway.good { background: var(--teal-tint); border-color: var(--teal); }
+.takeaway.warn { background: var(--amber-tint); border-color: var(--amber); }
 
-/* Cards / Callouts */
-.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0; }
-.cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.sec h3 { font-family: var(--font-display); font-size: 17.5px; margin: 24px 0 10px; display: flex; align-items: center; gap: 8px; }
+.q-badge {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+  border-radius: 6px; background: var(--blue-tint); color: var(--blue);
+}
+
+/* Grids & Cards */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
 .card {
-  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px;
 }
+.card.t-blue { border-top: 3px solid var(--blue); }
+.card.t-teal { border-top: 3px solid var(--teal); }
+.card.t-amber { border-top: 3px solid var(--amber); }
+.card.t-purp { border-top: 3px solid var(--purple); }
+.card.t-red { border-top: 3px solid var(--red); }
 .card h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 8px; }
-.card p { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
+.card p { font-size: 13.8px; color: var(--ink-2); margin: 0 0 7px; line-height: 1.6; }
 .card p:last-child { margin-bottom: 0; }
-.callout {
-  border-left: 4px solid var(--accent); background: var(--accent-tint);
-  padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14.5px;
+
+/* Chart frames */
+.chart-box {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 18px 14px; margin: 14px 0; position: relative;
 }
-.callout.good { border-color: var(--teal); background: var(--teal-tint); }
-.callout.warn { border-color: var(--amber); background: var(--amber-tint); }
+.chart-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin: 0 0 3px; color: var(--ink); }
+.chart-sub { font-size: 12.8px; color: var(--ink-3); margin: 0 0 12px; }
+.chart-note { font-size: 12.8px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.55; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin-top: 10px; font-size: 12.2px; color: var(--ink-2); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.svg-wrap { width: 100%; overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-2);
+  border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); max-width: 300px;
+}
+.tip.show { opacity: 1; }
+.tip b { font-family: var(--font-mono); font-size: 12px; display: block; margin-bottom: 4px; color: var(--blue); }
 
 /* Badges */
 .badge {
@@ -192,67 +241,93 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 2px 7px; border-radius: 6px; white-space: nowrap;
 }
 .b-good { background: var(--teal-tint); color: var(--teal); }
-.b-acc { background: var(--accent-tint); color: var(--accent); }
+.b-blue { background: var(--blue-tint); color: var(--blue); }
 .b-warn { background: var(--amber-tint); color: var(--amber); }
-.b-bad { background: var(--danger-tint); color: var(--danger); }
+.b-bad { background: var(--red-tint); color: var(--red); }
 .b-purp { background: var(--purple-tint); color: var(--purple); }
 
 /* Tables */
-.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; }
-table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 11px; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.4px; background: var(--surface); }
 table.data-tbl th, table.data-tbl td {
   padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle;
 }
 table.data-tbl thead th {
-  background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--ink-2);
+  background: var(--surface-2); font-weight: 600; font-size: 12.3px; color: var(--ink-2);
   white-space: nowrap; position: sticky; top: 0;
 }
-table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-tint) 45%, transparent); }
-table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 65%, transparent); }
+table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--blue-tint) 55%, transparent); }
+table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 75%, transparent); }
 table.data-tbl tbody tr:last-child td { border-bottom: none; }
 table.sortable th { cursor: pointer; user-select: none; }
-table.sortable th:hover { color: var(--accent); }
+table.sortable th:hover { color: var(--blue); }
 table.sortable th.sort-asc::after { content: " ▲"; font-size: 10px; }
 table.sortable th.sort-desc::after { content: " ▼"; font-size: 10px; }
+#vb-table { font-size: 12.6px; }
+#vb-table th, #vb-table td { padding: 7px 8px; white-space: nowrap; }
+#vb-table td:first-child code, #ld-table td:nth-child(3) code { overflow-wrap: normal; white-space: nowrap; font-size: 11.8px; }
+#ld-table { font-size: 12.6px; }
+#ld-table th, #ld-table td { padding: 7px 8px; }
+#ld-table td:nth-child(1) { max-width: 145px; font-size: 12px; }
+#ld-table td:nth-child(4) { min-width: 220px; max-width: 340px; font-size: 12.2px; }
 
-/* Filter controls */
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+/* Controls & Tabs */
+.controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 10px 0 12px; }
 .pill {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
   padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 500;
+  transition: all 0.12s;
 }
-.pill.active, .pill:hover { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+.pill.active, .pill:hover { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+.pill.teal.active { border-color: var(--teal); background: var(--teal-tint); color: var(--teal); }
 .search-in {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   border-radius: 8px; padding: 6px 12px; font-size: 13.5px; min-width: 220px;
 }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
 
 /* Figures & Lightbox */
 figure.fig-card, figure.md-fig {
-  margin: 16px 0; background: var(--bg); border: 1px solid var(--line);
+  margin: 12px 0; background: var(--bg); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px; overflow: hidden;
 }
 figure.fig-card img, figure.md-fig img {
   border-radius: 8px; width: 100%; background: #fff; cursor: zoom-in;
 }
 figure.fig-card figcaption, figure.md-fig figcaption {
-  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.5;
+  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.55;
 }
 figure.fig-card figcaption b { color: var(--ink); }
-.fig-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
-
 .lightbox {
-  position: fixed; inset: 0; z-index: 100; background: rgba(10, 14, 20, 0.9);
-  display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+  position: fixed; inset: 0; z-index: 120; background: rgba(8, 12, 18, 0.92);
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; cursor: zoom-out; gap: 10px;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.lightbox img { max-width: 96vw; max-height: 86vh; border-radius: 8px; background: #fff; box-shadow: 0 24px 64px rgba(0,0,0,0.65); }
+.lightbox-cap { color: #E2E8F0; font-size: 13.5px; max-width: 900px; text-align: center; }
+
+/* Portal cards */
+.portals { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+.portal {
+  display: block; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 15px 17px; color: inherit; text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.portal:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+.portal .tag {
+  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
+  border-radius: 999px; background: var(--blue-tint); color: var(--blue); margin-bottom: 7px;
+}
+.portal h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 5px; color: var(--ink); }
+.portal p { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.5; }
 
 /* Doc reader layout */
 .doc-shell { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
 .doc-toc {
   position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
 }
 .doc-toc h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 8px; }
 .doc-toc a {
@@ -260,21 +335,19 @@ figure.fig-card figcaption b { color: var(--ink); }
   line-height: 1.4; text-decoration: none;
 }
 .doc-toc a.lvl3 { padding-left: 16px; font-size: 12.2px; color: var(--ink-3); }
-.doc-toc a:hover { background: var(--accent-tint); color: var(--accent); }
+.doc-toc a:hover { background: var(--blue-tint); color: var(--blue); }
 .doc-body {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px;
-  min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px; min-width: 0;
 }
-.doc-body h1 { font-family: var(--font-display); font-size: 28px; margin: 0 0 14px; }
-.doc-body h2 { font-family: var(--font-display); font-size: 22px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-.doc-body h3 { font-family: var(--font-display); font-size: 17px; margin: 22px 0 8px; }
-.doc-body h4 { font-size: 15px; margin: 16px 0 6px; }
+.doc-body h1 { font-family: var(--font-display); font-size: 27px; margin: 0 0 14px; }
+.doc-body h2 { font-family: var(--font-display); font-size: 21px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.doc-body h3 { font-family: var(--font-display); font-size: 16.5px; margin: 22px 0 8px; }
 .doc-body p { margin: 10px 0; }
 .doc-body ul, .doc-body ol { margin: 8px 0 12px; padding-left: 22px; }
 .doc-body li { margin: 4px 0; }
 .doc-body blockquote {
-  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
-  background: var(--accent-tint); border-radius: 0 8px 8px 0;
+  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--blue);
+  background: var(--blue-tint); border-radius: 0 8px 8px 0;
 }
 .doc-body hr { border: none; border-top: 1px solid var(--line); margin: 24px 0; }
 
@@ -285,10 +358,10 @@ footer.site-foot {
 
 @media (max-width: 920px) {
   .doc-shell { grid-template-columns: 1fr; }
-  .doc-toc { position: static; max-height: 280px; }
+  .doc-toc { position: static; max-height: 260px; }
   .doc-body { padding: 20px 18px; }
   .hero, .sec { padding: 20px 18px; }
-  .fig-grid-2 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
 }
 </style>
 
@@ -303,20 +376,20 @@ footer.site-foot {
   <div class="topbar-in">
     <a class="brand-link" href="index.html"><span class="brand-dot"></span>Anti-Error-Accumulation · Drift Bench R1–R22</a>
     <nav class="nav-links">
-      <a href="index.html" class="">总览与核心结论</a><a href="atlas/index.html" class="">交互图谱 (304组)</a><a href="diagnosis.html" class="active">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="">总账检索 (3,133次)</a>
+      <a href="index.html" class="">研究总览</a><a href="atlas/index.html" class="">交互图谱 (R1–R22)</a><a href="diagnosis.html" class="active">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="">总账检索 (3,133次)</a>
       <button id="theme-toggle" class="theme-btn" type="button" title="切换明暗主题">明/暗</button>
     </nav>
   </div>
 </header>
 
+
 <div class="doc-shell">
   <aside class="doc-toc">
     <h4>章节目录</h4>
-    <a href="raw/R22_DIAGNOSIS.md" style="color:var(--accent);font-weight:600;margin-bottom:8px;">↓ 下载原始 Markdown</a>
+    <a href="raw/R22_DIAGNOSIS.md" style="color:var(--blue);font-weight:600;margin-bottom:8px;">↓ 下载原始 Markdown</a>
     <a href="#0-executive-summary" class="lvl2">0. Executive Summary</a><a href="#1-experiment-a3-a-anatomy-of-the-sf-slow-collapse-path" class="lvl2">1. Experiment A3(a): Anatomy of the SF Slow-Collapse Path</a><a href="#1-1-full-resolution-latent-subspace-comparison-n-9-per-arm-300-s" class="lvl3">1.1 Full-Resolution Latent Subspace Comparison (n = 9 per arm, 300 s)</a><a href="#1-2-controlling-for-the-sid-v2-checkpoint-confounder-within-arm-contrast-lead-lag" class="lvl3">1.2 Controlling for the SiD-v2 Checkpoint Confounder: Within-Arm Contrast &amp; Lead-Lag</a><a href="#1-3-sfhist-spec-0-50-90-sfrenorm-spec-and-band-limited-feedback-r21fb" class="lvl3">1.3 SFHIST=spec:0/50/90, SFRENORM=spec, and Band-Limited Feedback (r21fb)</a><a href="#2-experiment-a3-b-anatomy-of-h3-npm50-content-loss-0-6-solid-color-collapse-content-lost-at-75-150-s" class="lvl2">2. Experiment A3(b): Anatomy of H3 npm50 Content Loss (0/6 Solid-Color Collapse, Content Lost at 75–150 s)</a><a href="#2-1-arm-level-time-evolution-4-298-s" class="lvl3">2.1 Arm-Level Time Evolution (4–298 s)</a><a href="#2-2-exact-chronology-npm50-vs-nporh-both-without-prefix-bookstore-sekai-n-4" class="lvl3">2.2 Exact Chronology: npm50 vs nporh (Both Without Prefix, Bookstore + Sekai, n = 4)</a><a href="#2-3-mechanistic-diagnosis-of-h3-npm50-sharp-contrast-with-sf" class="lvl3">2.3 Mechanistic Diagnosis of H3 npm50 (Sharp Contrast with SF)</a><a href="#3-task-2-dissection-of-h3-s-resident-prefix-debiasing-0-028----0-005" class="lvl2">3. Task 2: Dissection of H3&#x27;s Resident Prefix Debiasing (+0.028 -&gt; -0.005)</a><a href="#3-1-exact-single-chunk-causal-effect-gpl-vs-ngpl-n-6-paired-30-s-replays" class="lvl3">3.1 Exact Single-Chunk Causal Effect (gpl vs ngpl, n = 6 paired 30 s replays)</a><a href="#3-2-dual-regime-restoring-force-across-offset-a-and-why-ordx-fails-on-collapsed-donors" class="lvl3">3.2 Dual-Regime Restoring Force Across Offset A — and Why ordx Fails on Collapsed Donors</a><a href="#3-3-architectural-anatomy-image-vs-text-audio-separability-sgfattention-py-mechb" class="lvl3">3.3 Architectural Anatomy &amp; Image vs Text+Audio Separability (sgfattention.py + mechB)</a><a href="#4-task-3-live-h20-batches-r20h3-gc-gain-curve-5b-r21w5-partial-feedback" class="lvl2">4. Task 3: Live H20 Batches (r20h3-gc Gain Curve &amp; 5B r21w5 Partial Feedback)</a><a href="#4-1-h3-open-loop-gain-curve-r20h3-gc-complete-66-66-pairs-across-16-16-runs" class="lvl3">4.1 H3 Open-Loop Gain Curve (r20h3-gc — COMPLETE, 66/66 pairs across 16/16 runs)</a><a href="#4-2-5b-partial-feedback-r21w5-fbm-fbr-uq-complete-45-45-runs-mintail-5-detectors" class="lvl3">4.2 5B Partial Feedback (r21w5: fbm, fbr, uq — COMPLETE, 45/45 runs + MINTAIL=5 detectors)</a><a href="#5-concrete-design-recommendations-for-step-2-infer-engineer-step-3-train-engineer" class="lvl2">5. Concrete Design Recommendations for Step 2 (@infer-engineer) &amp; Step 3 (@train-engineer)</a><a href="#6-wave-a-mechanistic-dissection-r22-sf-b1b4-read-side-ablations-wan2-1-rope-beat-spectroscopy" class="lvl2">6. Wave A Mechanistic Dissection: r22-sf-b1b4 Read-Side Ablations &amp; Wan2.1 RoPE-Beat Spectroscopy</a><a href="#6-1-arm-level-latent-semantic-summary-r22-sf-b1b4-n-9-each-300-s" class="lvl3">6.1 Arm-Level Latent &amp; Semantic Summary (r22-sf-b1b4, n = 9 each, 300 s)</a><a href="#6-2-mechanistic-proof-why-b2-failed-jensen-bias-and-why-b1-b3-succeeded-while-b4-r5-reldvz-failed-wan2-1-rope-beat-pulsed-resetting" class="lvl3">6.2 Mechanistic Proof: Why B2 Failed (Jensen Bias) and Why B1/B3 Succeeded While B4 &amp; r5-reldvz Failed (Wan2.1 RoPE-Beat Pulsed Resetting)</a><a href="#7-wave-b3-mechanistic-dissection-wan2-2-5b-r22-w5-b5c2-c2-canonical-write-vs-b5-distant-sink" class="lvl2">7. Wave B3 Mechanistic Dissection: Wan2.2-5B r22-w5-b5c2 (C2 Canonical Write vs B5 Distant Sink)</a><a href="#7-1-arm-level-outcomes-statistical-tests-300-s" class="lvl3">7.1 Arm-Level Outcomes &amp; Statistical Tests (300 s)</a><a href="#7-2-mechanistic-verdicts-proposal-md-6-c2-b5" class="lvl3">7.2 Mechanistic Verdicts (PROPOSAL.md §6 C2 &amp; B5)</a><a href="#8-wave-b2-mechanistic-dissection-non-distilled-wan2-1-t2v-1-3b-control-r22-nondistilled" class="lvl2">8. Wave B2 Mechanistic Dissection: Non-Distilled Wan2.1-T2V-1.3B Control (r22-nondistilled)</a><a href="#8-1-nd-1-open-loop-color-gain-bias-and-hf-gain-18-18-tasks" class="lvl3">8.1 ND-1 Open-Loop Color Gain, Bias, and HF Gain (18/18 tasks)</a><a href="#8-2-nd-2-closed-loop-prefix-clamped-rollouts-12-12-tasks-s7001" class="lvl3">8.2 ND-2 Closed-Loop Prefix-Clamped Rollouts (12/12 tasks, s7001)</a><a href="#8-3-causal-separation-intrinsic-diffusion-prior-vs-few-step-dmd-distillation" class="lvl3">8.3 Causal Separation: Intrinsic Diffusion Prior vs Few-Step DMD Distillation</a><a href="#9-wave-b1-mechanistic-dissection-sf-c1-dose-response-c5-renorm-control-and-c3-read-write-synergy-300-s-1-200-s" class="lvl2">9. Wave B1 Mechanistic Dissection: SF C1 Dose-Response, C5 Renorm Control, and C3 Read+Write Synergy (300 s &amp; 1,200 s)</a><a href="#9-1-sf-300-s-c3-read-write-combo-c1-dose-response-and-c5-renorm-control-n-9-each" class="lvl3">9.1 SF 300 s C3 Read+Write Combo, C1 Dose-Response, and C5 Renorm Control (n = 9 each)</a><a href="#9-2-20-minute-1-200-s-240-training-horizon-c3-long-rollouts-s7001-4-5-min-quartiles" class="lvl3">9.2 20-Minute (1,200 s = 240× Training Horizon) C3 Long Rollouts (s7001, 4 × 5-min quartiles)</a><a href="#9-3-mechanistic-verdicts-proposal-md-6-c1-c3-c5" class="lvl3">9.3 Mechanistic Verdicts (PROPOSAL.md §6 C1, C3, C5)</a><a href="#9-4-c4-legal-global-appearance-change-stress-suite-40-videos-20-60-s-20-300-s-n-4-lighting-transitions" class="lvl3">9.4 C4 Legal Global Appearance-Change Stress Suite (40 videos: 20 × 60 s + 20 × 300 s, n = 4 lighting transitions)</a><a href="#10-closing-pack-f2-mechanistic-dissection-wan2-1-rope-beat-pulsed-resetting-looped-scalar-gate-replay-r22-sf-pulse-42-runs" class="lvl2">10. Closing Pack F2 Mechanistic Dissection: Wan2.1 RoPE-Beat Pulsed Resetting &amp; Looped Scalar Gate Replay (r22-sf-pulse, 42 runs)</a><a href="#10-1-300-s-arm-level-summary-causal-statistical-tests-n-9-each-full-resolution-60-104-bstats" class="lvl3">10.1 300 s Arm-Level Summary &amp; Causal Statistical Tests (n = 9 each, full-resolution [60, 104] bstats)</a><a href="#10-2-causal-proof-of-6-2-rope-beat-pulsed-resetting-why-p-180-eliminates-p-120-s-wrap-shock" class="lvl3">10.2 Causal Proof of §6.2 RoPE-Beat Pulsed Resetting &amp; Why P = 180 Eliminates P = 120&#x27;s Wrap Shock</a><a href="#10-3-mechanism-of-the-k3-0-9-vs-k0-6-9-window-gain-threshold-r22b3loop30-vs-r22b3loop30k0" class="lvl3">10.3 Mechanism of the k3 (0/9) vs k0 (6/9) Window-Gain Threshold (r22b3loop30 vs r22b3loop30k0)</a><a href="#10-4-600-s-10-min-horizon-proof-live-query-reactive-r22cycrope-1-3-vs-open-loop-r22b3loop30-2-3" class="lvl3">10.4 600 s (10 min) Horizon Proof: Live Query-Reactive r22cycrope (1/3) vs Open-Loop r22b3loop30 (2/3)</a><a href="#11-closing-pack-f1-mechanistic-dissection-learned-rope-free-parking-t1-v3-r22-t1v3-p64-r16" class="lvl2">11. Closing Pack F1 Mechanistic Dissection: Learned RoPE-Free Parking T1-v3 (r22-t1v3-p64-r16)</a><a href="#11-1-training-trajectory-steps-1-232-t1-v2---steps-233-403-t1-v3" class="lvl3">11.1 Training Trajectory (Steps 1..232 T1-v2 -&gt; Steps 233..403 T1-v3)</a><a href="#11-2-300-s-mech3-t1-v3-2-9-vs-t1-v2-1-9-matched-ood6-generalization-0-6-zero-anchor-zero-rope-ext" class="lvl3">11.2 300 s mech3 (T1-v3 2/9 vs T1-v2 1/9) &amp; Matched OOD6 Generalization (0/6, Zero Anchor / Zero RoPE Ext)</a><a href="#11-3-60-s-c4-legal-appearance-change-suite-r22t1v3c4-n-4-lighting-transitions-1-fps-rec-709-luminance" class="lvl3">11.3 60 s C4 Legal Appearance-Change Suite (r22t1v3c4, n = 4 lighting transitions, 1-fps Rec.709 Luminance)</a><a href="#12-closing-pack-ood9-mechanistic-dissection-54-video-unseen-scene-generalization-r22-sf-ood9" class="lvl2">12. Closing Pack OOD9 Mechanistic Dissection: 54-Video Unseen-Scene Generalization (r22-sf-ood9)</a><a href="#12-1-27-video-ood9-cohort-comparison-9-unseen-scenes-3-seeds" class="lvl3">12.1 27-Video OOD9 Cohort Comparison (9 Unseen Scenes × 3 Seeds)</a><a href="#12-2-mechanistic-findings-per-scene-generalization-verdict" class="lvl3">12.2 Mechanistic Findings &amp; Per-Scene Generalization Verdict</a><a href="#13-closing-pack-t2-canona3-mechanistic-dissection-the-write-side-non-invertibility-gain-inversion-law-r22-t2-canona3-r16" class="lvl2">13. Closing Pack T2-CanonA3 Mechanistic Dissection: The Write-Side Non-Invertibility / Gain-Inversion Law (r22-t2-canona3-r16)</a><a href="#13-1-analytical-transfer-function-direct-pre-eviction-block-by-block-proof-blk-0-20-n-9-medians" class="lvl3">13.1 Analytical Transfer Function &amp; Direct Pre-Eviction Block-by-Block Proof (blk 0..20, n = 9 Medians)</a><a href="#13-2-full-300-s-comparison-write-side-smooth-t2-canona3-vs-hard-t2-vq64-vs-zero-train-c1-vs-read-side-t1-v2" class="lvl3">13.2 Full 300 s Comparison: Write-Side Smooth (T2-CanonA3) vs Hard (T2-VQ64) vs Zero-Train (C1) vs Read-Side (T1-v2)</a><a href="#13-3-mechanistic-law-the-write-side-lossy-history-training-dilemma-non-invertibility-trap" class="lvl3">13.3 Mechanistic Law: The Write-Side Lossy-History Training Dilemma (Non-Invertibility Trap)</a><a href="#14-closing-pack-7-mechanistic-dissection-learned-rope-free-parking-t1-v2-on-full-ood9-0-27-c4-300-s-600-s-r22-t1v2-ood9" class="lvl2">14. Closing Pack 7 Mechanistic Dissection: Learned RoPE-Free Parking T1-v2 on Full OOD9 (0/27), C4 300 s, &amp; 600 s (r22-t1v2-ood9)</a><a href="#14-1-full-27-video-ood9-landmark-generalization-9-unseen-scenes-3-seeds-8-100-s" class="lvl3">14.1 Full 27-Video OOD9 Landmark Generalization (9 Unseen Scenes × 3 Seeds = 8,100 s)</a><a href="#14-2-300-s-c4-legal-appearance-changes-r22t1v2c4-600-s-horizon-r22t1v2600-isolating-the-sole-residual-warm-indoor-slow-drift-mode" class="lvl3">14.2 300 s C4 Legal Appearance Changes (r22t1v2c4) &amp; 600 s Horizon (r22t1v2600): Isolating the Sole Residual Warm-Indoor Slow-Drift Mode</a><a href="#15-closing-pack-6-mechanistic-dissection-zero-extrapolation-20-minute-infinite-horizon-combos-w18-k0-causal-isolation-r22-sf-cycrope-combo-37-rollouts" class="lvl2">15. Closing Pack 6 Mechanistic Dissection: Zero-Extrapolation 20-Minute Infinite-Horizon Combos &amp; w18/k0 Causal Isolation (r22-sf-cycrope-combo, 37 rollouts)</a><a href="#15-1-300-s-mech3-summary-n-9-each-full-resolution-60-104-bstats" class="lvl3">15.1 300 s mech3 Summary (n = 9 each, full-resolution [60, 104] bstats)</a><a href="#15-2-20-minute-1-200-s-240-training-horizon-infinite-horizon-proof-r22b3la3-r22cyca3-4--pooled-bstats" class="lvl3">15.2 20-Minute (1,200 s = 240× Training Horizon) Infinite-Horizon Proof (r22b3la3 &amp; r22cyca3, 4×-pooled bstats)</a><a href="#15-3-300-s-c4-legal-appearance-change-suite-r22cyca3c4-4-300-s-1-fps-rec-709-luminance" class="lvl3">15.3 300 s C4 Legal Appearance-Change Suite (r22cyca3c4, 4 × 300 s, 1-fps Rec.709 Luminance)</a><a href="#16-closing-pack-8-mechanistic-dissection-full-ood9-cyclic-rope-a3-mech3-k0-a3-2-2-factorial-c4-suite-r22-sf-ood9-cycrope-48-rollouts" class="lvl2">16. Closing Pack 8 Mechanistic Dissection: Full OOD9 Cyclic-RoPE + A3, mech3 k0 × ±A3 2×2 Factorial, &amp; C4 Suite (r22-sf-ood9-cycrope, 48 rollouts)</a><a href="#16-1-full-27-video-ood9-r22oodcyca3-cyclic-rope-18-180-a3-zero-own-scene-anchor-zero-rope-extrap-zero-train" class="lvl3">16.1 Full 27-Video OOD9: r22oodcyca3 (Cyclic-RoPE 18:180 + A3, ZERO Own-Scene Anchor / ZERO RoPE Extrap / ZERO Train)</a><a href="#16-2-complete-mech3-2-2-factorial-k0-18-fr-k3-15-fr-no-a3-a3-n-9-each" class="lvl3">16.2 Complete mech3 2×2 Factorial ({k0 [18-fr], k3 [15-fr]} × {no-A3, +A3}, n = 9 Each)</a><a href="#16-3-complete-c4-legal-appearance-change-suite-12-12-zero-collapse-zero-episode-1-fps-rec-709-luminance" class="lvl3">16.3 Complete C4 Legal Appearance-Change Suite (12/12 Zero-Collapse, Zero-Episode; 1-fps Rec.709 Luminance)</a><a href="#17-closing-pack-9-mechanistic-dissection-wan2-2-5b-exact-2-2-factorial-19-video-10-minute-horizon-proof-r22-5b-closing-34-videos" class="lvl2">17. Closing Pack 9 Mechanistic Dissection: Wan2.2-5B Exact 2×2 Factorial &amp; 19-Video 10-Minute Horizon Proof (r22-5b-closing, 34 videos)</a><a href="#17-1-exact-wan2-2-5b-2-2-canonicalization-factorial-n-15-300-s-b5dir-48-d-eigenmode-decomposition" class="lvl3">17.1 Exact Wan2.2-5B 2×2 Canonicalization Factorial (n = 15 × 300 s, b5dir 48-D Eigenmode Decomposition)</a><a href="#17-2-landmark-19-video-600-s-10-minute-wan2-2-5b-horizon-proof-r22w5c2r50-7-diverse-scenes-zero-train-zero-anchor" class="lvl3">17.2 Landmark 19-Video × 600 s (10-Minute) Wan2.2-5B Horizon Proof (r22w5c2r50, 7 Diverse Scenes, Zero Train / Zero Anchor)</a>
   </aside>
-  <article class="doc-body">
-    <h1 id="round-22-mechanistic-diagnosis-slow-path-anatomy-a3-h3-prefix-debiasing-and-live-h20-batch-analysis">Round 22 Mechanistic Diagnosis: Slow-Path Anatomy (A3), H3 Prefix Debiasing, and Live H20 Batch Analysis</h1>
+  <article class="doc-body"><h1 id="round-22-mechanistic-diagnosis-slow-path-anatomy-a3-h3-prefix-debiasing-and-live-h20-batch-analysis">Round 22 Mechanistic Diagnosis: Slow-Path Anatomy (A3), H3 Prefix Debiasing, and Live H20 Batch Analysis</h1>
 <p>Date: 2026-12-03 Status: <strong>100% COMPLETE</strong> — Tasks 1 (A3a SF slow path, A3b H3 <code>npm50</code>), 2 (H3 prefix debiasing &amp; separability), and 3 (5B <code>r21w5</code> 45/45 partial feedback + <code>MIN_TAIL=5</code> detectors; H3 <code>r20h3-gc</code> 66/66 full gain curve) all finalized and cross-checked against scripts/JSONs. Scripts &amp; raw JSON outputs: <code>tools/round22_diag/{a3_sf_slowpath.py, a3_sf_supp.py, a3_h3_npm50.py, h3_prefix_dissect.py, live_batches_an.py, waveA_b1b4_dissect.py, waveB_w5_dissect.py, waveB_nd_dissect.py, waveB_c1c3_dissect.py, waveB_c4_dissect.py, closing_f2_pulse_dissect.py, closing_f1_t1v3_dissect.py, closing_ood9_dissect.py, closing_t2ca3_dissect.py, closing_p7_t1v2_dissect.py, closing_p6_cyca3_dissect.py, closing_p8_ood9_cyca3_dissect.py, closing_p9_5b_closing_dissect.py}</code> -&gt; <code>tools/round22_diag/{a3_sf_results.json, a3_sf_supp_results.json, a3_h3_npm50_results.json, h3_prefix_dissect_results.json, live_batches_results.json, waveA_b1b4_results.json, waveB_w5_results.json, waveB_nd_results.json, waveB_c1c3_results.json, waveB_c4_results.json, closing_f2_pulse_results.json, closing_f1_t1v3_results.json, closing_ood9_results.json, closing_t2ca3_results.json, closing_p7_t1v2_results.json, closing_p6_cyca3_results.json, closing_p8_ood9_cyca3_results.json, closing_p9_5b_closing_results.json}</code>.</p>
 <p>Conventions (aligned with <code>tools/combine_detectors.py</code> and <code>tools/build_ledger.py</code>):</p>
 <ul><li>All combined-detector collapse counts use <code>MIN_TAIL=5</code> (eliminating <code>296–299 s</code> tail false positives).</li><li>All cohort median onset times are <strong>right-censored Kaplan–Meier medians</strong> (<code>&gt;300 s</code> when <code>&gt;= 50%</code> of runs survive); conditional medians over collapsed subsets are shown separately when informative.</li><li>Both absorbing collapses (<code>collapsed</code>) and runs with <code>&gt;= 10 s</code> degraded episodes (<code>runs_with_episode</code>) are reported.</li></ul>
@@ -534,13 +607,16 @@ footer.site-foot {
 <ul><li><strong>Orthogonal Two-Eigenmode Proof (Per-Scene Dissection of <code>r22w5c2std50</code>):</strong></li><li>On <strong><code>indoor_bookstore</code> (<code>5/5</code> collapsed, <code>5/5 &gt; +6</code>, <code>maxD = +15.96</code>, <code>|dmu| = 15.26</code>, <code>sdR = 0.57</code>, <code>pwR = 0.33</code>)</strong> and <strong><code>urban_night_rain</code> (<code>4/5</code> collapsed, <code>4/5 &gt; +6</code>, <code>maxD = +16.05</code>, <code>|dmu| = 15.39</code>)</strong>, pinning spatial <code>log_std</code> alone leaves channel mean unconstrained, so trajectories still escape into the exact <code>+16</code> magenta solid-color attractor (<code>std50</code> vs <code>base</code>: <code>10/15 vs 11/15</code>, <code>F = 1.0, LR = 0.898, bf p = 0.762</code>; vs <code>mean-only</code>: <code>10/15 vs 3/15</code>, <code>F = 0.0253, LR = 7.77e-3, iqa p = 6.10e-5</code>).</li><li>Conversely, on <strong><code>sekai_game_00</code></strong>, <code>std-only</code> <strong>does suppress the spatial-variance blowup</strong> (<code>1/5</code> collapsed, <code>0/5 &gt; +6</code>, <code>maxD = +1.17</code>, <code>sdR = 0.90, pwR = 0.79</code> vs <code>base 3/5</code> &amp; <code>mean-only 2/5</code> spatial blowups)!</li><li><strong>Synthesis:</strong> Wan2.2-5B has <strong>two orthogonal unstable slow-stat eigenmodes</strong>: (i) primary <code>+b5_dir</code> channel-mean solid-color escape (<code>bookstore</code>/<code>urban</code>), stabilized by <code>m = 0.5</code>, and (ii) secondary spatial-variance / texture-power divergence (<code>sekai</code>), stabilized by <code>s = 0.5</code>. Neither marginal stabilizer achieves <code>0/15</code> alone (<code>10/15</code> std-only, <code>3/15</code> mean-only); <strong>only coupled <code>C2</code> (<code>m=0.5, s=0.5</code>) locks both (<code>0/15</code>, <code>0/15 &gt; +6</code>, <code>sdR = 1.01</code>, <code>pwR = 1.03</code>, unanimous <code>15/15</code> <code>bf</code> &amp; <code>iqa</code> win over <code>std-only</code> <code>p = 6.10e-5</code>)</strong>.</li></ul>
 <h3 id="17-2-landmark-19-video-600-s-10-minute-wan2-2-5b-horizon-proof-r22w5c2r50-7-diverse-scenes-zero-train-zero-anchor">17.2 Landmark 19-Video × 600 s (10-Minute) Wan2.2-5B Horizon Proof (<code>r22w5c2r50</code>, <code>7</code> Diverse Scenes, Zero Train / Zero Anchor)</h3>
 <div class="tbl-wrap"><table class="data-tbl"><thead><tr><th style="text-align:left">Scene (<code>r22w5c2r50</code>, 600 s)</th><th style="text-align:left">Group (<code>n</code>)</th><th style="text-align:left">Coll (<code>&gt; +6</code>)</th><th style="text-align:left"><code>bad_frac</code></th><th style="text-align:left">`\</th><th style="text-align:left">dmu\</th><th style="text-align:left"><code> (</code>Q1 / Q2 / Q3 / Q4`)</th><th style="text-align:left"><code>sdR</code> (<code>Q1..Q4</code>)</th><th style="text-align:left"><code>pwR</code> (<code>Q1..Q4</code>)</th><th style="text-align:left"><code>iqa</code> (<code>Q1..Q4</code>)</th></tr></thead><tbody><tr><td style="text-align:left"><code>urban_night_rain</code></td><td style="text-align:left"><code>w5</code> (<code>5</code>)</td><td style="text-align:left"><strong>0/5</strong> (<code>0/5</code>)</td><td style="text-align:left"><strong>0.012</strong></td><td style="text-align:left"><code>1.21 / 1.41 / 1.46 / 1.45</code></td><td style="text-align:left"><code>1.00 / 1.02 / 1.04 / 1.04</code></td><td style="text-align:left"><code>0.99 / 1.03 / 1.07 / 1.07</code></td><td style="text-align:left"><code>0.361 / 0.347 / 0.349 / 0.322</code></td></tr><tr><td style="text-align:left"><code>indoor_bookstore</code></td><td style="text-align:left"><code>w5</code> (<code>5</code>)</td><td style="text-align:left"><strong>0/5</strong> (<code>0/5</code>)</td><td style="text-align:left"><strong>0.001</strong></td><td style="text-align:left"><code>1.49 / 1.32 / 1.28 / 1.31</code></td><td style="text-align:left"><code>1.05 / 1.06 / 1.05 / 1.05</code></td><td style="text-align:left"><code>1.10 / 1.12 / 1.10 / 1.12</code></td><td style="text-align:left"><code>0.443 / 0.386 / 0.418 / 0.469</code></td></tr><tr><td style="text-align:left"><code>sekai_game_00</code></td><td style="text-align:left"><code>w5</code> (<code>5</code>)</td><td style="text-align:left"><strong>0/5</strong> (<code>0/5</code>)</td><td style="text-align:left">0.202</td><td style="text-align:left"><code>1.58 / 1.40 / 1.44 / 1.32</code></td><td style="text-align:left"><code>0.97 / 0.97 / 0.97 / 0.97</code></td><td style="text-align:left"><code>0.93 / 0.90 / 0.91 / 0.91</code></td><td style="text-align:left"><code>0.344 / 0.239 / 0.327 / 0.215</code></td></tr><tr><td style="text-align:left"><code>alpine_lake</code></td><td style="text-align:left"><strong>OOD</strong> (<code>1</code>)</td><td style="text-align:left"><strong>0/1</strong> (<code>0/1</code>)</td><td style="text-align:left">0.095</td><td style="text-align:left"><code>2.30 / 2.52 / 2.49 / 2.27</code></td><td style="text-align:left"><code>0.94 / 0.98 / 0.95 / 0.95</code></td><td style="text-align:left"><code>0.90 / 0.97 / 0.89 / 0.90</code></td><td style="text-align:left"><code>0.374 / 0.225 / 0.303 / 0.287</code></td></tr><tr><td style="text-align:left"><code>city_promenade</code></td><td style="text-align:left"><strong>OOD</strong> (<code>1</code>)</td><td style="text-align:left"><strong>0/1</strong> (<code>0/1</code>)</td><td style="text-align:left"><strong>0.002</strong></td><td style="text-align:left"><code>1.27 / 1.93 / 1.87 / 2.12</code></td><td style="text-align:left"><code>1.03 / 1.05 / 1.04 / 1.06</code></td><td style="text-align:left"><code>1.07 / 1.13 / 1.10 / 1.12</code></td><td style="text-align:left"><code>0.479 / 0.378 / 0.450 / 0.431</code></td></tr><tr><td style="text-align:left"><code>forest_path</code></td><td style="text-align:left"><strong>OOD</strong> (<code>1</code>)</td><td style="text-align:left"><strong>0/1</strong> (<code>0/1</code>)</td><td style="text-align:left">0.103</td><td style="text-align:left"><code>1.67 / 1.80 / 1.25 / 1.38</code></td><td style="text-align:left"><code>1.09 / 1.17 / 0.99 / 0.98</code></td><td style="text-align:left"><code>1.17 / 1.38 / 0.97 / 0.94</code></td><td style="text-align:left"><code>0.231 / 0.262 / 0.241 / 0.240</code></td></tr><tr><td style="text-align:left"><code>snow_village</code></td><td style="text-align:left"><strong>OOD</strong> (<code>1</code>)</td><td style="text-align:left"><strong>0/1</strong> (<code>0/1</code>)</td><td style="text-align:left"><strong>0.005</strong></td><td style="text-align:left"><code>1.73 / 2.33 / 2.63 / 2.67</code></td><td style="text-align:left"><code>0.99 / 0.94 / 0.93 / 0.99</code></td><td style="text-align:left"><code>0.96 / 0.87 / 0.85 / 0.97</code></td><td style="text-align:left"><code>0.474 / 0.536 / 0.442 / 0.502</code></td></tr><tr><td style="text-align:left"><strong>ALL 19 VIDEOS</strong></td><td style="text-align:left"><strong><code>w5+OOD</code></strong></td><td style="text-align:left"><strong>0/19</strong> (<code>0/19</code>, <code>0</code> pix)</td><td style="text-align:left"><strong>0.067</strong> (<code>w5 0.072 / ood 0.051</code>)</td><td style="text-align:left"><strong><code>1.51 / 1.40 / 1.39 / 1.37</code></strong></td><td style="text-align:left"><strong><code>1.02 / 1.02 / 1.02 / 1.04</code></strong></td><td style="text-align:left"><strong><code>1.01 / 1.03 / 1.03 / 1.04</code></strong></td><td style="text-align:left"><strong><code>0.374 / 0.347 / 0.358 / 0.322</code></strong></td></tr></tbody></table></div>
-<ul><li><strong>Stationarity &amp; Seam Audit:</strong> Across all <code>19 × 600 s</code> (<code>11,400 s</code> = <code>3.17</code> hours of continuous Wan2.2-5B video across 7 diverse scenes, <code>rec = 10/18 = 55.6%</code>), <strong><code>0/19</code> collapse, <code>0/19</code> experience pixel collapse, and <code>0/19</code> ever cross <code>+6</code> along <code>b5_dir</code></strong>, with <strong>perfectly stationary all-19 quartile medians</strong> (<code>|dmu| = 1.51 -&gt; 1.37</code>, <code>sdR = 1.02 -&gt; 1.04</code>, <code>pwR = 1.01 -&gt; 1.04</code>). The <code>t = 300 s</code> camera-continuation seam introduces <strong>zero latent or visual discontinuity</strong> (<code>step |dmu| = 0.715</code> vs <code>0.724</code> [<code>0.99×</code>, MWU <code>p = 0.494</code>]; <code>dino_prev = 0.8878</code> vs <code>0.8923</code>, <code>p = 0.604</code>), completing a <strong>cross-architecture infinite-horizon proof</strong> across both Self-Forcing Wan2.1-1.3B (20 min <code>0/3</code>, OOD9 <code>0/27</code>) and SolarWM Wan2.2-5B (10 min <code>0/19</code> across 7 scenes).</li></ul>
-  </article>
+<ul><li><strong>Stationarity &amp; Seam Audit:</strong> Across all <code>19 × 600 s</code> (<code>11,400 s</code> = <code>3.17</code> hours of continuous Wan2.2-5B video across 7 diverse scenes, <code>rec = 10/18 = 55.6%</code>), <strong><code>0/19</code> collapse, <code>0/19</code> experience pixel collapse, and <code>0/19</code> ever cross <code>+6</code> along <code>b5_dir</code></strong>, with <strong>perfectly stationary all-19 quartile medians</strong> (<code>|dmu| = 1.51 -&gt; 1.37</code>, <code>sdR = 1.02 -&gt; 1.04</code>, <code>pwR = 1.01 -&gt; 1.04</code>). The <code>t = 300 s</code> camera-continuation seam introduces <strong>zero latent or visual discontinuity</strong> (<code>step |dmu| = 0.715</code> vs <code>0.724</code> [<code>0.99×</code>, MWU <code>p = 0.494</code>]; <code>dino_prev = 0.8878</code> vs <code>0.8923</code>, <code>p = 0.604</code>), completing a <strong>cross-architecture infinite-horizon proof</strong> across both Self-Forcing Wan2.1-1.3B (20 min <code>0/3</code>, OOD9 <code>0/27</code>) and SolarWM Wan2.2-5B (10 min <code>0/19</code> across 7 scenes).</li></ul></article>
 </div>
 
-<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览"><img id="lightbox-img" alt=""></div>
+<div id="tip" class="tip" aria-hidden="true"></div>
+<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览">
+  <img id="lightbox-img" alt="">
+  <div id="lightbox-cap" class="lightbox-cap"></div>
+</div>
 <footer class="site-foot">
-  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（Round 1–22，截至 2026-12-06）</span>
+  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（22 轮 · 304 组条件 · 3,133 次运行 · 31/31 官方 GPU VBench）</span>
   <span>原始数据：<a href="raw/R22_DIAGNOSIS.md">R22_DIAGNOSIS.md</a> · <a href="raw/R22_BENCHMARK.md">R22_BENCHMARK.md</a> · <a href="raw/results_ledger.csv">results_ledger.csv</a> · <a href="raw/vbench_summary.json">vbench_summary.json</a></span>
 </footer>
 <script>
@@ -560,14 +636,17 @@ footer.site-foot {
   }
   const lb = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-cap');
   if (lb && lbImg) {
     document.addEventListener('click', (e) => {
       const img = e.target.closest('img.zoomable');
       if (img) {
         lbImg.src = img.src;
         lbImg.alt = img.alt || '';
+        const fig = img.closest('figure');
+        if (lbCap) lbCap.textContent = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : (img.alt || '');
         lb.classList.add('open');
-      } else if (e.target === lb || e.target === lbImg) {
+      } else if (e.target === lb || e.target === lbImg || e.target === lbCap) {
         lb.classList.remove('open');
       }
     });

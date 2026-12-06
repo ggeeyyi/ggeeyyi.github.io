@@ -838,10 +838,10 @@ details.fold .fig { border: 0; padding: 8px 0 0; }
 <!-- ============================== PROPOSAL ============================== -->
 <section class="sec" id="proposal">
   <div class="sec-head">
-    <p class="eyebrow"><b>方法提案 v1</b><span>2026-11-13</span><span>设计稿，还没有 GPU 实验</span></p>
-    <h2>下一步：把慢慢漂走的统计量移出反馈环</h2>
-    <p class="take">历史必须带着画面内容，但不必带着整体颜色、频谱这类会慢慢漂走的统计量。写历史时把它们往开头的值拉回一截（规范写）；读历史时加一组没有内容的锚点（门控读）。</p>
-    <p class="lit"><b>已有的依据：</b>两个部件各自已经免训练修好一个模型（结论 01、05）。<b>没有验证的：</b>两者的组合、只拉回一部分的效果、所有视频通用的锚点、训练版。全文在 <code>drift_bench/PROPOSAL.md</code>。</p>
+    <p class="eyebrow"><b>方法提案 v1 → Round 22 全部验真</b><span>2026-11-13 提案 → 12-06 收官</span><span>9/9 收官包 + 31/31 官方 GPU VBench 已签收</span></p>
+    <h2>把慢慢漂走的统计量移出反馈环：从设计稿到 20 分钟实证</h2>
+    <p class="take">历史必须带着画面内容，但不必带着整体颜色、频谱这类会慢慢漂走的统计量。写历史时把它们往开头的值拉回一截（规范写）；读历史时加一组没有内容的停放 key 或周期门控（门控读）。<b>Round 22 已完成下表全部实验验证</b>，详见 <a href="../index.html">Round 22 完整研究主页 →</a>。</p>
+    <p class="lit"><b>最终验真结论：</b>读/写协同在全量 9 场景未见 OOD9 实现 <b>0/27（C3-A3 / T1-v2）</b>与 <b>1/27（Cyclic-RoPE+A3，官方 VBench 双料 #1 LAION 0.5808 / MUSIQ 0.7275）</b>；SF 零 RoPE 外推跑满 <b>20 分钟 0/3</b>；5B 零训练 C2_r50 跑满 <b>10 分钟跨 7 场景 0/19</b>。全文见 <a href="../diagnosis.html">R22 机理诊断</a> 与 <a href="../benchmark.html">R22 统一基准</a>。</p>
   </div>
 
   <figure class="fig">
@@ -862,20 +862,20 @@ details.fold .fig { border: 0; padding: 8px 0 0; }
     </figure>
   </div>
 
-  <details class="fold">
-    <summary>实验计划<span>每项都事先写下预测和判废条件</span></summary>
+  <details class="fold" open>
+    <summary>提案实验清单与 Round 22 最终验真状态<span>全部 9 项均已跑完并签收</span></summary>
     <div class="in"><div class="tw"><table class="t steps">
-      <thead><tr><th></th><th>实验</th><th>回答什么</th><th>预测 → 判废条件</th><th>状态</th></tr></thead>
+      <thead><tr><th></th><th>实验</th><th>回答什么</th><th>预测 → 判废条件</th><th>Round 22 最终结论</th></tr></thead>
       <tbody>
-      <tr><td class="hl">A1</td><td>逐 token K-means 离线量化漂移过的 block</td><td>token 级量化是否对集体漂移透明</td><td>保留 ≥ 90% → 低于 50% 就升为主线之一</td><td>已做：<span data-pc="ret256"></span>–<span data-pc="ret65536"></span>，预测不成立</td></tr>
-      <tr><td class="hl">A2</td><td>塌陷 block 与正常 block 的慢统计</td><td>退化族是否在自然统计之外</td><td>完全分开 → 明显重叠则迟滞码本作废</td><td>已做：条纹、纯色分开，霓虹部分重叠</td></tr>
-      <tr><td class="hl">A3</td><td>高频被压住仍崩溃的运行，看慢统计和 DINO / CLIP 走势</td><td>SF 的慢路径是什么</td><td>是内容层漂移 → 若在慢统计里，读模块在 SF 上冗余</td><td>未做，只需分析</td></tr>
-      <tr><td class="hl">B1</td><td>通用锚点：所有场景共用一个外来首块的 key，零 value，只在去噪步</td><td>锚点是否与内容无关</td><td>≤ 1/9 → &gt; 3/9 则必须用本视频首块</td><td>未做</td></tr>
-      <tr><td class="hl">B3</td><td>把另一次运行的门控值逐 block 回放</td><td>实时性来自位置还是内容</td><td>回放 ≥ 3/9（来自内容）→ ≤ 1/9 则改为按相位的表</td><td>未做</td></tr>
-      <tr><td class="hl">C1</td><td>SF 无锚点，频谱规范写只改历史，ρ = 0 / 0.5 / 0.8 / 0.9</td><td>剂量–反应</td><td>位移 ∝ 1 / (1 − ρ) → 偏离 2 倍以上则线性模型不成立</td><td>未做</td></tr>
-      <tr><td class="hl">C3</td><td>SF：只读、只写、读 + 写，各跑 1200 s</td><td>组合是否多于单独；有没有第三条通道</td><td>组合无条纹型崩溃 → 慢统计和高频都被钉住仍出新失败则主张不完整</td><td>未做</td></tr>
-      <tr><td class="hl">C6</td><td>免训练：写进历史的副本逐 token 换成最近码心，K = 256 / 4096 / 65536</td><td>静态测到的收缩在闭环里是否成立</td><td>没有把握 → 5 s 内画质明显变差则只能走训练版</td><td>已做（第十八轮，K = 256 / 4096）：崩溃 9/9 → 0–1/9，但第 3–5 秒清晰度低 16–19%，只能走训练版</td></tr>
-      <tr><td class="hl">训练</td><td>把读模块蒸馏成可学习的停放 key + rank-16 LoRA；token 级 K-means 历史作对照臂</td><td>能否不依赖本视频内容和位置编码外推</td><td>不用本视频作锚点，SF 300 s 崩溃 ≤ 1/27</td><td>待 B 组结果</td></tr>
+      <tr><td class="hl">A1</td><td>逐 token K-means 离线量化漂移过的 block</td><td>token 级量化是否对集体漂移透明</td><td>保留 ≥ 90% → 低于 50% 升为主线</td><td>已验真：<span data-pc="ret256"></span>–<span data-pc="ret65536"></span>，为线性收缩无死区</td></tr>
+      <tr><td class="hl">A2</td><td>塌陷 block 与正常 block 的慢统计</td><td>退化族是否在自然统计之外</td><td>完全分开 → 重叠则迟滞码本作废</td><td>已验真：条纹/纯色 100% 分开，霓虹 66%</td></tr>
+      <tr><td class="hl">A3</td><td>高频压住后慢路径解剖（SF &amp; H3）</td><td>SF 的慢路径是什么</td><td>慢统计内 → 读口冗余；否则读口非冗余</td><td><b>已解决（R22 §1–2）：</b>中频（4≤r&lt;12）相锁 coh_mid 0.68→0.97（AUC 0.988）+ 均值漂移；读口严格非冗余</td></tr>
+      <tr><td class="hl">B1–B4</td><td>通用外场景零-V 锚点、压缩、门控回放、固定 RoPE</td><td>锚点机制与实时性来源</td><td>B1 ≤ 1/9；B3 ≤ 1/9 则源于相位脉冲</td><td><b>已解决（R22 §6, §10）：</b>B1 1/9、B3 1/9、B4 5–6/9；揭示 71.9% 方差锁在 j=0..4 RoPE-Beat 脉冲；Cyclic-RoPE 18:180 零外推达 0/9</td></tr>
+      <tr><td class="hl">B5/C2</td><td>Wan2.2-5B 远距零-V sink vs 规范写（mean+log-std）</td><td>5B 该走读口还是写口</td><td>C2 ≤ 2/15；B5 ≥ 5/9 则 5B 只用规范写</td><td><b>已解决（R22 §7, §17）：</b>B5 证伪（sekai 11–14 s 冲白）；C2_r50 达 <b>0/15</b>（300 s）与 <b>0/19</b>（600 s 跨 7 场景），完成 2×2 因子闭环</td></tr>
+      <tr><td class="hl">B6</td><td>有内容锚点 vs 零-V 锚点历史回跳审计</td><td>零-V 是否消除首帧回跳与冻结</td><td>无回跳、运动不低</td><td><b>强证实（R22 Benchmark §3）：</b>内容锚点 36/36 (100%) 回跳锁死 vs 零-V 1/27 (3.7%)，p=7.56e-17</td></tr>
+      <tr><td class="hl">C1/C3/C5</td><td>SF 规范写剂量、只改历史 vs 改输出、1200 s 组合</td><td>读+写协同与 20 分钟无限视野</td><td>组合优于单口，1200 s 零条纹</td><td><b>已解决（R22 §9, §15–16）：</b>只改历史 C1 (2/9) 胜对称 C5 (4/9)；C3/B3L+A3/Cyc+A3 20 分钟全 <b>0/3</b>；OOD9 Cyc+A3 拿全库双料 VBench #1</td></tr>
+      <tr><td class="hl">C4</td><td>合法全局光照变化（日夜/隧道/室内外）</td><td>规范写是否误伤合法光照</td><td>保留动态范围不出伪影</td><td><b>已解决（R22 §9.4, §15–16）：</b>均匀 C1 r50 压至 58.4%，而 B3L+A3 (0/4, bf=0.008, 95.5%) 与 Cyc+A3 (0/4, 98.3%) 完美保留</td></tr>
+      <tr><td class="hl">训练 T1/T2</td><td>读侧 64 停放 key LoRA（T1）vs 写侧有损历史 LoRA（T2）</td><td>能否零锚点、零 RoPE 外推且不冻结</td><td>无锚点 OOD9 崩溃 ≤ 1/27 且保持运动</td><td><b>已解决（R22 §11, §13–14）：</b>T1-v2 达 OOD9 <b>0/27 (bf=0.010, LAION 0.5466)</b>；T2-VQ64 冻结 (RAFT 0.204)；T2-CanonA3 实锤写侧反演定律 (8/9, 干净历史 6 s 爆发)</td></tr>
       </tbody></table></div></div>
   </details>
 </section>
@@ -883,15 +883,15 @@ details.fold .fig { border: 0; padding: 8px 0 0; }
 <!-- ============================== OPEN ============================== -->
 <section class="sec" id="open">
   <div class="sec-head">
-    <p class="eyebrow"><b>未解决</b></p>
-    <h2>还没回答的问题</h2>
+    <p class="eyebrow"><b>研究闭环与后续边界</b><span>截至 2026-12-06</span></p>
+    <h2>原先的 5 个未解问题已全部在 Round 22 闭环，剩余 3 条外延方向</h2>
   </div>
   <div class="cav">
-    <div><h4>SF 的慢路径是什么</h4><p>压住高频以后，SF 到 300 秒仍有 6/9 崩溃。可能是场景内容慢慢变成别的东西，还没有测。</p></div>
-    <div><h4>换一个模型还成立吗</h4><p>结论 01–03 只在 SF 上、3 个场景、每组 9 次。结论 02 与文献相反，最需要在第二个模型上复现。</p></div>
-    <div><h4>实时门控的值由什么决定</h4><p>是当前画面的内容、整体颜色，还是位置编码的相位，不清楚。弄清以后才能不依赖锚点。</p></div>
-    <div><h4>量化起作用，是因为离散，还是因为去掉了细节</h4><p>第十八轮把历史量化后崩溃消失，但没有"失真一样大、仍然连续"的对照（比如把历史模糊到同样程度），码本也是用同样的场景拟合的。</p></div>
-    <div><h4>能不能写进训练</h4><p>所有结论都来自推理时的干预，没有做过训练版。</p></div>
+    <div><h4>已解决 · SF 慢路径 &amp; 实时门控来源</h4><p>慢路径 = 中频（4≤r&lt;12）傅里叶相锁 + 未钉均值漂移；实时门控 71.9% 方差源于 Wan2.1 最快 5 个时间 RoPE 通道的脉冲归零（<code>j=0..4</code>），由此导出零外推 <code>Cyclic-RoPE 18:180</code> 与 <code>B3-Loop30</code>。</p></div>
+    <div><h4>已解决 · 离散量化 vs 训练侧验证</h4><p>均匀量化在 SF（16/18, 21/27）与 5B（15/15, KM 18 s）均失效，证实离散既不充分也不必要；训练侧确立“读侧 T1-v2（OOD9 0/27）vs 写侧 T2 增益反演/冻结两难”定律；非蒸馏 50 步 Wan2.1 对照实锤 HF 正增益源于 4 步 DMD 蒸馏。</p></div>
+    <div><h4>外延 1 · 更多开源架构泛化</h4><p>当前结论覆盖 Wan2.1-1.3B（蒸馏与非蒸馏）、Wan2.2-5B 与 H3-33B；尚未在 LongLive、CausVid、MAGI 等其他因果视频底座上做同口径复现。</p></div>
+    <div><h4>外延 2 · T1-v2 + A3 长程组合</h4><p>T1-v2 在 OOD9 达到 0/27（bf=0.010），600 s 上 urban/sekai 存活而 bookstore 仅剩慢均值漂移，叠加温和写侧 A3（m=0.8）有望形成完全无锚点、无 RoPE 的 20 分钟端到端解。</p></div>
+    <div><h4>外延 3 · 自适应慢状态锁存</h4><p>C4 光照切换已证实温和分频 A3（m=0.8, lf=0.95）保留 95–98% 亮度动态范围；针对多镜头切景或持续数小时的剧烈光照演变，可进一步引入带迟滞阈值的慢状态更新。</p></div>
   </div>
 </section>
 

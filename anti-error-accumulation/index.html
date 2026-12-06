@@ -5,58 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>总览与核心结论 · Anti-Error-Accumulation</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b5bdb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>研究总览 · Anti-Error-Accumulation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232563eb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root {
-  --bg: #F4F6F8;
+  --bg: #F6F7F9;
   --surface: #FFFFFF;
-  --surface-2: #EBF0F4;
-  --ink: #131E29;
-  --ink-2: #41505E;
-  --ink-3: #617181;
-  --line: #D6DFE7;
-  --line-2: #BCC8D3;
-  --accent: #3B5BDB;
-  --accent-tint: #EDF2FF;
-  --teal: #0CA678;
-  --teal-tint: #E6FCF5;
-  --amber: #D9480F;
-  --amber-tint: #FFF4E6;
-  --purple: #6741D9;
-  --purple-tint: #F3F0FF;
-  --danger: #C92A2A;
-  --danger-tint: #FFF5F5;
+  --surface-2: #EEF1F5;
+  --ink: #111827;
+  --ink-2: #374151;
+  --ink-3: #6B7280;
+  --line: #E2E8F0;
+  --line-2: #CBD5E1;
+  --blue: #2563EB;    --blue-tint: #EFF6FF;
+  --teal: #0D9488;    --teal-tint: #F0FDFA;
+  --amber: #D97706;   --amber-tint: #FFFBEB;
+  --purple: #7C3AED;  --purple-tint: #F5F3FF;
+  --red: #DC2626;     --red-tint: #FEF2F2;
   --font-display: "Space Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-body: "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
-    --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
-    --line: #2C3744; --line-2: #3F4E5F;
-    --accent: #748FFC; --accent-tint: #1B2444;
-    --teal: #38D9A9; --teal-tint: #10322A;
-    --amber: #FF922B; --amber-tint: #382312;
-    --purple: #B197FC; --purple-tint: #281E44;
-    --danger: #FF6B6B; --danger-tint: #3A191B;
+    --bg: #0B1117; --surface: #131B24; --surface-2: #1C2632;
+    --ink: #F1F5F9; --ink-2: #CBD5E1; --ink-3: #94A3B8;
+    --line: #243040; --line-2: #334155;
+    --blue: #60A5FA;   --blue-tint: #172554;
+    --teal: #2DD4BF;   --teal-tint: #134E4A;
+    --amber: #FBBF24;  --amber-tint: #451A03;
+    --purple: #A78BFA; --purple-tint: #2E1065;
+    --red: #F87171;    --red-tint: #450A0A;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0F141A; --surface: #171E26; --surface-2: #202934;
-  --ink: #E8EEF4; --ink-2: #B6C2CE; --ink-3: #8997A6;
-  --line: #2C3744; --line-2: #3F4E5F;
-  --accent: #748FFC; --accent-tint: #1B2444;
-  --teal: #38D9A9; --teal-tint: #10322A;
-  --amber: #FF922B; --amber-tint: #382312;
-  --purple: #B197FC; --purple-tint: #281E44;
-  --danger: #FF6B6B; --danger-tint: #3A191B;
+  --bg: #0B1117; --surface: #131B24; --surface-2: #1C2632;
+  --ink: #F1F5F9; --ink-2: #CBD5E1; --ink-3: #94A3B8;
+  --line: #243040; --line-2: #334155;
+  --blue: #60A5FA;   --blue-tint: #172554;
+  --teal: #2DD4BF;   --teal-tint: #134E4A;
+  --amber: #FBBF24;  --amber-tint: #451A03;
+  --purple: #A78BFA; --purple-tint: #2E1065;
+  --red: #F87171;    --red-tint: #450A0A;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -66,10 +64,10 @@ body {
   font-family: var(--font-body); font-size: 15.5px; line-height: 1.72;
   -webkit-font-smoothing: antialiased;
 }
-a { color: var(--accent); text-decoration: none; }
+a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 code, .mono { font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
-code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 4px; }
+code { background: var(--surface-2); padding: 0.1em 0.36em; border-radius: 5px; }
 pre {
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55;
@@ -78,113 +76,164 @@ pre code { background: none; padding: 0; }
 img { max-width: 100%; height: auto; display: block; }
 .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 0.88em; }
 
-/* Top bar */
+/* Topbar */
 .topbar {
-  position: sticky; top: 0; z-index: 40;
+  position: sticky; top: 0; z-index: 50;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .topbar-in {
   max-width: 1220px; margin: 0 auto; padding: 10px 20px;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .brand-link {
   font-family: var(--font-display); font-weight: 700; font-size: 15.5px; color: var(--ink);
-  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
 }
-.brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; }
-.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.brand-dot {
+  width: 11px; height: 11px; border-radius: 3px;
+  background: linear-gradient(135deg, var(--blue), var(--teal)); display: inline-block;
+}
+.nav-links { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .nav-links a {
   padding: 5px 10px; border-radius: 7px; font-size: 13.5px; font-weight: 500;
-  color: var(--ink-2); text-decoration: none;
+  color: var(--ink-2); text-decoration: none; transition: background 0.12s, color 0.12s;
 }
-.nav-links a:hover, .nav-links a.active { background: var(--accent-tint); color: var(--accent); }
+.nav-links a:hover, .nav-links a.active { background: var(--blue-tint); color: var(--blue); }
 .theme-btn {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
   border-radius: 7px; padding: 5px 10px; font-size: 12.5px; cursor: pointer;
 }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+.theme-btn:hover { border-color: var(--blue); color: var(--blue); }
 
-.wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+/* Chapter subnav (sticky on index) */
+.subnav {
+  position: sticky; top: 49px; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.subnav-in {
+  max-width: 1140px; margin: 0 auto; padding: 7px 20px;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+}
+.subnav-in::-webkit-scrollbar { display: none; }
+.subnav a {
+  white-space: nowrap; font-size: 12.8px; font-weight: 500; color: var(--ink-3);
+  padding: 4px 10px; border-radius: 999px; text-decoration: none;
+  border: 1px solid transparent; transition: all 0.12s;
+}
+.subnav a:hover { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.subnav a.cur { color: var(--blue); background: var(--blue-tint); border-color: color-mix(in srgb, var(--blue) 30%, transparent); font-weight: 600; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 26px 20px 72px; }
 
 /* Hero */
 .hero {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 32px 32px 28px; margin-bottom: 24px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 34px 34px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
 }
-.eyebrow {
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  font-size: 12.5px; font-weight: 600; color: var(--accent); margin-bottom: 10px;
+.hero::after {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--teal), var(--purple));
 }
-.eyebrow span {
-  background: var(--accent-tint); padding: 2px 9px; border-radius: 999px;
-}
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; }
+.eyebrow span { background: var(--blue-tint); color: var(--blue); padding: 3px 10px; border-radius: 999px; }
 .eyebrow .ok { background: var(--teal-tint); color: var(--teal); }
 .hero h1 {
-  font-family: var(--font-display); font-size: clamp(26px, 4vw, 40px);
-  line-height: 1.2; letter-spacing: -0.015em; margin: 0 0 12px;
+  font-family: var(--font-display); font-size: clamp(26px, 3.8vw, 39px);
+  line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px;
 }
-.hero .lead { color: var(--ink-2); font-size: 16px; max-width: 920px; margin: 0 0 22px; }
+.hero .lead { color: var(--ink-2); font-size: 15.8px; max-width: 940px; margin: 0 0 22px; }
 
-.kpis {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
-}
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .kpi {
   background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
 }
-.kpi b {
-  display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15;
-  color: var(--ink); font-variant-numeric: tabular-nums;
-}
+.kpi b { display: block; font-family: var(--font-display); font-size: clamp(18px, 1.85vw, 21.5px); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi.good b { color: var(--teal); }
-.kpi.acc b { color: var(--accent); }
-.kpi span { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+.kpi.blue b { color: var(--blue); }
+.kpi.purp b { color: var(--purple); }
+.kpi span { display: block; font-size: 12.4px; color: var(--ink-3); margin-top: 4px; line-height: 1.4; }
 
-/* Portal cards */
-.portals {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
-  margin-bottom: 28px;
+/* Quick roadmap strip */
+.story-arc {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
+  margin-bottom: 24px;
 }
-.portal {
-  display: block; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 12px; padding: 16px 18px; color: inherit; text-decoration: none;
+.arc-step {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 13px 15px; text-decoration: none; color: inherit; box-shadow: var(--shadow);
   transition: border-color 0.15s, transform 0.15s;
 }
-.portal:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
-.portal .tag {
-  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
-  border-radius: 999px; background: var(--accent-tint); color: var(--accent); margin-bottom: 8px;
-}
-.portal h3 { font-family: var(--font-display); font-size: 16.5px; margin: 0 0 6px; color: var(--ink); }
-.portal p { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.55; }
+.arc-step:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+.arc-step .no { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--blue); }
+.arc-step h3 { font-family: var(--font-display); font-size: 15px; margin: 3px 0 4px; color: var(--ink); }
+.arc-step p { font-size: 12.8px; color: var(--ink-3); margin: 0; line-height: 1.48; }
 
 /* Sections */
 .sec {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-  padding: 28px 28px 26px; margin-bottom: 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 30px 30px 28px; margin-bottom: 24px; box-shadow: var(--shadow);
+  scroll-margin-top: 106px;
 }
-.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
-.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.05em; }
-.sec h2 { font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); margin: 4px 0 6px; }
-.sec .sub { color: var(--ink-2); font-size: 14.5px; margin: 0; }
-.sec h3 { font-family: var(--font-display); font-size: 17px; margin: 20px 0 8px; }
+.sec-head { margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.sec-num { font-family: var(--font-mono); font-size: 12px; color: var(--blue); font-weight: 700; letter-spacing: 0.06em; }
+.sec h2 { font-family: var(--font-display); font-size: clamp(21px, 2.5vw, 27px); margin: 5px 0 8px; line-height: 1.25; }
+.takeaway {
+  background: var(--blue-tint); border-left: 4px solid var(--blue);
+  padding: 11px 15px; border-radius: 0 10px 10px 0; font-size: 14.8px; color: var(--ink); margin: 10px 0 0;
+}
+.takeaway.good { background: var(--teal-tint); border-color: var(--teal); }
+.takeaway.warn { background: var(--amber-tint); border-color: var(--amber); }
 
-/* Cards / Callouts */
-.cards-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 14px 0; }
-.cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.sec h3 { font-family: var(--font-display); font-size: 17.5px; margin: 24px 0 10px; display: flex; align-items: center; gap: 8px; }
+.q-badge {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+  border-radius: 6px; background: var(--blue-tint); color: var(--blue);
+}
+
+/* Grids & Cards */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 14px 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
 .card {
-  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px;
 }
+.card.t-blue { border-top: 3px solid var(--blue); }
+.card.t-teal { border-top: 3px solid var(--teal); }
+.card.t-amber { border-top: 3px solid var(--amber); }
+.card.t-purp { border-top: 3px solid var(--purple); }
+.card.t-red { border-top: 3px solid var(--red); }
 .card h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 8px; }
-.card p { font-size: 14px; color: var(--ink-2); margin: 0 0 8px; }
+.card p { font-size: 13.8px; color: var(--ink-2); margin: 0 0 7px; line-height: 1.6; }
 .card p:last-child { margin-bottom: 0; }
-.callout {
-  border-left: 4px solid var(--accent); background: var(--accent-tint);
-  padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14.5px;
+
+/* Chart frames */
+.chart-box {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+  padding: 16px 18px 14px; margin: 14px 0; position: relative;
 }
-.callout.good { border-color: var(--teal); background: var(--teal-tint); }
-.callout.warn { border-color: var(--amber); background: var(--amber-tint); }
+.chart-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin: 0 0 3px; color: var(--ink); }
+.chart-sub { font-size: 12.8px; color: var(--ink-3); margin: 0 0 12px; }
+.chart-note { font-size: 12.8px; color: var(--ink-2); margin: 10px 0 0; line-height: 1.55; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin-top: 10px; font-size: 12.2px; color: var(--ink-2); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.svg-wrap { width: 100%; overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-2);
+  border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); max-width: 300px;
+}
+.tip.show { opacity: 1; }
+.tip b { font-family: var(--font-mono); font-size: 12px; display: block; margin-bottom: 4px; color: var(--blue); }
 
 /* Badges */
 .badge {
@@ -192,67 +241,93 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 2px 7px; border-radius: 6px; white-space: nowrap;
 }
 .b-good { background: var(--teal-tint); color: var(--teal); }
-.b-acc { background: var(--accent-tint); color: var(--accent); }
+.b-blue { background: var(--blue-tint); color: var(--blue); }
 .b-warn { background: var(--amber-tint); color: var(--amber); }
-.b-bad { background: var(--danger-tint); color: var(--danger); }
+.b-bad { background: var(--red-tint); color: var(--red); }
 .b-purp { background: var(--purple-tint); color: var(--purple); }
 
 /* Tables */
-.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 10px; }
-table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+.tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 11px; }
+table.data-tbl { width: 100%; border-collapse: collapse; font-size: 13.4px; background: var(--surface); }
 table.data-tbl th, table.data-tbl td {
   padding: 8px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle;
 }
 table.data-tbl thead th {
-  background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--ink-2);
+  background: var(--surface-2); font-weight: 600; font-size: 12.3px; color: var(--ink-2);
   white-space: nowrap; position: sticky; top: 0;
 }
-table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--accent-tint) 45%, transparent); }
-table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 65%, transparent); }
+table.data-tbl tbody tr:hover { background: color-mix(in srgb, var(--blue-tint) 55%, transparent); }
+table.data-tbl tbody tr.hl { background: color-mix(in srgb, var(--teal-tint) 75%, transparent); }
 table.data-tbl tbody tr:last-child td { border-bottom: none; }
 table.sortable th { cursor: pointer; user-select: none; }
-table.sortable th:hover { color: var(--accent); }
+table.sortable th:hover { color: var(--blue); }
 table.sortable th.sort-asc::after { content: " ▲"; font-size: 10px; }
 table.sortable th.sort-desc::after { content: " ▼"; font-size: 10px; }
+#vb-table { font-size: 12.6px; }
+#vb-table th, #vb-table td { padding: 7px 8px; white-space: nowrap; }
+#vb-table td:first-child code, #ld-table td:nth-child(3) code { overflow-wrap: normal; white-space: nowrap; font-size: 11.8px; }
+#ld-table { font-size: 12.6px; }
+#ld-table th, #ld-table td { padding: 7px 8px; }
+#ld-table td:nth-child(1) { max-width: 145px; font-size: 12px; }
+#ld-table td:nth-child(4) { min-width: 220px; max-width: 340px; font-size: 12.2px; }
 
-/* Filter controls */
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+/* Controls & Tabs */
+.controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 10px 0 12px; }
 .pill {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
   padding: 5px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 500;
+  transition: all 0.12s;
 }
-.pill.active, .pill:hover { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+.pill.active, .pill:hover { border-color: var(--blue); background: var(--blue-tint); color: var(--blue); }
+.pill.teal.active { border-color: var(--teal); background: var(--teal-tint); color: var(--teal); }
 .search-in {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   border-radius: 8px; padding: 6px 12px; font-size: 13.5px; min-width: 220px;
 }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
 
 /* Figures & Lightbox */
 figure.fig-card, figure.md-fig {
-  margin: 16px 0; background: var(--bg); border: 1px solid var(--line);
+  margin: 12px 0; background: var(--bg); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px; overflow: hidden;
 }
 figure.fig-card img, figure.md-fig img {
   border-radius: 8px; width: 100%; background: #fff; cursor: zoom-in;
 }
 figure.fig-card figcaption, figure.md-fig figcaption {
-  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.5;
+  font-size: 13px; color: var(--ink-2); margin-top: 9px; line-height: 1.55;
 }
 figure.fig-card figcaption b { color: var(--ink); }
-.fig-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; }
-
 .lightbox {
-  position: fixed; inset: 0; z-index: 100; background: rgba(10, 14, 20, 0.9);
-  display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+  position: fixed; inset: 0; z-index: 120; background: rgba(8, 12, 18, 0.92);
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px; cursor: zoom-out; gap: 10px;
 }
 .lightbox.open { display: flex; }
-.lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 8px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+.lightbox img { max-width: 96vw; max-height: 86vh; border-radius: 8px; background: #fff; box-shadow: 0 24px 64px rgba(0,0,0,0.65); }
+.lightbox-cap { color: #E2E8F0; font-size: 13.5px; max-width: 900px; text-align: center; }
+
+/* Portal cards */
+.portals { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+.portal {
+  display: block; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; padding: 15px 17px; color: inherit; text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.portal:hover { border-color: var(--blue); transform: translateY(-2px); text-decoration: none; }
+.portal .tag {
+  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
+  border-radius: 999px; background: var(--blue-tint); color: var(--blue); margin-bottom: 7px;
+}
+.portal h4 { font-family: var(--font-display); font-size: 15.5px; margin: 0 0 5px; color: var(--ink); }
+.portal p { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.5; }
 
 /* Doc reader layout */
 .doc-shell { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
 .doc-toc {
   position: sticky; top: 68px; align-self: start; max-height: calc(100vh - 88px); overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
 }
 .doc-toc h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin: 0 0 8px; }
 .doc-toc a {
@@ -260,21 +335,19 @@ figure.fig-card figcaption b { color: var(--ink); }
   line-height: 1.4; text-decoration: none;
 }
 .doc-toc a.lvl3 { padding-left: 16px; font-size: 12.2px; color: var(--ink-3); }
-.doc-toc a:hover { background: var(--accent-tint); color: var(--accent); }
+.doc-toc a:hover { background: var(--blue-tint); color: var(--blue); }
 .doc-body {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px;
-  min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px; min-width: 0;
 }
-.doc-body h1 { font-family: var(--font-display); font-size: 28px; margin: 0 0 14px; }
-.doc-body h2 { font-family: var(--font-display); font-size: 22px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
-.doc-body h3 { font-family: var(--font-display); font-size: 17px; margin: 22px 0 8px; }
-.doc-body h4 { font-size: 15px; margin: 16px 0 6px; }
+.doc-body h1 { font-family: var(--font-display); font-size: 27px; margin: 0 0 14px; }
+.doc-body h2 { font-family: var(--font-display); font-size: 21px; margin: 30px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.doc-body h3 { font-family: var(--font-display); font-size: 16.5px; margin: 22px 0 8px; }
 .doc-body p { margin: 10px 0; }
 .doc-body ul, .doc-body ol { margin: 8px 0 12px; padding-left: 22px; }
 .doc-body li { margin: 4px 0; }
 .doc-body blockquote {
-  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
-  background: var(--accent-tint); border-radius: 0 8px 8px 0;
+  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--blue);
+  background: var(--blue-tint); border-radius: 0 8px 8px 0;
 }
 .doc-body hr { border: none; border-top: 1px solid var(--line); margin: 24px 0; }
 
@@ -285,10 +358,10 @@ footer.site-foot {
 
 @media (max-width: 920px) {
   .doc-shell { grid-template-columns: 1fr; }
-  .doc-toc { position: static; max-height: 280px; }
+  .doc-toc { position: static; max-height: 260px; }
   .doc-body { padding: 20px 18px; }
   .hero, .sec { padding: 20px 18px; }
-  .fig-grid-2 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
 }
 </style>
 
@@ -298,247 +371,435 @@ footer.site-foot {
   <div class="topbar-in">
     <a class="brand-link" href="index.html"><span class="brand-dot"></span>Anti-Error-Accumulation · Drift Bench R1–R22</a>
     <nav class="nav-links">
-      <a href="index.html" class="active">总览与核心结论</a><a href="atlas/index.html" class="">交互图谱 (304组)</a><a href="diagnosis.html" class="">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="">总账检索 (3,133次)</a>
+      <a href="index.html" class="active">研究总览</a><a href="atlas/index.html" class="">交互图谱 (R1–R22)</a><a href="diagnosis.html" class="">机理诊断 (§0–17)</a><a href="benchmark.html" class="">统一基准 (§1–18)</a><a href="ledger.html" class="">总账检索 (3,133次)</a>
       <button id="theme-toggle" class="theme-btn" type="button" title="切换明暗主题">明/暗</button>
     </nav>
   </div>
 </header>
 
+<div class="subnav" aria-label="章节快速导航">
+  <div class="subnav-in">
+    <a href="#ch1" class="cur">01 问题与闭环</a>
+    <a href="#ch2">02 误差从哪来（机理）</a>
+    <a href="#ch3">03 缓解机制与四大定律</a>
+    <a href="#ch4">04 帕累托前沿与主表</a>
+    <a href="#ch5">05 实拍视觉画廊</a>
+    <a href="#ch6">06 选型指南与31组全表</a>
+  </div>
+</div>
+
+
 <main class="wrap">
+  <!-- HERO -->
   <section class="hero">
     <div class="eyebrow">
-      <span>Drift Bench · Round 1–22 终版签收</span>
-      <span class="ok">9/9 收官包 + 31/31 官方 GPU VBench · 0 缺陷</span>
+      <span>Drift Bench · Round 1–22 完整研究闭环</span>
+      <span class="ok">9/9 收官包 + 31/31 官方 GPU VBench · 0 缺陷签收</span>
     </div>
-    <h1>自回归视频生成的误差累积机理与无冻结长程缓解机制</h1>
+    <h1>自回归视频生成为什么会越跑越坏？<br>从因果机理定位到 20 分钟无冻结缓解机制</h1>
     <p class="lead">
-      面向 <strong>Self Forcing (Wan2.1-1.3B)</strong>、<strong>SolarWM-Wan2.2-5B</strong> 与 <strong>SolarWM-H3-33B</strong> 三个因果视频生成模型，
-      通过 22 轮共 <strong>304 组条件 / 3,133 次长程运行（60–1,200 s）</strong> 与 <strong>31 组官方 GPU VBench（2,139 段 5 s clip / 384 条长视频）</strong>，
-      完整刻画了误差累积的架构特异反馈环路，并提出无需自身场景锚点、无需 RoPE 外推、无需冻结画面的读/写协同稳定机制，实现 <strong>SF 20 分钟（240× 训练视野）0/3 零崩塌</strong>、<strong>5B 10 分钟跨 7 场景 0/19 零崩塌</strong> 与 <strong>全量 9 场景未见 OOD9 零训练双料 VBench #1</strong>。
+      因果视频模型边生成边把自己的输出写回历史，超出训练视野（~5 s）后普遍出现色偏、条纹、纯色或画面冻结。
+      我们在 <strong>Self Forcing (1.3B)</strong>、<strong>SolarWM-Wan2.2-5B</strong>、<strong>SolarWM-H3-33B</strong> 与 <strong>非蒸馏 50 步 Wan2.1-1.3B</strong> 上，
+      通过 <strong>22 轮共 304 组条件 / 3,133 次长程受控实验（60–1,200 s）</strong>，把“黑盒误差累积”彻底拆解为可因果验证的物理机制，
+      并提出<strong>无需自身首帧锚点、无需 RoPE 外推、无需冻结画面</strong>的读/写双口稳定方案。
     </p>
     <div class="kpis">
-      <div class="kpi acc"><b>304 / 3,133</b><span>实验条件 / 长程运行（60–1,200 s）</span></div>
-      <div class="kpi good"><b>0/27 · 1/27</b><span>全量 OOD9 300 s（基线 25/27，p ≤ 1e-11）</span></div>
-      <div class="kpi good"><b>0/3 · 0/19</b><span>SF 20 分钟（零 RoPE 外推）&amp; 5B 10 分钟</span></div>
-      <div class="kpi acc"><b>31 / 31</b><span>官方 GPU VBench（2,139 clips · 100% 校验一致）</span></div>
-      <div class="kpi good"><b>0.5808 / 0.7275</b><span>全库 #1 LAION &amp; MUSIQ（Cyclic-RoPE+A3 OOD9）</span></div>
+      <div class="kpi blue"><b>304 组 · 3,133 次</b><span>长程受控运行（60–1,200 s · 3 模型 + 非蒸馏对照）</span></div>
+      <div class="kpi good"><b>25/27 → 0/27</b><span>全量 9 场景未见 OOD9（3 套零训练 + 1 套 2h LoRA）</span></div>
+      <div class="kpi good"><b>20 min · 10 min</b><span>SF 零 RoPE 外推 0/3 &amp; 5B 跨 7 场景 0/19 零崩塌</span></div>
+      <div class="kpi purp"><b>0.5808 / 0.7275</b><span>官方 GPU VBench 31 组双料 #1（LAION &amp; MUSIQ）</span></div>
+      <div class="kpi good"><b>100% → 1.2%</b><span>零-V 停放消除内容锚点的 B6 首帧回跳锁死</span></div>
     </div>
   </section>
 
-  <section class="portals" aria-label="子页面导航">
-    <a class="portal" href="atlas/index.html">
-      <span class="tag">交互式图谱</span>
-      <h3>Drift Bench 实验全景图谱 →</h3>
-      <p>R1–R21 机理交互图表 + 全部 304 组 / 3,133 次运行底层数据浏览器（含 Kaplan–Meier 队列中位时间）。</p>
-    </a>
-    <a class="portal" href="diagnosis.html">
-      <span class="tag">机理诊断 · §§0–17</span>
-      <h3>R22_DIAGNOSIS 完整报告 →</h3>
-      <p>SF 双通道与 RoPE-Beat 脉冲归零、Wrap 连续性、15 vs 18 帧窗口阈值、5B 双正交特征模态与写侧反演定律。</p>
-    </a>
-    <a class="portal" href="benchmark.html">
-      <span class="tag">统一基准 · §§1–18</span>
-      <h3>R22_BENCHMARK 完整报告 →</h3>
-      <p>31/31 官方 GPU VBench 存活控制配对检验、B6 历史回跳审计、C4 光照变化测试、非蒸馏对照与 23 张关键帧图谱。</p>
-    </a>
-    <a class="portal" href="ledger.html">
-      <span class="tag">可检索总账</span>
-      <h3>全部 304 组条件总账表 →</h3>
-      <p>按模型、轮次、标签实时筛选与排序，覆盖 60 s / 300 s / 600 s / 1,200 s 全部 3,133 次长程运行。</p>
-    </a>
-  </section>
+  <!-- 6-STEP STORY ARC -->
+  <div class="story-arc" aria-label="阅读路径">
+    <a class="arc-step" href="#ch1"><span class="no">STEP 01 · 定义问题</span><h3>闭环结构与评测防骗标尺</h3><p>看懂 0.75 s 生成环路、三个模型差异，以及为何单纯像素/VBench 会被冻结骗过。</p></a>
+    <a class="arc-step" href="#ch2"><span class="no">STEP 02 · 因果定位</span><h3>四问拆穿误差累积本质</h3><p>历史是载体、离散非解药、高频正增益源于 4 步 DMD、锚点实为 RoPE 脉冲归零。</p></a>
+    <a class="arc-step" href="#ch3"><span class="no">STEP 03 · 机制设计</span><h3>读/写双口与四大定律</h3><p>从机理直接导出零训练/2h 训练方案，并用实测确立 Wrap、窗口、反演、C4 四条铁律。</p></a>
+    <a class="arc-step" href="#ch4"><span class="no">STEP 04 · 全面验证</span><h3>31 组 VBench 帕累托前沿</h3><p>交互散点图一眼分清“静态冻结陷阱”与“无冻结前沿”，OOD9 与 20 分钟数据全览。</p></a>
+  </div>
 
-  <!-- SECTION 1 -->
-  <section class="sec" id="sec-mech">
+  <!-- ================= CHAPTER 1 ================= -->
+  <section class="sec" id="ch1">
     <div class="sec-head">
-      <div class="sec-num">SECTION 01 · STEP 1 &amp; STEP 4</div>
-      <h2>统一机理图景：不同模型坏在不同反馈通道，且 HF 正增益源于 4 步 DMD 蒸馏</h2>
-      <p class="sub">先定位物理机制，再做精准干预：证明单靠局部修复不可跨架构迁移，并区分“基座固有漂移”与“少步蒸馏正增益”。</p>
+      <div class="sec-num">CHAPTER 01 · 问题背景与实验设计</div>
+      <h2>一个 block 怎么走完自回归闭环？为什么旧评测指标容易被“静态冻结”骗过？</h2>
+      <p class="takeaway"><strong>核心直觉：</strong>每个因果视频模型都在“读历史 → 去噪生成 → 写回历史”的闭环里滚动运行。我们在<strong>不改动给用户看的输出画面</strong>的前提下，精准定位<strong>读口（去噪注意力）</strong>与<strong>写口（历史副本写回）</strong>两个物理控制点，并用抗冻结 + 抗回跳的严格标尺检验每一个方法。</p>
     </div>
-    <div class="cards-3">
-      <div class="card">
-        <h4>1. Self Forcing 1.3B（双通道正反馈）</h4>
-        <p><strong>快路径（HF 正增益）：</strong>首块被挤出滚动窗口（21 帧）后，去噪步少数头失去零-value 停放位，高频能量逐块放大（<code>g_HF &gt; 1</code>）并在约 54 s 触发条纹/霓虹崩塌。</p>
-        <p><strong>慢路径（中频相锁 + 均值漂移）：</strong>压住高频后，中频（<code>4 ≤ r &lt; 12</code>）傅里叶相位相干锁死（<code>coh_mid 0.68 → 0.97</code>，AUC <code>0.988</code>）叠加未钉住的通道均值/方差漂移，驱动晚期缓慢退化。</p>
-      </div>
-      <div class="card">
-        <h4>2. Wan2.2-5B &amp; H3-33B（耦合低频状态逃逸）</h4>
-        <p><strong>Wan2.2-5B：</strong>存在两条正交失稳特征模态——整体色偏均值漂移（<code>+b5_dir</code>，主导 <code>book/urban</code> 品红纯色翻转）与空间对比度/方差失控（主导 <code>sekai</code> 过曝崩坏），单治其一均无法闭环。</p>
-        <p><strong>H3-33B：</strong>常驻前缀提供 <code>-0.033/chunk</code> 加性注意力分母去偏与超线性阻尼；H3 增益曲线在 <code>+2.0</code> 见顶（<code>0.793/0.856</code>）后回落，与 5B 共同验证纯色逃逸需“均值 × 空间平滑”耦合。</p>
-      </div>
-      <div class="card">
-        <h4>3. 非蒸馏对照与 B6 历史回跳审计</h4>
-        <p><strong>非蒸馏 50 步 Wan2.1-1.3B：</strong>颜色各向异性（<code>1.94×</code>，<code>18/18, p=7.63e-6</code>）与单步偏置 <code>b_0 &gt; 0</code> 是基座固有属性；但 <strong>HF 闭环增益均值仅 <code>0.299</code>（<code>18/18 &lt; 1.0</code>）</strong>，证明 <code>g_HF &gt; 1</code> 是 4 步 DMD 蒸馏特有的病症。</p>
-        <p><strong>B6 历史回跳（History-Return）：</strong>传统内容锚点 <strong><code>36/36 (100%)</code></strong> 诱发画面跳回首帧锁死，而零-value 停放锚点与无锚方案降至 <strong><code>1/81 (1.2%)</code></strong>（<code>p = 7.56e-17</code>）。</p>
+
+    <div class="chart-box">
+      <div class="chart-title">图 1.1 · 自回归视频生成闭环与读/写双口介入点（以 0.75 s block 为例）</div>
+      <div class="chart-sub">实线为原模型前向路径；虚线框标出本文的两种正交控制口——两者均<strong>不修改解码给用户看的输出帧</strong>，每个 block 前向次数保持不变。</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 980 264" role="img" aria-label="自回归闭环与读写双口介入图">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="var(--ink-3)"/>
+            </marker>
+            <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="var(--blue)"/>
+            </marker>
+            <marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0 1 L10 5 L0 9 z" fill="var(--teal)"/>
+            </marker>
+          </defs>
+          <!-- Main 5 blocks -->
+          <rect x="18" y="24" width="155" height="74" rx="11" fill="var(--surface)" stroke="var(--line-2)" stroke-width="1.5"/>
+          <text x="95" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink-3)">① 滚动 KV 历史</text>
+          <text x="95" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">最近 ~5 s 历史</text>
+          <text x="95" y="85" text-anchor="middle" font-size="11" fill="var(--ink-3)">SF 21 帧 / 5B 18 帧</text>
+
+          <line x1="173" y1="61" x2="215" y2="61" stroke="var(--ink-3)" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <rect x="218" y="24" width="180" height="74" rx="11" fill="var(--blue-tint)" stroke="var(--blue)" stroke-width="1.8"/>
+          <text x="308" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--blue)">② 4 步去噪 d0 → d3</text>
+          <text x="308" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">把噪声生成为新画面</text>
+          <text x="308" y="85" text-anchor="middle" font-size="11" fill="var(--ink-2)">每步都通过注意力读 KV</text>
+
+          <line x1="398" y1="61" x2="440" y2="61" stroke="var(--ink-3)" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <rect x="443" y="24" width="142" height="74" rx="11" fill="var(--surface)" stroke="var(--line-2)" stroke-width="1.5"/>
+          <text x="514" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)">③ 输出给用户</text>
+          <text x="514" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">干净块 z_n</text>
+          <text x="514" y="85" text-anchor="middle" font-size="11" fill="var(--ink-3)">VAE 解码（原样不动）</text>
+
+          <line x1="585" y1="61" x2="627" y2="61" stroke="var(--ink-3)" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <rect x="630" y="24" width="165" height="74" rx="11" fill="var(--teal-tint)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="712" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--teal)">④ Commit 写回 KV</text>
+          <text x="712" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">t=0 重编码存为历史</text>
+          <text x="712" y="85" text-anchor="middle" font-size="11" fill="var(--ink-2)">绝不可见锚点（否则有害）</text>
+
+          <line x1="795" y1="61" x2="835" y2="61" stroke="var(--ink-3)" stroke-width="1.8" marker-end="url(#arr)"/>
+
+          <rect x="838" y="24" width="124" height="74" rx="11" fill="var(--surface)" stroke="var(--line-2)" stroke-width="1.5"/>
+          <text x="900" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--red)">⑤ 窗口滚动</text>
+          <text x="900" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">最老块被挤出</text>
+          <text x="900" y="85" text-anchor="middle" font-size="11" fill="var(--ink-3)">约 5 s 后首次 OOD</text>
+
+          <!-- Feedback loop arrow -->
+          <path d="M900 98 L900 124 L95 124 L95 102" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <rect x="318" y="114" width="384" height="20" rx="10" fill="var(--bg)"/>
+          <text x="510" y="128" text-anchor="middle" font-size="11" fill="var(--ink-3)">下一轮自回归闭环反馈（每步 0.75 s，300 s = 400 圈，1,200 s = 1,600 圈）</text>
+
+          <!-- Read-side intervention box -->
+          <rect x="108" y="160" width="392" height="84" rx="11" fill="var(--surface)" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <text x="126" y="182" font-size="12.5" font-weight="700" fill="var(--blue)">读口控制（只在去噪步生效 · 治 SF 快高频 + 中频相锁）</text>
+          <text x="126" y="203" font-size="11.5" fill="var(--ink-2)">• 零-value 停放 key（B1 / Cyclic-RoPE 18:180 / T1-v2 LoRA）</text>
+          <text x="126" y="222" font-size="11.5" fill="var(--ink-2)">• 等价于按 head 实时脉冲削弱历史复制 (1 − m_h)，零回跳</text>
+          <line x1="308" y1="160" x2="308" y2="102" stroke="var(--blue)" stroke-width="1.8" marker-end="url(#arrB)"/>
+
+          <!-- Write-side intervention box -->
+          <rect x="518" y="160" width="396" height="84" rx="11" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <text x="536" y="182" font-size="12.5" font-weight="700" fill="var(--teal)">写口控制（只改历史副本 · 治 5B 颜色方差 + SF 慢漂移）</text>
+          <text x="536" y="203" font-size="11.5" fill="var(--ink-2)">• 5B C2：仅对历史副本做逐通道均值 + 对数标准差温和回拉</text>
+          <text x="536" y="222" font-size="11.5" fill="var(--ink-2)">• SF A3：温和分频带规范写（不破坏相位、保留合法光照切换）</text>
+          <line x1="712" y1="160" x2="712" y2="102" stroke="var(--teal)" stroke-width="1.8" marker-end="url(#arrT)"/>
+        </svg>
       </div>
     </div>
-    <div class="fig-grid-2">
-      <figure class="fig-card">
-        <img src="img/fig_nd_openloop_rollout.png" alt="Non-distilled Wan2.1-1.3B open-loop vs closed-loop dynamics" class="zoomable" loading="lazy">
-        <figcaption><b>非蒸馏 Wan2.1-1.3B 对照：</b>颜色各向异性与非零偏置为基座固有，但非蒸馏高频增益 <code>0.299 &lt; 1</code>（<code>18/18</code>），实锤 <code>g_HF &gt; 1</code> 是 4 步 DMD 蒸馏产物。</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="img/fig_b6_history_return.png" alt="B6 history-return comparison" class="zoomable" loading="lazy">
-        <figcaption><b>B6 历史回跳定量审计：</b>内容型 sink <code>36/36 (100%)</code> 触发首帧回跳锁死；去噪步零-value 停放将回跳率压至 <code>1/27 (3.7%)</code> / 整体 B1–B4 <code>1/81 (1.2%)</code>。</figcaption>
-      </figure>
+
+    <div class="grid-4">
+      <div class="card t-blue">
+        <h4>Self Forcing (Wan2.1-1.3B)</h4>
+        <p>4 步 DMD 蒸馏，滚动 KV 21 帧（~5 s），无锚点、绝对 RoPE。<strong>最易崩（300 s 基线 36/36，中位 70 s）</strong>，表现为过饱和霓虹 → 周期条纹。</p>
+      </div>
+      <div class="card t-amber">
+        <h4>SolarWM-Wan2.2-5B</h4>
+        <p>4 步 SGF/DMD 蒸馏，窗口 18 帧、窗口相对 RoPE + 相机控制。<strong>中度崩（21/36，KM 235.5 s）</strong>，表现为突然翻转进品红/纯色吸引子。</p>
+      </div>
+      <div class="card t-purp">
+        <h4>SolarWM-H3-33B</h4>
+        <p>4 步蒸馏，前 5 chunk + <strong>常驻图文音前缀</strong>，窗口相对 RoPE。<strong>原版最稳（8/36，KM &gt;300 s）</strong>，偶发浅塌陷后多能自行恢复。</p>
+      </div>
+      <div class="card t-teal">
+        <h4>非蒸馏 Wan2.1-1.3B 对照</h4>
+        <p>原生 50/25/20 步 Flow Matching，零蒸馏。用于直接切割“扩散基座固有漂移”与“4 步 DMD 蒸馏病症”。</p>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-top:14px;border-left:4px solid var(--amber);background:var(--amber-tint);padding:12px 16px;border-radius:0 10px 10px 0;font-size:13.8px;">
+      <strong>为什么必须建立严格防骗评测体系？</strong>
+      ① <strong>只用像素检测器会漏判一半 SF 崩溃</strong>（主实验 SF 仅判出 18/36，合并 CLIP 故障分后实为 36/36；同时统一 <code>MIN_TAIL=5</code> 消除末尾假阳性，并改用右删失 Kaplan–Meier 中位数）；
+      ② <strong>画面冻结（VQ-4096）或内容锚点锁死首帧（B6）会刷高传统一致性分数</strong>，因此我们同步引入 6-DOF 光流运动分解、B6 历史回跳检测，以及全部 <strong>31 组官方 GPU VBench</strong>（RAFT / AMT / MUSIQ / LAION / DINO / CLIP）。
     </div>
   </section>
 
-  <!-- SECTION 2 -->
-  <section class="sec" id="sec-ood9">
+  <!-- ================= CHAPTER 2 ================= -->
+  <section class="sec" id="ch2">
     <div class="sec-head">
-      <div class="sec-num">SECTION 02 · LANDMARK OOD9 BENCHMARK</div>
-      <h2>全量 9 场景未见 OOD9（27 × 300 s）：四大旗舰路线全面碾压基线与 VQ 冻结</h2>
-      <p class="sub">所有 4 套核心方案在 9 个完全未见场景 × 3 种子（8,100 s 视频）上均实现 <code>p ≤ 1.01e-11</code> 稳定性突破，且全票 27/27 击败静态冻结的 VQ-4096。</p>
+      <div class="sec-num">CHAPTER 02 · 误差累积机理（ROUND 1–22 因果诊断）</div>
+      <h2>四个递进问题，彻底拆穿误差累积背后的物理原理</h2>
+      <p class="takeaway"><strong>一句话总结：</strong>三模型一致证明误差只经由历史闭环传递；真正导致崩溃的不是“表示连续”，而是<strong>闭环忠实复写了模型的系统偏置</strong>——SF 坏在 4 步 DMD 催生的<strong>高频正增益 + 中频相锁</strong>，5B/H3 坏在<strong>颜色均值 × 空间方差耦合逃逸</strong>；而 SF 锚点起作用的真实物理机制是<strong>去噪步零-V RoPE-Beat 脉冲归零</strong>。</p>
     </div>
-    <div class="callout good">
-      <strong>全库总冠军（31/31 官方 GPU VBench）：</strong>
-      <strong><code>Cyclic-RoPE 18:180 + A3</code>（零训练、零自身场景锚点、零 RoPE 外推）</strong>在全量 OOD9（162 段 5 s clip）上拿下
-      <strong>总 LAION 美学 <code>0.5808</code>（#1）、晚期 LAION <code>0.5784</code>（#1，几乎零衰减）、非崩塌总 MUSIQ <code>0.7275</code>（#1）与晚期 MUSIQ <code>0.7202</code>（#1）</strong>，
-      显著同时战胜 <code>C3-A3</code>（<code>p ≤ 3.81e-4</code>）、<code>B3-Loop30+A3</code>（<code>p ≤ 1.59e-5</code>）与 <code>T1-v2</code>（<code>p ≤ 9.54e-6</code>）。
-      而纯训练读侧方案 <strong><code>T1-v2</code>（2 小时纯回归 LoRA，零锚点 / 零 RoPE / 零写侧约束）</strong>则实现 <strong><code>0/27</code> 崩塌、全 OOD9 最低 <code>bf=0.010</code>（比基线低 70.9×）与最高运动平滑度 <code>AMT=0.9809</code></strong>。
+
+    <h3><span class="q-badge">Q1</span> 误差是模型随时间老化，还是经由历史闭环滚雪球？</h3>
+    <div class="grid-2">
+      <div class="chart-box">
+        <div class="chart-title">图 2.1 · 三模型 Oracle 外来历史回放（300 s 崩塌率）</div>
+        <div class="chart-sub">每一步把历史换成外部供体轨迹、自身输出不回写。悬停查看各组精确样本数。</div>
+        <div class="svg-wrap" id="chart-oracle"></div>
+        <p class="chart-note"><strong>三模型铁证：</strong>只要喂健康历史，SF（0/9）、5B（0/15）、甚至去掉前缀的 H3（书店/游戏 0/6）都全程不崩；喂退化历史则同步跟着崩（SF 9/9、5B 11/15 时刻差 1 s、H3 带着前缀也 8/8 崩）。<strong>生成器本身不会随时间变坏，历史是误差累积的唯一载体。</strong></p>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-title">图 2.2 · “连续表示”是元凶、“离散量化”是解药吗？</div>
+        <div class="chart-sub">横轴：写入算子对成形细节的保留率（离线实测）；纵轴：300 s 崩塌率（SF, n=9/组）。</div>
+        <div class="svg-wrap" id="chart-retention"></div>
+        <p class="chart-note"><strong>证伪“连续性假说”：</strong>均匀量化虽离散，却让细节平均 100% 通过（抖动线性化、无死区），SF 16/18、OOD9 21/27、5B 15/15 (KM 18 s) 全崩；相反<strong>连续取值的 8-NN 字典投影</strong>仅保留 25% 细节，却实现 <strong>0/9</strong>。保护力取决于保留率越过 <strong>0.55 台阶</strong>——但推理期 VQ 代价惨重（画质跌至三成且 RAFT=0.278 严重冻结）。</p>
+      </div>
     </div>
+
+    <h3><span class="q-badge">Q2</span> 为什么修好 SF 的方法修不好 5B？非蒸馏基座和 4 步 DMD 差在哪？</h3>
+    <div class="chart-box">
+      <div class="chart-title">图 2.3 · 跨架构开环增益曲线：颜色逃逸边界（5B vs H3）与蒸馏高频病症（非蒸馏 Wan2.1 vs SF DMD）</div>
+      <div class="chart-sub">左：沿各自崩溃颜色方向注入偏移后的单步增益（=1 即失稳边界）；右：高频（r ≥ 12）开环/闭环增益对比。</div>
+      <div class="svg-wrap" id="chart-gain"></div>
+      <p class="chart-note">
+        <strong>三模型机理彻底统一：</strong>
+        ① <strong>非蒸馏 50 步 Wan2.1-1.3B</strong> 已有 <code>1.94×</code> 颜色各向异性与正偏置 <code>b_0 &gt; 0</code>（18/18, <code>p=7.63e-6</code>），但<strong>高频增益均值仅 0.299（18/18 &lt; 1）</strong>——实锤 <strong><code>g_HF &gt; 1</code> 是 4 步 DMD 蒸馏特有的病症</strong>；
+        ② <strong>5B</strong> 健康态颜色增益高达 <code>0.93–0.95</code>（把每步 +0.029 偏置放大 15 倍），偏到 <code>+4</code> 处增益越过 <code>1.002</code> 翻入品红态，且 <code>r21w5</code> 证实需与空间结构退化耦合；
+        ③ <strong>H3-33B</strong> 回拉更强（<code>0.78–0.86</code>），66/66 完整增益曲线在 <code>+2.0</code> 见顶后回落（<code>+8.0</code> 降至 <code>0.621/0.759</code>），常驻前缀在平衡态做 <code>-0.033/chunk</code> 注意力分母去偏，在大偏移提供超线性阻尼（<code>2.4% → 13.8%</code>）。
+      </p>
+    </div>
+
+    <h3><span class="q-badge">Q3</span> 压住高频后 SF 为何仍会慢崩？锚点起作用的物理本质是什么？</h3>
+    <div class="grid-2">
+      <div class="card t-blue">
+        <h4>R22 Step 1 破案：SF 慢路径 = 中频相锁 + 通道均值漂移</h4>
+        <p>压住高频（<code>r ≥ 12</code>）后，SF 仍有 <code>6/9</code>（混合采样）或 <code>5/9</code>（<code>SF_HIST=spec:0</code>）慢崩。A3 频谱与相位诊断发现：真正作祟的是<strong>中频（<code>4 ≤ r &lt; 12</code>）跨 block 傅里叶相位锁死（<code>coh_mid 0.68 → 0.97</code>，<code>d_band_mid</code> AUC <code>0.988</code>）</strong>，叠加未钉住的通道均值与协方差漂移。</p>
+        <p><strong>推论：</strong>纯幅度频谱规范写会保留相位，无法打断中频相锁（所以单用写口存在 <code>2/9–3/9</code> 上限）；<strong>读口零-V 停放严格不可替代</strong>，而写口必须同时覆盖 <strong>均值 + 对数标准差 + 中/高频带（<code>r ≥ 4</code>）</strong>。</p>
+      </div>
+
+      <div class="card t-purp">
+        <h4>R22 Step 2 重大发现：Wan2.1 RoPE-Beat 脉冲归零</h4>
+        <p>为什么锚点<strong>只在去噪步有效（0/9）</strong>、在 commit 步有害（9/9, 33 s），<strong>不要 value 也能 0/9</strong>（且把内容锚点 <code>36/36</code> 的 B6 首帧回跳降至 <code>1/81 = 1.2%</code>），却在相对 RoPE 或固定远距 <code>B4 (D=64/256/1024)</code> 上全线崩盘（<code>5–6/9</code>）？</p>
+        <p>傅里叶谱分析一锤定音：<strong>71.9% 的门控时序方差锁在 Wan2.1 最快 5 个时间 RoPE 通道（<code>j=0..4</code>，周期 1.6–8.4 s）</strong>！绝对 RoPE 每 4–8 秒制造一次高门控脉冲重置高频，脉冲间隙放松以保留运动；而固定距离 <code>D=256/1024</code> 恰好踩中三重相消干涉谷！由此直接导出<strong>零 RoPE 外推的周期脉冲方案</strong>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 3 ================= -->
+  <section class="sec" id="ch3">
+    <div class="sec-head">
+      <div class="sec-num">CHAPTER 03 · 缓解机制设计与四大因果定律（STEP 2 &amp; STEP 3）</div>
+      <h2>由机理直接推导的两类方案，以及四条实证“避坑铁律”</h2>
+      <p class="takeaway good"><strong>设计原则：</strong>在 SF 上用<strong>读口脉冲归零 / 可学习零-V 停放</strong>打断高频与中频相锁，叠加<strong>写口温和分频 A3</strong> 锁死慢漂移；在 5B 上用<strong>零训练历史侧均值+方差规范写 C2</strong> 双向封死正交特征模态。同时，四组精细对照实验确立了不可违背的工程边界。</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="chart-box">
+        <div class="chart-title">图 3.1 · 定律 3 实证：写侧增益反演陷阱（逐 Block 高频比率 hfR，n=9 中位数）</div>
+        <div class="chart-sub">用平滑可逆的 <code>canon_a3</code> 训练去噪 LoRA（T2-CanonA3），模型学出逆算子 F_θ ≈ F_0 ∘ Q⁻¹，在窗口驱逐（blk 7）前即暴走！</div>
+        <div class="svg-wrap" id="chart-inversion"></div>
+        <p class="chart-note"><strong>写侧训练两难定律：</strong>平滑可逆瓶颈（<code>T2-CanonA3</code>）被 LoRA 反演，干净历史 <strong>9/9 于 KM=6 s 爆霓虹</strong>、匹配评测也把零训练 <code>C1-A3</code> 从 3/9 恶化到 <strong>8/9 (p=0.0498)</strong>；不可逆硬量化（<code>T2-VQ64</code>）虽防住反演，却靠<strong>画面静态冻结（RAFT 0.204）</strong>换稳定。结论：<strong>写侧必须保持推理期非反演投影，训练期稳态必须放在读侧（T1-v2）！</strong></p>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-title">图 3.2 · 定律 1、2 &amp; 5B 2×2 双正交模态：四大关键因果消融一览</div>
+        <div class="chart-sub">条越短越稳（300 s 崩塌率）。绿色为因果成立的稳定构型，红色为踩坑对照。</div>
+        <div class="svg-wrap" id="chart-laws"></div>
+        <p class="chart-note">
+          ① <strong>Wrap 连续性</strong>：<code>Cyclic-RoPE 18:180</code> 在低谷（D=195→18）折返零跳变（<strong>0/9</strong>，162 次 OOD9 折返 <code>p=0.323</code>），而 <code>P=120</code> 在峰值 D=132 后反相折返导致 <code>1.49×</code> 跳变（<code>p=2.02e-6</code>）；
+          ② <strong>15 vs 18 帧窗口阈值</strong>：<code>w21/k0</code> 比 <code>w21/k3</code> 多 20% 历史帧导致 6/9，零 sink 槽 <code>w18/k0</code> 立即救回（2/9, <code>bf p=0.0117</code>），叠加 A3 清零至 <strong>0/9</strong>；
+          ③ <strong>5B 2×2 正交模态</strong>：单方差 10/15（book/urban 全爆）、单均值 3/15（sekai 漏水）、唯有耦合 <code>C2_r50</code> <strong>0/15</strong>（且 600 s <strong>0/19</strong>）。
+        </p>
+      </div>
+    </div>
+
+    <div class="callout" style="border-left:4px solid var(--teal);background:var(--teal-tint);padding:12px 16px;border-radius:0 10px 10px 0;font-size:13.8px;">
+      <strong>定律 4 · C4 合法光照切换不误伤（日夜交替 / 室内走入阳光 / 进出山洞 / 穿行隧道，40 条基准 + 收官加测）：</strong>
+      均匀强拉回（<code>C1 r50</code>）会把亮度动态范围 <code>Y_range</code> 压扁至基线的 <code>58.4%</code>（60 s）/ <code>80.1%</code>（300 s）；而读口 + 温和分频 <code>A3</code>（<code>m=0.8, s=0.8, lf=0.95, mf=0.5, hf=0.2</code>）或纯读口 <code>T1</code> 全面解开死结——300 s C4 上 <strong><code>B3-Loop30+A3</code> 拿下全 8 组最低 <code>0/4, bf=0.008</code>（保留 95.5% 亮度范围）</strong>，<strong><code>Cyclic-RoPE+A3</code> 拿下 <code>0/4, bf=0.052</code>（保留 98.3%）</strong>，<strong><code>C3</code> 拿下 <code>0/4, bf=0.038</code>（保留 96.0%）</strong>；60 s C4 上纯读侧 <code>T1-v3</code> 更保留 <strong>99.7%</strong>（<code>0/4, bf=0.004</code>），<code>Cyclic-RoPE+A3</code> 实现全 4 场景 <code>bf=0.000</code>！
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 4 ================= -->
+  <section class="sec" id="ch4">
+    <div class="sec-head">
+      <div class="sec-num">CHAPTER 04 · 核心实验结果与 31/31 官方 GPU VBENCH 帕累托前沿</div>
+      <h2>全量未见 OOD9、20 分钟无限视野与官方 GPU VBench 全面突破</h2>
+      <p class="takeaway good"><strong>核心亮点：</strong>全部 31 组官方 GPU VBench（2,139 段预崩塌 5 s clip / 384 条长视频，31/31 与 CPU 检测 100% 精确一致）清晰划出“静态冻结陷阱”与“无冻结前沿”。零训练、零自身锚点、零 RoPE 外推的 <strong><code>Cyclic-RoPE 18:180 + A3</code></strong> 在全量 OOD9 刷新全库双料第一（<strong>LAION 0.5808 / MUSIQ 0.7275</strong>），纯训练无锚点 <strong><code>T1-v2</code></strong> 做到 <strong>0/27 崩塌、最低 bad_frac 0.010</strong>，Wan2.2-5B <strong><code>C2_r50</code></strong> 实现 300 s <strong>0/15</strong> 与 600 s 跨 7 场景 <strong>0/19</strong>。</p>
+    </div>
+
+    <!-- Interactive Pareto Scatter -->
+    <div class="chart-box">
+      <div class="chart-title">图 4.1 · 交互式帕累托前沿：31 组官方 GPU VBench（动态度 vs 美学 / 画质 / 稳定度）</div>
+      <div class="chart-sub">横轴为官方 RAFT Dynamic Degree（左红区为静态冻结陷阱），右上角越优。点击切换纵轴指标或筛选模型，悬停气泡查看完整指标卡。</div>
+      <div class="controls" style="margin-top:4px;">
+        <span style="font-size:12.5px;color:var(--ink-3);font-weight:600;">纵轴：</span>
+        <button class="pill teal active" data-py="aes" type="button">LAION 美学</button>
+        <button class="pill teal" data-py="img" type="button">MUSIQ 画质</button>
+        <button class="pill teal" data-py="stab" type="button">稳定度 (1 − bad_frac)</button>
+        <span style="width:12px;"></span>
+        <span style="font-size:12.5px;color:var(--ink-3);font-weight:600;">模型：</span>
+        <button class="pill active" data-pf="ALL" type="button">全部 (31)</button>
+        <button class="pill" data-pf="SF" type="button">SF 1.3B (25)</button>
+        <button class="pill" data-pf="5B" type="button">Wan2.2-5B (6)</button>
+      </div>
+      <div class="svg-wrap" id="chart-pareto"></div>
+      <div class="chart-legend" id="pareto-legend"></div>
+    </div>
+
+    <h3>表 4.1 · 全量 9 场景未见 OOD9 主表（SF 1.3B，27 × 300 s = 8,100 s 视频）</h3>
     <div class="tbl-wrap">
       <table class="data-tbl">
         <thead>
-          <tr>
-            <th>OOD9 评测组（n=27 × 300 s）</th>
-            <th>部署前提 / 约束</th>
-            <th>300 s 崩塌</th>
-            <th>bad_frac</th>
-            <th>官方 LAION</th>
-            <th>官方 MUSIQ</th>
-            <th>官方 RAFT</th>
-          </tr>
+          <tr><th>方法（OOD9, n=27）</th><th>部署前提 / 约束</th><th>300 s 崩塌</th><th>bad_frac</th><th>官方 LAION</th><th>官方 MUSIQ</th><th>官方 RAFT</th></tr>
         </thead>
-        <tbody><tr class=""><td><strong>Baseline (r20gbase)</strong></td><td>无干预（滚动 KV w=21）</td><td><span class="badge b-bad">25/27</span></td><td class="num">0.683</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class=""><td><strong>Own-Scene Anchor (r20ganc)</strong></td><td>保留自身首块零-V 锚点（对照上限）</td><td><span class="badge b-acc">0/27</span></td><td class="num">0.024</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class=""><td><strong>VQ-4096 (r20gvq)</strong></td><td>离散码本写回（静态冻结）</td><td><span class="badge b-warn">1/27 (冻结)</span></td><td class="num">0.010</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class="hl"><td><strong>Cyclic-RoPE 18:180 + A3 (r22oodcyca3)</strong></td><td>零训练 · 零自身锚点 · 零 RoPE 外推</td><td><span class="badge b-good">1/27 (b20=0)</span></td><td class="num">0.017</td><td class="num"><strong>0.5808</strong></td><td class="num"><strong>0.7275</strong></td><td class="num">0.7037</td></tr><tr class="hl"><td><strong>C3 = B1_univ + A3 (r22oodc3a3)</strong></td><td>零训练 · 零自身锚点（单外场景零-V锚）</td><td><span class="badge b-good">0/27</span></td><td class="num">0.029</td><td class="num"><strong>0.5554</strong></td><td class="num"><strong>0.7051</strong></td><td class="num">0.7654</td></tr><tr class="hl"><td><strong>T1-v2 step-232 (r22t1v2ood)</strong></td><td>2h 纯回归 LoRA · 零锚点 · 零 RoPE · 零写约束</td><td><span class="badge b-good">0/27</span></td><td class="num">0.010</td><td class="num"><strong>0.5466</strong></td><td class="num"><strong>0.6757</strong></td><td class="num">0.6049</td></tr><tr class="hl"><td><strong>B3-Loop30 + A3 (r22oodb3loopa3)</strong></td><td>零锚点 · 零 RoPE 外推 · 零训练 · k0</td><td><span class="badge b-good">1/27 (8/9全0)</span></td><td class="num">0.035</td><td class="num"><strong>0.5410</strong></td><td class="num"><strong>0.6966</strong></td><td class="num">0.7143</td></tr></tbody>
+        <tbody><tr class=""><td><strong>Baseline (r20gbase)</strong></td><td>无干预（滚动 KV w=21）</td><td><span class="badge b-bad">25/27</span></td><td class="num">0.683</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class=""><td><strong>Own-Scene Anchor (r20ganc)</strong></td><td>保留自身首块零-V 锚点（上限参照）</td><td><span class="badge b-blue">0/27</span></td><td class="num">0.024</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class=""><td><strong>VQ-4096 (r20gvq)</strong></td><td>离散码本写回（静态冻结陷阱）</td><td><span class="badge b-warn">1/27 (冻结)</span></td><td class="num">0.010</td><td class="num"><strong>—</strong></td><td class="num"><strong>—</strong></td><td class="num">—</td></tr><tr class="hl"><td><strong>Cyclic-RoPE 18:180 + A3</strong></td><td>零训练 · 零自身锚点 · 零 RoPE 外推</td><td><span class="badge b-good">1/27 (b20=0)</span></td><td class="num">0.017</td><td class="num"><strong>0.5808</strong></td><td class="num"><strong>0.7275</strong></td><td class="num">0.7037</td></tr><tr class="hl"><td><strong>C3 = B1_univ + A3</strong></td><td>零训练 · 零自身锚点（单外场景零-V锚）</td><td><span class="badge b-good">0/27</span></td><td class="num">0.029</td><td class="num"><strong>0.5554</strong></td><td class="num"><strong>0.7051</strong></td><td class="num">0.7654</td></tr><tr class="hl"><td><strong>T1-v2 step-232</strong></td><td>2h 纯回归 LoRA · 零锚点 · 零 RoPE · 零写约束</td><td><span class="badge b-good">0/27</span></td><td class="num">0.010</td><td class="num"><strong>0.5466</strong></td><td class="num"><strong>0.6757</strong></td><td class="num">0.6049</td></tr><tr class="hl"><td><strong>B3-Loop30 + A3</strong></td><td>零锚点 · 零 RoPE 外推 · 零训练 · k0</td><td><span class="badge b-good">1/27 (8/9全0)</span></td><td class="num">0.035</td><td class="num"><strong>0.5410</strong></td><td class="num"><strong>0.6966</strong></td><td class="num">0.7143</td></tr></tbody>
       </table>
     </div>
-    <figure class="fig-card">
-      <img src="img/fig_vbench_official.png" alt="Official GPU VBench Validation across all 31 arms" class="zoomable" loading="lazy">
-      <figcaption><b>全部 31 组官方 GPU VBench 综合图谱（2,139 段存活 5 s clip / 384 条长视频，31/31 与 CPU 检测 100% 精确一致）：</b>左图展示 SF 25 组与 5B 6 组在画质、美学与动态度上的帕累托前沿；两大 VQ 组（<code>SF_VQ4096 RAFT=0.278</code>、<code>SF_T2a RAFT=0.204</code>）明显落入静态冻结区，而 <code>OOD9_cyca3</code>、<code>OOD9_c3a3</code>、<code>T1v2_ood9</code> 与 <code>5B_C2_r50</code> 占据无冻结高画质前沿。</figcaption>
-    </figure>
-    <div class="fig-grid-2">
-      <figure class="fig-card">
-        <img src="img/fig_pack8_ood9_c4_frames.jpg" alt="Pack 8 OOD9 Cyclic-RoPE+A3 and C4 visual audit" class="zoomable" loading="lazy">
-        <figcaption><b>Pack 8 视觉审计（<code>Cyclic-RoPE 18:180 + A3</code> OOD9 &amp; <code>B3L+A3</code> C4 300 s）：</b>8/9 未见 OOD9 场景在 <code>t=290 s</code> 保持写实细节，<code>B3L+A3</code> 在全部 4 个 300 s C4 合法光照切换场景中 <code>0/4 (bf=0.008)</code> 全程清晰。</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="img/fig_t1v2_pack7_frames.jpg" alt="Pack 7 T1-v2 OOD9 visual audit" class="zoomable" loading="lazy">
-        <figcaption><b>Pack 7 视觉审计（<code>T1-v2</code> step-232 零锚点 / 零 RoPE / 零写侧约束）：</b>全部 9/9 未见 OOD9 场景在 <code>t=290 s</code> 保持自然一致（<code>0/27</code> 崩塌、<code>bf=0.010</code>），且 <code>urban</code> 与 <code>sekai</code> 双双零锚点跑满 600 s。</figcaption>
-      </figure>
-    </div>
-    <figure class="fig-card">
-      <img src="img/fig_ood9_frames.jpg" alt="Landmark OOD9 C3-A3 vs B3-Loop30+A3 vs Base visual audit" class="zoomable" loading="lazy">
-      <figcaption><b>Landmark OOD9 视觉对比（<code>Base</code> vs <code>C3-A3 0/27</code> vs <code>B3-Loop30+A3 1/27</code>）：</b>基线 9/9 在 <code>t=290 s</code> 彻底毁损，而零训练的 <code>C3-A3</code> 与零锚点零 RoPE 的 <code>B3-Loop30+A3</code> 全部 9/9 保持写实连贯。</figcaption>
-    </figure>
-  </section>
 
-  <!-- SECTION 3 -->
-  <section class="sec" id="sec-horizon">
-    <div class="sec-head">
-      <div class="sec-num">SECTION 03 · INFINITE HORIZON &amp; CROSS-ARCHITECTURE 5B</div>
-      <h2>无限视野实证（SF 20 分钟 &amp; 5B 10 分钟）与 Wan2.2-5B 精确 2×2 因子闭环</h2>
-      <p class="sub">突破 300 s 边界：在 SF 上实现 1,200 s（240× 训练视野）零 RoPE 外推零崩塌，在 Wan2.2-5B 上实现 600 s 跨 7 场景 0/19 零退化，并用精确 2×2 因子证实双正交失稳模态。</p>
-    </div>
-    <div class="cards-2">
-      <div class="card">
-        <h4>SF 1.3B · 1,200 s（20 分钟 = 240× 训练视野）</h4>
-        <p><span class="badge b-good">0/3 崩塌</span> <strong><code>B3-Loop30 + A3</code></strong>（零视频锚点 / 零 RoPE 外推 / 零训练）：<code>bf = 0.021</code>、<code>B6 = 0/3</code>、<code>cam = 8.18 %H/s</code>（<code>urban 0.00, book 0.01, sekai 0.05</code>），甚至优于无界 RoPE 的 <code>C3 (bf=0.036)</code>。</p>
-        <p><span class="badge b-good">0/3 崩塌</span> <strong><code>Cyclic-RoPE 18:180 + A3</code></strong>（零自身锚点 / 零 RoPE 外推，26.7 个周期）：<code>bf = 0.060</code>、<code>B6 = 0/3</code>，四个 5 分钟分位段 <code>|Δμ|</code> 与 <code>hfR (0.86–1.08)</code> 完全平稳，且在 <code>book</code> 上于 900 s 短暂异常后自动恢复。</p>
-      </div>
-      <div class="card">
-        <h4>Wan2.2-5B · 600 s（10 分钟）与精确 2×2 因子</h4>
-        <p><span class="badge b-good">0/19 崩塌</span> <strong><code>5B C2_r50</code> 600 s</strong>（15 条 <code>w5</code> + 4 条未见 OOD = 7 场景，零训练零锚点）：<code>pix=0, B6=0/19, bf=0.067</code>（OOD4 仅 <code>0.051</code>），300 s → 600 s 零退化（<code>bf p=0.845, iqa p=0.489</code>），<code>t=300 s</code> 相机接缝零跳变（<code>p=0.494</code>）。</p>
-        <p><span class="badge b-acc">双正交特征模态实锤</span> <code>std-only</code> 虽按住 <code>sekai</code>（<code>1/5</code>），但在 <code>book/urban</code> <code>9/10</code> 全爆纯色（总 <code>10/15</code>，全 31 组最低 <code>MUSIQ=0.3880</code>）；<code>mean-only</code> 锁住色偏却泄漏至 <code>sekai</code>（<code>3/15</code>）；唯有耦合 <code>mean+log-std C2_r50</code> 双线锁定（<code>0/15, p=2.00e-4</code>）。</p>
-      </div>
-    </div>
+    <h3>表 4.2 · 无限视野长程验证（SF 20 分钟 = 240× 训练视野 &amp; 5B 10 分钟跨 7 场景）</h3>
     <div class="tbl-wrap">
       <table class="data-tbl">
         <thead>
-          <tr>
-            <th>Wan2.2-5B 实验组</th>
-            <th>视野 / 样本</th>
-            <th>崩塌率</th>
-            <th>bad_frac</th>
-            <th>官方 LAION</th>
-            <th>官方 MUSIQ</th>
-            <th>官方 RAFT</th>
-            <th>官方 AMT</th>
-          </tr>
+          <tr><th>模型</th><th>方法</th><th>时长</th><th>部署前提 / 约束</th><th>崩塌</th><th>bad_frac</th><th>B6 回跳</th></tr>
         </thead>
-        <tbody><tr class=""><td><strong>5B_baseline</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-bad">11/15</span></td><td class="num">0.451</td><td class="num">0.4235</td><td class="num"><strong>0.4718</strong></td><td class="num">0.9565</td><td class="num">0.9660</td></tr><tr class=""><td><strong>5B_VQ4096</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-warn">1/15</span></td><td class="num">0.244</td><td class="num">0.4099</td><td class="num"><strong>0.4011</strong></td><td class="num">0.8778</td><td class="num">0.9542</td></tr><tr class=""><td><strong>5B_C2_std50 (仅方差)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-bad">10/15</span></td><td class="num">0.498</td><td class="num">0.4157</td><td class="num"><strong>0.3880</strong></td><td class="num">0.8939</td><td class="num">0.9728</td></tr><tr class=""><td><strong>5B_mean_pull50 (仅均值)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-warn">3/15</span></td><td class="num">0.139</td><td class="num">0.4484</td><td class="num"><strong>0.5984</strong></td><td class="num">0.9529</td><td class="num">0.9694</td></tr><tr class="hl"><td><strong>5B_C2_r50 (均值+方差)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-good">0/15</span></td><td class="num">0.059</td><td class="num">0.4652</td><td class="num"><strong>0.6115</strong></td><td class="num">0.9889</td><td class="num">0.9731</td></tr><tr class=""><td><strong>5B_C2_r80 (弱回拉)</strong></td><td>300 s (15 轨迹)</td><td><span class="badge b-acc">1/15 (292 s)</span></td><td class="num">0.051</td><td class="num">0.4625</td><td class="num"><strong>0.5715</strong></td><td class="num">0.9111</td><td class="num">0.9631</td></tr><tr class="hl"><td><strong>5B_C2_r50 600 s (7 场景)</strong></td><td>600 s (15 w5 + 4 OOD)</td><td><span class="badge b-good">0/19 (B6=0/19)</span></td><td class="num">0.067</td><td class="num">—</td><td class="num"><strong>—</strong></td><td class="num">—</td><td class="num">—</td></tr></tbody>
+        <tbody><tr class="hl"><td>SF 1.3B</td><td><strong>B3-Loop30 + A3 (r22b3la3)</strong></td><td>1,200 s (20 分钟 · 240×)</td><td>零锚点 / 零 RoPE / 零训练</td><td><span class="badge b-good">0/3</span></td><td class="num"><strong>0.021</strong></td><td class="num">0/3</td></tr><tr class="hl"><td>SF 1.3B</td><td><strong>Cyclic-RoPE 18:180 + A3 (r22cyca3)</strong></td><td>1,200 s (20 分钟 · 26.7周期)</td><td>零自身锚 / 零 RoPE / 零训练</td><td><span class="badge b-good">0/3</span></td><td class="num"><strong>0.060</strong></td><td class="num">0/3</td></tr><tr class=""><td>SF 1.3B</td><td><strong>C3 = B1_univ + A3 (r22c3rwa3)</strong></td><td>1,200 s (20 分钟)</td><td>零自身锚 / 无界 RoPE / 零训练</td><td><span class="badge b-good">0/3</span></td><td class="num"><strong>0.036</strong></td><td class="num">0/3</td></tr><tr class=""><td>SF 1.3B</td><td><strong>B1_univ 单独 (r22c3b1)</strong></td><td>1,200 s (20 分钟)</td><td>仅读口（无写口 A3）</td><td><span class="badge b-warn">1/3 (1160 s)</span></td><td class="num"><strong>0.131</strong></td><td class="num">0/3</td></tr><tr class=""><td>SF 1.3B</td><td><strong>T1-v2 step-232 (r22t1v2600)</strong></td><td>600 s (10 分钟)</td><td>2h LoRA · 零锚/零 RoPE/零写口</td><td><span class="badge b-blue">1/3 (book)</span></td><td class="num"><strong>0.236</strong></td><td class="num">0/3</td></tr><tr class="hl"><td>Wan2.2-5B</td><td><strong>C2_r50 (mean+log-std, 7 场景)</strong></td><td>600 s (10 分钟 · 15 w5 + 4 OOD)</td><td>零训练 · 零锚点 · 零退化 p=0.85</td><td><span class="badge b-good">0/19</span></td><td class="num"><strong>0.067</strong></td><td class="num">0/19</td></tr></tbody>
       </table>
     </div>
-    <div class="fig-grid-2">
-      <figure class="fig-card">
-        <img src="img/fig_pack6_20min_frames.jpg" alt="Pack 6 20-minute 1200s zero-RoPE-extrapolation visual audit" class="zoomable" loading="lazy">
-        <figcaption><b>SF 20 分钟（1,200 s）零 RoPE 外推视觉审计：</b><code>B3-Loop30+A3</code>（<code>0/3, bf=0.021</code>）与 <code>Cyclic-RoPE+A3</code>（<code>0/3, bf=0.060</code>）在 <code>t=1,190 s</code>（19.8 分钟）依然保持清晰场景结构。</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="img/fig_pack9_5b_closing_frames.jpg" alt="Pack 9 Wan2.2-5B 10-minute 7-scene and 2x2 factorial visual audit" class="zoomable" loading="lazy">
-        <figcaption><b>Wan2.2-5B 10 分钟（600 s）跨 7 场景与 2×2 因子视觉审计：</b><code>C2_r50</code> 在 <code>t=590 s</code> 跨 <code>urban/book/sekai/city OOD/snow OOD</code> 全线写实（<code>0/19</code>），底层对照直观呈现 <code>std-only</code> 与 <code>base</code> 同款品红纯色崩塌。</figcaption>
-      </figure>
+
+    <h3>表 4.3 · Wan2.2-5B 精确 2×2 均值×方差因子实验（n=15 × 300 s + 官方 GPU VBench）</h3>
+    <div class="tbl-wrap">
+      <table class="data-tbl">
+        <thead>
+          <tr><th>5B 实验组</th><th>机理验证角色</th><th>300 s 崩塌</th><th>bad_frac</th><th>官方 LAION</th><th>官方 MUSIQ</th><th>官方 RAFT</th><th>官方 AMT</th></tr>
+        </thead>
+        <tbody><tr class=""><td><strong>5B Baseline</strong></td><td>无干预</td><td><span class="badge b-bad">11/15</span></td><td class="num">0.451</td><td class="num">0.4235</td><td class="num"><strong>0.4718</strong></td><td class="num">0.9565</td><td class="num">0.9660</td></tr><tr class=""><td><strong>5B VQ-4096</strong></td><td>离散码本写回（块状伪影）</td><td><span class="badge b-warn">3/15</span></td><td class="num">0.121</td><td class="num">0.4099</td><td class="num"><strong>0.4011</strong></td><td class="num">0.8778</td><td class="num">0.9542</td></tr><tr class=""><td><strong>5B C2 std-only (m=1, s=0.5)</strong></td><td>只钉方差、不钉均值 → book/urban 9/10 爆纯色</td><td><span class="badge b-bad">10/15</span></td><td class="num">0.498</td><td class="num">0.4157</td><td class="num"><strong>0.3880</strong></td><td class="num">0.8939</td><td class="num">0.9728</td></tr><tr class=""><td><strong>5B mean-only (m=0.5)</strong></td><td>只钉均值、不钉方差 → sekai 3/5 空间失控</td><td><span class="badge b-warn">3/15</span></td><td class="num">0.139</td><td class="num">0.4484</td><td class="num"><strong>0.5984</strong></td><td class="num">0.9529</td><td class="num">0.9694</td></tr><tr class="hl"><td><strong>5B C2_r50 (m=0.5, s=0.5)</strong></td><td>耦合均值 + 对数标准差（零训练零锚点）</td><td><span class="badge b-good">0/15</span></td><td class="num">0.059</td><td class="num">0.4652</td><td class="num"><strong>0.6115</strong></td><td class="num">0.9889</td><td class="num">0.9731</td></tr><tr class=""><td><strong>5B C2_r80 (m=0.8, s=0.8)</strong></td><td>轻度耦合回拉（仅 292 s 1 次尾抖）</td><td><span class="badge b-blue">1/15</span></td><td class="num">0.052</td><td class="num">0.4625</td><td class="num"><strong>0.5715</strong></td><td class="num">0.9111</td><td class="num">0.9631</td></tr></tbody>
+      </table>
     </div>
   </section>
 
-  <!-- SECTION 4 -->
-  <section class="sec" id="sec-laws">
+  <!-- ================= CHAPTER 5 ================= -->
+  <section class="sec" id="ch5">
     <div class="sec-head">
-      <div class="sec-num">SECTION 04 · CAUSAL ABLATIONS &amp; DESIGN LAWS</div>
-      <h2>四大核心机理消融与设计定律</h2>
-      <p class="sub">不仅给出有效方法，还逐一用对照实验证明“为什么这样才有效、踩哪些坑必然失败”。</p>
+      <div class="sec-num">CHAPTER 05 · 实拍视觉画廊（点击任意图全屏放大）</div>
+      <h2>眼见为实：从未见场景、20 分钟长跑，到光照变化与机理实拍</h2>
+      <p class="takeaway">不堆满屏杂图——按 5 个主题分组切换，直接对比 <code>t=290 s</code>、<code>590 s</code> 与 <code>1,190 s</code>（19.8 分钟）真实解码帧。</p>
     </div>
-    <div class="cards-2">
-      <div class="card">
-        <h4>定律 1：RoPE-Beat 脉冲归零与 Wrap 连续性</h4>
-        <p>固定 RoPE 距离（<code>B4 d64/d256/d1024</code>）均大面积崩塌（<code>5/9, 6/9, 5/9</code>），傅里叶谱分析揭示 <strong>71.9% 的门控时序方差锁定在最快 5 个时间 RoPE 通道（<code>j=0..4</code>，周期 1.6–8.4 s）</strong>。静态距离踩中相消干涉谷。</p>
-        <p><strong>因果验证：</strong>周期循环 RoPE <code>P=180</code> 在低谷（<code>D=186–195</code>）平滑折返，实现 <strong><code>0/9</code>（vs 合并 B4 <code>p=0.00191</code>）</strong> 且 162 次 OOD9 折返零跳变（<code>p=0.323</code>）；而 <code>P=120</code> 在峰值 <code>D=132</code> 后反相折返，触发 <strong><code>1.49×</code> latent 跳变（<code>p=2.02e-6</code>）</strong> 与 <code>dino_prev</code> 骤降（<code>p=5.24e-15</code>），导致 <code>2/9</code> 尾段崩塌。</p>
-      </div>
-      <div class="card">
-        <h4>定律 2：15 帧 vs 18 帧滚动历史窗口增益阈值</h4>
-        <p>同样是 30 s 循环外场景标量门控，<code>w21/k3 + SINK_STEPS=none</code> 实现 <strong><code>0/9 (bf=0.100)</code></strong>，而 <code>w21/k0</code> 却 <strong><code>6/9 (bf=0.245, p=0.00905)</code></strong>。</p>
-        <p><strong>因果隔离：</strong>代码审计确认 <code>SINK_STEPS=none</code> 在全部 5 趟（含 commit）都隐藏 sink，差异纯粹是有效滚动历史长度（15 帧 vs 18 帧，+20% 历史 token）。零 sink 槽的 <strong><code>w18/k0</code> 隔离实验</strong>将 <code>w21/k0</code> 救回至 <strong><code>2/9 (bf=0.098, p=0.0117)</code></strong>，与 <code>w21/k3</code> 统计无差（<code>p=0.875</code>）；叠加 <code>A3</code> 后 <code>w21/k0+A3</code> 更直接清零至 <strong><code>0/9 (bf=0.033)</code></strong>。</p>
-      </div>
-      <div class="card">
-        <h4>定律 3：写侧非可逆 / 增益反演定律（T2 证伪）</h4>
-        <p>为什么不能简单用写侧收缩微调去噪器（FramePack 思路）？<strong><code>T2-CanonA3</code></strong> 用平滑可逆的 <code>canon_a3</code> 训练 196 步去噪 LoRA（损失降 39.7%），结果模型学会了逆算子 <code>F_θ ≈ F_0 ∘ Q⁻¹</code>：</p>
-        <p>在干净历史上（<code>r22t2ca3b</code>），尚未触发窗口驱逐（<code>blk 7</code>）高频已单调暴走，<strong><code>9/9</code> 于 <code>KM=6.0 s</code> 爆发霓虹边缘</strong>；在匹配评测下（<code>r22t2ca3</code>）也将零训练 <code>C1-A3</code> 从 <code>3/9</code> 恶化至 <strong><code>8/9 (p=0.0498)</code></strong>（SF 最低 <code>LAION=0.4146</code>）。相反，不可逆硬量化 <code>T2-VQ64</code> 仅靠画面冻结（<code>RAFT=0.204</code>）避免反演。结论：<strong>写侧规范化必须保留为推理期非反演投影，训练期稳态应放在读侧（<code>T1-v2</code>）</strong>。</p>
-      </div>
-      <div class="card">
-        <h4>定律 4：C4 合法光照切换不误伤（非均匀钳制）</h4>
-        <p>均匀全局回拉（<code>C1 r50</code>）虽能压漂移，却把 60 s 合法日夜/进出隧道的亮度动态范围压缩到基线的 <code>58.4%</code>。而 <strong>Read × 非均匀 A3 / 读侧 T1</strong> 在 4 个极端光照转换场景上全面保留动态范围：</p>
-        <p>300 s C4 上，<strong><code>B3-Loop30+A3</code> 拿下 <code>0/4, bf=0.008</code>（全 8 组最低，保留 95.5% Rec.709 亮度范围）</strong>，<strong><code>Cyclic-RoPE+A3</code> 拿下 <code>0/4, bf=0.052</code>（保留 98.3%）</strong>，<strong><code>C3</code> 拿下 <code>0/4, bf=0.038</code>（保留 96.0%）</strong>，全面优于基线 <code>4/4 (KM 66 s)</code>。</p>
-      </div>
+
+    <div class="controls" id="gal-tabs">
+      <button class="pill active" data-tab="g-ood9" type="button">01 未见 OOD9 (290 s)</button>
+      <button class="pill" data-tab="g-long" type="button">02 20分钟 &amp; 10分钟长跑</button>
+      <button class="pill" data-tab="g-c4" type="button">03 C4 合法光照切换</button>
+      <button class="pill" data-tab="g-mech" type="button">04 机理消融实拍</button>
+      <button class="pill" data-tab="g-vbench" type="button">05 官方 VBench &amp; 非蒸馏</button>
     </div>
-    <div class="fig-grid-2">
+
+    <div class="tab-panel active" id="g-ood9">
+      <div class="grid-2">
+        <figure class="fig-card">
+          <img src="img/fig_pack8_ood9_c4_frames.jpg" alt="Pack 8 OOD9 Cyclic-RoPE+A3 and C4 visual audit" class="zoomable" loading="lazy">
+          <figcaption><b>全库双料 VBench #1 · <code>Cyclic-RoPE 18:180 + A3</code>（OOD9 &amp; C4 300 s）：</b>零训练、零自身锚点、零 RoPE 外推，在未见场景 <code>t=290 s</code> 保持丰富写实细节（LAION 0.5808 / MUSIQ 0.7275），底部 <code>B3L+A3</code> 在 C4 300 s 全程 0/4 清晰。</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="img/fig_t1v2_pack7_frames.jpg" alt="Pack 7 T1-v2 OOD9 visual audit" class="zoomable" loading="lazy">
+          <figcaption><b>纯训练读侧 · <code>T1-v2</code>（2h LoRA，零锚点 / 零 RoPE / 零写口）：</b>9/9 未见 OOD9 场景在 <code>t=290 s</code> 无崩塌无伪影（0/27, bf=0.010），右侧展示 600 s 上 <code>urban</code> 与 <code>sekai</code> 双双稳跑 10 分钟。</figcaption>
+        </figure>
+      </div>
       <figure class="fig-card">
-        <img src="img/fig_f2_pulse_frames.jpg" alt="F2 pulsed reset visual audit" class="zoomable" loading="lazy">
-        <figcaption><b>RoPE-Beat 脉冲归零视觉对比（F2）：</b><code>Cyclic-RoPE 18:180</code>（<code>0/9</code>）在 300 s 与 600 s <code>urban/book</code> 上均保持写实清晰，显著优于开环 <code>B3-Loop30 600 s</code> 与 <code>w21/k0</code>。</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <img src="img/fig_pack6_300s_c4_frames.jpg" alt="Pack 6 w18 causal rescue and C4 visual audit" class="zoomable" loading="lazy">
-        <figcaption><b><code>w18/k0</code> 窗口阈值因果隔离与 C4 300 s（Pack 6）：</b>Row 3 直观展示零 sink 槽 <code>w18/k0</code> 将 <code>w21/k0</code> 崩塌画面完整救回；Row 1–2 展示 <code>Cyclic-RoPE+A3</code> 完整保留 300 s C4 光照渐变。</figcaption>
+        <img src="img/fig_ood9_frames.jpg" alt="Landmark OOD9 C3-A3 vs B3-Loop30+A3 vs Base visual audit" class="zoomable" loading="lazy">
+        <figcaption><b>Landmark OOD9 逐场景对比（Base vs C3-A3 0/27 vs B3-Loop30+A3 1/27）：</b>基线 9/9 在 <code>t=290 s</code> 彻底崩毁，而零训练的 <code>C3-A3</code> 与零锚点零 RoPE 的 <code>B3-Loop30+A3</code> 全部 9/9 保持清晰自然。</figcaption>
       </figure>
     </div>
-    <div class="fig-grid-2">
+
+    <div class="tab-panel" id="g-long">
+      <div class="grid-2">
+        <figure class="fig-card">
+          <img src="img/fig_pack6_20min_frames.jpg" alt="Pack 6 20-minute 1200s zero-RoPE-extrapolation visual audit" class="zoomable" loading="lazy">
+          <figcaption><b>SF 20 分钟（1,200 s = 240× 训练视野）零 RoPE 外推实拍：</b><code>B3-Loop30+A3</code>（0/3, bf=0.021）与 <code>Cyclic-RoPE+A3</code>（0/3, bf=0.060）在 <code>t=1,190 s</code> 仍清晰连贯，后者在 <code>bookstore</code> 于 900 s 短暂异常后自动恢复。</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="img/fig_pack9_5b_closing_frames.jpg" alt="Pack 9 Wan2.2-5B 10-minute 7-scene and 2x2 factorial visual audit" class="zoomable" loading="lazy">
+          <figcaption><b>Wan2.2-5B 10 分钟（600 s）跨 7 场景与 2×2 因子实拍：</b><code>C2_r50</code> 在 <code>t=590 s</code> 跨 <code>urban/book/sekai/city OOD/snow OOD</code> 全部写实（0/19）；底层对比直观展示 <code>std-only</code> 与 <code>base</code> 同款品红墙崩塌。</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="g-c4">
+      <div class="grid-2">
+        <figure class="fig-card">
+          <img src="img/fig_c4_luma_curves.png" alt="C4 luminance tracking curves" class="zoomable" loading="lazy">
+          <figcaption><b>C4 合法光照切换亮度轨迹（1-fps Rec.709）：</b>均匀强钳制 <code>C1 r50</code> 将明暗跨度压至 58.4%，而 <code>C3 (B1+A3)</code> 与 <code>B1</code> 紧贴基线目标完成日夜与隧道明暗过渡。</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="img/fig_c4_frames_300s.jpg" alt="C4 300s visual frame audit" class="zoomable" loading="lazy">
+          <figcaption><b>C4 300 s 四大极端光照场景实拍：</b>基线 4/4 在 66 s 即崩，<code>C3 (B1+A3)</code> 与 <code>B1</code> 全部 0/4 存活并忠实呈现明暗环境转换。</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="g-mech">
+      <div class="grid-2">
+        <figure class="fig-card">
+          <img src="img/fig_f2_pulse_frames.jpg" alt="F2 pulsed reset visual audit" class="zoomable" loading="lazy">
+          <figcaption><b>RoPE-Beat 脉冲归零（F2）：</b><code>Cyclic-RoPE 18:180</code>（0/9）在 300 s 与 600 s 均保持高画质，显著胜过未加 A3 的 <code>w21/k0</code>（6/9）与 600 s 开环 <code>B3-Loop30</code>。</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="img/fig_pack6_300s_c4_frames.jpg" alt="Pack 6 w18 causal rescue and C4 visual audit" class="zoomable" loading="lazy">
+          <figcaption><b>15 vs 18 帧窗口阈值因果隔离（Row 3）：</b>零 sink 槽的 <code>w18/k0</code> 直接将 <code>w21/k0</code> 的崩塌画面救回清晰写实态；Row 1–2 为 <code>Cyclic-RoPE+A3</code> C4 300 s 实拍。</figcaption>
+        </figure>
+      </div>
       <figure class="fig-card">
         <img src="img/fig_t2ca3_frames.jpg" alt="T2-CanonA3 deconvolution inversion falsification" class="zoomable" loading="lazy">
-        <figcaption><b>写侧增益反演定律实拍（<code>T2-CanonA3</code>）：</b>干净历史对照 <code>r22t2ca3b</code> 在 <code>t=15 s</code> 即爆发霓虹高频边缘（<code>KM=6.0 s</code>），评测态 <code>r22t2ca3</code> 亦显著劣于零训练 <code>C1-A3</code>。</figcaption>
+        <figcaption><b>写侧增益反演定律实拍（<code>T2-CanonA3</code>）：</b>干净历史控制组 <code>r22t2ca3b</code> 在 <code>t=15 s</code> 即爆发强烈霓虹边缘轮廓（KM=6.0 s），评测态 <code>r22t2ca3</code>（8/9）亦显著劣于零训练 <code>C1-A3</code>（3/9）。</figcaption>
       </figure>
+    </div>
+
+    <div class="tab-panel" id="g-vbench">
       <figure class="fig-card">
-        <img src="img/fig_c4_luma_curves.png" alt="C4 luminance tracking curves" class="zoomable" loading="lazy">
-        <figcaption><b>C4 合法光照切换亮度轨迹：</b><code>C3 (B1+A3)</code>、<code>B3L+A3</code> 与 <code>Cyc+A3</code> 紧贴基线目标亮度转变（95.5–98.3% 动态范围），而不像均匀强钳制 <code>C1 r50</code> 将明暗变化抹平。</figcaption>
+        <img src="img/fig_vbench_official.png" alt="Official GPU VBench Validation across all 31 arms" class="zoomable" loading="lazy">
+        <figcaption><b>全部 31 组官方 GPU VBench 综合总览图（2,139 段 5 s clip / 384 条长视频）：</b>直接呈现 SF 25 组与 5B 6 组在 6 大官方维度上的完整分布。</figcaption>
       </figure>
+      <div class="grid-2">
+        <figure class="fig-card">
+          <img src="img/fig_nd_openloop_rollout.png" alt="Non-distilled Wan2.1-1.3B open-loop vs closed-loop dynamics" class="zoomable" loading="lazy">
+          <figcaption><b>非蒸馏 50 步 Wan2.1-1.3B 对照：</b>颜色各向异性（1.94×）与偏置为基座固有，但高频增益仅 <code>0.299 &lt; 1</code>（18/18），证明 <code>g_HF &gt; 1</code> 为 4 步 DMD 蒸馏特有病症。</figcaption>
+        </figure>
+        <figure class="fig-card">
+          <img src="img/fig_b6_history_return.png" alt="B6 history-return comparison" class="zoomable" loading="lazy">
+          <figcaption><b>B6 历史回跳定量审计：</b>内容锚点 36/36 (100%) 锁死或频繁跳回首帧，去噪步零-V 停放将其彻底压至 1/27 (3.7%) / B1–B4 总体 1/81 (1.2%)。</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <!-- SECTION 5: Interactive 31-arm VBench Table -->
-  <section class="sec" id="sec-vbench">
+  <!-- ================= CHAPTER 6 ================= -->
+  <section class="sec" id="ch6">
     <div class="sec-head">
-      <div class="sec-num">SECTION 05 · OFFICIAL GPU VBENCH (31/31 ARMS · 2,139 CLIPS)</div>
-      <h2>全部 31 组官方 GPU VBench 完整成绩表（可筛选 / 点击表头排序）</h2>
-      <p class="sub">严格执行预崩塌存活过滤（<code>t_end ≤ t_collapse</code>），31/31 与离线 CPU 崩塌/B6 检测 100% 精确一致；全部 5 项离线代理指标与官方 GPU VBench 呈强正相关（<code>n=31</code>，<code>LAION ρ=+0.882, RAFT ρ=+0.851, AMT ρ=+0.793, DINO ρ=+0.770, MUSIQ ρ=+0.696</code>，均 <code>p ≤ 1.38e-5</code>）。</p>
+      <div class="sec-num">CHAPTER 06 · 实用选型指南 · 31 组官方 GPU VBENCH 全表 · 深度文档</div>
+      <h2>不同场景怎么选？全部 31 组官方 VBench 数据与深度报告入口</h2>
+    </div>
+
+    <div class="grid-4">
+      <div class="card t-teal">
+        <h4>场景 1：SF 零训练追求极致画质</h4>
+        <p><span class="badge b-good">首选 Cyclic-RoPE 18:180 + A3</span></p>
+        <p>零训练、零自身锚点、零 RoPE 外推。OOD9 <code>1/27 (b20=0, bf=0.017)</code>，全库 <strong>LAION #1 (0.5808) &amp; MUSIQ #1 (0.7275)</strong>，20 分钟 <code>0/3</code>，C4 300 s <code>0/4</code>（98.3% 动态范围）。</p>
+      </div>
+      <div class="card t-blue">
+        <h4>场景 2：SF 极简零锚点 / 零 KV 开销</h4>
+        <p><span class="badge b-blue">首选 B3-Loop30 + A3</span></p>
+        <p>只需 30 s 循环标量门控 + A3，零锚点、零 KV 槽、零 RoPE。<strong>20 分钟 0/3 (bf=0.021 最低)</strong>，C4 300 s <strong>0/4 (bf=0.008 #1)</strong>，OOD9 <code>1/27</code>。</p>
+      </div>
+      <div class="card t-purp">
+        <h4>场景 3：愿做 2h 微调、零推理约束</h4>
+        <p><span class="badge b-purp">首选 T1-v2（64 零-V Key LoRA）</span></p>
+        <p>推理期零外场景锚点、零 RoPE、零写侧约束。OOD9 <strong>0/27、全库最低 bf=0.010（降 70.9×）</strong>、最高运动平滑度 <code>AMT 0.9809</code>、全库 LAION #3 <code>0.5466</code>。</p>
+      </div>
+      <div class="card t-amber">
+        <h4>场景 4：Wan2.2-5B 架构（颜色×方差）</h4>
+        <p><span class="badge b-good">首选 C2_r50（历史均值+方差）</span></p>
+        <p>零训练、零锚点、不动输出画面。300 s <strong>0/15</strong>、600 s 跨 7 场景 <strong>0/19（零退化）</strong>，5B 官方 VBench 5/6 维度严格第一（RAFT 0.9889 / MUSIQ 0.6115）。</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px;">全部 31 组官方 GPU VBench 完整成绩表（可筛选 / 搜索 / 点击任意列排序）</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;">
+      <span style="font-size:12.5px;color:var(--ink-3);font-weight:600;">离线代理校准 (n=31, 均 p ≤ 1.38e-5)：</span>
+      <span class="badge b-blue" style="padding:4px 9px;font-size:12px;">LAION 美学: ρ=+0.882 (r=+0.865)</span><span class="badge b-blue" style="padding:4px 9px;font-size:12px;">RAFT 动态度: ρ=+0.851 (r=+0.682)</span><span class="badge b-blue" style="padding:4px 9px;font-size:12px;">AMT 平滑度: ρ=+0.793 (r=+0.792)</span><span class="badge b-blue" style="padding:4px 9px;font-size:12px;">DINO 主体一致: ρ=+0.770 (r=+0.888)</span><span class="badge b-blue" style="padding:4px 9px;font-size:12px;">MUSIQ 画质: ρ=+0.696 (r=+0.783)</span>
     </div>
     <div class="controls">
       <button class="pill active" data-fam="ALL" type="button">全部 (31)</button>
@@ -546,7 +807,7 @@ footer.site-foot {
       <button class="pill" data-fam="5B" type="button">Wan2.2-5B (6)</button>
       <input id="vb-search" class="search-in" type="search" placeholder="搜索 arm 名称（如 ood9 / cyca3 / t1v2 / 5B）...">
     </div>
-    <div class="tbl-wrap">
+    <div class="tbl-wrap" style="max-height:580px;overflow:auto;">
       <table class="data-tbl sortable" id="vb-table">
         <thead>
           <tr>
@@ -554,26 +815,54 @@ footer.site-foot {
             <th data-col="family">模型</th>
             <th data-col="collapsed">崩塌</th>
             <th data-col="bad_frac">bad_frac</th>
-            <th data-col="n_clips">存活 Clips</th>
-            <th data-col="subj">Subj (DINO)</th>
-            <th data-col="bg">BG (CLIP)</th>
-            <th data-col="smooth">Smooth (AMT)</th>
-            <th data-col="dyn">Dyn (RAFT)</th>
+            <th data-col="n_clips">Clips</th>
+            <th data-col="subj">Subj</th>
+            <th data-col="bg">BG</th>
+            <th data-col="smooth">AMT 平滑</th>
+            <th data-col="dyn">RAFT 动态</th>
             <th data-col="aes">LAION 美学</th>
-            <th data-col="aes_late">晚期 LAION</th>
+            <th data-col="aes_late">晚 LAION</th>
             <th data-col="img">MUSIQ 画质</th>
-            <th data-col="img_late">晚期 MUSIQ</th>
+            <th data-col="img_late">晚 MUSIQ</th>
           </tr>
         </thead>
         <tbody id="vb-tbody"></tbody>
       </table>
     </div>
+
+    <h3 style="margin-top:26px;">深入探索：完整交互图谱、分章节技术报告与全部 3,133 次运行总账</h3>
+    <div class="portals">
+      <a class="portal" href="atlas/index.html">
+        <span class="tag">交互式图谱</span>
+        <h4>Drift Bench 实验全景图谱 →</h4>
+        <p>R1–R21 逐轮交互图表（含点带图、热力图、故事板）与更新后的 R22 提案验真总表。</p>
+      </a>
+      <a class="portal" href="diagnosis.html">
+        <span class="tag">机理诊断 · §§0–17</span>
+        <h4>R22_DIAGNOSIS 完整技术报告 →</h4>
+        <p>全部 18 节逐块统计、p 值检验、傅里叶谱分析、非蒸馏对照与写侧反演解析推导。</p>
+      </a>
+      <a class="portal" href="benchmark.html">
+        <span class="tag">统一基准 · §§1–18</span>
+        <h4>R22_BENCHMARK 完整技术报告 →</h4>
+        <p>全部 18 节统一评测、31/31 官方 VBench 存活配对检验、B6/C4 审计与 23 张实拍图。</p>
+      </a>
+      <a class="portal" href="ledger.html">
+        <span class="tag">可检索总账</span>
+        <h4>全部 304 组 / 3,133 次实验总账 →</h4>
+        <p>覆盖 60 s / 300 s / 600 s / 1,200 s 全部运行，支持按模型、轮次、关键词即时过滤与排序。</p>
+      </a>
+    </div>
   </section>
 </main>
 
-<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览"><img id="lightbox-img" alt=""></div>
+<div id="tip" class="tip" aria-hidden="true"></div>
+<div id="lightbox" class="lightbox" role="dialog" aria-label="图片放大预览">
+  <img id="lightbox-img" alt="">
+  <div id="lightbox-cap" class="lightbox-cap"></div>
+</div>
 <footer class="site-foot">
-  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（Round 1–22，截至 2026-12-06）</span>
+  <span>Drift Bench · 自回归视频生成误差累积机理与缓解机制（22 轮 · 304 组条件 · 3,133 次运行 · 31/31 官方 GPU VBench）</span>
   <span>原始数据：<a href="raw/R22_DIAGNOSIS.md">R22_DIAGNOSIS.md</a> · <a href="raw/R22_BENCHMARK.md">R22_BENCHMARK.md</a> · <a href="raw/results_ledger.csv">results_ledger.csv</a> · <a href="raw/vbench_summary.json">vbench_summary.json</a></span>
 </footer>
 <script>
@@ -593,14 +882,17 @@ footer.site-foot {
   }
   const lb = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-cap');
   if (lb && lbImg) {
     document.addEventListener('click', (e) => {
       const img = e.target.closest('img.zoomable');
       if (img) {
         lbImg.src = img.src;
         lbImg.alt = img.alt || '';
+        const fig = img.closest('figure');
+        if (lbCap) lbCap.textContent = fig && fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent : (img.alt || '');
         lb.classList.add('open');
-      } else if (e.target === lb || e.target === lbImg) {
+      } else if (e.target === lb || e.target === lbImg || e.target === lbCap) {
         lb.classList.remove('open');
       }
     });
@@ -612,7 +904,459 @@ footer.site-foot {
 </script>
 
 <script>
-const VB_DATA = [{"arm": "SF_baseline_r18base", "family": "SF", "n_videos": 9, "collapsed": 9, "bad_frac": 0.7026, "km": "54.0", "n_clips": 23, "n_clips_max": 54, "subj": 0.972733, "bg": 0.960409, "smooth": 0.988705, "dyn": 0.478261, "aes": 0.521711, "aes_late": 0.410066, "img": 0.648696, "img_late": 0.667641}, {"arm": "SF_zero_anchor_r19lanc", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.1083, "km": ">599", "n_clips": 51, "n_clips_max": 54, "subj": 0.939423, "bg": 0.929259, "smooth": 0.973877, "dyn": 0.823529, "aes": 0.526374, "aes_late": 0.516641, "img": 0.657768, "img_late": 0.662816}, {"arm": "SF_VQ4096_r18vq4k", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0044, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.965278, "bg": 0.961115, "smooth": 0.989543, "dyn": 0.277778, "aes": 0.448311, "aes_late": 0.434761, "img": 0.587546, "img_late": 0.581531}, {"arm": "SF_B1_univ_r22b1", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.0826, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.948149, "bg": 0.938387, "smooth": 0.979001, "dyn": 0.685185, "aes": 0.532502, "aes_late": 0.527891, "img": 0.668648, "img_late": 0.654886}, {"arm": "SF_B3_repcyc_r22b3", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.0863, "km": ">299", "n_clips": 53, "n_clips_max": 54, "subj": 0.936599, "bg": 0.932546, "smooth": 0.975757, "dyn": 0.679245, "aes": 0.515109, "aes_late": 0.483696, "img": 0.661461, "img_late": 0.622336}, {"arm": "SF_C3_b1r50_r22c3", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0078, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.947203, "bg": 0.936809, "smooth": 0.983531, "dyn": 0.722222, "aes": 0.494444, "aes_late": 0.461593, "img": 0.580727, "img_late": 0.528622}, {"arm": "SF_C3_b1a3_r22c3", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0193, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.941182, "bg": 0.940025, "smooth": 0.980875, "dyn": 0.722222, "aes": 0.515002, "aes_late": 0.49805, "img": 0.595521, "img_late": 0.529037}, {"arm": "SF_T1v2_r22t1v2", "family": "SF", "n_videos": 9, "collapsed": 1, "bad_frac": 0.03, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.934685, "bg": 0.932569, "smooth": 0.980839, "dyn": 0.592593, "aes": 0.492375, "aes_late": 0.449951, "img": 0.62749, "img_late": 0.634368}, {"arm": "SF_T2a_r22t2a", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0048, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.968121, "bg": 0.961987, "smooth": 0.989041, "dyn": 0.203704, "aes": 0.46665, "aes_late": 0.458266, "img": 0.562088, "img_late": 0.563972}, {"arm": "SF_T1v3_r22t1v3", "family": "SF", "n_videos": 9, "collapsed": 2, "bad_frac": 0.1052, "km": ">299", "n_clips": 51, "n_clips_max": 54, "subj": 0.936616, "bg": 0.93553, "smooth": 0.97897, "dyn": 0.686275, "aes": 0.503404, "aes_late": 0.481915, "img": 0.615173, "img_late": 0.590899}, {"arm": "SF_T1v3_ood6_r22t1v3", "family": "SF", "n_videos": 6, "collapsed": 0, "bad_frac": 0.0295, "km": ">299", "n_clips": 36, "n_clips_max": 36, "subj": 0.911954, "bg": 0.931228, "smooth": 0.961044, "dyn": 0.638889, "aes": 0.544355, "aes_late": 0.494175, "img": 0.692129, "img_late": 0.705347}, {"arm": "SF_T2ca3_r22t2ca3", "family": "SF", "n_videos": 9, "collapsed": 8, "bad_frac": 0.5467, "km": "135.0", "n_clips": 37, "n_clips_max": 54, "subj": 0.955735, "bg": 0.955206, "smooth": 0.983941, "dyn": 0.297297, "aes": 0.414644, "aes_late": 0.330636, "img": 0.678241, "img_late": 0.66214}, {"arm": "SF_T2ca3b_r22t2ca3b", "family": "SF", "n_videos": 9, "collapsed": 9, "bad_frac": 0.9767, "km": "6.0", "n_clips": 4, "n_clips_max": 54, "subj": 0.947165, "bg": 0.942455, "smooth": 0.994653, "dyn": 0.25, "aes": 0.516245, "aes_late": null, "img": 0.751322, "img_late": null}, {"arm": "SF_F2_cycrope_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0641, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.945416, "bg": 0.934048, "smooth": 0.977721, "dyn": 0.611111, "aes": 0.540443, "aes_late": 0.539306, "img": 0.666121, "img_late": 0.661123}, {"arm": "SF_F2_cycrope120_r22", "family": "SF", "n_videos": 9, "collapsed": 2, "bad_frac": 0.0252, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.934735, "bg": 0.929345, "smooth": 0.973061, "dyn": 0.759259, "aes": 0.518891, "aes_late": 0.509927, "img": 0.66176, "img_late": 0.664973}, {"arm": "SF_F2_b3loop30_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.1007, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.936853, "bg": 0.932014, "smooth": 0.974285, "dyn": 0.722222, "aes": 0.513967, "aes_late": 0.513177, "img": 0.673027, "img_late": 0.671688}, {"arm": "SF_F2_b3loop30k0_r22", "family": "SF", "n_videos": 9, "collapsed": 6, "bad_frac": 0.2452, "km": "274.0", "n_clips": 47, "n_clips_max": 54, "subj": 0.924529, "bg": 0.928778, "smooth": 0.971199, "dyn": 0.680851, "aes": 0.497525, "aes_late": 0.490506, "img": 0.649187, "img_late": 0.648566}, {"arm": "SF_P6_b3loop30w18_r22", "family": "SF", "n_videos": 9, "collapsed": 2, "bad_frac": 0.0978, "km": ">299", "n_clips": 52, "n_clips_max": 54, "subj": 0.935728, "bg": 0.930273, "smooth": 0.974491, "dyn": 0.673077, "aes": 0.516762, "aes_late": 0.515733, "img": 0.656471, "img_late": 0.647427}, {"arm": "SF_P6_cyca3_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.013, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.945248, "bg": 0.929872, "smooth": 0.981503, "dyn": 0.611111, "aes": 0.516325, "aes_late": 0.522893, "img": 0.608538, "img_late": 0.600832}, {"arm": "SF_P6_b3la3_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0096, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.920213, "bg": 0.924357, "smooth": 0.978481, "dyn": 0.740741, "aes": 0.502444, "aes_late": 0.4863, "img": 0.615899, "img_late": 0.623194}, {"arm": "SF_P8_b3loop30k0a3_r22", "family": "SF", "n_videos": 9, "collapsed": 0, "bad_frac": 0.033, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.926982, "bg": 0.930127, "smooth": 0.978872, "dyn": 0.722222, "aes": 0.483398, "aes_late": 0.470623, "img": 0.577791, "img_late": 0.521419}, {"arm": "SF_OOD9_c3a3_r22", "family": "SF", "n_videos": 27, "collapsed": 0, "bad_frac": 0.029, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.91768, "bg": 0.934025, "smooth": 0.97757, "dyn": 0.765432, "aes": 0.555418, "aes_late": 0.514031, "img": 0.705075, "img_late": 0.671514}, {"arm": "SF_OOD9_b3loopa3_r22", "family": "SF", "n_videos": 27, "collapsed": 1, "bad_frac": 0.0348, "km": ">299", "n_clips": 161, "n_clips_max": 162, "subj": 0.916426, "bg": 0.93301, "smooth": 0.976398, "dyn": 0.714286, "aes": 0.540956, "aes_late": 0.51261, "img": 0.6966, "img_late": 0.668968}, {"arm": "SF_OOD9_cyca3_r22", "family": "SF", "n_videos": 27, "collapsed": 1, "bad_frac": 0.017, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.923029, "bg": 0.932642, "smooth": 0.977026, "dyn": 0.703704, "aes": 0.580821, "aes_late": 0.578392, "img": 0.727545, "img_late": 0.720151}, {"arm": "SF_T1v2_ood9_r22t1v2", "family": "SF", "n_videos": 27, "collapsed": 0, "bad_frac": 0.0096, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.917275, "bg": 0.930897, "smooth": 0.980858, "dyn": 0.604938, "aes": 0.546632, "aes_late": 0.524742, "img": 0.675722, "img_late": 0.66851}, {"arm": "5B_baseline_r19w5base", "family": "5B", "n_videos": 15, "collapsed": 11, "bad_frac": 0.4515, "km": "179.0", "n_clips": 69, "n_clips_max": 90, "subj": 0.881499, "bg": 0.927523, "smooth": 0.965983, "dyn": 0.956522, "aes": 0.423497, "aes_late": 0.374127, "img": 0.47179, "img_late": 0.47183}, {"arm": "5B_mean_pull50_r19w5m50", "family": "5B", "n_videos": 15, "collapsed": 3, "bad_frac": 0.1387, "km": ">299", "n_clips": 85, "n_clips_max": 90, "subj": 0.893556, "bg": 0.929322, "smooth": 0.969372, "dyn": 0.952941, "aes": 0.448352, "aes_late": 0.458155, "img": 0.598414, "img_late": 0.601628}, {"arm": "5B_VQ4096_r19w5vq", "family": "5B", "n_videos": 15, "collapsed": 3, "bad_frac": 0.1209, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.857213, "bg": 0.912862, "smooth": 0.954205, "dyn": 0.877778, "aes": 0.409927, "aes_late": 0.410559, "img": 0.401118, "img_late": 0.410931}, {"arm": "5B_C2_r50_r22w5", "family": "5B", "n_videos": 15, "collapsed": 0, "bad_frac": 0.0593, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.901534, "bg": 0.927364, "smooth": 0.973144, "dyn": 0.988889, "aes": 0.465156, "aes_late": 0.455911, "img": 0.611502, "img_late": 0.617734}, {"arm": "5B_C2_r80_r22w5", "family": "5B", "n_videos": 15, "collapsed": 1, "bad_frac": 0.0511, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.892391, "bg": 0.928592, "smooth": 0.963069, "dyn": 0.911111, "aes": 0.462485, "aes_late": 0.449221, "img": 0.571549, "img_late": 0.594949}, {"arm": "5B_C2_std50_r22w5", "family": "5B", "n_videos": 15, "collapsed": 10, "bad_frac": 0.498, "km": "208.0", "n_clips": 66, "n_clips_max": 90, "subj": 0.883685, "bg": 0.933523, "smooth": 0.972837, "dyn": 0.893939, "aes": 0.415727, "aes_late": 0.398756, "img": 0.388048, "img_late": 0.302358}];
+const VB_DATA = [{"arm": "SF_baseline_r18base", "short": "baseline", "family": "SF", "grp": "SF_fail", "n_videos": 9, "collapsed": 9, "bad_frac": 0.7026, "stab": 0.2974, "km": "54.0", "n_clips": 23, "n_clips_max": 54, "subj": 0.972733, "bg": 0.960409, "smooth": 0.988705, "dyn": 0.478261, "aes": 0.521711, "aes_late": 0.410066, "img": 0.648696, "img_late": 0.667641}, {"arm": "SF_zero_anchor_r19lanc", "short": "zero_anchor_r19lanc", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 1, "bad_frac": 0.1083, "stab": 0.8917, "km": ">599", "n_clips": 51, "n_clips_max": 54, "subj": 0.939423, "bg": 0.929259, "smooth": 0.973877, "dyn": 0.823529, "aes": 0.526374, "aes_late": 0.516641, "img": 0.657768, "img_late": 0.662816}, {"arm": "SF_VQ4096_r18vq4k", "short": "VQ4096_r18vq4k", "family": "SF", "grp": "SF_freeze", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0044, "stab": 0.9956, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.965278, "bg": 0.961115, "smooth": 0.989543, "dyn": 0.277778, "aes": 0.448311, "aes_late": 0.434761, "img": 0.587546, "img_late": 0.581531}, {"arm": "SF_B1_univ_r22b1", "short": "B1_univb1", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 1, "bad_frac": 0.0826, "stab": 0.9174, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.948149, "bg": 0.938387, "smooth": 0.979001, "dyn": 0.685185, "aes": 0.532502, "aes_late": 0.527891, "img": 0.668648, "img_late": 0.654886}, {"arm": "SF_B3_repcyc_r22b3", "short": "B3_repcycb3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 1, "bad_frac": 0.0863, "stab": 0.9137, "km": ">299", "n_clips": 53, "n_clips_max": 54, "subj": 0.936599, "bg": 0.932546, "smooth": 0.975757, "dyn": 0.679245, "aes": 0.515109, "aes_late": 0.483696, "img": 0.661461, "img_late": 0.622336}, {"arm": "SF_C3_b1r50_r22c3", "short": "C3_b1r50c3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0078, "stab": 0.9922, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.947203, "bg": 0.936809, "smooth": 0.983531, "dyn": 0.722222, "aes": 0.494444, "aes_late": 0.461593, "img": 0.580727, "img_late": 0.528622}, {"arm": "SF_C3_b1a3_r22c3", "short": "C3_b1a3c3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0193, "stab": 0.9807, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.941182, "bg": 0.940025, "smooth": 0.980875, "dyn": 0.722222, "aes": 0.515002, "aes_late": 0.49805, "img": 0.595521, "img_late": 0.529037}, {"arm": "SF_T1v2_r22t1v2", "short": "T1v2t1v2", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 1, "bad_frac": 0.03, "stab": 0.97, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.934685, "bg": 0.932569, "smooth": 0.980839, "dyn": 0.592593, "aes": 0.492375, "aes_late": 0.449951, "img": 0.62749, "img_late": 0.634368}, {"arm": "SF_T2a_r22t2a", "short": "T2at2a", "family": "SF", "grp": "SF_freeze", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0048, "stab": 0.9952, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.968121, "bg": 0.961987, "smooth": 0.989041, "dyn": 0.203704, "aes": 0.46665, "aes_late": 0.458266, "img": 0.562088, "img_late": 0.563972}, {"arm": "SF_T1v3_r22t1v3", "short": "T1v3t1v3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 2, "bad_frac": 0.1052, "stab": 0.8948, "km": ">299", "n_clips": 51, "n_clips_max": 54, "subj": 0.936616, "bg": 0.93553, "smooth": 0.97897, "dyn": 0.686275, "aes": 0.503404, "aes_late": 0.481915, "img": 0.615173, "img_late": 0.590899}, {"arm": "SF_T1v3_ood6_r22t1v3", "short": "T1v3_ood6t1v3", "family": "SF", "grp": "SF_ood", "n_videos": 6, "collapsed": 0, "bad_frac": 0.0295, "stab": 0.9705, "km": ">299", "n_clips": 36, "n_clips_max": 36, "subj": 0.911954, "bg": 0.931228, "smooth": 0.961044, "dyn": 0.638889, "aes": 0.544355, "aes_late": 0.494175, "img": 0.692129, "img_late": 0.705347}, {"arm": "SF_T2ca3_r22t2ca3", "short": "T2ca3t2ca3", "family": "SF", "grp": "SF_fail", "n_videos": 9, "collapsed": 8, "bad_frac": 0.5467, "stab": 0.4533, "km": "135.0", "n_clips": 37, "n_clips_max": 54, "subj": 0.955735, "bg": 0.955206, "smooth": 0.983941, "dyn": 0.297297, "aes": 0.414644, "aes_late": 0.330636, "img": 0.678241, "img_late": 0.66214}, {"arm": "SF_T2ca3b_r22t2ca3b", "short": "T2ca3bt2ca3b", "family": "SF", "grp": "SF_fail", "n_videos": 9, "collapsed": 9, "bad_frac": 0.9767, "stab": 0.0233, "km": "6.0", "n_clips": 4, "n_clips_max": 54, "subj": 0.947165, "bg": 0.942455, "smooth": 0.994653, "dyn": 0.25, "aes": 0.516245, "aes_late": null, "img": 0.751322, "img_late": null}, {"arm": "SF_F2_cycrope_r22", "short": "F2_cycrope", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0641, "stab": 0.9359, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.945416, "bg": 0.934048, "smooth": 0.977721, "dyn": 0.611111, "aes": 0.540443, "aes_late": 0.539306, "img": 0.666121, "img_late": 0.661123}, {"arm": "SF_F2_cycrope120_r22", "short": "F2_cycrope120", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 2, "bad_frac": 0.0252, "stab": 0.9748, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.934735, "bg": 0.929345, "smooth": 0.973061, "dyn": 0.759259, "aes": 0.518891, "aes_late": 0.509927, "img": 0.66176, "img_late": 0.664973}, {"arm": "SF_F2_b3loop30_r22", "short": "F2_b3loop30", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.1007, "stab": 0.8993, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.936853, "bg": 0.932014, "smooth": 0.974285, "dyn": 0.722222, "aes": 0.513967, "aes_late": 0.513177, "img": 0.673027, "img_late": 0.671688}, {"arm": "SF_F2_b3loop30k0_r22", "short": "F2_b3loop30k0", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 6, "bad_frac": 0.2452, "stab": 0.7548, "km": "274.0", "n_clips": 47, "n_clips_max": 54, "subj": 0.924529, "bg": 0.928778, "smooth": 0.971199, "dyn": 0.680851, "aes": 0.497525, "aes_late": 0.490506, "img": 0.649187, "img_late": 0.648566}, {"arm": "SF_P6_b3loop30w18_r22", "short": "P6_b3loop30w18", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 2, "bad_frac": 0.0978, "stab": 0.9022, "km": ">299", "n_clips": 52, "n_clips_max": 54, "subj": 0.935728, "bg": 0.930273, "smooth": 0.974491, "dyn": 0.673077, "aes": 0.516762, "aes_late": 0.515733, "img": 0.656471, "img_late": 0.647427}, {"arm": "SF_P6_cyca3_r22", "short": "P6_cyca3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.013, "stab": 0.987, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.945248, "bg": 0.929872, "smooth": 0.981503, "dyn": 0.611111, "aes": 0.516325, "aes_late": 0.522893, "img": 0.608538, "img_late": 0.600832}, {"arm": "SF_P6_b3la3_r22", "short": "P6_b3la3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.0096, "stab": 0.9904, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.920213, "bg": 0.924357, "smooth": 0.978481, "dyn": 0.740741, "aes": 0.502444, "aes_late": 0.4863, "img": 0.615899, "img_late": 0.623194}, {"arm": "SF_P8_b3loop30k0a3_r22", "short": "P8_b3loop30k0a3", "family": "SF", "grp": "SF_mech3", "n_videos": 9, "collapsed": 0, "bad_frac": 0.033, "stab": 0.967, "km": ">299", "n_clips": 54, "n_clips_max": 54, "subj": 0.926982, "bg": 0.930127, "smooth": 0.978872, "dyn": 0.722222, "aes": 0.483398, "aes_late": 0.470623, "img": 0.577791, "img_late": 0.521419}, {"arm": "SF_OOD9_c3a3_r22", "short": "OOD9_c3a3", "family": "SF", "grp": "SF_ood", "n_videos": 27, "collapsed": 0, "bad_frac": 0.029, "stab": 0.971, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.91768, "bg": 0.934025, "smooth": 0.97757, "dyn": 0.765432, "aes": 0.555418, "aes_late": 0.514031, "img": 0.705075, "img_late": 0.671514}, {"arm": "SF_OOD9_b3loopa3_r22", "short": "OOD9_b3loopa3", "family": "SF", "grp": "SF_ood", "n_videos": 27, "collapsed": 1, "bad_frac": 0.0348, "stab": 0.9652, "km": ">299", "n_clips": 161, "n_clips_max": 162, "subj": 0.916426, "bg": 0.93301, "smooth": 0.976398, "dyn": 0.714286, "aes": 0.540956, "aes_late": 0.51261, "img": 0.6966, "img_late": 0.668968}, {"arm": "SF_OOD9_cyca3_r22", "short": "OOD9_cyca3", "family": "SF", "grp": "SF_ood", "n_videos": 27, "collapsed": 1, "bad_frac": 0.017, "stab": 0.983, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.923029, "bg": 0.932642, "smooth": 0.977026, "dyn": 0.703704, "aes": 0.580821, "aes_late": 0.578392, "img": 0.727545, "img_late": 0.720151}, {"arm": "SF_T1v2_ood9_r22t1v2", "short": "T1v2_ood9t1v2", "family": "SF", "grp": "SF_ood", "n_videos": 27, "collapsed": 0, "bad_frac": 0.0096, "stab": 0.9904, "km": ">299", "n_clips": 162, "n_clips_max": 162, "subj": 0.917275, "bg": 0.930897, "smooth": 0.980858, "dyn": 0.604938, "aes": 0.546632, "aes_late": 0.524742, "img": 0.675722, "img_late": 0.66851}, {"arm": "5B_baseline_r19w5base", "short": "5B_baseline base", "family": "5B", "grp": "5B_other", "n_videos": 15, "collapsed": 11, "bad_frac": 0.4515, "stab": 0.5485, "km": "179.0", "n_clips": 69, "n_clips_max": 90, "subj": 0.881499, "bg": 0.927523, "smooth": 0.965983, "dyn": 0.956522, "aes": 0.423497, "aes_late": 0.374127, "img": 0.47179, "img_late": 0.47183}, {"arm": "5B_mean_pull50_r19w5m50", "short": "5B_mean_pull50 m50", "family": "5B", "grp": "5B_other", "n_videos": 15, "collapsed": 3, "bad_frac": 0.1387, "stab": 0.8613, "km": ">299", "n_clips": 85, "n_clips_max": 90, "subj": 0.893556, "bg": 0.929322, "smooth": 0.969372, "dyn": 0.952941, "aes": 0.448352, "aes_late": 0.458155, "img": 0.598414, "img_late": 0.601628}, {"arm": "5B_VQ4096_r19w5vq", "short": "5B_VQ4096 vq", "family": "5B", "grp": "5B_other", "n_videos": 15, "collapsed": 3, "bad_frac": 0.1209, "stab": 0.8791, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.857213, "bg": 0.912862, "smooth": 0.954205, "dyn": 0.877778, "aes": 0.409927, "aes_late": 0.410559, "img": 0.401118, "img_late": 0.410931}, {"arm": "5B_C2_r50_r22w5", "short": "5B_C2_r50w5", "family": "5B", "grp": "5B_c2", "n_videos": 15, "collapsed": 0, "bad_frac": 0.0593, "stab": 0.9407, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.901534, "bg": 0.927364, "smooth": 0.973144, "dyn": 0.988889, "aes": 0.465156, "aes_late": 0.455911, "img": 0.611502, "img_late": 0.617734}, {"arm": "5B_C2_r80_r22w5", "short": "5B_C2_r80w5", "family": "5B", "grp": "5B_c2", "n_videos": 15, "collapsed": 1, "bad_frac": 0.0511, "stab": 0.9489, "km": ">299", "n_clips": 90, "n_clips_max": 90, "subj": 0.892391, "bg": 0.928592, "smooth": 0.963069, "dyn": 0.911111, "aes": 0.462485, "aes_late": 0.449221, "img": 0.571549, "img_late": 0.594949}, {"arm": "5B_C2_std50_r22w5", "short": "5B_C2_std50w5", "family": "5B", "grp": "5B_other", "n_videos": 15, "collapsed": 10, "bad_frac": 0.498, "stab": 0.502, "km": "208.0", "n_clips": 66, "n_clips_max": 90, "subj": 0.883685, "bg": 0.933523, "smooth": 0.972837, "dyn": 0.893939, "aes": 0.415727, "aes_late": 0.398756, "img": 0.388048, "img_late": 0.302358}];
+const tip = document.getElementById('tip');
+function showTip(evt, htmlStr) {
+  tip.innerHTML = htmlStr;
+  tip.classList.add('show');
+  const x = Math.min(window.innerWidth - 315, evt.clientX + 14);
+  const y = Math.min(window.innerHeight - 160, evt.clientY + 14);
+  tip.style.left = Math.max(10, x) + 'px';
+  tip.style.top = Math.max(10, y) + 'px';
+}
+function hideTip() { tip.classList.remove('show'); }
+
+/* -------- Chart 2.1: Three-Model Oracle Replay -------- */
+(function renderOracle() {
+  const data = [
+    { model: 'Self Forcing 1.3B (n=9)', items: [
+      { lbl: '健康历史回放', pct: 0, txt: '0/9', col: 'var(--teal)', note: '外来零-V锚点健康历史 · 全程 0 崩塌' },
+      { lbl: '正常闭环对照', pct: 100, txt: '9/9', col: 'var(--amber)', note: '自回归滚动闭环 · 全部崩塌（KM 54 s）' },
+      { lbl: '退化历史回放', pct: 100, txt: '9/9', col: 'var(--red)', note: '喂入基线退化历史 · 100% 跟随崩塌' },
+    ]},
+    { model: 'SolarWM-Wan2.2-5B (n=15)', items: [
+      { lbl: '健康历史回放', pct: 0, txt: '0/15', col: 'var(--teal)', note: '外来均值回拉健康历史 · 全程 0 崩塌' },
+      { lbl: '正常闭环对照', pct: 73.3, txt: '11/15', col: 'var(--amber)', note: '自回归滚动闭环 · 11/15 崩塌（KM 179 s）' },
+      { lbl: '退化历史回放', pct: 73.3, txt: '11/15 (Δt=1s)', col: 'var(--red)', note: '喂入退化历史 · 同组同步崩塌，时刻中位差仅 1 s' },
+    ]},
+    { model: 'SolarWM-H3-33B (n=6~9)', items: [
+      { lbl: '无前缀+健康历史', pct: 0, txt: '0/6 (书店/游戏)', col: 'var(--teal)', note: '拿掉常驻前缀后喂健康历史 · 书店与游戏全程 0 崩' },
+      { lbl: '无前缀闭环', pct: 100, txt: '9/9', col: 'var(--amber)', note: '拿掉前缀后自回归闭环 · 9/9 全部崩塌' },
+      { lbl: '有前缀+退化历史', pct: 100, txt: '8/8 (Δt≤9s)', col: 'var(--red)', note: '即使保留完整图文音前缀，喂退化历史仍 8/8 崩塌' },
+    ]},
+  ];
+  const W = 520, H = 264, L = 118, R = 388;
+  let y = 14, rows = '', flat = [];
+  data.forEach((g, gi) => {
+    if (gi > 0) {
+      rows += `<line x1="6" y1="${y - 5}" x2="${W - 6}" y2="${y - 5}" stroke="var(--line)" stroke-width="1"/>`;
+    }
+    rows += `<text x="6" y="${y + 9}" font-size="11.5" font-weight="700" fill="var(--ink)">${g.model}</text>`;
+    y += 18;
+    g.items.forEach((it) => {
+      const idx = flat.length;
+      flat.push({ ...it, model: g.model });
+      const bw = Math.max(5, (R - L) * it.pct / 100);
+      rows += `<g style="cursor:pointer" data-ora="${idx}">
+        <rect x="4" y="${y - 1}" width="${W - 8}" height="18" rx="4" fill="transparent"/>
+        <text x="${L - 8}" y="${y + 11}" text-anchor="end" font-size="10.8" fill="var(--ink-2)">${it.lbl}</text>
+        <rect x="${L}" y="${y + 1}" width="${R - L}" height="13" rx="4" fill="var(--surface-2)"/>
+        <rect x="${L}" y="${y + 1}" width="${bw}" height="13" rx="4" fill="${it.col}" opacity="0.9"/>
+        <text x="${R + 8}" y="${y + 11}" font-size="10.8" font-weight="600" font-family="var(--font-mono)" fill="var(--ink)">${it.txt}</text>
+      </g>`;
+      y += 20;
+    });
+    y += 11;
+  });
+  const host = document.getElementById('chart-oracle');
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${rows}</svg>`;
+  host.querySelectorAll('g[data-ora]').forEach(gEl => {
+    const d = flat[+gEl.dataset.ora];
+    gEl.addEventListener('mousemove', e => showTip(e, `<b>${d.model} · ${d.lbl}</b>300 s 崩塌：<strong>${d.txt}</strong> (${d.pct.toFixed(1)}%)<br>${d.note}`));
+    gEl.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* -------- Chart 2.2: Retention vs Collapse Phase Transition -------- */
+(function renderRetention() {
+  const pts = [
+    { x: 0.12, y: 0, lbl: '2×2 Patch VQ4096', c: '0/9', t: '离散有参照', col: 'var(--teal)' },
+    { x: 0.18, y: 11.1, lbl: 'Token VQ256', c: '1/9', t: '离散有参照', col: 'var(--teal)' },
+    { x: 0.25, y: 0, lbl: '连续 8-NN 字典投影', c: '0/9', t: '连续！有参照', col: 'var(--blue)', hl: true },
+    { x: 0.28, y: 0, lbl: 'Token VQ4096', c: '0/9', t: '离散有参照', col: 'var(--teal)' },
+    { x: 0.33, y: 11.1, lbl: 'VQ 16K', c: '1/9', t: '码本剂量', col: 'var(--teal)' },
+    { x: 0.38, y: 11.1, lbl: 'VQ 65K', c: '1/9', t: '码本剂量', col: 'var(--teal)' },
+    { x: 0.51, y: 11.1, lbl: '分 2 组 VQ', c: '1/9', t: '码本剂量', col: 'var(--teal)' },
+    { x: 0.53, y: 11.1, lbl: '全 118 万真实 token', c: '1/9', t: '码本剂量', col: 'var(--teal)' },
+    { x: 0.59, y: 66.7, lbl: '分 4 组 K=64 (同失真!)', c: '6/9', t: '越过 0.55 台阶', col: 'var(--amber)', hl: true },
+    { x: 0.64, y: 44.4, lbl: '向码本收缩 50%', c: '4/9', t: '连续软回拉', col: 'var(--amber)' },
+    { x: 0.75, y: 77.8, lbl: '分 4 组 K=256', c: '7/9', t: '码本剂量', col: 'var(--red)' },
+    { x: 0.91, y: 100, lbl: '分 4 组 K=4096', c: '9/9', t: '码本剂量', col: 'var(--red)' },
+    { x: 0.99, y: 77.8, lbl: '均匀量化 0.6σ (离散!)', c: '7/9', t: '离散无参照', col: 'var(--red)' },
+    { x: 1.01, y: 100, lbl: '均匀量化 1.2σ (离散!)', c: '9/9', t: '离散无参照', col: 'var(--red)', hl: true },
+  ];
+  const W = 520, H = 264, L = 48, R = 496, T = 26, B = 216;
+  const sx = v => L + (v / 1.08) * (R - L);
+  const sy = v => B - (v / 108) * (B - T);
+  let g = `
+    <rect x="${sx(0.55)}" y="${T}" width="${R - sx(0.55)}" height="${B - T}" fill="var(--red-tint)" opacity="0.45"/>
+    <line x1="${sx(0.55)}" y1="${T}" x2="${sx(0.55)}" y2="${B}" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="${sx(0.55) + 6}" y="${T + 14}" font-size="10.8" font-weight="700" fill="var(--red)">保留率 ≈ 0.55 相变台阶</text>`;
+  [0, 50, 100].forEach(v => {
+    g += `<line x1="${L}" y1="${sy(v)}" x2="${R}" y2="${sy(v)}" stroke="var(--line)" stroke-width="1"/>
+          <text x="${L - 7}" y="${sy(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--ink-3)">${v}%</text>`;
+  });
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+    g += `<text x="${sx(v)}" y="${B + 17}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">${v.toFixed(2)}</text>`;
+  });
+  g += `<text x="${(L+R)/2}" y="${H - 8}" text-anchor="middle" font-size="11.2" fill="var(--ink-2)">成形细节保留率（离线实测）</text>`;
+  // Clean leader callouts in empty regions
+  g += `<line x1="${sx(0.25)}" y1="${sy(0) - 7}" x2="${sx(0.25)}" y2="${sy(34)}" stroke="var(--blue)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="${sx(0.25)}" y="${sy(37)}" text-anchor="middle" font-size="10.8" font-weight="700" fill="var(--blue)">连续 8-NN 投影 (0/9)</text>`;
+  g += `<line x1="${sx(0.59) - 5}" y1="${sy(66.7)}" x2="${sx(0.49)}" y2="${sy(66.7)}" stroke="var(--amber)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="${sx(0.48)}" y="${sy(66.7) + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--amber)">分 4 组 K=64 (6/9)</text>`;
+  g += `<line x1="${sx(0.99) - 5}" y1="${sy(77.8)}" x2="${sx(0.94)}" y2="${sy(44)}" stroke="var(--red)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="${sx(0.96)}" y="${sy(34)}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--red)">离散均匀量化 (16/18 全崩)</text>`;
+  pts.forEach((p, idx) => {
+    const cx = sx(p.x), cy = sy(p.y);
+    g += `<circle cx="${cx}" cy="${cy}" r="${p.hl ? 6.5 : 5}" fill="${p.col}" stroke="var(--surface)" stroke-width="1.6" style="cursor:pointer" data-ret="${idx}"/>`;
+  });
+  const el = document.getElementById('chart-retention');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  el.querySelectorAll('circle[data-ret]').forEach(c => {
+    const p = pts[+c.dataset.ret];
+    c.addEventListener('mousemove', e => showTip(e, `<b>${p.lbl}</b>类型：${p.t}<br>细节保留率：${p.x.toFixed(2)}<br>300 s 崩塌：${p.c} (${p.y.toFixed(0)}%)`));
+    c.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* -------- Chart 2.3: Cross-Architecture Open-Loop Gain Curves + Non-Distilled -------- */
+(function renderGain() {
+  const W = 960, H = 274;
+  // Left panel: Color gain curve vs offset (-2 to +8) for 5B, H3 nopre, H3 pre
+  const L = 54, R = 552, T = 34, B = 204;
+  const sx = x => L + ((x + 2.5) / 11.2) * (R - L);
+  const sy = y => B - ((y - 0.55) / 0.50) * (B - T);
+  const s5b = [[-2,0.925],[-1,0.927],[-0.3,0.929],[0.3,0.935],[1,0.948],[2,0.967],[4,1.002]];
+  const sh3n = [[-2,0.713],[0.5,0.804],[1,0.830],[2,0.856],[4,0.841],[8,0.759]];
+  const sh3p = [[-2,0.615],[0.5,0.781],[1,0.790],[2,0.793],[4,0.715],[8,0.621]];
+  const pathOf = arr => arr.map((p,i)=>(i?'L':'M')+sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ');
+  let svg = `<text x="${(L+R)/2}" y="18" text-anchor="middle" font-size="12.2" font-weight="700" fill="var(--ink)">沿崩溃颜色方向的开环单步增益（5B vs H3 66/66 曲线）</text>`;
+  [0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => {
+    svg += `<line x1="${L}" y1="${sy(v)}" x2="${R}" y2="${sy(v)}" stroke="${v===1?'var(--red)':'var(--line)'}" stroke-width="${v===1?1.5:1}" stroke-dasharray="${v===1?'5 3':''}"/>
+            <text x="${L-8}" y="${sy(v)+4}" text-anchor="end" font-size="10.5" fill="${v===1?'var(--red)':'var(--ink-3)'}">${v.toFixed(1)}</text>`;
+  });
+  [-2, 0, 2, 4, 6, 8].forEach(v => {
+    svg += `<text x="${sx(v)}" y="${B+16}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">${v>0?'+'+v:v}</text>`;
+  });
+  svg += `<text x="${(L+R)/2}" y="${B+33}" text-anchor="middle" font-size="11" fill="var(--ink-2)">沿崩溃方向注入的偏移幅度 A</text>`;
+  svg += `<text x="${R - 2}" y="${sy(1.0) - 7}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--red)">失稳线 g = 1.0（5B 在 +4 越界至 1.002）</text>`;
+  svg += `<path d="${pathOf(s5b)}" fill="none" stroke="var(--amber)" stroke-width="2.6"/>`;
+  svg += `<path d="${pathOf(sh3n)}" fill="none" stroke="var(--purple)" stroke-width="2.3" stroke-dasharray="6 3"/>`;
+  svg += `<path d="${pathOf(sh3p)}" fill="none" stroke="var(--blue)" stroke-width="2.3"/>`;
+  [[s5b,'var(--amber)','5B (无前缀)'],[sh3n,'var(--purple)','H3 无前缀'],[sh3p,'var(--blue)','H3 有前缀']].forEach(([arr,col,name]) => {
+    arr.forEach(p => {
+      svg += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.3" fill="${col}" stroke="var(--surface)" stroke-width="1.3" style="cursor:pointer" data-gn="${name}|${p[0]}|${p[1]}"/>`;
+    });
+  });
+  // Clean non-overlapping horizontal legend below left panel X-axis
+  svg += `<line x1="48" y1="258" x2="68" y2="258" stroke="var(--amber)" stroke-width="2.6"/><text x="73" y="262" font-size="10.6" fill="var(--ink-2)">5B (放大 ~15×)</text>`;
+  svg += `<line x1="182" y1="258" x2="202" y2="258" stroke="var(--purple)" stroke-width="2.3" stroke-dasharray="5 3"/><text x="207" y="262" font-size="10.6" fill="var(--ink-2)">H3 无前缀 (+2 见顶 0.856)</text>`;
+  svg += `<line x1="376" y1="258" x2="396" y2="258" stroke="var(--blue)" stroke-width="2.3"/><text x="401" y="262" font-size="10.6" fill="var(--ink-2)">H3 有前缀 (超线性阻尼)</text>`;
+
+  // Divider between left and right panels
+  svg += `<line x1="578" y1="26" x2="578" y2="258" stroke="var(--line)" stroke-width="1"/>`;
+
+  // Right panel: HF gain (Non-distilled Wan2.1 vs H3 vs 5B vs SF DMD)
+  const RL = 602, RR = 944;
+  svg += `<text x="${(RL+RR)/2}" y="18" text-anchor="middle" font-size="12.2" font-weight="700" fill="var(--ink)">高频增益对比：4 步 DMD 蒸馏独有正增益</text>`;
+  const bars = [
+    { lbl: '非蒸馏 Wan2.1 (50步)', v: 0.299, col: 'var(--teal)', note: '0.299 (18/18 < 1)' },
+    { lbl: 'H3-33B (4步)', v: 0.328, col: 'var(--blue)', note: '0.328 (强衰减)' },
+    { lbl: 'Wan2.2-5B (4步)', v: 0.438, col: 'var(--amber)', note: '0.438 (衰减)' },
+    { lbl: 'SF DMD 外加高频', v: 0.660, col: 'var(--purple)', note: '0.660 (d0 收65%)' },
+    { lbl: 'SF DMD 自身成形细节', v: 1.013, col: 'var(--red)', note: '>1.00 (每块净增 +1.3%!)' },
+  ];
+  const bx = v => RL + (v / 1.12) * (RR - RL);
+  svg += `<line x1="${bx(1.0)}" y1="36" x2="${bx(1.0)}" y2="232" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text x="${bx(1.0)}" y="248" text-anchor="middle" font-size="10.6" font-weight="700" fill="var(--red)">失稳线 g = 1.0</text>`;
+  bars.forEach((b, i) => {
+    const y = 48 + i * 38;
+    svg += `<g style="cursor:pointer" data-hf="${i}">
+            <text x="${RL}" y="${y - 4}" font-size="11" font-weight="600" fill="var(--ink-2)">${b.lbl}</text>
+            <text x="${RR}" y="${y - 4}" text-anchor="end" font-size="10.6" font-weight="700" font-family="var(--font-mono)" fill="${b.v > 1 ? 'var(--red)' : 'var(--ink)'}" paint-order="stroke" stroke="var(--bg)" stroke-width="5" stroke-linejoin="round">${b.note}</text>
+            <rect x="${RL}" y="${y + 1}" width="${RR - RL}" height="14" rx="4" fill="var(--surface-2)"/>
+            <rect x="${RL}" y="${y + 1}" width="${Math.max(4, bx(b.v) - RL)}" height="14" rx="4" fill="${b.col}" opacity="0.9"/>
+            </g>`;
+  });
+  const el = document.getElementById('chart-gain');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  el.querySelectorAll('circle[data-gn]').forEach(c => {
+    const [nm, a, g] = c.dataset.gn.split('|');
+    c.addEventListener('mousemove', e => showTip(e, `<b>${nm}</b>注入偏移 A = ${Number(a)>0?'+'+a:a}<br>开环单步增益 g = <strong>${g}</strong>`));
+    c.addEventListener('mouseleave', hideTip);
+  });
+  el.querySelectorAll('g[data-hf]').forEach(gEl => {
+    const b = bars[+gEl.dataset.hf];
+    gEl.addEventListener('mousemove', e => showTip(e, `<b>${b.lbl}</b>高频增益（r ≥ 12）：<strong>${b.note}</strong>`));
+    gEl.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* -------- Chart 3.1: Write-Side Gain Inversion (T2-CanonA3 blk 0..20) -------- */
+(function renderInversion() {
+  const blks = [0, 1, 2, 3, 4, 6, 8, 20];
+  const clean = [1.00, 1.10, 1.23, 1.44, 1.64, 2.06, 2.66, 3.86];
+  const match = [1.00, 1.00, 0.93, 0.98, 0.93, 1.03, 0.99, 1.19];
+  const zeroT = [1.00, 0.95, 1.04, 1.06, 1.06, 1.09, 1.07, 1.09];
+  const W = 520, H = 264, L = 48, R = 492, T = 26, B = 216;
+  const sx = b => L + (b / 21.2) * (R - L);
+  const sy = v => B - ((v - 0.55) / 3.75) * (B - T);
+  const pathOf = arr => arr.map((v,i)=>(i?'L':'M')+sx(blks[i]).toFixed(1)+','+sy(v).toFixed(1)).join(' ');
+  let svg = `
+    <line x1="${sx(7)}" y1="${T}" x2="${sx(7)}" y2="${B}" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="${sx(7) - 6}" y="${T + 14}" text-anchor="end" font-size="10.3" font-weight="700" fill="var(--amber)">blk 7 (首次驱逐)</text>`;
+  [1, 2, 3, 4].forEach(v => {
+    svg += `<line x1="${L}" y1="${sy(v)}" x2="${R}" y2="${sy(v)}" stroke="var(--line)" stroke-width="1"/>
+            <text x="${L-7}" y="${sy(v)+4}" text-anchor="end" font-size="10.5" fill="var(--ink-3)">${v}.0×</text>`;
+  });
+  [0, 4, 8, 12, 16, 20].forEach(b => {
+    svg += `<text x="${sx(b)}" y="${B+17}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">blk ${b}</text>`;
+  });
+  svg += `<text x="${(L+R)/2}" y="${H - 8}" text-anchor="middle" font-size="11.2" fill="var(--ink-2)">生成块序号（每 block = 0.75 s，blk 7 = 5.25 s 窗口首次滚动）</text>`;
+  svg += `<path d="${pathOf(clean)}" fill="none" stroke="var(--red)" stroke-width="2.6"/>`;
+  svg += `<path d="${pathOf(match)}" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  svg += `<path d="${pathOf(zeroT)}" fill="none" stroke="var(--teal)" stroke-width="2.2"/>`;
+  blks.forEach((b,i) => {
+    svg += `<circle cx="${sx(b)}" cy="${sy(clean[i])}" r="4.5" fill="var(--red)" stroke="var(--surface)" stroke-width="1.3" style="cursor:pointer" data-inv="${b}|${clean[i]}|${match[i]}|${zeroT[i]}"/>`;
+    svg += `<circle cx="${sx(b)}" cy="${sy(match[i])}" r="3.4" fill="var(--amber)" stroke="var(--surface)" stroke-width="1.1" style="cursor:pointer" data-inv="${b}|${clean[i]}|${match[i]}|${zeroT[i]}"/>`;
+    svg += `<circle cx="${sx(b)}" cy="${sy(zeroT[i])}" r="3.4" fill="var(--teal)" stroke="var(--surface)" stroke-width="1.1" style="cursor:pointer" data-inv="${b}|${clean[i]}|${match[i]}|${zeroT[i]}"/>`;
+  });
+  svg += `<text x="${sx(20) - 4}" y="${sy(3.86) - 10}" text-anchor="end" font-size="10.6" font-weight="700" fill="var(--red)">T2-CanonA3 干净历史 (9/9, KM 6s)</text>`;
+  svg += `<text x="${sx(20) - 4}" y="${sy(1.52)}" text-anchor="end" font-size="10.4" font-weight="600" fill="var(--amber)">T2-CanonA3 匹配评测 (8/9 · 均值反演 2.51)</text>`;
+  svg += `<text x="${sx(20) - 4}" y="${sy(0.75)}" text-anchor="end" font-size="10.4" font-weight="600" fill="var(--teal)">零训练 C1-A3 推理对照 (3/9)</text>`;
+  const el = document.getElementById('chart-inversion');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  el.querySelectorAll('circle[data-inv]').forEach(c => {
+    const [b, cl, ma, zt] = c.dataset.inv.split('|');
+    c.addEventListener('mousemove', e => showTip(e, `<b>Block ${b} (t=${(b*0.75).toFixed(2)} s)</b>T2-CanonA3 干净历史 hfR：<strong>${cl}×</strong><br>T2-CanonA3 匹配评测 hfR：${ma}×<br>零训练 C1-A3 hfR：${zt}×`));
+    c.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* -------- Chart 3.2: Three Key Ablation Laws -------- */
+(function renderLaws() {
+  const groups = [
+    { title: '① 脉冲与 Wrap 连续性（SF mech3）', items: [
+      { lbl: 'B4 固定距离 (合并)', pct: 59.3, txt: '16/27', col: 'var(--red)', note: '固定远距 D=64/256/1024 踩中相消干涉谷，无脉冲归零' },
+      { lbl: 'Cyclic 18:120 (峰后折返)', pct: 22.2, txt: '2/9 (1.49×跳变)', col: 'var(--amber)', note: '在峰值 D=132 后反相折返，引发 1.49× 门控跳变 (p=2.02e-6)' },
+      { lbl: 'Cyclic 18:180 (低谷折返)', pct: 0, txt: '0/9 (零跳变)', col: 'var(--teal)', note: '在低谷 D=195→18 折返，162 次 OOD9 折返零跳变 (p=0.323)' },
+    ]},
+    { title: '② 15 vs 18 帧窗口增益阈值（SF k0）', items: [
+      { lbl: 'B3-Loop30 w21/k0 (18帧)', pct: 66.7, txt: '6/9 (bf 0.245)', col: 'var(--red)', note: '多 20% 历史 token 推高环路增益，引发 6/9 崩塌' },
+      { lbl: 'B3-Loop30 w18/k0 (15帧)', pct: 22.2, txt: '2/9 (因果救回)', col: 'var(--blue)', note: '零 sink 槽缩窗至 15 帧历史，显著救回 (bf p=0.0117)' },
+      { lbl: 'B3-Loop30 w21/k0 + A3', pct: 0, txt: '0/9 (bf 0.033)', col: 'var(--teal)', note: '叠加历史侧 A3 彻底清零 (Fisher p=0.00905)' },
+    ]},
+    { title: '③ Wan2.2-5B 2×2 双正交特征模态 (n=15)', items: [
+      { lbl: '5B Base / std-only', pct: 70.0, txt: '11/15 · 10/15', col: 'var(--red)', note: '单钉方差放任均值沿 b5_dir 逃逸：book 5/5、urban 4/5 爆纯色' },
+      { lbl: '5B mean-only (m=0.5)', pct: 20.0, txt: '3/15 (漏sekai)', col: 'var(--amber)', note: '单钉均值锁住纯色，但 sekai 空间方差发散仍漏 3/15' },
+      { lbl: '5B C2_r50 (均值+方差)', pct: 0, txt: '0/15 · 600s 0/19', col: 'var(--teal)', note: '耦合回拉双模态清零，且 600 s 跨 7 场景 0/19 零退化' },
+    ]},
+  ];
+  const W = 520, H = 264, L = 166, R = 384;
+  let y = 14, svg = '', flat = [];
+  groups.forEach((g, gi) => {
+    if (gi > 0) svg += `<line x1="6" y1="${y - 5}" x2="${W - 6}" y2="${y - 5}" stroke="var(--line)" stroke-width="1"/>`;
+    svg += `<text x="6" y="${y + 9}" font-size="11.2" font-weight="700" fill="var(--ink)">${g.title}</text>`;
+    y += 18;
+    g.items.forEach((it) => {
+      const idx = flat.length;
+      flat.push(it);
+      const bw = Math.max(5, (R - L) * it.pct / 100);
+      svg += `<g style="cursor:pointer" data-law="${idx}">
+              <rect x="4" y="${y - 1}" width="${W - 8}" height="18" rx="4" fill="transparent"/>
+              <text x="${L - 8}" y="${y + 11}" text-anchor="end" font-size="10.6" fill="var(--ink-2)">${it.lbl}</text>
+              <rect x="${L}" y="${y + 1}" width="${R - L}" height="13" rx="4" fill="var(--surface-2)"/>
+              <rect x="${L}" y="${y + 1}" width="${bw}" height="13" rx="4" fill="${it.col}" opacity="0.9"/>
+              <text x="${R + 8}" y="${y + 11}" font-size="10.4" font-weight="600" font-family="var(--font-mono)" fill="var(--ink)">${it.txt}</text>
+              </g>`;
+      y += 20;
+    });
+    y += 11;
+  });
+  const host = document.getElementById('chart-laws');
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  host.querySelectorAll('g[data-law]').forEach(gEl => {
+    const d = flat[+gEl.dataset.law];
+    gEl.addEventListener('mousemove', e => showTip(e, `<b>${d.lbl}</b>崩塌率：<strong>${d.txt}</strong><br>${d.note}`));
+    gEl.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* -------- Chart 4.1: Interactive 31-Arm Official GPU VBench Pareto Scatter -------- */
+let pY = 'aes', pFam = 'ALL';
+const P_META = {
+  aes: { label: '官方 VBench LAION 美学分（越高越优）', min: 0.395, max: 0.605, ticks: [0.40, 0.45, 0.50, 0.55, 0.60] },
+  img: { label: '官方 VBench MUSIQ 画质分（越高越优）', min: 0.35, max: 0.78, ticks: [0.40, 0.50, 0.60, 0.70] },
+  stab: { label: '长程稳定度 1 − bad_frac（越高越稳）', min: -0.02, max: 1.07, ticks: [0.0, 0.25, 0.50, 0.75, 1.0] },
+};
+const GRP_STYLE = {
+  SF_ood:    { col: '#0D9488', lbl: 'SF OOD9 旗舰 (0/27~1/27)' },
+  SF_mech3:  { col: '#2563EB', lbl: 'SF mech3 缓解组' },
+  SF_freeze: { col: '#D97706', lbl: 'SF VQ 静态冻结陷阱' },
+  SF_fail:   { col: '#DC2626', lbl: 'SF 基线 / T2 反演崩塌' },
+  '5B_c2':   { col: '#7C3AED', lbl: '5B C2 耦合规范写 (0/15)' },
+  '5B_other':{ col: '#64748B', lbl: '5B 其它对照' },
+};
+const SHORT_LBL = {
+  SF_OOD9_cyca3_r22: 'OOD9 Cyc+A3 (#1)',
+  SF_OOD9_c3a3_r22: 'OOD9 C3-A3 (0/27)',
+  SF_T1v2_ood9_r22t1v2: 'OOD9 T1-v2 (0/27)',
+  SF_OOD9_b3loopa3_r22: 'OOD9 B3L+A3',
+  SF_F2_cycrope_r22: 'F2 CycRoPE',
+  SF_F2_b3loop30_r22: 'F2 B3Loop30',
+  SF_VQ4096_r18vq4k: 'SF VQ4096 (冻结)',
+  SF_T2a_r22t2a: 'SF T2-VQ64 (冻结)',
+  SF_T2ca3_r22t2ca3: 'T2-CanonA3 (反演)',
+  '5B_C2_r50_r22w5': '5B C2_r50 (#1)',
+  '5B_C2_std50_r22w5': '5B std-only',
+  '5B_VQ4096_r19w5vq': '5B VQ4096',
+  '5B_baseline_r19w5base': '5B Base (11/15)',
+};
+// Per-metric tuned (dx, dy, anchor) offsets so zero labels ever collide across aes / img / stab
+const LBL_POS = {
+  aes: {
+    SF_OOD9_cyca3_r22:     [12,  -4, 'start'],
+    SF_OOD9_c3a3_r22:      [12,   4, 'start'],
+    SF_T1v2_ood9_r22t1v2:  [-12, -8, 'end'],
+    SF_OOD9_b3loopa3_r22:  [12,   4, 'start'],
+    SF_F2_cycrope_r22:     [-12,  9, 'end'],
+    SF_F2_b3loop30_r22:    [14,  15, 'start'],
+    SF_VQ4096_r18vq4k:     [10,   4, 'start'],
+    SF_T2a_r22t2a:         [10,  -4, 'start'],
+    SF_T2ca3_r22t2ca3:     [10,   4, 'start'],
+    '5B_C2_r50_r22w5':     [-12, -6, 'end'],
+    '5B_C2_std50_r22w5':   [-14, -4, 'end'],
+    '5B_VQ4096_r19w5vq':   [-14, 10, 'end'],
+    '5B_baseline_r19w5base':[-12, -12, 'end'],
+  },
+  img: {
+    SF_OOD9_cyca3_r22:     [12,  -4, 'start'],
+    SF_OOD9_c3a3_r22:      [12,   3, 'start'],
+    SF_T1v2_ood9_r22t1v2:  [-12, -7, 'end'],
+    SF_OOD9_b3loopa3_r22:  [14,  14, 'start'],
+    SF_F2_cycrope_r22:     [-12,  9, 'end'],
+    SF_F2_b3loop30_r22:    [14,  12, 'start'],
+    SF_VQ4096_r18vq4k:     [10,   4, 'start'],
+    SF_T2a_r22t2a:         [10,  11, 'start'],
+    SF_T2ca3_r22t2ca3:     [10,   4, 'start'],
+    '5B_C2_r50_r22w5':     [-12, -4, 'end'],
+    '5B_C2_std50_r22w5':   [-14, 10, 'end'],
+    '5B_VQ4096_r19w5vq':   [-14, -9, 'end'],
+    '5B_baseline_r19w5base':[-12,  4, 'end'],
+  },
+  stab: {
+    SF_OOD9_cyca3_r22:     [-12, -10, 'end'],
+    SF_OOD9_c3a3_r22:      [12,   2, 'start'],
+    SF_T1v2_ood9_r22t1v2:  [-12,  12, 'end'],
+    SF_OOD9_b3loopa3_r22:  [14,  16, 'start'],
+    SF_F2_cycrope_r22:     [-12,  10, 'end'],
+    SF_F2_b3loop30_r22:    [14,   8, 'start'],
+    SF_VQ4096_r18vq4k:     [10,  14, 'start'],
+    SF_T2a_r22t2a:         [10,  -9, 'start'],
+    SF_T2ca3_r22t2ca3:     [10,   4, 'start'],
+    '5B_C2_r50_r22w5':     [-12,  4, 'end'],
+    '5B_C2_std50_r22w5':   [-14, 10, 'end'],
+    '5B_VQ4096_r19w5vq':   [-14, -8, 'end'],
+    '5B_baseline_r19w5base':[-12, -8, 'end'],
+  },
+};
+
+function renderPareto() {
+  const meta = P_META[pY];
+  const posMap = LBL_POS[pY];
+  const rows = VB_DATA.filter(r => pFam === 'ALL' || r.family === pFam);
+  const W = 960, H = 352, L = 62, R = 936, T = 22, B = 300;
+  const sx = x => L + ((x - 0.14) / 0.88) * (R - L);
+  const sy = y => B - ((y - meta.min) / (meta.max - meta.min)) * (B - T);
+  let svg = `
+    <rect x="${L}" y="${T}" width="${sx(0.35) - L}" height="${B - T}" fill="var(--red-tint)" opacity="0.5"/>
+    <line x1="${sx(0.35)}" y1="${T}" x2="${sx(0.35)}" y2="${B}" stroke="var(--red)" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="${(L + sx(0.35))/2}" y="${T + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--red)">静态冻结陷阱 (RAFT &lt; 0.35)</text>`;
+  meta.ticks.forEach(v => {
+    svg += `<line x1="${L}" y1="${sy(v)}" x2="${R}" y2="${sy(v)}" stroke="var(--line)" stroke-width="1"/>
+            <text x="${L - 9}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${v.toFixed(2)}</text>`;
+  });
+  [0.2, 0.4, 0.6, 0.8, 1.0].forEach(v => {
+    svg += `<line x1="${sx(v)}" y1="${T}" x2="${sx(v)}" y2="${B}" stroke="var(--line)" stroke-width="0.7" opacity="0.6"/>
+            <text x="${sx(v)}" y="${B + 18}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${v.toFixed(1)}</text>`;
+  });
+  svg += `<text x="${(L+R)/2}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)">官方 VBench RAFT Dynamic Degree（运动动态度，越高越不冻结）</text>`;
+  svg += `<text x="16" y="${(T+B)/2}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-2)" transform="rotate(-90 16 ${(T+B)/2})">${meta.label}</text>`;
+
+  // Draw non-star dots first, then star dots & labels on top
+  const ordered = [...rows].sort((a, b) => {
+    const sa = ['SF_OOD9_cyca3_r22','SF_OOD9_c3a3_r22','SF_T1v2_ood9_r22t1v2','5B_C2_r50_r22w5'].includes(a.arm) ? 1 : 0;
+    const sb = ['SF_OOD9_cyca3_r22','SF_OOD9_c3a3_r22','SF_T1v2_ood9_r22t1v2','5B_C2_r50_r22w5'].includes(b.arm) ? 1 : 0;
+    return sa - sb;
+  });
+  ordered.forEach((r) => {
+    const cx = sx(r.dyn), cy = sy(r[pY]);
+    const st = GRP_STYLE[r.grp];
+    const star = ['SF_OOD9_cyca3_r22','SF_OOD9_c3a3_r22','SF_T1v2_ood9_r22t1v2','5B_C2_r50_r22w5'].includes(r.arm);
+    svg += `<circle cx="${cx}" cy="${cy}" r="${star ? 8.5 : 5.8}" fill="${st.col}" fill-opacity="${star ? 0.96 : 0.78}" stroke="var(--surface)" stroke-width="${star ? 2.2 : 1.3}" style="cursor:pointer" data-arm="${r.arm}"/>`;
+  });
+  ordered.forEach((r) => {
+    if (!posMap[r.arm]) return;
+    const cx = sx(r.dyn), cy = sy(r[pY]);
+    const st = GRP_STYLE[r.grp];
+    const star = ['SF_OOD9_cyca3_r22','SF_OOD9_c3a3_r22','SF_T1v2_ood9_r22t1v2','5B_C2_r50_r22w5'].includes(r.arm);
+    const [dx, dy, anchor] = posMap[r.arm];
+    if (Math.hypot(dx, dy) > 15) {
+      svg += `<line x1="${cx}" y1="${cy}" x2="${cx + dx * 0.75}" y2="${cy + dy * 0.75}" stroke="var(--line-2)" stroke-width="0.9"/>`;
+    }
+    svg += `<text x="${cx + dx}" y="${cy + dy}" text-anchor="${anchor}" font-size="10.8" font-weight="${star ? 700 : 500}" fill="${star ? st.col : 'var(--ink-2)'}" paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round" style="pointer-events:none">${SHORT_LBL[r.arm]}</text>`;
+  });
+  const host = document.getElementById('chart-pareto');
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${svg}</svg>`;
+  document.getElementById('pareto-legend').innerHTML = Object.values(GRP_STYLE)
+    .map(st => `<span><i style="background:${st.col}"></i>${st.lbl}</span>`).join('');
+  host.querySelectorAll('circle[data-arm]').forEach(c => {
+    const r = VB_DATA.find(x => x.arm === c.dataset.arm);
+    c.addEventListener('mousemove', e => showTip(e,
+      `<b>${r.arm}</b>模型：${r.family} · 崩塌：<strong>${r.collapsed}/${r.n_videos}</strong> · bf=${r.bad_frac.toFixed(4)}<br>` +
+      `存活 Clips：${r.n_clips}/${r.n_clips_max} · KM：${r.km} s<br>` +
+      `LAION：<strong>${r.aes.toFixed(4)}</strong> (晚 ${r.aes_late!=null?r.aes_late.toFixed(4):'—'})<br>` +
+      `MUSIQ：<strong>${r.img.toFixed(4)}</strong> (晚 ${r.img_late!=null?r.img_late.toFixed(4):'—'})<br>` +
+      `RAFT：<strong>${r.dyn.toFixed(4)}</strong> · AMT：${r.smooth.toFixed(4)}`
+    ));
+    c.addEventListener('mouseleave', hideTip);
+  });
+}
+document.querySelectorAll('.pill[data-py]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.pill[data-py]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); pY = b.dataset.py; renderPareto();
+}));
+document.querySelectorAll('.pill[data-pf]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.pill[data-pf]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); pFam = b.dataset.pf; renderPareto();
+}));
+renderPareto();
+
+/* -------- Gallery Tabs -------- */
+document.querySelectorAll('#gal-tabs .pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#gal-tabs .pill').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* -------- Scrollspy for Chapter Subnav -------- */
+const secIds = ['ch1','ch2','ch3','ch4','ch5','ch6'];
+const navLinks = Object.fromEntries(secIds.map(id => [id, document.querySelector(`.subnav a[href="#${id}"]`)]));
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      secIds.forEach(id => navLinks[id] && navLinks[id].classList.remove('cur'));
+      if (navLinks[en.target.id]) navLinks[en.target.id].classList.add('cur');
+    }
+  });
+}, { rootMargin: '-25% 0px -65% 0px' });
+secIds.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+
+/* -------- 31-Arm VBench Table -------- */
 let vbFam = 'ALL', vbQuery = '', vbSort = { col: 'aes', dir: 'desc' };
 const fmt4 = v => v == null ? '—' : Number(v).toFixed(4);
 function renderVB() {
@@ -625,25 +1369,18 @@ function renderVB() {
     if (typeof va === 'string') return vbSort.dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
     return vbSort.dir === 'asc' ? va - vb : vb - va;
   });
-  const tbody = document.getElementById('vb-tbody');
-  tbody.innerHTML = rows.map(r => {
+  document.getElementById('vb-tbody').innerHTML = rows.map(r => {
     const rate = r.collapsed / r.n_videos;
-    const bcls = r.collapsed === 0 ? 'b-good' : (rate <= 0.15 ? 'b-acc' : (rate <= 0.4 ? 'b-warn' : 'b-bad'));
+    const bcls = r.collapsed === 0 ? 'b-good' : (rate <= 0.15 ? 'b-blue' : (rate <= 0.4 ? 'b-warn' : 'b-bad'));
     const hl = ['SF_OOD9_cyca3_r22', 'SF_OOD9_c3a3_r22', 'SF_T1v2_ood9_r22t1v2', '5B_C2_r50_r22w5'].includes(r.arm) ? 'hl' : '';
     return `<tr class="${hl}">
-      <td><code>${r.arm}</code></td>
-      <td>${r.family}</td>
+      <td><code>${r.arm}</code></td><td>${r.family}</td>
       <td><span class="badge ${bcls}">${r.collapsed}/${r.n_videos}</span></td>
-      <td class="num">${fmt4(r.bad_frac)}</td>
-      <td class="num">${r.n_clips}/${r.n_clips_max}</td>
-      <td class="num">${fmt4(r.subj)}</td>
-      <td class="num">${fmt4(r.bg)}</td>
-      <td class="num">${fmt4(r.smooth)}</td>
-      <td class="num">${fmt4(r.dyn)}</td>
-      <td class="num"><strong>${fmt4(r.aes)}</strong></td>
-      <td class="num">${fmt4(r.aes_late)}</td>
-      <td class="num"><strong>${fmt4(r.img)}</strong></td>
-      <td class="num">${fmt4(r.img_late)}</td>
+      <td class="num">${fmt4(r.bad_frac)}</td><td class="num">${r.n_clips}/${r.n_clips_max}</td>
+      <td class="num">${fmt4(r.subj)}</td><td class="num">${fmt4(r.bg)}</td>
+      <td class="num">${fmt4(r.smooth)}</td><td class="num">${fmt4(r.dyn)}</td>
+      <td class="num"><strong>${fmt4(r.aes)}</strong></td><td class="num">${fmt4(r.aes_late)}</td>
+      <td class="num"><strong>${fmt4(r.img)}</strong></td><td class="num">${fmt4(r.img_late)}</td>
     </tr>`;
   }).join('');
   document.querySelectorAll('#vb-table th').forEach(th => {
@@ -651,26 +1388,17 @@ function renderVB() {
     if (th.dataset.col === vbSort.col) th.classList.add(vbSort.dir === 'asc' ? 'sort-asc' : 'sort-desc');
   });
 }
-document.querySelectorAll('.pill[data-fam]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.pill[data-fam]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    vbFam = btn.dataset.fam;
-    renderVB();
-  });
-});
-document.getElementById('vb-search').addEventListener('input', e => {
-  vbQuery = e.target.value.trim().toLowerCase();
+document.querySelectorAll('.pill[data-fam]').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.pill[data-fam]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); vbFam = btn.dataset.fam; renderVB();
+}));
+document.getElementById('vb-search').addEventListener('input', e => { vbQuery = e.target.value.trim().toLowerCase(); renderVB(); });
+document.querySelectorAll('#vb-table th[data-col]').forEach(th => th.addEventListener('click', () => {
+  const c = th.dataset.col;
+  if (vbSort.col === c) vbSort.dir = vbSort.dir === 'desc' ? 'asc' : 'desc';
+  else vbSort = { col: c, dir: ['arm','family','bad_frac','collapsed'].includes(c) ? 'asc' : 'desc' };
   renderVB();
-});
-document.querySelectorAll('#vb-table th[data-col]').forEach(th => {
-  th.addEventListener('click', () => {
-    const c = th.dataset.col;
-    if (vbSort.col === c) vbSort.dir = vbSort.dir === 'desc' ? 'asc' : 'desc';
-    else vbSort = { col: c, dir: c === 'arm' || c === 'family' || c === 'bad_frac' || c === 'collapsed' ? 'asc' : 'desc' };
-    renderVB();
-  });
-});
+}));
 renderVB();
 </script>
 
