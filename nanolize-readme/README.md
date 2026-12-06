@@ -11,7 +11,7 @@
   alt="Tech Report"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-4.png"><img src="docs/assets/readme/hero/gap-4.png" width="1.041%" align="top"
   alt=""></picture><a href="https://discord.gg/TODO-replace-with-invite-code"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/discord.png"><img src="docs/assets/readme/hero/discord.png" width="11.145%" align="top"
   alt="Discord"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/gap-5.png"><img src="docs/assets/readme/hero/gap-5.png" width="1.041%" align="top"
-  alt=""></picture><a href="https://example.com/TODO-replace-with-wechat-link"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/wechat.png"><img src="docs/assets/readme/hero/wechat.png" width="11.458%" align="top"
+  alt=""></picture><a href="#community"><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/wechat.png"><img src="docs/assets/readme/hero/wechat.png" width="11.458%" align="top"
   alt="WeChat"></picture></a><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/row-right.png"><img src="docs/assets/readme/hero/row-right.png" width="8.95%" align="top"
   alt=""></picture><picture><source media="(max-width: 1011px)" srcset="docs/assets/readme/hero/narrow/bottom.png"><img src="docs/assets/readme/hero/bottom.png" width="100%" align="top"
   alt=""></picture>
@@ -22,6 +22,27 @@
 Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. *nanolize* rewrites the code so that every one of those tasks costs less.
 
 *nanolize* is a harness, not a model. Install it once, name a repository, and the coding agent you already use does the rewrite.
+
+## Community
+
+Join the *nanolize* community to ask questions, share nano repositories, and discuss ideas. Scan a code, or follow its link:
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" valign="top" width="340">
+      <a href="https://discord.gg/TODO-replace-with-invite-code"><img src="docs/assets/readme/community/discord-qr.png" width="220" alt="Discord: the invite link is pending"></a><br>
+      <b><a href="https://discord.gg/TODO-replace-with-invite-code">Discord</a></b><br>
+      Chat with maintainers and other users, get help with runs, and share your results.
+    </td>
+    <td align="center" valign="top" width="340">
+      <a href="https://weixin.qq.com/g/AQYAAP0dNrGDELVSLAYAK5n2c5joOxrd_ogbuoaD_fbRRCbJIMH5E3JUNlt59hEL"><img src="docs/assets/readme/community/wechat-qr.png" width="220" alt="QR code of the Nanolize Community group on WeChat"></a><br>
+      <b><a href="https://weixin.qq.com/g/AQYAAP0dNrGDELVSLAYAK5n2c5joOxrd_ogbuoaD_fbRRCbJIMH5E3JUNlt59hEL">WeChat</a></b><br>
+      Join our WeChat group for updates and discussion.
+    </td>
+  </tr>
+</table>
+</div>
 
 ## Quick Start
 
@@ -114,13 +135,6 @@ Repositories that *nanolize* has rewritten, across areas and languages. All 23 n
 - Commit and push your changes.
 - Make a pull request when finished modifying the project.
 
-## Community
-
-Join the *nanolize* community to ask questions, share nano repositories, and discuss ideas:
-
-- **[Discord][discord-link]**: chat with maintainers and other users, get help with runs, and share your results.
-- **[WeChat][wechat-link]**: join our WeChat group for updates and discussion.
-
 ## Citation
 Please consider to cite our technical report and this framework, if they are helpful in your research.
 ```bibtex
@@ -138,6 +152,4 @@ Please consider to cite our technical report and this framework, if they are hel
 - [REA](https://github.com/morluto/rea): the plugin structure takes inspiration from REA.
 - [codegraph](https://github.com/colbymchenry/codegraph): the structure index of a repository is built by codegraph.
 
-<!-- TODO: Replace placeholder URLs here and in the Hero Discord/WeChat links above (or point WeChat to #community / a QR image). -->
-[discord-link]: https://discord.gg/TODO-replace-with-invite-code
-[wechat-link]: https://example.com/TODO-replace-with-wechat-link
+<!-- TODO: The Discord invite is a placeholder (https://discord.gg/TODO-replace-with-invite-code). Replace it in the hero's Discord button and twice in the Community table, and replace docs/assets/readme/community/discord-qr.png (a card without a code until then) with the code of the invite. The code of a WeChat group expires after seven days (this one on 2026-12-13): the picture and the two links of the Community table are renewed together. -->
