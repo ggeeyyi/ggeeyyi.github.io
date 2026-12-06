@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Command line · nanolize documentation</title>
-<meta name="description" content="The nanolize command. What a conversation&#x27;s agent calls through MCP, you can also run yourself.">
+<meta name="description" content="The nanolize command, for looking after runs and measuring sizes.">
 <link rel="icon" type="image/png" href="../../assets/icon.png">
 <script>try{var t=localStorage.getItem('nz-docs-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/site.css">
@@ -22,9 +22,9 @@
   <button type="button" class="icon-btn theme-btn" aria-label="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </div></header>
 <div class="shell">
-<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/demos/">Try it without a model</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run page</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Clusters and GPUs</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/" aria-current=page>Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
+<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/" aria-current=page>Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
-<p class="crumb m">Reference</p><h1>Command line</h1><p class="lede">The <i class="nz">nanolize</i> command. What a conversation's agent calls through MCP, you can also run yourself.</p><div class="prose"><p>The runtime installs one command, <code>nanolize</code>. A run from a conversation needs none of it: the agent calls the same operations through the MCP server. Use the command to look after runs, to measure, and to work without an agent.</p>
+<p class="crumb m">Reference</p><h1>Command line</h1><p class="lede">The <i class="nz">nanolize</i> command, for looking after runs and measuring sizes.</p><div class="prose"><p>The runtime installs one command, <code>nanolize</code>. A run from a conversation needs none of it: the agent calls the same operations through the MCP server. Use the command to look after runs and to measure.</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize --help            <span class="c"># every command</span>
 nanolize COMMAND --help    <span class="c"># one command&#x27;s arguments</span>
 nanolize --version</code></pre></figure>
@@ -92,7 +92,7 @@ nanolize --version</code></pre></figure>
 </tr>
 <tr>
 <td><code>nanolize task-effort-measure</code></td>
-<td>Measures what an agent spends on the same tasks on a copy of a code base</td>
+<td>Measures what an agent spends on a set of tasks on one copy of a code base. Run it on the original and on the nano version to compare the two</td>
 </tr>
 <tr>
 <td><code>nanolize task-effort-report</code></td>
@@ -113,57 +113,13 @@ nanolize --version</code></pre></figure>
 <td><code>nanolize serve</code></td>
 <td>Runs the MCP server on stdio. This is what an agent's MCP configuration starts</td>
 </tr>
-<tr>
-<td><code>nanolize prompts list</code></td>
-<td>Lists the prompt catalog. <code>nanolize prompts show ROLE</code> prints what a role reads</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="the-steps-of-a-run-one-by-one">The steps of a run, one by one<a class="anchor" href="#the-steps-of-a-run-one-by-one" aria-label="Link to this section">#</a></h2>
-<p>Everything the host agent does in a run is also a command. These are the main ones, in the order a run uses them:</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Command</th>
-<th>Does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>nanolize env-propose PATH</code></td>
-<td>Reads the runtime and test requirements. Runs nothing</td>
-</tr>
-<tr>
-<td><code>nanolize env-prepare PATH</code></td>
-<td>Creates an environment outside the repository and installs the reviewed requirements</td>
-</tr>
-<tr>
-<td><code>nanolize input-branch PATH</code></td>
-<td>Opens the run's input branch in a worktree of its own</td>
-</tr>
-<tr>
-<td><code>nanolize code-index PATH</code></td>
-<td>Builds the structure index of a checkout at its commit</td>
-</tr>
-<tr>
-<td><code>nanolize plan PATH</code></td>
-<td>Chooses a scope on a capability manifest</td>
-</tr>
-<tr>
-<td><code>nanolize review PATH</code></td>
-<td>Starts the review service. The browser's Submit starts each job</td>
-</tr>
-<tr>
-<td><code>nanolize discover-performance-claims PATH</code></td>
-<td>Lists where the project speaks of its own performance. Runs nothing</td>
-</tr>
 </tbody>
 </table></div>
 <p>Commands that run the repository's code or an agent need <code>--allow-execution</code>. The manual in the repository describes every command and option in full; see <a href="../../reference/documents/">More documents</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../reference/options/"><span class="m">Previous</span><b>Options</b></a><a class="next" href="../../reference/files/"><span class="m">Next</span><b>Files and branches</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
-<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#look-after-runs">Look after runs</a><a href="#measure-and-record">Measure and record</a><a href="#serve-the-agent">Serve the agent</a><a href="#the-steps-of-a-run-one-by-one">The steps of a run, one by one</a></aside>
+<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#look-after-runs">Look after runs</a><a href="#measure-and-record">Measure and record</a><a href="#serve-the-agent">Serve the agent</a></aside>
 </div>
 <dialog class="search" id="search" aria-label="Search the documentation"><div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="text" inputmode="search" enterkeyhint="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="results"></div></dialog>
 </body>

@@ -22,7 +22,7 @@
   <button type="button" class="icon-btn theme-btn" aria-label="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </div></header>
 <div class="shell">
-<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/" aria-current=page>Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/demos/">Try it without a model</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run page</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Clusters and GPUs</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
+<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/" aria-current=page>Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
 <p class="crumb m">Start here</p><h1>Installation</h1><p class="lede">Install the <i class="nz">nanolize</i> runtime, then add the plugin to the coding agent you already use.</p><div class="prose"><p><i class="nz">nanolize</i> has two parts. The <strong>runtime</strong> is a Python package that provides the <code>nanolize</code> command and an MCP server. The <strong>plugin</strong> gives your coding agent three skills and connects it to that server.</p>
 <h2 id="requirements">Requirements<a class="anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
@@ -44,11 +44,11 @@
 </tr>
 <tr>
 <td>A coding agent that is logged in</td>
-<td>Claude Code, Codex, or any agent that speaks MCP.</td>
+<td>Claude Code, Codex, Antigravity CLI, Pi, or any agent that speaks MCP.</td>
 </tr>
 <tr>
 <td><code>bwrap</code> (bubblewrap)</td>
-<td>On Linux, for runs whose agents are Claude Code.</td>
+<td>On Linux, for runs whose agents are Claude Code, Antigravity CLI or Pi. With it, every check also runs in a sandbox.</td>
 </tr>
 </tbody>
 </table></div>
@@ -61,35 +61,136 @@ ln -s ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
 nanolize --version</code></pre></figure>
 <aside class="aside note"><p class="aside-title">Note</p><p>Keep this environment where a job's agents can read it: not under <code>/tmp</code>, and not inside the repository you <i class="nz">nanolize</i> or its working folder.</p>
 </aside><h2 id="2-add-the-plugin">2. Add the plugin<a class="anchor" href="#2-add-the-plugin" aria-label="Link to this section">#</a></h2>
-<p>The repository is its own plugin marketplace. The plugin brings three skills (<code>nanolize</code>, <code>nanolize-run</code> and <code>simplify-code</code>) and the <i class="nz">nanolize</i> MCP server.</p>
-<div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Other agents</button></div><div class="tabpanel" role="tabpanel"><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin marketplace add git@github.com:NVlabs/nanolize.git
+<p>The plugin brings three skills (<code>nanolize</code>, <code>nanolize-run</code> and <code>simplify-code</code>) and the <i class="nz">nanolize</i> MCP server. Pick your agent:</p>
+<div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Antigravity CLI</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Pi</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Other agents</button></div><div class="tabpanel" role="tabpanel"><p>The repository is its own plugin marketplace.</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin marketplace add git@github.com:NVlabs/nanolize.git
 claude plugin install nanolize@nanolize</code></pre></figure>
-</div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin marketplace add git@github.com:NVlabs/nanolize.git
+</div><div class="tabpanel" role="tabpanel" hidden><p>The repository is its own plugin marketplace.</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin marketplace add git@github.com:NVlabs/nanolize.git
 codex plugin add nanolize@nanolize</code></pre></figure>
+</div><div class="tabpanel" role="tabpanel" hidden><p>The repository holds an Antigravity plugin (<code>.antigravity-plugin/plugin.json</code> and <code>mcp_config.json</code>). Validate and install it from the clone of step 1:</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>agy plugin validate ./nanolize
+agy plugin install ./nanolize</code></pre></figure>
+<p><code>agy plugin install</code> copies the whole folder and refuses links that lead out of it, so install from a clean clone, with no environment inside it.</p>
+</div><div class="tabpanel" role="tabpanel" hidden><p>The repository is a Pi package: its <code>package.json</code> names the skills and the extension <code>.pi/extensions/nanolize.ts</code>, which registers the <i class="nz">nanolize</i> MCP server with Pi. Install it from the clone of step 1:</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>pi install ./nanolize</code></pre></figure>
+<p>Pi loads a local package from its folder, so keep the clone. To try the package for one session without installing it, start Pi with <code>pi -e ./nanolize</code>. The extension needs a Pi that registers MCP servers itself (tested with Pi 1.6.0).</p>
 </div><div class="tabpanel" role="tabpanel" hidden><p>Any agent that speaks MCP can start the server itself. Point its MCP configuration at the installed command:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize serve</code></pre></figure>
 <p>For example, <code>command</code> is <code>~/.local/share/nanolize/venv/bin/nanolize</code> and its arguments are <code>[&quot;serve&quot;]</code>.</p>
 </div></div><h2 id="3-check-the-installation">3. Check the installation<a class="anchor" href="#3-check-the-installation" aria-label="Link to this section">#</a></h2>
-<div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button></div><div class="tabpanel" role="tabpanel"><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin list        <span class="c"># nanolize@nanolize ... Status: enabled</span>
+<div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Antigravity CLI</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Pi</button></div><div class="tabpanel" role="tabpanel"><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin list        <span class="c"># nanolize@nanolize ... Status: enabled</span>
 claude mcp list           <span class="c"># plugin:nanolize:nanolize ... ✔ Connected</span></code></pre></figure>
-<p>A conversation that was already open loads the plugin with <code>/reload-plugins</code>. If the server fails to connect, the runtime was usually not found on <code>PATH</code>.</p>
+<p>A conversation that was already open loads the plugin with <code>/reload-plugins</code>.</p>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin list</code></pre></figure>
-</div></div><p>The runtime and the plugin have to be the same version: the command refuses a runtime whose version is not the plugin's.</p>
+</div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>agy plugin list           <span class="c"># nanolize (enabled, 0.8.0) ... 3 skills, 1 MCP server</span></code></pre></figure>
+</div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>pi list</code></pre></figure>
+</div></div><p>If the server fails to connect, the runtime was usually not found on <code>PATH</code>. The runtime and the plugin have to be the same version: the command refuses a runtime whose version is not the plugin's.</p>
+<h2 id="4-call-it-from-your-agent">4. Call it from your agent<a class="anchor" href="#4-call-it-from-your-agent" aria-label="Link to this section">#</a></h2>
+<p>Each agent has its own way to call a skill. The folder and the options after it are the same everywhere.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Start a run</th>
+<th>Stop what runs left behind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td><code>/nanolize:nanolize path/to/repo</code></td>
+<td><code>/nanolize:nanolize stop</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>$nanolize path/to/repo</code></td>
+<td><code>$nanolize stop</code></td>
+</tr>
+<tr>
+<td>Antigravity CLI</td>
+<td><code>/nanolize path/to/repo</code></td>
+<td><code>/nanolize stop</code></td>
+</tr>
+<tr>
+<td>Pi</td>
+<td><code>/skill:nanolize path/to/repo</code></td>
+<td><code>/skill:nanolize stop</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The agents that do the rewrite are of the kind you started from, with these defaults. <code>agent=</code>, <code>model=</code> and <code>effort=</code> change them, see <a href="../../reference/options/">Options</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Started from</th>
+<th>The job's agents</th>
+<th>Default model</th>
+<th>Result branch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td>Claude Code sessions</td>
+<td><code>claude-fable-5-2</code></td>
+<td><code>claude/nanolize-&lt;job id&gt;</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>Codex sessions</td>
+<td>Your Codex default</td>
+<td><code>codex/nanolize-&lt;job id&gt;</code></td>
+</tr>
+<tr>
+<td>Antigravity CLI</td>
+<td>Headless <code>agy</code> sessions</td>
+<td><code>gemini-4-hydrogen</code></td>
+<td><code>agy/nanolize-&lt;job id&gt;</code></td>
+</tr>
+<tr>
+<td>Pi</td>
+<td>Headless Pi sessions</td>
+<td>Your Pi default</td>
+<td><code>pi/nanolize-&lt;job id&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="update-or-remove">Update or remove<a class="anchor" href="#update-or-remove" aria-label="Link to this section">#</a></h2>
-<p>After a newer <i class="nz">nanolize</i> is published, install the runtime again and refresh the plugin:</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin marketplace update nanolize
-claude plugin uninstall nanolize@nanolize
-claude plugin install nanolize@nanolize</code></pre></figure>
-<p>To remove it, uninstall the plugin and remove the marketplace:</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin uninstall nanolize@nanolize
-claude plugin marketplace remove nanolize</code></pre></figure>
+<p>After a newer <i class="nz">nanolize</i> is published, install the runtime again (step 1), then refresh the plugin.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Update the plugin</th>
+<th>Remove it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code</td>
+<td><code>claude plugin marketplace update nanolize</code>, then <code>claude plugin uninstall nanolize@nanolize</code> and <code>claude plugin install nanolize@nanolize</code></td>
+<td><code>claude plugin uninstall nanolize@nanolize</code>, then <code>claude plugin marketplace remove nanolize</code></td>
+</tr>
+<tr>
+<td>Antigravity CLI</td>
+<td>Update the clone, then <code>agy plugin uninstall nanolize</code> and <code>agy plugin install ./nanolize</code></td>
+<td><code>agy plugin uninstall nanolize</code></td>
+</tr>
+<tr>
+<td>Pi</td>
+<td>Update the clone. Pi reads a local package from its folder</td>
+<td><code>pi remove ./nanolize</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="what-a-first-run-downloads">What a first run downloads<a class="anchor" href="#what-a-first-run-downloads" aria-label="Link to this section">#</a></h2>
 <p>Sizes are counted with a tokenizer whose vocabulary ships with <i class="nz">nanolize</i>, so measuring downloads nothing. The first run fetches one tool, <a href="https://github.com/colbymchenry/codegraph" target="_blank" rel="noopener">codegraph</a>, into <i class="nz">nanolize</i>'s own cache (<code>~/.cache/nanolize/tools/</code>) to build a structure index of the code. Nothing is added to your <code>PATH</code> or to the repository.</p>
 <p>Next: the <a href="../../getting-started/quick-start/">quick start</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="next" href="../../getting-started/quick-start/"><span class="m">Next</span><b>Quick start</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
-<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#requirements">Requirements</a><a href="#1-install-the-runtime">1. Install the runtime</a><a href="#2-add-the-plugin">2. Add the plugin</a><a href="#3-check-the-installation">3. Check the installation</a><a href="#update-or-remove">Update or remove</a><a href="#what-a-first-run-downloads">What a first run downloads</a></aside>
+<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#requirements">Requirements</a><a href="#1-install-the-runtime">1. Install the runtime</a><a href="#2-add-the-plugin">2. Add the plugin</a><a href="#3-check-the-installation">3. Check the installation</a><a href="#4-call-it-from-your-agent">4. Call it from your agent</a><a href="#update-or-remove">Update or remove</a><a href="#what-a-first-run-downloads">What a first run downloads</a></aside>
 </div>
 <dialog class="search" id="search" aria-label="Search the documentation"><div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="text" inputmode="search" enterkeyhint="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="results"></div></dialog>
 </body>

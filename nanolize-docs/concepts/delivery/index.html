@@ -22,9 +22,10 @@
   <button type="button" class="icon-btn theme-btn" aria-label="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </div></header>
 <div class="shell">
-<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/demos/">Try it without a model</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/" aria-current=page>What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run page</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Clusters and GPUs</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
+<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/" aria-current=page>What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
 <p class="crumb m">How it works</p><h1>What a run delivers</h1><p class="lede">The result branch, the local copy and the report, and the three ways a run can end.</p><div class="prose"><p>A run ends with code you can inspect, a report of the evidence, and a status that says how far the evidence goes.</p>
+<p><a href="../../assets/run-delivered.png"><img src="../../assets/run-delivered.png" alt="A finished run: the status, the checks that passed, and the link to the report" loading="lazy" /></a></p>
 <h2 id="what-you-get">What you get<a class="anchor" href="#what-you-get" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -36,7 +37,7 @@
 <tbody>
 <tr>
 <td>Result branch</td>
-<td>In your repository: <code>claude/nanolize-&lt;job id&gt;</code> or <code>codex/nanolize-&lt;job id&gt;</code></td>
+<td>In your repository, named after the agent that wrote it: <code>claude/nanolize-&lt;job id&gt;</code>, <code>codex/nanolize-&lt;job id&gt;</code>, <code>agy/nanolize-&lt;job id&gt;</code> or <code>pi/nanolize-&lt;job id&gt;</code></td>
 </tr>
 <tr>
 <td>Local copy</td>
@@ -44,12 +45,12 @@
 </tr>
 <tr>
 <td>Report</td>
-<td>On the run page: every check, the size, the repairs</td>
+<td><strong>Open the report</strong> on the run page: every check, the size, the repairs</td>
 </tr>
 </tbody>
 </table></div>
-<p><i class="nz">nanolize</i> never merges a result branch, and pushes nothing by itself. <strong>Upload to GitHub</strong> on the run page creates a private repository from the local copy, with the GitHub CLI's login.</p>
-<p>A candidate starts from an empty tree, so the delivered code holds what the authors wrote and what you chose to keep as the original's. The result lists what it lacks against the original, such as the README, the licence, examples and data. Take over from the original branch what you need.</p>
+<p><i class="nz">nanolize</i> never merges a result branch, and pushes nothing by itself. <strong>Upload to GitHub</strong> on the detailed run page creates a private repository from the local copy, with the GitHub CLI's login.</p>
+<p>The author starts from an empty workspace, so the delivered code holds what the authors wrote and what was kept as the original's. The result lists what it lacks against the original, such as the README, the licence, examples and data. Take over from the original branch what you need.</p>
 <h2 id="how-a-run-can-end">How a run can end<a class="anchor" href="#how-a-run-can-end" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -60,38 +61,41 @@
 </thead>
 <tbody>
 <tr>
-<td><code>succeeded</code></td>
-<td>Every retained check passes, and nothing is left unverified.</td>
+<td><strong>Succeeded</strong> (<code>succeeded</code>)</td>
+<td>Every frozen check passes, and nothing is left unverified.</td>
 </tr>
 <tr>
-<td><code>completed_with_gaps</code></td>
-<td>Nothing failed, and something could not be verified. The report names each gap.</td>
+<td><strong>Completed with gaps</strong> (<code>completed_with_gaps</code>)</td>
+<td>Every check that ran passes, and something could not be verified. The report names each gap.</td>
 </tr>
 <tr>
-<td><code>delivered_with_failures</code></td>
-<td>Repair stopped before every check passed. The candidate with the fewest failures is delivered, with its failing tests listed for you.</td>
+<td><strong>Delivered with failures</strong> (<code>delivered_with_failures</code>)</td>
+<td>Repair stopped before every check passed. The version with the fewest failures is delivered, with its failing tests listed for you.</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>delivered_with_failures</code> is final: the job cannot be resumed, and its branch is not published. The failing tests, each with a one-line problem, are shown on your local run page only.</p>
+<p>Delivered with failures is final: the job cannot be resumed, and its branch is not published. The failing tests, each with a one-line problem, are shown on your local run page only.</p>
 <p>A job can also be paused or cancelled before it delivers. See <a href="../../guides/housekeeping/">Stop, resume and reset</a>.</p>
 <h2 id="gaps">Gaps<a class="anchor" href="#gaps" aria-label="Link to this section">#</a></h2>
 <p>A gap is something the run could not establish. It is never counted as a pass, and never hidden. Common ones:</p>
 <ul>
 <li>A selected leaf has no valid test.</li>
-<li>A check did not run on this machine, for example for want of a GPU.</li>
+<li>A check did not run on this machine, or does not give the same result each time on the original.</li>
 <li>No installation check was configured, so a fresh installation was not tried.</li>
-<li>With <a href="../../guides/performance/">performance acceptance</a> on, a benchmark stayed slower than the original.</li>
+<li>With <a href="../../guides/performance/">performance acceptance</a> on, a benchmark stayed slower than the original, or could not be measured.</li>
 </ul>
+<h2 id="the-report">The report<a class="anchor" href="#the-report" aria-label="Link to this section">#</a></h2>
+<p>The report puts the two outcomes first, the behavior checks and the code reduction, and the capability tree under them. Each capability shows its size before and after, its checks and its repairs.</p>
+<p><a href="../../assets/report.png"><img src="../../assets/report.png" alt="The report: behavior checks, code reduction, and the capability tree" loading="lazy" /></a></p>
 <h2 id="the-size">The size<a class="anchor" href="#the-size" aria-label="Link to this section">#</a></h2>
-<p>Sizes are counted in source and configuration tokens, with one pinned tokenizer that ships with <i class="nz">nanolize</i>. Physical lines are informational only.</p>
+<p>Sizes are counted in source and configuration tokens, with one pinned tokenizer that ships with <i class="nz">nanolize</i>. Physical lines are informational only. Code kept as the original's counts on neither side.</p>
 <p>The report gives the whole original, the part of it that you selected, and the nano code. It keeps the reduction that comes from the selection apart from the reduction that comes from the rewrite. The two percentages have different denominators and are not to be added.</p>
 <p>To count a directory yourself:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize count-tokens path/to/dir</code></pre></figure>
-</div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../concepts/verification/"><span class="m">Previous</span><b>Checks and verification</b></a><a class="next" href="../../guides/run-page/"><span class="m">Next</span><b>The run page</b></a></nav>
+</div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../concepts/verification/"><span class="m">Previous</span><b>Checks and verification</b></a><a class="next" href="../../guides/run-page/"><span class="m">Next</span><b>The run pages</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
-<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#what-you-get">What you get</a><a href="#how-a-run-can-end">How a run can end</a><a href="#gaps">Gaps</a><a href="#the-size">The size</a></aside>
+<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#what-you-get">What you get</a><a href="#how-a-run-can-end">How a run can end</a><a href="#gaps">Gaps</a><a href="#the-report">The report</a><a href="#the-size">The size</a></aside>
 </div>
 <dialog class="search" id="search" aria-label="Search the documentation"><div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="text" inputmode="search" enterkeyhint="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="results"></div></dialog>
 </body>

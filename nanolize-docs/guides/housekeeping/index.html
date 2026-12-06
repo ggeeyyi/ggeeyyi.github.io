@@ -22,7 +22,7 @@
   <button type="button" class="icon-btn theme-btn" aria-label="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </div></header>
 <div class="shell">
-<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/demos/">Try it without a model</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run page</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Clusters and GPUs</a><a href="../../guides/housekeeping/" aria-current=page>Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
+<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/" aria-current=page>Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
 <p class="crumb m">Guides</p><h1>Stop, resume and reset</h1><p class="lede">End what a run left running, continue a job that stopped, and start again from zero.</p><div class="prose"><p>A run leaves processes behind: its run page, its review service, sometimes a job. This page is about ending them, continuing a job, and removing a run's traces.</p>
 <h2 id="stop-what-is-running">Stop what is running<a class="anchor" href="#stop-what-is-running" aria-label="Link to this section">#</a></h2>
@@ -30,7 +30,7 @@
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize stop --dry-run    <span class="c"># list run pages, review services, running jobs and old MCP servers</span>
 nanolize stop              <span class="c"># cancel running jobs, stop pages, review services and MCP servers of older code</span>
 nanolize stop --all        <span class="c"># also stop other conversations&#x27; MCP servers on the current code</span></code></pre></figure>
-<p>From a conversation, type <code>/nanolize:nanolize stop</code> in Claude Code or <code>$nanolize stop</code> in Codex.</p>
+<p>From a conversation, type <code>/nanolize:nanolize stop</code> in Claude Code, <code>$nanolize stop</code> in Codex, <code>/nanolize stop</code> in Antigravity CLI or <code>/skill:nanolize stop</code> in Pi.</p>
 <aside class="aside caution"><p class="aside-title">Caution</p><p><code>stop</code> acts on every run of this user on the machine, not on this conversation's alone. A running job ends cancelled.</p>
 </aside><h2 id="hold-and-resume-a-job">Hold and resume a job<a class="anchor" href="#hold-and-resume-a-job" aria-label="Link to this section">#</a></h2>
 <p>To stop one job after its current step and keep it resumable, hold it. Resume it when you are ready:</p>
@@ -45,7 +45,7 @@ nanolize job-resume REVIEW_ID JOB_ID --state-root STATE --allow-execution</code>
 </thead>
 <tbody>
 <tr>
-<td>Was held, or waits for your answer (<code>paused</code>)</td>
+<td>Was held, or waits for your answer</td>
 <td>Yes</td>
 </tr>
 <tr>
@@ -62,8 +62,31 @@ nanolize job-resume REVIEW_ID JOB_ID --state-root STATE --allow-execution</code>
 </tr>
 </tbody>
 </table></div>
-<p>A job resumes only under the version of <i class="nz">nanolize</i> that created it. Upgrading <i class="nz">nanolize</i> never changes a run that is under way, because each plugin session runs from its own copy of the package.</p>
-<p>The run page has the same controls: cancel and resume.</p>
+<p>A job that stopped at one of its limits can be given more, or told to deliver what it has:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Add to <code>job-resume</code></th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--add-seconds N</code></td>
+<td>Adds run time. A job that ran out of time continues from its checkpoint</td>
+</tr>
+<tr>
+<td><code>--add-tokens N</code></td>
+<td>Adds to the job's token limit</td>
+</tr>
+<tr>
+<td><code>--deliver</code></td>
+<td>Delivers the best version there is, with what it still fails listed</td>
+</tr>
+</tbody>
+</table></div>
+<p>A job resumes under the version of <i class="nz">nanolize</i> that created it. Upgrading <i class="nz">nanolize</i> never changes a run that is under way, because each plugin session runs from its own copy of the package.</p>
+<p>The detailed run page has the same controls: cancel and resume. A job that waits for your answer shows its question there, with a box for the answer.</p>
 <h2 id="read-a-jobs-state">Read a job's state<a class="anchor" href="#read-a-jobs-state" aria-label="Link to this section">#</a></h2>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize job-status REVIEW_ID JOB_ID --state-root STATE</code></pre></figure>
 <p><code>STATE</code> is the run's state directory, <code>nanolize-runs/&lt;repository&gt;/state</code> unless you chose another. See <a href="../../reference/files/">Files and branches</a>.</p>
@@ -94,7 +117,7 @@ nanolize reset path/to/repo --yes     <span class="c"># stop, cancel, remove and
 </tbody>
 </table></div>
 <p>The local copies, <code>&lt;repo&gt;-nanolized-&lt;stamp&gt;</code>, are repositories of their own and are not touched.</p>
-</div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../guides/clusters/"><span class="m">Previous</span><b>Clusters and GPUs</b></a><a class="next" href="../../reference/options/"><span class="m">Next</span><b>Options</b></a></nav>
+</div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../guides/clusters/"><span class="m">Previous</span><b>Parallel runs and clusters</b></a><a class="next" href="../../reference/options/"><span class="m">Next</span><b>Options</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
 <aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#stop-what-is-running">Stop what is running</a><a href="#hold-and-resume-a-job">Hold and resume a job</a><a href="#read-a-jobs-state">Read a job&#x27;s state</a><a href="#start-again-from-zero">Start again from zero</a></aside>

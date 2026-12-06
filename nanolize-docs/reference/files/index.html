@@ -22,7 +22,7 @@
   <button type="button" class="icon-btn theme-btn" aria-label="Switch between dark and light"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
 </div></header>
 <div class="shell">
-<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/demos/">Try it without a model</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run page</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Clusters and GPUs</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/" aria-current=page>Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
+<aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/" aria-current=page>Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
 <p class="crumb m">Reference</p><h1>Files and branches</h1><p class="lede">Where a run works, what it writes, and what it never touches.</p><div class="prose"><p>A run writes nothing into your checkout and commits nothing on your branch. This page lists where its work goes.</p>
 <h2 id="beside-the-repository">Beside the repository<a class="anchor" href="#beside-the-repository" aria-label="Link to this section">#</a></h2>
@@ -55,6 +55,10 @@
 <td>A fresh environment with the repository's test dependencies. The repository itself is not installed into it, so checks import the checkout</td>
 </tr>
 <tr>
+<td><code>nanolize-runs/&lt;repo&gt;/issues.md</code></td>
+<td>In an unattended run, every error the agent worked round</td>
+</tr>
+<tr>
 <td><code>&lt;repo&gt;-nanolized-&lt;YYYYmmdd-HHMMSS&gt;/</code></td>
 <td>The local copy of a delivery: a standalone repository of one commit</td>
 </tr>
@@ -74,8 +78,8 @@
 <td>The run's input branch, in a worktree under <code>state/</code>. Test files that the run has to commit go here, never to your branch</td>
 </tr>
 <tr>
-<td><code>claude/nanolize-&lt;job id&gt;</code>, <code>codex/nanolize-&lt;job id&gt;</code></td>
-<td>A job's result branch</td>
+<td><code>claude/nanolize-&lt;job id&gt;</code>, <code>codex/nanolize-&lt;job id&gt;</code>, <code>agy/nanolize-&lt;job id&gt;</code>, <code>pi/nanolize-&lt;job id&gt;</code></td>
+<td>A job's result branch, named after the agent that wrote it</td>
 </tr>
 </tbody>
 </table></div>
