@@ -35,13 +35,13 @@ python -m pip install -e .</code></pre></figure>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>python -m unittest discover -s tests -v
 node --test tests/*.test.cjs tests/*.test.mjs</code></pre></figure>
 <p><code>python scripts/run_tests.py</code> runs the same unit tests in parallel, and accepts module, class and test names.</p>
-<p>Two demos run the whole machinery on small sample projects. They need no model, GPU or network, so they are quick checks of a change:</p>
+<p>Two demos run analysis and verification on small sample projects. They need no model, GPU or network, so they are quick checks of a change:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>python examples/run_demo.py
 python examples/run_capability_demo.py</code></pre></figure>
 <h2 id="3-if-you-changed-a-prompt">3. If you changed a prompt<a class="anchor" href="#3-if-you-changed-a-prompt" aria-label="Link to this section">#</a></h2>
-<p>Every agent's prompts are entries of one catalog. After an edit, write the document that shows them again, so that the change is reviewed as the agent will read it:</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>python scripts/sync_prompt_docs.py
-python scripts/sync_workflow_docs.py --check</code></pre></figure>
+<p>Every agent's prompts are entries of one catalog, <code>src/nanolize/prompts/prompts.json</code>. After an edit, format the catalog and write the document that shows the prompts again, so that the change is reviewed as the agent will read it:</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>python scripts/prompt_catalog.py format
+python scripts/sync_prompt_docs.py</code></pre></figure>
 <h2 id="4-open-a-pull-request">4. Open a pull request<a class="anchor" href="#4-open-a-pull-request" aria-label="Link to this section">#</a></h2>
 <p>Commit, push to your fork, and open a pull request when you have finished.</p>
 <h2 id="citation">Citation<a class="anchor" href="#citation" aria-label="Link to this section">#</a></h2>

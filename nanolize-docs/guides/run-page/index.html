@@ -49,9 +49,10 @@
 </table></div>
 <h2 id="open-it">Open it<a class="anchor" href="#open-it" aria-label="Link to this section">#</a></h2>
 <p>The page is served on this machine only, on <code>127.0.0.1</code>, and only for whoever opens the link the agent gives: the link carries the page's key. To view it from another machine, forward the port of your link:</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>ssh -L 8000:127.0.0.1:8000 you@the-machine</code></pre></figure>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>ssh -L PORT:127.0.0.1:PORT you@the-machine</code></pre></figure>
+<p><code>PORT</code> is the number after <code>127.0.0.1:</code> in the link.</p>
 <p>Add <code>--cn</code> to the invocation for a page in Chinese.</p>
-<p>A page stops by itself once its job has finished and nobody has viewed it for an hour. To serve it again:</p>
+<p>A page stops by itself once its job has finished and nobody has viewed it for an hour. To serve it again, use the run's id, which the agent gives you together with the link:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize run-dashboard-restart RUN_ID --state-root path/to/nanolize-runs/repo/state</code></pre></figure>
 <h2 id="overview">Overview<a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
 <p><a href="../../assets/run-overview.png"><img src="../../assets/run-overview.png" alt="The overview while a job rewrites: one star for each capability, in the color of its state" loading="lazy" /></a></p>
@@ -125,7 +126,7 @@
 <td>The capability has to stay. Point at the row to read why</td>
 </tr>
 <tr>
-<td>The diamond at the end of a row, or the K key</td>
+<td>The diamond that shows at the end of a row, or the K key</td>
 <td>Keeps that code as the original's: nobody rewrites it. Its row turns blue</td>
 </tr>
 <tr>
@@ -160,7 +161,7 @@
 </tr>
 <tr>
 <td>Now</td>
-<td>What the run is doing or waiting for, and who is doing it. A question for you is shown here in full, with a box for the answer.</td>
+<td>What the run is doing or waiting for, and who is doing it. Where a paused job asks you something, the question stands here with a box for the answer.</td>
 </tr>
 <tr>
 <td>Flow</td>
@@ -184,10 +185,11 @@
 </tr>
 </tbody>
 </table></div>
+<p>The picture is of a run with <code>parallel=on</code> and <code>pair=on</code>: it has a draft job, and eight authors write at once.</p>
 <p>The function graph is the capability tree with results on it. Under each capability stand its tests, each with its own result in every round. A capability is never shown as passed while one of its checks is unverified.</p>
 <p>After delivery, stage 06 shows the status, the local copy and <strong>Upload to GitHub</strong>. After a delivery with failures it lists every failing test.</p>
 <h2 id="report">Report<a class="anchor" href="#report" aria-label="Link to this section">#</a></h2>
-<p>Once a job has delivered, <strong>Open the report</strong> leads to its report: the behavior checks and the code reduction first, then the capability tree with each capability's size, checks and repairs. The data can be downloaded as JSON or CSV. See <a href="../../concepts/delivery/">What a run delivers</a>.</p>
+<p>Once a job has delivered, <strong>Open the report</strong> leads to its report: what was kept as the original's, the behavior checks and the code simplification, then the capability tree with each capability's size, checks and repairs. The data can be downloaded as JSON. See <a href="../../concepts/delivery/">What a run delivers</a>.</p>
 <h2 id="in-a-terminal">In a terminal<a class="anchor" href="#in-a-terminal" aria-label="Link to this section">#</a></h2>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize run-watch --state-root path/to/nanolize-runs/repo/state</code></pre></figure>
 <p><code>run-watch</code> prints a stage bar and the agents' output as it comes. It only reads saved state.</p>

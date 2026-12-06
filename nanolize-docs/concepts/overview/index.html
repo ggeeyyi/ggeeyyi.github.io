@@ -62,9 +62,9 @@
 <h2 id="the-firewall">The firewall<a class="anchor" href="#the-firewall" aria-label="Link to this section">#</a></h2>
 <p>Writing code against tests that the writer can see invites shortcuts: fitting the code to the test cases, weakening a check, copying the original. <i class="nz">nanolize</i> keeps writing and checking on two sides of a firewall:</p>
 <ul>
-<li>The author never sees a test, an expected result or the original's Git history.</li>
+<li>The author never sees a test or the original's Git history. A repair is told what a failed assertion compared, and nothing else of the test.</li>
 <li>The test designer reads the original only, never the new code.</li>
-<li>Nobody can edit or skip a frozen check. The verifier alone decides what passes.</li>
+<li>No agent can edit or skip a frozen check. The verifier alone decides what passes.</li>
 </ul>
 <p><a href="../../concepts/verification/">Checks and verification</a> describes the safeguards behind it.</p>
 <h2 id="the-stages-of-a-run">The stages of a run<a class="anchor" href="#the-stages-of-a-run" aria-label="Link to this section">#</a></h2>
@@ -119,15 +119,15 @@
 <p>You act once, at stage 02. Everything after <strong>Submit &amp; start</strong> runs in a background job.</p>
 <p>A check that fails in stage 05 goes back to the author as a short summary of the failure, without the test. The author repairs the code, and every check runs again.</p>
 <h2 id="a-flexible-pipeline">A flexible pipeline<a class="anchor" href="#a-flexible-pipeline" aria-label="Link to this section">#</a></h2>
-<p>There is no script to follow. Routine steps advance in a default order. At each decision the controller reads the state of the run and calls whichever of its forty tools the repository needs next: check a part of the code, go back to an earlier version, merge two versions, or try several repairs side by side. Each tool checks its own prerequisites, so a required step cannot be skipped.</p>
+<p>There is no script to follow. Routine steps advance in a default order. At each decision the controller reads the state of the run and calls whichever of its forty tools the repository needs next: run a part of the checks, go back to an earlier version, merge two versions, or try several repairs side by side. Each tool checks its own prerequisites, so a required step cannot be skipped.</p>
 <p>The <a href="../../guides/run-page/">run page</a> therefore draws the path the run took, with a new row each time it goes back to an earlier stage.</p>
-<p>Work that does not depend on other work runs at the same time: the test designers, the checks, and the authors of capabilities that do not build on each other. Two options add more, see <a href="../../guides/clusters/">Parallel runs and clusters</a>.</p>
+<p>Work that does not depend on other work runs at the same time: the test designers, the knock-outs of the freeze, and the authors of capabilities that do not build on each other. Two options add more, see <a href="../../guides/clusters/">Parallel runs and clusters</a>.</p>
 <h2 id="what-never-changes">What never changes<a class="anchor" href="#what-never-changes" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Functionality comes before compression.</strong> A repair may make the code grow. Once every check passes, the checked code is kept, and work for size alone stops.</li>
-<li><strong>The scope is fixed at Submit.</strong> A missed size target never removes a capability.</li>
+<li><strong>The scope is fixed at Submit.</strong> A missed size target never removes a capability. Only an option you set yourself, <code>untested=drop</code>, can leave one out.</li>
 <li><strong>Checks are frozen on the original.</strong> Tests, expected results and the selection cannot be changed to get a pass.</li>
-<li><strong>Unrun is not passed.</strong> A check that did not run, timed out or was inconclusive stays a gap, and is reported as one.</li>
+<li><strong>Unrun is not passed.</strong> A check that did not run, or whose result is inconclusive, stays a gap and is reported as one.</li>
 <li><strong>Only tested code is delivered.</strong> A pass belongs to the exact files that were tested. Any later edit needs a full check again.</li>
 <li><strong>The size is measured, not promised.</strong> The target is half of the original's source and configuration tokens, counted with one pinned tokenizer for both versions. It is advisory.</li>
 </ul>

@@ -82,7 +82,7 @@ $nanolize path/to/repo scope=all parallel=on                 <span class="c"># C
 <tr>
 <td><code>carry=</code></td>
 <td>nothing, <code>auto</code>, paths</td>
-<td>Files that stay as the original's, byte for byte. <code>auto</code> keeps device kernel code</td>
+<td>Files that stay as the original's, byte for byte. <code>auto</code> keeps device kernel code, such as CUDA sources</td>
 </tr>
 <tr>
 <td><code>untested=</code></td>
@@ -102,12 +102,12 @@ $nanolize path/to/repo scope=all parallel=on                 <span class="c"># C
 <tr>
 <td><code>account=</code>, <code>partition=</code>, <code>qos=</code>, <code>gpu_partition=</code>, <code>gpu_qos=</code></td>
 <td>found by the agent</td>
-<td>Where the job's checks are submitted on a machine with a scheduler</td>
+<td>Where the job's checks are submitted on a machine with a Slurm scheduler</td>
 </tr>
 <tr>
 <td><code>--cn</code></td>
 <td></td>
-<td>The run pages in Chinese</td>
+<td>The run pages in Chinese. The job's own messages stay in English</td>
 </tr>
 </tbody>
 </table></div>
@@ -151,7 +151,7 @@ $nanolize path/to/repo scope=all parallel=on                 <span class="c"># C
 </table></div>
 <h2 id="notes-on-single-options">Notes on single options<a class="anchor" href="#notes-on-single-options" aria-label="Link to this section">#</a></h2>
 <h3 id="agent-model-effort"><code>agent=</code>, <code>model=</code>, <code>effort=</code><a class="anchor" href="#agent-model-effort" aria-label="Link to this section">#</a></h3>
-<p>The agents that do the rewrite are of the kind of agent that started the run. <code>agent=</code> says otherwise: a run started from Codex can have Claude Code sessions do the rewrite, with <code>agent=claude</code>. All sessions of one job are of one kind.</p>
+<p>The agents that do the rewrite are of the kind of agent that started the run. <code>agent=</code> changes that: with <code>agent=claude</code>, a run started from Codex has Claude Code sessions do the rewrite. All sessions of one job are of one kind.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -192,7 +192,7 @@ $nanolize path/to/repo scope=all parallel=on                 <span class="c"># C
 <h3 id="index"><code>index=</code><a class="anchor" href="#index" aria-label="Link to this section">#</a></h3>
 <p>With <code>on</code>, a run that cannot build the structure index goes on without it, and says so. <code>require</code> stops the run instead. With <code>off</code> no index is attempted.</p>
 <h3 id="public"><code>public=</code><a class="anchor" href="#public" aria-label="Link to this section">#</a></h3>
-<p>By default the selection page is served on this machine only. With <code>on</code> it gets a public link with a working <strong>Submit &amp; start</strong>, which needs <code>cloudflared</code> on this machine. Visitors choose the scope within what you configured, and cannot submit commands or paths.</p>
+<p>By default the selection page is served on this machine only. With <code>on</code> it gets a public link with a working <strong>Submit &amp; start</strong>, which needs <code>cloudflared</code> on this machine or a public address you configured. Visitors choose the scope within what you configured, and cannot submit commands or paths.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../guides/housekeeping/"><span class="m">Previous</span><b>Stop, resume and reset</b></a><a class="next" href="../../reference/cli/"><span class="m">Next</span><b>Command line</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>

@@ -108,21 +108,22 @@
 </tr>
 </tbody>
 </table></div>
-<p>Both are starting points. Tick or untick optional capabilities one by one, or let the <strong>Agent</strong> panel suggest whole selections for a use you name.</p>
-<p>Two kinds of capability carry a lock and cannot be removed:</p>
+<p>Both are starting points. Tick or untick optional capabilities one by one, or ask the <strong>Agent</strong> panel: it suggests whole selections, each for a use it names, or takes one line that says what you want.</p>
+<p>A capability with a lock cannot be removed. The usual reasons:</p>
 <ul>
-<li><strong>Foundations</strong>, which the map marks as required.</li>
+<li><strong>Foundations</strong>, which the map marks as required, or which the core needs.</li>
 <li><strong>Dependencies</strong> of something you keep. Remove the capabilities that need one, and it becomes optional again.</li>
 </ul>
 <p>To start a run on everything, add <code>scope=all</code>.</p>
 <h2 id="the-scope-check">The scope check<a class="anchor" href="#the-scope-check" aria-label="Link to this section">#</a></h2>
-<p>A selection can cut through the code: a kept file that imports a removed one, or a kept test that reads a removed configuration file. <i class="nz">nanolize</i> checks the selection for this before anything is rewritten, and again when you submit. Where it finds something, the page holds Submit back and says what it found. Change the selection, or write why the job should start as it is.</p>
+<p>A selection can separate code that belongs together: a kept file may import a removed one, or a kept test may read a removed configuration file. <i class="nz">nanolize</i> checks the selection for this before anything is rewritten, and again when you submit.</p>
+<p>Where kept code uses removed code, the page holds Submit back and says what it found. Change the selection, or write why the job should start as it is. Other findings are listed as notes beside Submit.</p>
 <h2 id="what-the-selection-fixes">What the selection fixes<a class="anchor" href="#what-the-selection-fixes" aria-label="Link to this section">#</a></h2>
 <p>After <strong>Submit &amp; start</strong>:</p>
 <ul>
 <li>Only what you kept, and what it needs, is rewritten, checked and repaired.</li>
 <li>Checks of capabilities you removed are neither run nor counted as passes.</li>
-<li>The scope stays as it is until delivery. A size target that is missed does not remove a capability.</li>
+<li>The scope stays as it is until delivery. A size target that is missed does not remove a capability. The one exception is <code>untested=drop</code>, which leaves out a capability that nothing here can verify.</li>
 </ul>
 <p>The report keeps two reductions apart: what the selection left out, and what the rewrite saved on what was kept.</p>
 <h2 id="code-that-stays-as-it-is">Code that stays as it is<a class="anchor" href="#code-that-stays-as-it-is" aria-label="Link to this section">#</a></h2>

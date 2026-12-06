@@ -33,10 +33,10 @@
 <li><strong>Design the missing tests.</strong> Where a knock-out goes unnoticed, a test designer writes tests against the public interface. Their expected results are captured on the original. A new test is accepted only when it is stable and catches the knock-out.</li>
 <li><strong>Seal the contract.</strong> From here on the tests, the expected results and the selection do not change.</li>
 </ol>
-<p>A leaf that still has no valid test is a gap, and the report says so.</p>
+<p>A leaf that still has no valid test is settled by <code>untested=</code>. By default it stays as the original's code. See <a href="../../guides/keeping-code/">Keeping original code</a>.</p>
 <h2 id="2-write-apart-from-the-tests">2. Write, apart from the tests<a class="anchor" href="#2-write-apart-from-the-tests" aria-label="Link to this section">#</a></h2>
-<p>The author starts with a new context and an empty workspace. It receives the <a href="../../concepts/scope/">behavioral specification</a> of what was selected. For each call it is lent, read-only, the original's source of the capabilities it works on.</p>
-<p>It never receives a test, the expected results, or the original's Git history.</p>
+<p>The author starts with a new context and an empty workspace. It receives the <a href="../../concepts/scope/">behavioral specification</a> of what was selected. It can also read, but not change, the original's source of the capabilities it works on.</p>
+<p>It never receives a test or the original's Git history.</p>
 <p>The author writes its own code and copies none. What it writes is compared with the original function by function, and the report says how much of the delivered code repeats the original.</p>
 <h2 id="3-compare-with-the-original">3. Compare with the original<a class="anchor" href="#3-compare-with-the-original" aria-label="Link to this section">#</a></h2>
 <p>The verifier runs the frozen checks on the nano code and compares them with the baseline. It is plain code, not a model.</p>
@@ -57,7 +57,11 @@
 <td>A regression, sent to repair</td>
 </tr>
 <tr>
-<td>Did not run, timed out, or was inconclusive</td>
+<td>Runs out of its time limit where the original passed</td>
+<td>A failure, not a gap</td>
+</tr>
+<tr>
+<td>Did not run, or was inconclusive for another reason</td>
 <td>Unverified: a gap, never a pass</td>
 </tr>
 <tr>
@@ -67,7 +71,7 @@
 </tbody>
 </table></div>
 <h2 id="4-repair">4. Repair<a class="anchor" href="#4-repair" aria-label="Link to this section">#</a></h2>
-<p>A regression goes back to the author as a short summary of the failure: which capability and check, the kind of error, where the new code failed. The test itself stays hidden. The author repairs the code where it is, and the code may grow. The verifier first runs the failed checks and their neighbours. Once those pass, it runs every retained check again.</p>
+<p>A regression goes back to the author as a short summary of the failure: which capability and check, the kind of error, where the new code failed, and what the failed assertion compared. The test itself stays hidden. The author repairs the code in place, and the code may grow. The verifier first runs the failed checks and the ones related to them. Once those pass, it runs every retained check again.</p>
 <p>Repair stops when every check passes, or at one of these limits:</p>
 <div class="scroll"><table>
 <thead>
@@ -136,7 +140,7 @@
 <tbody>
 <tr>
 <td>Weaken a check</td>
-<td>Tests and baselines are frozen, and only the verifier holds them. A check of a part of the code never counts for delivery.</td>
+<td>Tests and baselines are frozen, and only the verifier holds them. A run of only some of the checks never counts for delivery.</td>
 </tr>
 <tr>
 <td>Fake a result</td>

@@ -37,14 +37,14 @@
 <figure class="code" data-lang="json"><div class="bar"><span class="m">JSON</span><button type="button" class="copy">copy</button></div><pre><code>{ &quot;permissions&quot;: { &quot;allow&quot;: [&quot;mcp__plugin_nanolize_nanolize__*&quot;] } }</code></pre></figure>
 <p>The discovery stage also uses the shell and file tools.</p>
 </div><div class="tabpanel" role="tabpanel" hidden><p>Allow the tools of the <code>nanolize</code> server in Codex's settings for the approval of MCP tool calls. A call that Codex refuses never reaches <i class="nz">nanolize</i>.</p>
-</div><div class="tabpanel" role="tabpanel" hidden><p>Allow the tools of the <code>nanolize</code> server, the shell and the file tools in the agent's own settings, so that no call waits for an approval.</p>
+</div><div class="tabpanel" role="tabpanel" hidden><p>Allow the tools of the <code>nanolize</code> server, the shell and the file tools the way the agent's own documentation describes, so that no call waits for an approval.</p>
 </div></div><h2 id="what-the-agent-does-differently">What the agent does differently<a class="anchor" href="#what-the-agent-does-differently" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>It submits the selection itself. The run page shows this as the host agent's step, not as yours.</li>
 <li>It works round errors, and records each one in <code>issues.md</code> in the run's working folder.</li>
-<li>A question of the job's controller goes on record, and the job goes on without waiting for an answer.</li>
 <li>It still commits nothing on your branch, merges nothing and uploads nothing.</li>
 </ul>
+<p>As in every run, the job itself does not wait for you: what its controller would ask goes on record, and the job goes on.</p>
 <h2 id="afterwards">Afterwards<a class="anchor" href="#afterwards" aria-label="Link to this section">#</a></h2>
 <p>Read the agent's final summary, <code>issues.md</code> and the report. Then <a href="../../guides/housekeeping/">stop what is left running</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../guides/run-page/"><span class="m">Previous</span><b>The run pages</b></a><a class="next" href="../../guides/keeping-code/"><span class="m">Next</span><b>Keeping original code</b></a></nav>

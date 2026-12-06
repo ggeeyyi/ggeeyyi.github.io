@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>What a run delivers · nanolize documentation</title>
-<meta name="description" content="The result branch, the local copy and the report, and the three ways a run can end.">
+<meta name="description" content="The result branch, the local copy and the report, and the three statuses a delivery can have.">
 <link rel="icon" type="image/png" href="../../assets/icon.png">
 <script>try{var t=localStorage.getItem('nz-docs-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/site.css">
@@ -24,7 +24,7 @@
 <div class="shell">
 <aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/" aria-current=page>What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
-<p class="crumb m">How it works</p><h1>What a run delivers</h1><p class="lede">The result branch, the local copy and the report, and the three ways a run can end.</p><div class="prose"><p>A run ends with code you can inspect, a report of the evidence, and a status that says how far the evidence goes.</p>
+<p class="crumb m">How it works</p><h1>What a run delivers</h1><p class="lede">The result branch, the local copy and the report, and the three statuses a delivery can have.</p><div class="prose"><p>A run ends with code you can inspect, a report of the evidence, and a status that says how far the evidence goes.</p>
 <p><a href="../../assets/run-delivered.png"><img src="../../assets/run-delivered.png" alt="A finished run: the status, the checks that passed, and the link to the report" loading="lazy" /></a></p>
 <h2 id="what-you-get">What you get<a class="anchor" href="#what-you-get" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
@@ -50,7 +50,7 @@
 </tbody>
 </table></div>
 <p><i class="nz">nanolize</i> never merges a result branch, and pushes nothing by itself. <strong>Upload to GitHub</strong> on the detailed run page creates a private repository from the local copy, with the GitHub CLI's login.</p>
-<p>The author starts from an empty workspace, so the delivered code holds what the authors wrote and what was kept as the original's. The result lists what it lacks against the original, such as the README, the licence, examples and data. Take over from the original branch what you need.</p>
+<p>The author starts from an empty workspace, so the delivered code holds what the authors wrote, what was kept as the original's, and the tests. The tests that the job designed are under <code>tests/nanolize_contracts/</code>. The result lists what it lacks against the original, such as the README, the licence, examples and data. Take over from the original branch what you need.</p>
 <h2 id="how-a-run-can-end">How a run can end<a class="anchor" href="#how-a-run-can-end" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -74,19 +74,19 @@
 </tr>
 </tbody>
 </table></div>
-<p>Delivered with failures is final: the job cannot be resumed, and its branch is not published. The failing tests, each with a one-line problem, are shown on your local run page only.</p>
+<p>Delivered with failures is final: the job cannot be resumed. The failing tests, each with a one-line problem, are shown on your local run page only.</p>
 <p>A job can also be paused or cancelled before it delivers. See <a href="../../guides/housekeeping/">Stop, resume and reset</a>.</p>
 <h2 id="gaps">Gaps<a class="anchor" href="#gaps" aria-label="Link to this section">#</a></h2>
 <p>A gap is something the run could not establish. It is never counted as a pass, and never hidden. Common ones:</p>
 <ul>
-<li>A selected leaf has no valid test.</li>
+<li>A capability was rewritten under <code>untested=rewrite</code>, with no valid test behind it.</li>
 <li>A check did not run on this machine, or does not give the same result each time on the original.</li>
 <li>No installation check was configured, so a fresh installation was not tried.</li>
 <li>With <a href="../../guides/performance/">performance acceptance</a> on, a benchmark stayed slower than the original, or could not be measured.</li>
 </ul>
 <h2 id="the-report">The report<a class="anchor" href="#the-report" aria-label="Link to this section">#</a></h2>
-<p>The report puts the two outcomes first, the behavior checks and the code reduction, and the capability tree under them. Each capability shows its size before and after, its checks and its repairs.</p>
-<p><a href="../../assets/report.png"><img src="../../assets/report.png" alt="The report: behavior checks, code reduction, and the capability tree" loading="lazy" /></a></p>
+<p>Where code was kept as the original's, the report says so first. Then come the two outcomes side by side, the behavior checks and the code simplification, and the capability tree under them. Each capability shows its size before and after, its checks and its repairs.</p>
+<p><a href="../../assets/report.png"><img src="../../assets/report.png" alt="The report: what was kept, the behavior checks, the code simplification, and the capability tree" loading="lazy" /></a></p>
 <h2 id="the-size">The size<a class="anchor" href="#the-size" aria-label="Link to this section">#</a></h2>
 <p>Sizes are counted in source and configuration tokens, with one pinned tokenizer that ships with <i class="nz">nanolize</i>. Physical lines are informational only. Code kept as the original's counts on neither side.</p>
 <p>The report gives the whole original, the part of it that you selected, and the nano code. It keeps the reduction that comes from the selection apart from the reduction that comes from the rewrite. The two percentages have different denominators and are not to be added.</p>

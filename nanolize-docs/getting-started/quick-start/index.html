@@ -33,20 +33,20 @@
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>/nanolize path/to/repo</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>/skill:nanolize path/to/repo</code></pre></figure>
 </div></div><p>The folder must be a Git checkout with nothing uncommitted. A repository without tests is fine: the job designs its tests.</p>
-<p>Naming the folder authorizes this run to install the repository's runtime and test dependencies into an environment outside the repository, to execute its checks, and to start the agents that do the rewrite. It commits nothing on your branch.</p>
+<p>Naming the folder authorizes this run to install the repository's runtime and test dependencies into an environment outside the repository, to execute its checks, and to start the agents that do the rewrite. It commits nothing on your branch: what a run has to commit goes to a branch of its own, <code>nanolize/input-&lt;id&gt;</code>.</p>
 <h2 id="2-choose-what-to-keep">2. Choose what to keep<a class="anchor" href="#2-choose-what-to-keep" aria-label="Link to this section">#</a></h2>
 <p>The agent gives you a link to a local page. First the agent maps what the repository can do, and the page says which step it is at. When the map is complete, the page lays it out as a tree with a tick box on every capability:</p>
 <p><a href="../../assets/select.png"><img src="../../assets/select.png" alt="The selection: a tree of capabilities with tick boxes, the presets, and Submit" loading="lazy" /></a></p>
 <ul>
 <li><strong>Core features</strong> and <strong>All features</strong> are presets. The usable core and what it depends on are selected by default.</li>
-<li>Tick or untick optional capabilities one by one. A lock marks a capability that has to stay: a foundation, or something that a kept capability needs.</li>
-<li><strong>Agent</strong> opens a panel that suggests ways to choose and answers questions about the code.</li>
+<li>Tick or untick optional capabilities one by one. A lock marks a capability that has to stay, usually one the whole project builds on, or one that a kept capability needs.</li>
+<li><strong>Agent</strong> opens a panel that suggests whole selections, or takes one line that says what you want.</li>
 <li>The bar shows how much of the code your selection keeps.</li>
 </ul>
 <p>Press <strong>Submit &amp; start</strong>. There is no second confirmation.</p>
 <aside class="aside note"><p class="aside-title">Note</p><p>The page is served on this machine only, on <code>127.0.0.1</code>. To watch from another machine, forward its port.</p>
 </aside><h2 id="3-follow-the-job">3. Follow the job<a class="anchor" href="#3-follow-the-job" aria-label="Link to this section">#</a></h2>
-<p>From here a background job does the work. The same page turns back into the sky of stars, and each capability lights up as the job gets to it:</p>
+<p>From here a background job does the work. The page now draws the repository as a sky, with one star for each capability, and each star lights up as the job gets to it:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -82,7 +82,7 @@
 <li><strong>The report</strong>: every check, the size, the repairs. <strong>Open the report</strong> on the page leads to it.</li>
 </ul>
 <p>Nothing is uploaded unless you ask for it. <strong>Upload to GitHub</strong> on the detailed page creates a private repository from the local copy.</p>
-<p><a href="../../concepts/delivery/">What a run delivers</a> explains the three ways a run can end.</p>
+<p><a href="../../concepts/delivery/">What a run delivers</a> explains the three statuses a delivery can have.</p>
 <h2 id="5-stop-what-is-left-running">5. Stop what is left running<a class="anchor" href="#5-stop-what-is-left-running" aria-label="Link to this section">#</a></h2>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize stop --dry-run    <span class="c"># list run pages, review services and running jobs</span>
 nanolize stop              <span class="c"># stop them</span></code></pre></figure>

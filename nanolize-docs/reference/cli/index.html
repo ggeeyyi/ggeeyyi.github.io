@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Command line · nanolize documentation</title>
-<meta name="description" content="The nanolize command, for looking after runs and measuring sizes.">
+<meta name="description" content="One command, for looking after runs and measuring sizes.">
 <link rel="icon" type="image/png" href="../../assets/icon.png">
 <script>try{var t=localStorage.getItem('nz-docs-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="../../assets/site.css">
@@ -24,11 +24,11 @@
 <div class="shell">
 <aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/" aria-current=page>Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
-<p class="crumb m">Reference</p><h1>Command line</h1><p class="lede">The <i class="nz">nanolize</i> command, for looking after runs and measuring sizes.</p><div class="prose"><p>The runtime installs one command, <code>nanolize</code>. A run from a conversation needs none of it: the agent calls the same operations through the MCP server. Use the command to look after runs and to measure.</p>
+<p class="crumb m">Reference</p><h1>Command line</h1><p class="lede">One command, for looking after runs and measuring sizes.</p><div class="prose"><p>The runtime installs one command, <code>nanolize</code>. A run from a conversation needs none of it: the agent calls the same operations through the MCP server. Use the command to look after runs and to measure.</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize --help            <span class="c"># every command</span>
 nanolize COMMAND --help    <span class="c"># one command&#x27;s arguments</span>
 nanolize --version</code></pre></figure>
-<p>Commands that act on a run take <code>--state-root</code>, the run's state directory. Unless you chose another, it is <code>nanolize-runs/&lt;repository&gt;/state</code> beside the repository.</p>
+<p>Commands that act on a run take <code>--state-root</code>, the run's state directory. Unless you chose another, it is <code>nanolize-runs/&lt;repo&gt;/state</code> beside the repository. <code>REVIEW_ID</code> and <code>JOB_ID</code> name one job: the agent that started the run has both.</p>
 <h2 id="look-after-runs">Look after runs<a class="anchor" href="#look-after-runs" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -40,7 +40,7 @@ nanolize --version</code></pre></figure>
 <tbody>
 <tr>
 <td><code>nanolize stop</code></td>
-<td>Cancels running jobs, and stops run pages, review services and MCP servers of older code. <code>--dry-run</code> lists them first</td>
+<td>Cancels running jobs, and stops run pages, review services and MCP servers that an older version left. <code>--dry-run</code> lists them first</td>
 </tr>
 <tr>
 <td><code>nanolize reset PATH</code></td>
@@ -111,11 +111,11 @@ nanolize --version</code></pre></figure>
 <tbody>
 <tr>
 <td><code>nanolize serve</code></td>
-<td>Runs the MCP server on stdio. This is what an agent's MCP configuration starts</td>
+<td>Runs the MCP server on stdio. This is what an MCP configuration written by hand starts. The plugins start the same server after checking its version</td>
 </tr>
 </tbody>
 </table></div>
-<p>Commands that run the repository's code or an agent need <code>--allow-execution</code>. The manual in the repository describes every command and option in full; see <a href="../../reference/documents/">More documents</a>.</p>
+<p>Commands that run the repository's code or an agent need <code>--allow-execution</code>. <code>nanolize COMMAND --help</code> lists every argument, and the documents in the repository describe the commands in detail; see <a href="../../reference/documents/">More documents</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../reference/options/"><span class="m">Previous</span><b>Options</b></a><a class="next" href="../../reference/files/"><span class="m">Next</span><b>Files and branches</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
