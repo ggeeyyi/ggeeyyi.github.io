@@ -30,9 +30,9 @@
 <p>Only what the project itself declares: a statement about performance in its README or documentation, or a task that its own benchmark code measures. Each is a claim, with its source and the capability it belongs to.</p>
 <ol>
 <li>The host agent searches the tracked files for such statements and benchmarks. It runs nothing.</li>
-<li>Before <strong>Submit &amp; start</strong>, the selection page under <strong>Detailed progress</strong> lists the claims, and says how each will be measured, or why not.</li>
+<li>Before <strong>Submit &amp; start</strong>, <strong>Detailed progress</strong> lists the claims, and says how each will be measured, or why not.</li>
 <li>While the checks are frozen, test designers write a benchmark for each claim. A claim that names the project's own benchmark command is measured by that command. A benchmark becomes a criterion only after it noticed an artificial slowdown of its capability.</li>
-<li>A candidate that passed every behavior check is measured against the original. The two are run alternately on the same machine.</li>
+<li>A version that passed every behavior check is measured against the original. The two are run alternately on the same machine.</li>
 </ol>
 <p>A project that declares nothing about its performance is held to nothing, and the result says so.</p>
 <h2 id="what-can-be-measured">What can be measured<a class="anchor" href="#what-can-be-measured" aria-label="Link to this section">#</a></h2>
@@ -64,7 +64,7 @@
 </table></div>
 <p>A claim on a capability that the selection leaves out, or that is kept as the original's, is listed as not measured, with the reason.</p>
 <h2 id="when-the-nano-code-is-slower">When the nano code is slower<a class="anchor" href="#when-the-nano-code-is-slower" aria-label="Link to this section">#</a></h2>
-<p>A candidate may be up to 20% slower before it counts as slower. One that is gets performance repairs, two by default, counted apart from behavior repairs. What then remains is delivered with a gap, never as a failure:</p>
+<p>A version counts as slower only beyond 20%. It then gets up to two performance repairs, counted apart from behavior repairs. What then remains is delivered with a gap, never as a failure:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -102,16 +102,8 @@
 <td>20</td>
 </tr>
 <tr>
-<td>Allowed slowdown</td>
-<td>20%</td>
-</tr>
-<tr>
 <td>Rounds in one measurement</td>
 <td>5</td>
-</tr>
-<tr>
-<td>Performance repairs</td>
-<td>2</td>
 </tr>
 </tbody>
 </table></div>

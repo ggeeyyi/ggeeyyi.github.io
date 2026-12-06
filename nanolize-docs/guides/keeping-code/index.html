@@ -24,7 +24,7 @@
 <div class="shell">
 <aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/" aria-current=page>Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
-<p class="crumb m">Guides</p><h1>Keeping original code</h1><p class="lede">Keep code as the original's on the selection page or with carry=, and decide with untested= what becomes of code that cannot be verified.</p><div class="prose"><p>A run rewrites what you select. Some code should stay as it is: hand-tuned device kernels, data tables, or code that nothing on this machine can verify. Kept code goes into the result byte for byte. No author writes it, and it counts on neither side of the size.</p>
+<p class="crumb m">Guides</p><h1>Keeping original code</h1><p class="lede">Keep code as the original's on the selection page or with carry=, and decide with untested= what becomes of code that cannot be verified.</p><div class="prose"><p>A run rewrites what you select. Some code should stay as it is: hand-tuned device kernels, data tables, or code that nothing on this machine can verify. Kept code, the technical report's whitelist, goes into the result byte for byte. No author writes it, and it counts on neither side of the size.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -49,7 +49,7 @@
 </table></div>
 <h2 id="on-the-selection-page">On the selection page<a class="anchor" href="#on-the-selection-page" aria-label="Link to this section">#</a></h2>
 <p>Point at a row of the selection, and a small diamond shows at its end. Click it, or press K on the row, and the code under that row stays the original's. The row turns blue, and the meter says how much of the selection is kept.</p>
-<p>Kept code is never edited, so it must not name code that the selection drops. Where it does, the page holds Submit back and says which file names what.</p>
+<p>Kept code is never edited, so it must not use code that the selection drops. Where it does, the page holds Submit back and says which file uses what.</p>
 <h2 id="keep-files-by-path-carry">Keep files by path: <code>carry=</code><a class="anchor" href="#keep-files-by-path-carry" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -75,7 +75,7 @@
 </table></div>
 <figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>/nanolize:nanolize path/to/repo carry=awq/kernels/csrc</code></pre></figure>
 <p>A path that matches nothing is refused, so a mistyped path is noticed at once. A kept file goes with its capability: where the selection leaves the capability out, its files are not in the result.</p>
-<p>The selection page under <strong>Detailed progress</strong> lists what could be kept, with the exact text to type. Files that are pure data tables are kept without any option.</p>
+<p>Before Submit, <strong>Detailed progress</strong> lists what could be kept, with the exact text to type. Files that are pure data tables are kept without any option.</p>
 <h2 id="code-that-cannot-be-verified-here-untested">Code that cannot be verified here: <code>untested=</code><a class="anchor" href="#code-that-cannot-be-verified-here-untested" aria-label="Link to this section">#</a></h2>
 <p>Sometimes nothing on this machine can verify a capability: the hardware is missing, or no valid test exists and none could be designed.</p>
 <div class="scroll"><table>
@@ -104,7 +104,7 @@
 <aside class="aside caution"><p class="aside-title">Caution</p><p><code>untested=drop</code> never removes a required capability, a path under <code>carry=</code>, or a capability that something you keep needs. But what is needed is read from declared dependencies, imports and checks. A capability that is reached only by a name built at run time, such as a backend picked by a string, is not seen as needed, and <code>drop</code> leaves it out. Keep it with <code>carry=&lt;path&gt;</code>.</p>
 </aside><h2 id="in-the-report">In the report<a class="anchor" href="#in-the-report" aria-label="Link to this section">#</a></h2>
 <p>The summary names first what was left out and what was kept as the original's. Neither is a gap, and dropped code is never counted as compression.</p>
-<p>Kept code is verified by nothing here. One thing is checked: that the names it imports from rewritten code still exist.</p>
+<p>Kept code is not tested. The one check is that the names it imports from rewritten code still exist.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../guides/unattended/"><span class="m">Previous</span><b>Unattended runs</b></a><a class="next" href="../../guides/performance/"><span class="m">Next</span><b>Performance acceptance</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>

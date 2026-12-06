@@ -45,11 +45,10 @@
 <tr>
 <td>The behavioral specification</td>
 <td>The author</td>
-<td>What the selected capabilities have to do, below</td>
+<td>What the selected capabilities have to do</td>
 </tr>
 </tbody>
 </table></div>
-<p>Where it can, <i class="nz">nanolize</i> also builds a structure index of the code with <a href="https://github.com/colbymchenry/codegraph" target="_blank" rel="noopener">codegraph</a>, on a copy of the commit and without running it. The index adds the relations between the capabilities' files. A run without an index goes on, and says so.</p>
 <h2 id="the-behavioral-specification">The behavioral specification<a class="anchor" href="#the-behavioral-specification" aria-label="Link to this section">#</a></h2>
 <p>The author writes from a specification, not from the tests. It fixes what callers rely on and leaves the rest free:</p>
 <div class="scroll"><table>
@@ -83,40 +82,21 @@
 </tr>
 <tr>
 <td>Whitelist</td>
-<td>Files kept unchanged</td>
+<td>Files kept unchanged, see <a href="../../guides/keeping-code/">Keeping original code</a></td>
 <td>Device kernels, data tables</td>
 </tr>
 </tbody>
 </table></div>
 <p>File layout and internal names are free: the author may merge twelve files into two modules.</p>
 <h2 id="what-is-selected-by-default">What is selected by default<a class="anchor" href="#what-is-selected-by-default" aria-label="Link to this section">#</a></h2>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Preset</th>
-<th>Selects</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Core features (default)</td>
-<td>The usable core and everything it depends on</td>
-</tr>
-<tr>
-<td>All features</td>
-<td>Every capability</td>
-</tr>
-</tbody>
-</table></div>
-<p>Both are starting points. Tick or untick optional capabilities one by one, or ask the <strong>Agent</strong> panel: it suggests whole selections, each for a use it names, or takes one line that says what you want.</p>
+<p>The selection starts from <strong>Core features</strong>: the usable core and everything it depends on. <strong>All features</strong> selects every capability, and <code>scope=all</code> starts a run that way. From either you tick and untick single capabilities; <a href="../../guides/run-page/">The run pages</a> describes the controls.</p>
 <p>A capability with a lock cannot be removed. The usual reasons:</p>
 <ul>
 <li><strong>Foundations</strong>, which the map marks as required, or which the core needs.</li>
 <li><strong>Dependencies</strong> of something you keep. Remove the capabilities that need one, and it becomes optional again.</li>
 </ul>
-<p>To start a run on everything, add <code>scope=all</code>.</p>
 <h2 id="the-scope-check">The scope check<a class="anchor" href="#the-scope-check" aria-label="Link to this section">#</a></h2>
-<p>A selection can separate code that belongs together: a kept file may import a removed one, or a kept test may read a removed configuration file. <i class="nz">nanolize</i> checks the selection for this before anything is rewritten, and again when you submit.</p>
+<p>A selection can separate code that belongs together: a kept file may import a removed one, or a kept test may read a removed configuration file. <i class="nz">nanolize</i> checks the selection for this while you choose, and again when you submit.</p>
 <p>Where kept code uses removed code, the page holds Submit back and says what it found. Change the selection, or write why the job should start as it is. Other findings are listed as notes beside Submit.</p>
 <h2 id="what-the-selection-fixes">What the selection fixes<a class="anchor" href="#what-the-selection-fixes" aria-label="Link to this section">#</a></h2>
 <p>After <strong>Submit &amp; start</strong>:</p>
@@ -125,7 +105,6 @@
 <li>Checks of capabilities you removed are neither run nor counted as passes.</li>
 <li>The scope stays as it is until delivery. A size target that is missed does not remove a capability. The one exception is <code>untested=drop</code>, which leaves out a capability that nothing here can verify.</li>
 </ul>
-<p>The report keeps two reductions apart: what the selection left out, and what the rewrite saved on what was kept.</p>
 <h2 id="code-that-stays-as-it-is">Code that stays as it is<a class="anchor" href="#code-that-stays-as-it-is" aria-label="Link to this section">#</a></h2>
 <p>Some code should not be rewritten, or cannot be verified on your machine. It can stay in the result as the original's, byte for byte: mark it on the selection page, or name it with <code>carry=</code>. See <a href="../../guides/keeping-code/">Keeping original code</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../concepts/overview/"><span class="m">Previous</span><b>How a run works</b></a><a class="next" href="../../concepts/verification/"><span class="m">Next</span><b>Checks and verification</b></a></nav>

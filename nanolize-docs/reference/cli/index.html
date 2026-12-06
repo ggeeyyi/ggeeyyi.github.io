@@ -28,7 +28,7 @@
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize --help            <span class="c"># every command</span>
 nanolize COMMAND --help    <span class="c"># one command&#x27;s arguments</span>
 nanolize --version</code></pre></figure>
-<p>Commands that act on a run take <code>--state-root</code>, the run's state directory. Unless you chose another, it is <code>nanolize-runs/&lt;repo&gt;/state</code> beside the repository. <code>REVIEW_ID</code> and <code>JOB_ID</code> name one job: the agent that started the run has both.</p>
+<p>Commands that act on a run take <code>--state-root</code>, the run's state directory: <code>nanolize-runs/&lt;repo&gt;/state</code> beside the repository. The ids are folder names in it: <code>runs/RUN_ID</code>, <code>reviews/REVIEW_ID</code> and <code>jobs/jobs/JOB_ID</code>. Commands that run the repository's code or an agent need <code>--allow-execution</code>.</p>
 <h2 id="look-after-runs">Look after runs<a class="anchor" href="#look-after-runs" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -91,15 +91,13 @@ nanolize --version</code></pre></figure>
 <td>Records what a run did as one file. <code>nanolize trajectory site</code> makes a page of such files</td>
 </tr>
 <tr>
-<td><code>nanolize task-effort-measure</code></td>
-<td>Measures what an agent spends on a set of tasks on one copy of a code base. Run it on the original and on the nano version to compare the two</td>
-</tr>
-<tr>
-<td><code>nanolize task-effort-report</code></td>
-<td>Reports such a study. Starts no agent</td>
+<td><code>nanolize task-effort-measure</code>, <code>nanolize task-effort-report</code></td>
+<td>Measure and report what an agent spends on a set of tasks, on the original and on the nano version</td>
 </tr>
 </tbody>
 </table></div>
+<p>To record a run as it goes and make one page of it:</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize trajectory record --state-root STATE --output run.json --site run.html --follow</code></pre></figure>
 <h2 id="serve-the-agent">Serve the agent<a class="anchor" href="#serve-the-agent" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
 <thead>
@@ -115,7 +113,7 @@ nanolize --version</code></pre></figure>
 </tr>
 </tbody>
 </table></div>
-<p>Commands that run the repository's code or an agent need <code>--allow-execution</code>. <code>nanolize COMMAND --help</code> lists every argument, and the documents in the repository describe the commands in detail; see <a href="../../reference/documents/">More documents</a>.</p>
+<p><code>nanolize COMMAND --help</code> lists every argument, and the documents in the repository describe the commands in detail; see <a href="../../reference/documents/">More documents</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../reference/options/"><span class="m">Previous</span><b>Options</b></a><a class="next" href="../../reference/files/"><span class="m">Next</span><b>Files and branches</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>

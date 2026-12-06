@@ -24,19 +24,20 @@
 <div class="shell">
 <aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/">Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/" aria-current=page>Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
-<p class="crumb m">Guides</p><h1>Stop, resume and reset</h1><p class="lede">End what a run left running, continue a job that stopped, and start again from zero.</p><div class="prose"><p>A run leaves processes behind: its run page, its review service, sometimes a job. This page is about ending them, continuing a job, and removing a run's traces.</p>
+<p class="crumb m">Guides</p><h1>Stop, resume and reset</h1><p class="lede">End what a run left running, continue a job that stopped, and start again from zero.</p><div class="prose"><p>A run leaves processes behind: its run page, the service behind the selection page (the review service), and sometimes a job.</p>
 <h2 id="stop-what-is-running">Stop what is running<a class="anchor" href="#stop-what-is-running" aria-label="Link to this section">#</a></h2>
 <p>List first, then stop:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize stop --dry-run    <span class="c"># list run pages, review services, running jobs and old MCP servers</span>
 nanolize stop              <span class="c"># cancel running jobs, stop pages, review services and MCP servers left by an older version</span>
-nanolize stop --all        <span class="c"># also stop other conversations&#x27; MCP servers on the current code</span></code></pre></figure>
+nanolize stop --all        <span class="c"># also stop the MCP servers of other open conversations</span></code></pre></figure>
 <p>From a conversation, type <code>/nanolize:nanolize stop</code> in Claude Code, <code>$nanolize stop</code> in Codex, <code>/nanolize stop</code> in Antigravity CLI or <code>/skill:nanolize stop</code> in Pi.</p>
 <aside class="aside caution"><p class="aside-title">Caution</p><p><code>stop</code> acts on every run of this user on the machine, not on this conversation's alone. A running job ends cancelled.</p>
 </aside><h2 id="hold-and-resume-a-job">Hold and resume a job<a class="anchor" href="#hold-and-resume-a-job" aria-label="Link to this section">#</a></h2>
 <p>To stop one job after its current step and keep it resumable, hold it. Resume it when you are ready:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize job-hold   REVIEW_ID JOB_ID --state-root STATE
 nanolize job-resume REVIEW_ID JOB_ID --state-root STATE --allow-execution</code></pre></figure>
-<p><code>REVIEW_ID</code> and <code>JOB_ID</code> name the job. The agent that started the run has both: ask it for them. A job saves checkpoints as it works, and resumes from the latest one.</p>
+<p><code>STATE</code> is the run's state directory, <code>nanolize-runs/&lt;repo&gt;/state</code> beside the repository. <code>REVIEW_ID</code> and <code>JOB_ID</code> name the job: they are the folder names under <code>STATE/reviews/</code> and <code>STATE/jobs/jobs/</code>, and the agent that started the run has both.</p>
+<p>A job saves checkpoints as it works, and resumes from the latest one. It pauses by itself when it runs out of its time limit, or when something it needs is missing, such as a compute node or checks that cannot run here. Its last event on the run page says why.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -63,7 +64,7 @@ nanolize job-resume REVIEW_ID JOB_ID --state-root STATE --allow-execution</code>
 </tr>
 </tbody>
 </table></div>
-<p>A job that stopped at one of its limits can be given more, or told to deliver what it has:</p>
+<p>A job that ran out of time can be given more, or told to deliver what it has:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -77,20 +78,15 @@ nanolize job-resume REVIEW_ID JOB_ID --state-root STATE --allow-execution</code>
 <td>Adds run time. A job that ran out of time continues from its checkpoint</td>
 </tr>
 <tr>
-<td><code>--add-tokens N</code></td>
-<td>Adds to the job's token limit</td>
-</tr>
-<tr>
 <td><code>--deliver</code></td>
 <td>Delivers the best version there is, with what it still fails listed</td>
 </tr>
 </tbody>
 </table></div>
-<p>A job resumes under the version of <i class="nz">nanolize</i> that created it. Upgrading <i class="nz">nanolize</i> never changes a run that is under way, because each plugin session runs from its own copy of the package.</p>
-<p>The detailed run page can also cancel and resume a job. Where a paused job asks you something, the question stands there with a box for the answer.</p>
+<p>A job resumes under the version of <i class="nz">nanolize</i> that created it: upgrading <i class="nz">nanolize</i> never changes a run that is under way.</p>
+<p>The detailed run page can also cancel and resume a job.</p>
 <h2 id="read-a-jobs-state">Read a job's state<a class="anchor" href="#read-a-jobs-state" aria-label="Link to this section">#</a></h2>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize job-status REVIEW_ID JOB_ID --state-root STATE</code></pre></figure>
-<p><code>STATE</code> is the run's state directory, <code>nanolize-runs/&lt;repo&gt;/state</code> unless you chose another. See <a href="../../reference/files/">Files and branches</a>.</p>
 <h2 id="start-again-from-zero">Start again from zero<a class="anchor" href="#start-again-from-zero" aria-label="Link to this section">#</a></h2>
 <p><code>reset</code> removes what <i class="nz">nanolize</i> made for one repository. It prints a plan first and acts only with <code>--yes</code>:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize reset path/to/repo           <span class="c"># dry run: lists what would be removed</span>

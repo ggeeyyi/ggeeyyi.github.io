@@ -38,25 +38,25 @@
 </thead>
 <tbody>
 <tr>
-<td>Freeze checks</td>
+<td>Freeze contract</td>
 <td>One test designer for each capability, at once</td>
-<td>The same, and more knock-outs and checks run at a time</td>
+<td>The same, and more knock-outs and checks run at a time (streaming check freezing)</td>
 </tr>
 <tr>
 <td>Rewrite</td>
 <td>The capabilities of one dependency layer at once, up to four authors. A layer waits for the one it builds on</td>
-<td>Every layer at once, up to eight authors, each in a workspace of its own. Their code is merged before it is verified</td>
+<td>Every layer at once, up to eight authors, each in a workspace of its own. Their code is merged before it is verified (cross-layer authoring)</td>
 </tr>
 <tr>
 <td>Repair</td>
 <td>One author repairs the failures in turn</td>
-<td>Several authors repair separate failures at once, or try different fixes for one failure side by side. The best verified version is kept</td>
+<td>Several authors repair separate failures at once (split repair), or try different fixes for one failure side by side (speculative repair). The best verified version is kept, and the group counts as one repair</td>
 </tr>
 </tbody>
 </table></div>
 <p>The rules of acceptance do not change: parallel mode spends more agent tokens for less waiting, and relaxes no check.</p>
 <h2 id="two-jobs-pairon">Two jobs: <code>pair=on</code><a class="anchor" href="#two-jobs-pairon" aria-label="Link to this section">#</a></h2>
-<p>A run is one job unless you ask for two. With <code>pair=on</code> it is a pair, on the two sides of the firewall:</p>
+<p>A run is one job unless you ask for two. With <code>pair=on</code> it is a pair, on the two sides of the firewall, so that writing does not wait for the freeze:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -76,7 +76,7 @@
 </tbody>
 </table></div>
 <p>With a usable scheduler, the main job's checks run on a compute node while the draft job's authors write on this machine. With no scheduler installed, both jobs run on this machine.</p>
-<p>A pair is refused in four cases: a scheduler that is installed and cannot be used, Windows, selected capabilities whose checks declare GPUs on a machine without one, and a repository of which no second clone can be made. For checks that declare GPUs, the agent settles their capabilities as <code>untested=</code> says and submits the pair again. In the other three cases an attended run asks whether it should be one job, and an unattended run becomes one job and says why.</p>
+<p>A pair cannot be made on Windows, with a scheduler that is installed but cannot be used, or where no second clone of the repository can be made. An attended run then asks whether it should be one job, and an unattended run becomes one job and says why. Capabilities whose checks declare GPUs that this machine lacks are first settled as <code>untested=</code> says.</p>
 <p><code>pair=on</code> and <code>parallel=on</code> can be used together.</p>
 <h2 id="scheduler-settings">Scheduler settings<a class="anchor" href="#scheduler-settings" aria-label="Link to this section">#</a></h2>
 <p>On a machine without Slurm, everything runs where you started it. On one with Slurm, the agent finds the account, the partition and the QOS (quality of service) that the job's checks are submitted with. Name them yourself when it should not guess:</p>
@@ -84,7 +84,7 @@
 <p><code>gpu_partition=</code> and <code>gpu_qos=</code> name the partition and the QOS for the checks that need GPUs.</p>
 <p><i class="nz">nanolize</i> looks for <code>sbatch</code>, <code>squeue</code>, <code>scancel</code> and <code>sinfo</code> on the <code>PATH</code> of its server.</p>
 <h2 id="gpus">GPUs<a class="anchor" href="#gpus" aria-label="Link to this section">#</a></h2>
-<p>Checks that declare GPUs need a machine or a node that has them. A capability whose checks cannot run here is settled by <code>untested=</code>: kept as the original's code (the default), rewritten with no test behind it, or left out. See <a href="../../guides/keeping-code/">Keeping original code</a>.</p>
+<p>Checks that declare GPUs need a machine or a node that has them. A capability whose checks cannot run here is settled by <code>untested=</code>, see <a href="../../guides/keeping-code/">Keeping original code</a>.</p>
 <h2 id="storage">Storage<a class="anchor" href="#storage" aria-label="Link to this section">#</a></h2>
 <p>The run's state directory and the repository's Git directory need a filesystem with file locks, such as a local disk. On one without them, some network and container mounts for example, the run refuses to start and names the directory.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../guides/performance/"><span class="m">Previous</span><b>Performance acceptance</b></a><a class="next" href="../../guides/housekeeping/"><span class="m">Next</span><b>Stop, resume and reset</b></a></nav>

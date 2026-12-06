@@ -47,13 +47,12 @@
 </tr>
 </tbody>
 </table></div>
+<p>The technical report calls the selection the review page, and Detailed progress the run page.</p>
 <h2 id="open-it">Open it<a class="anchor" href="#open-it" aria-label="Link to this section">#</a></h2>
 <p>The page is served on this machine only, on <code>127.0.0.1</code>, and only for whoever opens the link the agent gives: the link carries the page's key. To view it from another machine, forward the port of your link:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>ssh -L PORT:127.0.0.1:PORT you@the-machine</code></pre></figure>
 <p><code>PORT</code> is the number after <code>127.0.0.1:</code> in the link.</p>
 <p>Add <code>--cn</code> to the invocation for a page in Chinese.</p>
-<p>A page stops by itself once its job has finished and nobody has viewed it for an hour. To serve it again, use the run's id, which the agent gives you together with the link:</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize run-dashboard-restart RUN_ID --state-root path/to/nanolize-runs/repo/state</code></pre></figure>
 <h2 id="overview">Overview<a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
 <p><a href="../../assets/run-overview.png"><img src="../../assets/run-overview.png" alt="The overview while a job rewrites: one star for each capability, in the color of its state" loading="lazy" /></a></p>
 <p>The overview draws the repository as a sky. Each star is a capability, and its color says how far it is:</p>
@@ -103,7 +102,7 @@
 <li><strong>Find a capability</strong> searches by name. <strong>Capability list</strong> shows everything as a table. <strong>3D | 2D</strong> lays the tree flat.</li>
 </ul>
 <h2 id="choose-the-scope">Choose the scope<a class="anchor" href="#choose-the-scope" aria-label="Link to this section">#</a></h2>
-<p>When the capability map is complete, the overview lays it out as a tree and waits for you:</p>
+<p>When the capability graph is complete, the overview lays it out as a tree and waits for you:</p>
 <p><a href="../../assets/select.png"><img src="../../assets/select.png" alt="The selection: a tree of capabilities with tick boxes, the presets, and Submit" loading="lazy" /></a></p>
 <div class="scroll"><table>
 <thead>
@@ -173,11 +172,11 @@
 </tr>
 <tr>
 <td>Progress</td>
-<td>Tokens and run time against the limits.</td>
+<td>The tokens used, and the run time against its limit.</td>
 </tr>
 <tr>
 <td>Stage detail</td>
-<td>The selected stage's records, and the function graph.</td>
+<td>The selected stage's records, and the function graph. Before Submit, stage 02 also lists what could be kept, with the <code>carry=</code> text to type, and the performance claims.</td>
 </tr>
 <tr>
 <td>Activity</td>
@@ -185,22 +184,21 @@
 </tr>
 </tbody>
 </table></div>
-<p>The picture is of a run with <code>parallel=on</code> and <code>pair=on</code>: it has a draft job, and eight authors write at once.</p>
+<p>The picture shows a run with <code>parallel=on</code> and <code>pair=on</code>, so it has two jobs, and eight authors write at once.</p>
 <p>The function graph is the capability tree with results on it. Under each capability stand its tests, each with its own result in every round. A capability is never shown as passed while one of its checks is unverified.</p>
 <p>After delivery, stage 06 shows the status, the local copy and <strong>Upload to GitHub</strong>. After a delivery with failures it lists every failing test.</p>
 <h2 id="report">Report<a class="anchor" href="#report" aria-label="Link to this section">#</a></h2>
-<p>Once a job has delivered, <strong>Open the report</strong> leads to its report: what was kept as the original's, the behavior checks and the code simplification, then the capability tree with each capability's size, checks and repairs. The data can be downloaded as JSON. See <a href="../../concepts/delivery/">What a run delivers</a>.</p>
+<p>Once a job has delivered, <strong>Open the report</strong> leads to its report, described in <a href="../../concepts/delivery/">What a run delivers</a>. The data can be downloaded as JSON.</p>
 <h2 id="in-a-terminal">In a terminal<a class="anchor" href="#in-a-terminal" aria-label="Link to this section">#</a></h2>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize run-watch --state-root path/to/nanolize-runs/repo/state</code></pre></figure>
 <p><code>run-watch</code> prints a stage bar and the agents' output as it comes. It only reads saved state.</p>
-<h2 id="replay-a-run">Replay a run<a class="anchor" href="#replay-a-run" aria-label="Link to this section">#</a></h2>
-<p>The trajectory tool records what a run did into one file, and makes one page of it with a timeline you can step through:</p>
-<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize trajectory record --state-root STATE --output run.json --site run.html --follow</code></pre></figure>
-<p>The repository also ships pages that replay real runs without a server: <code>docs/run-overview-demo.html</code> for the overview and <code>docs/run-page-demo.html</code> for the detailed page.</p>
+<h2 id="open-a-page-again">Open a page again<a class="anchor" href="#open-a-page-again" aria-label="Link to this section">#</a></h2>
+<p>A page stops by itself once its job has finished and nobody has viewed it for an hour. To serve it again, use the run's id, which the agent gives you together with the link:</p>
+<figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize run-dashboard-restart RUN_ID --state-root path/to/nanolize-runs/repo/state</code></pre></figure>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../concepts/delivery/"><span class="m">Previous</span><b>What a run delivers</b></a><a class="next" href="../../guides/unattended/"><span class="m">Next</span><b>Unattended runs</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
-<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#open-it">Open it</a><a href="#overview">Overview</a><a href="#choose-the-scope">Choose the scope</a><a href="#detailed-progress">Detailed progress</a><a href="#report">Report</a><a href="#in-a-terminal">In a terminal</a><a href="#replay-a-run">Replay a run</a></aside>
+<aside class="toc" aria-label="On this page"><p class="m">On this page</p><a href="#open-it">Open it</a><a href="#overview">Overview</a><a href="#choose-the-scope">Choose the scope</a><a href="#detailed-progress">Detailed progress</a><a href="#report">Report</a><a href="#in-a-terminal">In a terminal</a><a href="#open-a-page-again">Open a page again</a></aside>
 </div>
 <dialog class="search" id="search" aria-label="Search the documentation"><div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="text" inputmode="search" enterkeyhint="search" placeholder="Search the documentation" aria-label="Search" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="results"></div></dialog>
 </body>

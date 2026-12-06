@@ -48,7 +48,7 @@
 </tr>
 <tr>
 <td><code>bwrap</code> (bubblewrap)</td>
-<td>On Linux, for runs whose agents are Claude Code, Antigravity CLI or Pi. With it, every check also runs in a sandbox.</td>
+<td>Required on Linux when the job's agents are Claude Code, Antigravity CLI or Pi sessions. Where it is installed, every check also runs in a sandbox.</td>
 </tr>
 </tbody>
 </table></div>
@@ -62,18 +62,18 @@ ln -s ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
 nanolize --version          <span class="c"># 1.0</span></code></pre></figure>
 <aside class="aside note"><p class="aside-title">Note</p><p>Keep this environment where a job's agents can read it: not under <code>/tmp</code>, and not inside the repository you <i class="nz">nanolize</i> or its working folder.</p>
 </aside><h2 id="2-add-the-plugin">2. Add the plugin<a class="anchor" href="#2-add-the-plugin" aria-label="Link to this section">#</a></h2>
-<p>The plugin brings three skills (<code>nanolize</code>, <code>nanolize-run</code> and <code>simplify-code</code>) and the <i class="nz">nanolize</i> MCP server. Pick your agent:</p>
+<p>Pick your agent:</p>
 <div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Antigravity CLI</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Pi</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Other agents</button></div><div class="tabpanel" role="tabpanel"><p>The repository is its own plugin marketplace. A path to a clean clone works in place of the address.</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>claude plugin marketplace add https://github.com/NVlabs/nanolize.git
 claude plugin install nanolize@nanolize</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><p>The repository is its own plugin marketplace. A path to a clean clone works in place of the address.</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>codex plugin marketplace add https://github.com/NVlabs/nanolize.git
 codex plugin add nanolize@nanolize</code></pre></figure>
-</div><div class="tabpanel" role="tabpanel" hidden><p>The repository holds an Antigravity plugin (<code>.antigravity-plugin/plugin.json</code> and <code>mcp_config.json</code>). Validate and install it from the clone of step 1:</p>
+</div><div class="tabpanel" role="tabpanel" hidden><p>Validate and install the plugin from the clone of step 1:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>agy plugin validate ./nanolize
 agy plugin install ./nanolize</code></pre></figure>
 <p><code>agy plugin install</code> copies the whole folder and refuses links that lead out of it, so install from a clean clone, with no environment inside it.</p>
-</div><div class="tabpanel" role="tabpanel" hidden><p>The repository is a Pi package: its <code>package.json</code> names the skills and the extension <code>.pi/extensions/nanolize.ts</code>, which registers the <i class="nz">nanolize</i> MCP server with Pi. Install it from the clone of step 1:</p>
+</div><div class="tabpanel" role="tabpanel" hidden><p>The repository is a Pi package. Install it from the clone of step 1:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>pi install ./nanolize</code></pre></figure>
 <p>Pi loads a local package from its folder, so keep the clone. To try the package for one session without installing it, start Pi with <code>pi -e ./nanolize</code>. The extension needs a Pi that registers MCP servers itself (tested with Pi 1.6.0).</p>
 </div><div class="tabpanel" role="tabpanel" hidden><p>Any agent that speaks MCP can start the server itself. Point its MCP configuration at the installed command:</p>
@@ -120,43 +120,7 @@ claude mcp list           <span class="c"># plugin:nanolize:nanolize ... ✔ Con
 </tr>
 </tbody>
 </table></div>
-<p>The agents that do the rewrite are of the kind you started from, with these defaults. <code>agent=</code>, <code>model=</code> and <code>effort=</code> change them, see <a href="../../reference/options/">Options</a>.</p>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Started from</th>
-<th>The job's agents</th>
-<th>Default model</th>
-<th>Result branch</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code</td>
-<td>Claude Code sessions</td>
-<td><code>claude-fable-5-2</code></td>
-<td><code>claude/nanolize-&lt;job id&gt;</code></td>
-</tr>
-<tr>
-<td>Codex</td>
-<td>Codex sessions</td>
-<td>Your Codex default</td>
-<td><code>codex/nanolize-&lt;job id&gt;</code></td>
-</tr>
-<tr>
-<td>Antigravity CLI</td>
-<td>Headless <code>agy</code> sessions</td>
-<td><code>gemini-4-hydrogen</code></td>
-<td><code>agy/nanolize-&lt;job id&gt;</code></td>
-</tr>
-<tr>
-<td>Pi</td>
-<td>Headless Pi sessions</td>
-<td>Your Pi default</td>
-<td><code>pi/nanolize-&lt;job id&gt;</code></td>
-</tr>
-</tbody>
-</table></div>
+<p>The agents that do the rewrite are of the same kind as the agent you start from. <code>agent=</code>, <code>model=</code> and <code>effort=</code> change that, see <a href="../../reference/options/">Options</a>.</p>
 <h2 id="update-or-remove">Update or remove<a class="anchor" href="#update-or-remove" aria-label="Link to this section">#</a></h2>
 <p>After a newer <i class="nz">nanolize</i> is published, update the clone and install the runtime again, then refresh the plugin:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>git -C nanolize pull
@@ -187,8 +151,9 @@ claude mcp list           <span class="c"># plugin:nanolize:nanolize ... ✔ Con
 </tr>
 </tbody>
 </table></div>
+<p>To remove <i class="nz">nanolize</i> itself, delete <code>~/.local/share/nanolize</code>, the link <code>~/.local/bin/nanolize</code> and the cache <code>~/.cache/nanolize</code>.</p>
 <h2 id="what-a-first-run-downloads">What a first run downloads<a class="anchor" href="#what-a-first-run-downloads" aria-label="Link to this section">#</a></h2>
-<p>Sizes are counted with a tokenizer whose vocabulary ships with <i class="nz">nanolize</i>, so measuring downloads nothing. For itself, <i class="nz">nanolize</i> fetches one tool on the first run, <a href="https://github.com/colbymchenry/codegraph" target="_blank" rel="noopener">codegraph</a>, into <i class="nz">nanolize</i>'s own cache (<code>~/.cache/nanolize/tools/</code>) to build a structure index of the code. Nothing is added to your <code>PATH</code> or to the repository. The repository's own dependencies are installed into the run's test environment, which may use the network.</p>
+<p>The first run fetches one tool for <i class="nz">nanolize</i> itself, <a href="https://github.com/colbymchenry/codegraph" target="_blank" rel="noopener">codegraph</a>, into <i class="nz">nanolize</i>'s own cache (<code>~/.cache/nanolize/tools/</code>) to build a structure index of the code. Nothing is added to your <code>PATH</code> or to the repository. The repository's own dependencies are installed into the run's test environment, which may use the network.</p>
 <p>Next: the <a href="../../getting-started/quick-start/">quick start</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="next" href="../../getting-started/quick-start/"><span class="m">Next</span><b>Quick start</b></a></nav>
 </article>

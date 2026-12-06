@@ -25,15 +25,15 @@
 <aside class="side" id="side"><nav aria-label="Pages"><h2 class="m">Start here</h2><a href="../../getting-started/installation/">Installation</a><a href="../../getting-started/quick-start/" aria-current=page>Quick start</a><a href="../../getting-started/examples/">Examples</a><h2 class="m">How it works</h2><a href="../../concepts/overview/">How a run works</a><a href="../../concepts/scope/">Capabilities and scope</a><a href="../../concepts/verification/">Checks and verification</a><a href="../../concepts/delivery/">What a run delivers</a><h2 class="m">Guides</h2><a href="../../guides/run-page/">The run pages</a><a href="../../guides/unattended/">Unattended runs</a><a href="../../guides/keeping-code/">Keeping original code</a><a href="../../guides/performance/">Performance acceptance</a><a href="../../guides/clusters/">Parallel runs and clusters</a><a href="../../guides/housekeeping/">Stop, resume and reset</a><h2 class="m">Reference</h2><a href="../../reference/options/">Options</a><a href="../../reference/cli/">Command line</a><a href="../../reference/files/">Files and branches</a><a href="../../reference/documents/">More documents</a><h2 class="m">Project</h2><a href="../../project/contributing/">Contributing</a><a href="../../project/faq/">FAQ</a><div class="ext"><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></div></nav></aside>
 <main class="doc" id="main"><article>
 <p class="crumb m">Start here</p><h1>Quick start</h1><p class="lede"><i class="nz">nanolize</i> a repository from a conversation with your coding agent, and read what it delivers.</p><div class="prose"><p>This page takes one repository through a whole run. The agent maps what the code can do, you choose what to keep, and a background job rewrites it and checks it against the original.</p>
-<p>Before you start, <a href="../../getting-started/installation/">install the runtime and the plugin</a>.</p>
+<p>Before you start, <a href="../../getting-started/installation/">install <i class="nz">nanolize</i> and the plugin</a>.</p>
 <h2 id="1-nanolize-your-repo-in-one-line">1. <i class="nz">nanolize</i> your repo in one line<a class="anchor" href="#1-nanolize-your-repo-in-one-line" aria-label="Link to this section">#</a></h2>
-<p>Start a conversation with your agent next to the repository, and name its folder:</p>
+<p>Start a conversation with your agent next to the repository, in its parent folder for example, and name the repository's folder:</p>
 <div class="tabs"><div class="tablist" role="tablist"><button type="button" role="tab" aria-selected="true">Claude Code</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Codex</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Antigravity CLI</button><button type="button" role="tab" aria-selected="false" tabindex=-1>Pi</button></div><div class="tabpanel" role="tabpanel"><figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>/nanolize:nanolize path/to/repo</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>$nanolize path/to/repo</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>/nanolize path/to/repo</code></pre></figure>
 </div><div class="tabpanel" role="tabpanel" hidden><figure class="code" data-lang="text"><div class="bar"><span class="m">Conversation</span><button type="button" class="copy">copy</button></div><pre><code>/skill:nanolize path/to/repo</code></pre></figure>
 </div></div><p>The folder must be a Git checkout with nothing uncommitted. A repository without tests is fine: the job designs its tests.</p>
-<p>Naming the folder authorizes this run to install the repository's runtime and test dependencies into an environment outside the repository, to execute its checks, and to start the agents that do the rewrite. It commits nothing on your branch: what a run has to commit goes to a branch of its own, <code>nanolize/input-&lt;id&gt;</code>.</p>
+<p>Naming the folder lets this run install the repository's dependencies into <code>nanolize-runs/&lt;repo&gt;/</code> beside the repository, execute its checks, and start the agents that do the rewrite. Your checkout and your branch are not changed: what a run has to commit goes to a branch of its own, <code>nanolize/input-&lt;id&gt;</code>.</p>
 <h2 id="2-choose-what-to-keep">2. Choose what to keep<a class="anchor" href="#2-choose-what-to-keep" aria-label="Link to this section">#</a></h2>
 <p>The agent gives you a link to a local page. First the agent maps what the repository can do, and the page says which step it is at. When the map is complete, the page lays it out as a tree with a tick box on every capability:</p>
 <p><a href="../../assets/select.png"><img src="../../assets/select.png" alt="The selection: a tree of capabilities with tick boxes, the presets, and Submit" loading="lazy" /></a></p>
@@ -44,9 +44,9 @@
 <li>The bar shows how much of the code your selection keeps.</li>
 </ul>
 <p>Press <strong>Submit &amp; start</strong>. There is no second confirmation.</p>
-<aside class="aside note"><p class="aside-title">Note</p><p>The page is served on this machine only, on <code>127.0.0.1</code>. To watch from another machine, forward its port.</p>
+<aside class="aside note"><p class="aside-title">Note</p><p>The page is served on this machine only, on <code>127.0.0.1</code>. To watch from another machine, forward its port: see <a href="../../guides/run-page/">The run pages</a>.</p>
 </aside><h2 id="3-follow-the-job">3. Follow the job<a class="anchor" href="#3-follow-the-job" aria-label="Link to this section">#</a></h2>
-<p>From here a background job does the work. The page now draws the repository as a sky, with one star for each capability, and each star lights up as the job gets to it:</p>
+<p>From here a background job does the work, and the agent in your conversation follows it. The page now draws the repository as a sky, with one star for each capability, and each star lights up as the job gets to it:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -84,6 +84,7 @@
 <p>Nothing is uploaded unless you ask for it. <strong>Upload to GitHub</strong> on the detailed page creates a private repository from the local copy.</p>
 <p><a href="../../concepts/delivery/">What a run delivers</a> explains the three statuses a delivery can have.</p>
 <h2 id="5-stop-what-is-left-running">5. Stop what is left running<a class="anchor" href="#5-stop-what-is-left-running" aria-label="Link to this section">#</a></h2>
+<p>A run page stops by itself an hour after its job has finished and its last visitor has left. To end everything at once:</p>
 <figure class="code" data-lang="bash"><div class="bar"><span class="m">Terminal</span><button type="button" class="copy">copy</button></div><pre><code>nanolize stop --dry-run    <span class="c"># list run pages, review services and running jobs</span>
 nanolize stop              <span class="c"># stop them</span></code></pre></figure>
 <aside class="aside caution"><p class="aside-title">Caution</p><p><code>nanolize stop</code> acts on the whole machine: a job that another run still has going is cancelled too. List first with <code>--dry-run</code>.</p>

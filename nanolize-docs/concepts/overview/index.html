@@ -58,7 +58,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The agent in your conversation is the host agent. It reads the original to map its capabilities, and for that reason it never becomes the author. The author is always a fresh agent with a new context.</p>
+<p>The agent in your conversation is the host agent. It maps the capabilities and starts the job, in which the four roles work. It has read the original, so it never becomes the author: the author is always a fresh agent with a new context.</p>
 <h2 id="the-firewall">The firewall<a class="anchor" href="#the-firewall" aria-label="Link to this section">#</a></h2>
 <p>Writing code against tests that the writer can see invites shortcuts: fitting the code to the test cases, weakening a check, copying the original. <i class="nz">nanolize</i> keeps writing and checking on two sides of a firewall:</p>
 <ul>
@@ -82,7 +82,7 @@
 <td>01</td>
 <td>Discover</td>
 <td>Host agent</td>
-<td>A map of the repository's capabilities and checks, and a test environment</td>
+<td>A map of the repository's capabilities and checks, the behavioral specification, and a test environment</td>
 </tr>
 <tr>
 <td>02</td>
@@ -100,13 +100,13 @@
 <td>04</td>
 <td>Rewrite</td>
 <td>Job</td>
-<td>A first nano implementation</td>
+<td>A first nano implementation, written from the specification</td>
 </tr>
 <tr>
 <td>05</td>
 <td>Verify &amp; repair</td>
 <td>Job</td>
-<td>Every retained check compared with the original</td>
+<td>Every frozen check compared with the original</td>
 </tr>
 <tr>
 <td>06</td>
@@ -117,19 +117,18 @@
 </tbody>
 </table></div>
 <p>You act once, at stage 02. Everything after <strong>Submit &amp; start</strong> runs in a background job.</p>
-<p>A check that fails in stage 05 goes back to the author as a short summary of the failure, without the test. The author repairs the code, and every check runs again.</p>
+<p>The technical report counts five stages: it does not number Discover, and calls the others Select target, Freeze checks, Rewrite, Verify and Deliver.</p>
 <h2 id="a-flexible-pipeline">A flexible pipeline<a class="anchor" href="#a-flexible-pipeline" aria-label="Link to this section">#</a></h2>
 <p>There is no script to follow. Routine steps advance in a default order. At each decision the controller reads the state of the run and calls whichever of its forty tools the repository needs next: run a part of the checks, go back to an earlier version, merge two versions, or try several repairs side by side. Each tool checks its own prerequisites, so a required step cannot be skipped.</p>
-<p>The <a href="../../guides/run-page/">run page</a> therefore draws the path the run took, with a new row each time it goes back to an earlier stage.</p>
-<p>Work that does not depend on other work runs at the same time: the test designers, the knock-outs of the freeze, and the authors of capabilities that do not build on each other. Two options add more, see <a href="../../guides/clusters/">Parallel runs and clusters</a>.</p>
+<p>Work that does not depend on other work runs at the same time: the test designers, the checks of the freeze stage, and the authors of capabilities that do not build on each other. By default one job freezes the checks and then rewrites. With <code>pair=on</code> the two stages run at the same time on the two sides of the firewall, as the technical report draws them. See <a href="../../guides/clusters/">Parallel runs and clusters</a>.</p>
 <h2 id="what-never-changes">What never changes<a class="anchor" href="#what-never-changes" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>Functionality comes before compression.</strong> A repair may make the code grow. Once every check passes, the checked code is kept, and work for size alone stops.</li>
-<li><strong>The scope is fixed at Submit.</strong> A missed size target never removes a capability. Only an option you set yourself, <code>untested=drop</code>, can leave one out.</li>
-<li><strong>Checks are frozen on the original.</strong> Tests, expected results and the selection cannot be changed to get a pass.</li>
-<li><strong>Unrun is not passed.</strong> A check that did not run, or whose result is inconclusive, stays a gap and is reported as one.</li>
-<li><strong>Only tested code is delivered.</strong> A pass belongs to the exact files that were tested. Any later edit needs a full check again.</li>
-<li><strong>The size is measured, not promised.</strong> The target is half of the original's source and configuration tokens, counted with one pinned tokenizer for both versions. It is advisory.</li>
+<li><strong>Functionality comes before compression.</strong> A repair may make the code grow. Once every check passes, that code is delivered: the job does not go on shrinking it.</li>
+<li><strong>The scope is fixed at Submit.</strong> A missed size target never removes a capability.</li>
+<li><strong>Checks are frozen on the original.</strong> Nothing can change them to get a pass.</li>
+<li><strong>Unrun is not passed.</strong> A check that did not run stays a gap, and is reported as one.</li>
+<li><strong>Only tested code is delivered.</strong> Any later edit needs a full check again.</li>
+<li><strong>The size is measured, not promised.</strong> The target, half of the original's tokens, is advisory.</li>
 </ul>
 <p>Read on: <a href="../../concepts/scope/">Capabilities and scope</a>, <a href="../../concepts/verification/">Checks and verification</a>, <a href="../../concepts/delivery/">What a run delivers</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../getting-started/examples/"><span class="m">Previous</span><b>Examples</b></a><a class="next" href="../../concepts/scope/"><span class="m">Next</span><b>Capabilities and scope</b></a></nav>

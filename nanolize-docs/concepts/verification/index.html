@@ -28,18 +28,19 @@
 <h2 id="1-freeze-the-checks">1. Freeze the checks<a class="anchor" href="#1-freeze-the-checks" aria-label="Link to this section">#</a></h2>
 <p>Existing tests are rarely enough for a rewrite: some are flaky, some capabilities have none, and some tests reach into internals that new code will not have. So the job works on the tests first, on the original:</p>
 <ol>
+<li><strong>Keep what tests public behavior.</strong> Tests that reach into internals are left out. What they test through the public interface is recovered into new test files.</li>
 <li><strong>Record the baseline.</strong> The original's checks for the selected capabilities are run, more than once. A check that fails on the original, or that does not give the same result each time, cannot be a criterion.</li>
 <li><strong>Knock out each capability.</strong> Every selected leaf is switched off in a copy of the original, and its checks run again. A test is valid when it notices that its capability was broken.</li>
 <li><strong>Design the missing tests.</strong> Where a knock-out goes unnoticed, a test designer writes tests against the public interface. Their expected results are captured on the original. A new test is accepted only when it is stable and catches the knock-out.</li>
-<li><strong>Seal the contract.</strong> From here on the tests, the expected results and the selection do not change.</li>
+<li><strong>Seal the contract.</strong> The tests, the expected results and the selection together are the contract. From here on they do not change.</li>
 </ol>
 <p>A leaf that still has no valid test is settled by <code>untested=</code>. By default it stays as the original's code. See <a href="../../guides/keeping-code/">Keeping original code</a>.</p>
 <h2 id="2-write-apart-from-the-tests">2. Write, apart from the tests<a class="anchor" href="#2-write-apart-from-the-tests" aria-label="Link to this section">#</a></h2>
-<p>The author starts with a new context and an empty workspace. It receives the <a href="../../concepts/scope/">behavioral specification</a> of what was selected. It can also read, but not change, the original's source of the capabilities it works on.</p>
+<p>The author starts with a new context and an empty workspace. It receives the <a href="../../concepts/scope/">behavioral specification</a> of what was selected. It can also read, but not change, the original's source of the capabilities it works on and of those they depend on.</p>
 <p>It never receives a test or the original's Git history.</p>
-<p>The author writes its own code and copies none. What it writes is compared with the original function by function, and the report says how much of the delivered code repeats the original.</p>
+<p>The author writes its own code and copies none. It shares repeated logic, keeps public signatures, error messages and the strings the program reads at run time, and leaves out comments and docstrings that the code can do without. What it writes is compared with the original function by function, and the report says how much of the delivered code repeats the original.</p>
 <h2 id="3-compare-with-the-original">3. Compare with the original<a class="anchor" href="#3-compare-with-the-original" aria-label="Link to this section">#</a></h2>
-<p>The verifier runs the frozen checks on the nano code and compares them with the baseline. It is plain code, not a model.</p>
+<p>The verifier runs the frozen checks on the nano code and compares them with the baseline.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -70,14 +71,15 @@
 </tr>
 </tbody>
 </table></div>
+<p>For a Python package, the verifier also installs the nano code into a fresh environment.</p>
 <h2 id="4-repair">4. Repair<a class="anchor" href="#4-repair" aria-label="Link to this section">#</a></h2>
-<p>A regression goes back to the author as a short summary of the failure: which capability and check, the kind of error, where the new code failed, and what the failed assertion compared. The test itself stays hidden. The author repairs the code in place, and the code may grow. The verifier first runs the failed checks and the ones related to them. Once those pass, it runs every retained check again.</p>
+<p>A regression goes back to the author as a short summary of the failure: which capability and check, the kind of error, where the new code failed, and what the failed assertion compared. The test itself stays hidden. The author repairs the code in place, and the code may grow. The verifier first runs the failed checks and the ones related to them. Once those pass, it runs every frozen check again.</p>
 <p>Repair stops when every check passes, or at one of these limits:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
 <th>Limit</th>
-<th>Default</th>
+<th>Value</th>
 </tr>
 </thead>
 <tbody>
@@ -95,6 +97,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>There is no token limit by default: a job uses the account that your agent is logged in with.</p>
 <p>When repair stops early, the version with the fewest failures is restored, verified in full once more, and delivered with its failures listed. See <a href="../../concepts/delivery/">What a run delivers</a>.</p>
 <h3 id="time-limits">Time limits<a class="anchor" href="#time-limits" aria-label="Link to this section">#</a></h3>
 <p>A job's two time limits follow the original's source and configuration tokens:</p>
@@ -144,7 +147,7 @@
 </tr>
 <tr>
 <td>Fake a result</td>
-<td>With bubblewrap installed, checks run in a sandbox: no network by default, and no sight of the original checkout or the job's state. Every pytest run also carries two hidden cases of the verifier's own, one that must pass and one that must fail. A run that reports the failing one as passed is rejected.</td>
+<td>With bubblewrap installed, checks run in a sandbox: no network by default, and no sight of the original checkout or the job's state. Every pytest run also carries two hidden cases of the verifier's own (sentinel tests), and a run that reports them wrongly is rejected.</td>
 </tr>
 <tr>
 <td>Deliver untested edits</td>

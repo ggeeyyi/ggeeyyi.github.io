@@ -30,40 +30,11 @@
 ├── repo/                               your checkout: untouched
 ├── nanolize-runs/
 │   └── repo/                           the run&#x27;s working folder
-│       ├── state/                      run state, reviews, jobs, worktrees
-│       ├── notes/                      the capability map and working files
-│       └── test-env/                   the environment the checks run in
-└── repo-nanolized-20261109-031500/     the delivered code, after a delivery</code></pre></figure>
-<div class="scroll"><table>
-<thead>
-<tr>
-<th>Folder</th>
-<th>Holds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>nanolize-runs/&lt;repo&gt;/state/</code></td>
-<td>The run's private state. Pass it as <code>--state-root</code> to the commands that act on a run</td>
-</tr>
-<tr>
-<td><code>nanolize-runs/&lt;repo&gt;/notes/</code></td>
-<td>The capability map, plans and other working files of the host agent</td>
-</tr>
-<tr>
-<td><code>nanolize-runs/&lt;repo&gt;/test-env/</code></td>
-<td>A fresh environment with the repository's runtime and test dependencies. The repository itself is not installed into it, so checks import the checkout</td>
-</tr>
-<tr>
-<td><code>nanolize-runs/&lt;repo&gt;/issues.md</code></td>
-<td>In an unattended run, every error the agent worked round</td>
-</tr>
-<tr>
-<td><code>&lt;repo&gt;-nanolized-&lt;YYYYmmdd-HHMMSS&gt;/</code></td>
-<td>The local copy of a delivery: a standalone repository of one commit</td>
-</tr>
-</tbody>
-</table></div>
+│       ├── state/                      run state: pass it as --state-root
+│       ├── notes/                      the capability graph and working files
+│       ├── test-env/                   the environment the checks run in
+│       └── issues.md                   unattended runs: every error worked round
+└── repo-nanolized-20261109-031500/     the delivered code, as a repository of one commit</code></pre></figure>
 <p>A later run of the same repository works in <code>nanolize-runs/&lt;repo&gt;-2/</code>, then <code>-3/</code> and so on, so earlier runs are kept.</p>
 <h2 id="in-the-repositorys-git">In the repository's Git<a class="anchor" href="#in-the-repositorys-git" aria-label="Link to this section">#</a></h2>
 <div class="scroll"><table>
@@ -105,7 +76,7 @@
 </tbody>
 </table></div>
 <h2 id="remove-it">Remove it<a class="anchor" href="#remove-it" aria-label="Link to this section">#</a></h2>
-<p><code>nanolize reset path/to/repo</code> lists what it would remove. With <code>--yes</code> it removes the working folder, the jobs' worktrees and the branches above. The delivered local copies and the cache in your home directory stay. See <a href="../../guides/housekeeping/">Stop, resume and reset</a>.</p>
+<p><code>nanolize reset path/to/repo --yes</code> removes the working folder, the jobs' worktrees and the branches above. The local copies and the cache in your home directory stay. See <a href="../../guides/housekeeping/">Stop, resume and reset</a>.</p>
 </div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../reference/cli/"><span class="m">Previous</span><b>Command line</b></a><a class="next" href="../../reference/documents/"><span class="m">Next</span><b>More documents</b></a></nav>
 </article>
 <footer class="foot"><span><i class="nz">nanolize</i> is released under the Apache 2.0 license.</span><a href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener">Project page</a><a href="https://github.com/NVlabs/nanolize" target="_blank" rel="noopener">GitHub</a></footer></main>
