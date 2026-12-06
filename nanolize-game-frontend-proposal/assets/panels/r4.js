@@ -144,11 +144,11 @@
       const c = v.counts, fly = M.rows.find(r => r.flight);
       const it = (label, kids, tip) => h('span.p-r4-ct', { title: tip || null }, [h('span.ng-label', label)].concat(kids));
       return h('div.p-r4-counts', K(
-        it('Expectations', [h('b', NG.num(v.expectations))]),
-        it('Rules cited', [h('b', String(c.rules.cited)), h('span', '/ ' + c.rules.total), h('span.p-r4-quiet', '· ' + c.rules.waived + ' waived')], 'Rules an expectation names. Waived: ' + NG.rec.waived.join(', ')),
-        it('Rounds', K(h('b', String(c.rounds)), fly && h('span.p-r4-fly', [h('i.ng-dot.s-active'), 'round ' + fly.n + (fly.working ? ' at work' : ' in triage')]))),
-        c.newByRound.length > 0 && it('New P0/P1', [h('span.p-r4-seq', c.newByRound.map(n => h('b' + (n === 0 ? '.is-zero' : ''), String(n))))], 'New issues that could change ' + (NG.gv && NG.gv.words ? NG.gv.words().what : 'the result') + ', round by round'),
-        it('Clean', [h('span.p-r4-two', [0, 1].map(k => h('i.ng-sq.' + (k < c.clean ? 's-done' : 's-pending')))), h('b' + (c.clean === 2 ? '.is-zero' : ''), c.clean + ' / 2')], 'The stop rule: two rounds in a row with no new P0 or P1')));
+        it('Expected results · expectations', [h('b', NG.num(v.expectations))], 'What must happen in the game, written down by a verifier before anyone plays it'),
+        it('Rules a test cites', [h('b', String(c.rules.cited)), h('span', '/ ' + c.rules.total), h('span.p-r4-quiet', '· ' + c.rules.waived + ' not tested, reason given')], 'Rules that an expected result (an expectation) names. Left without a test on purpose (waived): ' + NG.rec.waived.join(', ')),
+        it('Rounds', K(h('b', String(c.rounds)), fly && h('span.p-r4-fly', [h('i.ng-dot.s-active'), 'round ' + fly.n + (fly.working ? ' at work' : ' being sorted')]))),
+        c.newByRound.length > 0 && it('New serious issues · P0, P1', [h('span.p-r4-seq', c.newByRound.map(n => h('b' + (n === 0 ? '.is-zero' : ''), String(n))))], 'New issues that could change ' + NG.what() + ', round by round (priorities P0 and P1; P2 is minor)'),
+        it('Clean rounds', [h('span.p-r4-two', [0, 1].map(k => h('i.ng-sq.' + (k < c.clean ? 's-done' : 's-pending')))), h('b' + (c.clean === 2 ? '.is-zero' : ''), c.clean + ' / 2')], 'The stop rule: two rounds in a row with no new P0 or P1')));
     }
 
     /* ----- the lap table ----- */
@@ -178,7 +178,7 @@
       }
       const cnt = h('div.p-r4-count');
       if (r.list) cnt.append(h('span.p-r4-quiet', 'no round file'));
-      else if (r.flight) cnt.append(h('span.p-r4-fly', [h('i.ng-dot.s-active'), r.working ? 'at work' : 'triage']));
+      else if (r.flight) cnt.append(h('span.p-r4-fly', [h('i.ng-dot.s-active'), r.working ? 'at work' : 'being sorted']));
       else if (r.count === 0) cnt.append(h('b.is-zero', '0'), h('i.p-r4-ring'));
       else { const bar = h('span.p-r4-bar'); for (let k = 0; k < r.count; k++) bar.append(h('i')); cnt.append(h('b', String(r.count)), bar); }
       if (r.faults.length) cnt.append(h('span.p-r4-fault', { title: r.faults.join(', ') + ': triaged as an expectation fault, so the lead does not count it' }, '+' + r.faults.length + ' expectation fault' + (r.faults.length > 1 ? 's' : '')));
@@ -189,10 +189,10 @@
     }
     function key() {
       const mk = c => h('i.p-r4-mk' + c), top = h('ul.ng-key'), ul = h('ul.ng-key');
-      if (st.group === 'session') { ['verifier', 'player', 'auditor'].forEach(r => { if (M.S.some(s => s.role === r)) top.append(li([h('i.p-r4-let', LET[r]), r])); });
-        [['s-active', 'at work'], ['s-done', 'ended'], ['s-failed', 'failed']].forEach(([c, w]) => { if (present.has(c)) top.append(li([h('i.ng-dot.' + c), w])); }); }
-      ['P0', 'P1', 'P2'].forEach(p => { if (present.has(p)) ul.append(li([mk('.is-' + p.toLowerCase()), p])); });
-      [['reported', 'reported'], ['expectation', 'expectation fault'], ['open', 'open'], ['reopened', 'reopened'], ['fixed', 'fixed'], ['verified', 're-tested']].forEach(([s, w]) => {
+      if (st.group === 'session') [['s-active', 'session at work'], ['s-done', 'session ended'], ['s-failed', 'session failed']].forEach(([c, w]) => { if (present.has(c)) top.append(li([h('i.ng-dot.' + c), w])); });      // the roles' letters stand in the head, beside their first use
+      ['P0', 'P1', 'P2'].forEach(p => { if (present.has(p)) ul.append(li([mk('.is-' + p.toLowerCase()), p + (p === 'P2' ? ': minor' : p === 'P1' ? ': serious' : ': the most serious')])); });
+      if (present.has('P0') || present.has('P1')) ul.append(li('P0 and P1 could change ' + NG.what()));
+      [['reported', 'reported, not sorted yet'], ['expectation', 'expectation fault: the expected result was wrong, not the game'], ['open', 'open'], ['reopened', 'reopened'], ['fixed', 'fixed'], ['verified', 're-tested']].forEach(([s, w]) => {
         if (present.has(s) && !(s === 'reopened' && present.has('open'))) ul.append(li([mk('.is-p1' + ST[s].c), s === 'open' && present.has('reopened') ? 'open, reopened' : w])); });
       if (present.has('retest')) ul.append(li([h('i.p-r4-tick'), 're-test passed']));
       if (M.rows.some(r => r.file)) ul.append(li([h('i.p-r4-bkey'), 'stop rule: two clean rounds in a row']));
@@ -200,11 +200,11 @@
     }
     function lapTable() {
       const box = h('div.p-r4-lap'), main = st.group === 'session' ? 'Sessions · what each found' : st.group === 'rule' ? 'Found, by rule' : 'Found, by triage';
-      box.append(h('div.p-r4-round.p-r4-head', [h('div.p-r4-row', [h('span.ng-label', 'Round'), h('span.ng-label', main), h('span.ng-label', 'Re-tested'), h('span.ng-label', 'New P0/P1')]), h('span.ng-label.p-r4-bkh', 'Clean')]));
+      box.append(h('div.p-r4-round.p-r4-head', [h('div.p-r4-row', [h('span.ng-label', 'Round'), h('span.ng-label', main), h('span.ng-label', 'Re-tested'), h('span.ng-label', { title: 'new issues that could change ' + NG.what() + ' (priorities P0 and P1)' }, 'New P0, P1')]), h('span.ng-label.p-r4-bkh', 'Clean')]));
       if (!M.rows.length) box.append(h('p.ng-note.p-r4-hint', 'No role session has started yet.'));
       M.rows.forEach((r, i) => {
         const prev = M.rows[i - 1];
-        if (prev && prev.lap.n !== r.lap.n) box.append(h('div.p-r4-round.is-sep', [h('div.p-r4-sep', [h('b', 'Lap ' + r.lap.n), h('span.ng-back', '↩ ' + r.lap.reason), h('span.p-r4-quiet', NG.clock(r.lap.t))]),
+        if (prev && prev.lap.n !== r.lap.n) box.append(h('div.p-r4-round.is-sep', [h('div.p-r4-sep' + (r.lap.kind === 'refreeze' ? '' : '.is-you'), [h('b', 'Lap ' + r.lap.n), h('span.ng-back' + (r.lap.kind === 'refreeze' ? '' : '.is-you'), '↩ ' + r.lap.reason), h('span.p-r4-quiet', NG.clock(r.lap.t))]),
           h('i.p-r4-bk' + (prev.bk === 'first' && r.bk === 'last' ? '.is-through' : ''))]));
         box.append(roundRow(r));
       });
@@ -242,8 +242,8 @@
     /* ----- the freeze strip: the threshold's six conditions, who vouches for each, and the freezes ----- */
     function freezeStrip() {
       const c = v.counts, rep = [...v.rounds].reverse().find(r => r.report), out = h('div.p-r4-freeze');
-      out.append(h('div.ng-sub', [h('span.ng-label', 'Freeze threshold'),
-        h('span.ng-proposed', { title: 'verify/threshold.json: for each condition no program checks, done and its evidence; and a copy of verify/report.json in each rounds/N.json' }, 'needs a new record')]));
+      out.append(h('div.ng-sub', [h('span.ng-label', 'What must hold before the kernel is frozen · the freeze threshold'),
+        h('span.ng-proposed', { tabindex: '0', title: 'This block reads records nanogame does not write yet: verify/threshold.json (for each condition no program checks, done and its evidence) and a copy of verify/report.json in each rounds/N.json' }, 'needs a new record')]));
       const cells = h('div.p-r4-th');
       (D.threshold || []).forEach(th => {
         let met = false, val = null, tip = null; const gate = th.by === 'gate';
@@ -252,8 +252,8 @@
         else if (th.id === 'cover') { met = c.rules.cited + c.rules.waived >= c.rules.total; val = c.rules.cited + ' / ' + c.rules.total + ' cited · ' + c.rules.waived + ' waived'; }
         else if (th.id === 'clean') { met = c.clean >= 2; val = c.clean + ' / 2'; }
         const ev = th.session && M.byId[th.session] && M.byId[th.session].t1 !== null ? M.byId[th.session] : null;
-        cells.append(h('div.p-r4-cond' + (gate ? (met ? '.is-met' : '') : '.is-ledger'), { title: th.note || tip || (gate ? 'The gate checks this when the lead tags r4' : 'No program checks this: it stands in the ledger') }, K(
-          h('span.p-r4-vouch', K(h('span.ng-by' + (gate ? '.is-solid' : ''), th.by), th.also && h('span.ng-by', th.also), gate && h('i.ng-dot.ng-end.' + (met ? 's-done' : 's-pending')))),
+        cells.append(h('div.p-r4-cond' + (gate ? (met ? '.is-met' : '') : '.is-ledger'), { title: th.note || tip || (gate ? 'The check at the end of this step (gate r4) looks at this when the lead tags r4' : 'No program checks this: it stands in the ledger') }, K(
+          h('span.p-r4-vouch', K(h('span.ng-by' + (gate ? '.is-solid' : ''), { title: gate ? 'the check at the end of this step (gate r4) vouches for it' : 'who vouches for it: ' + th.by }, gate ? 'check' : th.by), th.also && h('span.ng-by', th.also), gate && h('i.ng-dot.ng-end.' + (met ? 's-done' : 's-pending')))),
           h('span.p-r4-cl', th.label), val && h('span.p-r4-cv', val),
           ev && h('button.ng-text-button.p-r4-cv', { type: 'button', 'data-k': 'ev:' + ev.id, onclick: () => { st.tab = 'rounds'; st.open = { kind: 'session', id: ev.id, row: ev.row }; ctx.redraw(); } }, ev.id))));
       });
@@ -278,9 +278,11 @@
     const rounds = st.tab === 'rounds', starts = NG.events('role_start', -1, v.t).filter(e => M.byId[e.id]), enforced = starts.every(e => e.sandbox === 'bwrap');
     const act = document.activeElement, keep = act && root.contains(act) && act.getAttribute ? act.getAttribute('data-k') : null;
     const body = rounds ? lapTable() : sight();
-    const head = h('div.ng-sub.p-r4-sub', K(h('span.ng-label', rounds ? 'Rounds' : 'What a session can see'),
+    const roles = ['verifier', 'player', 'auditor'].filter(r => M.S.some(s => s.role === r));
+    const head = h('div.ng-sub.p-r4-sub', K(h('span.ng-label', rounds ? 'Rounds of checks · self-verification' : 'What a session can see'),
+      rounds && roles.length > 0 && h('span.p-r4-roles', { title: 'the independent sessions (roles) the lead starts; none of them sees what the lead sees' }, roles.map(r => h('span', [h('i.p-r4-let', LET[r]), r]))),
       rounds && seg([['session', 'by session'], ['rule', 'by rule'], ['triage', 'by triage']], st.group, g => { st.group = g; ctx.redraw(); }, '.p-r4-group'),
-      rounds && h('span.ng-proposed', { title: 'Four more keys on each issue of verify/rounds/N.json: title, rule, element, and its id in the role’s own issues.json' }, 'needs a new record'),
+      rounds && h('span.ng-proposed', { tabindex: '0', title: 'This block reads a record nanogame does not write yet: four more keys on each issue of verify/rounds/N.json (title, rule, element, and its id in the role’s own issues.json)' }, 'needs a new record'),
       !rounds && h('span.ng-pill.is-small.' + (enforced ? 's-done' : 's-warn'), enforced ? 'enforced by the sandbox (bwrap)' : 'by rule only (weak sandbox)'),
       seg([['rounds', 'Rounds'], ['sight', 'Who sees what']], st.tab, x => { st.tab = x; ctx.redraw(); }, '.p-r4-view')));
     root.innerHTML = '';

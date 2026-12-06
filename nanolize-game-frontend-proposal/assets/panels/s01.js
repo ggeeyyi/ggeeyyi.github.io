@@ -23,20 +23,20 @@
 
       /* the fork */
       const fork = h('div.p-s01-fork', D.classes.map(c => { const on = has('init') && c.id === D.chosen;
-        return h('div.p-s01-class' + (on ? '.s-active' : ''), [h('span.p-s01-letter', c.id), h('b', c.name), on ? h('span.ng-pill.s-active.is-small', 'chosen') : h('span'), h('small', c.when)]); }));
+        return h('div.p-s01-class' + (on ? '.is-chosen' : ''), [h('span.p-s01-letter', { title: 'source class ' + c.id }, c.id), h('b', c.name), on ? h('span.ng-pill.is-small.p-s01-pick', 'chosen') : h('span'), h('small', c.when)]); }));
       rows.append(row('Source', [fork, h('p.p-s01-why', has('init') ? [h('span', 'chosen by ' + D.by), h('code', D.how), has('card') ? h('q', D.reason) : wait('reason not written yet')] : wait('not chosen yet'))]));
 
       /* truth */
       rows.append(row('Truth', has('card') ? h('p.p-s01-line', [h('b', D.truth.is), h('i.p-s01-sep', '·'), D.truth.gaps,
-        r1 ? h('span.p-s01-after', [h('i.p-s01-to', '→'), h('b', String(D.truth.questions)), ' filed in R1']) : '']) : wait()));
+        r1 ? h('span.p-s01-after', [h('i.p-s01-to', '→'), h('b', String(D.truth.questions)), ' filed in ' + NG.stepName('r1') + ' (R1)']) : '']) : wait()));
 
       /* scope */
       rows.append(row('Scope', has('card') ? D.scope.map(g => sub(g.k, h('span.p-s01-chips', g.items.map(([word, sec]) =>
         h('span.ng-chip.p-s01-chip' + (g.out ? '.s-pending' : ''), [h('span.ng-chip-t', word), sec ? h('span.p-s01-sec', sec) : '']))))) : wait()));
 
-      /* version: gate r1 is what checks that it is locked */
+      /* version: the check at the end of Rules (gate r1) is what checks that it is locked */
       rows.append(row('Version', has('card') ? h('p.p-s01-line', [h('b.p-s01-fig', D.version.value), D.version.says,
-        h('span.p-s01-mark', r1 ? [h('i.ng-dot.s-done'), 'locked · checked by gate r1'] : [h('i.ng-dot.is-ring'), 'only said · gate r1 checks it'])]) : wait()));
+        h('span.p-s01-mark', r1 ? [h('i.ng-dot.s-done'), 'locked · the check at the end of ' + NG.stepName('r1') + ' (gate r1) confirmed it'] : [h('i.ng-dot.is-ring'), 'only said · the check at the end of ' + NG.stepName('r1') + ' (gate r1) will look'])]) : wait()));
 
       /* bench */
       const res = RUN.resources;
@@ -51,9 +51,9 @@
         sub('blocked', blocks.length ? h('span.p-s01-blocks', blocks.map(b => h('span.p-s01-block', [h('i.ng-dot.s-failed'), h('b.p-s01-fig', NG.clock(b.t)), b.tool + ' · ' + (D.cleanRoom.causes[b.cause] || b.cause)])))
           : h('p.p-s01-line.is-quiet', 'nothing so far'))] : wait('not set up yet')));
 
-      /* where this class changes a milestone */
-      rows.append(row('This class adds work at', has('init') ? h('ol.p-s01-adds', NG.rec.milestones.map(m => { const word = D.adds[m.id];
-        return h('li.p-s01-add' + (word ? '' : '.is-none'), [h('b', [h('i'), m.name]), h('span', word || '')]); })) : wait('not chosen yet')));
+      /* where this kind of source changes a step */
+      rows.append(row('This source adds work at', has('init') ? h('ol.p-s01-adds', NG.rec.milestones.map(m => { const word = D.adds[m.id];
+        return h('li.p-s01-add' + (word ? '' : '.is-none'), [h('b', { title: m.name + ' · ' + m.title }, [h('i'), NG.stepName(m.id), h('small', m.name)]), h('span', word || '')]); })) : wait('not chosen yet')));
 
       root.append(rows);
     }

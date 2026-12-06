@@ -23,14 +23,14 @@
   /* what a level's cell looks like: the state of its switch */
   function look(s) {
     if (s === 'failing') return { cls: '.s-failed', sq: '.s-failed', word: 'test failing', key: 'failing' };
-    if (s === 'none' || s === 'listed') return { cls: '.s-pending', sq: '.s-pending', word: 'no switch yet', key: 'pending' };
-    if (s === 'switched') return { cls: '.s-done', sq: '.s-done', word: 'switch tested', key: 'tested' };
+    if (s === 'none' || s === 'listed') return { cls: '.s-pending', sq: '.s-pending', word: 'not in the kernel yet', key: 'pending' };
+    if (s === 'switched') return { cls: '.is-run', sq: '.s-ink', word: 'the kernel runs it: its switch is tested', key: 'tested' };      // ink: green is kept for what a check accepted
     return { cls: '.s-done.is-frozen', sq: '.s-done', word: 'frozen with the kernel', key: 'frozen' };
   }
   /* what the unit snapshots say of one switch, in a few words */
   function when(view, key, s) {
     const hist = NG.events('unit', -1, view.t).filter(u => key in u.switches).map(u => ({ t: u.t, ok: u.switches[key] === 'pass' }));
-    if (!hist.length) return 'no switch yet';
+    if (!hist.length) return 'not in the kernel yet';
     const last = hist[hist.length - 1], fails = hist.filter(x => !x.ok), passes = hist.filter(x => x.ok);
     if (!last.ok) return 'test failing since ' + NG.clock(last.t, false) + (passes.length ? ' · passed at ' + NG.clock(passes[passes.length - 1].t, false) : '');
     return 'tested ' + NG.clock(last.t, false) + (fails.length ? ' · failed at ' + NG.clock(fails[fails.length - 1].t, false) : '') + (look(s).key === 'frozen' ? ' · frozen' : '');
@@ -39,9 +39,9 @@
   function counts(view, failing, openIt) {
     const c = view.counts, u = view.unit, done = view.msState.r2 === 'done';
     const tested = Object.values(view.elements).reduce((a, e) => a + Object.values(e.levels).filter(s => s !== 'none' && s !== 'listed').length, 0);
-    const item = (label, n, of) => h('span.p-r2-count', [h('span.ng-label', label), h('b', { html: n + '<span> / ' + of + '</span>' }),
+    const item = (label, n, of, tip) => h('span.p-r2-count', { title: tip || null }, [h('span.ng-label', label), h('b', { html: n + '<span> / ' + of + '</span>' }),
       h('span.p-r2-meter' + (done ? '.s-done' : ''), {}, h('i', { style: '--value:' + Math.round(100 * n / of) + '%' }))]);
-    const box = h('div.p-r2-counts', [item('Rules in the kernel', c.rules.kernel, c.rules.total), item('Switches tested', tested, c.levels.total)]);
+    const box = h('div.p-r2-counts', [item('Rules in the kernel', c.rules.kernel, c.rules.total), item('Levels the kernel runs', tested, c.levels.total, 'the kernel has a switch, with a unit test of its own, for every level of every part: these are the switches tested')]);
     const tests = h('span.p-r2-count', [h('span.ng-label', 'Unit tests')]);
     if (!u) tests.append(h('span.p-r2-quiet', 'no snapshot yet'));
     else {
@@ -68,11 +68,11 @@
     const g = h('div.p-r2-ladder', { style: '--n:' + el.levels.length });
     g.append(h('span.p-r2-lk.is-corner'));
     el.levels.forEach(l => { const s = ve.levels[l.id], lk = look(s), key = el.id + ':' + l.id;
-      const head = h('div.p-r2-lh', [h('div.p-r2-lh-n', [h('b', l.id), h('span', nice(l.name)), l.id === el.reference ? h('span.p-r2-reftag', 'reference') : '']),
+      const head = h('div.p-r2-lh', [h('div.p-r2-lh-n', [h('b', l.id), h('span', nice(l.name)), l.id === el.reference ? h('span.p-r2-reftag', { title: 'the reference level' }, 'full detail') : '']),
         h('div.p-r2-lh-s' + lk.sq, [h('i.ng-sq' + lk.sq), when(view, key, s)])]);
       if (s === 'failing' && D.failing[key]) head.append(h('div.p-r2-says', D.failing[key]));
       g.append(head); });
-    [['stores', 'Kernel stores'], ['settles', 'Settles'], ['draws', 'White-box draws'], ['fills', 'Diffusion fills']].forEach(([k, label]) => {
+    [['stores', 'Kernel stores'], ['settles', 'Settles'], ['draws', 'Plain picture draws · white-box'], ['fills', 'Renderer fills in · diffusion']].forEach(([k, label]) => {
       g.append(h('span.p-r2-lk.ng-label', label));
       el.levels.forEach(l => g.append(h('p.p-r2-lc', [h('b', l.id), (L[l.id] || {})[k] || '']))); });
     return g;
@@ -84,22 +84,22 @@
     const t = h('table.ng-table.p-r2-board'), SPAN = 3 + MAXL, body = h('tbody');
     const lvCol = () => h('col.p-r2-c-lv', MAXL === 3 ? {} : { style: 'width:' + (48 / MAXL).toFixed(2) + '%' });      // the style sheet shares the room among three
     t.append(h('colgroup', [h('col.p-r2-c-el')].concat(Array.from({ length: MAXL }, lvCol), [h('col.p-r2-c-use'), h('col.p-r2-c-own')])));
-    t.append(h('thead', h('tr', [h('th', 'Element'), h('th', { colspan: MAXL, html: 'Levels, coarse → fine' }),
-      h('th', { title: 'Mean count per match at the reference level: +1 whenever the element decided a settlement or a decision. Log scale. Each element counts in its own way: compare along a row, not between rows.', html: 'Used per match <span>' + BH.id + '</span>' }),
-      h('th', { title: 'The count under the element’s own exploit strategy over the count under ' + BH.id + '. The check passes at ' + THRESH + ' or more.', html: 'Own exploit strategy <span>count over ' + BH.id + '</span>' })])));
+    t.append(h('thead', h('tr', [h('th', 'Part · element'), h('th', { colspan: MAXL, html: 'Levels, simplest → full detail' }),
+      h('th', { title: 'Mean count per match at full detail (the reference level): +1 whenever the part decided a settlement or a decision. Log scale. Each part counts in its own way: compare along a row, not between rows.', html: 'Used per match <span>' + BH.id + '</span>' }),
+      h('th', { title: 'A strategy written to make this part matter (an exploit strategy): its count over the count under ' + BH.id + '. The check passes at ' + THRESH + ' or more.', html: 'Own exploit strategy <span>count over ' + BH.id + '</span>' })])));
     rec.dimensions.forEach(dim => {
       body.append(h('tr.p-r2-dim', h('th', { colspan: SPAN }, dim)));
       rec.elements.filter(e => e.dimension === dim).forEach(el => {
         const ve = view.elements[el.id], isOpen = open === el.id;
         const tr = h('tr.p-r2-row' + (isOpen ? '.is-open' : ''), { 'data-el': el.id, onclick: () => toggle(el.id) }, nameCell(el, isOpen));
         el.levels.forEach(l => { const lk = look(ve.levels[l.id]), ref = l.id === el.reference;
-          tr.append(h('td.p-r2-lvc', h('span.p-r2-lv' + lk.cls + (ref ? '.is-ref' : ''), { title: l.id + ' · ' + nice(l.name) + ' · ' + lk.word + (ref ? ' · the reference level' : '') }, [h('b', l.id), h('span', nice(l.name))]))); });
+          tr.append(h('td.p-r2-lvc', h('span.p-r2-lv' + lk.cls + (ref ? '.is-ref' : ''), { title: l.id + ' · ' + nice(l.name) + ' · ' + lk.word + (ref ? ' · full detail (the reference level)' : '') }, [h('b', l.id), h('span', nice(l.name))]))); });
         for (let k = el.levels.length; k < MAXL; k++) tr.append(h('td.p-r2-nolv'));
         if (!view.usage) { tr.append(h('td.p-r2-usec.is-not', h('span.p-r2-use.is-not')), h('td.p-r2-own.is-not')); }
         else {
           const n = BH.counts[el.id], o = ownOf(el.id), r = o ? ratio(o, el.id) : 0, ok = !!o && o.check === 'pass';
           tr.append(h('td.p-r2-usec', [h('span.p-r2-use', {}, h('i', { style: '--value:' + barOf(n) + '%' })), h('span.p-r2-usen', n.toFixed(1))]));
-          if (!o) tr.append(h('td.p-r2-own', { title: 'No strategy was written to exploit this element' }, h('span.p-r2-nobody', 'no strategy of its own')));
+          if (!o) tr.append(h('td.p-r2-own', { title: 'No strategy was written to make this part matter' }, h('span.p-r2-nobody', 'no strategy of its own')));
           else tr.append(h('td.p-r2-own', { title: o.id + ': ×' + r.toFixed(2) + ' of the ' + n + ' a match under ' + BH.id },
             [h('span.p-r2-pn', short(o)), h('b' + (ok ? '' : '.s-warn'), '×' + r.toFixed(2)), h('i.ng-sq' + (ok ? '.s-done' : '.s-warn')), ok ? '' : h('span.p-r2-nobody', 'nobody uses it')]));
         }
@@ -115,7 +115,7 @@
   function boardMatrix(view, open, toggle) {
     const t = h('table.ng-table.p-r2-mx'), SPAN = 2 + BASE.length + EXP.length, body = h('tbody');
     t.append(h('colgroup', [h('col.p-r2-c-el')].concat(BASE.map(() => h('col.p-r2-c-b')), EXP.map(() => h('col.p-r2-c-x')), [h('col.p-r2-c-p')])));
-    t.append(h('thead', [h('tr', [h('th', { rowspan: 2 }, 'Element'), h('th.p-r2-grp', { colspan: BASE.length, title: 'Mean count per match under the ' + (BASE.length === 2 ? 'two ' : '') + 'baselines' }, 'Baselines'), h('th.p-r2-grp', { colspan: EXP.length }, 'Exploit strategies · count over ' + BH.id), h('th', { rowspan: 2, title: 'Pairs of this element with a strategy, and the cells they make in R5: pairs × lowered levels', html: 'Pairs → cells' })]),
+    t.append(h('thead', [h('tr', [h('th', { rowspan: 2 }, 'Part · element'), h('th.p-r2-grp', { colspan: BASE.length, title: 'Mean count per match under the ' + (BASE.length === 2 ? 'two ' : '') + 'baselines' }, 'Baselines'), h('th.p-r2-grp', { colspan: EXP.length }, 'Exploit strategies · count over ' + BH.id), h('th', { rowspan: 2, title: 'Pairs of this part with a strategy, and the comparisons (cells) they make in ' + NG.stepName('r5') + ' (R5): pairs × simpler levels', html: 'Pairs → comparisons' })]),
       h('tr', BASE.map(p => h('th.is-num', { title: p.id }, short(p))).concat(EXP.map(p => h('th.p-r2-pol', { title: p.id }, [h('b', p.exploits), h('span', short(p))]))))]));
     rec.dimensions.forEach(dim => {
       body.append(h('tr.p-r2-dim', h('th', { colspan: SPAN }, dim)));
@@ -152,16 +152,16 @@
       root.append(counts(view, failing, openIt));
       const seg = h('div.ng-seg', { role: 'group', 'aria-label': 'Columns of the board' }, [['levels', 'Levels'], ['strategies', 'Strategies']].map(([k, label]) =>
         h('button', { type: 'button', 'aria-pressed': String(st.tab === k), 'data-tab': k, onclick: () => { if (st.tab !== k) { st.tab = k; st.left = 0; keep('.ng-seg button[data-tab="' + k + '"]'); ctx.redraw(); } } }, label)));
-      root.append(h('div.ng-sub.p-r2-sub', [h('span.ng-label', 'Switch board'),
-        h('span.ng-proposed', { title: 'verify/unit.json (the state of every switch’s unit test, written by commands.test) and boundary/policies/usage.json (the usage counts of every strategy, the machine form of MATRIX.md)' }, 'needs a new record'), seg]));
+      root.append(h('div.ng-sub.p-r2-sub', [h('span.ng-label', 'Every level of every part · the switch board'),
+        h('span.ng-proposed', { tabindex: '0', title: 'This block reads records nanogame does not write yet: verify/unit.json (the state of every switch’s unit test, written by commands.test) and boundary/policies/usage.json (the usage counts of every strategy, the machine form of MATRIX.md)' }, 'needs a new record'), seg]));
       const key = h('ul.ng-key');
       if (st.tab === 'levels') {
         root.append(h('div.ng-table-wrap.p-r2-wrap', { 'data-scrolls': '' }, boardLevels(view, open, toggle)));
         const seen = {}; Object.values(view.elements).forEach(e => Object.values(e.levels).forEach(s => { seen[look(s).key] = look(s); }));
         ['pending', 'tested', 'failing', 'frozen'].forEach(k => { if (seen[k]) key.append(h('li', [h('i.p-r2-sw' + seen[k].cls), seen[k].word])); });
-        key.append(h('li', [h('i.p-r2-sw.is-ref'), 'the reference level']));
-        if (view.usage) key.append(h('li', [h('i.ng-sq.s-done'), 'exploit check passes at ×' + THRESH.toFixed(1)]), h('li', 'bars: log scale, each row its own measure'));
-        else key.append(h('li', 'usage: not counted yet'));
+        key.append(h('li', [h('i.p-r2-sw.is-ref'), 'full detail (the reference level)']));
+        if (view.usage) key.append(h('li', [h('i.ng-sq.s-done'), 'its own strategy uses the part ×' + THRESH.toFixed(1) + ' or more: the exploit check passes']), h('li', 'bars: log scale, each row its own measure'));
+        else key.append(h('li', 'how often a match uses each part: not counted yet'));
       } else if (!view.usage) {
         root.append(h('p.p-r2-empty', 'No counts yet. The strategies and the pairing matrix come from the usage batch, after the last switch is tested.'));
       } else {

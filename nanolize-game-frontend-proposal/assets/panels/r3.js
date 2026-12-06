@@ -1,24 +1,31 @@
-/* r3 · Web white-box. "One tick, two readers": ONE tick of the render contract drawn as the game's plane (in metres,
-   through the tick's camera) and read as a tree whose fields are split into rule and look; then the "One file"
-   strip: the built file against its limit, what a program checked and what is only stated.
+/* r3 · Playable (the web white-box). "One tick, two readers": ONE tick of the render contract drawn as the game's
+   plane (in metres, through the tick's camera) and read as a tree whose fields are split into rule and look; then
+   the "One file" strip: the built file against its limit, what a program checked and what is only stated.
+   The plane is drawn only when the run's manifest says how its world lies (`projection` and `world`): without them
+   this page does not guess a map, and the tick is shown as its tree, its events and its hints.
    Reads view.build, view.gates.r3, view.elements (the Elements tint), the commits and builds among the events,
    and the tick in data/r3.js. */
 (function () {
   'use strict';
   const NG = window.NG, h = NG.h, rec = NG.rec, D = (NG.data && NG.data.r3) || {}, TICK = D.tick, MB = 1048576, LIMIT = 12 * MB;
-  /* the canvas's inks: the values of the kit's star states (dim white, pass green, failed red, kept blue), the
-     theme's ink for what the pointer is on and its warning yellow */
-  const INK = { pending: '206,214,232', bright: '236,238,240', done: '118,185,0', failed: '230,54,78', active: '122,182,255', warn: '253,213,6' };
+  /* the canvas's inks: the page's state colours (game-theme.css, read when it paints), a dim white for a shape with
+     no state, a grey for a part that is not in the kernel yet, the ink for what the pointer is on */
+  const INK = { pending: '206,214,232', none: '120,126,136', bright: '242,244,247', done: '139,226,52', failed: '255,107,87', active: '92,200,255', warn: '255,181,71' };
   const TAU = Math.PI * 2, RAD = Math.PI / 180, rgba = (c, a) => 'rgba(' + c + ',' + a + ')';
   const hexRgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)).join(',');
-  /* what this run's tick holds. A fog only if the tick has one; whose shapes are filled: the side the tick is seen
-     from (`view`), else the first owner it names; the plane as the run's manifest lays it (a side view: y upward). */
+  const themed = cs => { [['done', '--ok'], ['failed', '--bad'], ['active', '--info'], ['warn', '--warn'], ['bright', '--ink']].forEach(([k, name]) => { const x = cs.getPropertyValue(name).trim(); if (/^#[0-9a-f]{6}$/i.test(x)) INK[k] = hexRgb(x); }); };
+  /* what this run's tick holds. A fog only if the tick has one. Every side that owns something has a mark of its
+     own (the side the tick is seen from, `view`, comes first), named in the legend: no "mine and the others". */
   const ENT = (TICK && TICK.entities) || [], FOGB = TICK && TICK.fog && (TICK.fog.geometry || []).length ? TICK.fog : null, FOGC = FOGB ? FOGB.geometry : [];
   const FOG = { id: 'fog', class: 'fog', owner: null, geometry: FOGC, hints: [] }, IDS = new Set(ENT.map(e => e.id));
-  const OWNERS = Array.from(new Set(ENT.map(e => e.owner).filter(Boolean))), MINE = TICK && OWNERS.includes(TICK.view) ? TICK.view : OWNERS[0], OTHERS = OWNERS.filter(o => o !== MINE);
-  const RUN = window.NG_RUN || {}, UP = RUN.projection === 'side', CAM = (TICK && TICK.camera) || {};
-  const BOX = ENT.length ? bbox([].concat(...ENT.map(e => e.geometry))) : [0, 0, 1, 1], GIVEN = CAM.viewM || RUN.world;      // the view: the tick's camera, else the manifest's world, else what the shapes span
-  const VIEW = GIVEN || [Math.max(1, BOX[2] - BOX[0]), Math.max(1, BOX[3] - BOX[1])], AT = CAM.positionM || (GIVEN ? [VIEW[0] / 2, VIEW[1] / 2] : [(BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2]);
+  const NAMED = Array.from(new Set(ENT.map(e => e.owner).filter(Boolean))), MINE = TICK && NAMED.includes(TICK.view) ? TICK.view : NAMED[0], OWNERS = MINE ? [MINE].concat(NAMED.filter(o => o !== MINE)) : [];
+  const MARKS = [{ fill: .8, dash: null, word: 'filled' }, { fill: .1, dash: null, word: 'outlined' }, { fill: .1, dash: [4, 3], word: 'dashed outline' }, { fill: .4, dash: null, word: 'half filled' }, { fill: .4, dash: [4, 3], word: 'half filled, dashed' }];
+  const markOf = owner => { const k = OWNERS.indexOf(owner); return k < 0 ? null : MARKS[Math.min(k, MARKS.length - 1)]; };
+  /* the plane as the run's manifest lays it (`projection`: top, or side with y upward; `world`: its size). Without
+     both, no map is drawn: nothing about the game's space is assumed. */
+  const RUN = window.NG_RUN || {}, WORLD = Array.isArray(RUN.world) && RUN.world.length === 2 && RUN.world.every(x => x > 0) ? RUN.world : null;
+  const PLANE = (RUN.projection === 'top' || RUN.projection === 'side') && !!WORLD, UP = RUN.projection === 'side', CAM = (TICK && TICK.camera) || {};
+  const VIEW = CAM.viewM || WORLD || [1, 1], AT = CAM.positionM || [VIEW[0] / 2, VIEW[1] / 2];         // the view: the tick's camera, else the manifest's world
   const UNIT = [1, 2, 4, 8, 16, 32, 64, 128].filter(u => u <= VIEW[0] / 6).pop() || 1;                 // the scale bar: about a sixth of the width; a grid line every half of it
   const T0 = Date.parse(rec.run.t0), dayOf = t => Math.floor((T0 + t * 1000) / 86400000);
   const HINTS = []; ENT.forEach(e => (e.hints || []).forEach(x => HINTS.push(Object.assign({ on: e.id }, x))));
@@ -29,16 +36,18 @@
     const e = v.elements[id]; if (!e) return null;
     const lv = Object.values(e.levels), st = Object.values(e.status || {});
     if (lv.includes('failing')) return { s: 'failed', word: 'test failing' };
-    if (e.flag === 'refused') return { s: 'failed', word: 'named in the gate’s refusal' };
-    if (st.includes('void')) return { s: 'failed', word: 'cells voided' };
-    if (e.measuring) return { s: 'active', word: 'being measured' };
+    if (e.flag === 'refused') return { s: 'failed', word: 'named when the check said no' };
+    if (st.includes('void')) return { s: 'failed', word: 'tests set aside, to run again' };
+    if (e.measuring) return { s: 'active', word: 'being tested' };
     if (v.r5.plan && v.r5.look) {
-      if (e.settled) return st.includes('uncovered') ? { s: 'warn', word: 'uncovered' } : st.includes('uncertain') ? { s: 'warn', word: 'uncertain' } : { s: 'done', word: 'boundary settled' };
-      if (st.includes('partial')) return { s: 'warn', word: 'partly measured' };
+      if (e.settled) return st.includes('uncovered') ? { s: 'warn', word: 'could not be tested' } : st.includes('uncertain') ? { s: 'warn', word: 'not sure' } : { s: 'done', word: 'level in use settled' };
+      if (st.includes('partial')) return { s: 'warn', word: 'partly tested' };
     }
-    if (lv.some(x => x === 'none' || x === 'listed')) return { s: 'pending', word: 'no switch yet' };
-    return { s: 'done', word: v.msState.r4 === 'done' ? 'frozen' : 'switches tested' };
+    if (lv.some(x => x === 'none' || x === 'listed')) return { s: 'pending', word: 'not in the kernel yet' };
+    return v.msState.r4 === 'done' ? { s: 'done', word: 'frozen with the kernel' } : { s: 'ink', word: 'the kernel runs every level' };      // ink until a check has accepted it
   }
+  /* the canvas's ink of a state: no switch yet is grey, "runs" is the plain white, the others are the state's colour */
+  const inkOfState = s => s === 'pending' ? INK.none : s === 'ink' ? INK.pending : INK[s];
 
   /* ---------- geometry, in metres ---------- */
   function bbox(parts) {
@@ -100,13 +109,14 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1), pw = Math.round(W * dpr), ph = Math.round(H * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     const g = cv.getContext('2d'), cs = getComputedStyle(cv), ground = cs.getPropertyValue('--panel').trim() || 'black', lift = cs.getPropertyValue('--panel-2').trim() || 'black', dark = cs.getPropertyValue('--bg').trim() || 'black';
+    themed(cs);
     const vw = VIEW[0], vh = VIEW[1], x0 = AT[0] - vw / 2, y0 = AT[1] - vh / 2;
     const S = Math.min(W / vw, H / vh), ox = (W - vw * S) / 2 - x0 * S, oy = (H - vh * S) / 2 - y0 * S, X = x => ox + x * S;
     const Y = UP ? y => (H + vh * S) / 2 - (y - y0) * S : y => oy + y * S, top = Math.min(Y(y0), Y(y0 + vh));        // a side view: y grows upward
     const turn = deg => (UP ? -deg : deg) * RAD, angle = (dy, dx) => Math.atan2(UP ? -dy : dy, dx);                    // a direction of the plane, on the screen
     geo.S = S; geo.ox = ox; geo.oy = oy; geo.yOf = UP ? my => y0 + ((H + vh * S) / 2 - my) / S : my => (my - oy) / S;
     const small = W < 560, elements = mode === 'elements';
-    const inkOf = p => elements && p.el && tint[p.el] ? INK[tint[p.el].s] : INK.pending;
+    const inkOf = p => elements && p.el && tint[p.el] ? inkOfState(tint[p.el].s) : INK.pending;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = ground; g.fillRect(0, 0, W, H); g.globalAlpha = .5; g.fillStyle = lift; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
     /* a grid line every half scale bar (4 m on a plane 48 m wide) */
     const G = UNIT / 2; g.lineWidth = 1; g.strokeStyle = rgba(INK.pending, .04); g.beginPath();
@@ -116,7 +126,7 @@
 
     /* one entity's rule geometry. hi: under the pointer; only: draw just the parts this function accepts */
     function shape(e, hi, only) {
-      const solid = !!MINE && e.owner === MINE, bands = [];
+      const mk = markOf(e.owner), solid = !!mk && mk.fill > .5, bands = [];
       e.geometry.forEach(p => { if (only && !only(p)) return;
         const c = hi ? INK.bright : inkOf(p);
         if (p.shape === 'segment') { const last = bands[bands.length - 1];                    // segments that meet are one wall
@@ -133,13 +143,13 @@
           g.arc(X(p.bM[0]), Y(p.bM[1]), r, a - Math.PI / 2, a + Math.PI / 2); g.arc(X(p.aM[0]), Y(p.aM[1]), r, a + Math.PI / 2, a + 3 * Math.PI / 2); g.closePath(); }
         else { p.pointsM.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); }
         if (p.shape === 'circle' && r < 4) { g.fillStyle = rgba(c, .95); g.fill(); return; }                 // a shell: a dot
-        g.fillStyle = rgba(c, p.role ? .05 : big ? .035 : solid ? .8 : .1); g.fill();
+        g.fillStyle = rgba(c, p.role ? .05 : big ? .035 : mk ? mk.fill : .1); g.fill();
         if (big && p.shape === 'polygon' && !hi) {                                                           // a large area: a faint hatch
           g.save(); g.clip(); const b = bbox([p]), lo = Math.max(Y(b[1]), Y(b[3])), hi2 = Math.min(Y(b[1]), Y(b[3])); g.beginPath();
           for (let k = X(b[0]) - (lo - hi2); k < X(b[2]); k += 7) { g.moveTo(k, lo); g.lineTo(k + (lo - hi2), hi2); }
           g.strokeStyle = rgba(c, .09); g.lineWidth = 1; g.stroke(); g.restore();
           g.beginPath(); p.pointsM.forEach((q, k) => k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath(); }
-        if (p.role) g.setLineDash([3, 4]);
+        if (p.role) g.setLineDash([3, 4]); else if (mk && mk.dash && !big) g.setLineDash(mk.dash);
         g.strokeStyle = rgba(c, hi ? 1 : big ? .38 : e.owner ? .9 : .62); g.lineWidth = big || small ? 1 : 1.25; g.stroke(); g.setLineDash([]);
         if (big && p.shape === 'circle' && !p.role) { g.beginPath(); g.arc(X(p.centerM[0]), Y(p.centerM[1]), 2.4, 0, TAU);          // a held place: its owner's mark at the centre
           if (solid) { g.fillStyle = rgba(c, .8); g.fill(); } else { g.strokeStyle = rgba(c, .7); g.lineWidth = 1; g.stroke(); } }
@@ -225,6 +235,7 @@
   NG.panel('r3', {
     render(root, view, ctx) {
       const st = ctx.state; if (!st.mode) { st.mode = 'frame'; st.open = ENT.length ? { [ENT[0].id]: true } : {}; st.lit = []; st.litEl = null; }
+      if (!PLANE) st.mode = 'frame';                               // the Elements tint is a tint of the map
       if (st.ro) { st.ro.disconnect(); st.ro = null; }
       const was = root.querySelector('.p-r3-nodes'); if (was) st.top = was.scrollTop;
       root.innerHTML = '';
@@ -233,9 +244,9 @@
       const elements = st.mode === 'elements', tint = {}; rec.elements.forEach(e => { tint[e.id] = elState(view, e.id); });
       const seg = h('div.ng-seg', { role: 'group', 'aria-label': 'How the tick is drawn' }, [['frame', 'Frame'], ['elements', 'Elements']].map(([k, label]) =>
         h('button', { type: 'button', 'aria-pressed': String(st.mode === k), 'data-mode': k, onclick: () => { if (st.mode !== k) { st.mode = k; keep('.ng-seg button[data-mode="' + k + '"]'); ctx.redraw(); } } }, label)));
-      root.append(h('div.ng-sub.p-r3-sub', [h('span.ng-label', 'One tick, two readers'),
-        h('span.ng-proposed', { title: 'The el and level tags on every geometry part of the render contract, a closed set of shapes, and verify/play-kit/sample.jsonl: the contract ticks of one seeded match, so that a page can draw the game without running it' }, 'needs a new record'),
-        exported && TICK ? seg : '']));
+      root.append(h('div.ng-sub.p-r3-sub', [h('span.ng-label', 'One step of the game (a tick), two readers: the kernel’s rules and the look'),
+        h('span.ng-proposed', { tabindex: '0', title: 'This block reads records nanogame does not write yet: the el and level tags on every geometry part of the render contract, a closed set of shapes, and verify/play-kit/sample.jsonl: the contract ticks of one seeded match, so that a page can draw the game without running it' }, 'needs a new record'),
+        exported && TICK && PLANE ? seg : '']));
 
       if (!exported || !TICK) root.append(h('div.p-r3-none', h('p', exported ? 'This run gave no tick of its render contract.' : 'No tick yet: the page that exports the render contract is not committed.')));
       else {
@@ -257,12 +268,12 @@
         const hov = (el, ids, elId) => { el.onmouseenter = () => light(ids, elId); el.onmouseleave = () => light([], null); return el; };
 
         const key = h('ul.ng-key.p-r3-key');
-        if (!elements) { if (MINE) key.append(h('li', [h('i.p-r3-ki.is-solid'), MINE + ': filled'])); if (OTHERS.length) key.append(h('li', [h('i.p-r3-ki.is-hollow'), OTHERS.join(', ') + ': outlined']));
+        if (!elements) { OWNERS.forEach((o, k) => key.append(h('li', [h('i.p-r3-ki.is-own.is-m' + Math.min(k, MARKS.length - 1)), o + ': ' + markOf(o).word])));        // a mark a side, however many there are
           if (FOGB) key.append(h('li', [h('i.p-r3-ki.is-fog'), 'fog radius ' + FOGB.radiusM + ' m' + (FOGB.occluders ? ', cut by ' + FOGB.occluders + 's' : '')]));
           if (HINTS.length) key.append(h('li', [h('i.p-r3-ki.is-hint', { style: 'background:' + HINTS[0].color }), 'render hints, in the game’s own colours'])); }
         else {
           const drawn = new Set(); [FOG].concat(ENT).forEach(e => e.geometry.forEach(p => { if (p.el) drawn.add(p.el); }));
-          ['failed', 'active', 'warn', 'done', 'pending'].forEach(s => { const words = {};
+          ['failed', 'active', 'warn', 'done', 'ink', 'pending'].forEach(s => { const words = {};
             rec.elements.forEach(e => { if (tint[e.id].s === s) (words[tint[e.id].word] = words[tint[e.id].word] || []).push(e); });
             Object.keys(words).forEach(w => key.append(h('li', [h('i.ng-sq.s-' + s), w].concat(words[w].map(e => drawn.has(e.id) ? hov(h('span.p-r3-eid', { title: e.id + ' ' + e.name + ': ' + w }, e.id), [], e.id)
               : h('span.p-r3-eid.is-noshape', { title: e.id + ' ' + e.name + ': ' + w + '; no shape in this tick' }, e.id)))))); });
@@ -283,7 +294,7 @@
         const meta = h('p.p-r3-meta', { html: 'tick <b>' + TICK.tick + '</b> · ' + TICK.timeSec + ' s · seed ' + TICK.seed + ' · view ' + TICK.view + ' · ' + TICK.levels + ' levels · ' + ENT.length + ' entities' });
 
         /* --- right: the same tick as a tree --- */
-        const tag = (el, level) => { if (!el) return h('span.p-r3-tag', 'no ladder'); const t = tint[el];
+        const tag = (el, level) => { if (!el) return h('span.p-r3-tag', { title: 'this shape belongs to no part with levels' }, 'no levels'); const t = tint[el];
           return h('span.p-r3-tag' + (elements ? '.s-' + t.s : ''), { title: el + ' ' + NG.EL[el].name + (elements ? ': ' + t.word : '') }, [elements ? h('i.ng-sq.s-' + t.s) : '', el + (level ? ' ' + level : '')]); };
         const node = (id, sum, els, body) => { const open = !!st.open[id];
           const li = h('li.p-r3-node' + (open ? '.is-open' : ''), { 'data-id': id }, hov(h('button.p-r3-nh', { type: 'button', 'aria-expanded': String(open), onclick: () => { st.open[id] = !open; keep('.p-r3-node[data-id="' + id + '"] .p-r3-nh'); ctx.redraw(); } },
@@ -291,7 +302,7 @@
           if (open) li.append(h('div.p-r3-nb', body())); nodeEls[id] = li; return li; };
         const geoRows = parts => parts.map((p, i) => [i ? '' : 'geometry', [partText(p), ' ', tag(p.el, p.level)]]);
         const elsOf = parts => Array.from(new Set(parts.map(p => p.el).filter(Boolean)));
-        nodes.append(node('camera', (UP ? 'side view' : 'top-down') + ' · ' + VIEW.join(' × ') + ' m', [], () => [h('div.p-r3-grp', [h('span.ng-label', ''),
+        nodes.append(node('camera', PLANE ? (UP ? 'side view' : 'top-down') + ' · ' + VIEW.join(' × ') + ' m' : 'as the tick gives it', [], () => [h('div.p-r3-grp', [h('span.ng-label', ''),
           dl(['positionM', 'pitchDeg', 'fovDeg', 'viewM'].filter(k => CAM[k] !== undefined).map(k => [k, Array.isArray(CAM[k]) ? CAM[k].join(', ') : CAM[k]]))])]));
         if (FOGB) nodes.append(node('fog', FOGB.radiusM + ' m' + (FOGB.occluders ? ' · ' + FOGB.occluders + 's occlude' : ''), elsOf(FOGC), () => [h('div.p-r3-grp.is-rule', [h('span.ng-label', 'rule'),
           dl(geoRows(FOGC).concat([['radiusM', FOGB.radiusM], ['occluders', FOGB.occluders], ['sources', (FOGB.sources || []).join(', ')]]))])]));
@@ -300,14 +311,23 @@
           h('div.p-r3-grp.is-look', [h('span.ng-label', 'look'), dl([['action', e.action], ['appearance', e.appearance, '.is-text'],
             ['hints', (e.hints || []).length ? e.hints.map(x => x.kind + ' · ' + x.shape + ' · held ' + x.holdTicks + ' ticks').join('; ') : 'none']])])])));
         nodes.append(node('events', String(EVS.length), [], () => [h('div.p-r3-grp', [h('span.ng-label', ''), dl(EVS.map(ev => [ev.type, eventText(ev)]))])]));
-        const head = h('div.p-r3-th', [h('span.ng-label', 'Contract of this tick'), h('ul.ng-key.p-r3-rk', [h('li', [h('i.p-r3-k.is-rule'), 'rule']), h('li', [h('i.p-r3-k.is-look'), 'look: the kernel never reads it'])])]);
+        const head = h('div.p-r3-th', [h('span.ng-label', 'What the page hands a renderer at this tick · the render contract'), h('ul.ng-key.p-r3-rk', [h('li', [h('i.p-r3-k.is-rule'), 'rule: what the kernel computes']), h('li', [h('i.p-r3-k.is-look'), 'look: the kernel never reads it'])])]);
 
-        root.append(h('div.p-r3-two', [h('div.p-r3-left', [meta, h('div.p-r3-arena', { style: 'aspect-ratio:' + Math.max(1, Math.min(3.2, VIEW[0] / VIEW[1])) }, cv), key, rails]), h('div.p-r3-right', [head, nodes])]));
-        if (st.top) nodes.scrollTop = st.top;
-        mark(false); if (st.show && nodeEls[st.show]) reveal(nodeEls[st.show]); st.show = null;
-        draw();
-        if (window.ResizeObserver) { st.ro = new ResizeObserver(draw); st.ro.observe(cv); }
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cv.isConnected) draw(); });
+        if (PLANE) {
+          root.append(h('div.p-r3-two', [h('div.p-r3-left', [meta, h('div.p-r3-arena', { style: 'aspect-ratio:' + Math.max(1, Math.min(3.2, VIEW[0] / VIEW[1])) }, cv), key, rails]), h('div.p-r3-right', [head, nodes])]));
+          if (st.top) nodes.scrollTop = st.top;
+          mark(false); if (st.show && nodeEls[st.show]) reveal(nodeEls[st.show]); st.show = null;
+          draw();
+          if (window.ResizeObserver) { st.ro = new ResizeObserver(draw); st.ro.observe(cv); }
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (cv.isConnected) draw(); });
+        } else {
+          /* no map: the manifest does not say how the world lies. The tick is read as its tree, its events, its hints */
+          const lacks = [RUN.projection === 'top' || RUN.projection === 'side' ? '' : 'how the game is looked at (projection)', WORLD ? '' : 'how large its world is (world)'].filter(Boolean);
+          root.append(h('div.p-r3-two', [h('div.p-r3-left', [meta, h('p.p-r3-nomap', 'No map of this tick is drawn here: the run’s manifest does not say ' + lacks.join(' or ') + ', and this page does not guess. The tick’s things are listed beside this, with their shapes as the contract gives them.'), rails]),
+            h('div.p-r3-right', [head, nodes])]));
+          if (st.top) nodes.scrollTop = st.top;
+          mark(false);
+        }
       }
 
       /* ---------- One file ---------- */
@@ -324,7 +344,7 @@
           [h('i.ng-sq.s-' + (x.external || !x.manifest ? 'failed' : 'done')), (dayOf(x.t) === dayOf(0) ? NG.clock(x.t, false) : NG.clock(x.t)) + ' · ' + NG.num(x.bytes) + ' B' + (x.levels ? ' · ' + x.levels + ' levels' : '')]))));
       else size.append(h('div.p-r3-big.is-not', 'not built yet'), h('div.p-r3-gauge.s-pending'));
       const chips = h('div.p-r3-checks', [
-        h('div.p-r3-chips', [h('span.ng-label', 'A program checked'), h('div.p-r3-chipset', checked.map(c => h('span.p-r3-chip.is-checked.s-' + c[1], { 'data-check': c[0], title: 'Gate r3: ' + c[3] }, [h('i.ng-sq.s-' + c[1]), c[2]])))]),
+        h('div.p-r3-chips', [h('span.ng-label', { title: 'the check at the end of this step: gate r3' }, 'The check looked'), h('div.p-r3-chipset', checked.map(c => h('span.p-r3-chip.is-checked.s-' + c[1], { 'data-check': c[0], title: 'The check at the end of this step (gate r3): ' + c[3] }, [h('i.ng-sq.s-' + c[1]), c[2]])))]),
         h('div.p-r3-chips', [h('span.ng-label', 'Only stated'), h('div.p-r3-chipset', (D.stated || []).map(c => h('span.p-r3-chip' + (exported ? '.is-stated' : '.s-pending'), { title: c.says + ' The records say so; no program checks it.' }, [h('i.p-r3-hollow'), c.label])))])]);
       root.append(h('div.ng-sub.p-r3-sub', [h('span.ng-label', 'One file'), h('span.p-r3-fname', 'dist/game.html')]), h('div.p-r3-file', [size, chips]));
       const f = st.focus && root.querySelector(st.focus); st.focus = null; if (f) f.focus({ preventScroll: true });

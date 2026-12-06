@@ -7,7 +7,7 @@
   const DOCS = ['STATUS.md', 'DECISIONS.md', 'PROGRESS.md', 'SOURCES.md', 'VERIFY.md', 'HANDOFF.md'];
   const commitT = begin => (NG.rec.events.find(e => e.type === 'commit' && e.subject.indexOf(begin) === 0) || { t: Infinity }).t;
   const DOT = { checked: 'i.ng-dot.s-done', said: 'i.ng-dot.is-ring', missing: 'i.ng-dot.s-failed', absent: 'i.ng-dot.s-pending' };
-  const WORD = { checked: 'checked by the gate', said: 'only said', missing: 'missing at the gate', absent: 'not there yet' };
+  const WORD = { checked: 'seen by the check', said: 'only said: no check has looked', missing: 'missing when the check looked', absent: 'not there yet' };
 
   NG.panel('r0', {
     render(root, v) {
@@ -23,7 +23,7 @@
       const res = RUN.resources, docs = state('docs/', D.from.docs);
 
       root.innerHTML = '';
-      root.append(h('div.ng-sub', h('span.ng-label', 'Bench · as gate r0 reads it')));
+      root.append(h('div.ng-sub', h('span.ng-label', 'The tools · as the check at the end of this step (gate r0) reads them')));
       root.append(h('dl.p-r0-rows', [
         row('Task card', item(state('DEV_SPEC.md', D.from['DEV_SPEC.md']), 'DEV_SPEC.md', 'not empty')),
         row('Environment', [item(state('ENV.md', D.from['ENV.md']), 'ENV.md', 'not empty'),
@@ -31,7 +31,7 @@
         row('Records', [h('span.p-r0-dir', 'docs/')].concat(DOCS.map(f => item(docs, f)), h('span.p-r0-env', 'six files exist'))),
         row('Commands', [item(state('commands.test', D.from['commands.test']), 'test', 'exits 0'), item(state('commands.verify', D.from['commands.verify']), 'verify', 'declared'),
           item(state('commands.build', D.from['commands.build']), 'build', 'declared')]),
-        row('No gate reads', D.built.map(b => item(state(b.commit, b.commit, true), b.name, b.says)))
+        row('No check reads', D.built.map(b => item(state(b.commit, b.commit, true), b.name, b.says)))
       ]));
       root.append(h('ul.ng-key', ['checked', 'said', 'missing', 'absent'].filter(s => seen[s]).map(s => h('li', [h(DOT[s]), WORD[s]]))));
     }

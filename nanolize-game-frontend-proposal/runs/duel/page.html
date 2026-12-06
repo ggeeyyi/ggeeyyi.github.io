@@ -21,13 +21,17 @@
   'use strict';
   /* The replay entry. Embedded (?embed=1) the page holds still until it is told: `load` a seed, levels and a policy;
      `step` n steps on. It answers where it is. It also says what happened in words (`events`), and can `look` at
-     named things, `mark` an element with a state. Opened by itself it plays on its own clock.
+     named things, `mark` an element with a state, and start a replay `from` the middle of a match. Opened by itself
+     it plays on its own clock.
      ?fault=<issue> makes it the page as it was built before that issue's fix. */
   const q = new URLSearchParams(location.search), embed = q.get('embed') === '1', fault = q.get('fault'), cv = document.getElementById('c'), K = DU, WHO = /\bp[12]\b/g;
   
-  let S = null, cam = null, marks = null, thing = null;
+  let S = null, cam = null, who = null, marks = null;
   const mk = o => K.match({ seed: o.seed, levels: o.levels, p1: o.policy, p2: o.policy, fault: fault || undefined });
-  const draw = () => DU.paint(cv, S, { hud: true, tint: marks, ghost: !!marks, focus: cam });
+  /* `look`: the picture stays on the things named. It is aimed when asked, and again only when they have left its middle (a picture that re-aimed at every step would swim) */
+  const aim = () => { const r = who && S ? rectOf(who) : null; if (!r) return; if (!cam) { cam = r; return; } const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, w = cam[2] - cam[0], h = cam[3] - cam[1];
+    if (cx < cam[0] + w * .25 || cx > cam[2] - w * .25 || cy < cam[1] + h * .25 || cy > cam[3] - h * .25 || r[2] - r[0] > w * 1.15) cam = r; };
+  const draw = () => { aim(); DU.paint(cv, S, { hud: true, tint: marks, ghost: !!marks, focus: cam }); };
   /* what the named things cover, with room around them, in the canvas's proportions */
   function rectOf(who) { if (!who || !who.length || !S) return null; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const pts = p => p.s === 'circle' || p.s === 'arc' ? [[p.c[0] - p.r, p.c[1] - p.r], [p.c[0] + p.r, p.c[1] + p.r]] : p.p || [p.a, p.b];
@@ -35,18 +39,36 @@
     if (x1 < x0) return null; const W = DU.W, H = DU.H, r = (cv.clientWidth || 3) / (cv.clientHeight || 2); let w = Math.max(x1 - x0 + W * .12, W * .3), h = Math.max(y1 - y0 + H * .14, H * .3); if (w / h > r) h = w / r; else w = h * r;
     w = Math.min(w, W); h = Math.min(h, H); const ax = Math.max(0, Math.min(W - w, (x0 + x1) / 2 - w / 2)), ay = Math.max(0, Math.min(H - h, (y0 + y1) / 2 - h / 2)); return [ax, ay, ax + w, ay + h]; }
   if (!embed) { DU.reel(cv, { seed: +q.get('seed') || 6, policy: q.get('policy') || undefined, hud: true, seeds: 8, fault: fault || undefined }); return; }
+  /* An order that cannot be done is answered with `error`: never with silence, and never by doing something else in
+     its place. So what an order names is checked first: a policy the page has, elements the game has, a level of
+     each one's ladder (0 the coarsest … the reference), whole numbers where steps are counted. */
+  const POLICIES = ['baseline-hard', 'baseline-easy'], whole = v => typeof v === 'number' && v === Math.floor(v) && v >= 0;
+  function check(m) { if (POLICIES.indexOf(m.policy) < 0) throw new Error('no policy "' + m.policy + '"');
+    for (const k in m.levels || {}) { if (!(k in K.REF)) throw new Error('no element "' + k + '"'); if (!whole(m.levels[k]) || m.levels[k] > K.REF[k]) throw new Error('element "' + k + '" has no level ' + m.levels[k]); } }
+  /* the one answer to `load` or `step`: where the replay is, a hash for every step just taken, how it ended if it is over */
+  const at = (hashes, events) => { const a = { step: S.tick, of: S.limit, hashes, done: S.done, events }; if (S.done) a.outcome = K.outcome(S); return a; };
   addEventListener('message', e => { const m = e.data; if (!m || m.ng !== 1 || !m.cmd) return; const back = x => e.source.postMessage(Object.assign({ ng: 1, ev: 'at' }, x), '*');
-    try {   /* whatever goes wrong is said, in place of the answer */
-    if (m.cmd === 'load') { thing = null; S = thing ? null : mk(m); cam = null; draw(); back({ step: 0, of: S ? S.limit : 0, hash: S ? K.hash(S) : 0, done: !S, events: [] }); }
-    else if (m.cmd === 'step') { if (!S) return; const hashes = [], events = [];
+    try {
+    if (m.cmd === 'load') { S = null; cam = who = null;                            /* a replay that cannot be started leaves none behind */
+      if (m.thing !== undefined && m.thing !== null) throw new Error('this page shows no thing alone');
+      check(m); const n = m.from ? m.from.step : 0; if (!whole(n)) throw new Error('from.step must be a whole number');
+      /* `from`: this replay starts as the reference replay of the seed and policy stood after step n. The page gets
+         there by itself: it plays the reference levels to step n without drawing, then switches to the levels asked
+         for. (The levels are switches the kernel reads at every step, S.L: its state does not depend on them. What
+         was already under way when they change, a hop in the air, ends as it began.) Steps keep their numbers.
+         A reference replay that is over before step n cannot be started from there: `error`. */
+      let G; if (n) { G = mk({ seed: m.seed, policy: m.policy }); for (let i = 0; i < n; i++) { if (G.done) throw new Error('the reference replay ends at step ' + i); G.step(); } G.L = K.levels(m.levels); } else G = mk(m);
+      S = G; draw(); back(at([], [])); }
+    else if (m.cmd === 'step') { if (!S) throw new Error('step before load'); if (!whole(m.n)) throw new Error('step takes a whole number n'); const hashes = [], events = [];
       for (let i = 0; i < m.n && !S.done; i++) { S.step(); hashes.push(K.hash(S)); const now = []; for (let k = S.log.length - 1; k >= 0 && S.log[k].tick === S.tick; k--) now.push(S.log[k]);
         now.reverse().forEach(l => events.push({ step: l.tick, kind: l.type, who: l.text.match(WHO) || [], text: l.text, element: l.el || undefined })); }
-      if (m.draw !== false) draw(); back({ step: S.tick, hash: K.hash(S), hashes, done: S.done, outcome: S.done ? K.outcome(S) : null, events }); }
-    else if (m.cmd === 'look') { cam = rectOf(m.who); draw(); }
-    else if (m.cmd === 'mark') { marks = m.elements && Object.keys(m.elements).length ? m.elements : null; draw(); }
+      if (m.draw !== false) draw(); back(at(hashes, events)); }
+    /* `look` and `mark` change the picture and are not answered; an order the page does not know is ignored */
+    else if (m.cmd === 'look') { who = m.who && m.who.length ? m.who : null; cam = null; if (S) draw(); }
+    else if (m.cmd === 'mark') { marks = m.elements && Object.keys(m.elements).length ? m.elements : null; if (S) draw(); }
     } catch (err) { e.source.postMessage({ ng: 1, ev: 'error', text: String(err && err.message || err) }, '*'); } });
-  addEventListener('resize', () => { if (S || thing) draw(); });
-  parent.postMessage({ ng: 1, ev: 'hello', protocol: 2, rate: K.TPS, can: ['events', 'look', 'mark'] }, '*');
+  addEventListener('resize', () => { if (S) draw(); });
+  parent.postMessage({ ng: 1, ev: 'hello', protocol: 2, rate: K.TPS, aspect: 2.4, can: ['events', 'look', 'mark', 'from'] }, '*');
 })();
 </script>
 </body>

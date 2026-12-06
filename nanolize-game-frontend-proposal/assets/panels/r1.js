@@ -10,8 +10,9 @@
   const D = Object.assign({ rules: {}, sections: [], questions: [], elements: {} }, NG.data.r1);
   const LATE = Object.assign({ commit: null, rules: [], question: null, element: null }, D.late);
   const ruleOf = id => D.rules[id] || { text: '', doc: [], conf: null, calc: false, assume: false }, elOf = id => D.elements[id] || { origin: 'not recorded', basis: 'not recorded' };
-  const WORD = ['not written', 'on a card', 'in the kernel', 'cited by an expectation', 'verified at the freeze'];
-  const NEEDS = 'rules/index.jsonl, a line for each rule: id, card, category, tags, confidence, conflict, depends. '
+  const WORD = ['not written', 'written on a card', 'in the kernel', 'a test cites it (an expectation)', 'verified when the kernel was frozen'];
+  const TAG = { DOC: 'from the design document, by its section', CALC: 'worked out by calculation', ASSUME: 'assumed by the lead: the source does not say', WEB: 'from a web page', VID: 'from a video', OBS: 'observed in the original', CODE: 'from the original’s code' };
+  const NEEDS = 'This block reads records nanogame does not write yet. rules/index.jsonl, a line for each rule: id, card, category, tags, confidence, conflict, depends. '
     + 'boundary/elements.json at R1: id, name, dimension, origin, levels, reference, basis.';
 
   /* what does not change with the moment */
@@ -55,9 +56,9 @@
   }
   const lookOf = r => 'p-r1-sqi ' + (!r.s ? 'is-s0' : r.flag === 'issue' ? 'is-issue' : r.flag === 'waived' ? 'is-waived' : 'is-s' + r.s) + (r.refused ? ' is-refused' : r.only ? ' is-only' : '');
   const KEY = [['s0', 'not written', r => !r.s], ['s1', 'on a card', r => r.s === 1 && !r.flag], ['s2', 'in the kernel', r => r.s === 2 && !r.flag],
-    ['s3', 'cited by an expectation', r => r.s === 3 && !r.flag], ['s4', 'verified at the freeze', r => r.s === 4 && !r.flag], ['issue', 'open issue', r => r.flag === 'issue'],
-    ['waived', 'waived: no expectation', r => r.flag === 'waived'], ['only', 'only assumed', r => r.only], ['refused', 'no source tag', r => r.refused && r.untagged],
-    ['named', 'named by gate r1', r => r.refused && !r.untagged]];
+    ['s3', 'a test cites it (expectation)', r => r.s === 3 && !r.flag], ['s4', 'verified when the kernel was frozen', r => r.s === 4 && !r.flag], ['issue', 'open issue', r => r.flag === 'issue'],
+    ['waived', 'not tested, reason given (waived)', r => r.flag === 'waived'], ['only', 'only assumed', r => r.only], ['refused', 'no source tag', r => r.refused && r.untagged],
+    ['named', 'named when the check said no (gate r1)', r => r.refused && !r.untagged]];
   const KEYLOOK = { only: 'is-only', refused: 'is-refused', named: 'is-refused' };
   const CONF = ['high', 'medium', 'low'].map(c => ['c-' + c, c + ' confidence', (r, d) => r.s > 0 && d.conf === c, c]);
   const meter = c => h('i.p-r1-conf.is-' + c, [h('i'), h('i'), h('i')]);
@@ -93,19 +94,21 @@
       const r = m.rules[a.id], d = ruleOf(a.id), els = NG.RULE[a.id].elements, issues = Object.values(v.issues).filter(i => i.rule === a.id && i.open);
       box.append(boxHead(h('i', { class: lookOf(r) }), a.id, null, pinned), h('p.p-r1-card-t', d.text));
       dl.append(...pair('Card', cardOf[a.id] + ' · ' + NG.clock(cardT[cardOf[a.id]])));
-      dl.append(...pair('Source', r.tags.length ? r.tags.map(t => h('span.p-r1-tag' + (t === 'ASSUME' ? '.is-assume' : ''), t)) : h('span.p-r1-bad', r.refused ? 'no source tag: gate r1 refused' : 'no source tag')));
+      dl.append(...pair('Source', r.tags.length ? r.tags.map(t => h('span.p-r1-tag' + (t === 'ASSUME' ? '.is-assume' : ''), { title: TAG[t.split(' ')[0]] || null }, t)) : h('span.p-r1-bad', r.refused ? 'no source tag: the check said no (gate r1)' : 'no source tag')));
+      const kinds = [...new Set(r.tags.map(t => t.split(' ')[0]))].filter(k => TAG[k]);      // the key of the tags, beside their first use
+      if (kinds.length) dl.append(h('dd.p-r1-tagkey', kinds.map(k => k + ': ' + TAG[k]).join(' · ')));
       if (d.conf) dl.append(...pair('Confidence', [meter(d.conf), d.conf]));
       (qsOf[a.id] || []).filter(q => m.qs.includes(q)).forEach(q => dl.append(...pair('Open question', [qRef(q), ' ' + q.q + ' → ' + q.decision])));
-      dl.append(...pair('Settlement depends on', els.length ? els.map(elRef) : 'no element'));
-      dl.append(...pair('State', [WORD[r.s], r.flag === 'waived' ? h('span.p-r1-warn', ' · waived: no expectation') : '', r.refused && !r.untagged ? h('span.p-r1-bad', ' · named by gate r1’s refusal') : '',
+      dl.append(...pair('Depends on the parts (elements)', els.length ? els.map(elRef) : 'none'));
+      dl.append(...pair('State', [WORD[r.s], r.flag === 'waived' ? h('span.p-r1-warn', ' · not tested, reason given (waived)') : '', r.refused && !r.untagged ? h('span.p-r1-bad', ' · named when the check said no (gate r1)') : '',
         ...issues.map(i => h('span.p-r1-bad', ' · open issue ' + i.id + (i.title ? ': ' + i.title : '')))]));
     } else if (a.k === 'el') {
       const e = NG.EL[a.id], d = elOf(a.id), rs = (readers[a.id] || []).filter(id => m.rules[id].s), ref = refIndex(e);
       box.append(boxHead(null, a.id, e.dimension, pinned), h('p.p-r1-card-t', e.name));
       dl.append(...pair('Found from', d.origin));
-      if (m.dup === a.id) dl.append(...pair('Rows', h('span.p-r1-bad', 'two in boundary/elements.md: gate r1 refused')));
-      dl.append(...pair('Ladder', h('ol.p-r1-ladder', e.levels.map((l, k) => h('li' + (k === ref ? '.is-ref' : ''), [h('i.p-r1-rung' + (k === ref ? '.is-ref' : ''), l.id), h('span', l.name)])))));
-      dl.append(...pair('Reference rests on', d.basis));
+      if (m.dup === a.id) dl.append(...pair('Rows', h('span.p-r1-bad', 'two in boundary/elements.md: the check said no (gate r1)')));
+      dl.append(...pair('Levels, simplest first (its ladder)', h('ol.p-r1-ladder', e.levels.map((l, k) => h('li' + (k === ref ? '.is-ref' : ''), [h('i.p-r1-rung' + (k === ref ? '.is-ref' : ''), l.id), h('span', l.name)])))));
+      dl.append(...pair('Full detail (the reference level) rests on', d.basis));
       dl.append(...pair('Read by ' + rs.length + (rs.length === 1 ? ' rule' : ' rules'), rs.length ? rs.map(ruleRef) : 'none on a card yet'));
     } else if (a.k === 'sec') {
       const s = m.secs[a.id], qs = m.qs.filter(q => q.sec === a.id);
@@ -122,7 +125,7 @@
       box.append(h('p.p-r1-card-t', un ? cardOf[ids[0]] + ' carries no source tag.' : 'The document is silent; the lead decided.'));
       dl.append(...pair(ids.length + (ids.length === 1 ? ' rule' : ' rules'), ids.map(ruleRef)));
       if (!un) { const qs = m.qs.filter(q => q.rules.some(id => ids.includes(id))); if (qs.length) dl.append(...pair('Open questions', qs.map(qRef))); }
-      else if (m.refused) dl.append(...pair('Gate r1', h('span.p-r1-bad', 'refused the tag')));
+      else if (m.refused) dl.append(...pair('The check (gate r1)', h('span.p-r1-bad', 'said no')));
     }
     box.append(dl); return box;
   }
@@ -136,8 +139,8 @@
     if (m.qs.length || listed.length) ul.append(h('li.p-r1-key-sep'));
     if (m.qs.length) row(h('i.p-r1-q.is-mark', 'Q'), 'open question, decided', m.qs.length);
     if (listed.length) { const top = listed.reduce((a, e) => refIndex(e) > refIndex(a) ? e : a, listed[0]);      // the glyphs: the coarsest level's id, the finest reference's
-      row(h('i.p-r1-rung', listed[0].levels[0].id), 'level to test', below); row(h('i.p-r1-rung.is-ref', top.reference), 'reference level', listed.length); }
-    if (inferred) row(h('i.p-r1-inf', '?'), 'reference inferred', inferred);
+      row(h('i.p-r1-rung', listed[0].levels[0].id), 'simpler level, to test', below); row(h('i.p-r1-rung.is-ref', top.reference), 'full detail (reference level)', listed.length); }
+    if (inferred) row(h('i.p-r1-inf', '?'), 'full detail inferred, not stated', inferred);
     return h('div.p-r1-box', [h('div.p-r1-box-h', h('span.ng-label', 'Key')), ul, h('p.p-r1-hint', 'Point at anything to follow it · click to keep')]);
   }
 
@@ -147,7 +150,7 @@
       if (st.pin && !alive(m, v, st.pin)) st.pin = null;
       st.hover = null;
       root.innerHTML = '';
-      root.append(h('div.ng-sub', [h('span.ng-label', 'Provenance'), h('span.ng-proposed', { title: NEEDS }, 'needs a new record')]));
+      root.append(h('div.ng-sub', [h('span.ng-label', 'Where each rule comes from · provenance'), h('span.ng-proposed', { title: NEEDS, tabindex: '0' }, 'needs a new record')]));
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'p-r1-links'); svg.setAttribute('aria-hidden', 'true');
       const head = (label, n, right) => h('div.p-r1-head', [h('span.ng-label', n ? [label + ' ', h('b', String(n))] : label), h('span', right)]);
       const reg = (key, node, on) => { nodes[key] = node; if (on) { const [k, id] = key.split(':'); node.setAttribute('data-k', k); node.setAttribute('data-id', id); } else node.setAttribute('tabindex', '-1'); return node; };
@@ -178,7 +181,7 @@
 
       /* elements: a ladder each, the reference at the right */
       const listed = REC.elements.filter(e => v.elements[e.id].listed).length;
-      const colE = h('div.p-r1-col.p-r1-els', head('Elements', listed, 'coarse → reference'));
+      const colE = h('div.p-r1-col.p-r1-els', head('Parts · elements', listed, 'simplest → full detail'));
       REC.dimensions.forEach(dim => {
         const box = h('div.p-r1-dim', h('div.p-r1-dim-h.ng-label', dim));
         REC.elements.filter(e => e.dimension === dim).forEach(e => {

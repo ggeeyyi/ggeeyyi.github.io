@@ -8,7 +8,7 @@
 .p-r2-meter { align-self: center; width: 64px; height: 3px; border-radius: 2px; background: var(--gray-a4); overflow: hidden; }
 .p-r2-meter i { display: block; width: var(--value, 0%); height: 100%; border-radius: 2px; background: var(--info); }
 .p-r2-meter.s-done i { background: var(--ok); }
-.p-r2-quiet, .p-r2-asof { font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.p-r2-quiet, .p-r2-asof { font-size: var(--text-2); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .p-r2-asof { margin-left: auto; }
 .p-r2-failpill { align-self: center; cursor: pointer; font-family: var(--mono); }
 .p-r2-failpill:hover { border-color: var(--bad); }
@@ -42,6 +42,10 @@
 .p-r2-lv span { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
 .p-r2-lv.s-pending { border-style: dashed; border-color: var(--gray-7); }
 .p-r2-lv.s-pending span { color: var(--ink-3); }
+/* the kernel runs the level (its switch is tested): ink. Green only once the kernel is frozen: a check accepted it */
+.p-r2-lv.is-run { border-color: var(--gray-9); }
+.p-r2-lv.is-run b { color: var(--ink-2); }
+.p-r2-lv.is-run span { color: var(--ink); }
 .p-r2-lv.s-done { background: var(--ok-soft); border-color: var(--ok-line); }
 .p-r2-lv.s-done b { color: var(--ok-text); }
 .p-r2-lv.s-done span { color: var(--ink); }
@@ -54,6 +58,7 @@
 /* the same looks, small, for the legend */
 .p-r2-sw { display: inline-block; width: 16px; height: 10px; border: 1px solid var(--line); border-radius: 3px; }
 .p-r2-sw.s-pending { border-style: dashed; border-color: var(--gray-7); }
+.p-r2-sw.is-run { border-color: var(--gray-9); }
 .p-r2-sw.s-done { background: var(--ok-soft); border-color: var(--ok-line); }
 .p-r2-sw.s-failed { background: var(--bad-soft); border-color: var(--bad); }
 .p-r2-sw.is-frozen { box-shadow: inset 0 2px 0 var(--ok); }
@@ -80,7 +85,7 @@
 .p-r2-lh-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-weight: 600; color: var(--ink); }
 .p-r2-lh-n b { font-family: var(--mono); font-size: var(--text-2); font-weight: 500; color: var(--ink-3); }
 .p-r2-reftag { padding: 0 6px; border: 1px solid var(--gray-8); border-radius: 4px; font-family: var(--mono); font-size: var(--text-1); font-weight: 500; color: var(--ink-2); }
-.p-r2-lh-s { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.p-r2-lh-s { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: var(--text-2); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .p-r2-lh-s.s-failed { color: var(--bad-text); }
 .p-r2-says { margin-top: 5px; padding: 5px 8px; border-left: 2px solid var(--bad); background: var(--bad-soft); font-family: var(--mono); font-size: var(--text-2); color: var(--bad-text); overflow-wrap: anywhere; }
 .p-r2-lk { padding: 8px 0 7px; border-top: 1px solid var(--line-2); align-self: stretch; }
@@ -89,8 +94,8 @@
 .p-r2-lc b { display: none; }
 
 /* Strategies: the pairing matrix */
-.p-r2-mx { min-width: 1150px; }
-.p-r2-mx .p-r2-c-el { width: 208px; } .p-r2-c-b { width: 46px; } .p-r2-c-p { width: 118px; }
+.p-r2-mx { min-width: 1190px; }
+.p-r2-mx .p-r2-c-el { width: 208px; } .p-r2-c-b { width: 46px; } .p-r2-c-p { width: 158px; }
 .p-r2-mx thead th { vertical-align: bottom; }
 .p-r2-mx thead th.p-r2-grp { border-bottom: 0; padding-bottom: 0; color: var(--gray-9); }
 .p-r2-mx thead tr:first-child th:last-child { padding-left: 14px; }
@@ -131,6 +136,7 @@
 /* a phone: a row of the board is a block: the element, its levels, then usage and its exploit strategy */
 @media (max-width: 760px) {
   .p-r2-asof { margin-left: 0; }
+  .p-r2-count { flex-wrap: wrap; white-space: normal; }
   .p-r2-board { min-width: 0; }
   .p-r2-board .p-r2-pn { display: inline-block; }
   .p-r2-board, .p-r2-board tbody, .p-r2-board tr, .p-r2-board tr > * { display: block; }

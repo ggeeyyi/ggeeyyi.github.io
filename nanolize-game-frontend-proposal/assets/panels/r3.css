@@ -14,8 +14,12 @@
 .p-r3-key { margin-top: 9px; }
 .p-r3-key li { flex-wrap: wrap; row-gap: 2px; }
 .p-r3-ki { display: inline-block; flex: none; }
-.p-r3-ki.is-solid, .p-r3-ki.is-hollow { width: 15px; height: 8px; border-radius: 4px; border: 1px solid var(--gray-11); }
-.p-r3-ki.is-solid { background: var(--gray-11); }
+/* a side's mark, as the canvas draws its shapes: filled · outlined · dashed outline · half filled · half filled, dashed */
+.p-r3-ki.is-own { width: 15px; height: 8px; border-radius: 4px; border: 1px solid var(--gray-11); }
+.p-r3-ki.is-m0 { background: var(--gray-11); }
+.p-r3-ki.is-m2, .p-r3-ki.is-m4 { border-style: dashed; }
+.p-r3-ki.is-m3, .p-r3-ki.is-m4 { background: color-mix(in srgb, var(--gray-11) 45%, transparent); }
+.p-r3-nomap { max-width: 44em; margin: 4px 0 0; padding: 10px 0 12px; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); font-size: var(--text-3); line-height: 1.5; color: var(--ink-2); }
 .p-r3-ki.is-fog { width: 15px; height: 0; border-top: 1px dashed var(--gray-10); }
 .p-r3-ki.is-hint { width: 8px; height: 8px; border-radius: 50%; }
 .p-r3-eid { margin-left: 1px; padding: 0 3px; border-radius: 4px; color: var(--ink-2); cursor: default; }
@@ -72,6 +76,7 @@
 .p-r3-tag { display: inline-flex; align-items: center; gap: 5px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap;
   font-family: var(--mono); font-size: var(--text-1); line-height: 1.5; color: var(--ink-3); }
 .p-r3-tag .ng-sq { width: 7px; height: 7px; }
+.p-r3-tag.s-ink { color: var(--ink-2); border-color: var(--line-strong); }
 .p-r3-tag.s-done { color: var(--ok-text); border-color: var(--ok-line); }
 .p-r3-tag.s-active { color: var(--info-text); border-color: var(--info-line); }
 .p-r3-tag.s-warn { color: var(--warn-text); border-color: var(--warn-line); }

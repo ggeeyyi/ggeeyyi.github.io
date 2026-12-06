@@ -125,9 +125,13 @@
 .cm-head { display: flex; align-items: baseline; gap: 14px; flex: none; min-width: 0; }
 .cm-head h3 { margin: 0; font: 430 21px/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
 .cm-head p { margin: 0; min-width: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
-.cm-step { margin-left: auto; padding-left: 8px; font: 400 12px var(--mono); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-match { display: flex; align-items: baseline; gap: 12px; flex: none; margin-left: auto; padding-left: 8px; }
+.cm-step { font: 400 12px var(--mono); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* where the comparison starts: a small, plain choice beside the match's caption (only for a page that can start a replay in the middle) */
+.cm-from { flex: none; max-width: 230px; margin: 0; padding: 1px 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: none; color: var(--ink-2); font: inherit; font-size: 12.5px; line-height: 1.4; cursor: pointer; }
+.cm-from[hidden] { display: none; } .cm-from:hover, .cm-from:focus-visible { color: var(--ink); border-bottom-color: var(--ink-2); }
 .dv-x { flex: none; margin-left: auto; padding: 2px 4px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
-.cm-step + .dv-x { margin-left: 0; } .dv-x:hover { color: var(--ink); }
+.cm-match + .dv-x { margin-left: 0; } .dv-x:hover { color: var(--ink); }
 .dv-scr.is-cmp .dv-scr-body { display: grid; justify-content: stretch; gap: 10px 12px; min-height: 0; }
 .dv-scr.is-cmp .dv-pbox { outline: 1px solid var(--line-strong); outline-offset: -1px; }
 .dv-phead { display: flex; align-items: center; gap: 8px; height: 26px; overflow: hidden; font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
@@ -141,6 +145,8 @@
 .dv-scr.is-col .dv-scr-body { grid-template-columns: minmax(0, 1fr); }
 .dv-scr.is-col { overflow: hidden auto; } .dv-scr.is-col > *, .dv-scr.is-col .cm-rows { flex: none; overflow: visible; }
 .dv-scr.is-col .cm-head { flex-wrap: wrap; gap: 4px 12px; } .dv-scr.is-col .cm-head p { order: 3; flex-basis: 100%; } .dv-scr.is-col .cm-head h3 { white-space: normal; }
+/* one column, with the choice of where to start: the name and "close" on one line, the choice and the match's caption on the next */
+.dv-scr.is-col .cm-head.has-from .dv-x { order: 1; margin-left: auto; } .dv-scr.is-col .cm-head.has-from .cm-match { order: 2; flex: 1 1 100%; justify-content: space-between; margin-left: 0; padding-left: 0; }
 /* what the run's own tests say of each level; a click makes a level the large picture */
 .cm-rows { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden auto; }
 .cm-rows-h { flex: none; margin: 0 0 6px; padding-top: 4px; font: 600 10.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); cursor: help; }
@@ -158,9 +164,11 @@ button.cm-row { cursor: pointer; } button.cm-row:hover { background: rgba(255, 2
 /* under the pictures: this one match, a line per level shown, the playhead, and a tick where it leaves full detail */
 .cm-lines { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr); gap: 8px 14px; align-items: center; flex: none; padding-top: 12px; font-size: 12.5px; color: var(--ink-2); }
 .cm-ln { white-space: nowrap; } .cm-ln b { font-weight: 600; color: var(--ink); }
-.cm-track { position: relative; display: block; height: 8px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .14) var(--p, 100%), var(--white) var(--p, 100%)); }
-.cm-track.is-ref { background: rgba(255, 255, 255, .14); }
+.cm-track { position: relative; display: block; height: 8px; border-radius: 2px; background: linear-gradient(90deg, transparent var(--b, 0%), rgba(255, 255, 255, .14) var(--b, 0%) var(--p, 100%), var(--white) var(--p, 100%)); }
+.cm-track.is-ref { background: linear-gradient(90deg, transparent var(--b, 0%), rgba(255, 255, 255, .14) var(--b, 0%)); }
 .cm-track::before { content: ""; position: absolute; left: var(--h, 0%); top: -4px; bottom: -4px; width: 1px; background: var(--info); }
+/* the match before the step the comparison starts from (--b): the past both pictures share, not played here */
+.cm-track::after { content: ""; position: absolute; left: 0; top: 50%; width: var(--b, 0%); border-top: 1px dashed var(--mute); }
 .cm-tick { position: absolute; left: var(--p); bottom: 0; height: 15px; border-left: 1px dashed rgba(230, 233, 238, .7); text-decoration: none; }
 .cm-tick::after { content: attr(data-s); position: absolute; left: 5px; bottom: 9px; font: 500 11px/1 var(--mono); color: var(--ink); white-space: nowrap; }
 .cm-say { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink); }

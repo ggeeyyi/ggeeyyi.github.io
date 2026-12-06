@@ -6,8 +6,10 @@
 .p-r6-fig { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .p-r6-fig b { font-family: var(--serif); font-weight: var(--serif-display-weight); font-variation-settings: "opsz" var(--serif-display-opsz); font-size: calc(var(--text-9) * 1.45); line-height: 1;
   letter-spacing: var(--tracking-display); font-variant-numeric: lining-nums; color: var(--ink); }
-.p-r6-fig.is-d b { color: var(--ok-text); }
-.p-r6-fig.is-u b { color: var(--warn-text); }
+/* the simple page's colours: runs simpler is green, left to the renderer violet, full detail ink */
+.p-r6-fig.is-k b { color: var(--ok-text); }
+.p-r6-fig.is-d b { color: var(--render-text, var(--ok-text)); }
+.p-r6-classes { flex-basis: 100%; margin: -4px 0 0; font-size: var(--text-2); color: var(--ink-3); }
 .p-r6-fig span { display: flex; flex-direction: column; min-width: 0; }
 .p-r6-fig strong { font-size: var(--text-4); font-weight: 600; color: var(--ink); }
 .p-r6-fig i { font-style: normal; font-size: var(--text-2); color: var(--ink-3); }
@@ -35,7 +37,8 @@
 .p-r6-el { display: flex; align-items: baseline; gap: 8px; }
 .p-r6-cls { flex: none; align-self: center; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--gray-10); border-radius: 50%;
   font-family: var(--mono); font-size: var(--text-1); font-weight: 600; color: var(--ink); }
-.p-r6-cls.is-d { border-color: var(--ok); color: var(--ok-text); }
+.p-r6-cls.is-d { border-color: var(--render, var(--ok)); color: var(--render-text, var(--ok-text)); }      /* left to the renderer: violet */
+.p-r6-side.is-dif b { color: var(--render-text, var(--ink)); }
 .p-r6-cls.is-ring { border-color: var(--warn); color: var(--warn-text); }
 .p-r6-id { font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
 .p-r6-name { min-width: 0; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
@@ -56,8 +59,8 @@
 .p-r6-kept { margin: 4px 0 0; font-size: var(--text-2); color: var(--ink-3); }
 .p-r6-k { display: none; }
 .p-r6-row > .p-r6-note { padding: 0 0 9px 30px; margin-top: -4px; font-size: var(--text-2); color: var(--ink-2); }
-.p-r6-note b { font-family: var(--mono); font-weight: 500; color: var(--warn-text); }
-.p-r6-miss { display: inline-flex; align-items: center; gap: 7px; padding: 0 7px; border: 1px dashed var(--line); border-radius: 4px; font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); }
+.p-r6-note b { font-weight: 500; color: var(--warn-text); }
+.p-r6-miss { display: inline-flex; align-items: center; gap: 7px; padding: 0 7px; border: 1px dashed var(--line); border-radius: 4px; font-size: var(--text-2); color: var(--ink-3); }
 .p-r6-miss.is-refused { border: 1px solid var(--bad-line); background: var(--bad-soft); color: var(--bad-text); }
 .p-r6-miss .ng-diamond { width: 8px; height: 8px; }
 
@@ -68,18 +71,18 @@
 .p-r6-retro dt { padding-top: 11px; }
 .p-r6-retro dt:first-of-type, .p-r6-retro dt:first-of-type + dd { border-top: 0; }
 .p-r6-retro dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 14px; font-size: var(--text-2); color: var(--ink-2); }
-.p-r6-retro dd > b { font-family: var(--mono); font-size: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.p-r6-retro dd > b { font-size: var(--text-4); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
 .p-r6-gates { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 5px 16px; }
 .p-r6-gate { display: inline-flex; align-items: center; gap: 4px; }
 .p-r6-gate code { margin-right: 3px; color: var(--ink-3); }
 .p-r6-laps { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; }
 .p-r6-laps span { display: flex; align-items: baseline; gap: 10px; }
 .p-r6-laps code { flex: none; color: var(--ink); }
-.p-r6-laps em { font-style: normal; color: var(--warn-text); }
+.p-r6-laps em { font-style: normal; color: var(--ink-2); } .p-r6-laps em.is-you { color: var(--warn-text); }
 .p-r6-files.ng-items { margin-top: 0; }
 .p-r6-files .ng-item-label { font-family: var(--mono); font-size: var(--text-3); font-weight: 500; color: var(--ink); }
 .p-r6-file { margin: 1px 0 0; font-size: var(--text-3); color: var(--ink-2); }
-.p-r6-facts { margin: 2px 0 0; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); overflow-wrap: anywhere; }
+.p-r6-facts { margin: 2px 0 0; font-size: var(--text-2); font-variant-numeric: tabular-nums; color: var(--ink-3); overflow-wrap: anywhere; }
 .p-r6-files .s-failed .p-r6-facts { color: var(--bad-text); }
 .p-r6-files .s-warn .p-r6-facts { color: var(--warn-text); }
 

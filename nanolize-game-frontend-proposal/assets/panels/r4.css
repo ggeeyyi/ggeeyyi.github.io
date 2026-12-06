@@ -41,7 +41,10 @@
 .p-r4-ring { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ok); }
 .p-r4-fault { flex-basis: 100%; font-size: var(--text-1); color: var(--warn-text); }
 /* a later lap: the row where the run came back, and why */
-.p-r4-sep { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 10px 0 2px; padding: 3px 0 3px 10px; border-left: 2px solid var(--warn); font-size: var(--text-2); }
+.p-r4-sep { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 10px 0 2px; padding: 3px 0 3px 10px; border-left: 2px solid var(--gray-11); font-size: var(--text-2); }      /* a fault found: ink */
+.p-r4-sep.is-you { border-left-color: var(--warn); }                                                                                                                      /* the run waited for its owner: amber */
+.p-r4-roles { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-2); color: var(--ink-2); }
+.p-r4-roles span { display: inline-flex; align-items: center; gap: 6px; }
 .p-r4-round.is-sep { border-top: 1px solid var(--line-2); }
 .p-r4-sep b { font-family: var(--mono); font-size: var(--text-1); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink); }
 /* the stop rule: a bracket over the clean rounds at the end; open below while one more is needed */
@@ -124,9 +127,10 @@
 .p-r4-rshort { display: none; }
 .p-r4-rsub { display: block; margin-top: 2px; font-size: var(--text-1); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
 .p-r4-sc.is-off { opacity: .45; }
-.p-r4-sc.is-lit { background: var(--info-soft); box-shadow: inset 1px 0 0 var(--info-line), inset -1px 0 0 var(--info-line); }
-thead .p-r4-sc.is-lit { box-shadow: inset 1px 0 0 var(--info-line), inset -1px 0 0 var(--info-line), inset 0 1px 0 var(--info-line); }
-thead .p-r4-sc.is-lit .p-r4-role, thead .p-r4-sc.is-lit .p-r4-rsub { color: var(--info-text); }
+/* the column of the session chosen: a selection, so ink (--pick), not the blue of "at work" */
+.p-r4-sc.is-lit { background: var(--pick-soft, var(--gray-a3)); box-shadow: inset 1px 0 0 var(--pick-line, var(--line-strong)), inset -1px 0 0 var(--pick-line, var(--line-strong)); }
+thead .p-r4-sc.is-lit { box-shadow: inset 1px 0 0 var(--pick-line, var(--line-strong)), inset -1px 0 0 var(--pick-line, var(--line-strong)), inset 0 1px 0 var(--pick-line, var(--line-strong)); }
+thead .p-r4-sc.is-lit .p-r4-role, thead .p-r4-sc.is-lit .p-r4-rsub { color: var(--ink); }
 .p-r4-see { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
 .p-r4-see.is-r { background: var(--ink); }
 .p-r4-see.is-w { background: var(--ink); outline: 1.5px solid var(--ink); outline-offset: 2px; }

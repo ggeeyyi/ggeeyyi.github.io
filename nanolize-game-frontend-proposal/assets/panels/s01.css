@@ -12,11 +12,12 @@
 /* the fork: three ways, one taken */
 .p-s01-fork { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .p-s01-class { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 9px; align-items: center; padding: 9px 12px 10px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-3); }
-.p-s01-class.s-active { border: 1px solid var(--info-line); background: var(--info-soft); color: var(--ink-2); }
+/* the one taken is a choice, not work in progress: ink, not the blue of "at work" */
+.p-s01-class.is-chosen { border: 1px solid var(--pick-line, var(--line-strong)); background: var(--pick-soft, var(--gray-a3)); color: var(--ink-2); }
 .p-s01-letter { font-family: var(--mono); font-size: var(--text-4); font-weight: 600; color: var(--ink-3); }
 .p-s01-class b { font-size: var(--text-4); font-weight: 600; color: var(--ink-2); }
-.p-s01-class.s-active .p-s01-letter { color: var(--info-text); }
-.p-s01-class.s-active b { color: var(--ink); }
+.p-s01-class.is-chosen .p-s01-letter, .p-s01-class.is-chosen b { color: var(--ink); }
+.p-s01-pick { --st-soft: transparent; --st-line: var(--line-strong); --st-text: var(--ink); }
 .p-s01-class small { grid-column: 2 / -1; font-size: var(--text-2); line-height: 1.4; }
 .p-s01-why { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 9px 0 0; color: var(--ink-3); }
 .p-s01-why code { color: var(--ink-2); }
@@ -30,10 +31,10 @@
 .p-s01-fact { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .p-s01-sep, .p-s01-to { font-style: normal; color: var(--gray-8); }
 .p-s01-after { display: inline-flex; align-items: baseline; gap: 6px; margin-left: 4px; white-space: nowrap; color: var(--ink-3); }
-.p-s01-mark { display: inline-flex; align-items: center; gap: 7px; margin-left: 10px; font-family: var(--mono); font-size: var(--text-2); white-space: nowrap; color: var(--ink-2); }
+.p-s01-mark { display: inline-flex; align-items: center; gap: 7px; margin-left: 10px; font-size: var(--text-2); color: var(--ink-2); }
 .p-s01-sub { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
 .p-s01-sub + .p-s01-sub { margin-top: 7px; }
-.p-s01-k { font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
+.p-s01-k { font-family: var(--mono); font-size: 11px; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
 .p-s01-v { min-width: 0; }
 .p-s01-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .p-s01-chip { cursor: default; }
@@ -46,7 +47,8 @@
 /* where the class changes a milestone: a mark for each of the eight */
 .p-s01-adds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
 .p-s01-add { display: grid; align-content: start; gap: 2px; font-size: var(--text-2); line-height: 1.4; color: var(--ink-2); }
-.p-s01-add b { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: var(--text-2); font-weight: 500; white-space: nowrap; color: var(--ink); }
+.p-s01-add b { display: inline-flex; align-items: center; gap: 7px; font-size: var(--text-3); font-weight: 600; white-space: nowrap; color: var(--ink); }
+.p-s01-add b small { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .04em; color: var(--ink-3); }
 .p-s01-add b i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--gray-12); }
 .p-s01-add.is-none b { color: var(--ink-3); }
 .p-s01-add.is-none b i { background: none; border: 1px solid var(--gray-8); }

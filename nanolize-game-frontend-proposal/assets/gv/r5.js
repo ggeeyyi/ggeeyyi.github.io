@@ -71,17 +71,21 @@
     let last = null; for (const m of moves()) { if (m.t > v.t) break; last = m.id; } return last || IDS[0]; }
 
   /* ---------- one situation: the element at every level, in step ---------- */
-  function buildOne(id, comb, v) {
-    const E = NG.EL[id], ref = REF[id], ps = pairsOf(id), el = h('div.gv-r5-one'), scene = h('span.gv-r5-scene');
-    el.append(h('div.gv-r5-what', [h('b', id), h('span.gv-r5-name', E.name), scene,
+  /* st.start: the step the pictures start from (0: the start of the match; else a starting point the run names) */
+  function buildOne(id, comb, v, st, ctx) {
+    const E = NG.EL[id], ref = REF[id], ps = pairsOf(id), el = h('div.gv-r5-one'), scene = h('span.gv-r5-scene'), from = st.start || 0;
+    const where = ref < 1 ? null : gv.starts(from, k => { st.start = k; ctx.redraw(); });
+    el.append(h('div.gv-r5-what', [h('b', id), h('span.gv-r5-name', E.name), scene, where,
       ps.length ? h('span.gv-r5-strat', { title: ps.join(' · ') }, [h('span.ng-label', 'strategy pairs'), h('code', String(ps.length))]) : null]));
     if (ref < 1) { el.append(gv.lack('This element has one level only: there is no lowered level to play.', null)); return { el, patch() {} }; }
     /* each lowered level's own geometry in the state the records give that level (the combined check: its two tries) */
     const state1 = (w, l) => l < ref ? verdict(w, id, E.levels[l].id, liveLevels(w, id))[0] : null, state2 = l => l < comb.at ? 'effect' : l === comb.at ? 'done' : null, coat = s => TINT[s] ? { [id]: TINT[s] } : null;
-    const s1 = gv.strip(id, { style: { ghost: true }, tint: l => coat(state1(v, l)) }), s2 = comb ? gv.strip(id, { levels: comb.levels, style: { ghost: true }, tint: l => coat(state2(l)) }) : null;
+    const s1 = gv.strip(id, { style: { ghost: true }, tint: l => coat(state1(v, l)), from }), s2 = comb ? gv.strip(id, { levels: comb.levels, style: { ghost: true }, tint: l => coat(state2(l)), from }) : null;
     s1.cells.forEach(c => { c._tint = TINT[state1(v, c.l)] || null; });
     [s1, s2].forEach(s => { if (!s) return; s.el.classList.add('gv-r5-strip'); if (s.cells.length < 3) s.el.classList.add('gv-r5-two'); });
-    if (s1.probe) scene.append(h('i', s1.probe.title || ''), s1.probe.line || ''); else scene.append(h('i', 'seed ' + RUN.match.seed), FOUND);
+    if (where) where.offer(s1.cells[0].fig.frame);
+    if (s1.probe) scene.append(h('i', s1.probe.title || ''), s1.probe.line || ''); else { scene.append(h('i', 'seed ' + RUN.match.seed), FOUND);
+      s1.done.then(r => { if (r && r.since) scene.append(', looked for from step ' + NG.num(r.since) + ' on'); }); }
     if (s2) el.append(h('div.gv-r5-lab', h('span.ng-label', 'alone')), s1.el, h('div.gv-r5-lab', h('span.ng-label', 'with ' + comb.names.join(', ') + ' (the combined check)')), s2.el);
     else el.append(s1.el);
     return { el, patch(v) { const e = v.elements[id], live = liveLevels(v, id);
@@ -93,26 +97,30 @@
   }
 
   /* ---------- whole match: two matches of one seed on one clock, the reference and one lowered level ---------- */
+  /* st.start: the step both matches start from (0: the start; else a starting point the run names): both are then the
+     reference match up to that step, and what is compared, said and scored is what comes after it */
   function buildWhole(id, l, st, ctx) {
-    const E = NG.EL[id], ref = REF[id], seed = RUN.match.seed, lid = E.levels[l].id, tps = RUN.tps || RUN.rate || 30;
-    const outA = h('b.gv-r5-out'), outB = h('b.gv-r5-out'), bar = h('i.gv-r5-bar-f'), at = h('i.gv-r5-bar-m', { hidden: '' }), say = h('span', 'finding where the two part …'), endN = h('span.gv-r5-part-e');
-    const pair = gv.pair({ seed, style: { hud: true } }, { seed, levels: { [id]: l }, style: { hud: true, ghost: true, tint: { [id]: 'info' } } },
+    const E = NG.EL[id], ref = REF[id], seed = RUN.match.seed, lid = E.levels[l].id, tps = RUN.tps || RUN.rate || 30, from = st.start || 0;
+    const outA = h('b.gv-r5-out'), outB = h('b.gv-r5-out'), bar = h('i.gv-r5-bar-f'), past = h('i.gv-r5-bar-s', { hidden: '' }), at = h('i.gv-r5-bar-m', { hidden: '' }), say = h('span', 'finding where the two part …'), endN = h('span.gv-r5-part-e');
+    const pair = gv.pair({ seed, from, style: { hud: true } }, { seed, from, levels: { [id]: l }, style: { hud: true, ghost: true, tint: { [id]: 'info' } } },
       [h('span', 'reference'), outA], [h('span', lid + ' ' + E.levels[l].name), outB], { speed: tps * 10, hold: 2600 });
     const A = pair.A.frame, B = pair.B.frame, part = { el: null, patch: null, gone: false }; let total = 0;
     const move = () => { const lim = total || Math.max(A.limit || 0, B.limit || 0), w = lim ? (Math.min(1, Math.max(A.tick, B.tick) / lim) * 100).toFixed(1) + '%' : '0'; if (bar.style.width !== w) bar.style.width = w; };
     A.onTick = B.onTick = move;
     /* both matches played aside to their ends: where their rule states part, and how each ends */
-    NG.host.parting(A, B).then(p => { if (part.gone || !part.el.isConnected) return; total = Math.max(p.a.ticks || 0, p.b.ticks || 0, 1);
-      say.innerHTML = ''; if (p.tick === null) say.append(p.failed ? 'the page stopped answering: ' + p.failed : p.whole ? 'on this seed the rule states stay the same to the end' : 'no difference in the first ' + NG.num(p.upto || 0) + ' steps of this seed'); else { say.append('the rule states part at tick ', h('b', NG.num(p.tick))); at.style.left = (Math.min(1, p.tick / total) * 100).toFixed(2) + '%'; at.hidden = false; }
+    NG.host.parting(A, B).then(p => { if (part.gone || !part.el.isConnected) return; total = Math.max(p.a.ticks || 0, p.b.ticks || 0, 1); const S = p.since || 0;
+      say.innerHTML = ''; if (p.tick === null) say.append(p.failed ? 'the page stopped answering: ' + p.failed : p.whole ? 'on this seed the rule states stay the same ' + (S ? 'from step ' + NG.num(S) + ' ' : '') + 'to the end' : S ? 'no difference from step ' + NG.num(S) + ' to step ' + NG.num(S + (p.upto || 0)) + ' of this seed' : 'no difference in the first ' + NG.num(p.upto || 0) + ' steps of this seed');
+      else { say.append('the rule states part at tick ', h('b', NG.num(p.tick)), S ? ' · both are the reference match up to tick ' + NG.num(S) : ''); at.style.left = (Math.min(1, p.tick / total) * 100).toFixed(2) + '%'; at.hidden = false; }
+      if (S) { past.style.width = (Math.min(1, S / total) * 100).toFixed(2) + '%'; past.hidden = false; }
       endN.textContent = NG.num(total) + ' ticks'; if (p.a.outcome) outA.textContent = p.a.outcome.text; if (p.b.outcome) outB.textContent = p.b.outcome.text;
       if (p.a.outcome && p.b.outcome && p.a.outcome.key !== p.b.outcome.key) pair.B.cap.classList.add('is-other');
-      if (NG.host.calm()) pair.group.set({ still: total }); else pair.group.o.speed = Math.max(tps * 2, Math.min(tps * 12, total / 30)); move(); const sc = gv.score('The two matches as scores'); part.el.append(sc.el); sc.score.set([p.a, p.b], { part: p.tick, pick: id, names: ['reference', lid] }); const mv = A.onTick; A.onTick = B.onTick = f => { mv(f); sc.score.head(f.step); }; });
+      if (NG.host.calm()) pair.group.set({ still: total }); else pair.group.o.speed = Math.max(tps * 2, Math.min(tps * 12, (total - S) / 30)); move(); const sc = gv.score('The two matches as scores'); part.el.append(sc.el); sc.score.set([p.a, p.b], { from: S, part: p.tick, pick: id, names: ['reference', lid] }); const mv = A.onTick; A.onTick = B.onTick = f => { mv(f); sc.score.head(f.step); }; });
     const lows = []; for (let k = 0; k < ref; k++) lows.push(k);
     const pick = lows.length > 1 ? gv.seg(lows.map(k => [String(k), E.levels[k].id]), String(l), k => { st.lv[id] = +k; ctx.redraw(); }, 'Lowered level') : h('span.gv-r5-lv1', lid);
-    const pv = h('span.gv-r5-pv');
+    const pv = h('span.gv-r5-pv'), where = gv.starts(from, k => { st.start = k; ctx.redraw(); }); if (where) where.offer(A);
     part.el = h('div.gv-r5-whole', [
-      h('div.gv-r5-what', [h('b', id), h('span.gv-r5-name', E.name), pick, pv, h('span.gv-r5-seed', 'one seed · seed ' + seed)]), pair.el,
-      h('div.gv-r5-part', [say, h('span.gv-r5-bar', { title: 'the match, from tick 0 to its end' }, [bar, at]), endN])]);
+      h('div.gv-r5-what', [h('b', id), h('span.gv-r5-name', E.name), pick, pv, where, h('span.gv-r5-seed', 'one seed · seed ' + seed)]), pair.el,
+      h('div.gv-r5-part', [say, h('span.gv-r5-bar', { title: 'the match, from tick 0 to its end' }, [bar, past, at]), endN])]);
     part.patch = v => { const vd = verdict(v, id, lid, liveLevels(v, id)); fill(pv, vd.join(), () => [pill(vd[0], vd[1])]); };
     return part;
   }
@@ -152,9 +160,9 @@
     const id = st.sel, e = v.elements[id], ref = REF[id], one = st.tab === 'one' || ref < 1, comb = one ? combinedOf(v, id) : null;
     d.follow.hidden = !st.pick; patchChips(d, v, id);
     let sig, l = null;
-    if (one) sig = 'one|' + id + '|' + (comb ? comb.names.join() + comb.at : '');
-    else { l = st.lv[id] !== undefined && st.lv[id] < ref ? st.lv[id] : ref - 1; sig = 'whole|' + id + '|' + l; }
-    if (sig !== st.sig) { st.sig = sig; if (st.part) st.part.gone = true; d.body.innerHTML = ''; st.part = one ? buildOne(id, comb, v) : buildWhole(id, l, st, ctx); d.body.append(st.part.el); }
+    if (one) sig = 'one|' + id + '|' + (comb ? comb.names.join() + comb.at : '') + '|' + (st.start || 0);
+    else { l = st.lv[id] !== undefined && st.lv[id] < ref ? st.lv[id] : ref - 1; sig = 'whole|' + id + '|' + l + '|' + (st.start || 0); }
+    if (sig !== st.sig) { st.sig = sig; if (st.part) st.part.gone = true; d.body.innerHTML = ''; st.part = one ? buildOne(id, comb, v, st, ctx) : buildWhole(id, l, st, ctx); d.body.append(st.part.el); }
     st.part.patch(v);
     const lines = stateLines(v, id); fill(d.state, lines.map(x => x[1]).join('|'), () => lines.map(x => h('span' + x[0], x[1])));
     const cells = Object.values(e.cells), n = (one ? cells : cells.filter(c => c.level === NG.EL[id].levels[l].id)).reduce((a, c) => a + (c.n || 0), 0);

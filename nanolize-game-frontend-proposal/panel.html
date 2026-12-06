@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>nanolize game · one stage panel (workbench)</title>
-<link rel="icon" href="data:,">
+<title>nanolize game · one step panel (workbench)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238BE234' d='M6.1 1.5h9.2l3.2 3.2v17.2l-.6.6H8.7l-3.2-3.2V2.1z'/%3E%3Cpath fill='%23071006' d='M7.6 3.7H15l1.4 1.4v5.8H7.6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/theme-assets.css">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/game-theme.css">
@@ -14,11 +14,24 @@
 <link rel="stylesheet" href="assets/ng.css">
 <link rel="stylesheet" href="assets/gv.css"><link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/bench.css">
 </head>
-<body>
-<!-- A workbench: the Stage detail of ONE milestone as the detailed page shows it, with the replay bar.
-     panel.html?m=r4&t=40000   m: s01 r0 r1 r2 r3 r4 r5 r6   t: seconds into the run (or c=chapter) -->
+<body class="dt">
+<!-- A workbench: the Step detail of ONE step as the detailed page shows it, with the replay bar.
+     panel.html?m=r4&t=40000   m: s01 r0 r1 r2 r3 r4 r5 r6   t: seconds into the run (or at=r4, or c=chapter)
+     plane=none pretends the run's manifest names no projection and no world (the R3 panel then leaves its map out) -->
+<header class="dt-top">
+  <span class="gm-brand">
+    <svg class="gm-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="gm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4F06E"/><stop offset=".55" stop-color="#8BE234"/><stop offset="1" stop-color="#6CC21C"/></linearGradient></defs>
+      <path fill="url(#gm-g)" d="M6.1 1.5h9.2l3.2 3.2v17.2l-.6.6H8.7l-3.2-3.2V2.1z"/>
+      <path class="gm-scr" d="M7.6 3.7H15l1.4 1.4v5.8H7.6z"/>
+      <g fill="#071006"><circle cx="9.7" cy="15.6" r="2.1"/><circle cx="15.5" cy="14.3" r="1.1"/><circle cx="13.7" cy="16.9" r="1.1"/><rect x="10.2" y="20" width="3.6" height=".8"/></g>
+      <circle fill="#8BE234" cx="9.7" cy="15.6" r=".7"/>
+    </svg><i class="gm-name">nanolize</i><em class="gm-ge">GAME</em>
+  </span>
+  <span class="dt-grow"></span>
+  <span class="dt-here">Step panel workbench</span>
+</header>
 <div class="ng-wrap">
-  <div class="ng-masthead"><span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span><span class="ng-masthead-tag">Stage panel workbench</span></div>
   <section id="stage"></section>
 </div>
 <script src="assets/boot.js"></script>
@@ -26,13 +39,16 @@
 <script src="assets/stage.js"></script>
 <script src="assets/host.js"></script><script src="assets/score.js"></script><script src="assets/gv.js"></script><script src="assets/book.js"></script><script src="assets/bench.js"></script><script src="assets/screen.js"></script>
 <script>
-  (function () { const m = new URLSearchParams(location.search).get('m') || 'r1'; window.NG_M = m;
+  (function () { const q = new URLSearchParams(location.search), m = /^(s01|r[0-6])$/.test(q.get('m') || '') ? q.get('m') : 'r1'; window.NG_M = m;
+    if (q.get('plane') === 'none' && window.NG_RUN) { delete NG_RUN.projection; delete NG_RUN.world; }
     document.write('<link rel="stylesheet" href="assets/panels/' + m + '.css"><script src="' + NG_BASE + 'data/' + m + '.js"><\/script><script src="assets/panels/' + m + '.js"><\/script>');
-    if (/^r[1-6]$/.test(m)) document.write('<link rel="stylesheet" href="assets/gv/' + m + '.css"><script src="assets/gv/' + m + '.js"><\/script>'); })();
+    if (/^r[1-6]$/.test(m)) document.write('<link rel="stylesheet" href="assets/gv/' + m + '.css"><script src="assets/gv/' + m + '.js"><\/script>');
+    document.write('<link rel="stylesheet" href="assets/detail.css">'); })();
 </script>
 <script src="assets/player.js"></script>
 <script>
-  if (NG.player.embed) { document.querySelector('.ng-masthead').hidden = true; document.querySelector('.ng-wrap').style.paddingTop = '8px'; }
+  if (NG.player.embed) { document.querySelector('.dt-top').hidden = true; document.querySelector('.ng-wrap').style.paddingTop = '8px'; }
+  NG.demoBar();
   const show = NG.mountStage(document.getElementById('stage'));
   NG.player.on(v => show(v, window.NG_M));
 </script>

@@ -1,16 +1,141 @@
-/* The detailed page's own: the header's sub-line, the Flow's foot lines, the Activity lanes, the stage picker. */
-.dt-sub { margin: 6px 0 0; color: var(--ink-3); font-size: var(--text-3); }
+/* The detailed page (detail.html) and the one-step workbench (panel.html): link this file last.
+   One product with the simple page: its top bar, its dot grid, its colours with one meaning each (game-theme.css:
+   green accepted · violet left to the renderer · ink a finding, pointing, selection · amber not sure, needs you ·
+   red a check said no · blue at work now) and its type: serif for the sentence, sans for words, mono capitals only
+   for labels, tags and figures; no sentence in mono, none under 12 px. */
+body.dt { --bar: 0px; --text-1: .75rem; font-size: 14px;
+  background-image: radial-gradient(1100px 520px at 50% -210px, rgba(160, 170, 185, .09), transparent 72%); background-repeat: no-repeat; }
+body.dt.has-replay { --bar: 37px; }
+/* a dot grid in place of the family's sky */
+body.dt::before { background-image: radial-gradient(rgba(255, 255, 255, .07) 1px, transparent 1.3px); background-size: 18px 18px; background-position: 0 0; background-repeat: repeat; opacity: .5;
+  -webkit-mask-image: linear-gradient(#000, rgba(0, 0, 0, .3) 75%, transparent); mask-image: linear-gradient(#000, rgba(0, 0, 0, .3) 75%, transparent); }
+body.dt :focus-visible, body.dt .ng-stagecard:focus-visible, body.dt .ng-chip:focus-visible, body.dt .ng-seg button:focus-visible { outline-color: var(--ink); }
+/* the colour of a state: one class sets --tc */
+.dt .t-ok { --tc: var(--ok); } .dt .t-info { --tc: var(--info); } .dt .t-warn { --tc: var(--warn); } .dt .t-bad { --tc: var(--bad); } .dt .t-render { --tc: var(--render); }
+@keyframes dt-beat { 50% { opacity: .35; } }
+
+/* ------------------------------ the replay bar of the dry run: one quiet, opaque row ------------------------------ */
+body.dt .ng-replay { padding: 5px 28px; background: var(--gray-2); border-bottom: 1px solid var(--line-2); }
+body.dt .ng-replay-row { flex-wrap: nowrap; gap: 8px; max-width: none; overflow-x: auto; scrollbar-width: none; }
+body.dt .ng-replay-row > * { flex: none; }
+body.dt .ng-replay-title { margin-right: 0; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+body.dt .ng-replay select, body.dt .ng-replay button { padding: 2px 8px; font-size: 12.5px; }
+body.dt .ng-replay #rp-ch { width: 300px; }
+body.dt .ng-replay input[type=range] { flex: 1 1 110px; min-width: 90px; }
+body.dt .ng-replay #rp-time { display: none; }                  /* the top bar says how far in the run is, and the clock */
+body.dt .ng-replay-l { font-size: 12px; opacity: 1; color: var(--ink-3); white-space: nowrap; }
+.dt-demo { padding: 0 7px; border: 1px dashed var(--line-strong); border-radius: 4px; font-size: 12px; line-height: 18px; color: var(--ink-3); white-space: nowrap; cursor: help; }
+
+/* ------------------------------ the top bar: the simple page's ------------------------------ */
+.dt-top { display: flex; align-items: center; gap: 14px; height: 52px; min-width: 0; padding: 0 28px; }
+.gm-brand { display: inline-flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+.gm-mark { display: block; flex: none; width: 24px; height: 24px; }
+.gm-scr { fill: #071006; transition: fill .4s ease; } .gm-mark.is-lit .gm-scr { fill: #F4FFE0; } .gm-mark.is-amber .gm-scr { fill: #FFB547; }
+.gm-name { font: italic 460 18px/1 var(--serif); letter-spacing: -.005em; color: var(--ink); }
+.gm-ge { font: italic 600 14.5px/1 var(--serif); letter-spacing: .05em; color: var(--ok); text-shadow: 0 0 14px rgba(139, 226, 52, .35); }
+.dt-title { margin: 0 0 0 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
+.dt-pill { display: inline-flex; align-items: center; gap: 7px; flex: none; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); color: var(--tc); font: 500 11.5px/1 var(--mono); white-space: nowrap; }
+.dt-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.dt-pill.t-info::before { animation: dt-beat 1.4s ease-in-out infinite; }
+.dt-time { flex: none; font: 400 12px/1 var(--mono); letter-spacing: .01em; white-space: nowrap; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dt-grow { flex: 1; }
+.dt-here { flex: none; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; color: var(--ink-3); }
+.dt-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.dt-top .ng-button { height: 32px; padding: 0 14px; font-size: 13px; font-weight: 550; }
+.dt-play::before { content: "A"; display: grid; place-items: center; width: 18px; height: 18px; margin-left: -6px; border-radius: 50%; background: var(--ok); color: #0A1404; font: 700 10px/1 var(--mono); }
+
+/* ------------------------------ Now: the step, one sentence, who acts; the run's counts ------------------------------ */
+.dt-head { padding: 14px 0 2px; }
+.dt-eyebrow, .st-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font: 500 11px/1.3 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--tc, var(--ink-3)); }
+.dt-eyebrow::before { content: ""; flex: none; width: 22px; height: 1px; background: currentColor; opacity: .6; }
+.dt-eyebrow span, .st-eyebrow span { letter-spacing: .1em; color: var(--ink-3); }
+.dt-eyebrow span::before { content: "· "; }
+.dt-say { margin: 10px 0 0; max-width: 36em; font: 430 26px/1.2 var(--serif); font-variation-settings: "opsz" 24; letter-spacing: -.015em; color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+.dt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 20px; margin: 9px 0 0; font-size: 12.5px; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.dt-who { padding: 2px 7px; border: 1px solid var(--line-strong); border-radius: 4px; font: 500 11px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); cursor: help; }
+.dt-who.is-you { border-color: var(--warn-line); color: var(--warn); }
+.dt-quote { margin: 8px 0 0; max-width: 64em; font-size: 13px; line-height: 1.45; color: var(--ink-3); overflow-wrap: anywhere; }
+.dt-quote:empty { display: none; }
+.dt-quote q { color: var(--ink-2); }
+.dt-facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; }
+.dt-facts div { min-width: 0; padding: 9px 12px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.dt-facts dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.4 var(--mono); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
+.dt-facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--ink); overflow-wrap: anywhere; }
+.dt-facts dd.dt-fact-n { margin-top: 1px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.dt-sub { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+
+/* ------------------------------ the cards of the page ------------------------------ */
+body.dt .ng-wrap { padding-top: 0; }
+body.dt .ng-card, body.dt .ng-detail { border-color: var(--line); border-radius: 16px; background: var(--panel); box-shadow: none; }
+body.dt .ng-card-head { align-items: baseline; }
+body.dt .ng-card-head .ng-note { flex: 1 1 320px; max-width: 78em; line-height: 1.45; }
+body.dt .ng-key { font-family: var(--sans); font-size: 12.5px; line-height: 1.4; color: var(--ink-3); }      /* a legend is words */
+.dt-key { margin-top: 12px; }
+.dt-key.is-over { margin: -4px 0 12px; }                          /* a key that stands before what it explains */
+.dt-let { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border: 1px solid var(--line-strong); border-radius: 4px; font: 600 10.5px/1 var(--mono); color: var(--ink); }
+body.dt .ng-key li.dt-roles { flex-wrap: wrap; gap: 4px 12px; }
+.dt-roles span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ------------------------------ Making of: the device opened along the run ------------------------------
+   A tile is a layer under the device's own slot (its number, its name, its colour, one live number), then the frame.
+   --c is the layer's colour, as on the simple page. A layer not made yet is a dashed slot. */
+.mk-strip { display: grid; grid-template-columns: repeat(6, minmax(176px, 1fr)); gap: 10px; align-items: start; overflow-x: auto; padding-bottom: 2px; }
+.mk-tile { --c: var(--white); display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.mk-head { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.mk-slot { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 26px; padding: 0 14px 0 9px; font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap; color: var(--ink-2); background: color-mix(in srgb, var(--c) 55%, transparent); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+.mk-slot::before { content: ""; position: absolute; inset: 1px 1px 0; z-index: -1; background: #090B0E; clip-path: polygon(0 0, calc(100% - 8.6px) 0, 100% 8.6px, 100% 100%, 0 100%); }
+.mk-slot > i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.mk-slot > small { font-size: 10.5px; color: var(--ink-3); }
+.mk-slot > b { font-weight: 600; color: var(--ink); }
+.mk-slot > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; text-transform: none; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mk-slot > span:empty { display: none; }
+.mk-pic { position: relative; aspect-ratio: 3 / 2; border: 1px solid color-mix(in srgb, var(--c) 42%, transparent); border-radius: 0 8px 8px 8px; overflow: hidden; background: var(--bg); }
+.mk-tile:hover .mk-pic { border-color: var(--c); }
+.mk-pic .gv-cv, .mk-pic .hs-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.mk-pic .gv-lack { position: absolute; inset: 0; border: 0; padding: 8px 9px; min-height: 0; gap: 4px; }
+.mk-pic .gv-lack p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: 12px; line-height: 1.35; }
+.mk-cv { display: block; width: 100%; height: 100%; }
+.mk-step { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 13px; line-height: 1.3; color: var(--ink); }
+.mk-step b { min-width: 0; font-weight: 600; }
+.mk-step small { flex: none; margin-left: auto; font: 500 11px/1 var(--mono); letter-spacing: .06em; white-space: nowrap; color: var(--ink-3); }      /* the harness's code of the step */
+.mk-what { min-height: 2.8em; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+/* the step at work: a blue dot on its slot, as on the device; waiting for you: amber */
+.mk-tile.s-active .mk-slot > i { background: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 22%, transparent); animation: dt-beat 1.4s ease-in-out infinite; }
+.mk-tile.s-warn .mk-slot > i { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
+/* not made yet: a dashed slot, no frame */
+.mk-tile.is-off .mk-slot { background: none; clip-path: none; border: 1px dashed var(--mute); color: var(--mute); }
+.mk-tile.is-off .mk-slot::before { display: none; }
+.mk-tile.is-off:not(.s-active):not(.s-warn) .mk-slot > i { display: none; }
+.mk-tile.is-off .mk-slot > b { color: var(--ink-3); }
+.mk-tile.is-off .mk-step { margin-top: 6px; color: var(--ink-3); }
+.mk-tile.is-off .mk-step b { font-weight: 400; }
+.mk-tile.is-off .mk-what { display: none; }
+
+/* ------------------------------ Flow ------------------------------ */
+body.dt .ng-grid { min-width: calc(104px + var(--cols, 6) * 128px); }
+body.dt .ng-row { grid-template-columns: 96px repeat(var(--cols, 6), minmax(0, 1fr)); }
+body.dt .ng-row.is-lap { align-items: start; }                   /* a visit is as tall as what it holds */
+body.dt .ng-gutter { justify-content: flex-start; padding-top: 8px; font-size: 12px; line-height: 1.35; }
+body.dt .ng-stage-n { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.dt-stage-h { font-size: 12px; line-height: 1.3; color: var(--ink-3); overflow-wrap: anywhere; }
+.dt-inside { display: block; height: 2px; margin-top: 7px; border-radius: 1px; background: linear-gradient(90deg, var(--info) var(--v, 0%), rgba(255, 255, 255, .12) var(--v, 0%)); }
+/* why the run went back: a fault found is a finding (ink); waiting for you is amber */
+body.dt .ng-back { font-weight: 500; color: var(--ink-2); } body.dt .ng-back.is-you { color: var(--warn-text); }
+body.dt .ng-visit.is-return { border-left-color: var(--gray-11); } body.dt .ng-visit.is-return.is-you { border-left-color: var(--warn); }
 .ng-visit { cursor: pointer; }
 .ng-visit .ng-chip { cursor: inherit; }
-.dt-foot { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); padding: 0 2px; }
-.ng-who.is-owner { color: var(--warn-text); border-color: var(--warn-line); background: var(--warn-soft); }
+.dt-foot { padding: 0 2px; font-size: 12px; line-height: 1.35; color: var(--ink-3); }
+
+/* ------------------------------ Activity ------------------------------ */
 .dt-activity { overflow-x: auto; }
-.dt-activity svg { display: block; width: 100%; min-width: 760px; height: auto; }
-.dt-t { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; fill: var(--ink-3); }
-.dt-msn { font-family: var(--mono); font-size: 9.5px; fill: var(--ink); }
-.dt-ax { font-family: var(--mono); font-size: 9.5px; fill: var(--ink-3); text-anchor: middle; }
+.dt-activity svg { display: block; width: 100%; min-width: 1000px; height: auto; }      /* narrower than that it scrolls: its labels stay legible */
+/* the chart's own labels and figures (mono capitals, figures): sized in the chart's units, about 1 px each on a desktop */
+.dt-t { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; fill: var(--ink-3); }
+.dt-msn { font-family: var(--mono); font-size: 10.5px; fill: var(--ink); }
+.dt-ax { font-family: var(--mono); font-size: 10.5px; fill: var(--ink-3); text-anchor: middle; }
 .dt-sl { font-family: var(--mono); font-size: 8px; font-weight: 600; fill: var(--gray-1); pointer-events: none; }
-.dt-bt { font-family: var(--mono); font-size: 9.5px; fill: var(--warn-text); }
+.dt-bt { font-family: var(--mono); font-size: 10.5px; fill: var(--warn-text); }
 .dt-ms { fill: var(--gray-a4); stroke: var(--line); }
 .dt-ms.s-done { fill: var(--ok-soft); stroke: var(--ok-line); } .dt-ms.s-active { fill: var(--info-soft); stroke: var(--info-line); } .dt-ms.s-warn { fill: var(--warn-soft); stroke: var(--warn-line); }
 .dt-future { stroke: var(--gray-7); stroke-dasharray: 2 5; }
@@ -19,25 +144,73 @@
 .dt-blocked { fill: var(--warn-soft); stroke: var(--warn-line); stroke-dasharray: 3 3; }
 .dt-s { fill: var(--gray-8); } .dt-s.s-done { fill: var(--ok); } .dt-s.s-active { fill: var(--info); } .dt-s.s-failed { fill: var(--bad); }
 .dt-now { stroke: var(--ink); stroke-width: 1; opacity: .55; } .dt-axis { stroke: var(--gray-8); }
-.dt-k { display: inline-block; width: 9px; height: 9px; }
+.dt-k { display: inline-block; flex: none; width: 9px; height: 9px; }
 .dt-k-ok { background: var(--ok); transform: rotate(45deg); } .dt-k-bad { background: var(--bad); transform: rotate(45deg); } .dt-k-commit { width: 1px; height: 11px; background: var(--gray-10); }
 .dt-k-stop { border: solid var(--warn); border-width: 1.5px 0 0 1.5px; transform: rotate(45deg) translate(2px, 2px); width: 6px; height: 6px; } .dt-k-guard { border: 1.2px solid var(--bad); width: 7px; height: 7px; }
 .dt-k-freeze { border: 1px solid var(--ink-2); transform: rotate(45deg); width: 7px; height: 7px; }
+#spans button:disabled { color: var(--mute); cursor: default; }
+
+/* ------------------------------ Step detail: the picker, the words, the block's own head ------------------------------ */
 .dt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 30px 0 -6px; }
-.dt-pick .ng-seg { flex-wrap: wrap; } .dt-pick .ng-seg button { display: inline-flex; align-items: center; gap: 6px; }
-.dt-following { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); }
-@media (max-width: 640px) { .dt-pick .ng-seg { border-radius: 12px; } .dt-pick .ng-seg button { padding: 5px 9px; } }
-/* making of: one frame per milestone */
-.mk-strip { display: grid; grid-template-columns: repeat(6, minmax(170px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 2px; }
-.mk-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 9px; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel-2); }
-.mk-tile:hover { border-color: var(--line-strong); }
-.mk-tile.s-active { border-color: var(--info-line); } .mk-tile.s-warn { border-color: var(--warn-line); } .mk-tile.s-pending { border-style: dashed; background: none; }
-.mk-n { font-family: var(--mono); font-size: var(--text-1); letter-spacing: .04em; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mk-tile.s-pending .mk-n { color: var(--ink-3); } .mk-tile.s-active .mk-n { color: var(--info-text); } .mk-tile.s-done .mk-n::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--ok); vertical-align: 1px; }
-.mk-pic { position: relative; aspect-ratio: 3 / 2; border-radius: 7px; overflow: hidden; background: var(--bg); }
-.mk-pic .gv-cv, .mk-pic .hs-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
-.mk-pic .gv-lack { position: absolute; inset: 0; border: 0; padding: 8px; min-height: 0; } .mk-pic .gv-lack p { font-size: var(--text-1); }
-.mk-cv { display: block; width: 100%; height: 100%; }
-.mk-what { font-family: var(--mono); font-size: var(--text-1); color: var(--ink-3); line-height: 1.4; min-height: 2.8em; }
-.mk-game { font-family: var(--serif); font-size: var(--text-5); font-weight: 500; color: var(--ink); line-height: 1.2; margin-top: 4px; }
-.mk-brief .mk-what { min-height: 0; } .mk-quiet { margin-top: auto; }
+.dt-pick .ng-seg { flex-wrap: wrap; } .dt-pick .ng-seg button { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.dt-pick .ng-seg button small { font: 400 10.5px/1 var(--mono); letter-spacing: .04em; color: var(--ink-3); }
+.dt-pick .ng-seg button[aria-pressed="true"] small { color: inherit; opacity: .6; }
+.dt-following { font-size: 12.5px; color: var(--ink-3); }
+.dt-words { margin-left: auto; font-size: 12.5px; }
+.dt-words[aria-expanded="true"] { color: var(--ink); }
+.dt-words-in { margin-top: 18px; padding: 10px 16px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow-x: auto; }
+.dt-words-in table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.4; }
+.dt-words-in th { padding: 4px 16px 6px 0; text-align: left; white-space: nowrap; font: 500 11px/1.4 var(--mono); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--ink-3); }
+.dt-words-in td { padding: 5px 16px 5px 0; vertical-align: top; border-top: 1px solid var(--line-2); color: var(--ink-2); }
+.dt-words-in td.is-term { color: var(--ink); }
+.dt-words-in td:nth-child(2) { color: var(--ink); font-weight: 500; }
+.st-eyebrow { flex-basis: 100%; margin-bottom: 1px; color: var(--st-text); }
+.st-eyebrow span::before { content: none; }
+body.dt .ng-detail-h h2 { font-size: 26px; line-height: 1.15; }
+body.dt .ng-does { max-width: 74em; margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; }
+body.dt .ng-table.ng-gate thead th:first-child { min-width: 250px; white-space: normal; line-height: 1.5; }      /* its long label wraps; in a narrow window the table scrolls in its own box */
+body.dt .ng-gate-what { font-family: var(--sans); font-size: 13px; }
+body.dt .ng-gate-fix { font-size: 12.5px; }
+body.dt .ng-gate-sum td { font-family: var(--sans); font-size: 12.5px; }
+
+/* ------------------------------ what every panel shares on this page ------------------------------ */
+/* a block's label says its plain name and the harness's: on a narrow window it wraps, and what follows it goes under */
+body.dt .ng-sub { flex-wrap: wrap; row-gap: 6px; }
+body.dt .ng-sub .ng-label { flex: 0 1 auto; min-width: 0; }
+/* labels in mono capitals keep their small size; everything else that used the smallest step is 12 px here */
+body.dt :is(.ng-label, .ng-by, .ng-table thead th, .p-r2-dim th, .p-r2-mx tfoot th, .p-r1-dl dt, .p-r4-sep b) { font-size: 11px; }
+/* no sentence in mono: the phrases of the panels are words (ids, paths, figures and code stay mono) */
+body.dt :is(.p-s01-mark, .p-r1-head > span:last-child, .p-r1-card-x, .p-r2-quiet, .p-r2-asof, .p-r2-lh-s, .p-r3-meta, .p-r3-ev em, .p-r3-hnote, .p-r3-ht em.is-quiet, .p-r3-big span, .p-r3-big.is-not,
+  .p-r4-fly, .p-r4-counts, .p-r4-count, .p-r4-life, .p-r4-gl, .p-r4-cv, .p-r5-word, .p-r5-flags, .p-r5-raise, .p-r5-basis, .p-r5-amend-n, .p-r5-band-meta, .p-r5-bfig, .p-r5-list li, .p-r5-tip, .p-r6-miss, .p-r6-facts) {
+  font-family: var(--sans); letter-spacing: 0; }
+body.dt :is(.p-r4-counts b, .p-r4-count b, .p-r5-bfig span:first-child:not(.is-none), .p-r5-li-d, .p-r3-meta b) { font-family: var(--mono); }
+body.dt :is(.p-s01-top .ng-pill, .p-r4-sub .ng-pill) { font-family: var(--sans); letter-spacing: 0; }      /* a pill that holds a phrase, not a state's word */
+/* a state that is a finding, not a verdict: ink */
+.ng-sq.s-ink { background: var(--white); }
+/* a playhead points: ink, not the blue of "at work" */
+body.dt .sc-head { background: var(--ink); }
+/* "needs a new record": a note to whoever builds the harness. Quiet; the hover says which record. */
+body.dt .ng-proposed { padding: 0 1px; border: 0; border-bottom: 1px dotted var(--mute); border-radius: 0; font: 400 11px/1.5 var(--mono); letter-spacing: .04em; color: var(--ink-3); cursor: help; }
+body.dt .ng-proposed:hover { color: var(--ink-2); border-bottom-color: var(--ink-3); }
+
+/* ------------------------------ narrower windows ------------------------------ */
+@media (max-width: 1100px) {
+  .dt-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dt-here { display: none; }
+}
+@media (max-width: 1000px) { .dt-top > .dt-time { display: none; } }      /* the game's name before the clock */
+@media (max-width: 760px) {                                /* a phone: the bar is one row that does not stick; the top bar wraps */
+  body.dt, body.dt.has-replay { --bar: 0px; }
+  body.dt .ng-replay { position: static; padding: 5px 16px; }
+  .dt-top { flex-wrap: wrap; gap: 8px 10px; height: auto; padding: 12px 16px 4px; }
+  .dt-top > .dt-grow, .dt-top > .dt-time { display: none; }
+  .dt-title { flex: 1 1 auto; margin-left: 0; font-size: 17px; }
+  .dt-actions { flex: 1 1 auto; justify-content: flex-end; }
+  .dt-top .ng-button { height: 30px; padding: 0 12px; font-size: 12.5px; }
+  .dt-say { font-size: 21px; }
+  .dt-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dt-pick .ng-seg { border-radius: 12px; } .dt-pick .ng-seg button { padding: 5px 9px; }
+  .dt-words { margin-left: 0; }
+  .dt-words-in table { min-width: 560px; }
+  body.dt .ng-detail-h h2 { font-size: 22px; }
+}

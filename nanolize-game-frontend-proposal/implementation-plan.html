@@ -271,17 +271,17 @@
 <tr>
 <td>动作 roguelike</td>
 <td>小改</td>
-<td>没有胜负：用词从运行的指标取（已改）；一次流程 7 万步以上：需要 <code>load</code> 的 <code>from</code>（从某个房间开始）</td>
+<td>没有胜负：用词从运行的指标取（已改）；一次流程 7 万步以上：用 <code>load</code> 的 <code>from</code>（从某个房间开始，已做）</td>
 </tr>
 <tr>
 <td>MOBA、RTS</td>
 <td>小改</td>
-<td>一局 5 万步以上：<code>from</code>；单位多时后台扫描慢；迷雾：约定画面是旁观者视角（已写进接口）</td>
+<td>一局 5 万步以上：<code>from</code>（已做）；单位多时后台扫描慢；迷雾：约定画面是旁观者视角（已写进接口）</td>
 </tr>
 <tr>
 <td>体育</td>
 <td>小改</td>
-<td>比较的单位是一次进攻：<code>from</code>；指标不是谁赢（用词已改）</td>
+<td>比较的单位是一次进攻：<code>from</code>（已做）；指标不是谁赢（用词已改）</td>
 </tr>
 <tr>
 <td>回合制、卡牌、棋类</td>
@@ -327,7 +327,7 @@
 </table></div>
 <p>已知的三个限制，页面上照实写：</p>
 <ul>
-<li><strong>长对局</strong>：比较从第 0 步开始，最多比到 <code>match.scan</code> 步，超过就写“前 N 步内没有差别”，不写“始终相同”。计划加的 <code>from</code>（一个快照，内核本来就要能存取；或游戏自己的单位：一回合、一次进攻、一个房间）还没做。</li>
+<li><strong>长对局</strong>：比较不必从第 0 步开始。页面会 <code>from</code> 时，<code>load</code> 可以带 <code>from: {step: N}</code>：页面自己按参考档走到第 N 步（或恢复自己留的快照），再换成要比的档位，步数接着编号；两遍回放共用这之前的全部历史。简洁版里点开一个部分，默认从画面当前这一步开始比，也可以选“从头”或运行列出的起点（<code>match.starts</code>）。比较窗口最多 <code>match.scan</code> 步，没看到差别就写“第 S 步之后的 N 步内没有差别”。时间规则：路上每 1,000 步页面可以用 15 秒。演示对局都很短（最多 3,280 步），真正的长对局还没有实测。</li>
 <li><strong>一局不等于实验</strong>：降了档的那一局，从这个要素第一次被用到起就会和参考档走不同的路，不管测试结论如何。结论是运行在很多局上测出来的；前端从记录里读结论，把这一局只当作一局来放。</li>
 <li><strong>页面很重时</strong>：并排的画框最多两个（选中的一档和最细一档），其余档位只列结论。</li>
 </ul>
@@ -533,6 +533,7 @@
 </tbody>
 </table></div>
 <p>必需的只有前四行里“没有”和“可推出”的三项加上哈希：<strong>一个能自己按任意档位回放、每步给哈希的页面</strong>。其余都是可选的，缺了对应的视图就显示“缺什么”。</p>
+<p><strong>12-06 已在 nanogame 仓库的分支 <code>nanogame-replay-entry</code> 上做了这一项</strong>（本地提交，未合并）：回放入口写进 <code>HARNESS.md</code> 第 11 节（消息、九条规则、可选项，R2 做状态哈希、R3 做入口、R6 按边界档再查）；<code>harness/entry/</code> 里有和游戏无关的监听器模板和检查页，<code>harness/examples/entry-toy.html</code> 是填好的玩具例子；R3、R6 的门运行 <code>commands.entry</code> 并复核报告（同一局放两遍哈希相同、每个更粗的档位都能加载、1,000 步按时回答、错误命令回 <code>error</code>、能自己打完一局、不发多余消息、档位确实生效、每个策略都能放）；每组实验的种子记在 <code>boundary/results/seeds.jsonl</code>，R5、R6 的门检查。原型的两个演示页面用这个检查页全部通过。其余的小记录、内核的事件记录、修复前的页面还没做；还没有真实运行按这份文档做过入口。合并后，已经过了 R3 的在途运行会在 R5、R6 被门拒绝。</p>
 <p>记录类视图读的小记录（都不改变 harness 的做法，门可以不理会它们）：</p>
 <div class="tw" data-scrolls><table>
 <thead>

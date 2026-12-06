@@ -47,10 +47,12 @@
   function clip(x, st) { const I = RUN.issues[x.id], cur = st.cur = { id: x.id, fixed: fixed(x) };
     const cap = () => { const a = h('span', ''), b = h('b.gv-r4-out', ''); return { a, b, kids: [a, b] }; };
     cur.capA = cap(); cur.capB = cap();
-    const seed = I.seed || RUN.match.seed, box = h('div.gv-r4-run');
-    /* the page as built before the fix against the page now, one seed: shown around the first step they differ */
-    if (cur.fixed) { const c = gv.compare([{ label: 'before the fix', opts: { seed, src: I.before } }, { label: 'after the fix', opts: { seed } }], {}); c.cells[0].foot.append(cur.capA.a); c.cells[1].foot.append(cur.capB.a); box.append(c.el); }
-    else { const at = I.step || 0, fa = gv.page({ seed, src: I.before, ratio: RATIO }, cur.capA.kids, { from: Math.max(0, at - RUN.tps * 2), to: at + RUN.tps * 4, speed: RUN.tps * .75, hold: 1500 });
+    const seed = I.seed || RUN.match.seed, box = h('div.gv-r4-run'), rate = RUN.tps || RUN.rate || 30;
+    /* the page as built before the fix against the page now, one seed: shown around the first step they differ. The
+       manifest names that step: a page that can start a replay in the middle starts a few seconds before it (up to
+       there both builds play the same match, so nothing of it need be played to find where they part) */
+    if (cur.fixed) { const c = gv.compare([{ label: 'before the fix', opts: { seed, src: I.before } }, { label: 'after the fix', opts: { seed } }], { from: Math.max(0, (I.step || 0) - rate * 6) }); c.cells[0].foot.append(cur.capA.a); c.cells[1].foot.append(cur.capB.a); box.append(c.el); }
+    else { const at = I.step || 0, lead = Math.max(0, at - rate * 2), fa = gv.page({ seed, src: I.before, from: lead, ratio: RATIO }, cur.capA.kids, { from: lead, to: at + rate * 4, speed: rate * .75, hold: 1500 });
       box.append(h('div.gv-pair', [fa.el, h('figure.gv-fig', [h('div.gv-r4-ph', { style: 'aspect-ratio:' + RATIO }, 'after the fix'), h('figcaption.gv-cap', cur.capB.kids)])])); }
     const rule = x.rule && NG.RULE[x.rule], el = x.element && NG.EL[x.element];
     cur.el = h('div', [box, h('p.gv-r4-names', [x.rule ? h('span', [h('span.ng-label', 'rule'), h('code', x.rule), rule ? rule.category : '']) : null,

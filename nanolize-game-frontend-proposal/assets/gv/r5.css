@@ -21,6 +21,9 @@
 .gv-r5-seed { margin-left: auto; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
 .gv-r5-lv1 { font-family: var(--mono); font-size: var(--text-2); font-weight: 600; color: var(--ink); }
 .gv-r5-pv { display: inline-flex; }
+/* where the pictures start: the start of the match, or a starting point the run names (gv.starts) */
+.gv-from { min-width: 0; max-width: 100%; padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: 7px; background: none; cursor: pointer; font: inherit; font-size: var(--text-2); color: var(--ink-2); }
+.gv-from[hidden] { display: none; } .gv-from:hover { color: var(--ink); } .gv-from:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 /* the strip: a rule under the cell where the kernel's line stands */
 .gv-r5-strip .gv-strip-c { padding-bottom: 7px; border-bottom: 2px solid transparent; }
 .gv-r5-strip .gv-strip-c.gv-r5-line { border-bottom-color: var(--ok); }
@@ -39,6 +42,8 @@
 .gv-r5-bar { position: relative; flex: 1 1 180px; height: 4px; border-radius: 2px; background: var(--gray-a4); }
 .gv-r5-bar-f { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: var(--gray-9); }
 .gv-r5-bar-m { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+/* the match before the step both started from: not played here, both are the reference match up to it */
+.gv-r5-bar-s { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px 5px); } .gv-r5-bar-s[hidden] { display: none; }
 .gv-r5-part-e { color: var(--ink-3); }
 /* under the picture: who moved the line, and what the picture is */
 .gv-r5-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-top: 10px; }

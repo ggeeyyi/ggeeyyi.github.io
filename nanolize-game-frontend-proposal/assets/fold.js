@@ -139,7 +139,7 @@
       gateAttempts: GATES.reduce((a, g) => a + v.gates[g].length, 0), gateRefused: GATES.reduce((a, g) => a + v.gates[g].filter(x => !x.ok).length, 0), sessions: v.sessions.length };
     v.freeze = v.freezes[v.freezes.length - 1] || null; v.status = status; v.word = v.done ? 'DONE' : v.blocked ? 'BLOCKED' : status ? status.word : 'RUNNING';
     v.state = v.done ? 'delivered' : v.blocked ? 'needs_you' : 'running';
-    v.elapsed = t; v.seq = seq; v.percent = percentAt(t, v);
+    v.elapsed = t; v.seq = seq; v.percent = percentAt(t, v); v.inside = insideAt(t, v);
     v.now = now(v);
     return v;
   }
@@ -167,6 +167,15 @@
     if (TABLE.busy) return 0;
     let p = 0; for (const [x, val] of TABLE) { if (x > t) break; p = val; } return Math.round(Math.max(p, 0));
   }
+  /* view.inside: how far inside its step the run is, 0…1 (1 once the run is delivered). It is the share of the step's
+     weight that the percentage has covered, before rounding (the percentage is the weights of the steps done plus
+     weight × 0.95 × inside), so like the percentage it never goes back while the step lasts. */
+  function insideAt(t, v) {
+    if (v.done) return 1; if (!TABLE || TABLE.busy) return 0;
+    let p = 0; for (const [x, val] of TABLE) { if (x > t) break; p = val; }
+    let before = 0; for (const m of MS) { if (m.id === v.ms.id) break; before += m.weight; }
+    return Math.max(0, Math.min(1, (p - before) / (v.ms.weight * 0.95 || 1)));
+  }
 
   /* Now: one sentence, the first rule that holds; who acts, and who chose it */
   function now(v) {
@@ -188,33 +197,40 @@
   /* The moments the replay can jump to, made from what this recording holds: one for what each milestone has to
      show (a refusal where its gate refused, else the thing it built), then the turns of the experiments. A chapter
      exists only if its event does. */
-  const CHAPTERS = (() => { const out = [], add = (t, label, ms) => { if (t >= 0 && t <= rec.run.end) out.push({ t, label, ms }); };
+  /* The eight steps in plain words (the simple page's names), by milestone id; the harness's own name of a step
+     (R1 · Research) stays in the recording's milestones. */
+  const STEP = { s01: 'Choose', r0: 'Set up', r1: 'Rules', r2: 'Kernel', r3: 'Playable', r4: 'Verify', r5: 'Simplify', r6: 'Deliver' };
+  const stepName = id => { const m = msOf(id); return STEP[m ? m.id : id] || (m ? m.title : String(id)); };
+  /* Each chapter has two labels: `label` in the harness's words (codes, gate, look), `plain` in the simple page's words
+     (the step's plain name, then what happens: no codes, "check" for gate, "pass N of the tests" for a look). */
+  const CHAPTERS = (() => { const out = [], add = (t, label, ms, plain) => { if (t >= 0 && t <= rec.run.end) out.push({ t, label, ms, plain: stepName(ms) + ' · ' + plain }); };
     const refused = g => first(e => e.type === 'gate' && e.gate === g && !e.ok), once = g => count(e => e.type === 'gate' && e.gate === g && !e.ok) === 1 ? ' once' : '';
-    add(0, 'Stage 01 · the task is set', 's01');
+    add(0, 'Stage 01 · the task is set', 's01', 'the game is chosen');
     const g0 = refused('r0'), c0 = first(e => e.type === 'commit' && e.t > T_RUN);
-    if (g0) add(g0.t + 60, 'R0 · the gate refuses' + once('r0'), 'r0'); else add((c0 ? c0.t : T_RUN) + 60, 'R0 · the bench is built', 'r0');
+    if (g0) add(g0.t + 60, 'R0 · the gate refuses' + once('r0'), 'r0', 'the check says no' + once('r0')); else add((c0 ? c0.t : T_RUN) + 60, 'R0 · the bench is built', 'r0', 'the tools are set up');
     const cards = EV.filter(e => e.type === 'card'), units = EV.filter(e => e.type === 'unit'), unit = units.find(e => e.failed) || units[Math.floor(units.length / 2)];
-    if (cards.length) add(cards[Math.min(cards.length - 1, Math.floor(cards.length * 0.75))].t + 30, 'R1 · rule cards and elements arrive', 'r1');     // most cards are written
-    if (unit) add(unit.t + 120, 'R2 · the kernel, a switch per level', 'r2');
+    if (cards.length) add(cards[Math.min(cards.length - 1, Math.floor(cards.length * 0.75))].t + 30, 'R1 · rule cards and elements arrive', 'r1', 'the rules and the parts are written down');     // most cards are written
+    if (unit) add(unit.t + 120, 'R2 · the kernel, a switch per level', 'r2', 'the kernel learns to run every level');
     const g3 = refused('r3'), b3 = first(e => e.type === 'build');
-    if (g3) add(g3.t + 60, 'R3 · playable, the gate refuses', 'r3'); else if (b3) add(b3.t + 60, 'R3 · playable, in one file', 'r3');
+    if (g3) add(g3.t + 60, 'R3 · playable, the gate refuses', 'r3', 'the game can be played, the check says no'); else if (b3) add(b3.t + 60, 'R3 · playable, in one file', 'r3', 'the game can be played');
     const rounds = EV.filter(e => e.type === 'round' && e.t <= passAt('r4')), mid = rounds.length ? rounds[Math.ceil(rounds.length / 2) - 1].round : null;      // the middle round before the freeze
     const s4 = mid === null ? null : first(e => e.type === 'role_start' && e.role !== 'adversary' && e.round === mid);
-    if (s4) add(s4.t + 900, 'R4 · round ' + mid + ' of self-verification', 'r4');
+    if (s4) add(s4.t + 900, 'R4 · round ' + mid + ' of self-verification', 'r4', 'round ' + mid + ' of checks');
     const g4 = refused('r4'), f4 = first(e => e.type === 'freeze');
-    if (g4) add(g4.t + 120, 'R4 · the gate refuses the freeze', 'r4'); else if (f4) add(f4.t + 60, 'R4 · the kernel is frozen', 'r4');
+    if (g4) add(g4.t + 120, 'R4 · the gate refuses the freeze', 'r4', 'the check says no to freezing the kernel'); else if (f4) add(f4.t + 60, 'R4 · the kernel is frozen', 'r4', 'the kernel is frozen');
     const look = first(e => e.type === 'look' && e.look === 1), amend = first(e => e.type === 'amend'), blocked = first(e => e.type === 'blocked');
-    if (look) add(look.t + 60, 'R5 · look 1 of the formal run', 'r5');
-    if (amend) add(amend.t + 1500, 'R5 · a kernel fault: back to the rules', 'r5');
+    if (look) add(look.t + 60, 'R5 · look 1 of the formal run', 'r5', 'pass 1 of the tests');
+    if (amend) add(amend.t + 1500, 'R5 · a kernel fault: back to the rules', 'r5', 'a fault in the kernel is repaired');
     if (blocked) { const back = first(e => e.type === 'resume' && e.t > blocked.t), m = msOf(blocked.gate);
-      add(Math.min(blocked.t + 3600, back ? (blocked.t + back.t) / 2 : blocked.t + 3600), (m ? m.name : 'R5') + ' · blocked: needs you', m ? m.id : 'r5'); }
+      add(Math.min(blocked.t + 3600, back ? (blocked.t + back.t) / 2 : blocked.t + 3600), (m ? m.name : 'R5') + ' · blocked: needs you', m ? m.id : 'r5', 'the run waits for you'); }
     const line = first(e => e.type === 'boundary'), found = first(e => e.type === 'adv' && e.found.length), adv = found || first(e => e.type === 'adv'), g5 = refused('r5');
-    if (line) add(line.t + 60, 'R5 · the line after the formal run', 'r5');
-    if (adv) add(adv.t + 60, found ? 'R5 · the adversary finds a play' : 'R5 · the adversary finds nothing', 'r5');
-    if (g5) add(g5.t + 60, 'R5 · the gate catches the ladder', 'r5');
-    add(rec.run.end, first(e => e.type === 'deliver') ? 'R6 · delivered' : 'The latest record', 'r6');
+    if (line) add(line.t + 60, 'R5 · the line after the formal run', 'r5', 'the tests are in: a level for every part');
+    if (adv) add(adv.t + 60, found ? 'R5 · the adversary finds a play' : 'R5 · the adversary finds nothing', 'r5', found ? 'a tester finds a way to play that a simpler level gets wrong' : 'a tester looks for a weak spot and finds none');
+    if (g5) add(g5.t + 60, 'R5 · the gate catches the ladder', 'r5', 'the check finds a level set wrongly');
+    const sealed = first(e => e.type === 'deliver');
+    add(rec.run.end, sealed ? 'R6 · delivered' : 'The latest record', 'r6', sealed ? 'the game is delivered' : 'the latest record');
     return out.sort((x, y) => x.t - y.t); })();
 
-  window.NG = { rec, fold, clock, dur, num, msOf, EL, RULE, CHAPTERS, GATES,
+  window.NG = { rec, fold, clock, dur, num, msOf, EL, RULE, CHAPTERS, GATES, STEP, stepName,
     events: (type, a, b) => EV.filter(e => e.type === type && e.t > (a === undefined ? -1 : a) && e.t <= (b === undefined ? Infinity : b)) };
 })();

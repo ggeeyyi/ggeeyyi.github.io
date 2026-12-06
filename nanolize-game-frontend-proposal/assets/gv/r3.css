@@ -8,4 +8,11 @@
 .gv-r3-feed span { flex: none; width: 3.4em; color: var(--ink-3); text-align: right; font-variant-numeric: tabular-nums; }
 .gv-r3-feed i { margin-left: auto; font-style: normal; color: var(--ink-3); }
 .gv-r3-facts { margin: 10px 0 0; font-family: var(--mono); font-size: var(--text-2); color: var(--ink-3); }
-@media (max-width: 860px) { .gv-r3-grid { grid-template-columns: 1fr; } .gv-r3-feed { min-height: 0; } }
+/* what the page can show alone: its things as a list, and the one picked in a frame of its own (the frame fills
+   its box, so the box needs a place and a size: without them it covered the page) */
+.gv-r3-things { margin-top: 14px; }
+.gv-r3-tgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 360px); gap: 22px; align-items: start; }
+.gv-r3-tlist { display: flex; flex-wrap: wrap; align-content: start; gap: 6px; }
+.gv-r3-thing { position: relative; aspect-ratio: 3 / 2; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.gv-r3-thing:empty { display: none; }
+@media (max-width: 860px) { .gv-r3-grid, .gv-r3-tgrid { grid-template-columns: 1fr; } .gv-r3-feed { min-height: 0; } }

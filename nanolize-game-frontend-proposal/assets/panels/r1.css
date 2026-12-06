@@ -2,19 +2,20 @@
    Colours by the theme's names only. A square's fill is the rule's state; a yellow frame says "only assumed". */
 .p-r1-weave { position: relative; display: grid; grid-template-columns: minmax(0, 230fr) 338px minmax(0, 280fr) 222px; column-gap: 52px; align-items: start; }
 .p-r1-links { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.p-r1-links g { fill: none; stroke: var(--info); stroke-width: 1.25; opacity: .92; }
-.p-r1-links circle { fill: var(--info); stroke: none; }
+/* following a rule is pointing: ink (--pick), never the blue of "at work" */
+.p-r1-links g { fill: none; stroke: var(--pick, var(--gray-11)); stroke-width: 1.25; opacity: .8; }
+.p-r1-links circle { fill: var(--pick, var(--gray-11)); stroke: none; }
 .p-r1-col { min-width: 0; }
 .p-r1-b { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .p-r1-b:not([data-k]):not([data-close]) { cursor: default; }
-.p-r1-b:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.p-r1-b:focus-visible { outline: 2px solid var(--pick, var(--gray-11)); outline-offset: 2px; }
 .p-r1-col [data-k] { transition: opacity .12s ease; }
 .p-r1-weave.is-focus .p-r1-col [data-k]:not(.is-lit) { opacity: .26; }
 
 /* a column's head: what it holds, how many */
 .p-r1-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 7px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 .p-r1-head .ng-label b { margin-left: 4px; font-weight: 600; color: var(--ink); }
-.p-r1-head > span:last-child { font-family: var(--mono); font-size: var(--text-1); letter-spacing: var(--tracking-small); white-space: nowrap; color: var(--ink-3); }
+.p-r1-head > span:last-child { font-size: var(--text-2); white-space: nowrap; color: var(--ink-3); }
 
 /* sources: a section of the document, a tick for each rule that cites it, and under it what it leaves open */
 .p-r1-sec { padding-bottom: 7px; }
@@ -31,11 +32,11 @@
 .p-r1-qs { display: flex; flex-wrap: wrap; gap: 4px; padding: 1px 0 0 28px; }
 .p-r1-q { padding: 0 6px; border: 1px solid var(--warn-line); border-radius: 4px; font-family: var(--mono); font-size: var(--text-1); font-style: normal; line-height: 16px; white-space: nowrap; color: var(--warn-text); }
 .p-r1-q[data-k]:hover { background: var(--warn-soft); }
-.p-r1-q.is-sel, .p-r1-q.is-pin { outline: 1.5px solid var(--info); outline-offset: 1.5px; }
+.p-r1-q.is-sel, .p-r1-q.is-pin { outline: 1.5px solid var(--pick, var(--gray-11)); outline-offset: 1.5px; }
 .p-r1-q.is-mark { justify-self: center; padding: 0 4px; }
 .p-r1-dl .p-r1-q { display: inline-block; margin-right: 4px; }
 .p-r1-nosrc { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line-2); }
-.p-r1-sec-l.is-sel, .p-r1-el.is-sel, .p-r1-sec-l.is-pin, .p-r1-el.is-pin { background: var(--info-soft); box-shadow: inset 0 0 0 1px var(--info-line); }
+.p-r1-sec-l.is-sel, .p-r1-el.is-sel, .p-r1-sec-l.is-pin, .p-r1-el.is-pin { background: var(--pick-soft, var(--gray-a3)); box-shadow: inset 0 0 0 1px var(--pick-line, var(--line-strong)); }
 
 /* rules: a category, its squares; a wider gap where a new card file begins */
 .p-r1-cat { padding-bottom: 22px; }
@@ -49,13 +50,13 @@
 .p-r1-sqi.is-s0 { border: 1px dashed var(--gray-8); }
 .p-r1-sqi.is-s1 { background-color: var(--gray-9); }
 .p-r1-sqi.is-s2 { background-color: var(--gray-12); }
-.p-r1-sqi.is-s3 { background-color: var(--green-7); }
+.p-r1-sqi.is-s3 { background-color: color-mix(in srgb, var(--ok) 48%, transparent); }
 .p-r1-sqi.is-s4 { background-color: var(--ok); }
 .p-r1-sqi.is-issue { background-color: var(--bad); }
 .p-r1-sqi.is-waived { background-color: var(--warn); }
 .p-r1-sqi.is-only, .p-r1-sqi.is-refused { padding: 1.5px; border: 1.5px solid var(--warn); background-clip: content-box; }
 .p-r1-sqi.is-refused { border-color: var(--bad); }
-.p-r1-sq[data-k]:hover .p-r1-sqi, .p-r1-sq.is-sel .p-r1-sqi, .p-r1-sq.is-pin .p-r1-sqi { outline: 1.5px solid var(--info); outline-offset: 1.5px; }
+.p-r1-sq[data-k]:hover .p-r1-sqi, .p-r1-sq.is-sel .p-r1-sqi, .p-r1-sq.is-pin .p-r1-sqi { outline: 1.5px solid var(--pick, var(--gray-11)); outline-offset: 1.5px; }
 
 /* elements: a dimension, its elements, each with its ladder; the reference stands at the right, under a cap */
 .p-r1-dim { padding-bottom: 9px; }
@@ -73,7 +74,7 @@
 .p-r1-inf { font-family: var(--mono); font-size: var(--text-1); font-style: normal; color: var(--ink-2); }
 
 /* the side: the key, or the own text of a rule, an element, a section, a question */
-.p-r1-side { position: sticky; top: 92px; min-width: 0; margin-left: -26px; }
+.p-r1-side { position: sticky; top: calc(var(--bar, 78px) + 14px); min-width: 0; margin-left: -26px; }
 .p-r1-box { padding: 11px 14px 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel-2); }
 .p-r1-box-h { display: flex; align-items: center; gap: 8px; min-height: 22px; margin-bottom: 7px; }
 .p-r1-card-id { font-family: var(--mono); font-size: var(--text-3); font-weight: 600; color: var(--ink); }
@@ -86,6 +87,7 @@
 .p-r1-dl dd { margin: 2px 0 0; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
 .p-r1-tag { display: inline-block; margin-right: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: var(--text-1); white-space: nowrap; color: var(--ink-2); }
 .p-r1-tag.is-assume { border-color: var(--warn-line); color: var(--warn-text); }
+.p-r1-dl dd.p-r1-tagkey { margin-top: 3px; color: var(--ink-3); }
 .p-r1-ref { display: inline-block; margin: 1px 4px 3px 0; padding: 0 6px; border-radius: 4px; background: var(--gray-a3); font-family: var(--mono); font-size: var(--text-1); line-height: 18px; color: var(--ink); }
 .p-r1-ref b { font-weight: 500; color: var(--ink-3); }
 .p-r1-ref:hover { background: var(--gray-a5); }

@@ -7,52 +7,72 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="nanolize game frontend, design proposal: the detailed page, replaying a dry run.">
 <title>nanolize game · detailed progress (dry run)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.5 1.5 21 21'%3E%3Crect x='1.5' y='1.5' width='21' height='21' rx='4.4' fill='%23050607'/%3E%3Cpath d='M4.5 20V4h3.9l2.6 3.7v5.9L8.4 9.9V20z' fill='%2376B900'/%3E%3Cpath d='M13 10.4l2.6 3.7V4h3.9v16h-3.9L13 16.3z' fill='%23ECEEF0'/%3E%3C/svg%3E">
+<link rel="icon" id="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238BE234' d='M6.1 1.5h9.2l3.2 3.2v17.2l-.6.6H8.7l-3.2-3.2V2.1z'/%3E%3Cpath fill='%23071006' d='M7.6 3.7H15l1.4 1.4v5.8H7.6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/theme-assets.css">
 <link rel="stylesheet" href="assets/theme.css">
 <link rel="stylesheet" href="assets/game-theme.css">
 <link rel="stylesheet" href="assets/kit.css">
 <link rel="stylesheet" href="assets/ng.css">
-<link rel="stylesheet" href="assets/detail.css">
 <link rel="stylesheet" href="assets/panels/s01.css"><link rel="stylesheet" href="assets/panels/r0.css"><link rel="stylesheet" href="assets/panels/r1.css"><link rel="stylesheet" href="assets/panels/r2.css">
 <link rel="stylesheet" href="assets/gv.css"><link rel="stylesheet" href="assets/book.css"><link rel="stylesheet" href="assets/bench.css"><link rel="stylesheet" href="assets/gv/r1.css"><link rel="stylesheet" href="assets/gv/r2.css"><link rel="stylesheet" href="assets/gv/r3.css"><link rel="stylesheet" href="assets/gv/r4.css"><link rel="stylesheet" href="assets/gv/r5.css"><link rel="stylesheet" href="assets/gv/r6.css">
 <link rel="stylesheet" href="assets/panels/r3.css"><link rel="stylesheet" href="assets/panels/r4.css"><link rel="stylesheet" href="assets/panels/r5.css"><link rel="stylesheet" href="assets/panels/r6.css">
+<link rel="stylesheet" href="assets/detail.css">
 </head>
-<body>
-<div class="ng-wrap">
-  <div class="ng-masthead">
-    <span class="nz-mark"><i class="nz-sym" aria-hidden="true"></i><i class="nz-word">nanolize</i><span class="ng-lockup-tag">game</span></span>
-    <span class="ng-masthead-tag">Detailed progress</span>
-    <a class="ng-button ng-end" id="overview">Overview</a>
+<body class="dt">
+<!-- the same top bar as the simple page: the lockup, the game, the run's state, how far in; the way back at the right -->
+<header class="dt-top">
+  <span class="gm-brand">
+    <!-- the mark: a small handheld of our own drawing; its screen is dark while the run goes on, lit once the game is delivered, amber when the run needs you -->
+    <svg class="gm-mark" id="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <defs><linearGradient id="gm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4F06E"/><stop offset=".55" stop-color="#8BE234"/><stop offset="1" stop-color="#6CC21C"/></linearGradient></defs>
+      <path fill="url(#gm-g)" d="M6.1 1.5h9.2l3.2 3.2v17.2l-.6.6H8.7l-3.2-3.2V2.1z"/>
+      <path class="gm-scr" d="M7.6 3.7H15l1.4 1.4v5.8H7.6z"/>
+      <g fill="#071006"><circle cx="9.7" cy="15.6" r="2.1"/><circle cx="15.5" cy="14.3" r="1.1"/><circle cx="13.7" cy="16.9" r="1.1"/><rect x="10.2" y="20" width="3.6" height=".8"/></g>
+      <circle fill="#8BE234" cx="9.7" cy="15.6" r=".7"/>
+    </svg><i class="gm-name">nanolize</i><em class="gm-ge">GAME</em>
+  </span>
+  <h1 class="dt-title" id="title"></h1>
+  <span class="dt-pill" id="pill"></span>
+  <span class="dt-time" id="time"></span>
+  <span class="dt-grow"></span>
+  <span class="dt-here">Detailed progress</span>
+  <div class="dt-actions">
+    <a class="ng-button dt-play" id="play" target="_blank" rel="noopener" hidden>Play the game</a>
+    <a class="ng-button" id="overview" title="Back to the simple page, at this moment of the run">Overview</a>
   </div>
-  <header class="ng-head">
-    <div><h1 id="title"></h1><p class="dt-sub" id="sub"></p></div>
-    <div class="ng-meta"><span class="ng-pill" id="pill"></span><span id="msn"></span><span class="ng-num" id="ran"></span></div>
-  </header>
-
-  <section class="ng-card" aria-label="Where the run is now">
-    <div class="ng-now" id="now"><span class="ng-who" id="who"></span><div><p class="ng-now-line" id="now-line"></p><p class="ng-now-sub" id="now-sub"></p></div></div>
-    <dl class="ng-facts" id="facts"></dl>
-    <ol class="ng-miles" id="miles"></ol>
+</header>
+<div class="ng-wrap">
+  <!-- where the run is now: the step, one sentence, who acts; then the run's counts, each with a line of what it is -->
+  <section class="dt-head" id="now" aria-label="Where the run is now">
+    <p class="dt-eyebrow" id="eyebrow"></p>
+    <h2 class="dt-say" id="now-line"></h2>
+    <p class="dt-meta" id="now-meta"></p>
+    <p class="dt-quote" id="now-sub"></p>
+    <dl class="dt-facts" id="facts"></dl>
+    <p class="dt-sub" id="sub"></p>
   </section>
 
   <section class="ng-card" aria-label="Making of">
-    <div class="ng-card-head"><h2>Making of</h2><p class="ng-note">The game as it stood when each milestone ended, from R1 on: one seed, one moment. The frame of the milestone at work follows the run; a frame plays under the pointer and opens its stage.</p></div>
+    <div class="ng-card-head"><h2>Making of</h2><p class="ng-note" id="making-note"></p></div>
     <div class="mk-strip" data-scrolls id="making"></div>
   </section>
 
   <section class="ng-card" aria-label="Run flow">
-    <div class="ng-card-head"><h2>Flow</h2><p class="ng-note">A row is a lap: a new one only when the run goes back (a re-freeze after a kernel fault, a resume after BLOCKED). A refused gate is a knock, not a lap.</p></div>
+    <div class="ng-card-head"><h2>Flow</h2><p class="ng-note">A column is a step, a row is a lap: the run starts a new lap only when it goes back (after a fault in the kernel, or when it resumes after waiting for you). A check that says no does not start a lap.</p></div>
+    <ul class="ng-key dt-key is-over" id="flow-key"></ul>
     <div class="ng-flow-scroll" data-scrolls id="flow"></div>
   </section>
 
   <section class="ng-card" aria-label="Activity">
-    <div class="ng-card-head"><h2>Activity</h2><p class="ng-note">The run on its clock. Sessions that ran at the same time are stacked.</p><div class="ng-seg ng-end" id="spans"></div></div>
+    <div class="ng-card-head"><h2>Activity</h2><p class="ng-note" id="activity-note"></p><div class="ng-seg ng-end" id="spans"></div></div>
     <div class="dt-activity" data-scrolls id="activity"></div>
-    <ul class="ng-key"><li><i class="dt-k dt-k-ok"></i>gate passed</li><li><i class="dt-k dt-k-bad"></i>gate refused</li><li><i class="dt-k dt-k-commit"></i>commit</li><li><i class="dt-k dt-k-stop"></i>pulled back</li><li><i class="dt-k dt-k-guard"></i>clean-room refusal</li><li><i class="dt-k dt-k-freeze"></i>freeze</li><li>V verifier · P player · A auditor · X adversary</li></ul>
+    <ul class="ng-key dt-key" id="activity-key"><li><i class="dt-k dt-k-ok"></i>the check at the end of a step (its gate) passed</li><li><i class="dt-k dt-k-bad"></i>the check said no</li><li><i class="dt-k dt-k-commit"></i>commit: work the lead saved</li><li><i class="dt-k dt-k-stop"></i>pulled back: the lead tried to stop without a commit</li><li><i class="dt-k dt-k-guard"></i>a call blocked by the clean room</li><li><i class="dt-k dt-k-freeze"></i>the kernel is frozen</li></ul>
   </section>
 
-  <div class="dt-pick"><span class="ng-label">Stage detail</span><div class="ng-seg" id="picker"></div><span class="dt-following" id="following">follows the run</span><button type="button" class="ng-text-button" id="follow" hidden>follow the run again</button></div>
+  <div class="dt-pick" id="pick"><span class="ng-label">Step detail</span><div class="ng-seg" id="picker"></div><span class="dt-following" id="following">follows the run</span><button type="button" class="ng-text-button" id="follow" hidden>follow the run again</button>
+    <button type="button" class="ng-text-button dt-words" id="words" aria-expanded="false" aria-controls="words-in">Words on this page</button></div>
+  <!-- the one glossary of the two pages: the harness's term, the simple page's word, what it is -->
+  <div class="dt-words-in" id="words-in" data-scrolls hidden></div>
   <section id="stage"></section>
 </div>
 <script src="assets/boot.js"></script>

@@ -17,7 +17,8 @@
            onSlot(k), onPart(id | null), onFollow()}  (simple.js) */
 (function () {
   'use strict';
-  const NG = window.NG, rec = NG.rec, RUN = NG.run, h = NG.h, esc = NG.esc, ASP = RUN.aspect || 1.5;
+  const NG = window.NG, rec = NG.rec, RUN = NG.run, h = NG.h, esc = NG.esc;
+  let ASP = RUN.aspect || 1.5;                    // the picture's width ÷ height: the manifest's, else what the page says in `hello`
   const put = (el, s) => { if (el._s !== s) { el._s = s; el.innerHTML = s; } };
   const txt = (el, s) => { if (el._s !== s) { el._s = s; el.textContent = s; } };
   const cls = (el, c) => { if (el.className !== c) el.className = c; };
@@ -175,7 +176,9 @@
       const paneA = h('div.dv-pane.is-a', [h('div.dv-phead', [nameA, tagsA]), boxA]), paneB = h('div.dv-pane.is-b', [h('div.dv-phead', [nameB, tagsB]), boxB]);
       const rowsEl = h('div.cm-rows'), body = h('div.dv-scr-body', [paneA, paneB, rowsEl]);
       const cmName = h('h3'), cmWhy = h('p'), cmStep = h('span.cm-step');
-      const head = h('header.cm-head', [cmName, cmWhy, cmStep, h('button.dv-x', { type: 'button', onclick: () => api.onPart(null) }, '× close')]);
+      /* where the comparison starts: the step the game was showing, the start of the match, or a starting point the run names */
+      const cmFrom = h('select.cm-from', { hidden: '', 'aria-label': 'Where the comparison starts', title: 'Where the comparison starts. Both pictures begin as the match stood at that step with every part at full detail; from there each runs this part at its own level.' });
+      const head = h('header.cm-head', [cmName, cmWhy, h('span.cm-match', [cmFrom, cmStep]), h('button.dv-x', { type: 'button', onclick: () => api.onPart(null) }, '× close')]);
       const lnA = h('span.cm-ln'), tickA = h('u.cm-tick', { hidden: '' }), trA = h('i.cm-track', [tickA]), lnB = h('span.cm-ln'), trB = h('i.cm-track.is-ref'), say = h('p.cm-say');
       const lines = h('div.cm-lines', [lnA, trA, lnB, trB, say]);
       const capText = h('span'), capStep = h('span.dv-cap-step'), cap = h('p.dv-cap', [capText, capStep]), log = h('ol.dv-log', { hidden: '' });
@@ -184,14 +187,19 @@
       l.inner.append(el);
 
       const T = RUN.match.poster || Math.round((RUN.rate || 30) * 40);       // the step shown when motion is reduced
-      let A = null, B = null, g1 = null, g2 = null, seed = RUN.match.seed, was = '', cmp = null, held = false, live = false, events = [], logN = 0, asked = false;
-      const blank = () => ({ hs: [], seen: 0, parted: null, end: null, rid: '' });
+      const STARTS = NG.host.starts();                                        // the starting points the run names, in its own words
+      let A = null, B = null, g1 = null, g2 = null, seed = RUN.match.seed, was = '', cmp = null, held = false, live = false, events = [], logN = 0, asked = false, linesH = 0;
+      /* what is known of one of the two replays: the hash after each step it has shown (hs[step]), the step it started from, how far the two were compared, where they part */
+      const blank = () => ({ hs: [], since: 0, seen: 0, parted: null, end: null, over: false, rid: '' });
       const levelsAt = j => Object.assign({}, cmp.base, { [cmp.id]: j });
+      /* reduced motion: the one step both pictures are shown at. From the start of the match, the run's still; from the middle, 20 seconds of the match after the start */
+      const stillAt = () => cmp.start > 0 ? cmp.start + Math.round((A.rate || RUN.rate || 30) * 20) : T;
 
       function feed() { if (log.hidden) return; const n = Math.max(0, Math.floor(log.clientHeight / 20)); logN = n;
         put(log, events.slice(-n).map(e => '<li><i>' + NG.num(e.step) + '</i><span>' + esc(e.text) + '</span></li>').join('')); }
-      function took(m) { if (m.step === 0) events = []; if (m.events && m.events.length) { events = events.concat(m.events).slice(-60); } feed(); }
-      function onA(f, m) { if (cmp) { got(cmp.P.a, f, m); return; }
+      function took(m) { if (m.loaded || m.step === 0) events = []; if (m.events && m.events.length) { events = events.concat(m.events).slice(-60); } feed(); }
+      function onA(f, m) { if (!RUN.aspect && f.aspect && f.aspect !== ASP) { ASP = f.aspect; api.refit(); }
+        if (cmp) { got(cmp.P.a, f, m); return; }
         took(m); txt(capStep, 'match ' + f.o.seed + ' · step ' + NG.num(f.step));
         if (!asked && f.can.events) { asked = true; api.refit(); } }               // the page says what happens: the band under a wide game can take it
       function ensureA(o) { if (A) return;
@@ -206,47 +214,71 @@
       /* ---- the levels of one part: the level picked, large, and full detail beside it, one match on one clock ---- */
       function got(p, f, m) {
         if (!cmp) return;
-        if (m.step === 0) Object.assign(p, blank());
+        /* the page could not start this match at the step asked for (it is over before it at full detail): the frame
+           started it at step 0, so the comparison is from the start, and says why */
+        if (f.fromRefused && cmp.start > 0) { cmp.note = 'With every part at full detail this match is over before step ' + NG.num(f.fromRefused.step) + ', so it is compared from the start. '; cmp.start = 0; cmp.pick = 'start'; restart(); return; }
         const hs = m.hashes && m.hashes.length ? m.hashes : m.hash !== undefined ? [m.hash] : [], s0 = m.step - hs.length + 1;
+        /* a replay begins: with the page's answer to `load`, or with the first steps after its start */
+        if (m.loaded || (!p.rid && s0 <= f.since + 1)) { Object.assign(p, blank()); p.since = p.seen = f.since; p.over = !!(m.loaded && m.done); p.rid = f.o.seed + '|' + cmp.sig + '|' + f.since; }
         for (let i = 0; i < hs.length; i++) p.hs[s0 + i] = hs[i];
-        if (m.step === 0 || s0 <= 1) p.rid = f.o.seed + '|' + cmp.sig;
         if (m.done) p.end = { step: m.step };
-        if (p === cmp.P.b && m.step === 0 && g2) g2.o.speed = Math.max(f.rate * 2, (f.of || 0) / 90);      // brisk enough to reach the end of a long match; never an absolute pace
+        if (p === cmp.P.b && m.loaded && g2) g2.o.speed = Math.max(f.rate * 2, ((f.of || 0) - f.since) / 90);      // brisk enough to reach the end of a long match; never an absolute pace
         judge();
       }
+      /* the choice of where the comparison starts: shown only for a page that can start a replay in the middle */
+      function choice() {
+        const can = !!cmp && cmp.ref > 0 && !!A && !!A.can.from; vis(cmFrom, can); if (head.classList.contains('has-from') !== can) head.classList.toggle('has-from', can); if (!can) return;
+        const key = cmp.pick + '|' + cmp.here + '|' + (A.of || 0); if (cmFrom._k === key) return; cmFrom._k = key;
+        const opt = (val, text) => '<option value="' + val + '"' + (String(cmp.pick) === String(val) ? ' selected' : '') + '>' + esc(text) + '</option>';
+        cmFrom.innerHTML = opt('here', cmp.pick === 'here' ? 'from here (step ' + NG.num(cmp.here) + ')' : 'from here') + opt('start', 'from the start')
+          + STARTS.filter(s => !A.of || s.step < A.of).map(s => opt(s.step, 'from ' + s.name)).join('');
+      }
+      cmFrom.addEventListener('change', () => { if (!cmp) return; const k = cmFrom.value;
+        if (k === 'here') cmp.here = A && !A.done ? A.step : 0;                 // "here" is the step the large picture shows when it is chosen
+        cmp.pick = k === 'here' && !cmp.here ? 'start' : k; cmp.start = k === 'here' ? cmp.here : k === 'start' ? 0 : +k || 0; cmp.note = '';
+        restart(); api.refit(); });
+      cmFrom.addEventListener('click', e => e.stopPropagation());
       function judge() {
         if (!cmp) return; const a = cmp.P.a, b = cmp.P.b, E = cmp.E, vd = api.levelVerdict(V, E, cmp.big);
-        const step = Math.max(A ? A.step : 0, B ? B.step : 0); txt(cmStep, 'match ' + seed + ' · step ' + NG.num(step));
+        const step = Math.max(A ? A.step : 0, B ? B.step : 0); txt(cmStep, 'match ' + seed + ' · step ' + NG.num(step)); choice();
         if (cmp.ref === 0) { txt(say, 'This part has one level only: there is nothing simpler to compare it with.'); return; }
-        const same = !!a.rid && a.rid === b.rid;
+        /* both replays are of this match and started from the same step: `s0`, the step they share their past up to */
+        const same = !!a.rid && a.rid === b.rid, s0 = same ? a.since : cmp.start;
         if (same && a.parted === null) { const m = Math.min(a.hs.length, b.hs.length);
           for (let s = a.seen; s < m; s++) if (a.hs[s] !== undefined && b.hs[s] !== undefined && a.hs[s] !== b.hs[s]) { a.parted = s; break; }
-          a.seen = m;
+          a.seen = Math.max(a.seen, m);
           if (a.parted === null && ((b.end && a.hs.length > b.hs.length) || (a.end && b.hs.length > a.hs.length))) a.parted = m; }       // one ended, the other went on
         /* the lines run to the longest a match may be; once both replays are over, to where the longer one ended */
         const len = a.end && b.end ? Math.max(a.end.step, b.end.step, 1) : Math.max(A.of || 0, B.of || 0, step, 1), at = x => share(x, len);
-        sty(trA, '--h', at(A.step)); sty(trB, '--h', at(B.step));
+        sty(trA, '--h', at(A.step)); sty(trB, '--h', at(B.step)); sty(trA, '--b', at(s0)); sty(trB, '--b', at(s0));
         if (same && a.parted !== null) { sty(trA, '--p', at(a.parted)); tickA.dataset.s = 'step ' + NG.num(a.parted); vis(tickA, true); } else { sty(trA, '--p', '100%'); vis(tickA, false); }
-        const tests = vd.n ? ' · the tests compared ' + NG.num(vd.n) + ' matches' : '', n = Math.max(0, a.seen - 1);
-        txt(say, A.failed || B.failed ? 'This match cannot be played here.' : !same ? 'Starting the match …'
-          : a.parted !== null ? 'In this one match it takes another course from step ' + NG.num(a.parted) + ', as any simpler level does the first time it is used' + tests + '.'
-          : a.end && b.end ? 'No difference in all ' + NG.num(n) + ' steps of this one match' + tests + '.'
-          : 'No difference in the first ' + NG.num(n) + ' steps of this one match' + tests + '.');
+        const tests = vd.n ? ' · the tests compared ' + NG.num(vd.n) + ' matches' : '', n = Math.max(0, a.seen - 1 - s0), said = say._s;
+        txt(say, A.failed || B.failed ? 'This match cannot be played here.'
+          : !same ? (cmp.start > 0 ? 'Getting both pictures to step ' + NG.num(cmp.start) + ' …' : 'Starting the match …')
+          : cmp.start > 0 && (a.over || b.over) ? 'With every part at full detail this match is over at step ' + NG.num(s0) + ': there is nothing to compare from there.'
+          : (cmp.note || '') + (a.parted !== null ? (s0 > 0 ? 'Both pictures start as the match stood at step ' + NG.num(s0) + ' with every part at full detail. ' : '') + 'In this one match it takes another course from step ' + NG.num(a.parted) + ', as any simpler level does the first time it is used' + tests + '.'
+          : a.end && b.end ? 'No difference in all ' + NG.num(n) + ' steps ' + (s0 > 0 ? 'after step ' + NG.num(s0) + ' ' : '') + 'of this one match' + tests + '.'
+          : 'No difference in the ' + (s0 > 0 ? NG.num(n) + ' steps after step ' + NG.num(s0) : 'first ' + NG.num(n) + ' steps') + ' of this one match' + tests + '.'));
+        /* the sentence may now take another line: the pictures give it the room */
+        if (say._s !== said) { const hh = lines.offsetHeight; if (hh !== linesH) { linesH = hh; api.refit(); } }
       }
       /* reduced motion: the clock shows one still step; ask for it here, so that the pages' answers are heard */
-      function still() { if (!NG.host.calm() || !cmp) return; const sig = cmp.sig;
-        [[A, cmp.P.a], [B, cmp.P.b]].forEach(([f, p]) => { if (!f) return; f.seek(0); f.seek(T).then(m => { if (m && m.step !== undefined && cmp && cmp.sig === sig) got(p, f, m); }); }); }
-      function restart() { cmp.sig++; cmp.P.a = blank(); cmp.P.b = blank(); const marks = { [cmp.id]: 'ink' };
-        A.set({ levels: levelsAt(cmp.big), marks, seed });
-        if (cmp.ref > 0) { if (!B) { B = NG.host.frame(boxB, { levels: levelsAt(cmp.ref), marks, seed }); B.onStep = (f, m) => { if (cmp) got(cmp.P.b, f, m); };
-            g2 = NG.host.group([B, A], { hold: 2600, still: T, next: () => { seed = NG.host.nextSeed(seed); A.set({ seed }); B.set({ seed }); } }); }
-          else { B.set({ levels: levelsAt(cmp.ref), marks, seed }); g2.o.speed = null; g2.restart(); } }
+      function still() { if (!NG.host.calm() || !cmp) return; const sig = cmp.sig, n = Math.max(1, stillAt() - cmp.start);
+        [[A, cmp.P.a], [B, cmp.P.b]].forEach(([f, p]) => { if (!f) return; f.rewind(); f.go(n).then(m => { if (m && m.step !== undefined && cmp && cmp.sig === sig) got(p, f, m); }); }); }
+      /* both replays start again: the same match, from the same step (`from`: as the match stood there at full detail), each at its own level of the part */
+      function restart() { cmp.sig++; cmp.P.a = blank(); cmp.P.b = blank(); const marks = { [cmp.id]: 'ink' }, from = cmp.start > 0 ? cmp.start : null;
+        A.set({ levels: levelsAt(cmp.big), marks, seed, from });
+        if (cmp.ref > 0) { if (!B) { B = NG.host.frame(boxB, { levels: levelsAt(cmp.ref), marks, seed, from }); B.onStep = (f, m) => { if (cmp) got(cmp.P.b, f, m); };
+            g2 = NG.host.group([B, A], { hold: 2600, still: stillAt(), next: () => { seed = NG.host.nextSeed(seed); if (cmp) cmp.note = ''; A.set({ seed }); B.set({ seed }); } }); }
+          else { B.set({ levels: levelsAt(cmp.ref), marks, seed, from }); g2.o.speed = null; g2.set({ still: stillAt() }); } }
         setLive(live); still(); judge(); }
       function defaultBig(v, use) { const E = cmp.E; if (use < cmp.ref) return use;
         for (let j = 0; j < cmp.ref; j++) if (api.levelVerdict(v, E, j).tested) return j; return 0; }
       function openCmp(id, v, o) {
         const E = NG.EL[id], ref = E.levels.length - 1; ensureA(o);
-        cmp = { id, E, ref, base: o.levels, baseKey: JSON.stringify(o.levels), big: 0, chosen: false, sig: 0, P: { a: blank(), b: blank() }, mode: 'side' };
+        /* the comparison starts from the step the game is showing now, if the page can start a replay there (else, and at a match's first or last step, from the start) */
+        const here = ref > 0 && A.can.from && !A.done ? A.step : 0;
+        cmp = { id, E, ref, base: o.levels, baseKey: JSON.stringify(o.levels), big: 0, chosen: false, sig: 0, P: { a: blank(), b: blank() }, mode: 'side', here, start: here, pick: here > 0 ? 'here' : 'start' };
         cmp.big = ref > 0 ? defaultBig(v, o.levels[id]) : 0;
         put(rowsEl, '<p class="cm-rows-h" title="what the run’s own tests found for each level, played against full detail over many matches">The run’s tests, level by level</p>' + E.levels.map((lv, j) =>
           '<' + (j < ref ? 'button type="button"' : 'div') + ' class="cm-row' + (j === ref ? ' is-ref' : '') + '" data-j="' + j + '"><span class="cm-r1"><b>' + esc(lv.name) + '</b><span class="dv-tags"></span></span><span class="cm-r2"></span><span class="cm-r3"></span></' + (j < ref ? 'button' : 'div') + '>').join(''));
@@ -280,7 +312,7 @@
             if (k !== cmp.baseKey) { cmp.baseKey = k; cmp.base = o.levels; if (!cmp.chosen && cmp.ref > 0) cmp.big = defaultBig(v, o.levels[cmp.id]); restart(); }      // the levels in use moved: the match starts again
             patch(v, o); }
           else { const k = JSON.stringify([o.levels, o.marks]);
-            if (k !== was) { const first = was === ''; was = k; A.set({ levels: o.levels, marks: o.marks, seed }, !first);
+            if (k !== was) { const first = was === ''; was = k; A.set({ levels: o.levels, marks: o.marks, seed, from: null }, !first);
               if (!first) A.seek(A.step).then(() => { if (!cmp && A) txt(capStep, 'match ' + A.o.seed + ' · step ' + NG.num(A.step)); }); }       // said again once the page is back at its step
             const fin = v.done, tinted = !!v.r5.plan;
             txt(capText, fin ? 'The game as delivered, playing live.' : tinted ? 'The game, playing live: each part at the level the kernel runs it at now, tinted in the colours of the list.' : 'The game, playing live: every part at full detail.'); }
