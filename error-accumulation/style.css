@@ -232,3 +232,14 @@ table.matrix.overview td { overflow-wrap: anywhere; }
 table.shapes th { white-space: nowrap; }
 table.shapes .key { margin-right: 6px; }
 table.matrix.overview td.prob { white-space: normal; }
+
+/* condensed layout */
+.glyphs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 22px; }
+details.how summary { cursor: pointer; font-weight: 600; color: var(--ink); width: fit-content; }
+details.how[open] summary { margin-bottom: 6px; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; color: var(--ink-2);
+  border-top: 1px solid var(--hair); padding-top: 10px; margin: 6px 0 32px; }
+.verdict .vk { font-size: 12px; color: var(--ink-3); background: var(--wash); border-radius: 4px; padding: 2px 7px; }
+.verdict .vk:not(:first-child) { margin-left: 12px; }
+details.how:not([open]) { background: none; padding: 0 2px; margin: 6px 0 14px; }
+details.how:not([open]) summary { font-weight: 500; color: var(--ink-3); font-size: 13px; }

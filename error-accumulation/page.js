@@ -37,12 +37,12 @@
       `中位崩溃时间 ${s.km === null ? "超过 300 秒" : Math.round(s.km) + " 秒"} · 退化段 ${s.episodes} 段，恢复 ${s.recovered} 段（${pct(s.recovered / s.episodes)}）`;
   }
   line($("chart-survival"), {
-    height: 260, x: Object.assign({}, T300, { format: sec }), y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: pct },
+    height: 260, x: Object.assign({}, T300, { format: sec, tickFormat: (t) => t }), y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: pct },
     series: ser(D.collapse.survival, ["sf", "5b", "h3"], { step: true }), endLabels: true, tipX: (t) => `${t} 秒时`,
     tableStep: 10, aria: "三个模型尚未崩溃的视频比例随时间的变化",
   });
   line($("chart-badshare"), {
-    height: 240, x: Object.assign({}, T300, { format: secBin(5), tickFormat: sec }), y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: pct },
+    height: 240, x: Object.assign({}, T300, { format: secBin(5), tickFormat: (t) => t }), y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: pct },
     series: ser(D.collapse.badshare, ["sf", "5b", "h3"]), endLabels: true, tipX: secBin(5), tableStep: 3,
     aria: "每个时刻处于退化画面的视频比例",
   });
@@ -165,16 +165,6 @@
       aria: "镜头近乎静止的时间窗口比例",
     });
   }
-  if ($("chart-motion") && G.motion) {
-    const series = ser(G.motion, ["sf", "5b", "h3"]);
-    line($("chart-motion"), {
-      height: 240, x: Object.assign({}, T300, { format: secBin(10), tickFormat: (t) => t }),
-      y: { min: 0.4, max: 1.6, ticks: [0.4, 0.7, 1.0, 1.3, 1.6], format: (v) => "×" + v.toFixed(2) },
-      series, ranges: realRange("motion"), endLabels: true, tipX: secBin(10), tipN: nTip, showN: true, ref: [{ y: 1 }],
-      tableNote: "括号里是这个时间段还有正常帧的视频条数；少于 6 条的时间段不画。",
-      aria: "逐秒画面变化量，相对 5–30 秒",
-    });
-  }
 
   /* ---- per-run time shapes ---- */
   const SH = D.shapes;
@@ -189,7 +179,6 @@
   setT("th-color", th.color.toFixed(2) + "（0–1 刻度）");
   setT("th-clip", "下降 " + pct(th.clip));
   setT("th-iqa", "下降 " + pct(th.iqa));
-  setT("th-motion", "下降 " + pct(th.motion));
   const tb = $("shape-table");
   if (tb) {
     const mk = (tag, parent, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; parent.appendChild(n); return n; };
@@ -205,7 +194,7 @@
       mk("div", c, "", label);
     }
     const body = mk("tbody", tb);
-    const probs = [["color", "颜色漂移"], ["iqa", "CLIP 画质分"], ["clip", "与提示词的相似度"], ["motion", "画面变化量（像素）"]];
+    const probs = [["color", "颜色漂移"], ["iqa", "CLIP 画质分"], ["clip", "与提示词的相似度"]];
     const mname = { sf: "SF", sfi2v: "SF 图生视频", "5b": "5B", h3: "H3" };
     for (const [pk, plabel] of probs) {
       ["sf", "sfi2v", "5b", "h3"].forEach((m, i) => {
