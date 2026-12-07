@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>长视频生成中的"误差累积"：具体是哪些问题</title>
-<meta name="description" content="三个因果视频生成模型、每个 36 条 5 分钟视频的逐秒测量：退化态、颜色与画质漂移、内容跑偏、身份丢失、偏离真实轨迹、运动衰减。">
+<meta name="description" content="三个因果视频生成模型、每个 36 条 5 分钟视频的逐秒测量：按偏离了什么分成画面质量、条件遵循、自身一致性三类，逐条视频判断时间形态，用干预实验判断哪些才是误差累积。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="topbar"><div class="wrap">
   <span class="brand">误差累积 · 问题拆解</span>
   <nav>
-    <a href="#overview">总览</a><a href="#collapse">退化态</a><a href="#appearance">颜色与画质</a><a href="#content">内容跑偏</a><a href="#identity">身份丢失</a><a href="#trajectory">偏离轨迹</a><a href="#motion">运动衰减</a><a href="#method">口径</a>
+    <a href="#overview">总览</a><a href="#quality">画面质量</a><a href="#condition">条件遵循</a><a href="#consistency">自身一致性</a><a href="#gt">与真值的差距</a><a href="#shapes">时间形态</a><a href="#mechanism">机理</a><a href="#method">口径</a>
   </nav>
   <button class="theme-btn" id="theme-btn" type="button">深色</button>
 </div></div>
@@ -20,7 +20,7 @@
 <header class="hero">
   <p class="kicker">自回归长视频生成 · 第一部分：问题拆解 · 2026-12-07</p>
   <h1>长视频生成中的"误差累积"，具体是哪些问题</h1>
-  <p class="lede">自回归视频模型一边生成，一边把自己刚生成的画面当作下一段的条件。视频越长越容易出问题，这通常被笼统地叫作"误差累积"。我们让三个因果视频模型各生成 36 条 5 分钟视频，逐秒测量，发现这个词底下至少有六类性质不同的问题。它们随时间变化的方式也不一样：只有一部分是真的越积越多。</p>
+  <p class="lede">自回归视频模型一边生成，一边把自己刚生成的画面当作下一段的条件。视频越长越容易出问题，这通常被笼统地叫作"误差累积"。严格地说，误差累积是一种机理：历史画面里的偏差被当作条件，在下一段被照抄、放大。这一页先不预设机理，把随视频变长出现的问题按"偏离了什么"分成三类，再逐条视频看它们随时间怎么变，最后用干预实验判断哪些才真是误差累积。</p>
 </header>
 
 <!-- ============================================================ overview -->
@@ -36,59 +36,119 @@
     <div class="model"><div class="name"><span class="key" style="--k:var(--c-h3)"></span>H3</div>
       <p>SolarWM-H3-33B。每一段都能看到常驻的"首帧图像 + 文本 + 音频"前缀，再加最近 5 段（约 3.5 秒）的自生成画面。</p></div>
   </div>
-  <p>测试集有 12 个场景，每个场景 3 个随机种子，每个模型共 36 条 300 秒的视频。其中 6 个是合成场景（夜雨街道、书店、雪村等），相机绕圈、推拉或摇镜头。另外 6 个用真实拍摄的相机轨迹（Sekai 步行与游戏录像、MiraData、abot）：原片约 60 秒，来回往返放到 300 秒，所以每一秒都有真值视频可以比对。检查物体身份时另用 StreamRender-H3：一个赛车渲染模型，把同一段逐帧语义图循环跑 5 到 10 圈。</p>
+  <p>测试集有 12 个场景，每个场景 3 个随机种子，每个模型共 36 条 300 秒的视频。其中 6 个是合成场景（夜雨街道、书店、雪村等），相机绕圈、推拉或摇镜头；另外 6 个用真实拍摄的相机轨迹（Sekai 步行与游戏录像、MiraData、abot）：原片约 60 秒，来回往返放到 300 秒，每一秒都有真值视频可以比对。检查物体身份时另用 StreamRender-H3：一个赛车渲染模型，把同一段逐帧语义图循环跑 5 到 10 圈。</p>
+  <p><strong>真实视频参照。</strong>镜头移动时，真实视频的亮度、颜色、与文字描述的相似度本来就会变。我们把这 6 段真值视频按同样的往返轨迹放到 300 秒，用完全相同的指标测一遍，得到"自然变化"的范围。图里的灰色带就是它，只有超出这个范围的变化才算问题。</p>
 
-  <h3>三种时间形态</h3>
-  <p>判断一个问题是不是"累积"，关键是看它随时间怎么变化。实测里出现了三种形态：</p>
-  <div class="grid3">
-    <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span></div>
-      <p class="small">误差随时间一直变大，越跑越差。只有这一种是字面意义上的"累积"。</p></div>
-    <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 1 L4 9 L21 9"/></svg>一次性偏差</span></div>
-      <p class="small">开头几秒到几十秒拉开一个差距，之后不再扩大。问题真实存在，但不随时长恶化。</p></div>
-    <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L12 10 L12 2 L21 2"/></svg>随机突发</span></div>
-      <p class="small">大部分时间看不出异常，在某个随机时刻突然跳进坏状态。只能用风险率描述，单条视频无法预测。</p></div>
+  <h3 id="taxonomy">分类方法</h3>
+  <p>按问题偏离的参照物分成三大类。与真值的差距会同时受三类问题影响，所以不单列，而是作为汇总指标拆开解释。</p>
+  <div class="cats">
+    <div class="cat"><div class="cat-name"><a href="#quality">画面质量</a></div><div class="cat-ref">参照：正常视频该有的样子</div>
+      <ul><li>颜色与画质漂移，以及它的终点：退化态</li><li>闪烁与段间接缝 <span class="tag untested">未测</span></li><li>结构变形 <span class="tag untested">未测</span></li></ul></div>
+    <div class="cat"><div class="cat-name"><a href="#condition">条件遵循</a></div><div class="cat-ref">参照：提示词、相机指令、音频</div>
+      <ul><li>内容偏离提示词</li><li>相机执行误差</li><li>运动衰减</li><li>音画同步 <span class="tag untested">未测</span></li></ul></div>
+    <div class="cat"><div class="cat-name"><a href="#consistency">自身一致性</a></div><div class="cat-ref">参照：同一条视频早先的画面</div>
+      <ul><li>主体身份（离开再回来）</li><li>反面：记得太牢，锁死、回跳到首帧</li><li>主体在画面中慢慢变样、场景回访、物体存续 <span class="tag untested">未测</span></li></ul></div>
+  </div>
+  <p>每个具体问题再标两个互相独立的属性：</p>
+  <div class="attrs">
+    <div class="callout"><div class="label">时间形态：逐条视频判断</div>
+      <p class="small">平均曲线会骗人：许多条视频在不同时刻各自突变，平均起来也是一条平滑上升的线。所以形态按单条视频判断，再数每种形态有几条（判据见<a href="#shapes">时间形态</a>一节）。</p>
+      <p class="small" style="margin-top:8px">
+        <span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span>
+        <span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L4 2 L21 2"/></svg>一次性偏差</span>
+        <span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L12 10 L12 2 L21 2"/></svg>突变</span>
+        <span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L7 10 L9 2 L13 2 L15 10 L21 10"/></svg>升高后回落</span>
+        <span class="shape"><svg viewBox="0 0 22 12"><path d="M1 7 L5 3 L9 9 L13 4 L17 9 L21 5"/></svg>波动</span>
+        <span class="shape"><svg viewBox="0 0 22 12"><path d="M1 6 L21 6"/></svg>在真实视频范围内</span></p></div>
+    <div class="callout"><div class="label">机理：干预实验判断</div>
+      <ul class="points small" style="margin:0">
+        <li><strong>历史携带</strong>：把历史换成干净的，问题就消失；换成坏的，问题就跟着出现。只有这一种是严格意义上的误差累积。</li>
+        <li><strong>上下文丢失</strong>：需要的信息已经移出注意力窗口，记忆不够长。</li>
+        <li><strong>条件的固定偏差</strong>：从第一秒起就存在，不随时间变化。</li>
+        <li><strong>未知</strong>：还没有做能区分的干预。</li>
+      </ul></div>
   </div>
 
-  <h3>六类问题一览</h3>
+  <h3>一览</h3>
   <div class="matrix-wrap">
-  <table class="matrix">
-    <thead><tr><th>问题</th><th>看起来是什么样</th><th><span class="key" style="--k:var(--c-sf)"></span>SF</th><th><span class="key" style="--k:var(--c-5b)"></span>5B</th><th><span class="key" style="--k:var(--c-h3)"></span>H3</th><th>时间形态</th><th>现状</th></tr></thead>
+  <table class="matrix overview">
+    <colgroup><col style="width:16%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:13%"><col style="width:11%"></colgroup>
+    <thead><tr><th>问题</th><th><span class="key" style="--k:var(--c-sf)"></span>SF</th><th><span class="key" style="--k:var(--c-5b)"></span>5B</th><th><span class="key" style="--k:var(--c-h3)"></span>H3</th><th>时间形态（逐条视频）</th><th>机理</th><th>现状</th></tr></thead>
     <tbody>
-      <tr><td class="prob"><a href="#collapse">1 退化态</a></td><td>霓虹化、横条纹、整帧纯色</td>
+      <tr class="cat-row"><td colspan="7">画面质量<span>参照：正常视频该有的样子</span></td></tr>
+      <tr><td class="prob"><a href="#quality">颜色与画质漂移</a><div class="small muted">变暗、偏蓝紫、过饱和、画质变差</div></td>
+        <td>前 40 秒迅速变暗、变艳；能判断的 23 条里 9 条持续增长（图生视频 27 条里 16 条）</td><td>没有主导形态；30 条里 10 条在真实视频范围内</td><td>36 条里 19 条在真实视频范围内，10 条升高后回落</td>
+        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><div class="small muted">SF</div></td>
+        <td>历史携带<div class="small muted">三个模型都有干预证据</div></td><td rowspan="2">SF、5B 已有推理期修复</td></tr>
+      <tr><td class="prob"><a href="#quality">退化态</a><div class="small muted">霓虹化、横条纹、整帧纯色</div></td>
         <td>36/36 条崩溃，中位 70 秒；几乎不恢复</td><td>21/36 条，中位 236 秒</td><td>8/36 条；约四分之一的退化段能自己恢复</td>
-        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L12 10 L12 2 L21 2"/></svg>随机突发</span><div class="small muted">SF 是慢漂移的终点</div></td>
-        <td>SF、5B 已有推理期修复</td></tr>
-      <tr><td class="prob"><a href="#appearance">2 颜色与画质漂移</a></td><td>变暗、偏蓝紫、过饱和、画质变差</td>
-        <td>前 40 秒迅速变暗、变艳；画质分降到开头的 65%</td><td>3 分钟后缓慢变艳（饱和度 +0.06–0.10）</td><td>只在第 1 分钟小幅变化，之后稳定</td>
-        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><div class="small muted">SF；5B 较慢</div></td>
-        <td>与退化态同一套修复</td></tr>
-      <tr><td class="prob"><a href="#content">3 内容跑偏</a></td><td>画的不再是提示词里的场景</td>
-        <td>与提示词的相似度 75 秒时降到开头的 74%，继续往下走</td><td>25 秒内降到约 88%，之后走平</td><td>45 秒内降到约 88%，之后走平</td>
-        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><div class="small muted">SF；5B、H3 是一次性偏差</div></td>
-        <td>没有专门处理；退化检测也看不出</td></tr>
-      <tr><td class="prob"><a href="#identity">4 身份丢失</a></td><td>同一辆车第二圈换了颜色</td>
-        <td colspan="3">StreamRender-H3：第 1 圈就丢，与换一个随机种子的差别相当；之后 9 圈不再变化</td>
-        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 1 L4 9 L21 9"/></svg>一次性偏差</span></td>
-        <td>未处理</td></tr>
-      <tr><td class="prob"><a href="#trajectory">5 偏离真实轨迹</a></td><td>与真值越来越不像；相机不按指令转</td>
-        <td>图生视频版本 10 秒后继续下降，1 分钟内再降约 2 dB</td><td>正常帧 1 分钟内再降约 1.5 dB；一条游戏录像轨迹上 30 秒后只执行约 1/4 的指令旋转</td><td>前 10 秒拉开差距，之后 5 分钟只再降 1–2 dB；从一开始少转 5%–25%</td>
-        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 1 L4 9 L21 9"/></svg>一次性偏差</span><div class="small muted">H3；SF、5B 之后还在缓慢下降</div></td>
-        <td>未处理</td></tr>
-      <tr><td class="prob"><a href="#motion">6 运动衰减</a></td><td>镜头越来越不动</td>
+        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L12 10 L12 2 L21 2"/></svg>突变</span><div class="small muted">SF 崩溃前多已偏离</div></td>
+        <td>历史携带</td></tr>
+      <tr class="untested"><td class="prob">闪烁与段间接缝、结构变形</td><td colspan="3">未测</td><td>–</td><td>–</td><td>–</td></tr>
+
+      <tr class="cat-row"><td colspan="7">条件遵循<span>参照：提示词、相机指令、音频</span></td></tr>
+      <tr><td class="prob"><a href="#content">内容偏离提示词</a><div class="small muted">画的不再是提示词里的场景</div></td>
+        <td>105 秒时降到开头的 68%；23 条里 20 条持续增长</td><td>平均降到约 88% 后走平；单条以升高后回落（10）、突变（7）、波动（6）为主</td><td>36 条里 11 条在真实视频范围内，其余以波动和回落为主</td>
+        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><div class="small muted">SF；5B、H3 起伏</div></td>
+        <td>SF 未验证<div class="small muted">H3 去掉常驻前缀后内容丢失</div></td><td>未处理</td></tr>
+      <tr><td class="prob"><a href="#camera">相机执行误差</a><div class="small muted">不按指令转</div></td>
+        <td>无相机输入</td><td>前 2 分钟多转 6%–19%，最后 90 秒少转；一条游戏轨迹 30 秒后只执行约 1/4</td><td>从第一个窗口起少转 5%–25%</td>
+        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L4 2 L21 2"/></svg>一次性偏差</span><div class="small muted">总体层面；无逐条数据</div></td>
+        <td>条件的固定偏差<div class="small muted">5B 游戏轨迹：不是历史携带</div></td><td>未处理</td></tr>
+      <tr><td class="prob"><a href="#motion">运动衰减</a><div class="small muted">镜头越来越不动</div></td>
         <td>近乎静止的时间从 39% 升到 75%</td><td>最后 90 秒的平移降到开头的约 1/4</td><td>不衰减</td>
-        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><div class="small muted">SF；5B 在后期</div></td>
-        <td>未处理；有的修复反而加重</td></tr>
+        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><div class="small muted">SF，总体层面；像素运动逐条多在真实范围内</div></td>
+        <td>未知</td><td>未处理；有的修复反而加重</td></tr>
+      <tr class="untested"><td class="prob">音画同步（H3）</td><td colspan="3">未测</td><td>–</td><td>–</td><td>–</td></tr>
+
+      <tr class="cat-row"><td colspan="7">自身一致性<span>参照：同一条视频早先的画面</span></td></tr>
+      <tr><td class="prob"><a href="#identity">主体身份（离开再回来）</a><div class="small muted">同一辆车第二圈换了颜色</div></td>
+        <td colspan="3">StreamRender-H3：第 1 圈就丢，与换一个随机种子的差别相当；18 条里 14 条第 1 圈就达到之后各圈的水平</td>
+        <td><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L4 2 L21 2"/></svg>一次性偏差</span></td>
+        <td>上下文丢失<div class="small muted">推断；多保留历史帧无改善</div></td><td>未处理</td></tr>
+      <tr><td class="prob"><a href="#lockin">反面：锁死、回跳</a><div class="small muted">不断跳回首帧</div></td>
+        <td>首段画面带内容常驻时，36/36 条出现</td><td>–</td><td>–</td>
+        <td>–</td><td>常驻画面的内容被照抄<div class="small muted">干预证实</div></td><td>只常驻 key 可避免</td></tr>
+      <tr class="untested"><td class="prob">主体慢慢变样、场景回访、物体存续</td><td colspan="3">未测</td><td>–</td><td>–</td><td>–</td></tr>
+
+      <tr class="cat-row"><td colspan="7">汇总指标<span>参照：真值视频</span></td></tr>
+      <tr><td class="prob"><a href="#gt">与真值的差距</a></td>
+        <td colspan="3">前 10 秒从约 24 dB 掉到 11–14 dB（生成了不同但合理的画面）；之后 H3 只再降 1–2 dB，SF 和 5B 再降的部分主要来自退化</td>
+        <td colspan="3">拆到上面三类里解释，不单独分类</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="small muted">"SF"一列默认是文生视频版本。图生视频版本在每一项上的表现都与之相同，只在内容跑偏一节单独画出。</p>
+  <p class="small muted">"SF"一列默认是文生视频版本；图生视频版本与之相似，在颜色与内容两项单独给出。"能判断的"指正常画面持续 60 秒以上的视频，SF 有 13 条在 60 秒内就崩溃，无法判断形态。</p>
 </section>
 
-<!-- ============================================================ 1 collapse -->
-<section id="collapse">
-  <h2><span class="num">1</span>退化态：画面坏掉</h2>
-  <p class="one-line">三个模型最终都会掉进几种固定的坏画面，区别在于掉进去有多快、掉进去以后能不能出来。</p>
+<!-- ============================================================ 1 quality -->
+<section id="quality">
+  <h2><span class="num">1</span>画面质量：画面本身还像不像正常视频</h2>
+  <p class="subhead">参照：正常视频该有的样子，不需要外部参照</p>
+  <p class="one-line">颜色与画质漂移和退化态是同一条轴上的两个程度：SF 先漂移，最后掉进退化态；5B 和 H3 漂移得少，但会在随机时刻跳进几种固定的坏画面。</p>
 
+  <h3><span class="num">1.1</span>颜色与画质漂移</h3>
+  <figure class="frames">
+    <div class="times"><span></span><div class="cols"><span>0 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>299 s</span></div></div>
+    <div class="row"><div class="lab"><span class="key" style="--k:var(--c-sf)"></span>SF</div><img src="img/book_sf.jpg" alt="SF 书店场景 30 秒变成蓝色调霓虹，120 秒后出现条纹" loading="lazy"></div>
+    <div class="row"><div class="lab"><span class="key" style="--k:var(--c-h3)"></span>H3</div><img src="img/book_h3.jpg" alt="H3 书店场景 300 秒内色调基本不变" loading="lazy"></div>
+    <figcaption>书店场景。SF 在 30 秒时整体已从暖色转成蓝紫色调，边缘出现霓虹描边，60 秒更明显，120 秒以后变成条纹。H3 的色调 5 分钟内基本不变，后期出现局部变形。</figcaption>
+  </figure>
+
+  <div class="how"><b>测量方法</b>：每秒一帧，缩放到 672×384。亮度、饱和度取全图均值（0–1 刻度），画质分用 CLIP-IQA。每条视频先减去（画质分是除以）自己开头 10 秒的值，再在模型内平均。<b>只算正常帧</b>：退化帧和崩溃之后的帧都去掉，所以这里看到的是"坏掉之前"的漂移；某个时间段剩下的视频少于 6 条就不画。像素层面的细节强度（拉普拉斯方差）噪声太大，看不出清楚的趋势，没有画。</div>
+
+  <div class="chart-card">
+    <h4>崩溃之前的颜色与画质，相对开头 10 秒</h4>
+    <div class="viz-legend"><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-sf)"></span>SF</span><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-5b)"></span>5B</span><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-h3)"></span>H3</span><span class="viz-legend-item"><span class="viz-legend-key band"></span>6 段真实视频：中位数（虚线）与范围</span></div>
+    <div class="multiples three">
+      <div><div class="panel-title">亮度（差值）</div><div id="chart-luma"></div></div>
+      <div><div class="panel-title">饱和度（差值）</div><div id="chart-sat"></div></div>
+      <div><div class="panel-title">CLIP 画质分（倍数）</div><div id="chart-iqa"></div></div>
+    </div>
+    <figcaption>10 秒一格。真实视频亮度、饱和度的中位数一直贴着 0，说明镜头移动本身不会让颜色往一个方向偏；但单段真实视频的变化可以很大（±0.2）。SF 的平均曲线偏到了真实视频范围的边缘，而且方向一致：36 条全部变暗，33 条变艳。</figcaption>
+  </div>
+
+  <h3><span class="num">1.2</span>退化态：漂移的终点</h3>
   <figure class="frames">
     <div class="times"><span></span><div class="cols"><span>0 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>299 s</span></div></div>
     <div class="row"><div class="lab"><span class="key" style="--k:var(--c-sf)"></span>SF</div><img src="img/urban_sf.jpg" alt="SF 在夜雨街道场景中逐渐霓虹化，最后变成蓝色横条纹" loading="lazy"></div>
@@ -97,7 +157,7 @@
     <figcaption>夜雨街道场景，三个模型各取一条。SF 从 30 秒起变暗、霓虹化，120 秒出现横条纹，最后停在蓝色条纹里。5B 前 2 分钟一直是像样的街景，180 秒时半个画面变成品红，240 秒整帧变绿。H3 从 60 秒起整帧发红，240 秒回到正常街景，最后又变红。这是对所有模型都最难的场景之一。</figcaption>
   </figure>
 
-  <div class="how"><b>判定方法</b>：每秒取一帧。像素检测器判为黑屏、纯色、单色或条纹，或者 CLIP 零样本"故障画面"分数超过 0.9，就算退化帧（两者互补：像素检测器认不出 SF 的霓虹扭曲，CLIP 认不出无纹理的雾状画面）。从某一秒起之后 80% 以上都是退化帧，这一秒记为崩溃时刻。连续 10 秒以上的退化记为一个退化段，之后若有连续 10 秒正常画面，算一次恢复。</div>
+  <div class="how"><b>判定方法</b>：每秒取一帧。像素检测器判为黑屏、纯色、单色或条纹，或者 CLIP 零样本"故障画面"分数超过 0.9，就算退化帧（两者互补：像素检测器认不出 SF 的霓虹扭曲，CLIP 认不出无纹理的雾状画面。CLIP 故障分在校准用的真实画面上约有 2% 误报；这一页用作参照的 6 段真实视频逐秒检查，没有一秒超过 0.9）。从某一秒起之后 80% 以上都是退化帧，这一秒记为崩溃时刻。连续 10 秒以上的退化记为一个退化段，之后若有连续 10 秒正常画面，算一次恢复。</div>
 
   <div class="tiles">
     <div class="tile" id="tile-sf"><div class="t-label"><span class="key" style="--k:var(--c-sf)"></span>SF 崩溃</div><div class="t-value">–</div><div class="t-sub"></div></div>
@@ -114,66 +174,37 @@
     <h4>每个时刻正处在退化画面里的视频比例</h4>
     <p class="unit">5 秒一格。和上图的区别：退化后又恢复的视频，这里会重新算作正常</p>
     <div id="chart-badshare"></div>
-    <figcaption>H3 的曲线始终很低，而且会回落：它的退化段约四分之一能自己恢复。SF 的曲线一旦升上去就不再回落。</figcaption>
+    <figcaption>这条曲线是平滑上升的，但单条视频是在某个时刻突然进入退化的：平均曲线的形状不等于单条视频的形状。H3 的曲线会回落，因为它约四分之一的退化段能自己恢复。</figcaption>
   </div>
 
   <h3>发现</h3>
   <ul class="points">
-    <li><strong>SF 的风险集中在 40–120 秒。</strong>60 秒时还有 61% 没崩，120 秒时只剩 14%。72 个退化段里只有 3 个恢复。</li>
-    <li><strong>5B 的崩溃时刻很分散。</strong>60、120、240 秒时分别有 83%、61%、50% 没崩；80 个退化段里 15 个恢复。</li>
-    <li><strong>H3 很少进入退化态。</strong>36 条里只有 14 条出现过退化段，8 条最终崩溃；26 个退化段里 6 个恢复。</li>
-    <li><strong>坏画面属于模型，不属于场景。</strong>在机理实验的 25 次 5B 崩溃里，有 21 次的终态是同一个点：RGB (210, 5, 217) 的品红，即色域的一个角；另有 1 次落在相反方向的饱和绿。H3 前缀消融实验的 10 次塌陷，不同场景、不同种子只落在 3 个状态上。SF 的 36 次崩溃里，27 次的终态只有 CLIP 认得出（霓虹、条纹扭曲），8 次是整帧纯色。</li>
-    <li><strong>崩溃时刻无法预测。</strong>在 SF 的历史画面里加 0.3% 的噪声，差异按指数放大，约 7 秒翻 e 倍，28 秒就达到换一个随机种子时差别的 80%。在 5B 上，从崩溃前 60 秒换一组随机噪声重跑，分支的结局和基础风险差不多。有的轨迹提前 15–30 秒就注定要崩，有的到崩溃前 4 秒，换噪声后仍有约一半的分支能躲过。</li>
+    <li><strong>SF 的颜色漂移逐条看也是持续增长。</strong>平均亮度在 35 秒时比开头低 0.16，饱和度在 55–65 秒时高 0.18；图生视频版本的饱和度到 0.35–0.38。正常画面持续 60 秒以上的 23 条里，9 条持续增长、4 条一次性偏差、6 条没超出真实视频范围；图生视频 27 条里 16 条持续增长。画质分在 105 秒时降到开头的 65%，超出真实视频的范围。</li>
+    <li><strong>5B 和 H3 漂移得少。</strong>5B 有缓慢的整体颜色漂移（3–3.5 分钟时饱和度高 0.06–0.10），但逐条看没有主导形态，30 条里 10 条在真实视频范围内。H3 的 36 条里 19 条在范围内，10 条升高后回落，对应它能自行恢复的退化段。</li>
+    <li><strong>退化态的风险时段。</strong>SF 在 60 秒时还有 61% 没崩，120 秒时只剩 14%；72 个退化段里只有 3 个恢复。5B 在 60、120、240 秒时分别有 83%、61%、50% 没崩，80 个退化段里 15 个恢复。H3 只有 14 条出现过退化段，26 个退化段里 6 个恢复。</li>
+    <li><strong>SF 崩溃前大多已经偏离。</strong>崩溃前 20 秒，SF 的 35 条里有 27 条与提示词的相似度、18 条的颜色已超出真实视频范围；图生视频是 24/33 和 31/33。SF 没有不崩溃的视频，无法算基础发生率。5B 崩溃前 20 秒颜色超出的有 9/16，而不崩溃的视频里只有 18% 的 20 秒窗口超出，前兆有一定特异性。H3 会崩溃的 8 条视频在崩溃前很久（60 秒以上）就有 76% 的窗口内容超出范围，更像是场景本身难，而不是前兆。</li>
+    <li><strong>坏画面属于模型，不属于场景。</strong>机理实验里 25 次 5B 崩溃，有 21 次终态是同一个点：RGB (210, 5, 217) 的品红，即色域的一个角。H3 前缀消融实验的 10 次塌陷，不同场景、不同种子只落在 3 个状态上。</li>
+    <li><strong>崩溃时刻无法预测。</strong>在 SF 的历史里加 0.3% 的噪声，差异约 7 秒翻 e 倍，28 秒就达到换一个随机种子时差别的 80%。5B 上从崩溃前不同时刻换噪声重跑，有的轨迹提前 15–30 秒就注定要崩，有的到崩溃前 4 秒仍有约一半能躲过。</li>
   </ul>
 
-  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L12 10 L12 2 L21 2"/></svg>随机突发</span>是不是累积</div>
-    <p>对 SF 来说，退化态是第 2、3 节那种慢漂移的终点：先持续漂移，最后掉进去。5B 崩溃之前有缓慢的整体颜色漂移，把状态推向一道势垒，但跳进纯色的时刻是随机的。H3 每一步几乎没有系统偏差，塌陷更像偶发的随机事件，而且常能自己回来。所以同样叫"崩溃"，SF 要靠压住慢漂移，5B 要靠把整体颜色和对比度拉回正常范围。</p></div>
-  <p><strong>现状。</strong>三个模型上都验证了误差的载体是写进缓存的历史画面：每一步都喂健康的历史，模型就不坏；喂已经坏掉的历史，模型就在几乎同一时刻跟着坏。SF 和 5B 上已有推理期的修复，300 秒内的崩溃分别降到 0/27（9 个新场景）和 0/15。H3 只做了诊断。成因和修复会在后续页面展开。</p>
-</section>
+  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L12 10 L12 2 L21 2"/></svg>突变</span>时间形态与机理</div>
+    <p>SF 的颜色漂移是持续增长，退化是它的终点。5B 和 H3 漂移得少，退化是随机时刻的状态切换。三个模型的机理都已由干预实验确认是<strong>历史携带</strong>，见<a href="#mechanism">机理</a>一节：每一步都喂健康的历史，模型就不坏；喂已经坏掉的历史，就在几乎同一时刻跟着坏。被累积的东西不同：SF 是模型自己每步添上、下一步又原样抄走的细节；5B 是整体颜色，沿崩溃方向的衰减很慢（增益 0.93–0.95）。</p></div>
 
-<!-- ============================================================ 2 appearance -->
-<section id="appearance">
-  <h2><span class="num">2</span>颜色与画质漂移：坏掉之前</h2>
-  <p class="one-line">SF 在崩溃之前就在变：前 40 秒迅速变暗、变艳，画质分一路下降。5B 在后期有缓慢的颜色漂移；H3 基本不漂。</p>
-
-  <figure class="frames">
-    <div class="times"><span></span><div class="cols"><span>0 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>299 s</span></div></div>
-    <div class="row"><div class="lab"><span class="key" style="--k:var(--c-sf)"></span>SF</div><img src="img/book_sf.jpg" alt="SF 书店场景 30 秒变成蓝色调霓虹，120 秒后出现条纹" loading="lazy"></div>
-    <div class="row"><div class="lab"><span class="key" style="--k:var(--c-h3)"></span>H3</div><img src="img/book_h3.jpg" alt="H3 书店场景 300 秒内色调基本不变" loading="lazy"></div>
-    <figcaption>书店场景。SF 在 30 秒时整体已从暖色转成蓝紫色调，边缘出现霓虹描边，60 秒更明显，120 秒以后变成条纹。H3 的色调 5 分钟内基本不变，后期出现局部变形。</figcaption>
-  </figure>
-
-  <div class="how"><b>测量方法</b>：每秒一帧，缩放到 672×384。亮度、饱和度取全图均值（0–1 刻度），画质分用 CLIP-IQA。每条视频先减去（画质分是除以）自己开头 10 秒的值，再在模型内平均。像素层面的细节强度（拉普拉斯方差）噪声太大，看不出清楚的趋势，没有画。<b>只算正常帧</b>：退化帧和崩溃之后的帧都去掉，所以这里看到的是"坏掉之前"的漂移。某个时间段剩下的视频少于 6 条就不画。</div>
-
-  <div class="chart-card">
-    <h4>崩溃之前的颜色与画质，相对开头 10 秒</h4>
-    <div class="viz-legend"><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-sf)"></span>SF</span><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-5b)"></span>5B</span><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-h3)"></span>H3</span></div>
-    <div class="multiples three">
-      <div><div class="panel-title">亮度（差值，0–1 刻度）</div><div id="chart-luma"></div></div>
-      <div><div class="panel-title">饱和度（差值，0–1 刻度）</div><div id="chart-sat"></div></div>
-      <div><div class="panel-title">CLIP 画质分（倍数）</div><div id="chart-iqa"></div></div>
-    </div>
-    <figcaption>10 秒一格。SF 的线在 2 分钟左右断开，因为之后还有正常帧的视频不足 6 条。</figcaption>
-  </div>
-
-  <h3>发现</h3>
+  <h3><span class="num">1.3</span>还没测的画面问题</h3>
   <ul class="points">
-    <li><strong>SF 前 40 秒变化最快。</strong>亮度在 35 秒时比开头低 0.16，之后在 −0.15 到 −0.18 之间；饱和度在 35 秒时高 0.13，55–65 秒时高 0.18。图生视频版本变艳得更多：45 秒时饱和度高 0.30，之后到 0.35–0.38。</li>
-    <li><strong>SF 的画质分一直往下走。</strong>CLIP-IQA 在 35 秒时是开头的 82%，75 秒时 71%，105 秒时 65%，直到剩下的正常视频不足 6 条。</li>
-    <li><strong>正常帧曲线在 1 分钟后走平，有一部分是统计造成的。</strong>漂得更远的视频会被判为退化、移出统计，剩下的总是漂得较少的那些。</li>
-    <li><strong>5B 有缓慢的颜色漂移。</strong>饱和度在前 2 分钟基本不变，3–3.5 分钟时高 0.06–0.10，最后 1 分钟约高 0.06；亮度在 3–4 分钟时低 0.05–0.10。画质分在开头的 87%–112% 之间波动，没有趋势。</li>
-    <li><strong>H3 基本不漂。</strong>亮度在第 1–2 分钟高约 0.04–0.06，饱和度在第 1 分钟高约 0.04，之后都在 ±0.04 以内；画质分在开头的 88%–104% 之间。</li>
+    <li><strong>闪烁与段间接缝</strong> <span class="tag untested">未测</span>：模型每生成一段就把它写进缓存，段与段之间是否有跳变、跳变是否随时间变大，没有测量。</li>
+    <li><strong>结构变形</strong> <span class="tag untested">未测</span>：H3 后期的局部变形在样例帧里能看到，但没有指标。</li>
   </ul>
-  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span>是不是累积</div>
-    <p>在 SF 上是：颜色和画质一直漂，直到掉进退化态。机理实验找到了一个具体的放大环节：SF 第一步去噪时，90%–97% 的高频细节是从历史里抄来的，后面几步每段再放大约 1%，输出的高频能量比它读到的历史高约 6%。多出来的部分进入历史，下一段又照抄，于是一直往上叠。5B 的漂移慢得多，H3 没有可见的漂移。</p></div>
-  <p><strong>现状。</strong>压住这条漂移的修复与第 1 节相同，它在 SF 上同时消除了崩溃。代价是写入侧的规范化会让画面略软：在 3 个主场景上，官方 VBench 的 MUSIQ 约低 0.06。</p>
+  <p><strong>现状。</strong>SF 和 5B 已有推理期修复：SF 用锚点在 9 个新场景上把 300 秒内的崩溃从 26/27 降到 0/27；5B 用逐通道均值和方差重归一化，从 12/15 降到 1/15。H3 只做了诊断。修复的做法和代价在"对策"页展开。</p>
 </section>
 
-<!-- ============================================================ 3 content -->
-<section id="content">
-  <h2><span class="num">3</span>内容跑偏：画的东西变了</h2>
-  <p class="one-line">画面还没坏，但画的东西慢慢不再是提示词描述的场景。SF 一直在偏；5B 和 H3 在前 25–45 秒偏一次，之后不再扩大。</p>
+<!-- ============================================================ 2 condition -->
+<section id="condition">
+  <h2><span class="num">2</span>条件遵循：还在不在按提示词、相机指令生成</h2>
+  <p class="subhead">参照：提示词、相机或动作指令、音频</p>
+  <p class="one-line">SF 生成的内容一直离提示词越来越远。5B 和 H3 的平均曲线降一次就走平，但逐条看是起伏：时而超出真实视频的范围，时而回到范围内。相机执行误差从一开始就存在，不随时间变大。</p>
 
+  <h3 id="content"><span class="num">2.1</span>内容偏离提示词</h3>
   <figure class="frames">
     <div class="times"><span></span><div class="cols"><span>0 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>299 s</span></div></div>
     <div class="row"><div class="lab"><span class="key" style="--k:var(--c-sf)"></span>SF<small>图生视频</small></div><img src="img/urban_sfi2v.jpg" alt="SF 图生视频：撑伞行人的雨夜街道 30 秒后变成霓虹建筑" loading="lazy"></div>
@@ -188,32 +219,76 @@
     <h4>与提示词的相似度，相对开头 10 秒</h4>
     <p class="unit">只算正常帧，10 秒一格</p>
     <div id="chart-content"></div>
+    <figcaption>真实视频沿同样的往返轨迹走，相似度的中位数在开头的 92%–101% 之间，6 段里最低的时候降到 85%–89%。5B 和 H3 平均掉到 88% 左右，落在真实视频范围的下沿；SF 掉到 68%，远在范围之外。</figcaption>
   </div>
 
-  <h3>发现</h3>
   <ul class="points">
-    <li><strong>SF 一直往下走。</strong>35 秒时是开头的 86%，75 秒时 74%，105 秒时 68%，直到剩下的正常视频不足 6 条。图生视频版本晚 10–30 秒，形状相同：首帧只能管住前几秒。</li>
-    <li><strong>5B 和 H3 偏一次就停。</strong>5B 在 25 秒时降到 88%，之后 5 分钟都在 80%–97% 之间波动；H3 在 45 秒时降到 88%，之后在 86%–96% 之间，5 分钟时是 89%。</li>
-    <li><strong>前 30 秒的那一次下降，有一部分是正常的。</strong>镜头离开首帧的视角以后，画面本来就会变；这个指标分不开"合理的新内容"和"跑偏"。但 SF 之后的持续下降超出了这个范围。</li>
-    <li><strong>退化检测器看不见这类问题。</strong>在去掉常驻前缀的 H3 上，每一步把历史的颜色均值拉回一半，纯色塌陷从 6/6 降到 0/6；但画面在 75–150 秒之间变成与场景无关的彩色纹理，与提示词的相似度降到开头的 53%（带前缀的正常运行是 85%）。纹理类的检测指标反而偏高。只看"有没有崩"，会把这种结果当成修好了。</li>
+    <li><strong>SF 逐条看也是持续增长。</strong>平均值 35 秒时是开头的 86%，75 秒时 74%，105 秒时 68%。正常画面持续 60 秒以上的 23 条里有 20 条持续增长；图生视频 27 条里 18 条，只是晚 10–30 秒：首帧只管得住前几秒。</li>
+    <li><strong>5B 和 H3 不是一次性偏差。</strong>平均曲线降一次就走平，看起来像一次性偏差，但逐条视频里一次性偏差只有 2–3 条。5B 的 30 条以升高后回落（10）、突变（7）、波动（6）为主；H3 的 36 条里 11 条没超出真实视频范围，其余以波动（10）和回落（8）为主。平均曲线的"走平"是这些起伏叠加出来的。把判定阈值放宽或收紧一半，这些计数基本不变。</li>
+    <li><strong>常驻前缀是 H3 内容的锚。</strong>去掉 H3 的常驻前缀，再把历史的颜色均值拉回一半，纯色塌陷从 6/6 降到 0/6，但画面在 75–150 秒之间变成与场景无关的彩色纹理，与提示词的相似度降到开头的 53%（带前缀时 85%）。纹理类的检测指标反而偏高，只看"有没有崩"会把这种结果当成修好了。</li>
   </ul>
-  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 1 L4 9 L21 9"/></svg>一次性偏差</span>是不是累积</div>
-    <p>SF 是持续增长：它没有任何常驻参照，每一段只能参考最近几秒自己画的东西，偏一点就以偏了的内容为准继续画。5B 和 H3 是一次性偏差，原因不同：H3 一直能看到首帧和文本前缀；5B 的首帧早已移出窗口，但文本和相机条件在每一步都在，似乎足以把内容拉在一个范围内。</p></div>
-  <p><strong>现状。</strong>没有专门处理。现有修复主要按崩溃来评价；接下来需要把内容相似度当作和崩溃并列的指标。</p>
+  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 7 L5 3 L9 9 L13 4 L17 9 L21 5"/></svg>波动</span>时间形态与机理</div>
+    <p>SF 是持续增长。它没有任何常驻参照，每一段只能参考最近几秒自己画的东西；很可能是历史携带，但还没有专门针对内容的干预实验，记为未验证。5B 和 H3 的内容在一个范围内起伏，H3 的去前缀实验说明常驻前缀把内容拉在这个范围里；5B 的首帧早已移出窗口，靠的可能是每一步都在的文本和相机条件。</p></div>
+
+  <h3 id="camera"><span class="num">2.2</span>相机执行误差</h3>
+  <div class="how"><b>测量方法</b>：用 Depth Anything 3 从生成视频反推相机位姿，每 7.5 秒一个窗口，只比较窗口内的相对运动，算"实际转过的角度 / 指令要求的角度"，1 表示完全按指令执行；在真值视频上这个比值是 0.97–1.01。只看正常窗口。这项只有按时间段汇总的结果，没有逐条视频的数据。SF 没有相机控制输入，不参与比较。</div>
+  <div class="chart-card">
+    <h4>相机旋转的执行比例</h4>
+    <p class="unit">实际转角 / 指令转角，正常窗口的中位数；虚线是 1（按指令执行）</p>
+    <div class="viz-legend"><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-h3)"></span>H3</span><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-5b)"></span>5B</span></div>
+    <div class="multiples" id="chart-cam"></div>
+    <figcaption>前三格是主实验的全部场景。第四格是 5B 的一个补充实验（3 个场景 × 5 个种子）里那条游戏录像的真实轨迹。</figcaption>
+  </div>
+  <ul class="points">
+    <li><strong>H3 一直少转。</strong>在合成场景上只执行指令转角的 75%–88%，在真实轨迹上是 91%–95%，各时间段基本不变。</li>
+    <li><strong>5B 先多转后少转。</strong>在合成场景上前 2 分钟多转 6%–19%，最后 90 秒降到 85%–94%；在真实轨迹上是 93%–100%。</li>
+    <li><strong>一条游戏录像轨迹上，5B 几乎不再转。</strong>前 30 秒执行 65%，之后只有 25%–29%。修好 5B 崩溃的重归一化在这条轨迹上同样只执行 6%–31%，说明这和崩溃无关。</li>
+    <li><strong>平移方向的误差缓慢变大。</strong>H3 从前 30 秒的约 5° 升到后期的 11°–21°，5B 从约 7° 升到 8°–20°。</li>
+  </ul>
+  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L4 2 L21 2"/></svg>一次性偏差</span>时间形态与机理</div>
+    <p>转角误差从第一个窗口起就存在，没有随时间扩大，是<strong>条件的固定偏差</strong>。例外有两个：5B 在那条游戏轨迹上 30 秒后几乎不转，以及两个模型的平移方向误差都在缓慢变大。前者已排除历史携带（修好崩溃后依旧），后者机理未知。</p></div>
+
+  <h3 id="motion"><span class="num">2.3</span>运动衰减</h3>
+  <div class="how"><b>测量方法</b>：同上，用 Depth Anything 3 反推相机运动，平移和转角都很小（平移 / 景深 &lt; 0.02 且转角 &lt; 2°）的窗口记为"近乎静止"。SF 和 H3 用主实验的全部视频；5B 用补充实验的 3 个场景 × 5 个种子。SF 的运动只写在提示词里，参照是提示词描述的运动。另用相邻两秒画面差的大小做像素层面的交叉检查。</div>
+  <div class="chart-card">
+    <h4>镜头近乎静止的时间窗口比例</h4>
+    <div id="chart-static"></div>
+  </div>
+  <div class="chart-card">
+    <h4>相邻两秒之间的画面变化量，相对 5–30 秒</h4>
+    <p class="unit">像素层面的交叉检查，只算正常帧，各视频取中位数</p>
+    <div id="chart-motion"></div>
+    <figcaption>像素变化量的排序与上图一致：SF 在 85–105 秒降到 5–30 秒水平的 0.58–0.66 倍，5B 在 1 分钟后多在 0.8–0.9 倍，H3 在 0.83–1.12 倍之间。但真实视频自身就在 0.53–1.42 倍之间变化，逐条看三个模型多数视频都没超出这个范围，所以像素运动只能作旁证，主要证据是上图的相机运动。</figcaption>
+  </div>
+  <ul class="points">
+    <li><strong>SF 越来越静止。</strong>近乎静止的窗口在前 30 秒占 39%，之后升到 62%–75%；平移量的中位数从 0.050 降到 0.006，转角从 0.9° 降到 0.3°。</li>
+    <li><strong>H3 不衰减。</strong>近乎静止的窗口始终不超过 1%，每个窗口的转角保持在 20°–31°。</li>
+    <li><strong>5B 在后期变少。</strong>近乎静止的窗口从 0 升到 8%；平移量在 30–120 秒最大（1.55），最后 90 秒降到 0.33，转角从 22.5° 降到 6.1°。</li>
+    <li><strong>有的修复会加重它。</strong>把 SF 的历史量化成码本，能把 300 秒崩溃降到 0/9，但画面几乎冻住：官方 VBench 的动态程度从可用修复的 0.72 降到 0.20–0.28。评价稳定性时必须同时测运动，否则"不动"会被当成"稳"。</li>
+  </ul>
+  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span>时间形态与机理</div>
+    <p>SF 的相机运动在总体层面持续减少；没有逐条视频的相机数据，像素层面又分不清。机理<strong>未知</strong>：可能是静止的历史让下一段也倾向静止，但没有做过验证这一点的干预。</p></div>
+
+  <h3><span class="num">2.4</span>还没测的</h3>
+  <ul class="points">
+    <li><strong>音画同步</strong> <span class="tag untested">未测</span>：H3 以音频为条件，口型和动作与音频的同步是否随时间变差，没有测量。</li>
+  </ul>
 </section>
 
-<!-- ============================================================ 4 identity -->
-<section id="identity">
-  <h2><span class="num">4</span>身份丢失：同一个东西再出现时变了样</h2>
-  <p class="one-line">物体离开画面再回来，已经不是原来那个。这不是逐渐累积出来的：身份在第一次重访时就丢了，之后不再继续变。</p>
+<!-- ============================================================ 3 consistency -->
+<section id="consistency">
+  <h2><span class="num">3</span>自身一致性：还是不是同一个世界、同一个东西</h2>
+  <p class="subhead">参照：同一条视频早先的画面</p>
+  <p class="one-line">物体离开画面再回来，已经不是原来那个。这不是逐渐累积出来的：身份在第一次重访时就丢了，之后不再变化。反方向的失败是记得太牢，不断跳回首帧。</p>
 
+  <h3 id="identity"><span class="num">3.1</span>主体身份：离开再回来</h3>
   <figure class="frames">
     <div class="times"><span></span><div class="cols" style="--n:6"><span>圈内 0 s</span><span>10 s</span><span>20 s</span><span>30 s</span><span>40 s</span><span>50 s</span></div></div>
     <div class="row"><div class="lab">第 0–4 圈<small>每行一圈</small></div><img src="img/sr_a12.jpg" alt="StreamRender-H3 沙漠赛道 5 圈：第 0 圈蓝白赛车，第 1 圈起变成红白赛车" loading="lazy"></div>
     <figcaption>StreamRender-H3，沙漠赛道，同一段逐帧语义图循环 5 圈，每圈约 60 秒，每一行是一圈。第 0 圈是蓝白涂装的赛车；从第 1 圈的第 10 秒起变成红白涂装，之后 3 圈一直是红色。赛道、天空和整体色调每圈都差不多。</figcaption>
   </figure>
 
-  <div class="how"><b>测量方法</b>：同一段语义输入跑多圈，把第 k 圈与第 0 圈逐帧对齐比较：整幅画面算 PSNR；玩家车所在区域算颜色直方图距离（0 表示完全相同）。参照线是"换一个随机种子"时第 0 圈之间、最后一圈之间的车身距离：如果同一条视频里第 k 圈和第 0 圈的差别达到这个水平，说明车的样子已经和重新生成一次没有区别。</div>
+  <div class="how"><b>测量方法</b>：同一段语义输入跑多圈，把第 k 圈与第 0 圈逐帧对齐比较：整幅画面算 PSNR；玩家车所在区域算颜色直方图距离（0 表示完全相同）。参照是"换一个随机种子"时两条视频之间的车身距离：如果同一条视频里第 k 圈和第 0 圈的差别达到这个水平，说明车的样子已经和重新生成一次没有区别。</div>
 
   <div class="chart-card">
     <h4>第 k 圈与第 0 圈的车身颜色差异（10 圈长跑）</h4>
@@ -223,26 +298,35 @@
     <figcaption>三个赛道上，第 1 圈的差异就已落进"换种子"的范围，之后 8 圈在这个范围附近上下波动，没有上升趋势。</figcaption>
   </div>
 
-  <h3>发现</h3>
   <ul class="points">
-    <li><strong>第一次重访就丢了。</strong>5 圈的实验里（4 个赛道 × 3 个种子），同一条视频中第 1–4 圈与第 0 圈的车身差异：沙漠 0.64、蓝调 0.50、夜间 0.64、雪地 0.59；换种子时第 0 圈之间的差异分别是 0.40、0.42、0.57、0.55。</li>
-    <li><strong>之后不再变。</strong>整体画面第 1–4 圈对第 0 圈的 PSNR 一直在 12–13 dB；跑 10 圈也走平（沙漠 12.1–12.7 dB、蓝调 13.2–13.6 dB、夜间 12.5–12.9 dB）。车身差异 10 圈内同样走平。</li>
+    <li><strong>第一次重访就丢了，逐条看也是。</strong>5 圈实验（4 个赛道 × 3 个种子）里 12 条有 9 条、10 圈实验 6 条里有 5 条，第 1 圈的车身差异就达到之后各圈平均的 80% 以上，且没有上升趋势。5 圈实验里同一条视频第 1–4 圈与第 0 圈的差异是：沙漠 0.64、蓝调 0.50、夜间 0.64、雪地 0.59；换种子时第 0 圈之间分别是 0.40、0.42、0.57、0.55。</li>
+    <li><strong>之后不再变。</strong>整体画面第 1–4 圈对第 0 圈的 PSNR 一直在 12–13 dB；跑 10 圈也走平（沙漠 12.1–12.7 dB、蓝调 13.2–13.6 dB、夜间 12.5–12.9 dB）。</li>
     <li><strong>多保留几帧生成的历史也没用。</strong>常驻 0、2、4 帧历史，三种设置下逐圈都不累积，车身差异都在换种子的水平；不保留反而一致性略好，每步还快 23%。</li>
-    <li><strong>原因判断。</strong>模型能看到的只有最近几秒画面、一张参考图和逐帧语义图。车身涂装不在语义图里，第 0 圈的样子早已移出窗口，到第 1 圈只能重新"猜"一次。这是记忆长度不够，不是误差累积。</li>
-    <li><strong>反方向的失败：被首帧拖住。</strong>在 SF 上把首段画面常驻在注意力里，能几乎消除崩溃，但视频会不断"回跳"到首帧或干脆停在首帧附近：5 种带内容的常驻配置下，36 条视频全部出现过这种情况；常驻画面只在去噪步可见时，30 秒之后有一半的帧与首帧高度相似（书店场景 100%）。把常驻画面的内容（value）置零、只保留它的 key，这个问题降到 1/27。"记住"和"不被记忆拖住"需要同时满足。</li>
   </ul>
-  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 1 L4 9 L21 9"/></svg>一次性偏差</span>是不是累积</div>
-    <p>不是。身份在第一次需要"回忆"时就丢了，之后的圈也不会更差。要解决它需要更长或更有选择性的记忆，而不是抑制误差。</p></div>
-  <p><strong>现状。</strong>未处理。三个主模型的测试集里没有"同一物体离开再回来"的受控设置，这一项目前只在 StreamRender-H3 上测过。</p>
+  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L4 2 L21 2"/></svg>一次性偏差</span>时间形态与机理</div>
+    <p>一次性偏差。模型能看到的只有最近几秒画面、一张参考图和逐帧语义图；车身涂装不在语义图里，第 0 圈的样子早已移出窗口，到第 1 圈只能重新"猜"一次。所以判为<strong>上下文丢失</strong>，不是误差累积。这是推断：多常驻几帧历史没有改善，说明不是"历史不够干净"；但还没有做"把第 0 圈的画面放回窗口"这样的直接干预。</p></div>
+
+  <h3 id="lockin"><span class="num">3.2</span>反面：记得太牢</h3>
+  <ul class="points">
+    <li><strong>被首帧拖住。</strong>在 SF 上把首段画面常驻在注意力里，能几乎消除崩溃，但视频会不断"回跳"到首帧，或干脆停在首帧附近：5 种带内容的常驻配置下，36 条视频全部出现过这种情况。常驻画面只在去噪步可见时，30 秒之后有一半的帧与首帧高度相似（书店场景 100%）。</li>
+    <li><strong>干预确认了原因。</strong>把常驻画面的内容（value）置零、只保留它的 key，这个问题降到 1/27：被照抄的是常驻画面的内容。"记住"和"不被记忆拖住"需要同时满足。</li>
+  </ul>
+
+  <h3><span class="num">3.3</span>还没测的</h3>
+  <ul class="points">
+    <li><strong>主体在画面中慢慢变样</strong> <span class="tag untested">未测</span>：主测试集没有被持续跟踪的主体（某个人、某只动物）。身份目前只测了"离开再回来"，而且只在赛车渲染模型上。</li>
+    <li><strong>场景回访一致性</strong> <span class="tag untested">未测</span>：往返和绕圈轨迹会多次回到同一个相机位置，可以直接比较同一位置前后两次画的是不是同一个场景。早期 60 秒的实验算过一次"回访 PSNR"，5 分钟的视频还没有按时间算。</li>
+    <li><strong>物体存续</strong> <span class="tag untested">未测</span>：物体凭空出现、消失或数量变化。</li>
+  </ul>
 </section>
 
-<!-- ============================================================ 5 trajectory -->
-<section id="trajectory">
-  <h2><span class="num">5</span>偏离真实轨迹：与真值和相机指令的差距</h2>
-  <p class="one-line">与真值视频的差距主要在前 10 秒一次性拉开；之后 H3 只再降 1–2 dB，SF 和 5B 下降得更多。相机指令的执行误差大多是从一开始就存在的固定偏差。</p>
+<!-- ============================================================ gt -->
+<section id="gt">
+  <h2><span class="num">4</span>与真值的差距：汇总指标</h2>
+  <p class="subhead">参照：真值视频（只有 6 个真实轨迹场景有）</p>
+  <p class="one-line">与真值的差距同时受上面三类问题影响，所以不单独分类，而是拆开看：前 10 秒的大幅下降是生成多样性，之后的下降主要来自退化。</p>
 
-  <div class="how"><b>测量方法</b>：只用 6 个真实轨迹场景（每个模型 18 条）。真值视频按同样的往返方式对到每一秒，逐秒算 PSNR。相机控制用 Depth Anything 3 从生成视频反推位姿：每 7.5 秒一个窗口，只比较窗口内的相对运动，算"实际转过的角度 / 指令要求的角度"，1 表示完全按指令执行。在真值视频上这个比值是 0.97–1.01。</div>
-
+  <div class="how"><b>测量方法</b>：6 个真实轨迹场景，每个模型 18 条。真值视频按同样的往返方式对到每一秒，逐秒算 PSNR。</div>
   <div class="chart-card">
     <h4>与真值视频的 PSNR（dB，越高越像）</h4>
     <p class="unit">6 个真实轨迹场景 × 3 个种子。前 10 秒按 1–4 秒、5–9 秒分格，之后 5 秒一格；第 0 秒是输入的首帧本身（约 24 dB），不画</p>
@@ -250,81 +334,96 @@
     <div class="multiples" id="chart-gt"></div>
     <figcaption>左图只算正常帧，看"还没坏的画面离真值多远"；右图算全部帧，包括退化帧。5B 左图 2 分钟后的回升是幸存者效应：那时只剩 6–7 条视频还有正常帧，多是容易的场景。SF 用图生视频版本，文生视频版本看不到首帧，开头就差得多（约 10 dB）。</figcaption>
   </div>
-
-  <div class="chart-card">
-    <h4>相机旋转的执行比例</h4>
-    <p class="unit">实际转角 / 指令转角，正常窗口的中位数；虚线是 1（按指令执行）</p>
-    <div class="viz-legend"><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-h3)"></span>H3</span><span class="viz-legend-item"><span class="viz-legend-key" style="--k:var(--c-5b)"></span>5B</span></div>
-    <div class="multiples" id="chart-cam"></div>
-    <figcaption>前三格是主实验的全部场景。第四格是 5B 的一个补充实验（3 个场景 × 5 个种子）里那条游戏录像的真实轨迹。SF 没有相机控制输入，不参与这项比较。</figcaption>
-  </div>
-
-  <h3>发现</h3>
   <ul class="points">
-    <li><strong>前 10 秒的差距最大。</strong>第 0 秒是输入的首帧，与真值几乎一样（约 24 dB）；1–4 秒降到 13.5–16.2 dB，5–9 秒降到 11.2–13.8 dB。这主要是在同样的相机运动下，生成了不同但合理的画面。</li>
-    <li><strong>H3 之后只再降 1–2 dB。</strong>正常帧在 10–15 秒是 13.4 dB，1–2 分钟时 11.8–12.4 dB，3–4 分钟时 11.2–11.9 dB，最后 1 分钟 11.6–12.7 dB。全部帧的曲线几乎一样，因为 H3 很少退化。</li>
-    <li><strong>SF 和 5B 继续下降。</strong>SF（图生视频）的正常帧从 10 秒时的 11.2 dB 降到 50 秒时的约 8.9 dB；5B 的正常帧从 12.0 dB 降到 1 分钟时的约 10.6 dB。算上退化帧，SF 在 5 分钟时是 7.3 dB，5B 在 4 分钟时是 7.8 dB，多出来的下降主要来自退化。</li>
-    <li><strong>相机：H3 一直少转，5B 先多转后少转。</strong>H3 在合成场景上只执行指令转角的 75%–88%，在真实轨迹上是 91%–95%，各时间段基本不变。5B 在合成场景上前 2 分钟多转 6%–19%，最后 90 秒降到 85%–94%；在真实轨迹上是 93%–100%。</li>
-    <li><strong>一条游戏录像轨迹上，5B 几乎不再转。</strong>前 30 秒执行 65%，之后只有 25%–29%。</li>
-    <li><strong>平移方向的误差随时间变大。</strong>H3 从前 30 秒的约 5° 升到后期的 11°–21°，5B 从约 7° 升到 8°–20°。</li>
+    <li><strong>前 10 秒：生成多样性。</strong>第 0 秒是输入的首帧，与真值几乎一样（约 24 dB）；1–4 秒降到 13.5–16.2 dB，5–9 秒降到 11.2–13.8 dB。同样的相机运动下生成了不同但合理的画面，这是条件遵循和自身一致性都管不到的部分。</li>
+    <li><strong>之后：H3 只再降 1–2 dB。</strong>正常帧在 10–15 秒是 13.4 dB，1–2 分钟时 11.8–12.4 dB，3–4 分钟时 11.2–11.9 dB，最后 1 分钟 11.6–12.7 dB。全部帧的曲线几乎一样，因为 H3 很少退化。</li>
+    <li><strong>SF 和 5B 的下降主要来自画面质量。</strong>SF（图生视频）的正常帧从 10 秒时的 11.2 dB 降到 50 秒时的约 8.9 dB；5B 的正常帧从 12.0 dB 降到 1 分钟时的约 10.6 dB。算上退化帧，SF 在 5 分钟时是 7.3 dB，5B 在 4 分钟时是 7.8 dB：左右两图的差就是退化的贡献。</li>
   </ul>
-  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 1 L4 9 L21 9"/></svg>一次性偏差</span>是不是累积</div>
-    <p>以一次性偏差和固定偏差为主。前 10 秒的掉落是"在同一相机下生成了不同但合理的内容"，属于生成多样性；H3 之后只缓慢下降。SF 和 5B 后续的下降大多与第 1、2 节的退化和颜色漂移重合。相机的转角误差从第一个窗口起就存在，没有随时间扩大；例外是 5B 在那条游戏录像轨迹上 30 秒以后几乎不再按指令转，以及两个模型的平移方向误差都在缓慢变大。</p></div>
-  <p><strong>现状。</strong>未处理。修好 5B 崩溃的重归一化保留了合成轨迹上的相机控制，但在那条游戏轨迹上同样只执行 6%–31% 的指令旋转，说明那是另一个问题，和崩溃无关。</p>
 </section>
 
-<!-- ============================================================ 6 motion -->
-<section id="motion">
-  <h2><span class="num">6</span>运动衰减：镜头越来越不动</h2>
-  <p class="one-line">SF 生成的视频越往后越接近静止；H3 不衰减；5B 在最后一分半钟运动明显变少。</p>
+<!-- ============================================================ shapes -->
+<section id="shapes">
+  <h2>时间形态：逐条视频检查</h2>
+  <p class="one-line">平均曲线的形状和单条视频的形状经常不一样。逐条看，持续增长主要出现在 SF；5B 和 H3 多是起伏或在真实视频的范围内。</p>
 
-  <div class="how"><b>测量方法</b>：同上，用 Depth Anything 3 反推相机运动，7.5 秒一个窗口，只看正常窗口。平移和转角都很小（平移 / 景深 &lt; 0.02 且转角 &lt; 2°）的窗口记为"近乎静止"。SF 和 H3 用主实验的全部视频；5B 用补充实验的 3 个场景 × 5 个种子。</div>
+  <div class="how"><b>判定方法</b>：每条视频只用正常帧，10 秒一格，算每格相对自己开头 10 秒的偏离量（颜色是亮度与饱和度变化的合成；提示词相似度、画质分、画面变化量是下降的比例）。阈值取 6 段真实视频同一偏离量的 90% 分位：颜色 <span id="th-color"></span>，提示词相似度 <span id="th-clip"></span>，画质分 <span id="th-iqa"></span>，画面变化量 <span id="th-motion"></span>。按顺序判定（s 是 3 格滑动平均，P 是 s 的最大值，F 是最后 3 格的均值）：
+    ① 正常画面不足 60 秒：无法判断；
+    ② P 低于阈值：在真实视频范围内；
+    ③ F 不到 P 的一半：升高后回落；
+    ④ s 在 30 秒内就达到 P 的 80%：一次性偏差；
+    ⑤ 30 秒后某一格比上一格跳了 P 的一半以上、且跳之前低于 P 的一半：突变；
+    ⑥ 偏离量与时间的秩相关 ≥ 0.6：持续增长；
+    ⑦ 其余：波动。</div>
 
   <div class="chart-card">
-    <h4>镜头近乎静止的时间窗口比例</h4>
-    <div id="chart-static"></div>
-  </div>
-  <div class="chart-card">
-    <h4>相邻两秒之间的画面变化量，相对 5–30 秒</h4>
-    <p class="unit">像素层面的粗略交叉检查（相邻两帧差的绝对值均值），只算正常帧</p>
-    <div id="chart-motion"></div>
-    <figcaption>像素变化量给出同样的排序：SF 在 85–105 秒处降到 5–30 秒水平的 0.58–0.66 倍；5B 在 1 分钟以后多数时间在 0.8–0.9 倍；H3 在 0.83–1.12 倍之间波动，没有趋势。画面变暗、变模糊也会让这个量变小，所以只作交叉检查。各视频取中位数。</figcaption>
+    <h4>每种形态的视频条数</h4>
+    <p class="unit">每个模型 36 条；底色越深表示条数越多，加粗的是除"无法判断"外最多的一类。"无法判断"指正常画面不足 60 秒</p>
+    <div class="matrix-wrap" style="margin:8px 0 0"><table class="shapes" id="shape-table"></table></div>
+    <figcaption>退化态本身是状态切换，不在表里；它的前兆见 1.2 节。相机运动没有逐条数据，也不在表里。</figcaption>
   </div>
 
-  <h3>发现</h3>
-  <ul class="points" id="motion-points">
-    <li><strong>SF 越来越静止。</strong>近乎静止的窗口在前 30 秒占 39%，30 秒以后升到 62%–75%；平移量的中位数从 0.050 降到 0.006，转角从 0.9° 降到 0.3°。SF 的相机运动只写在文本里，没有控制输入，所以这里看到的也是"文本里的运动描述管不住多久"。</li>
-    <li><strong>H3 不衰减。</strong>近乎静止的窗口始终不超过 1%，每个窗口的转角保持在 20°–31°。</li>
-    <li><strong>5B 在后期变少。</strong>近乎静止的窗口从 0 升到 8%；平移量在 30–120 秒最大（1.55），最后 90 秒降到 0.33，约为开头的 1/4，转角从 22.5° 降到 6.1°。</li>
-    <li><strong>有的修复会加重它。</strong>把 SF 的历史量化成码本，能把 300 秒崩溃降到 0/9，但画面几乎冻住：官方 VBench 的动态程度从可用修复的 0.72 降到 0.20–0.28。把首段画面带内容常驻时，镜头运动只有只保留 key 的版本的约 1/3。所以评价稳定性时必须同时测运动，否则"不动"会被当成"稳"。</li>
+  <ul class="points">
+    <li><strong>平均曲线会把起伏抹成平台。</strong>5B 和 H3 与提示词的相似度，平均曲线降到约 88% 后走平，像一次性偏差；逐条看一次性偏差只有 2–3 条，大多数是升高后回落、突变和波动。</li>
+    <li><strong>持续增长主要是 SF。</strong>SF 与提示词的相似度 23 条里 20 条持续增长，图生视频 27 条里 18 条；颜色漂移也以持续增长为主。5B 和 H3 的任何一项都没有超过 5 条持续增长。</li>
+    <li><strong>H3 的"升高后回落"很多。</strong>颜色 10 条、画质分 13 条、画面变化量 11 条，对应它能自行恢复的退化段和亚稳的坏状态。</li>
+    <li><strong>SF 有三分之一判断不了。</strong>13 条在 60 秒内就崩溃，正常画面太短。它们漂得最快，所以 SF 的计数偏保守。</li>
   </ul>
-  <div class="callout"><div class="label"><span class="shape"><svg viewBox="0 0 22 12"><path d="M1 10 L8 8 L14 5 L21 1"/></svg>持续增长</span>是不是累积</div>
-    <p>在 SF 上是：运动随时间明显减少。可能的解释是静止的历史让下一段也倾向静止，形成闭环；我们没有做直接验证这一点的实验。</p></div>
-  <p><strong>现状。</strong>未处理。现在把运动量当作修复的约束条件在测，而不是当作要解决的问题。</p>
+</section>
+
+<!-- ============================================================ mechanism -->
+<section id="mechanism">
+  <h2>机理：哪些才是误差累积</h2>
+  <p class="one-line">严格意义上的误差累积，指历史里的偏差被当作条件、在下一段被放大。判断它要靠干预：把历史换掉，看问题是否随之消失或出现。目前只有画面质量这一类得到了确认。</p>
+
+  <div class="matrix-wrap">
+  <table class="matrix">
+    <colgroup><col style="width:16%"><col style="width:24%"><col style="width:42%"><col style="width:18%"></colgroup>
+    <thead><tr><th>问题</th><th>干预</th><th>结果</th><th>判断</th></tr></thead>
+    <tbody>
+      <tr><td class="prob">颜色与画质漂移、退化态</td><td>每一步把模型读到的历史换成另一条健康视频的历史，或换成已经塌陷的历史</td>
+        <td>SF：健康历史 0/9，塌陷历史 9/9；9 个新场景上 0/27 对 25/27。5B：健康历史 0/15（对照 11/15），塌陷历史 11/15，与供体逐次相符，时刻差中位 1 秒。H3：去掉前缀时喂健康历史，书店和游戏场景 0/6（对照 6/6），街景跟着供体同步塌陷和恢复；带前缀、喂塌陷的历史，8/8 在 0–9 秒内跟着塌</td>
+        <td><span class="tag verified">历史携带</span><div class="small muted">三个模型都确认，是误差累积</div></td></tr>
+      <tr><td class="prob">内容偏离提示词</td><td>H3：去掉常驻前缀，同时把历史颜色均值拉回一半以防塌陷</td>
+        <td>不塌（0/6），但 75–150 秒后内容丢失，相似度 53%（带前缀 85%）</td>
+        <td>H3：常驻前缀是内容的锚<div class="small muted">SF：未做内容方面的干预，未验证</div></td></tr>
+      <tr><td class="prob">相机执行误差</td><td>5B：用修好崩溃的重归一化重跑</td>
+        <td>不再崩溃，但游戏轨迹上仍只执行 6%–31% 的转角；转角误差从第一个窗口起就存在</td>
+        <td>条件的固定偏差<div class="small muted">不是历史携带</div></td></tr>
+      <tr><td class="prob">运动衰减</td><td>无</td><td>–</td><td>未知</td></tr>
+      <tr><td class="prob">主体身份</td><td>StreamRender-H3：常驻 0、2、4 帧生成的历史</td>
+        <td>三种设置下车身差异都在换种子的水平，不保留反而略好</td>
+        <td>上下文丢失（推断）<div class="small muted">缺"把第 0 圈放回窗口"的直接干预</div></td></tr>
+      <tr><td class="prob">锁死、回跳</td><td>SF：常驻画面的内容（value）置零，只保留 key</td>
+        <td>36/36 降到 1/27</td>
+        <td>常驻画面的内容被照抄<div class="small muted">干预证实</div></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>所以，"误差累积"这个词在严格意义上只确认适用于画面质量这一类：三个模型上，误差都由写进缓存的历史画面携带。SF 的内容跑偏和运动衰减很可能也是，但还没有验证。相机误差和身份丢失则不是。</p>
 </section>
 
 <!-- ============================================================ method -->
 <section id="method">
   <h2>口径与局限</h2>
   <ul class="points">
-    <li><strong>只算正常帧会带来幸存者偏差。</strong>第 2、3、5、6 节的曲线去掉了退化帧和崩溃之后的帧。越往后，剩下的越是"还没坏"的视频，曲线会偏乐观；SF 的曲线因此在 2 分钟左右就断了。每张图的数据表里都给出了每个时间段剩余的视频条数。</li>
-    <li><strong>CLIP 相似度很粗。</strong>它只能区分"像不像提示词描述的场景"，分不开合理的新内容和跑偏，也看不出细节层面的错误。</li>
-    <li><strong>往返轨迹假设场景是静止的。</strong>真实片段里的行人和车辆不会"倒放"，所以与真值的误差有一个不为零的下限。</li>
-    <li><strong>相机位姿只在正常窗口上比较。</strong>崩溃越多的模型，后期留下的窗口越少、越偏向容易的片段。5B 的运动数据来自一个补充实验（3 个场景 × 5 个种子），与 SF、H3 的场景集不同。</li>
-    <li><strong>样本量。</strong>主实验每个模型 12 个场景 × 3 个种子；单个场景内的比较噪声很大。身份丢失只在 StreamRender-H3 的 4 个赛道上测过。机理数字（噪声放大速率、崩溃前换噪声、坏画面的终态）来自另外的受控实验，每组 4–15 条。</li>
-    <li><strong>退化检测的口径。</strong>CLIP 故障分在真实画面上约有 2% 误报；吸收式判定要求之后 80% 以上都是退化帧，零星误报不会触发，但最后 20 秒内才触发的崩溃对噪声敏感。</li>
+    <li><strong>真实视频参照只有 6 段。</strong>它们是 Sekai、MiraData、abot 的真实片段，往返放到 300 秒。合成场景没有真实视频，阈值沿用这 6 段的；室内、绕圈等镜头下的自然变化可能更小，所以"在真实视频范围内"偏宽松。往返轨迹假设场景静止，真实片段里的行人和车辆不会"倒放"，与真值的误差有一个不为零的下限。</li>
+    <li><strong>只算正常帧会带来幸存者偏差。</strong>曲线和逐条判断都去掉了退化帧和崩溃之后的帧。越往后，剩下的越是"还没坏"的视频；SF 的曲线在 2 分钟左右就断了，13 条无法判断形态。每张图的数据表里都给出了每个时间段剩余的视频条数。</li>
+    <li><strong>形态判定是规则式的。</strong>阈值和判据见上文；把阈值放宽或收紧一半，内容一项的计数基本不变，其他项没有逐一检验。10 秒一格会抹掉更短的变化。</li>
+    <li><strong>CLIP 相似度和画质分都很粗。</strong>前者分不开合理的新内容和跑偏，也看不出细节错误；后者的绝对水平随内容变化很大，在真实视频上的范围是开头的 0.6–1.8 倍。</li>
+    <li><strong>相机位姿只在正常窗口上比较，且只有汇总结果。</strong>崩溃越多的模型，后期留下的窗口越少、越偏向容易的片段。5B 的运动数据来自补充实验（3 个场景 × 5 个种子），与 SF、H3 的场景集不同。</li>
+    <li><strong>样本量。</strong>主实验每个模型 12 个场景 × 3 个种子；身份丢失只在 StreamRender-H3 的 4 个赛道上测过。机理数字（噪声放大速率、崩溃前换噪声、坏画面终态、历史替换）来自另外的受控实验，每组 6–27 条。</li>
   </ul>
 </section>
 
 <section id="next">
   <h2>接下来</h2>
-  <p>六类问题里，退化态和颜色与画质漂移有一个共同的来源：模型把自己生成的历史画面当作条件，历史里的偏差在下一段被照抄。这一点在三个模型上都验证过。SF 的内容跑偏和运动衰减很可能是同一机制，但还没有直接验证。身份丢失和偏离真实轨迹的性质不同：前者是记忆不够长，后者主要是生成多样性和固定的控制偏差。</p>
+  <p>三类问题里，画面质量一类已经确认是误差累积，成因和修复都有较完整的证据；条件遵循和自身一致性里，大部分问题要么不是累积，要么机理未知。还缺的测量有：闪烁与段间接缝、场景回访一致性、主体在画面中的身份、音画同步，以及 SF 内容跑偏的干预实验。</p>
   <p class="muted">后续页面会分别讲成因（误差存在哪里、为什么会放大）和修复（哪些方法有效、代价是什么）。</p>
 </section>
 </main>
 
 <footer><div class="wrap">
-  <p>数据：主实验 cases_v3（12 个场景 × 3 个种子 × 300 秒，每个模型 36 条），逐秒指标由原视频重新计算；StreamRender 5 圈与 10 圈实验；相机位姿由 Depth Anything 3 反推；机理数字来自后续的受控实验。</p>
+  <p>数据：主实验 cases_v3（12 个场景 × 3 个种子 × 300 秒，每个模型 36 条），逐秒指标由原视频重新计算；6 段真实视频用同样的指标测量作参照；StreamRender 5 圈与 10 圈实验；相机位姿由 Depth Anything 3 反推；机理数字来自后续的受控实验。</p>
   <p>2026-12-07 · <a href="../anti-error-accumulation/">旧版结果站点</a></p>
 </div></footer>
 

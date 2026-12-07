@@ -38,6 +38,7 @@
       const key = h("span", "viz-tip-key", row);
       key.style.background = r.color;
       if (r.dash) key.classList.add("dash");
+      if (r.band) key.classList.add("band");
       h("span", "viz-tip-val", row, r.value);
       h("span", "viz-tip-name", row, r.name);
     }
@@ -70,6 +71,7 @@
     const thead = h("thead", "", tb), tr = h("tr", "", thead);
     h("th", "", tr, spec.x.tableLabel || spec.x.label || "x");
     for (const s of spec.series) h("th", "", tr, s.name);
+    for (const r of spec.ranges || []) h("th", "", tr, r.name + "：中位（范围）");
     const xs = [...new Set(spec.series.flatMap((s) => s.points.map((p) => p[0])))].sort((a, b) => a - b);
     const body = h("tbody", "", tb);
     const step = spec.tableStep || 1;
@@ -81,6 +83,11 @@
         const p = s.points.find((q) => q[0] === x);
         h("td", "num", r, p ? (spec.y.format ? spec.y.format(p[1]) : fmt(p[1], 2)) + (p[2] !== undefined && spec.showN ? `（${p[2]}）` : "") : "");
       }
+      const f = (v) => (spec.y.format ? spec.y.format(v) : fmt(v, 2));
+      for (const rg of spec.ranges || []) {
+        const p = rg.points.find((q) => q[0] === x);
+        h("td", "num", r, p ? `${f(p[1])}（${f(p[2])} 到 ${f(p[3])}）` : "");
+      }
     });
     if (spec.tableNote) h("p", "viz-note", det, spec.tableNote);
   }
@@ -91,7 +98,8 @@
   function line(container, spec) {
     container.classList.add("viz");
     container.textContent = "";
-    if (spec.legend !== false && (spec.series.length > 1 || spec.legend)) legend(container, spec.legendItems || spec.series);
+    const rangeItems = (spec.ranges || []).map((r) => ({ name: r.name, kind: "band" }));
+    if (spec.legend !== false && (spec.series.length > 1 || spec.legend)) legend(container, spec.legendItems || spec.series.concat(rangeItems));
     const box = h("div", "viz-plot", container);
     const H = spec.height || 260;
     const M = { t: 12, r: spec.endLabels ? 74 : 16, b: 40, l: 52 };
@@ -137,6 +145,16 @@
           const t = el("text", { x: end ? M.l + pw - 6 : M.l + 6, y: Y(r.y) - 5, class: "viz-ref-label", "text-anchor": end ? "end" : "start" }, g);
           t.textContent = r.label;
         }
+      }
+      // real-video ranges: shaded min-max with a dashed median
+      for (const r of spec.ranges || []) {
+        const pts = r.points.filter((p) => p[2] !== null && p[3] !== null);
+        if (!pts.length) continue;
+        const cl = (v) => Y(Math.max(spec.y.min, Math.min(spec.y.max, v)));
+        let a = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0])},${cl(p[3])}`).join("");
+        a += pts.slice().reverse().map((p) => `L${X(p[0])},${cl(p[2])}`).join("") + "Z";
+        el("path", { d: a, class: "viz-range" }, g);
+        el("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${X(p[0])},${cl(p[1])}`).join(""), class: "viz-range-mid" }, g);
       }
       // series
       for (const s of spec.series) {
@@ -197,6 +215,11 @@
           } else dots[i].setAttribute("visibility", "hidden");
         });
         rows.sort((a, b) => b.v - a.v);
+        const f = (v) => (spec.y.format ? spec.y.format(v) : fmt(v, 2));
+        for (const r of spec.ranges || []) {
+          const p = r.points.find((q) => q[0] === best);
+          if (p) rows.push({ color: "var(--band-ink)", band: true, name: r.name + `（范围 ${f(p[2])} 到 ${f(p[3])}）`, value: f(p[1]), v: -Infinity });
+        }
         const rect = svg.getBoundingClientRect();
         showTip(cx !== undefined ? cx : rect.left + X(best), cy !== undefined ? cy : rect.top + M.t,
                 spec.tipX ? spec.tipX(best) : String(best), rows);

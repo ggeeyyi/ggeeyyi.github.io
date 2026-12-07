@@ -48,28 +48,29 @@
   });
 
   /* ---- 2. appearance ---- */
-  const A = D.series.appearance;
+  const A = D.series.appearance, REF = D.reference;
+  const realRange = (k) => [{ name: "真实视频", points: REF[k] }];
+  const sgn = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
   const appear = [
-    ["chart-luma", A.luma_mean, (v) => (v > 0 ? "+" : "") + v.toFixed(2), 0.02, 0.05, "亮度变化"],
-    ["chart-sat", A.saturation, (v) => (v > 0 ? "+" : "") + v.toFixed(2), 0.02, 0.05, "饱和度变化"],
-    ["chart-iqa", D.semantic.iqa, (v) => "×" + v.toFixed(2), 0.03, 0.1, "CLIP 画质分"],
+    ["chart-luma", A.luma_mean, "luma_mean", sgn, { min: -0.3, max: 0.2, ticks: [-0.3, -0.2, -0.1, 0, 0.1, 0.2] }, 0],
+    ["chart-sat", A.saturation, "saturation", sgn, { min: -0.2, max: 0.3, ticks: [-0.2, -0.1, 0, 0.1, 0.2, 0.3] }, 0],
+    ["chart-iqa", D.semantic.iqa, "iqa", (v) => "×" + v.toFixed(2), { min: 0.5, max: 1.5, ticks: [0.5, 0.75, 1, 1.25, 1.5] }, 1],
   ];
-  for (const [id, block, f, pad, step] of appear) {
+  for (const [id, block, rk, f, y, ref] of appear) {
     if (!$(id) || !block) continue;
-    const series = ser(block, ["sf", "5b", "h3"]);
     line($(id), {
-      height: 200, legend: false, x: Object.assign({}, T300, { format: secBin(10), tickFormat: (t) => t }),
-      y: Object.assign(yr(series.map((s) => s.points), pad, step), { format: f }), series, tipX: secBin(10), tipN: nTip,
-      showN: true, tableNote: "括号里是这个时间段还有正常帧的视频条数；少于 6 条的时间段不画。",
-      ref: [{ y: id === "chart-iqa" ? 1 : 0 }],
+      height: 210, legend: false, x: Object.assign({}, T300, { format: secBin(10), tickFormat: (t) => t }),
+      y: Object.assign({}, y, { format: f }), series: ser(block, ["sf", "5b", "h3"]), ranges: realRange(rk),
+      tipX: secBin(10), tipN: nTip, showN: true, ref: [{ y: ref }],
+      tableNote: "括号里是这个时间段还有正常帧的视频条数；少于 6 条的时间段不画。真实视频一列是 6 段真实视频的中位数和范围。",
     });
   }
 
   /* ---- 3. content ---- */
   line($("chart-content"), {
     height: 280, x: Object.assign({}, T300, { format: secBin(10), tickFormat: (t) => t }),
-    y: { min: 0.6, max: 1.05, ticks: [0.6, 0.7, 0.8, 0.9, 1.0], format: pct },
-    series: ser(D.semantic.clip_text, ["sf", "sfi2v", "5b", "h3"]), endLabels: false, tipX: secBin(10), tipN: nTip, showN: true,
+    y: { min: 0.6, max: 1.2, ticks: [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2], format: pct },
+    series: ser(D.semantic.clip_text, ["sf", "sfi2v", "5b", "h3"]), ranges: realRange("clip_text"), endLabels: false, tipX: secBin(10), tipN: nTip, showN: true,
     ref: [{ y: 1, label: "开头 10 秒的水平", align: "end" }],
     tableNote: "括号里是这个时间段还有正常帧的视频条数；少于 6 条的时间段不画，所以 SF 的线在 2 分钟左右就断了。",
     aria: "与提示词的 CLIP 相似度，相对开头 10 秒",
@@ -168,10 +169,73 @@
     const series = ser(G.motion, ["sf", "5b", "h3"]);
     line($("chart-motion"), {
       height: 240, x: Object.assign({}, T300, { format: secBin(10), tickFormat: (t) => t }),
-      y: Object.assign(yr(series.map((s) => s.points), 0.05, 0.25), { format: (v) => "×" + v.toFixed(2) }),
-      series, endLabels: true, tipX: secBin(10), tipN: nTip, showN: true, ref: [{ y: 1, label: "5–30 秒的水平", align: "end" }],
+      y: { min: 0.4, max: 1.6, ticks: [0.4, 0.7, 1.0, 1.3, 1.6], format: (v) => "×" + v.toFixed(2) },
+      series, ranges: realRange("motion"), endLabels: true, tipX: secBin(10), tipN: nTip, showN: true, ref: [{ y: 1 }],
       tableNote: "括号里是这个时间段还有正常帧的视频条数；少于 6 条的时间段不画。",
       aria: "逐秒画面变化量，相对 5–30 秒",
+    });
+  }
+
+  /* ---- per-run time shapes ---- */
+  const SH = D.shapes;
+  const glyph = {
+    grow: "M1 10 L8 8 L14 5 L21 1", early: "M1 10 L4 2 L21 2", jump: "M1 10 L12 10 L12 2 L21 2",
+    recover: "M1 10 L7 10 L9 2 L13 2 L15 10 L21 10", fluct: "M1 7 L5 3 L9 9 L13 4 L17 9 L21 5", flat: "M1 6 L21 6",
+  };
+  const cols = [["grow", "持续增长"], ["early", "一次性偏差"], ["jump", "突变"], ["recover", "升高后回落"], ["fluct", "波动"],
+                ["flat", "在真实视频范围内"], ["short", "无法判断"]];
+  const th = SH.threshold;
+  const setT = (id, txt) => { if ($(id)) $(id).textContent = txt; };
+  setT("th-color", th.color.toFixed(2) + "（0–1 刻度）");
+  setT("th-clip", "下降 " + pct(th.clip));
+  setT("th-iqa", "下降 " + pct(th.iqa));
+  setT("th-motion", "下降 " + pct(th.motion));
+  const tb = $("shape-table");
+  if (tb) {
+    const mk = (tag, parent, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; parent.appendChild(n); return n; };
+    const thead = mk("thead", tb), hr = mk("tr", thead);
+    mk("th", hr, "", "问题"); mk("th", hr, "", "模型");
+    for (const [k, label] of cols) {
+      const c = mk("th", hr);
+      if (glyph[k]) {
+        const chip = mk("span", c, "shape");
+        chip.innerHTML = `<svg viewBox="0 0 22 12"><path d="${glyph[k]}"/></svg>`;
+        chip.style.padding = "3px 6px";
+      }
+      mk("div", c, "", label);
+    }
+    const body = mk("tbody", tb);
+    const probs = [["color", "颜色漂移"], ["iqa", "CLIP 画质分"], ["clip", "与提示词的相似度"], ["motion", "画面变化量（像素）"]];
+    const mname = { sf: "SF", sfi2v: "SF 图生视频", "5b": "5B", h3: "H3" };
+    for (const [pk, plabel] of probs) {
+      ["sf", "sfi2v", "5b", "h3"].forEach((m, i) => {
+        const cnt = SH.counts[pk][m];
+        const tr = mk("tr", body, i === 0 ? "group-start" : "");
+        mk("td", tr, "prob-cell", i === 0 ? plabel : "");
+        const mc = mk("td", tr, "model-cell");
+        const key = mk("span", mc, "key"); key.style.setProperty("--k", col[m]);
+        mc.appendChild(document.createTextNode(mname[m]));
+        const total = Object.values(cnt).reduce((a, b) => a + b, 0);
+        const best = Math.max(...cols.filter(([k]) => k !== "short").map(([k]) => cnt[k]));
+        for (const [k] of cols) {
+          const v = cnt[k];
+          const td = mk("td", tr, "c" + (v === 0 ? " zero" : "") + (k !== "short" && v === best && v > 0 ? " top" : "") + (k === "short" ? " muted-col" : ""), String(v));
+          if (k !== "short") td.style.setProperty("--a", (0.32 * v / total).toFixed(3));
+        }
+      });
+    }
+    const idn = SH.identity;
+    [["loops5", "5 圈实验"], ["loops10", "10 圈实验"]].forEach(([k, lab], i) => {
+      const cnt = idn[k];
+      const tr = mk("tr", body, i === 0 ? "group-start" : "");
+      mk("td", tr, "prob-cell", i === 0 ? "车身身份（StreamRender-H3）" : "");
+      mk("td", tr, "model-cell", lab);
+      const total = cnt.early + cnt.grow + cnt.fluct;
+      for (const [c] of cols) {
+        const v = c in cnt ? cnt[c] : null;
+        const td = mk("td", tr, "c" + (v === null ? " zero" : "") + (v !== null && v === Math.max(cnt.early, cnt.grow, cnt.fluct) ? " top" : ""), v === null ? "–" : String(v));
+        if (v) td.style.setProperty("--a", (0.32 * v / total).toFixed(3));
+      }
     });
   }
 
