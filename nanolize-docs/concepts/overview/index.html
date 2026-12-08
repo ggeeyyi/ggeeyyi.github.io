@@ -117,7 +117,7 @@
 </tbody>
 </table></div>
 <p>You act once, at stage 02. Everything after <strong>Submit &amp; start</strong> runs in a background job.</p>
-<p>The technical report counts five stages: it does not number Discover, and calls the others Select target, Freeze checks, Rewrite, Verify and Deliver.</p>
+<p>The <a href="https://arxiv.org/pdf/2612.10354" target="_blank" rel="noopener">technical report</a> counts five stages: it does not number Discover, and calls the others Select target, Freeze checks, Rewrite, Verify and Deliver.</p>
 <h2 id="a-flexible-pipeline">A flexible pipeline<a class="anchor" href="#a-flexible-pipeline" aria-label="Link to this section">#</a></h2>
 <p>There is no script to follow. Routine steps advance in a default order. At each decision the controller reads the state of the run and calls whichever of its forty tools the repository needs next: run a part of the checks, go back to an earlier version, merge two versions, or try several repairs side by side. Each tool checks its own prerequisites, so a required step cannot be skipped.</p>
 <p>Work that does not depend on other work runs at the same time: the test designers, the checks of the freeze stage, and the authors of capabilities that do not build on each other. By default one job freezes the checks and then rewrites. With <code>pair=on</code> the two stages run at the same time on the two sides of the firewall, as the technical report draws them. See <a href="../../guides/clusters/">Parallel runs and clusters</a>.</p>
