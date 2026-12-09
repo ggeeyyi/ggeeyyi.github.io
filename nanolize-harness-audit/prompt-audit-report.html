@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize 提示词审计报告：NVlabs/nanolize main @ 7924214">
+<title>nanolize 提示词审计报告</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+--border:rgba(11,11,11,.10);--s1:#257de0;--s2:#f47230;--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--critical:#dc3c3d;
+--c-high:#0f4a96;--c-med:#338ced;--c-low:#9dc8f7;--code:#f1f3f5;--link:#1b64be}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;
+--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);--s1:#338ced;--s2:#e76624;--c-high:#b6d5f8;--c-med:#338ced;
+--c-low:#1757ac;--code:#242424;--link:#84b9f3}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",
+"Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:44px 0 6px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:8px 0}
+a{color:var(--link)}
+.sub{color:var(--ink2);font-size:14px}
+.lede{font-size:16px;max-width:820px;margin:16px 0 0}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12.5px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:break-word}
+table.wide{min-width:760px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0 0}
+.tile .n{font-size:30px;font-weight:650;line-height:1.1}
+.tile .l{color:var(--ink2);font-size:13px;margin-top:4px}
+.tile .d{font-size:13px;margin-top:6px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;padding:1px 9px;font-size:12px;
+color:var(--ink2);white-space:nowrap;background:var(--surface);gap:5px}
+.chip b{color:var(--ink);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink2);font-weight:600;font-size:13px}
+.scroll{overflow-x:auto}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.status i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;
+font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.st-good i{background:var(--good)}.st-mixed i{background:var(--warn);color:#0b0b0b}.st-weak i{background:var(--serious)}
+.st-open i{background:var(--axis);color:var(--ink)}
+/* layers */
+.layers{display:flex;flex-direction:column;gap:0}
+.layer{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start}
+.layer .name{font-weight:650;font-size:16px}
+.layer .who{color:var(--ink2);font-size:13px}
+.layer .what{font-size:14px;margin-bottom:8px}
+.flow{color:var(--ink2);font-size:13px;padding:6px 0 6px 186px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:3px 9px;
+font-size:13px;text-decoration:none;color:var(--ink);background:var(--page)}
+.fchip:hover{border-color:var(--axis)}
+.fchip b{font-weight:650}
+@media (max-width:700px){.layer{grid-template-columns:1fr}.flow{padding-left:0}}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tabs button,.filters button{font:inherit;font-size:13px;border:1px solid var(--border);background:var(--surface);color:var(--ink2);
+border-radius:999px;padding:5px 13px;cursor:pointer}
+.tabs button[aria-selected=true],.filters button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.panel[hidden]{display:none}
+.cap{color:var(--ink2);font-size:13px;margin:8px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--ink2);margin:6px 0 12px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* bars */
+.bars{position:relative;margin-top:8px}
+.row{position:relative;padding:5px 0 7px;outline:none;border-radius:6px}
+.row:hover,.row:focus-visible{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.row .lab{font-size:13px;margin-bottom:3px;word-break:break-word}
+.track{position:relative;height:14px}
+.seg{position:absolute;top:0;height:14px}
+.seg.a{background:var(--s1)}.seg.b{background:var(--s2)}
+.seg.end{border-radius:0 4px 4px 0}
+.val{position:absolute;top:-3px;font-size:12.5px;color:var(--ink2);white-space:nowrap;padding-left:6px}
+.gridl{position:absolute;top:0;bottom:22px;width:1px;background:var(--grid)}
+.capm{position:absolute;top:-4px;height:22px;width:2px;background:var(--ink)}
+.caphead{position:relative;height:20px}
+.caphead span{position:absolute;top:0;font-size:12px;white-space:nowrap;color:var(--ink)}
+.axis{position:relative;height:20px;margin-top:2px;border-top:1px solid var(--axis)}
+.axis span{position:absolute;top:3px;font-size:12px;color:var(--ink2);transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.barswrap .gridl{top:20px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.5;
+padding:7px 10px;border-radius:7px;max-width:320px;display:none}
+/* round diagram */
+.msg{border:1px dashed var(--axis);border-radius:10px;padding:10px 12px 12px;margin:10px 0}
+.msg .mh{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.blocks{display:flex;flex-wrap:wrap;gap:2px}
+.blk{color:#fff;font-size:12.5px;padding:7px 10px;line-height:1.35;border-radius:3px;min-width:86px}
+.blk.st{background:var(--s1)}.blk.va{background:var(--s2)}
+.blk.big{flex:1 1 300px;min-height:54px}
+.blk small{display:block;opacity:.9}
+.note{font-size:13.5px;margin:8px 0 0}
+/* signals */
+.sig{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 22px}
+.sig div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--grid);padding:7px 0;font-size:13.5px}
+.sig .z{color:var(--ink2)}
+.sig .nz{font-weight:650}
+/* findings */
+.filters{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 14px;align-items:center}
+.filters .g{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filters .gl{font-size:13px;color:var(--ink2);margin-right:2px}
+details.f{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:8px 0;scroll-margin-top:12px}
+details.f>summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:start}
+details.f>summary::-webkit-details-marker{display:none}
+.fid{font-weight:700;font-size:15px}
+.ftitle{font-weight:600}
+.fmeta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.fbody{padding:2px 16px 16px 70px;font-size:14px}
+@media (max-width:700px){.fbody{padding-left:16px}}
+.fbody dt{color:var(--ink2);font-size:12.5px;margin-top:12px}
+.fbody dd{margin:2px 0 0}
+.ev{margin:4px 0;padding:6px 10px;background:var(--code);border-radius:6px;overflow-wrap:anywhere}
+.ev a{font-size:12px;text-decoration:none}
+.ev .q{display:block;margin-top:2px}
+.count{color:var(--ink2);font-size:13px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.sgrid .card{padding:13px 15px}
+.sgrid h3{margin:0 0 4px;font-size:15px}
+.sgrid p{margin:0;font-size:13.5px}
+.sgrid .loc{margin-top:6px;font-size:12px}
+details.plain>summary{cursor:pointer;color:var(--ink2);font-size:13px;margin-top:10px}
+ul.tight{margin:6px 0;padding-left:20px}
+ul.tight li{margin:2px 0}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.files a{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:7px 12px;text-decoration:none;font-size:14px}
+footer{margin-top:44px;color:var(--ink2);font-size:13px}
+</style>
+</head>
+<body><div class="wrap"><p class="sub"><a href="./">← 回到总览</a>　·　<a href="prompt-audit-report.md">Markdown 原文</a></p>
+<h1>nanolize 提示词审计（prompt-audit）</h1>
+<p>2026-12-09　目标模型 Claude Fable 5.2 (claude-fable-5-2)</p>
+<h2>0. 前提</h2>
+<ul><li>审计对象：<code>NVlabs/nanolize</code> 的 main 分支，提交 <code>7924214e0b423096f5aa33aa61e98450fb0cdc4a</code>（全新克隆，908 个文件）。</li><li>目标模型：Claude Fable 5.2 (claude-fable-5-2)，来自你的要求；Claude 路线本身也已经固定用它（<code>_claude_session.py:90</code>），effort 为 <code>high</code>。</li><li>范围：整个仓库。仓库还会调用别的提供方（默认 runner 是 <code>codex exec</code>，另有 Antigravity 和 Pi 的适配器）；这些只记录、不审计，也不建议把任何非 Claude 的文件改成 Claude。</li><li><strong>git 历史没有查</strong>：本机 git 是 2.34.1，低于指南要求的 2.45。来源（provenance）只取自代码注释和 docstring；注释里没有依据的，写作 “unknown - lookup skipped”，建立在它上面的发现最多是 Low / flag。main 只有 24 个提交，blame 大多也只会指向导入提交。</li><li>没有运行任何项目代码，也没有在项目里运行解释器；计数只用搜索、<code>wc</code>、<code>awk</code>、<code>jq</code> 对明确的文件路径做。</li><li>这台机器上的 <code>grep</code> 实际是 ugrep（有的版本会跳过 <code>.gitignore</code> 列出的文件）；目录搜索都加了指南要求的排除项。</li><li>信号搜索是收窄过的：只对 <code>prompts.json</code>、三个 <code>SKILL.md</code> 和 9 份 references、<code>AGENTS.md</code>、以及 9 个 harness 源文件做，不是全树。</li><li>仓库里没有运行日志或会话记录（<code>docs/data/</code> 下两个 JSON 是能力图计划），所以没有来自真实运行的次数。</li><li>没读的文件：<code>mcp_config.json</code>、<code>.codex-plugin/mcp.json</code>（MCP 配置，只报路径）；仓库里没有 <code>.env</code>、凭据或私钥文件，也没有 <code>.claude/</code> 目录。</li><li>.env files, credential files, private keys, and a coding agent's settings and MCP files are outside this audit, so a prompt or model ID kept in one may not have been checked.</li><li>只提建议，没有改动仓库里的任何文件。</li></ul>
+<h2>1. 最重要的几点</h2>
+<p><strong>提示词目录本身很干净。</strong> <code>src/nanolize/prompts/prompts.json</code> 的 471 条里，压力用语、“一步一步想”、角色套话、已退役的模型名、给模型看的 token 上限都是 0 命中；全大写强调只有 1 处。禁令大多带着原因，约束对应着 harness 里真实存在的检查。按指南的话说：一个表面干净的地方，审计就应该说它干净，不去动它。</p>
+<p><strong>问题在量，而且集中在 host 层。</strong> 主 skill 有 279KB（P2），一个工具描述有 35K 字符（P1）；controller 指南 81KB、每轮都发（P9，成本部分见 harness 报告的 H2）。</p>
+<p><strong>其余是零星的遗留</strong>：两处改名留下的 “plugin's”（P3）、一句工作方法（P4）、一句评测行话（P5）、一个大写的 EVERY（P6）。都有补丁。</p>
+<h2>2. 各组数量</h2>
+<div class="scroll"><table class="wide"><thead><tr><th>组</th><th>含义</th><th>发现数</th></tr></thead><tbody><tr><td>1a</td><td>压力用语</td><td>1（P6）</td></tr><tr><td>1b</td><td>已被 API 功能取代的脚手架</td><td>0（JSON 提取那一套记在 harness 报告 H3）</td></tr><tr><td>1c</td><td>过度指定</td><td>3（P4、P5、P7）</td></tr><tr><td>1d</td><td>残留</td><td>2（P8、P9）</td></tr><tr><td>1e–1g</td><td>其余</td><td>0</td></tr><tr><td>2</td><td>skill 和配置文件</td><td>2（P2、P3）</td></tr><tr><td>3</td><td>工具描述</td><td>1（P1）</td></tr><tr><td>4</td><td>请求配置和结构</td><td>0（缓存顺序记在 harness 报告 H2）</td></tr></tbody></table></div>
+<p>按把握：High 1，Medium 5，Low 3。按动作：rewrite 3，remove 2，flag 4。</p>
+<h2>3. 清单：有哪些提示词</h2>
+<ul><li><strong>提示词目录</strong> <code>src/nanolize/prompts/prompts.json</code>：471 条，8,034 行，一句一行；<code>docs/prompts.md</code> 是生成的副本，测试里有摘要。按角色的字节数：</li></ul>
+<div class="scroll"><table class="wide"><thead><tr><th>角色</th><th>条数</th><th>字节</th></tr></thead><tbody><tr><td>test_designer</td><td>216</td><td>139,294</td></tr><tr><td>controller</td><td>7</td><td>105,131</td></tr><tr><td>author</td><td>129</td><td>104,838</td></tr><tr><td>test_designer + test_reviewer</td><td>16</td><td>30,757</td></tr><tr><td>test_reviewer</td><td>15</td><td>29,699</td></tr><tr><td>review_chat</td><td>3</td><td>17,762</td></tr><tr><td>author + host</td><td>72</td><td>11,794</td></tr><tr><td>host</td><td>1</td><td>9,787</td></tr><tr><td>examiner</td><td>4</td><td>7,904</td></tr><tr><td>judge</td><td>2</td><td>5,094</td></tr><tr><td>solver</td><td>1</td><td>2,637</td></tr><tr><td>多个角色共用</td><td>5</td><td>1,815</td></tr></tbody></table></div>
+<ul><li><strong>适配器里拼上去的文字</strong>（不在目录里）：<code>_claude_session.py:77</code> OFFLINE、<code>claude_controller.py:43</code> HAND_IN、时钟行、重试提醒、<code>claude_role.py:115</code> 的答案文件说明。</li><li><strong>skill</strong>：</li></ul>
+<div class="scroll"><table class="wide"><thead><tr><th>文件</th><th>行</th><th>字节</th></tr></thead><tbody><tr><td><code>skills/nanolize-run/SKILL.md</code></td><td>3,526</td><td>279,265</td></tr><tr><td><code>skills/nanolize/SKILL.md</code></td><td>588</td><td>43,947</td></tr><tr><td><code>skills/simplify-code/SKILL.md</code></td><td>375</td><td>36,160</td></tr><tr><td><code>skills/nanolize-run/references/（6 份）</code></td><td>2,370</td><td>203,227</td></tr><tr><td><code>skills/simplify-code/references/（3 份）</code></td><td>624</td><td>42,170</td></tr></tbody></table></div>
+<ul><li><strong>指令文件</strong>：<code>AGENTS.md</code>（13 行）。没有 <code>CLAUDE.md</code>、规则文件、自定义命令或子代理定义。</li><li><strong>工具描述</strong>：<code>src/nanolize/mcp_server.py</code> 里 51 个工具的 docstring，共约 11 万字符；job 工具的摘要在 <code>job_tools/</code> 里（没有读）。</li><li><strong>MCP 服务器说明</strong>：目录里的 <code>host.mcp_instructions</code>，9,788 字符。</li></ul>
+<h2>4. 信号计数（prompts.json）</h2>
+<div class="scroll"><table class="wide"><thead><tr><th>信号</th><th>命中</th><th>组</th></tr></thead><tbody><tr><td>全大写强调（MUST / NEVER / IMPORTANT…）</td><td>1</td><td>1a</td></tr><tr><td>连续感叹号</td><td>0</td><td>1a</td></tr><tr><td>try to / if possible</td><td>0</td><td>1a</td></tr><tr><td>“You are a helpful / expert …”</td><td>0</td><td>1a</td></tr><tr><td>think step by step / 草稿区</td><td>0</td><td>1b</td></tr><tr><td>think harder / think less</td><td>0</td><td>1b</td></tr><tr><td>每 N 次工具调用做某事</td><td>0</td><td>1b</td></tr><tr><td>STEP 1 / STEP 2 式流程</td><td>0</td><td>1c</td></tr><tr><td>do not hallucinate</td><td>0</td><td>1c</td></tr><tr><td>Remember, / Again,</td><td>0</td><td>1d</td></tr><tr><td>已退役的模型名</td><td>0</td><td>1d</td></tr><tr><td>抑制更新（don't narrate…）</td><td>0</td><td>1d</td></tr><tr><td>给模型看的 token 上限</td><td>0</td><td>4</td></tr><tr><td>评测用语（grader / rubric / hidden）</td><td>11</td><td>1c</td></tr><tr><td>delegate / sub-agent</td><td>23</td><td>1d</td></tr><tr><td>double-check / verify again</td><td>2</td><td>1d</td></tr><tr><td>以 Do not / Never / Avoid 开头的行</td><td>81</td><td>1c</td></tr></tbody></table></div>
+<p>有命中的几项逐条看过：评测用语 11 处里 9 处是 examiner / judge 对自己产出物的要求（保留），2 处见 P5、P7；delegate 的 23 处大多是 controller 的 follow（把步骤交回主线），其余是和工具白名单一致的禁止委派（保留）；81 行禁令大多带原因或对应 harness 的检查（保留）。三个 SKILL.md、references 和 AGENTS.md 上：大写强调、模型名之外的版本钉死、PR 号、“想清楚”类指令都是 0；模型名只在 <code>skills/nanolize/SKILL.md</code> 出现，和适配器里的默认值一致。</p>
+<h2>5. 发现（按把握从高到低）</h2>
+<h3>P6　judge 提示词里的 “Run EVERY supplied check”，是整个目录唯一的大写强调</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:2858</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:2858</code> — <code>Run EVERY supplied check with the frozen acceptance_runner below</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 1a 组 压力用语：全大写强调：一个词全大写。</td></tr><tr><td><strong>Why obsolete</strong></td><td>当前模型会过度响应强调；同一段已经有 “Executing at least one real check is required…” 这样的事实约束。影响很小，但它是文档里明确的一类。</td></tr><tr><td><strong>Confidence</strong></td><td>High（高）</td></tr><tr><td><strong>Action</strong></td><td>rewrite（改写）。改成小写 every（见补丁 hunk 7）。（proposed.patch 的 hunk 7）</td></tr></tbody></table></div>
+<h3>P1　start_execution_review 的描述 35,316 字符、37 个参数；51 个工具描述共约 11 万字符</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/mcp_server.py:1261</code><br><code>src/nanolize/mcp_server.py:1308</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>mcp_server.py:1261</code> — <code>"""Start a detached owner-configured review; a browser submission starts each job.</code><br><code>mcp_server.py:1308</code> — <code>check_notes in the receipt, when present, names the retained checks of the default selection</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 3 组 工具描述：把整本手册写进描述：工具描述里写了回执每个字段的含义、各种拒绝情形、与其他工具的先后关系，等于把参考手册嵌进了描述。</td></tr><tr><td><strong>Why obsolete</strong></td><td>描述在每次请求里都占上下文；审计指南把“嵌在描述里的协议和手册”归为放错位置，应该挪到 skill 的渐进加载里。这里还叠加了 H1：超过上限的部分 host 根本看不到。10 个工具超过 2,048 字符，5 个超过 4,096。</td></tr><tr><td><strong>Confidence</strong></td><td>Medium（中）</td></tr><tr><td><strong>Action</strong></td><td>rewrite（改写）。描述只留：做什么、什么时候用、参数含义、一句“回执字段见 references/events-and-results.md”。回执手册放进 skill 的 references。</td></tr></tbody></table></div>
+<h3>P2　skills/nanolize-run/SKILL.md 有 3,526 行、279KB（约 7 万 token），调用时整份进上下文</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>skills/nanolize-run/SKILL.md:143</code><br><code>skills/nanolize-run/SKILL.md:2130</code><br><code>skills/nanolize-run/SKILL.md:2466</code><br><code>skills/nanolize-run/SKILL.md:3008</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>SKILL.md:143</code> — <code>## Stage 01 — Discover (you)</code><br><code>SKILL.md:2130</code> — <code>## Stage 02 — Select scope (the user)</code><br><code>SKILL.md:2466</code> — <code>## Stages 03–06 — observe</code><br><code>SKILL.md:3008</code> — <code>## When the run is unattended</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 2 组 skill 文件：一次读不完的 SKILL.md：一个 skill 正文覆盖全部六个阶段；仅“阶段 01”一节就有 1,987 行。references/ 下已有 6 份参考（共 203KB），但主文件没有拆。</td></tr><tr><td><strong>Why obsolete</strong></td><td>指南的信号是“SKILL.md 一次读不完”。host 在阶段 01 时并不需要阶段 03–06 和无人值守的近 500 行；整份加载既占上下文，也让后面的规则离使用它的时刻很远。这份文件我只读了前 147 行并扫了信号，没有逐段判断，所以只标记、不给删改。</td></tr><tr><td><strong>Confidence</strong></td><td>Medium（中）</td></tr><tr><td><strong>Action</strong></td><td>flag（只标记）。按现有标题拆成 references/stage-01-discover.md、stage-02-select.md、stages-03-06-observe.md、unattended.md，主文件保留角色分工、开始前确认、各阶段入口和“什么时候读哪一份”。</td></tr></tbody></table></div>
+<h3>P3　controller 指南里两处 “plugin's”，全目录只有这两处</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:2099</code><br><code>src/nanolize/prompts/prompts.json:2397</code><br><code>src/nanolize/prompts/prompts.json:2093</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:2099</code> — <code>The tools do each stage's work with plugin's own kernels and keep every observation</code><br><code>prompts.json:2397</code> — <code>advice.next is plugin's repair policy applied to this job's ledger</code><br><code>prompts.json:2093</code> — <code>You control one nanolize rewrite job</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 2 组：改名留下的旧称呼：同一份指南开头说的是 “one nanolize rewrite job”，这两句却说 “plugin's own kernels”“plugin's repair policy”，连冠词都没有。</td></tr><tr><td><strong>Why obsolete</strong></td><td>controller 是一个不读源码的独立会话，它的世界里没有“插件”这个东西；这个词指什么只能猜。目录里别处都写 nanolize's。</td></tr><tr><td><strong>Confidence</strong></td><td>Medium（中）</td></tr><tr><td><strong>Action</strong></td><td>rewrite（改写）。两处改成 nanolize's（见补丁 hunk 4）。改完要按仓库规则重新生成 docs/prompts.md 和测试里的摘要。（proposed.patch 的 hunk 4）</td></tr></tbody></table></div>
+<h3>P4　author 提示词里的一句工作方法：“一次只修一个根因”</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:56</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:56</code> — <code>Fix one root cause or related capability group at a time.</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 1c 组 过度指定：教模型怎么做：在修复说明中间规定了做事的步调，没有给出原因，也不是 harness 检查的东西。</td></tr><tr><td><strong>Why obsolete</strong></td><td>当前模型自己安排修复顺序通常比规定的步调好；一次调用里有多个互不相关的失败时，这句话会让它少修。同一段的其他句子（保持其他行为、verifier 怎么筛）是事实和约束，保留。</td></tr><tr><td><strong>Confidence</strong></td><td>Medium（中）</td></tr><tr><td><strong>Action</strong></td><td>remove（删除）。删掉这一句（见补丁 hunk 5）。属于会改变行为的改动，要测。（proposed.patch 的 hunk 5）</td></tr></tbody></table></div>
+<h3>P5　solver 提示词里 “Never search for hidden graders.”，与后面一句具体的话重复</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:2820</code><br><code>src/nanolize/prompts/prompts.json:2828</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:2820</code> — <code>Never search for hidden graders.</code><br><code>prompts.json:2828</code> — <code>Acceptance is run after you finish by an independent judge, with checks that are not in your workspace by design</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 1c 组 过度指定：评测用语：先用评测行话说一遍（hidden graders），八行后再用具体的话说一遍（验收脚本不在工作区，不要去找）。</td></tr><tr><td><strong>Why obsolete</strong></td><td>告诉模型“有隐藏的评分器”会让它把任务当成考试来做；后面那句已经把事实和该做的事说清楚了。examiner 提示词里的 “Task prompts cannot reveal grader answers.” 是对它产出物的要求，保留。</td></tr><tr><td><strong>Confidence</strong></td><td>Medium（中）</td></tr><tr><td><strong>Action</strong></td><td>remove（删除）。删掉 2820 行，保留 2828 行（见补丁 hunk 6）。（proposed.patch 的 hunk 6）</td></tr></tbody></table></div>
+<h3>P7　“Evaluation isolation” 这段话也发给不在评测里的角色</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:2907</code><br><code>src/nanolize/prompts/prompts.json:2908</code><br><code>src/nanolize/prompts/prompts.json:2914</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:2907</code> — <code>Evaluation isolation: this is a fresh, independent session.</code><br><code>prompts.json:2908</code> — <code>or search for another evaluation run.</code><br><code>prompts.json:2914</code> — <code>token counts in your answer are not metering evidence.</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 1c 组 过度指定：评测用语：shared.isolation 接在 controller、test designer、test reviewer、review chat 的载荷后面，用的是评测口吻。</td></tr><tr><td><strong>Why obsolete</strong></td><td>对正式 job 里的 controller 说“这是评测”，可能让它按被考的方式行事。没有证据说明造成了问题，所以只标记。</td></tr><tr><td><strong>Confidence</strong></td><td>Low（低）</td></tr><tr><td><strong>Action</strong></td><td>flag（只标记）。需要时把开头改成中性的 “Session isolation”，“another evaluation run” 改成 “another run”。不提供 hunk。</td></tr></tbody></table></div>
+<h3>P8　三句让模型“在全新上下文里开始”的话，其实是 harness 自己做的事</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:28</code><br><code>src/nanolize/prompts/prompts.json:385</code><br><code>src/nanolize/prompts/prompts.json:386</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:28</code> — <code>Start in a fresh context without the original analysis conversation.</code><br><code>prompts.json:385</code> — <code>Use a fresh agent context that has not read the original's tests.</code><br><code>prompts.json:386</code> — <code>Do not inherit the analysis agent's conversation or cached implementation.</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 1d 组 残留：模型无法执行的状态描述：会话是不是全新的由适配器决定（--no-session-persistence、空目录），模型自己做不了什么。</td></tr><tr><td><strong>Why obsolete</strong></td><td>这些句子像是 host 自己当 author 的早期流程留下的；现在 author 永远是 harness 启动的新会话。保留也无害，所以只标记。</td></tr><tr><td><strong>Confidence</strong></td><td>Low（低）</td></tr><tr><td><strong>Action</strong></td><td>flag（只标记）。确认没有“host 直接读这段话”的路径后可以删。</td></tr></tbody></table></div>
+<h3>P9　controller 指南的“Environments”和“Acceptance and delivery”两节是很长的窄条件链，每轮都发</h3>
+<div class="scroll"><table class="wide"><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td><strong>Location</strong></td><td><code>src/nanolize/prompts/prompts.json:2118</code><br><code>src/nanolize/prompts/prompts.json:2454</code><br><code>src/nanolize/prompts/prompts.json:2481</code></td></tr><tr><td><strong>Evidence</strong></td><td><code>prompts.json:2118</code> — <code>Decide from the context; open a file only to look something up.</code><br><code>prompts.json:2454</code> — <code>Do not spend rounds rereading what the context already shows.</code><br><code>prompts.json:2481</code> — <code>Prefer one batch of mechanical work over many small rounds, or delegate it (follow)</code></td></tr><tr><td><strong>Pattern</strong></td><td>第 1d 组 残留：越补越长的条件链：指南 81KB 里相当一部分是“某种情况下某个字段是什么意思”的说明；同时有三句话劝模型少开文件、少用轮次。</td></tr><tr><td><strong>Why obsolete</strong></td><td>每轮都发的文字越长，劝它少读就越像是在补偿。轮次有真实成本（每轮一个新会话），所以这三句有依据，不删；但窄条件的说明可以放进每轮工作区里按需读（工作区已有 contract.json、knowledge/）。和 H2 一起处理更合适。</td></tr><tr><td><strong>Confidence</strong></td><td>Low（低）</td></tr><tr><td><strong>Action</strong></td><td>flag（只标记）。先做 H2 的测量；如果缓存修好了，这一条的成本问题基本消失，只剩注意力问题，再决定要不要拆。</td></tr></tbody></table></div>
+<h2>6. 按保留清单留下的</h2>
+<ul><li>禁止委派的四处（<code>prompts.json:2758, 2817, 2851, 2908</code>）：和工具白名单、隔离设计一致。</li><li>审批门（<code>prompts.json:5178</code>，在用户仓库里建分支前先问）：范围明确，是真实的不可逆操作。</li><li><code>prompts.json:2475–2477</code> 让 controller 别过早交付：和明确的停止条件成对出现。</li><li><code>prompts.json:271</code> 禁止自带 tokenizer：带了原因。</li><li>examiner 的 “Task prompts cannot reveal grader answers.”（<code>:2756</code>）：是对产出物的要求。</li><li>各处重复但一致的规则（skill 和 host 说明里的同一条）：一致的重复不算问题。</li><li>host 说明里写的默认值（50%、6、2）和代码一致，不是过期事实。</li></ul>
+<h2>7. 怎么验证</h2>
+<p>This audit did not run your code or prompts, so it has not measured what any change does on your project. Test each change before you rely on it.</p>
+<div class="scroll"><table class="wide"><thead><tr><th>发现</th><th>怎么测</th></tr></thead><tbody><tr><td>P6</td><td>judge 的记录里每个任务实际运行的检查数是否仍等于提供的检查数。</td></tr><tr><td>P1</td><td>改完后让 host 只凭描述选工具并填参数，对照改前的调用是否一致。</td></tr><tr><td>P2</td><td>拆分后跑一次完整的 tqdm 流程，看 host 是否在进入每个阶段时读了对应文件。</td></tr><tr><td>P3</td><td>python scripts/prompt_catalog.py format；python scripts/sync_prompt_docs.py；跑 prompt 目录的测试。</td></tr><tr><td>P4</td><td>同一个候选、同一批 failed_obligations，对比有无这一句时一次 repair 调用修掉的检查数。</td></tr><tr><td>P5</td><td>task-effort 研究里同一批任务，对比 solver 是否仍然不去找验收脚本。</td></tr><tr><td>P7</td><td>—</td></tr><tr><td>P8</td><td>—</td></tr><tr><td>P9</td><td>—</td></tr></tbody></table></div>
+<p>改了 <code>prompts.json</code> 之后，按 <code>AGENTS.md</code> 要跑 <code>python scripts/prompt_catalog.py format</code> 和 <code>python scripts/sync_prompt_docs.py</code>，并更新测试里的摘要。</p>
+<h2>8. 下一步</h2>
+<p>P3–P6 四个补丁互不影响，可以一起进一个 PR；P1、P2 是结构调整，建议和 harness 报告的 H1 一起做。</p>
+<h2>附：读了什么</h2>
+<p><strong>完整读过</strong></p>
+<ul><li>src/nanolize/runners/_claude_session.py（1,279 行）</li><li>claude_author.py</li><li>claude_controller.py</li><li>claude_role.py</li><li>runners/__init__.py</li><li>AGENTS.md</li><li>src/nanolize/prompts/README.md</li><li>prompts.json 里的主提示词：author.prompt、author.prompt.controller_job、author.contract.instructions、controller.guide、controller.trial、controller.correction、examiner / solver / judge、shared.isolation、test_designer.prompt、test_reviewer.prompt、review_chat.prompt、review_chat.advice、host.mcp_instructions</li></ul>
+<p><strong>读了一部分</strong></p>
+<ul><li>src/nanolize/execution.py（9,668 行；读了常量、runner 调用和 author 进程部分）</li><li>src/nanolize/strategies/controller.py（2,039 行；读了约一半：常量、admission、answer_schema、consult、_prompt、_context）</li><li>src/nanolize/effort_runner.py、leaf_test_design.py 的开头和 run_agent</li><li>src/nanolize/mcp_server.py（服务器设置和 start_execution_review 描述的前 110 行；51 个描述只量了长度）</li><li>skills/nanolize-run/SKILL.md 的前 147 行</li></ul>
+<p><strong>只扫了信号</strong></p>
+<ul><li>prompts.json 其余约 430 条（反馈文本、原因码、policy）</li><li>三个 SKILL.md 和 9 份 references</li><li>9 个 harness 源文件的信号计数</li></ul>
+<p><strong>没有读</strong></p>
+<ul><li>strategies/advice.py、fixed.py、job_tools/*（只数了 40 个工具）、controller_memory.py、effort*.py 的其余部分</li><li>Antigravity 和 Pi 的适配器、.pi/extensions/nanolize.ts、各插件清单</li><li>docs/、tests/、前端</li><li>mcp_config.json、.codex-plugin/mcp.json（MCP 配置，按规则只报路径不读）</li></ul>
+</div></body></html>
