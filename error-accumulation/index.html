@@ -102,7 +102,7 @@
 
 <!-- ============================================================ 0. Overview -->
 <section id="overview" class="first">
-  <h2>总览：三个模型，一眼看完</h2>
+  <h2 id="overview-title">总览：三个模型，一眼看完</h2>
   <p class="one-line" id="regime-desc">下方数字随所选实验条件与领域更新：存活时间、有质量的存活时间、崩溃与冻结风险。</p>
 
   <div class="tiles" id="kpi-tiles">
@@ -127,7 +127,7 @@
   </div>
 
   <details class="tech-drawer">
-    <summary>三个模型分别是什么 <span class="td-hint">Model-S · Model-M · Model-L 窗口与锚点配置</span></summary>
+    <summary><span id="models-drawer-title">三个模型分别是什么</span> <span class="td-hint" id="models-drawer-hint">Model-S · Model-M · Model-L 窗口与锚点配置</span></summary>
     <div class="drawer-body">
       <div class="models">
         <div class="model" id="model-card-Model-S">
@@ -144,6 +144,21 @@
           <div class="name"><span class="key" style="--k:var(--c-l)"></span><span class="m-name">Model-L · 大尺度</span></div>
           <div class="spec">高带宽滑动窗口 + 常驻前缀 · 首帧 + 文本 + 相机位姿</div>
           <p>唯一自带锚点的模型：首帧与文本作为<strong>不可驱逐的前缀</strong>留在窗口之外。隔离实验在热身段之后拆掉前缀、对齐相对位置窗口，把「规模」与「锚点」分开。</p>
+        </div>
+        <div class="model is-hidden" id="model-card-Model-L-Mem">
+          <div class="name"><span class="key" style="--k:var(--c-lmem)"></span><span class="m-name">Model-L-Mem · 显式视锥记忆</span></div>
+          <div class="spec">高带宽滑动窗口 + 常驻前缀 + 显式视锥记忆检索 · 首帧 + 文本 + 相机位姿</div>
+          <p>与 Model-L 共享同一骨干，在常驻前缀基础上额外开启未过滤的显式视锥历史帧检索，用于同骨干因果检验显式记忆的净效应。</p>
+        </div>
+        <div class="model is-hidden" id="model-card-LL2">
+          <div class="name"><span class="key" style="--k:var(--c-ll2)"></span><span class="m-name">LL2 · 长程外推架构</span></div>
+          <div class="spec">无相机控制 · 训练态多镜头注意力汇 + 相对位置编码 · 首帧 + 文本驱动 (I2V)</div>
+          <p>支持首帧与文本输入（I2V）、不接受相机轨迹的长程自回归外推架构；借助训练态多镜头注意力汇与相对位置编码维持 300 s 高存活与高画质。</p>
+        </div>
+        <div class="model is-hidden" id="model-card-MG35">
+          <div class="name"><span class="key" style="--k:var(--c-mg35)"></span><span class="m-name">MG35 · 混合记忆世界模型</span></div>
+          <div class="spec">47 块位置上限 (246.8 s) · 3D 视锥检索 + 历史条件 · 首帧 + 文本 + 相机位姿</div>
+          <p>原生支持相机轨迹与显式 3D 历史视锥记忆的世界模型；受限于 47 块位置上限，有效生成上限为 246.8 s，兼顾长程存活与 3D 回访一致性。</p>
         </div>
       </div>
     </div>
@@ -621,6 +636,11 @@
       </div>
     </div>
   </details>
+
+  <div class="callout is-hidden mt-md" id="p2-explorer-merged-note">
+    <div class="c-title">6 · Phase-2 样片已并入主样片浏览器</div>
+    <p class="no-mb">全部 6 个参测架构（含显式记忆与长程外推组）的 8 帧时序样片已同屏并入 <a href="#explorer">§5 六模型样片浏览器 →</a>，可直接按领域与场景同屏对比。</p>
+  </div>
 
   <figure class="frames is-hidden" id="p2-explorer-card">
     <div class="chart-head mb-sm">

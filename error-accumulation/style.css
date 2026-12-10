@@ -10,13 +10,13 @@
   --hair: rgba(11, 11, 11, 0.10);
   --wash: #f2f2f2;
   --link: #1b64be;
-  --c-s: #257de0;
-  --c-m: #f47230;
-  --c-l: #00b894;
-  --c-st2v: #7c6ae6;
-  --c-lmem: #00897b;
-  --c-mg35: #8e44ad;
-  --c-ll2: #c2185b;
+  --c-s: #2563eb;
+  --c-m: #ea580c;
+  --c-l: #15803d;
+  --c-st2v: #6366f1;
+  --c-lmem: #0891b2;
+  --c-mg35: #7e22ce;
+  --c-ll2: #be185d;
   --c-mc2: #d97706;
   --c-gt: #666666;
   --c-danger: #d63031;
@@ -45,11 +45,11 @@
     --hair: rgba(255, 255, 255, 0.10);
     --wash: #222222;
     --link: #6aabf1;
-    --c-s: #3b93f5;
-    --c-m: #ee7231;
-    --c-l: #00c49f;
-    --c-st2v: #9888f0;
-    --c-lmem: #26d0b4;
+    --c-s: #60a5fa;
+    --c-m: #fb923c;
+    --c-l: #34d399;
+    --c-st2v: #a5b4fc;
+    --c-lmem: #22d3ee;
     --c-mg35: #c084fc;
     --c-ll2: #f472b6;
     --c-mc2: #fbbf24;
@@ -77,11 +77,11 @@
   --hair: rgba(255, 255, 255, 0.10);
   --wash: #222222;
   --link: #6aabf1;
-  --c-s: #3b93f5;
-  --c-m: #ee7231;
-  --c-l: #00c49f;
-  --c-st2v: #9888f0;
-  --c-lmem: #26d0b4;
+  --c-s: #60a5fa;
+  --c-m: #fb923c;
+  --c-l: #34d399;
+  --c-st2v: #a5b4fc;
+  --c-lmem: #22d3ee;
   --c-mg35: #c084fc;
   --c-ll2: #f472b6;
   --c-mc2: #fbbf24;
@@ -241,7 +241,7 @@ ul.points li { margin-bottom: 7px; }
 strong { font-weight: 630; }
 
 /* model cards & KPI tiles */
-.models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0 14px; }
+.models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0 14px; }
 .model {
   background: var(--surface);
   border: 1px solid var(--hair);
@@ -255,7 +255,7 @@ strong { font-weight: 630; }
 .model p { margin: 0; color: var(--ink-2); }
 .key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--k); flex: none; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
 .tile {
   background: var(--surface);
   border: 1px solid var(--hair);
@@ -865,9 +865,14 @@ h2 { font-size: 30px; line-height: 1.3; font-weight: 700; margin-bottom: 12px; m
 
 /* KPI tiles: colour top rule instead of boxed card */
 #tile-Model-S { --k: var(--c-s); }
+#tile-Model-S-T2V { --k: var(--c-st2v); }
 #tile-Model-M { --k: var(--c-m); }
+#tile-Model-M-C2 { --k: var(--c-mc2); }
 #tile-Model-L { --k: var(--c-l); }
-.tiles { gap: 32px; margin: 8px 0 24px; }
+#tile-Model-L-Mem { --k: var(--c-lmem); }
+#tile-LL2 { --k: var(--c-ll2); }
+#tile-MG35 { --k: var(--c-mg35); }
+.tiles { gap: 24px 32px; margin: 8px 0 24px; }
 .tile { background: none; border: 0; border-top: 2px solid var(--k, var(--axis)); border-radius: 0; padding: 14px 0 0; }
 .tile .t-value { font-size: 32px; font-weight: 700; margin: 6px 0 2px; }
 .tile .t-ci, .tile .t-sub { font-size: 13px; }

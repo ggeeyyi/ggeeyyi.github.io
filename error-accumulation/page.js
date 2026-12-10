@@ -399,6 +399,21 @@
   const regimes = (meta.regimes && meta.regimes.length ? meta.regimes : Object.keys(D.regimes || {}));
   const domainsAll = (meta.domains && meta.domains.length ? meta.domains : ["all"]);
   const defaultHorizon = isNum(meta.horizon_s) ? meta.horizon_s : 300;
+  const CORE6_ORDER = ["Model-S", "Model-M", "Model-L", "Model-L-Mem", "LL2", "MG35"];
+  const presentCoreModels = (() => {
+    const seen = new Set();
+    for (const m of (meta.models || [])) {
+      if (CORE6_ORDER.includes(m)) seen.add(m);
+    }
+    for (const r of regimes) {
+      const sum = (D.regimes && D.regimes[r] && D.regimes[r].domains && D.regimes[r].domains.all && D.regimes[r].domains.all.summary) || {};
+      for (const m of Object.keys(sum)) {
+        if (CORE6_ORDER.includes(m)) seen.add(m);
+      }
+    }
+    return CORE6_ORDER.filter((m) => seen.has(m));
+  })();
+  const isMerged6 = presentCoreModels.length >= 4;
 
   const state = {
     regime: regimes.includes("native_i2v") ? "native_i2v" : (regimes[0] || "default"),
@@ -407,7 +422,7 @@
     showCI: true,
     showRef: true,
     factMetric: "rmst300",
-    heatMode: "L-S",
+    heatMode: isMerged6 ? "all6" : "L-S",
     domForestMetric: "rmst_causal_s",
     domForestContrast: "Model-L - Model-S",
     statFilter: "all",
@@ -483,7 +498,7 @@
     // Executive KPI cards
     const nDom = domainsAll.filter((d) => d !== "all").length;
     $("ec-coverage").textContent = `${meta.n_runs || 0} 条 / ${meta.n_scenes || 0} 场景`;
-    $("ec-coverage-sub").textContent = `${nDom || 1} 领域 · ${regimes.length} 实验条件 · 主时长 ${defaultHorizon} s`;
+    $("ec-coverage-sub").textContent = `${isMerged6 ? `${presentCoreModels.length} 架构 · ` : ""}${nDom || 1} 领域 · ${regimes.length} 实验条件 · 主时长 ${defaultHorizon} s`;
 
     const fbList = D.family_b || D.family_b_confound_holm || (D.factorial_2x3 && D.factorial_2x3.family_b) || [];
     const b1Raw = fbList.find((r) => (r.id === "B1" || r.test_id === "B1") && isNum(r.diff));
@@ -525,18 +540,37 @@
       $("ec-holm-sub").textContent = "主终点 · Holm 校正 α=0.05";
     }
     if (natAll && natAll.summary) {
-      const s = natAll.summary["Model-S"], m = natAll.summary["Model-M"], l = natAll.summary["Model-L"];
-      const hmVals = [s, m, l].map((x) => (x ? ciVal(x.qast_healthy_motion) : null));
-      const mqVals = [s, m, l].map((x) => (x ? ciVal(x.qast_musiq) : null));
-      const useHm = hmVals.every(isNum);
-      const vals = useHm ? hmVals : mqVals;
-      if (vals.some(isNum)) {
-        const hNat = getRegimeHorizon(natReg);
-        $("ec-qast").textContent = `${f1(vals[0])} / ${f1(vals[1])} / ${f1(vals[2])} s`;
-        const lbl = `${mMeta("Model-S").short} / ${mMeta("Model-M").short} / ${mMeta("Model-L").short}`;
-        $("ec-qast-sub").textContent = useHm
-          ? `${lbl} 健康运动存活（QAST-MUSIQ ${f1(mqVals[0])}/${f1(mqVals[1])}/${f1(mqVals[2])} s）`
-          : `${lbl} 画质存活 QAST（时长 ${hNat} s）`;
+      if (isMerged6) {
+        const hmList = presentCoreModels
+          .map((m) => ({ m, v: natAll.summary[m] ? ciVal(natAll.summary[m].qast_healthy_motion) : null }))
+          .filter((x) => isNum(x.v));
+        const mqList = presentCoreModels
+          .map((m) => ({ m, v: natAll.summary[m] ? ciVal(natAll.summary[m].qast_musiq) : null }))
+          .filter((x) => isNum(x.v));
+        const useHm6 = hmList.length >= 4;
+        const activeList = useHm6 ? hmList : mqList;
+        if (activeList.length) {
+          const sorted = activeList.slice().sort((a, b) => a.v - b.v);
+          const lo = sorted[0], hi = sorted[sorted.length - 1];
+          $("ec-qast").textContent = `${f1(lo.v)}–${f1(hi.v)} s`;
+          $("ec-qast-sub").textContent = useHm6
+            ? `${activeList.length} 架构健康运动存活（最高 ${mMeta(hi.m).short} ${f1(hi.v)} s · 最低 ${mMeta(lo.m).short} ${f1(lo.v)} s）`
+            : `${activeList.length} 架构画质存活 QAST（最高 ${mMeta(hi.m).short} ${f1(hi.v)} s · 最低 ${mMeta(lo.m).short} ${f1(lo.v)} s）`;
+        }
+      } else {
+        const s = natAll.summary["Model-S"], m = natAll.summary["Model-M"], l = natAll.summary["Model-L"];
+        const hmVals = [s, m, l].map((x) => (x ? ciVal(x.qast_healthy_motion) : null));
+        const mqVals = [s, m, l].map((x) => (x ? ciVal(x.qast_musiq) : null));
+        const useHm = hmVals.every(isNum);
+        const vals = useHm ? hmVals : mqVals;
+        if (vals.some(isNum)) {
+          const hNat = getRegimeHorizon(natReg);
+          $("ec-qast").textContent = `${f1(vals[0])} / ${f1(vals[1])} / ${f1(vals[2])} s`;
+          const lbl = `${mMeta("Model-S").short} / ${mMeta("Model-M").short} / ${mMeta("Model-L").short}`;
+          $("ec-qast-sub").textContent = useHm
+            ? `${lbl} 健康运动存活（QAST-MUSIQ ${f1(mqVals[0])}/${f1(mqVals[1])}/${f1(mqVals[2])} s）`
+            : `${lbl} 画质存活 QAST（时长 ${hNat} s）`;
+        }
       }
     }
 
@@ -626,6 +660,31 @@
       safeRender("renderAxes", renderAxes, "chart-ax-musiq");
     });
 
+    // Dynamically populate heatmap mode buttons when 4-6 models are present (preserving Model-L/M/S for validation!)
+    const hmBox = $("ctrl-heat-mode");
+    if (hmBox && isMerged6) {
+      hmBox.textContent = "";
+      const heatBtns = [
+        { mode: "all6", text: presentCoreModels.length === 6 ? "六模型总览 (RMST)" : "全架构总览 (RMST)" },
+      ];
+      for (const m of ["Model-L", "Model-M", "Model-S", "Model-L-Mem", "LL2", "MG35"]) {
+        if (m === "Model-L" || m === "Model-M" || m === "Model-S" || presentCoreModels.includes(m)) {
+          heatBtns.push({ mode: m, text: mMeta(m).short });
+        }
+      }
+      heatBtns.push({ mode: "L-S", text: `${mMeta("Model-L").short} − ${mMeta("Model-S").short}` });
+      heatBtns.push({ mode: "L-M", text: `${mMeta("Model-L").short} − ${mMeta("Model-M").short}` });
+      for (const cfg of heatBtns) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill";
+        b.dataset.hmode = cfg.mode;
+        b.textContent = cfg.text;
+        b.setAttribute("aria-pressed", String(cfg.mode === state.heatMode));
+        hmBox.appendChild(b);
+      }
+    }
+
     const bindPills = (id, key, cb, errId) => {
       const box = $(id);
       if (!box) return;
@@ -687,15 +746,55 @@
     return { text: "中等风险", cls: "warn" };
   }
 
+  function initOverviewModelCards() {
+    for (const m of ["Model-L-Mem", "LL2", "MG35"]) {
+      const card = $("model-card-" + m);
+      if (!card) continue;
+      if (presentCoreModels.includes(m)) card.classList.remove("is-hidden");
+      else card.classList.add("is-hidden");
+    }
+    if (!isMerged6) return;
+    const ovTitle = $("overview-title");
+    if (ovTitle) {
+      ovTitle.textContent = presentCoreModels.length === 6
+        ? "总览：六大架构，一眼看完"
+        : `总览：${presentCoreModels.length} 大架构，一眼看完`;
+    }
+    const drTitle = $("models-drawer-title");
+    if (drTitle) {
+      drTitle.textContent = presentCoreModels.length === 6 ? "六大参测架构一览" : "参测架构一览";
+    }
+    const drHint = $("models-drawer-hint");
+    if (drHint) {
+      drHint.textContent = `${presentCoreModels.map((m) => mMeta(m).short).join(" · ")} 窗口、锚点与显式记忆配置`;
+    }
+  }
+
   function renderOverviewTiles() {
     const sl = getSlice();
     const hCur = getRegimeHorizon();
-    $("regime-desc").textContent = `${rLabel(state.regime)}（时长 ${hCur} s） · ${dLabel(state.domain)} — ${rDesc(state.regime)}`;
     const sum = (sl && sl.summary) || {};
     const tilesRoot = $("kpi-tiles");
-    const coreModels = ["Model-S", "Model-M", "Model-L"];
-    const extraModels = orderModels(Object.keys(sum).filter((m) => !coreModels.includes(m)));
-    const displayModels = coreModels.some((m) => sum[m]) ? coreModels.concat(extraModels) : extraModels.length ? extraModels : coreModels;
+    const core3 = ["Model-S", "Model-M", "Model-L"];
+    const presentInSlice = orderModels(Object.keys(sum));
+    let displayModels;
+    if (isMerged6) {
+      const primaryHere = CORE6_ORDER.filter((m) => sum[m]);
+      const extraHere = presentInSlice.filter((m) => !CORE6_ORDER.includes(m));
+      displayModels = primaryHere.length ? primaryHere.concat(extraHere) : (extraHere.length ? extraHere : core3);
+    } else {
+      const extraModels = orderModels(Object.keys(sum).filter((m) => !core3.includes(m)));
+      displayModels = core3.some((m) => sum[m]) ? core3.concat(extraModels) : extraModels.length ? extraModels : core3;
+    }
+    const regDescRaw = rDesc(state.regime);
+    const regDesc = isMerged6 && displayModels.length >= 4 && state.regime === "native_i2v"
+      ? regDescRaw.replace("三个尺度", `${displayModels.length} 大架构`)
+      : regDescRaw;
+    $("regime-desc").textContent = `${rLabel(state.regime)}（时长 ${hCur} s） · ${dLabel(state.domain)} — ${regDesc}`;
+
+    const hasMultiSeed = Object.values(sum).some(
+      (x) => x && isNum(x.n_runs) && isNum(x.n_prompts) && x.n_runs > x.n_prompts
+    );
 
     if (tilesRoot) {
       tilesRoot.textContent = "";
@@ -713,13 +812,22 @@
         } else {
           const rmst = ciVal(s.rmst300);
           const rmCi = ciStr(s.rmst300, f1);
+          const mH = isNum(s.horizon_s) && s.horizon_s > 0 ? s.horizon_s : hCur;
+          const isShortH = mH < hCur - 5;
+          const hSub = isShortH ? f1(mH) : String(Math.round(hCur));
+          const isSingleSeed = hasMultiSeed && isNum(s.n_runs) && isNum(s.n_prompts) && s.n_runs === s.n_prompts;
           const collStr = isNum(s.collapsed_causal) && isNum(s.n_runs) ? `${s.collapsed_causal}/${s.n_runs}` : "–";
           const kmStr = fmtKmMed(s.t_fail_km_median_str);
-          const extraTip = `KM 中位 ${kmStr} · QAST-MUSIQ ${f1(ciVal(s.qast_musiq))} s` + (isNum(s.b6_rate) ? ` · B6 回访 ${pct0(s.b6_rate)}` : "");
+          const extraTip = `KM 中位 ${kmStr} · QAST-MUSIQ ${f1(ciVal(s.qast_musiq))} s` + (isShortH ? ` · 上限 ${f1(mH)} s` : "") + (isSingleSeed ? " · Seed 4001" : "") + (isNum(s.b6_rate) ? ` · B6 回访 ${pct0(s.b6_rate)}` : "");
           tile.title = extraTip;
+          const ciParts = [
+            rmCi ? `95% CI ${rmCi}` : `KM 中位 ${kmStr}`,
+            isShortH ? `上限 ${f1(mH)} s` : "",
+            isSingleSeed ? "Seed 4001" : "",
+          ].filter(Boolean);
           tile.innerHTML = `<div class="t-label"><span class="t-label-left"><span class="key" style="--k:${mMeta(m).color}"></span>${esc(mMeta(m).label)}</span><span class="tag ${st.cls}" data-role="badge">${esc(st.text)}</span></div>
-            <div class="t-value">RMST<sub>${esc(hCur)}</sub> ${esc(f1(rmst))} s</div>
-            <div class="t-ci">${rmCi ? `95% CI ${esc(rmCi)}` : `KM 中位 ${esc(kmStr)}`}</div>
+            <div class="t-value">RMST<sub>${esc(hSub)}</sub> ${esc(f1(rmst))} s</div>
+            <div class="t-ci">${esc(ciParts.join(" · "))}</div>
             <div class="t-sub">崩溃 ${esc(collStr)} · 冻结 ${esc(pct(s.cif_end_freeze))} · 健康运动 ${esc(f1(ciVal(s.qast_healthy_motion)))} s</div>`;
         }
         tilesRoot.appendChild(tile);
@@ -877,23 +985,72 @@
     }
     const doms = Object.keys(rObj.domains).filter((d) => d !== "all").sort();
     const hCur = getRegimeHorizon();
+    const allSum = (rObj.domains.all && rObj.domains.all.summary) || {};
+    const mode = String(state.heatMode || (isMerged6 ? "all6" : "L-S"));
+    const subEl = $("heatmap-sub");
+
+    if (mode === "all6") {
+      const domModels = CORE6_ORDER.filter((m) =>
+        doms.some((d) => rObj.domains[d] && rObj.domains[d].summary && rObj.domains[d].summary[m])
+      );
+      const useModels = domModels.length ? domModels : presentCoreModels;
+      const cols = useModels.map((m) => {
+        const mInfo = allSum[m] || doms.map((d) => rObj.domains[d] && rObj.domains[d].summary && rObj.domains[d].summary[m]).find(Boolean);
+        const mH = mInfo && isNum(mInfo.horizon_s) && mInfo.horizon_s > 0 ? mInfo.horizon_s : hCur;
+        const lbl = mH < hCur - 5 ? `${mMeta(m).short} (≤${f1(mH)}s) ↑` : `${mMeta(m).short} ↑`;
+        return { key: m, label: lbl, higherBetter: true, format: f1, domain: [0, hCur] };
+      });
+      if (subEl) {
+        subEl.textContent = `${useModels.length} 架构分领域存活时间 RMST（秒）总览${state.showCI ? "与 95% 场景聚类 CI" : ""} · 统一量纲 [0, ${Math.round(hCur)} s] 着色 · 点击某领域行可筛选；上限不足 ${Math.round(hCur)} s 的架构已在列标题注明`;
+      }
+      const rows = doms.map((d) => {
+        const sum = (rObj.domains[d] && rObj.domains[d].summary) || {};
+        const nSc = (useModels.map((m) => sum[m]).find((x) => x && isNum(x.n_prompts)) || {}).n_prompts;
+        return {
+          id: d,
+          label: dLabel(d),
+          sub: nSc ? `${nSc} 场景` : "",
+          active: d === state.domain,
+          cells: cols.map((c) => {
+            const raw = sum[c.key] ? sum[c.key].rmst300 : null;
+            if (!isNum(ciVal(raw))) return null;
+            return { v: ciVal(raw), ci: state.showCI ? ciStr(raw, f1) : "" };
+          }),
+        };
+      });
+      C.heatmap($("chart-heatmap"), {
+        rows,
+        cols,
+        diverging: false,
+        rowHeader: "领域（点击筛选）",
+        emptyText: "当前实验条件暂无分领域汇总数据",
+        onRowClick: (domId) => {
+          state.domain = state.domain === domId ? "all" : domId;
+          $("ctrl-domain").value = state.domain;
+          renderAllDynamic();
+        },
+      });
+      return;
+    }
+
+    const isDiff = /^[SML]-[SML]$/.test(mode);
+    const [mA, mB] = isDiff ? mode.split("-").map((x) => "Model-" + x) : [mode, null];
+    const mAInfo = !isDiff ? (allSum[mA] || doms.map((d) => rObj.domains[d] && rObj.domains[d].summary && rObj.domains[d].summary[mA]).find(Boolean)) : null;
+    const mAH = mAInfo && isNum(mAInfo.horizon_s) && mAInfo.horizon_s > 0 ? mAInfo.horizon_s : hCur;
+    const rmstHdr = !isDiff && mAH < hCur - 5 ? `RMST (${f1(mAH)}s) ↑` : `RMST (${Math.round(hCur)}s) ↑`;
     const cols = [
-      { key: "rmst300", label: `RMST (${hCur}s) ↑`, higherBetter: true, format: f1 },
+      { key: "rmst300", label: rmstHdr, higherBetter: true, format: f1 },
       { key: "qast_musiq", label: "QAST 画质 ↑", higherBetter: true, format: f1 },
       { key: "lab_swd", label: "色彩漂移 SWD ↓", higherBetter: false, format: f2 },
       { key: "clip_t_delta", label: "ΔCLIP-T ↑", higherBetter: true, format: f3 },
       { key: "qast_healthy_motion", label: "健康运动 (s) ↑", higherBetter: true, format: f1 },
       { key: "bad_frac", label: "坏帧占比 ↓", higherBetter: false, format: pct },
     ];
-    const mode = String(state.heatMode || "L-S");
-    const isDiff = /^[SML]-[SML]$/.test(mode);
-    const [mA, mB] = isDiff ? mode.split("-").map((x) => "Model-" + x) : [mode, null];
 
-    const subEl = $("heatmap-sub");
     if (subEl) {
       subEl.textContent = isDiff
         ? `${mMeta(mA).short} − ${mMeta(mB).short} 组均值差（非配对，仅描述）· 按列着色 · D7 不计 SWD`
-        : `${mMeta(mA).label} 单模型得分${state.showCI ? "与 95% 场景聚类 CI" : ""} · 按列着色 · D7 不计 SWD`;
+        : `${mMeta(mA).label} 单模型得分${state.showCI ? "与 95% 场景聚类 CI" : ""}${mAH < hCur - 5 ? `（上限 ${f1(mAH)} s）` : ""} · 按列着色 · D7 不计 SWD`;
     }
 
     const rows = doms.map((d) => {
@@ -1001,36 +1158,48 @@
   function renderSurvival() {
     const sl = getSlice();
     const curves = (sl && sl.curves) || {};
+    const sum = (sl && sl.summary) || {};
     const models = orderModels(Object.keys(curves.survival_causal || {}));
     const tAxis = getTimeAxis();
     const hCur = getRegimeHorizon();
-    const extendToHorizon = (pts) => {
+    const modelHorizon = (m) => {
+      const mh = sum[m] && isNum(sum[m].horizon_s) && sum[m].horizon_s > 0 ? sum[m].horizon_s : tAxis.max;
+      return Math.min(tAxis.max, mh);
+    };
+    const clampToHorizon = (pts, mH) => {
       if (!Array.isArray(pts) || !pts.length) return pts;
-      const last = pts[pts.length - 1];
-      if (last && isNum(last[0]) && last[0] < tAxis.max - 1e-6) {
-        return pts.concat([[tAxis.max].concat(last.slice(1))]);
+      const kept = pts.filter((p) => p && isNum(p[0]) && p[0] <= mH + 1e-6);
+      const base = kept.length ? kept : pts.slice(0, 1);
+      const last = base[base.length - 1];
+      if (last && isNum(last[0]) && last[0] < mH - 1e-6) {
+        return base.concat([[mH].concat(last.slice(1))]);
       }
-      return pts;
+      return base;
     };
     const mkSeries = (map, stepFlag) =>
       models
         .filter((m) => map && map[m] && map[m].length)
-        .map((m) => ({
-          name: mMeta(m).label,
-          short: mMeta(m).short,
-          color: mMeta(m).color,
-          dash: mMeta(m).dash,
-          step: stepFlag,
-          xEnd: stepFlag ? tAxis.max : undefined,
-          points: stepFlag ? extendToHorizon(map[m]) : map[m],
-        }));
+        .map((m) => {
+          const mH = modelHorizon(m);
+          return {
+            name: mMeta(m).label,
+            short: mMeta(m).short,
+            color: mMeta(m).color,
+            dash: mMeta(m).dash,
+            step: stepFlag,
+            xEnd: stepFlag ? mH : undefined,
+            points: stepFlag ? clampToHorizon(map[m], mH) : map[m],
+          };
+        });
 
     const survSeries = mkSeries(curves.survival_causal, true);
     if (survSeries.length) {
       const endParts = survSeries.map((s) => {
         const pts = (s.points || []).filter((p) => p && isNum(p[1]));
         const last = pts[pts.length - 1];
-        return last ? `${s.short} ${pct0(last[1])}` : null;
+        if (!last) return null;
+        const shortH = isNum(s.xEnd) && s.xEnd < hCur - 5;
+        return `${s.short} ${pct0(last[1])}${shortH ? ` (@${f1(s.xEnd)}s)` : ""}`;
       }).filter(Boolean);
       setTakeaway("chart-survival", endParts.length ? `到 ${Math.round(hCur)} s 仍存活：${endParts.join(" · ")}` : "");
     } else {
@@ -1082,7 +1251,6 @@
     const tb = $("table-survival-stats");
     if (!tb) return;
     tb.textContent = "";
-    const sum = (sl && sl.summary) || {};
     const cons = (sl && sl.survival_contrasts) || [];
     tb.innerHTML = `<thead><tr>
       <th>模型 / 对比</th><th class="num">崩溃数 / N</th><th class="num">RMST<sub>${esc(hCur)}</sub> (95% CI)</th>
@@ -1093,8 +1261,10 @@
       const s = sum[m];
       if (!s) continue;
       const rmCi = ciStr(s.rmst300, f1);
+      const mH = modelHorizon(m);
+      const hTag = mH < hCur - 5 ? ` <span class="tag neutral">≤${esc(f1(mH))} s</span>` : "";
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td><span class="key" style="--k:${mMeta(m).color};margin-right:7px"></span><strong>${esc(mMeta(m).label)}</strong></td>
+      tr.innerHTML = `<td><span class="key" style="--k:${mMeta(m).color};margin-right:7px"></span><strong>${esc(mMeta(m).label)}</strong>${hTag}</td>
         <td class="num">${esc(s.collapsed_causal)} / ${esc(s.n_runs)} (${esc(pct0(s.collapse_rate))})</td>
         <td class="num">${esc(f1(ciVal(s.rmst300)))} s${rmCi ? ` <span class="muted">${esc(rmCi)}</span>` : ""}</td>
         <td class="num">${esc(fmtKmMed(s.t_fail_km_median_str))}</td>
@@ -1121,8 +1291,10 @@
         if (lowN) tagHtml = `<span class="tag warn">仅描述 · n=${esc(lr.n_strata ?? "–")}</span>`;
         else if (lrPv.adjusted && lrPv.sig) tagHtml = `<span class="tag sig">显著 · ${esc(lrPv.short)}&lt;0.05</span>`;
         else if (isNum(lrPv.p) && lrPv.p < 0.05) tagHtml = '<span class="tag warn">未校正 p&lt;0.05</span>';
+        const cH = isNum(c.horizon_s) && c.horizon_s > 0 ? c.horizon_s : null;
+        const cHTag = cH !== null && cH < hCur - 5 ? ` <span class="tag neutral">≤${esc(f1(cH))} s</span>` : "";
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${esc(T(c.contrast))}</td>
+        tr.innerHTML = `<td>${esc(T(c.contrast))}${cHTag}</td>
           <td class="num">${esc(lr.n_strata ?? "–")}</td>
           <td class="num">${esc(f2(lr.z))}</td>
           <td class="num">${esc(fp(lrPv.p))} <span class="small muted">${esc(lrPv.short)}</span></td>
@@ -1160,6 +1332,11 @@
       { grp: "legend-axes-4", id: "chart-ax-smooth", titleId: "title-ax-smooth", key: "motion_smooth", label: "运动平滑度 ↑", fmt: f3 },
     ];
 
+    const sumAxes = (sl && sl.summary) || {};
+    const axModelH = (m) => {
+      const mh = sumAxes[m] && isNum(sumAxes[m].horizon_s) && sumAxes[m].horizon_s > 0 ? sumAxes[m].horizon_s : tAxis.max;
+      return Math.min(tAxis.max, mh);
+    };
     const drawnByGrp = {};
     const bandInGrp = {};
 
@@ -1175,13 +1352,17 @@
       if (!drawnByGrp[p.grp]) drawnByGrp[p.grp] = new Set();
       drawnModels.forEach((m) => drawnByGrp[p.grp].add(m));
 
-      const series = drawnModels.map((m) => ({
-        name: mMeta(m).label,
-        short: mMeta(m).short,
-        color: mMeta(m).color,
-        dash: mMeta(m).dash,
-        points: cMap[m],
-      }));
+      const series = drawnModels.map((m) => {
+        const mH = axModelH(m);
+        const pts = (cMap[m] || []).filter((pt) => pt && isNum(pt[0]) && pt[0] <= mH + 0.5);
+        return {
+          name: mMeta(m).label,
+          short: mMeta(m).short,
+          color: mMeta(m).color,
+          dash: mMeta(m).dash,
+          points: pts.length ? pts : cMap[m],
+        };
+      });
 
       const showBand = state.showRef && hCur > 60 && kUse && refAll[kUse];
       const refBand = showBand
@@ -1579,7 +1760,7 @@
         item,
         regime: state.expRegime,
         regHorizon: getRegimeHorizon(state.expRegime),
-        modelPriority: ["Model-S", "Model-S-T2V", "Model-M", "Model-M-C2", "Model-M-Sink3", "Model-L"],
+        modelPriority: ["Model-S", "Model-S-T2V", "Model-M", "Model-M-C2", "Model-M-Sink3", "Model-L", "Model-L-Mem", "LL2", "MG35"],
         domainLabel: dLabel,
         modelLabel: (m) => mMeta(m).label,
         prefix: "",
@@ -1730,15 +1911,17 @@
       vbTitle.textContent = `官方 GPU VBench 维度得分（${vb.scope || "主基准"} · 崩溃前 5 s 切片）`;
     }
     if (vbDims.length) {
+      const vbModels = CORE6_ORDER.filter((m) => vbDims.some((d) => isNum(ciVal(d[m]))));
+      const plotModels = vbModels.length ? vbModels : ["Model-S", "Model-M", "Model-L"];
       const vbMax = Math.max(
         1,
-        ...vbDims.flatMap((d) => ["Model-S", "Model-M", "Model-L"].map((m) => ciVal(d[m])).filter(isNum))
+        ...vbDims.flatMap((d) => plotModels.map((m) => ciVal(d[m])).filter(isNum))
       );
       const vbY = vbMax <= 1.05 ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: f2 } : { format: f1 };
       C.groupedBar($("chart-vbench"), {
-        height: 235,
+        height: plotModels.length >= 5 ? 255 : 235,
         categories: vbDims.map((d) => ({ label: d.label })),
-        series: ["Model-S", "Model-M", "Model-L"].map((m) => ({
+        series: plotModels.map((m) => ({
           name: mMeta(m).short,
           color: mMeta(m).color,
           values: vbDims.map((d) => d[m]),
@@ -2186,17 +2369,13 @@
     const vbDims = (D.vbench && Array.isArray(D.vbench.dimensions)) ? D.vbench.dimensions : [];
     const sl = getSlice();
     const sum = (sl && sl.summary) || {};
-    const ms = ["Model-S", "Model-M", "Model-L"];
-    if (!vbDims.length || !ms.every((m) => sum[m])) {
-      card.classList.add("is-hidden");
-      return;
-    }
     const getDim = (k) => vbDims.find((d) => (d.key || d.label || "").toLowerCase().includes(k));
     const subD = getDim("subject");
     const bgD = getDim("background");
     const smD = getDim("smooth");
     const dynD = getDim("dynamic");
-    if (!subD || !dynD) {
+    const ms = subD ? CORE6_ORDER.filter((m) => sum[m] && isNum(ciVal(subD[m]))) : [];
+    if (!vbDims.length || !subD || !dynD || ms.length < 2) {
       card.classList.add("is-hidden");
       return;
     }
@@ -2205,12 +2384,15 @@
     if (vbBadge) {
       vbBadge.textContent = `VBench（${(D.vbench && D.vbench.scope) || "全局"}）vs ${rShort(state.regime)} 冻结 CIF`;
     }
+    const hCur = getRegimeHorizon();
     const topSubM = ms.slice().sort((a, b) => (ciVal(subD[b]) ?? -Infinity) - (ciVal(subD[a]) ?? -Infinity))[0];
     const topQhmM = ms.slice().sort((a, b) => (ciVal(sum[b].qast_healthy_motion) ?? -Infinity) - (ciVal(sum[a].qast_healthy_motion) ?? -Infinity))[0];
     box.textContent = "";
     for (const m of ms) {
       const s = sum[m] || {};
       const freeze = s.cif_end_freeze;
+      const mH = isNum(s.horizon_s) && s.horizon_s > 0 ? s.horizon_s : hCur;
+      const qhmHNote = mH < hCur - 5 ? ` (≤${f1(mH)} s)` : "";
       const isHighFreeze = isNum(freeze) && freeze >= 0.2;
       const isAlert = isHighFreeze && m === topSubM;
       const c = document.createElement("div");
@@ -2235,7 +2417,7 @@
         <div class="lh-row"><span>VBench 平滑度</span><strong>${esc(f3(smD ? ciVal(smD[m]) : null))}</strong></div>
         <div class="lh-row"><span>VBench 动态度</span><strong>${esc(f3(ciVal(dynD[m])))}</strong></div>
         <div class="lh-row"><span>冻结概率 CIF<sub>freeze</sub></span><strong>${esc(pct(freeze))}</strong></div>
-        <div class="lh-row"><span>健康运动存活 QAST-HM</span><strong>${esc(f1(ciVal(s.qast_healthy_motion)))} s</strong></div>`;
+        <div class="lh-row"><span>健康运动存活 QAST-HM</span><strong>${esc(f1(ciVal(s.qast_healthy_motion)))} s${esc(qhmHNote)}</strong></div>`;
       box.appendChild(c);
     }
   }
@@ -3307,12 +3489,23 @@
   function initPhase2Explorer() {
     const p2 = D.phase2;
     const card = $("p2-explorer-card");
+    const mergedNote = $("p2-explorer-merged-note");
     if (!card) return;
     const strips = p2 && Array.isArray(p2.strips) ? p2.strips.filter((s) => s && typeof s === "object") : [];
     if (!strips.length) {
       card.classList.add("is-hidden");
+      if (mergedNote) {
+        const mainHasP2 = Array.isArray(D.strips) && D.strips.some((item) =>
+          item && item.regimes && Object.values(item.regimes).some((byM) =>
+            byM && ("Model-L-Mem" in byM || "LL2" in byM || "MG35" in byM)
+          )
+        );
+        if (p2 && mainHasP2) mergedNote.classList.remove("is-hidden");
+        else mergedNote.classList.add("is-hidden");
+      }
       return;
     }
+    if (mergedNote) mergedNote.classList.add("is-hidden");
     card.classList.remove("is-hidden");
 
     const domSel = $("p2-exp-domain");
@@ -3555,6 +3748,7 @@
   safeRender("initTheme", initTheme);
   safeRender("initLightbox", initLightbox);
   safeRender("initDisplayLabels", initDisplayLabels);
+  safeRender("initOverviewModelCards", initOverviewModelCards);
   safeRender("renderRoadmap", renderRoadmap, "roadmap-grid");
   safeRender("renderPendingBackfillSlots", renderPendingBackfillSlots);
   safeRender("initHero", initHero);
