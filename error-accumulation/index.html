@@ -92,7 +92,7 @@
     <div class="model" id="model-card-Model-M">
       <div class="name"><span class="key" style="--k:var(--c-m)"></span><span class="m-name">Model-M（中尺度因果世界模型）</span></div>
       <div class="spec">中尺度滑动窗口 · 首帧+文本+相机位姿 · 无默认常驻锚点</div>
-      <p>原生接受首帧、文本与相机位姿控制；首帧在窗口推进后自然移出，无常驻锚点；稳定上限组采用纯写口分布规范化（无常驻 sink）。</p>
+      <p>原生接受首帧、文本与相机位姿控制；首帧在窗口推进后自然移出，无常驻锚点；稳定上限组采用注意力汇+C2 稳定化。</p>
     </div>
     <div class="model" id="model-card-Model-L">
       <div class="name"><span class="key" style="--k:var(--c-l)"></span><span class="m-name">Model-L（大尺度因果世界模型）</span></div>
@@ -398,7 +398,7 @@
 <!-- ============================================================ P2. 2026 KV-Cache & Explicit Memory World Models -->
 <section id="phase2" class="is-hidden">
   <h2><span class="num">P2</span>2026 KV-Cache 与显式记忆世界模型对照（Phase 2）</h2>
-  <p class="one-line" id="p2-lede">在严格锁定的单种子配对队列上，围绕同骨干 4 路机制消融（原生滑窗 vs 写口分布稳定化 vs 训练态多镜头注意力汇 LL2 vs 3D 显式记忆 MG35）与大尺度视锥记忆消融（Model-L vs Model-L-Mem），量化显式记忆对 5 分钟视觉幸存、D2 空间回访与静止相机零坍塌的因果贡献。</p>
+  <p class="one-line" id="p2-lede">在严格锁定的单种子配对队列上，围绕同骨干 4 路机制消融（原生滑窗 vs 注意力汇+C2 稳定化 vs 训练态多镜头注意力汇 LL2 vs 3D 显式记忆 MG35）与大尺度视锥记忆消融（Model-L vs Model-L-Mem），量化显式记忆对 5 分钟视觉幸存、D2 空间回访与静止相机零坍塌的因果贡献。</p>
 
   <div class="p2-guard-bar" id="p2-modality-banner"></div>
 
@@ -451,7 +451,7 @@
     <div class="chart-head">
       <h3>3 · D2 3D 回访记忆（Revisit-NMR）与 <code>.memory.json</code> 远距检索剂量-效应</h3>
     </div>
-    <p class="chart-sub">左/上图汇总各模型在 D2 闭环回访场景上的归一化记忆保真度（Revisit-NMR ↑）；下表直接将显式记忆检索轨迹（远距检索占比、Top-1 相似度、平均相似度、检索跨度）与逐场景 ΔRevisit-NMR / ΔRMST 收益做 Spearman 与 Pearson 剂量-效应检验。</p>
+    <p class="chart-sub" id="p2-d2-sub">左/上图汇总各模型在 D2 闭环回访场景上的归一化记忆保真度（Revisit-NMR ↑；注：LL2 无显式 c2w 相机位姿控制，跨模型 3D 空间记忆公平对比聚焦 4 个 c2w 条件模型）；下表直接将显式记忆检索轨迹（远距检索占比、Top-1 相似度、平均相似度、检索跨度）与逐场景 ΔRevisit-NMR / ΔRMST 收益做 Spearman 与 Pearson 剂量-效应检验。</p>
     <div class="p2-meta-pills" id="p2-mem-trace-pills"></div>
     <div id="chart-p2-d2-nmr"></div>
     <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-p2-d2-corr"></table></div>
@@ -478,9 +478,29 @@
     </div>
   </div>
 
+  <div class="chart-card is-hidden" id="p2-external-card">
+    <div class="chart-head">
+      <h3>5 · Phase-2 独立外部评测（盲评 VLM Arena 锦标赛 与 官方 GPU VBench）</h3>
+    </div>
+    <p class="chart-sub" id="p2-external-sub">独立呈现 Phase-2 盲评 VLM Arena 与官方 GPU VBench 外部基准；Phase-2 3 组 VLM 锦标赛各自维护独立 Bradley–Terry Elo 尺度，严格不并入 Phase-1 排序。</p>
+    <div class="p2-meta-pills" id="p2-external-pills"></div>
+
+    <div class="is-hidden" id="p2-vlm-wrap" style="margin-top:10px">
+      <h4 style="margin:0 0 4px">Phase-2 独立盲评 VLM Arena（3 组锦标赛 · AB/BA 位置交换去偏核验）</h4>
+      <p class="chart-sub">采用 <code>Local-7B-VLM-Judge</code> 双向 AB/BA 交换评审并在不一致时判平（0 文本回退）；表格如实披露裁判首位 <code>"A"</code> 偏置比例（双A占比）与交换去偏后保留的非平局成对胜率及 95% 场景聚类 CI。</p>
+      <div class="matrix-wrap" style="margin:6px 0 14px"><table class="matrix" id="table-p2-vlm"></table></div>
+    </div>
+
+    <div class="is-hidden" id="p2-vbench-wrap" style="margin-top:10px">
+      <h4 style="margin:0 0 4px">Phase-2 官方 GPU VBench 6 维外部基准（因果首崩前 5 s 存活窗口）</h4>
+      <p class="chart-sub">沿用与 Phase-1 相同的官方 GPU VBench 6 维评测管线（<code>t = 3, 30, 60, 120, 180, 240 s</code>，严格剔除因果坍塌后片段）；注意短窗 5 s VBench 存在存活偏差且无法独立区分长程坍塌，须与上文 300 s RMST 及存活片段数并列解读。</p>
+      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-vbench"></table></div>
+    </div>
+  </div>
+
   <figure class="frames is-hidden" id="p2-explorer-card">
     <div class="chart-head" style="margin-bottom:10px">
-      <h3>5 · Phase-2 记忆模型 8 帧长程样片对比浏览器（命名空间 <code>p2_*</code> 隔离）</h3>
+      <h3>6 · Phase-2 记忆模型 8 帧长程样片对比浏览器（命名空间 <code>p2_*</code> 隔离）</h3>
     </div>
     <div class="explorer-bar">
       <div class="ctrl-group">
