@@ -172,7 +172,7 @@
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>三个尺度 × 各实验条件</h3>
+      <h3 id="factorial-title">三个尺度 × 各实验条件</h3>
       <div class="pills" id="ctrl-fact-metric" role="group" aria-label="选择析因对比指标">
         <button class="pill" type="button" data-fmetric="rmst300" aria-pressed="true">存活时间 RMST (s)</button>
         <button class="pill" type="button" data-fmetric="qast_musiq" aria-pressed="false">有质量存活 QAST (s)</button>
@@ -180,7 +180,7 @@
         <button class="pill" type="button" data-fmetric="lab_swd" aria-pressed="false">色彩漂移 SWD ↓</button>
       </div>
     </div>
-    <p class="chart-sub">柱高为估计值，须线为按场景聚类的 95% 区间。悬停或展开数据表可查看各组场景数 <code>n</code>。</p>
+    <p class="chart-sub" id="factorial-sub">柱高为估计值，须线为按场景聚类的 95% 区间。悬停或展开数据表可查看各组场景数 <code>n</code>。</p>
     <div id="chart-factorial"></div>
   </div>
 
@@ -420,7 +420,7 @@
 <!-- ============================================================ 5. Interactive Filmstrip Explorer -->
 <section id="explorer">
   <h2><span class="num">5</span>亲眼看：300 秒样片</h2>
-  <p class="one-line">同一场景、同一实验条件，三个模型并排，各取 8 个时刻。红线是崩溃起点 T<sub>fail</sub>，琥珀线是冻结起点。每个配对场景展示编号最小的种子。点击或按 Enter 放大。</p>
+  <p class="one-line">同一场景、同一实验条件，全部参测架构并排对照，各取 8 个时刻。红线是崩溃起点 T<sub>fail</sub>，琥珀线是冻结起点。每个配对场景展示编号最小的种子。点击或按 Enter 放大。</p>
 
   <figure class="frames" id="filmstrip-explorer">
     <div class="explorer-bar">
@@ -704,7 +704,7 @@
       <li><strong>崩溃起点 T<sub>fail</sub>：</strong>跳过首秒 <code>[0, 1) s</code>（对齐 I2V 的静态首块）。首个满足 <code>bad[t]=1</code> 且 <code>mean(bad[t:t+10]) ≥ 0.80</code> 的时刻记为崩溃起点。判据只向前看 10 秒，对 <code>t ≤ H − 10 s</code> 不随总时长变化；旧的无限尾部规则会随截断漂移，并在结尾误报。</li>
       <li><strong>两种口径并列：</strong>主曲线同时给出全样本 ITT 与崩溃前 Alive。主终点为 <code>RMST</code>、<code>QAST</code> 与 <code>QAST-HealthyMotion</code>。色彩漂移主终点只在 <code>D1–D6</code> 计算，<code>D7</code> 单独评测。场景数 <code>n &lt; 6</code> 的分层标为「仅描述性」。</li>
       <li><strong>60 s 参考带不是 300 s 真值：</strong>由非往返 60 s 真实视频在 <code>t ∈ [10, 60] s</code> 池化得到 5–95% 自然变化区间。旧版往返折叠在 120 s / 240 s 处的锯齿收窄已修复。参考带不代表 300 s 的真实自然演变。</li>
-      <li><strong>局限：</strong>三个尺度的训练配方与架构细节各不相同。跨尺度结论只以 Page's L 单调趋势和分段对数弹性表述，不推广为普适幂律。R11 子实验评估高分辨率 / 高帧率输出对评测的影响。</li>
+      <li><strong>局限：</strong>各架构的训练配方与架构细节各不相同。跨尺度结论只以 Page's L 单调趋势和分段对数弹性表述，不推广为普适幂律。R11 子实验评估高分辨率 / 高帧率输出对评测的影响。</li>
     </ul>
   </details>
 </section>

@@ -716,21 +716,31 @@
       const gLab = el("g", { "pointer-events": "none" }, svg);
 
       cats.forEach((cat, ci) => {
-        const gx = M.l + ci * groupW + (groupW - totalBarsW) / 2;
         const lbl = el("text", { x: M.l + (ci + 0.5) * groupW, y: M.t + ph + 18, class: "viz-tick", "text-anchor": "middle" }, g);
         lbl.textContent = truncW(cat.label || String(cat), Math.max(36, groupW - 6), 11.5);
         if (cat.sub) {
           const sl = el("text", { x: M.l + (ci + 0.5) * groupW, y: M.t + ph + 33, class: "viz-forest-sub", "text-anchor": "middle" }, g);
           sl.textContent = truncW(cat.sub, Math.max(36, groupW - 6), 10.5);
         }
+        const activeEntries = [];
         series.forEach((s, si) => {
           const raw = (s.values || [])[ci];
           const val = Array.isArray(raw) ? raw[0] : raw;
+          if (isNum(val)) activeEntries.push({ s, si, raw, val });
+        });
+        const useCompact = Boolean(spec.compactNulls) && activeEntries.length > 0 && activeEntries.length < nSer;
+        const kAct = activeEntries.length;
+        const cBarW = useCompact
+          ? Math.max(barW, Math.min(Math.max(barW, 24), (innerW - gap * Math.max(0, kAct - 1)) / Math.max(1, kAct)))
+          : barW;
+        const cTotalW = useCompact ? (kAct * cBarW + Math.max(0, kAct - 1) * gap) : totalBarsW;
+        const gx = M.l + ci * groupW + (groupW - cTotalW) / 2;
+
+        activeEntries.forEach(({ s, si, raw, val }, ai) => {
           const lo = Array.isArray(raw) ? raw[1] : null;
           const hi = Array.isArray(raw) ? raw[2] : null;
           const nInfo = s.counts ? s.counts[ci] : null;
-          if (!isNum(val)) return;
-          const bx = gx + si * (barW + gap);
+          const bx = gx + (useCompact ? ai : si) * (cBarW + gap);
           const y0 = baselineY;
           const yv = Y(val);
           const barH = Math.abs(y0 - yv);
@@ -738,7 +748,7 @@
           const rect = el("rect", {
             x: bx,
             y: Math.min(y0, yv),
-            width: barW,
+            width: cBarW,
             height: barH,
             rx: 2,
             class: "viz-bar",
@@ -746,7 +756,7 @@
           }, g);
           const ciOn = spec.showCI !== false && isNum(lo) && isNum(hi) && hi >= lo;
           if (ciOn) {
-            const cx = bx + barW / 2;
+            const cx = bx + cBarW / 2;
             const yHi = clamp(Y(hi), M.t, M.t + ph);
             const yLo = clamp(Y(lo), M.t, M.t + ph);
             el("line", { x1: cx, x2: cx, y1: yHi, y2: yLo, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
@@ -761,7 +771,7 @@
             const up = val >= 0;
             const edge = up ? Math.min(yv, ciOn ? Y(hi) : yv) : Math.max(yv, ciOn ? Y(lo) : yv);
             const vt = el("text", {
-              x: bx + barW / 2,
+              x: bx + cBarW / 2,
               y: up ? Math.max(12, edge - 5) : edge + 12,
               class: "viz-bar-val",
               "text-anchor": "middle",

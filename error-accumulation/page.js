@@ -858,28 +858,47 @@
       return { id: r, label: rShort(r), sub: nTag };
     });
 
-    const models = ["Model-S", "Model-M", "Model-L"];
-    const series = models.map((m) => ({
-      name: mMeta(m).short,
-      color: mMeta(m).color,
-      values: cats.map((cat) => {
-        const cell = cells.find((c) => c.regime === cat.id && c.model === m);
-        return cell ? cell[fk] : null;
-      }),
-      counts: cats.map((cat) => {
-        const cell = cells.find((c) => c.regime === cat.id && c.model === m);
-        return cell && isNum(cell.n_prompts) ? cell.n_prompts : null;
-      }),
-    }));
+    const presentFactModels = orderModels([...new Set(cells.map((c) => c.model))].filter((m) => CORE6_ORDER.includes(m)));
+    const models = presentFactModels.length ? presentFactModels : ["Model-S", "Model-M", "Model-L"];
+    const factTitle = $("factorial-title");
+    if (factTitle) {
+      factTitle.textContent = models.length >= 4
+        ? (models.length === 6 ? "六大架构 × 各实验条件" : `${models.length} 大架构 × 各实验条件`)
+        : "三个尺度 × 各实验条件";
+    }
+    const factSub = $("factorial-sub");
+    if (factSub && models.length >= 4) {
+      factSub.textContent = `柱高为估计值，须线为按场景聚类的 95% 区间。原生多域（${models.length} 架构）与静止相机（5 架构）覆盖统一评测集；去前缀、稳定上限与前缀拆分为 Phase-1 因果消融子集。悬停或展开数据表可查看各组场景数 n。`;
+    }
+
+    const series = models.map((m) => {
+      const mCells = cells.filter((c) => c.model === m);
+      const mHs = mCells.map((c) => c.horizon_s).filter((h) => isNum(h) && h > 0);
+      const maxMH = mHs.length ? Math.max(...mHs) : hFact;
+      const sName = maxMH < hFact - 5 ? `${mMeta(m).short} (≤${f1(maxMH)}s)` : mMeta(m).short;
+      return {
+        name: sName,
+        color: mMeta(m).color,
+        values: cats.map((cat) => {
+          const cell = cells.find((c) => c.regime === cat.id && c.model === m);
+          return cell ? cell[fk] : null;
+        }),
+        counts: cats.map((cat) => {
+          const cell = cells.find((c) => c.regime === cat.id && c.model === m);
+          return cell && isNum(cell.n_prompts) ? cell.n_prompts : null;
+        }),
+      };
+    });
 
     C.groupedBar($("chart-factorial"), {
-      height: 275,
+      height: models.length >= 4 ? 290 : 275,
       categories: cats,
       series,
+      compactNulls: models.length >= 4,
       showCI: state.showCI,
       y: ySpec,
       catLabel: "实验条件",
-      aria: "2x3 锚点与尺度析因对比",
+      aria: models.length >= 4 ? "六大架构与各实验条件对比" : "2x3 锚点与尺度析因对比",
     });
   }
 
@@ -1828,10 +1847,35 @@
         color: mMeta(m).color,
         values: ops.map((o) => o[m]),
       }));
+      const p2Exp4 = D.phase2 && D.phase2.exp4_memory_operators;
+      const p2Ops = p2Exp4 && p2Exp4.operators && typeof p2Exp4.operators === "object" ? p2Exp4.operators : null;
+      const lmemVals = ops.map((o) => {
+        if (o["Model-L-Mem"] !== undefined && o["Model-L-Mem"] !== null) return o["Model-L-Mem"];
+        if (!p2Ops) return null;
+        const lbl = String(o.label || "");
+        if ((lbl.includes("慢色漂") || lbl.includes("λ_slow") || lbl.includes("lambda_drift")) && p2Ops.lambda_drift && isNum(p2Ops.lambda_drift.mem_on_mean)) {
+          return p2Ops.lambda_drift.mem_on_mean;
+        }
+        if ((lbl.includes("Λ₁") || lbl.includes("Lambda")) && p2Ops.Lambda_1 && isNum(p2Ops.Lambda_1.mem_on_mean)) {
+          const scale = lbl.includes("×10") || String(o.unit || "").includes("0.1/s") ? 10 : 1;
+          return p2Ops.Lambda_1.mem_on_mean * scale;
+        }
+        return null;
+      });
+      const hasLmemOps = lmemVals.some((v) => isNum(Array.isArray(v) ? v[0] : v));
+      if (hasLmemOps) {
+        const nP2Ops = p2Exp4 && isNum(p2Exp4.n_paired_scenes) ? ` (n=${p2Exp4.n_paired_scenes})` : "";
+        series.push({
+          name: `${mMeta("Model-L-Mem").short}${nP2Ops}`,
+          color: mMeta("Model-L-Mem").color,
+          values: lmemVals,
+        });
+      }
       C.groupedBar($("chart-probes-bar"), {
-        height: 230,
+        height: 235,
         categories: cats,
         series,
+        compactNulls: hasLmemOps,
         showCI: state.showCI,
         aria: `跨尺度动力学算子${pr.regime ? " (" + rShort(pr.regime) + ")" : ""}`,
       });
@@ -1973,29 +2017,77 @@
           const nTxt = nPairs ? `，n=${nPairs} 对` : "";
           const spread = validElos.length >= 2 ? Math.max(...validElos) - Math.min(...validElos) : null;
           const tieNote = isNum(spread) && spread <= 15 ? " · 三者差距 ≤15 分，未见分离" : "";
-          eloBox.textContent = `Elo（${vlmScopeName}${nTxt}）：${parts.join(" · ")}${tieNote}`;
+          const p2Vlm = D.phase2 && (D.phase2.vlm_arenas || (D.phase2.external_eval && D.phase2.external_eval.vlm_arenas));
+          const hasP2Vlm = Boolean(p2Vlm && Array.isArray(p2Vlm.tournaments) && p2Vlm.tournaments.length);
+          const baseTxt = `Elo（${vlmScopeName}${nTxt}）：${parts.join(" · ")}${tieNote}`;
+          if (hasP2Vlm) {
+            const p2Pairs = isNum(p2Vlm.n_total_pairs) ? `，${p2Vlm.n_total_pairs} 对` : "";
+            eloBox.innerHTML = `${esc(baseTxt)}<div class="small muted mt-xs">Phase-2 三组锦标赛（${esc(mMeta("Model-L-Mem").short)} / ${esc(mMeta("LL2").short)} / ${esc(mMeta("MG35").short)}${esc(p2Pairs)}）见 <a href="#p2-external-card">§P2 外部评测 →</a></div>`;
+          } else {
+            eloBox.textContent = baseTxt;
+          }
         }
       }
     } else {
       C.groupedBar($("chart-vlm"), { categories: [], series: [], emptyText: "暂无数据 · 盲评 VLM Arena" });
     }
 
-    // R11 Resolution/FPS Sensitivity Parity Table
+    // R11 Resolution/FPS Sensitivity Parity Table (Phase-1 Model-L + Phase-2 Model-L-Mem / LL2 / MG35)
     const rtb = $("table-res-parity");
     if (rtb) {
       const rp = Array.isArray(D.res_parity) ? D.res_parity : [];
-      if (rp.length) {
-        rtb.innerHTML = `<thead><tr><th>R11 带宽核验项</th><th class="num">${esc(mMeta("Model-L").short)} 原生</th><th class="num">${esc(mMeta("Model-L").short)} 480p 降采样</th><th class="num">偏差 Δ</th><th>排序稳定性</th></tr></thead><tbody></tbody>`;
+      const p2R11Obj = D.phase2 && (D.phase2.r11_sensitivity || D.phase2.r11_resolution_fps_sensitivity);
+      const p2R11Models = p2R11Obj && p2R11Obj.models && typeof p2R11Obj.models === "object" ? p2R11Obj.models : null;
+      const p2R11Keys = p2R11Models
+        ? ["Model-L-Mem", "LL2", "MG35"].filter((m) => p2R11Models[m] && Array.isArray(p2R11Models[m].rows) && p2R11Models[m].rows.length)
+        : [];
+      if (rp.length || p2R11Keys.length) {
+        const multiR11 = p2R11Keys.length > 0;
+        const natHdr = multiR11 ? "原生输出" : `${mMeta("Model-L").short} 原生`;
+        const dsHdr = multiR11 ? "480p@16fps 降采样" : `${mMeta("Model-L").short} 480p 降采样`;
+        rtb.innerHTML = `<thead><tr><th>R11 带宽核验项</th><th class="num">${esc(natHdr)}</th><th class="num">${esc(dsHdr)}</th><th class="num">偏差 Δ</th><th>排序稳定性 / 敏感度</th></tr></thead><tbody></tbody>`;
         const b = rtb.querySelector("tbody");
-        for (const r of rp) {
-          let stHtml = '<span class="tag neutral">–</span>';
-          if (r.rank_preserved === true) stHtml = '<span class="tag ok">排序不变</span>';
-          else if (r.rank_preserved === false) stHtml = '<span class="tag fail">排序变化</span>';
-          else if (isNum(r.rel_delta_pct)) stHtml = `<span class="tag neutral">${esc(signed(r.rel_delta_pct, f1))}%${isNum(r.n_pairs) ? ` (n=${esc(r.n_pairs)})` : ""}</span>`;
-          const tr = document.createElement("tr");
-          tr.innerHTML = `<td><strong>${esc(T(r.metric))}</strong></td><td class="num">${esc(f3(r.native))}</td><td class="num">${esc(f3(r.matched))}</td>
-            <td class="num">${esc(signed(r.delta, f3))}</td><td>${stHtml}</td>`;
-          b.appendChild(tr);
+        if (rp.length) {
+          if (multiR11) {
+            const p1N = rp.map((x) => x.n_pairs).filter(isNum);
+            const p1NTxt = p1N.length ? ` (n=${Math.max(...p1N)} 对)` : "";
+            const hr = document.createElement("tr");
+            hr.className = "cat-row";
+            hr.innerHTML = `<td colspan="5"><span class="key" style="--k:${mMeta("Model-L").color};margin-right:6px"></span><strong>${esc(mMeta("Model-L").short)}</strong> · 原生高带宽 → 480p@16fps${esc(p1NTxt)}</td>`;
+            b.appendChild(hr);
+          }
+          for (const r of rp) {
+            let stHtml = '<span class="tag neutral">–</span>';
+            if (r.rank_preserved === true) stHtml = '<span class="tag ok">排序不变</span>';
+            else if (r.rank_preserved === false) stHtml = '<span class="tag fail">排序变化</span>';
+            else if (isNum(r.rel_delta_pct)) stHtml = `<span class="tag neutral">${esc(signed(r.rel_delta_pct, f1))}%${isNum(r.n_pairs) ? ` (n=${esc(r.n_pairs)})` : ""}</span>`;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td><strong>${esc(T(r.metric))}</strong></td><td class="num">${esc(f3(r.native))}</td><td class="num">${esc(f3(r.matched))}</td>
+              <td class="num">${esc(signed(r.delta, f3))}</td><td>${stHtml}</td>`;
+            b.appendChild(tr);
+          }
+        }
+        for (const m of p2R11Keys) {
+          const mo = p2R11Models[m];
+          const sensSet = new Set(Array.isArray(mo.bandwidth_sensitive_metrics) ? mo.bandwidth_sensitive_metrics : []);
+          const hr = document.createElement("tr");
+          hr.className = "cat-row";
+          const specTxt = mo.native_spec ? ` · ${mo.native_spec} → ${mo.match_spec || "480p@16fps"}` : "";
+          const nTxt = isNum(mo.n_paired_runs) ? ` (n=${mo.n_paired_runs} 对)` : "";
+          hr.innerHTML = `<td colspan="5"><span class="key" style="--k:${mMeta(m).color};margin-right:6px"></span><strong>${esc(mMeta(m).short)}</strong>${esc(specTxt)}${esc(nTxt)}</td>`;
+          b.appendChild(hr);
+          for (const r of mo.rows) {
+            const isSens = sensSet.has(r.metric);
+            const relPct = isNum(r.rel_shift_frac) ? `${(r.rel_shift_frac * 100).toFixed(1)}%` : "–";
+            const rhoTxt = isNum(r.rank_spearman_rho) ? `ρ=${f3(r.rank_spearman_rho)}` : "";
+            const stHtml = isSens
+              ? `<span class="tag warn">带宽敏感 ${esc(relPct)}${rhoTxt ? ` · ${esc(rhoTxt)}` : ""}</span>`
+              : `<span class="tag ok">${esc(rhoTxt ? `${rhoTxt} · ` : "")}偏移 ${esc(relPct)}</span>`;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td><strong>${esc(T(r.label || r.metric))}</strong></td><td class="num">${esc(f3(r.native_mean))}</td><td class="num">${esc(f3(r.downsampled_mean))}</td>
+              <td class="num">${esc(signed(r.delta_native_minus_ds, f3))}</td><td>${stHtml}</td>`;
+            b.appendChild(tr);
+          }
         }
       } else {
         rtb.innerHTML = `<tbody><tr><td class="muted" style="text-align:center;padding:14px">暂无数据 · R11 分辨率/帧率核验</td></tr></tbody>`;
