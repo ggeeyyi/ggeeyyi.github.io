@@ -29,61 +29,127 @@
     return isNum(arr[1]) && isNum(arr[2]) ? `[${f(arr[1])}, ${f(arr[2])}]` : "";
   };
 
+  function safeHref(url) {
+    if (typeof url !== "string") return "";
+    const u = url.trim();
+    if (!u) return "";
+    if (u.startsWith("#") || u.startsWith("https://") || u.startsWith("http://")) return u;
+    return "";
+  }
+
+  function horizonTicks(h) {
+    if (!isNum(h) || h <= 0) return null;
+    if (h === 60) return [0, 15, 30, 45, 60];
+    if (h === 240) return [0, 60, 120, 180, 240];
+    if (h === 300) return [0, 60, 120, 180, 240, 300];
+    return [0, Math.round(h * 0.25), Math.round(h * 0.5), Math.round(h * 0.75), Math.round(h)];
+  }
+
   /* Single canonical p-value provenance resolver (never mislabels raw/null p as p_Holm!) */
   function resolvePVal(row) {
     if (!row || typeof row !== "object") {
-      return { p: null, kind: "p", short: "p", adjusted: false, sig: false };
+      return { p: null, kind: "p", short: "p", adjusted: false, sig: false, alpha: 0.05 };
     }
+    const alpha = isNum(row.alpha) && row.alpha > 0 && row.alpha < 1 ? row.alpha : 0.05;
     if (isNum(row.p_holm)) {
-      const sig = row.significant_05 !== undefined ? Boolean(row.significant_05) && row.p_holm < 0.05 : row.p_holm < 0.05;
-      return { p: row.p_holm, kind: "p_Holm", short: "p_H", adjusted: true, sig };
+      const hasFlag = row.significant_05 !== undefined && row.significant_05 !== null;
+      const sig = hasFlag ? Boolean(row.significant_05) && row.p_holm < alpha : row.p_holm < alpha;
+      return { p: row.p_holm, kind: "p_Holm", short: "p_H", adjusted: true, sig, alpha };
     }
     if (isNum(row.q_fdr)) {
-      const sig = row.significant_05 !== undefined ? Boolean(row.significant_05) && row.q_fdr < 0.05 : row.q_fdr < 0.05;
-      return { p: row.q_fdr, kind: "q_FDR", short: "q", adjusted: true, sig };
+      const hasFdr = row.significant_fdr_05 !== undefined && row.significant_fdr_05 !== null;
+      const hasSig = row.significant_05 !== undefined && row.significant_05 !== null;
+      const sig = hasFdr
+        ? Boolean(row.significant_fdr_05) && row.q_fdr < alpha
+        : (hasSig ? Boolean(row.significant_05) && row.q_fdr < alpha : row.q_fdr < alpha);
+      return { p: row.q_fdr, kind: "q_FDR", short: "q", adjusted: true, sig, alpha };
     }
     if (isNum(row.p_perm)) {
-      return { p: row.p_perm, kind: "p_perm (未校正)", short: "p_perm", adjusted: false, sig: false };
+      return { p: row.p_perm, kind: "p_perm (未校正)", short: "p_perm", adjusted: false, sig: false, alpha };
     }
     if (isNum(row.p_raw)) {
-      return { p: row.p_raw, kind: "p_raw (未校正)", short: "p_raw", adjusted: false, sig: false };
+      return { p: row.p_raw, kind: "p_raw (未校正)", short: "p_raw", adjusted: false, sig: false, alpha };
     }
     if (isNum(row.p)) {
-      return { p: row.p, kind: "p_raw (未校正)", short: "p_raw", adjusted: false, sig: false };
+      return { p: row.p, kind: "p_raw (未校正)", short: "p_raw", adjusted: false, sig: false, alpha };
     }
     if (isNum(row.p_value)) {
-      return { p: row.p_value, kind: "p_raw (未校正)", short: "p_raw", adjusted: false, sig: false };
+      return { p: row.p_value, kind: "p_raw (未校正)", short: "p_raw", adjusted: false, sig: false, alpha };
     }
-    return { p: null, kind: "描述性", short: "p", adjusted: false, sig: false };
+    return { p: null, kind: "描述性", short: "p", adjusted: false, sig: false, alpha };
   }
 
-  /* Shared Holm-aware verdict helper (fails closed on missing n, checks 2/2^n > alpha/m, badge text from pv.kind!) */
+  /* Unified 5-state Holm/FDR verdict engine (pending / degenerate / underpowered / significant / ns).
+   * Whitelists status, evaluates design power strictly BEFORE sig, and fails closed on missing n / unknown modality! */
+  const OK_VERDICT_STATUSES = new Set(["", "ok"]);
   function computeVerdict(row, defaultFamilySize) {
     const pv = resolvePVal(row);
-    const isPage = row && row.test_type === "pages_L";
-    const isMiss = !row || row.status === "missing_data" || (!isPage && !isNum(row.diff)) || (isPage && !isNum(row.L_stat));
-    const n = row ? row.n_prompts : null;
+    const st = row && typeof row.status === "string" ? row.status.trim() : "";
+    const isPage = Boolean(row && row.test_type === "pages_L");
+    const isDegen = st === "insufficient_data_or_constant";
+    const isUnknownSt = st !== "" && !OK_VERDICT_STATUSES.has(st) && !isDegen;
+    const isPend = !row || isUnknownSt || (!isDegen && ((!isPage && !isNum(row.diff)) || (isPage && !isNum(row.L_stat))));
+    const n = row ? (isNum(row.n_paired) ? row.n_paired : row.n_prompts) : null;
     const missingN = !isNum(n) || n <= 0;
-    const m = row && isNum(row.family_size) && row.family_size > 0 ? row.family_size : (defaultFamilySize || 1);
-    const signFlipUnpowered = !isPage && !missingN && (2 / Math.pow(2, n) > 0.05 / m);
-    const pageUnpowered = isPage && !missingN && (n < 3 || (1 / Math.pow(6, n) > 0.05 / m));
-    const underpowered = missingN || Boolean(row && (row.descriptive_only || row.underpowered)) || signFlipUnpowered || pageUnpowered;
-    const sig = !isMiss && pv.adjusted && pv.sig && !underpowered;
+    const m = Math.max(
+      row && isNum(row.family_size) ? row.family_size : 0,
+      row && isNum(row.family_size_prereg) ? row.family_size_prereg : 0,
+      defaultFamilySize || 1
+    );
 
-    let badgeHtml = '<span class="tag ns">n.s.</span>';
-    if (isMiss) {
-      badgeHtml = '<span class="tag neutral">待补数据</span>';
+    const modGate = row && typeof row.modality_gate === "string" ? row.modality_gate : (row && row.cross_modality ? "cross" : null);
+    const minDesignTooSmall = !isPage && !missingN && n < 6;
+    const firstStepUnpowered = !isPage && !missingN && (2 / Math.pow(2, n) > pv.alpha / m);
+    const pageTooSmall = isPage && !missingN && (n < 3 || (1 / Math.pow(6, n) > pv.alpha / m));
+    const flagDesc = Boolean(row && (row.descriptive_only || row.underpowered));
+    const holmUnachievable = Boolean(row && (row.holm_achievable_prereg === false || row.holm_achievable_nonzero === false));
+
+    // Decide design-level power BEFORE outcome significance (outcome-independent!)
+    const underpowered = !isPend && !isDegen && (missingN || minDesignTooSmall || firstStepUnpowered || pageTooSmall || flagDesc || holmUnachievable);
+    const sig = !isPend && !isDegen && !underpowered && !modGate && pv.adjusted && pv.sig;
+
+    let stateKind = "ns";
+    let badgeHtml = '<span class="tag ns">n.s. (不显著)</span>';
+    if (isPend) {
+      stateKind = "pending";
+      const pendLbl = st === "awaiting_revisit_nmr"
+        ? "Tier-2 Phase-2 回访模块"
+        : st === "awaiting_vlm_arena"
+        ? "未测 VLM 体制"
+        : (st === "awaiting_data" || st === "missing_data" || st === "")
+        ? "待补数据"
+        : `待核验 (${st})`;
+      badgeHtml = `<span class="tag neutral">${esc(pendLbl)}</span>`;
+    } else if (isDegen) {
+      stateKind = "degenerate";
+      badgeHtml = '<span class="tag neutral">样本不足或特征常量</span>';
+    } else if (modGate === "unknown") {
+      stateKind = "underpowered";
+      badgeHtml = '<span class="tag warn">模态未知 · 仅描述</span>';
+    } else if (modGate === "conflict") {
+      stateKind = "underpowered";
+      badgeHtml = '<span class="tag warn">模态冲突 · 仅描述</span>';
+    } else if (modGate === "cross") {
+      stateKind = "underpowered";
+      badgeHtml = '<span class="tag warn">跨模态 · 仅描述</span>';
     } else if (underpowered) {
-      const nLbl = missingN ? "缺样本数" : `n=${n} 效能不足`;
+      stateKind = "underpowered";
+      const nLbl = missingN
+        ? "缺样本数"
+        : (minDesignTooSmall || pageTooSmall || flagDesc || firstStepUnpowered || (row && row.holm_achievable_prereg === false)
+          ? `n=${n} 效能不足`
+          : `n=${n} 低非零对`);
       badgeHtml = `<span class="tag warn">${esc(nLbl)} 仅描述性</span>`;
     } else if (sig) {
-      badgeHtml = `<span class="tag sig">${esc(pv.kind)} &lt; 0.05</span>`;
+      stateKind = "significant";
+      badgeHtml = `<span class="tag sig">${esc(pv.kind)} &lt; ${esc(pv.alpha)} (显著)</span>`;
     } else if (!pv.adjusted) {
-      badgeHtml = isNum(pv.p) && pv.p < 0.05
-        ? '<span class="tag warn">名义 p&lt;0.05 (未校正)</span>'
+      stateKind = "ns";
+      badgeHtml = isNum(pv.p) && pv.p < pv.alpha
+        ? `<span class="tag warn">名义 p&lt;${esc(pv.alpha)} (未校正)</span>`
         : '<span class="tag neutral">未校正</span>';
     }
-    return { pv, isMiss, underpowered, sig, familySize: m, badgeHtml };
+    return { pv, state: stateKind, isMiss: isPend || isDegen, isDegen, underpowered: underpowered || Boolean(modGate), sig, familySize: m, badgeHtml };
   }
 
   /* Isolated per-section renderer: logs + shows visible error box without killing sibling sections */
@@ -106,14 +172,19 @@
     "Model-S": { label: "Model-S", short: "Model-S", color: "var(--c-s)", dash: false },
     "Model-S-T2V": { label: "Model-S (T2V)", short: "S-T2V", color: "var(--c-st2v)", dash: true },
     "Model-M": { label: "Model-M", short: "Model-M", color: "var(--c-m)", dash: false },
+    "Model-M-C2": { label: "Model-M (C2)", short: "Model-M-C2", color: "var(--c-mc2)", dash: true },
+    "Model-M-Sink3": { label: "Model-M (Sink3)", short: "Model-M-Sink3", color: "var(--c-mc2)", dash: true },
     "Model-L": { label: "Model-L", short: "Model-L", color: "var(--c-l)", dash: false },
+    "Model-L-Mem": { label: "Model-L-Mem", short: "Model-L-Mem", color: "var(--c-lmem)", dash: false },
+    "MG35": { label: "MG35", short: "MG35", color: "var(--c-mg35)", dash: false },
+    "LL2": { label: "LL2", short: "LL2", color: "var(--c-ll2)", dash: true },
   };
   const mMeta = (m) => MODEL_META[m] || { label: m, short: m, color: "var(--c-gt)", dash: false };
 
   function initDisplayLabels() {
     const dl = D.display_labels;
     if (!dl || typeof dl !== "object") return;
-    for (const m of ["Model-S", "Model-S-T2V", "Model-M", "Model-L"]) {
+    for (const m of ["Model-S", "Model-S-T2V", "Model-M", "Model-M-C2", "Model-M-Sink3", "Model-L", "Model-L-Mem", "MG35", "LL2"]) {
       const ov = dl[m];
       if (!ov || typeof ov !== "object") continue;
       const cur = MODEL_META[m];
@@ -167,24 +238,31 @@
     const c1 = $("c1-callout");
     if (c1) {
       const p = c1.querySelector("p");
-      if (p && p.innerHTML) p.innerHTML = remapText(p.innerHTML);
-      else if (c1.innerHTML) c1.innerHTML = remapText(c1.innerHTML);
+      const tgt = p || c1;
+      tgt.innerHTML = `原生部署中 ${esc(mMeta("Model-L").short)} 内置<strong>常驻首帧+文本前缀</strong>，而 ${esc(mMeta("Model-S").short)}/${esc(mMeta("Model-M").short)} 默认无常驻锚点。本节将三者放进对齐的<strong>无锚点相对位置窗口</strong>（检验纯参数规模），并列对比<strong>各尺度最优稳定上限</strong>与<strong>静止相机 <code>c2w = I</code> 对照</strong>（检验无镜头周转下的内生误差累积）。`;
     }
     const psTitle = $("title-prefix-split");
     if (psTitle) psTitle.textContent = remapText(psTitle.textContent || "Model-L 前缀分解（Full / NOIMG / ONLYIMG / NoPrefix）");
+    const p2Lede = $("p2-lede");
+    if (p2Lede && p2Lede.textContent) p2Lede.textContent = remapText(p2Lede.textContent);
+    const p2H3 = $("p2-h3-ablation");
+    if (p2H3 && p2H3.textContent) p2H3.textContent = remapText(p2H3.textContent);
+    const p2Title = $("title-p2-frustum");
+    if (p2Title && p2Title.textContent) p2Title.textContent = remapText(p2Title.textContent);
+    const p2ExplSub = $("p2-expl-cross-sub");
+    if (p2ExplSub && p2ExplSub.textContent) p2ExplSub.textContent = remapText(p2ExplSub.textContent);
   }
 
+  /* Single-pass alternation regex with replacer function: zero partial matches (Model-L inside Model-L-Mem), zero chaining, zero $& injection! */
+  const REMAP_TOKEN_RE = /(^|[^A-Za-z0-9_-])(Model-S\/M|Model-L-Mem|Model-M-Sink3|Model-M-C2|Model-S-T2V|Model-S|Model-M|Model-L|MG35|LL2)(?![A-Za-z0-9_-])/g;
   function remapText(str) {
     if (str === undefined || str === null) return "";
-    let out = String(str);
+    const out = String(str);
     if (!D.display_labels || typeof D.display_labels !== "object") return out;
-    // Order longest / compound tokens first so partial matches never occur
-    out = out.replace(/\bModel-S\/M\b/g, `${mMeta("Model-S").short}/${mMeta("Model-M").short}`);
-    out = out.replace(/\bModel-S-T2V\b/g, mMeta("Model-S-T2V").short);
-    out = out.replace(/\bModel-S\b/g, mMeta("Model-S").short);
-    out = out.replace(/\bModel-M\b/g, mMeta("Model-M").short);
-    out = out.replace(/\bModel-L\b/g, mMeta("Model-L").short);
-    return out;
+    return out.replace(REMAP_TOKEN_RE, (_m, lead, tok) => {
+      if (tok === "Model-S/M") return `${lead}${mMeta("Model-S").short}/${mMeta("Model-M").short}`;
+      return `${lead}${mMeta(tok).short}`;
+    });
   }
 
   const REGIME_LABELS = {
@@ -198,9 +276,14 @@
     stabilized_ceiling: { name: "Exp 2a · 稳定上限（各尺度最优防漂）", desc: "各尺度启用已知非冻结稳态方案（注：各尺度稳定机制不同，展示各尺度工程上限）。", group: "stabilized" },
     stabilized: { name: "Exp 2a · 稳定上限（各尺度最优防漂）", desc: "各尺度启用已知非冻结稳态方案。", group: "stabilized" },
     exp2_stabilized: { name: "Exp 2a · 稳定上限", desc: "各尺度启用已知非冻结稳态方案。", group: "stabilized" },
+    onlyimg_from6: { name: "Exp 2b · 仅首帧图像前缀", desc: "Model-L 仅保留首帧图像前缀（剥离文本与音频前缀），分离视觉盆地深度贡献。", group: "other" },
+    noimg_from6: { name: "Exp 2b · 仅文本+音频前缀", desc: "Model-L 仅保留文本与音频前缀（剥离首帧图像），分离崩溃后自恢复与色彩稳定贡献。", group: "other" },
+    plain_sink3: { name: "Exp 2c · 纯注意力汇 (Sink3)", desc: "Model-M 仅开启三帧纯注意力汇（不含写口分布稳定化），作为原生滑窗与完整稳定化的中间对照。", group: "other" },
     stationary_id: { name: "Exp 3 · 静止相机 (c2w=I)", desc: "配对静止相机对照（动态镜头场景改为零位移/零旋转），消除相机控制不对称与穿墙混杂。", group: "stationary" },
     stationary: { name: "Exp 3 · 静止相机 (c2w=I)", desc: "配对静止相机对照（零位移/零旋转）。", group: "stationary" },
     exp3_static: { name: "Exp 3 · 静止相机 (c2w=I)", desc: "配对静止相机对照（零位移/零旋转）。", group: "stationary" },
+    "vel_x0.5": { name: "Exp 4B · 0.5× 慢速斜坡", desc: "低相机运动速率（0.5×）斜坡对照，用于与 2.0× 联合检验局域 R-tipping 与停滞陷阱。", group: "other" },
+    "vel_x2.0": { name: "Exp 4B · 2.0× 快速斜坡", desc: "高相机运动速率（2.0×）斜坡对照，检验等弧长条件下的速率诱导误差放大（R-tipping）。", group: "other" },
     pilot_60s: { name: "先导实测 · 60 s 全轴评测", desc: "本地短时域实测 MP4（匹配物理 Δt=0.125 s），完整输出光流、仿射相机 R²、块间接缝、径向 FFT、CIELAB SWD 与 8 帧样片。", group: "pilot" },
     pilot_240s: { name: "先导实测 · 240 s 全轴评测", desc: "本地长时域实测 MP4，完整输出全轴时间曲线与 8 帧样片。", group: "pilot" },
     legacy_v3: { name: "Exp 0 · 历史基线复评", desc: "使用统一 DriftBench-300 + 官方 GPU VBench 复评历史基线队列。", group: "legacy" },
@@ -245,6 +328,11 @@
     expRegime: regimes.includes("native_i2v") ? "native_i2v" : (regimes[0] || "default"),
     expCohort: "primary",
     cp1Domain: "D1",
+    p2MechMetric: "rmst_causal_s",
+    p2TrackFilter: "all",
+    p2ExpDomain: "all",
+    p2ExpScene: "",
+    p2ExpRegime: "",
   };
 
   function getRegimeObj(reg) {
@@ -313,7 +401,7 @@
         : "自回归世界模型 5 分钟误差累积研究 · DriftBench-Unified-300s";
     }
     if ($("footer-meta")) {
-      const genPart = meta.generated_at ? `生成于 ${esc(meta.generated_at)} · ` : "";
+      const genPart = meta.generated_at ? `生成于 ${String(meta.generated_at)} · ` : "";
       $("footer-meta").textContent = `${genPart}DriftBench-300 Schema v${D.version || 2} · 零外部依赖静态研究站点`;
     }
 
@@ -342,7 +430,7 @@
       } else if (core3 && isNum(core3.anchor_confound_shrinkage_pct)) {
         unStr = ` · 混杂收缩 ${f1(core3.anchor_confound_shrinkage_pct)}%（Core-3 实测）`;
       }
-      const pwrTag = vd.underpowered ? " (n<6 仅描述)" : "";
+      const pwrTag = vd.underpowered ? ` (n=${b1.n_prompts ?? "–"} 效能不足仅描述)` : "";
       $("ec-isolation-sub").textContent = `B1 配对 n=${b1.n_prompts ?? "–"}${ci} · ${vd.pv.short}=${fp(vd.pv.p)}${pwrTag}${unStr}`;
     } else {
       $("ec-isolation").textContent = "待配对 B1 数据";
@@ -412,7 +500,9 @@
     $("ctrl-ci").addEventListener("change", (e) => {
       state.showCI = e.target.checked;
       renderAllDynamic();
+      safeRender("renderAnchorIsolation", renderAnchorIsolation, "chart-core3-bar");
       safeRender("renderIsolation", renderIsolation, "chart-factorial");
+      renderPhase2All();
     });
     $("ctrl-ref").addEventListener("change", (e) => {
       state.showRef = e.target.checked;
@@ -424,7 +514,7 @@
       if (!box) return;
       [...box.querySelectorAll("button")].forEach((b) => {
         b.addEventListener("click", () => {
-          state[key] = b.dataset.fmetric || b.dataset.hmode || b.dataset.dfm || b.dataset.dfc || b.dataset.sf;
+          state[key] = b.dataset.fmetric || b.dataset.hmode || b.dataset.dfm || b.dataset.dfc || b.dataset.sf || b.dataset.pmetric || b.dataset.ptrack;
           [...box.querySelectorAll("button")].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
           safeRender(id, cb, errId);
         });
@@ -435,6 +525,8 @@
     bindPills("ctrl-dom-forest", "domForestMetric", renderDomainForest, "chart-domain-forest");
     bindPills("ctrl-dom-contrast", "domForestContrast", renderDomainForest, "chart-domain-forest");
     bindPills("ctrl-stat-filter", "statFilter", renderPrimaryStatsTable, "table-primary-stats");
+    bindPills("ctrl-p2-mech-metric", "p2MechMetric", renderPhase2MechChart, "chart-p2-mech");
+    bindPills("ctrl-p2-track-filter", "p2TrackFilter", renderPhase2Family, "table-p2-family");
   }
 
   function syncDomainSelect() {
@@ -584,9 +676,15 @@
     });
   }
 
+  const SECONDS_ENDPOINTS = new Set([
+    "rmst_causal_s", "qast_healthy_motion_s", "qast_musiq_s", "qast_clipiqa_s", "qast_clean_s",
+  ]);
   function isSecondsEndpoint(row) {
-    const ep = String(row.endpoint || row.label || "").toLowerCase();
-    return ep.includes("rmst") || ep.includes("qast") || ep.endsWith("_s");
+    if (!row || typeof row !== "object") return false;
+    if (typeof row.unit === "string" && row.unit.trim()) return row.unit.trim() === "s";
+    const ep = String(row.endpoint || "").trim().toLowerCase();
+    if (ep) return SECONDS_ENDPOINTS.has(ep);
+    return false;
   }
 
   function renderFamilyB() {
@@ -1168,7 +1266,19 @@
           const img = document.createElement("img");
           img.loading = "lazy";
           img.alt = `${item.id} ${mMeta(m).label} (${state.expRegime}) 8 帧时序样片`;
+          const openFn = () => openLightbox(imgSrc, `${item.id} · ${mMeta(m).label} · ${rLabel(state.expRegime)} (seed ${info.seed ?? "–"})`, sw);
+          const keyFn = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openFn();
+            }
+          };
           img.onerror = () => {
+            sw.removeAttribute("tabindex");
+            sw.removeAttribute("role");
+            sw.removeAttribute("aria-label");
+            sw.removeEventListener("click", openFn);
+            sw.removeEventListener("keydown", keyFn);
             sw.innerHTML = `<div class="viz-empty" style="padding:12px">无法加载样片：${esc(imgSrc)}</div>`;
           };
           img.src = imgSrc;
@@ -1201,14 +1311,8 @@
           sw.setAttribute("tabindex", "0");
           sw.setAttribute("role", "button");
           sw.setAttribute("aria-label", `放大查看 ${item.id} ${mMeta(m).label} 样片`);
-          const openFn = () => openLightbox(imgSrc, `${item.id} · ${mMeta(m).label} · ${rLabel(state.expRegime)} (seed ${info.seed ?? "–"})`, sw);
           sw.addEventListener("click", openFn);
-          sw.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              openFn();
-            }
-          });
+          sw.addEventListener("keydown", keyFn);
         }
         row.appendChild(lab);
         row.appendChild(sw);
@@ -1390,11 +1494,18 @@
         aria: "Local-7B-VLM-Judge 盲评胜率",
       });
       if (eloBox && vlmElo) {
+        const validElos = ["Model-S", "Model-M", "Model-L"].filter((m) => isNum(vlmElo[m])).map((m) => vlmElo[m]);
         const parts = ["Model-S", "Model-M", "Model-L"]
           .filter((m) => isNum(vlmElo[m]))
-          .map((m) => `${mMeta(m).short}: Elo ${Math.round(vlmElo[m])}`);
+          .map((m) => `${mMeta(m).short}: Elo ${f1(vlmElo[m])}`);
         if (parts.length) {
-          eloBox.textContent = `Bradley–Terry 综合 Elo（${vlmScopeName}）：${parts.join(" · ")}`;
+          const nPairs = hasActiveVlm && isNum(vlmRegEntry.n_pairs) ? vlmRegEntry.n_pairs : (isNum(vlm.n_total_pairs) ? vlm.n_total_pairs : null);
+          const nTxt = nPairs ? `，n=${nPairs} 配对，AB/BA 位置交换去偏` : "，AB/BA 位置交换去偏";
+          const spread = validElos.length >= 2 ? Math.max(...validElos) - Math.min(...validElos) : null;
+          const tieNote = isNum(spread) && spread <= 15
+            ? "（注：AB/BA 双向交换抵消 7B 评审首槽偏置后多数对局记为平局，三模型趋近 1500 基准、无显著分离）"
+            : "";
+          eloBox.textContent = `Bradley–Terry 综合 Elo（${vlmScopeName}${nTxt}）：${parts.join(" · ")}${tieNote}`;
         }
       }
     } else {
@@ -1489,10 +1600,15 @@
         const vd = computeVerdict(r, defM);
         const ci = Array.isArray(r.ci95) && isNum(r.ci95[0]) && isNum(r.ci95[1]) ? `[${f3(r.ci95[0])}, ${f3(r.ci95[1])}]` : "";
         const tr = document.createElement("tr");
+        const deltaCell = vd.isMiss
+          ? "–"
+          : isNum(r.win_rate)
+          ? `${esc(pct(r.win_rate))} <span class="muted">(Δ ${esc(signed(r.diff, f3))}${ci ? `, 胜率 CI ${esc(ci)}` : ""})</span>`
+          : `${esc(signed(r.diff, f3))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}`;
         tr.innerHTML = `<td><strong>${esc(remapText(r.label || r.endpoint))}</strong>${r.domain_scope ? ` <span class="tag neutral">${esc(r.domain_scope)}</span>` : ""}${r.estimator ? ` <span class="tag neutral">${esc(r.estimator)}</span>` : ""}</td>
           <td>${esc(remapText(r.contrast || "–"))}</td>
           <td class="num">${esc(r.n_prompts ?? "–")}</td>
-          <td class="num">${vd.isMiss ? "–" : esc(signed(r.diff, f3))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+          <td class="num">${deltaCell}</td>
           <td class="num"><strong>${esc(fp(vd.pv.p))}</strong></td>
           <td class="small muted">${esc(vd.pv.kind)} (m=${esc(vd.familySize)})</td>
           <td>${vd.badgeHtml}</td>`;
@@ -1531,13 +1647,16 @@
   /* ---- Step-1 Live Research Record Renderers (Graceful No-Op when Absent) ---- */
   function renderRoadmap() {
     const sec = $("roadmap");
+    const navRm = $("nav-roadmap");
     const rm = D.roadmap;
     if (!sec) return;
     if (!rm || !Array.isArray(rm.items) || !rm.items.length) {
       sec.classList.add("is-hidden");
+      if (navRm) navRm.classList.add("is-hidden");
       return;
     }
     sec.classList.remove("is-hidden");
+    if (navRm) navRm.classList.remove("is-hidden");
     const ov = $("overview");
     if (ov) ov.classList.remove("first");
 
@@ -1575,8 +1694,9 @@
         const hls = (Array.isArray(it.highlights) ? it.highlights : [])
           .map((h) => `<span class="rm-chip">${esc(remapText(h))}</span>`)
           .join("");
-        const jumpHtml = it.href
-          ? `<a href="${esc(it.href)}">${st === "done" ? "查看实测数据 →" : "查看待回填位 →"}</a>`
+        const hrefOk = safeHref(it.href);
+        const jumpHtml = hrefOk
+          ? `<a href="${esc(hrefOk)}">${st === "done" ? "查看实测数据 →" : "查看待回填位 →"}</a>`
           : "";
         card.innerHTML = `
           <div class="rm-head">
@@ -1632,27 +1752,44 @@
     const b1 = iso.b1_row || {};
     const lShort = mMeta("Model-L").short;
     const sShort = mMeta("Model-S").short;
+    const natCell = iso.cells["Model-L_Native_Prefix_Core3"] || null;
+    const nopCell = iso.cells["Model-L_NoPrefix_r20h3nopre_Core3"] || null;
+    const badgeEl = $("core3-status-badge");
+    if (badgeEl) {
+      const nCell = natCell && isNum(natCell.n) ? `n = ${natCell.n} 条/组` : "配对子集";
+      badgeEl.className = "tag ok";
+      badgeEl.textContent = `Core-3 实测（${nCell}）`;
+    }
     if (ribbon) {
       const b1Diff = isNum(b1.diff) ? `${signed(b1.diff, f1)} s` : "–";
       const b1Ci = Array.isArray(b1.ci95) && isNum(b1.ci95[0]) && isNum(b1.ci95[1]) ? `[${f1(b1.ci95[0])}, ${f1(b1.ci95[1])}] s` : "";
       const shrink = isNum(iso.anchor_confound_shrinkage_pct) ? `${f1(iso.anchor_confound_shrinkage_pct)}%` : "–";
       const natGap = isNum(iso.rmst_gap_native_L_minus_S_s) ? `${signed(iso.rmst_gap_native_L_minus_S_s, f1)} s` : "–";
       const unGap = isNum(iso.rmst_gap_unanch_L_minus_S_s) ? `${signed(iso.rmst_gap_unanch_L_minus_S_s, f1)} s` : "–";
+      const wkStr = natCell && nopCell && isNum(natCell.weibull_k) && isNum(nopCell.weibull_k)
+        ? `${f2(natCell.weibull_k)} → ${f2(nopCell.weibull_k)}`
+        : "–";
+      const rmShift = natCell && nopCell && isNum(natCell.rmst300_s) && isNum(nopCell.rmst300_s)
+        ? `${f1(natCell.rmst300_s)} s → ${f1(nopCell.rmst300_s)} s`
+        : "–";
+      const collShift = natCell && nopCell && isNum(natCell.collapsed_causal) && isNum(natCell.n) && isNum(nopCell.collapsed_causal) && isNum(nopCell.n)
+        ? `${natCell.collapsed_causal}/${natCell.n} → ${nopCell.collapsed_causal}/${nopCell.n} (${pct0(nopCell.collapsed_causal / Math.max(1, nopCell.n))})`
+        : "–";
       ribbon.innerHTML = `
         <div class="delta-item accent">
           <div class="delta-k">B1 配对前缀效应（${esc(lShort)} 原生 − 去前缀）</div>
           <div class="delta-v">${esc(b1Diff)}</div>
-          <div class="delta-s">Core-3 配对 n=${esc(b1.n_prompts ?? 3)}（${esc(b1Ci)}，仅描述性，待 Exp 2a n=21 确证）</div>
+          <div class="delta-s">Core-3 配对 n=${esc(b1.n_prompts ?? "–")}${b1Ci ? `（${esc(b1Ci)}）` : ""}，描述性参考</div>
         </div>
         <div class="delta-item accent">
           <div class="delta-k">常驻锚点混杂收缩比例（Confound C1）</div>
           <div class="delta-v">${esc(shrink)}</div>
-          <div class="delta-s">${esc(lShort)}−${esc(sShort)} 差距由原生 ${esc(natGap)} 收缩至无锚点 ${esc(unGap)}</div>
+          <div class="delta-s">${esc(lShort)}−${esc(sShort)} 差距由原生 ${esc(natGap)} 变为无锚点 ${esc(unGap)}</div>
         </div>
         <div class="delta-item">
-          <div class="delta-k">去前缀后失效率形态突变（Weibull k）</div>
-          <div class="delta-v">0.89 → 4.02</div>
-          <div class="delta-s">${esc(lShort)} RMST 204.4 s → 60.4 s，崩溃率 4/9 → 9/9（100%）</div>
+          <div class="delta-k">去前缀后失效率形态变化（Weibull k）</div>
+          <div class="delta-v">${esc(wkStr)}</div>
+          <div class="delta-s">${esc(lShort)} RMST ${esc(rmShift)}，崩溃率 ${esc(collShift)}</div>
         </div>`;
     }
 
@@ -1730,7 +1867,14 @@
       return;
     }
     card.classList.remove("is-hidden");
-    tb.innerHTML = `<thead><tr><th>崩溃前内生漂移终点（联合存活区间）</th><th>对比</th><th class="num">n 场景</th><th class="num">均值 A</th><th class="num">均值 B</th><th class="num">差值 Δ (95% CI)</th><th class="num">p<sub>perm</sub></th><th class="num">p<sub>Holm</sub></th><th>结论</th></tr></thead><tbody></tbody>`;
+    const jaBadge = $("ja-status-badge");
+    if (jaBadge) {
+      const nVals = psRows.map((r) => r.n_prompts ?? r.n_paired).filter(isNum);
+      const nTxt = nVals.length ? `n = ${Math.max(...nVals)} 配对场景` : `${psRows.length} 项检验`;
+      jaBadge.className = "tag ok";
+      jaBadge.textContent = `${rLabel(state.regime)}（${nTxt}）`;
+    }
+    tb.innerHTML = `<thead><tr><th>崩溃前内生漂移终点（联合存活区间）</th><th>对比</th><th class="num">n 场景</th><th class="num">均值 A</th><th class="num">均值 B</th><th class="num">差值 Δ (95% CI)</th><th class="num">p<sub>perm</sub></th><th class="num">主检验 p 值</th><th>p 口径</th><th>结论</th></tr></thead><tbody></tbody>`;
     const body = tb.querySelector("tbody");
     for (const r of psRows) {
       const vd = computeVerdict(r, psRows.length);
@@ -1738,12 +1882,13 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `<td><strong>${esc(remapText(r.label || r.endpoint))}</strong></td>
         <td>${esc(remapText(r.contrast || "–"))}</td>
-        <td class="num">${esc(r.n_prompts ?? "–")}</td>
+        <td class="num">${esc(r.n_prompts ?? r.n_paired ?? "–")}</td>
         <td class="num">${esc(f3(r.mean_a))}</td>
         <td class="num">${esc(f3(r.mean_b))}</td>
         <td class="num">${esc(signed(r.diff, f3))} <span class="muted">${esc(ci)}</span></td>
         <td class="num">${esc(fp(r.p_perm))}</td>
         <td class="num"><strong>${esc(fp(vd.pv.p))}</strong></td>
+        <td class="small muted">${esc(vd.pv.kind)}</td>
         <td>${vd.badgeHtml}</td>`;
       body.appendChild(tr);
     }
@@ -1756,7 +1901,8 @@
     const vbDims = (D.vbench && Array.isArray(D.vbench.dimensions)) ? D.vbench.dimensions : [];
     const sl = getSlice();
     const sum = (sl && sl.summary) || {};
-    if (!vbDims.length || !sum["Model-S"] || !sum["Model-M"] || !sum["Model-L"]) {
+    const ms = ["Model-S", "Model-M", "Model-L"];
+    if (!vbDims.length || !ms.every((m) => sum[m])) {
       card.classList.add("is-hidden");
       return;
     }
@@ -1770,18 +1916,34 @@
       return;
     }
     card.classList.remove("is-hidden");
+    const vbBadge = $("vbench-loophole-badge");
+    if (vbBadge) {
+      vbBadge.textContent = `VBench（${(D.vbench && D.vbench.scope) || "全局汇总"}）vs ${rLabel(state.regime)} CIF`;
+    }
+    const topSubM = ms.slice().sort((a, b) => (ciVal(subD[b]) ?? -Infinity) - (ciVal(subD[a]) ?? -Infinity))[0];
+    const topQhmM = ms.slice().sort((a, b) => (ciVal(sum[b].qast_healthy_motion) ?? -Infinity) - (ciVal(sum[a].qast_healthy_motion) ?? -Infinity))[0];
     box.textContent = "";
-    for (const m of ["Model-S", "Model-M", "Model-L"]) {
+    for (const m of ms) {
       const s = sum[m] || {};
       const freeze = s.cif_end_freeze;
-      const isAlert = isNum(freeze) && freeze >= 0.2;
+      const isHighFreeze = isNum(freeze) && freeze >= 0.2;
+      const isAlert = isHighFreeze && m === topSubM;
       const c = document.createElement("div");
       c.className = "lh-card" + (isAlert ? " alert" : "");
-      const badge = isAlert
-        ? `<span class="tag fail">VBench 一致性假第 1（冻结 ${esc(pct(freeze))}）</span>`
-        : m === "Model-L"
-        ? `<span class="tag ok">QAST-HM 第 1（健康幸存 ${esc(pct(s.cif_end_healthy))}）</span>`
-        : `<span class="tag neutral">高动态 · 零冻结</span>`;
+      let badge;
+      if (isAlert) {
+        badge = `<span class="tag fail">VBench 主体一致性第 1（冻结 ${esc(pct(freeze))}）</span>`;
+      } else if (isHighFreeze) {
+        badge = `<span class="tag warn">高冻结风险（${esc(pct(freeze))}）</span>`;
+      } else if (m === topQhmM && isNum(ciVal(s.qast_healthy_motion))) {
+        badge = `<span class="tag ok">QAST-HM 第 1（健康幸存 ${esc(pct(s.cif_end_healthy))}）</span>`;
+      } else if (!isNum(freeze)) {
+        badge = `<span class="tag neutral">冻结未测</span>`;
+      } else if (freeze < 0.01) {
+        badge = `<span class="tag neutral">低冻结 (${esc(pct(freeze))})</span>`;
+      } else {
+        badge = `<span class="tag neutral">冻结 ${esc(pct(freeze))}</span>`;
+      }
       c.innerHTML = `
         <div class="lh-head"><span><span class="key" style="--k:${mMeta(m).color};margin-right:6px"></span>${esc(mMeta(m).label)}</span>${badge}</div>
         <div class="lh-row"><span>VBench 主体/背景一致性</span><strong>${esc(f3(ciVal(subD[m])))} / ${esc(f3(bgD ? ciVal(bgD[m]) : null))}</strong></div>
@@ -1806,11 +1968,11 @@
     if (qcBox) {
       const org = bg.origins || {};
       qcBox.innerHTML = `
-        <span class="qc-pill">总计 <strong>${esc(bg.total_cases || 84)}</strong> 场景（Compact-70: <strong>${esc(bg.compact70 || 70)}</strong> + 备用 <strong>${esc(bg.reserve || 14)}</strong>）</span>
-        <span class="qc-pill">真实视频对照 <strong>${esc(bg.real_gt_ref || 24)}</strong> × 60 s（零重叠）</span>
+        <span class="qc-pill">总计 <strong>${esc(bg.total_cases ?? "–")}</strong> 场景（主测: <strong>${esc(bg.compact70 ?? "–")}</strong> + 备用 <strong>${esc(bg.reserve ?? "–")}</strong>）</span>
+        <span class="qc-pill">真实视频对照 <strong>${esc(bg.real_gt_ref ?? "–")}</strong> × 60 s（零重叠）</span>
         <span class="qc-pill">来源：真实 <strong>${esc(org.real_video ?? "–")}</strong> / 3D 合成 <strong>${esc(org.synthetic_3d ?? "–")}</strong> / 游戏 <strong>${esc(org.game_cgi ?? "–")}</strong></span>
-        <span class="qc-pill">16/24 fps 轨迹同步误差 <strong>${esc(bg.sync_err || "9e-7")}</strong></span>
-        <span class="qc-pill">质检拦截：掩膜 ${esc(bg.rejected_seg_mask ?? 0)} · 场景重复 ${esc(bg.rejected_scenario_dup ?? 0)} · 视觉去重 ${esc(bg.rejected_dedup ?? 0)}</span>`;
+        <span class="qc-pill">16/24 fps 轨迹同步误差 <strong>${esc(bg.sync_err || "–")}</strong></span>
+        <span class="qc-pill">质检拦截：掩膜 ${esc(bg.rejected_seg_mask ?? "–")} · 场景重复 ${esc(bg.rejected_scenario_dup ?? "–")} · 视觉去重 ${esc(bg.rejected_dedup ?? "–")}</span>`;
     }
 
     const ctrl = $("ctrl-cp1-domain");
@@ -1907,6 +2069,971 @@
     }
   }
 
+  /* ---- P2. 2026 KV-Cache & Explicit Memory World Models (Phase 2) ---- */
+
+  /* Null-returning Phase-2 horizon helper (P0-B: NEVER fabricates 300 s when horizon_s is missing!) */
+  function p2Horizon(p2) {
+    return p2 && isNum(p2.horizon_s) && p2.horizon_s > 0 ? p2.horizon_s : null;
+  }
+
+  /* Fail-closed LL2 modality resolver: strictly "i2v" | "t2v" | "unknown", reconciled across arms & contrasts! */
+  function p2Modality(p2) {
+    if (!p2 || typeof p2 !== "object") return { mode: "unknown", conflict: false, conflictNote: "" };
+    const raw = typeof p2.ll2_modality === "string" ? p2.ll2_modality.trim().toLowerCase() : "";
+    const mode = (raw === "i2v" || raw === "t2v") ? raw : "unknown";
+    let conflict = false;
+    const notes = [];
+
+    const arms = (p2.same_backbone_ablation && Array.isArray(p2.same_backbone_ablation.arms)) ? p2.same_backbone_ablation.arms : [];
+    const ll2Arm = arms.find((a) => a && a.model === "LL2");
+    if (ll2Arm) {
+      if (typeof ll2Arm.modality_lock === "string") {
+        const am = ll2Arm.modality_lock.trim().toLowerCase();
+        if ((am === "i2v" || am === "t2v") && mode !== "unknown" && am !== mode) {
+          conflict = true;
+          notes.push(`arm.modality_lock=${am} 与 top-level=${mode} 冲突`);
+        }
+      }
+      if (mode === "i2v" && ll2Arm.cross_modality === true) {
+        conflict = true;
+        notes.push("LL2 arm 标为 cross_modality=true 但主模态标为 I2V");
+      }
+    }
+    const expl = (p2.family_p2_holm && Array.isArray(p2.family_p2_holm.exploratory_cross_modality)) ? p2.family_p2_holm.exploratory_cross_modality : [];
+    if (mode === "i2v" && expl.some((r) => r && r.exploratory_cross_modality === true)) {
+      conflict = true;
+      notes.push("探索性表中存在跨模态条目");
+    }
+    const e3c = (p2.exp3_stationary && Array.isArray(p2.exp3_stationary.contrasts)) ? p2.exp3_stationary.contrasts : [];
+    if (mode === "i2v" && e3c.some((c) => c && c.cross_modality_warning === true)) {
+      conflict = true;
+      notes.push("Exp 3 对比中存在跨模态警告");
+    }
+    return { mode, conflict, conflictNote: notes.join("；") };
+  }
+
+  /* Single canonical arm label used across ALL Phase-2 charts, cards, R11 rows, and strips */
+  function armLabel(model, regime, p2Obj) {
+    const mShort = mMeta(model).short;
+    if (model === "LL2") {
+      const mInfo = p2Modality(p2Obj || D.phase2);
+      if (mInfo.conflict) return `${mShort} [模态冲突]`;
+      if (mInfo.mode === "t2v") return `${mShort} [T2V 跨模态]`;
+      if (mInfo.mode === "i2v") return `${mShort} [I2V]`;
+      return `${mShort} [模态未知]`;
+    }
+    if (regime === "stabilized") return `${mShort} 稳定化`;
+    if (model === "Model-M" && regime === "native_i2v") return `${mShort} 原生 [I2V]`;
+    if (model === "Model-S-T2V" || regime === "native_t2v") return `${mShort} [T2V]`;
+    return mShort;
+  }
+
+  /* Single canonical R11 gate classifier (check rho first, Math.abs(rel) > 0.05, require n >= 6 for green 带宽稳健!) */
+  function r11State(row) {
+    if (!row || typeof row !== "object") {
+      return { state: "not_evaluated", tagHtml: '<span class="tag neutral">未充分核验</span>' };
+    }
+    const hasRho = isNum(row.rank_spearman_rho);
+    const hasRel = isNum(row.rel_shift_frac);
+    const nP = isNum(row.n_paired) ? row.n_paired : null;
+    if (hasRho && row.rank_spearman_rho < 0.95) {
+      return { state: "sensitive", tagHtml: '<span class="tag warn">带宽敏感</span>' };
+    }
+    if (hasRel && Math.abs(row.rel_shift_frac) > 0.05) {
+      return { state: "sensitive", tagHtml: '<span class="tag warn">带宽敏感</span>' };
+    }
+    if (nP === null || nP < 2 || !hasRel) {
+      return { state: "not_evaluated", tagHtml: '<span class="tag neutral">未充分核验</span>' };
+    }
+    if (!hasRho) {
+      return { state: "not_evaluated", tagHtml: '<span class="tag neutral">排序未测</span>' };
+    }
+    if (nP < 6) {
+      return { state: "not_evaluated", tagHtml: `<span class="tag neutral">小样本 (n=${esc(nP)}) 仅描述</span>` };
+    }
+    return { state: "robust", tagHtml: '<span class="tag ok">带宽稳健</span>' };
+  }
+
+  function p2DomainLabel(d) {
+    if (!d || d === "unknown") return "未标注领域";
+    return dLabel(d);
+  }
+
+  function renderPhase2Banner() {
+    const p2 = D.phase2;
+    const ban = $("p2-modality-banner");
+    if (!p2 || !ban) return;
+    const hP2 = p2Horizon(p2);
+    const mInfo = p2Modality(p2);
+    const isWarn = mInfo.mode !== "i2v" || mInfo.conflict;
+    ban.className = "p2-guard-bar" + (isWarn ? " warn" : "");
+
+    let modBadge, modMsg;
+    if (mInfo.conflict) {
+      modBadge = `<span class="tag warn">${esc(mMeta("LL2").short)} 模态配置冲突 · 请核验</span>`;
+      modMsg = `检测到模态标注冲突（${esc(mInfo.conflictNote)}）；涉及 ${esc(mMeta("LL2").short)} 的主表检验已降级为仅描述性。`;
+    } else if (mInfo.mode === "t2v") {
+      modBadge = `<span class="tag warn">${esc(mMeta("LL2").short)} 锁定模态: T2V · 跨模态隔离已启用</span>`;
+      const ctrlStr = p2.same_backbone_ablation && p2.same_backbone_ablation.ll2_matched_control
+        ? remapText(p2.same_backbone_ablation.ll2_matched_control)
+        : mMeta("Model-S-T2V").short;
+      modMsg = `当前 <strong>${esc(mMeta("LL2").short)}</strong> 运行于文本驱动 <code>T2V</code> 模式（锁定主对照：<strong>${esc(ctrlStr)}</strong>）；任何跨模态条目均受隔离保护，不作同模态确认性结论。`;
+    } else if (mInfo.mode === "i2v") {
+      modBadge = `<span class="tag ok">${esc(mMeta("LL2").short)} 锁定模态: I2V · 同模态对齐</span>`;
+      modMsg = `当前 <strong>${esc(mMeta("LL2").short)}</strong> 运行于首帧驱动 <code>I2V</code> 模式，与 <strong>${esc(mMeta("Model-M").short)}</strong> 及 <strong>${esc(mMeta("MG35").short)}</strong> 在同骨干同模态下严格配对。`;
+    } else {
+      modBadge = `<span class="tag warn">${esc(mMeta("LL2").short)} 锁定模态: 未知 · 禁止默认同模态</span>`;
+      modMsg = `上游数据未提供有效 <code>ll2_modality</code>（仅允许 <code>i2v</code> 或 <code>t2v</code>）；涉及 ${esc(mMeta("LL2").short)} 的检验按防误报原则降级为仅描述性。`;
+    }
+
+    const modelsArr = Array.isArray(p2.models_present) ? p2.models_present : [];
+    const modelsTxt = modelsArr.map((m) => armLabel(m, "", p2)).join(" · ");
+    const seedTxt = isNum(p2.target_seed) ? String(p2.target_seed) : "–";
+    const hTxt = hP2 !== null ? `${Math.round(hP2)} s` : "–";
+    const recTxt = isNum(p2.n_records_target_seed) ? String(p2.n_records_target_seed) : "–";
+    ban.innerHTML = `${modBadge}
+      <span class="tag neutral">单种子配对 seed=${esc(seedTxt)} · 时域 ${esc(hTxt)} · 有效记录 ${esc(recTxt)} 条</span>
+      ${modelsTxt ? `<span class="tag neutral">覆盖模型：${esc(modelsTxt)}</span>` : ""}
+      <div style="flex:1 1 100%;margin-top:2px">${modMsg}</div>`;
+  }
+
+  function renderPhase2MechChart() {
+    const p2 = D.phase2;
+    const elMech = $("chart-p2-mech");
+    if (!elMech) return;
+    if (!p2 || !p2.same_backbone_ablation || !Array.isArray(p2.same_backbone_ablation.arms)) {
+      C.groupedBar(elMech, { categories: [], series: [], emptyText: "Phase-2 同骨干 4 路消融未启用" });
+      return;
+    }
+    const hP2 = p2Horizon(p2);
+    const fk = state.p2MechMetric || "rmst_causal_s";
+    if (hP2 === null && fk !== "revisit_nmr") {
+      C.groupedBar(elMech, { categories: [], series: [], emptyText: "缺少有效时域 horizon_s，暂不绘制固定时域消融柱图" });
+      return;
+    }
+    const tks = horizonTicks(hP2);
+    const mCfg = {
+      rmst_causal_s: { title: `因果幸存 RMST_${Math.round(hP2)} (s)`, y: { min: 0, max: hP2, ticks: tks, format: (v) => f1(v) + " s" } },
+      qast_healthy_motion_s: { title: "健康运动幸存 QAST-HealthyMotion (s)", y: { min: 0, max: hP2, ticks: tks, format: (v) => f1(v) + " s" } },
+      revisit_nmr: { title: "D2 3D 回访记忆 Revisit-NMR ↑", y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: f2 } },
+      stationary_rmst: { title: `Exp 3 静止相机 (c2w=I) RMST_${Math.round(hP2)} (s)`, y: { min: 0, max: hP2, ticks: tks, format: (v) => f1(v) + " s" } },
+    }[fk] || { title: fk, y: { format: f2 } };
+
+    const titleEl = $("title-p2-mech");
+    if (titleEl) titleEl.textContent = `同骨干 4 路机制消融 · ${mCfg.title}`;
+
+    const arms = p2.same_backbone_ablation.arms.filter((a) => a && typeof a === "object");
+    const armColors = {
+      "Model-M__native_i2v": "var(--c-m)",
+      "Model-M__stabilized": "var(--c-mc2)",
+      "MG35__native_i2v": "var(--c-mg35)",
+    };
+    const seedSub = isNum(p2.target_seed) ? `seed=${p2.target_seed}` : "单种子配对";
+    const series = arms.map((a) => {
+      const col = armColors[a.key] || (a.model === "LL2" ? "var(--c-ll2)" : mMeta(a.model).color);
+      const sc = a.scopes && a.scopes[fk] ? ` (${a.scopes[fk]})` : "";
+      return {
+        name: `${armLabel(a.model, a.regime, p2)}${sc}`,
+        color: col,
+        values: [a.metrics ? a.metrics[fk] : null],
+        counts: [a.counts ? a.counts[fk] : null],
+      };
+    });
+    let ySpec = mCfg.y;
+    if (fk === "revisit_nmr") {
+      const vals = series.map((s) => ciVal(s.values[0])).filter(isNum);
+      if (vals.some((v) => v < 0 || v > 1)) ySpec = { format: f2 };
+    }
+    C.groupedBar(elMech, {
+      height: 240,
+      categories: [{ label: mCfg.title, sub: seedSub }],
+      series,
+      showCI: state.showCI,
+      y: ySpec,
+      catLabel: "消融指标",
+      emptyText: `当前指标（${mCfg.title}）尚无 Phase-2 实测数据`,
+      aria: "Phase-2 同骨干 4 路机制消融",
+    });
+  }
+
+  function renderPhase2Frustum() {
+    const p2 = D.phase2;
+    const elFr = $("chart-p2-frustum");
+    if (!elFr) return;
+    if (!p2 || typeof p2 !== "object") {
+      C.groupedBar(elFr, { categories: [], series: [], emptyText: "未提供 Phase-2 数据" });
+      return;
+    }
+    const hP2 = p2Horizon(p2);
+    if (hP2 === null) {
+      C.groupedBar(elFr, { categories: [], series: [], emptyText: "缺少有效时域 horizon_s，暂不绘制视锥消融柱图" });
+      return;
+    }
+    const tks = horizonTicks(hP2);
+    const frArms = (p2.frustum_memory_ablation && Array.isArray(p2.frustum_memory_ablation.arms))
+      ? p2.frustum_memory_ablation.arms.filter((a) => a && typeof a === "object")
+      : [];
+    const frSeries = frArms.map((a) => ({
+      name: a.model === "Model-L-Mem"
+        ? `${mMeta("Model-L-Mem").short} (Memory ON)`
+        : a.model === "Model-L"
+        ? `${mMeta("Model-L").short} (Memory OFF)`
+        : armLabel(a.model, a.regime, p2),
+      color: mMeta(a.model).color,
+      values: [a.metrics ? a.metrics.rmst_causal_s : null, a.metrics ? a.metrics.qast_healthy_motion_s : null],
+      counts: [a.counts ? a.counts.rmst_causal_s : null, a.counts ? a.counts.qast_healthy_motion_s : null],
+    }));
+    C.groupedBar(elFr, {
+      height: 240,
+      categories: [
+        { label: `RMST_${Math.round(hP2)} (s)`, sub: "因果幸存" },
+        { label: "QAST-HealthyMotion (s)", sub: "健康运动幸存" },
+      ],
+      series: frSeries,
+      showCI: state.showCI,
+      y: { min: 0, max: hP2, ticks: tks, format: (v) => f1(v) + " s" },
+      catLabel: "大尺度视锥消融指标",
+      emptyText: `等待 ${mMeta("Model-L").short} vs ${mMeta("Model-L-Mem").short} 配对视锥消融数据`,
+      aria: "大尺度显式视锥记忆消融",
+    });
+
+    const notesBox = $("p2-ablation-notes");
+    if (notesBox) {
+      notesBox.textContent = "";
+      const pills = [];
+      for (const a of frArms) {
+        if (a.metrics && isNum(ciVal(a.metrics.revisit_nmr))) {
+          pills.push(`${mMeta(a.model).short} D2 Revisit-NMR: ${f3(ciVal(a.metrics.revisit_nmr))}`);
+        }
+        if (a.metrics && isNum(ciVal(a.metrics.audc_d_clipt_itt))) {
+          pills.push(`${mMeta(a.model).short} ΔCLIP-T: ${signed(ciVal(a.metrics.audc_d_clipt_itt), f3)}`);
+        }
+      }
+      if (p2.same_backbone_ablation && p2.same_backbone_ablation.ll2_matched_control) {
+        pills.push(`${mMeta("LL2").short} 配对主对照: ${remapText(p2.same_backbone_ablation.ll2_matched_control)}`);
+      }
+      for (const txt of pills) {
+        const sp = document.createElement("span");
+        sp.className = "qc-pill";
+        sp.textContent = txt;
+        notesBox.appendChild(sp);
+      }
+    }
+  }
+
+  function renderPhase2Family() {
+    const p2 = D.phase2;
+    const fChart = $("chart-p2-family");
+    const tb = $("table-p2-family");
+    if (!p2 || !p2.family_p2_holm) {
+      if (fChart) C.forestPlot(fChart, { rows: [], emptyText: "Phase-2 Family P2 未启用" });
+      return;
+    }
+    const fp2 = p2.family_p2_holm;
+    const allTests = Array.isArray(fp2.tests) ? fp2.tests.filter((r) => r && typeof r === "object") : [];
+    const mPre = isNum(fp2.family_size_prereg) ? fp2.family_size_prereg : allTests.length;
+    const mInfo = p2Modality(p2);
+
+    const subEl = $("p2-family-sub");
+    if (subEl) {
+      const mWarn = allTests.length !== mPre ? `（注：当前含 ${allTests.length} 项 / 预注册 M=${mPre}）` : `（预注册 M = ${mPre}）`;
+      subEl.textContent = `上方森林图仅绘制同量纲时间类终点（秒）；下方全量表采用五态显著性判定（显著 / 不显著 / 效能不足仅描述 / 退化或常量 / 待补数据）${mWarn}，严禁以数据状态替代显著性结论。`;
+    }
+
+    // P0-A exact fail-closed gate: gates LL2 rows on unknown, conflict, OR t2v vs any non-T2V counterpart (incl. stabilized / missing)!
+    const isT2VArm = (m, reg) => m === "Model-S-T2V" || reg === "native_t2v";
+    const rowModalityGate = (r) => {
+      const ra = String(r.regime_a || "");
+      const rb = String(r.regime_b || "");
+      if (r.cross_modality === true) return "cross";
+      if ((ra === "native_t2v" && rb && rb !== "native_t2v") || (rb === "native_t2v" && ra && ra !== "native_t2v")) return "cross";
+      const hasLL2 = r.model_a === "LL2" || r.model_b === "LL2" || /(^|[^\w-])LL2(?![\w-])/.test(String(r.contrast || ""));
+      if (hasLL2) {
+        if (mInfo.conflict) return "conflict";
+        if (mInfo.mode === "unknown") return "unknown";
+        if (mInfo.mode === "t2v") {
+          const other = r.model_a === "LL2" ? [r.model_b, rb] : [r.model_a, ra];
+          if (!isT2VArm(other[0], other[1])) return "cross";
+        }
+      }
+      return null;
+    };
+
+    const tf = state.p2TrackFilter || "all";
+    let rows = allTests;
+    if (tf === "sig") rows = allTests.filter((r) => computeVerdict(Object.assign({}, r, { modality_gate: rowModalityGate(r) }), mPre).sig);
+    else if (tf === "P2-1" || tf === "P2-2" || tf === "P2-3") rows = allTests.filter((r) => String(r.track || "") === tf);
+
+    const unitShort = (r) => {
+      const u = r.unit || (isSecondsEndpoint(r) ? "s" : "");
+      if (u === "s") return "s";
+      if (u === "nmr") return "NMR";
+      if (u === "delta_clip_t") return "ΔCLIP-T";
+      if (u === "swd") return "SWD";
+      return u || "–";
+    };
+
+    const forestRows = rows
+      .filter((r) => r.status === "ok" && isNum(r.diff) && isSecondsEndpoint(r))
+      .map((r) => {
+        const mg = rowModalityGate(r);
+        const vd = computeVerdict(Object.assign({}, r, { modality_gate: mg }), mPre);
+        const tid = r.test_id || r.id || "P2";
+        const nTag = isNum(r.n_paired) ? `n=${r.n_paired}${vd.underpowered ? " (效能不足仅描述)" : ""}` : "缺 n";
+        const mgTxt = mg === "unknown" ? "模态未知" : mg === "conflict" ? "模态冲突" : mg === "cross" ? "跨模态警告" : "";
+        return {
+          label: `${tid} · ${remapText(r.label || r.endpoint)}`,
+          sublabel: [remapText(r.contrast), nTag, mgTxt].filter(Boolean).join(" · "),
+          diff: r.diff,
+          lo: Array.isArray(r.ci95) ? r.ci95[0] : null,
+          hi: Array.isArray(r.ci95) ? r.ci95[1] : null,
+          p: vd.pv.p,
+          pLabel: vd.pv.kind === "p_Holm" ? `p_Holm (M=${mPre})` : vd.pv.kind,
+          pShort: vd.pv.short,
+          adjusted: vd.pv.adjusted && !vd.underpowered && !mg,
+          sig: vd.sig,
+          color: vd.sig ? "var(--c-ok)" : "var(--ink-3)",
+          note: r.domain_scope ? `范围: ${r.domain_scope}` : "",
+        };
+      });
+
+    if (fChart) {
+      C.forestPlot(fChart, {
+        rows: forestRows,
+        xLabel: "Family P2 时间类终点（秒）配对场景差值 Δ (s)（虚线 = 0）",
+        emptyText: "当前筛选下暂无已完成的时间类（秒）配对效应量",
+        aria: "Family P2 确认性配对效应森林图",
+      });
+    }
+
+    if (tb) {
+      tb.innerHTML = `<thead><tr>
+        <th>ID / 检验终点</th><th>配对对比与范围</th><th class="num">n 对</th>
+        <th class="num">均值 A / B</th><th class="num">配对 Δ (95% BCa CI)</th><th>量纲</th>
+        <th class="num">p<sub>perm</sub></th><th class="num">主检验 p 值</th><th>显著性结论</th>
+      </tr></thead><tbody></tbody>`;
+      const body = tb.querySelector("tbody");
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center;padding:14px">当前筛选下无 Family P2 检验项</td></tr>`;
+      } else {
+        for (const r of rows) {
+          const mg = rowModalityGate(r);
+          const vd = computeVerdict(Object.assign({}, r, { modality_gate: mg }), mPre);
+          const ci = !vd.isMiss && Array.isArray(r.ci95) && isNum(r.ci95[0]) && isNum(r.ci95[1])
+            ? `[${f3(r.ci95[0])}, ${f3(r.ci95[1])}]`
+            : "";
+          const scopeTag = r.domain_scope ? ` <span class="tag neutral">${esc(r.domain_scope)}</span>` : "";
+          const fbTag = r.is_fallback ? ` <span class="tag warn">替代指标</span>` : "";
+          const mgTag = mg === "unknown"
+            ? ' <span class="tag warn">模态未知</span>'
+            : mg === "conflict"
+            ? ' <span class="tag warn">模态冲突</span>'
+            : mg === "cross"
+            ? ' <span class="tag warn">跨模态警告</span>'
+            : "";
+          const abStr = isNum(r.mean_a) && isNum(r.mean_b) ? `${f2(r.mean_a)} / ${f2(r.mean_b)}` : "–";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${esc(r.test_id || r.id || "–")}</strong> · ${esc(remapText(r.label || r.endpoint))}${scopeTag}${fbTag}${mgTag}</td>
+            <td>${esc(remapText(r.contrast || "–"))}</td>
+            <td class="num">${esc(r.n_paired ?? "–")}</td>
+            <td class="num">${esc(abStr)}</td>
+            <td class="num">${vd.isMiss ? "–" : esc(signed(r.diff, f3))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+            <td class="small muted">${esc(unitShort(r))}</td>
+            <td class="num">${esc(fp(r.p_perm))}</td>
+            <td class="num"><strong>${esc(fp(vd.pv.p))}</strong> <span class="small muted">${esc(vd.pv.short)}</span></td>
+            <td>${vd.badgeHtml}</td>`;
+          body.appendChild(tr);
+        }
+      }
+    }
+
+    // Exploratory cross-modality / secondary reference table
+    const ecWrap = $("p2-expl-cross-wrap");
+    const ecTb = $("table-p2-exploratory-cross");
+    const ecRows = Array.isArray(fp2.exploratory_cross_modality) ? fp2.exploratory_cross_modality.filter((r) => r && typeof r === "object") : [];
+    if (ecWrap && ecTb) {
+      if (!ecRows.length) {
+        ecWrap.classList.add("is-hidden");
+      } else {
+        ecWrap.classList.remove("is-hidden");
+        ecTb.innerHTML = `<thead><tr><th>探索性参考对比</th><th>终点</th><th class="num">n 对</th><th class="num">均值 A / B</th><th class="num">Δ (95% CI)</th><th class="num">p<sub>perm</sub> (未校正)</th><th>口径标注</th></tr></thead><tbody></tbody>`;
+        const b = ecTb.querySelector("tbody");
+        for (const r of ecRows) {
+          const ci = Array.isArray(r.ci95) && isNum(r.ci95[0]) && isNum(r.ci95[1]) ? `[${f2(r.ci95[0])}, ${f2(r.ci95[1])}]` : "";
+          const badge = r.exploratory_cross_modality === true
+            ? '<span class="tag warn">跨模态探索性 · 非主族</span>'
+            : '<span class="tag neutral">探索性次级参考 · 非主族</span>';
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${esc(remapText(r.contrast || "–"))}</strong>${r.note ? `<div class="small muted">${esc(remapText(r.note))}</div>` : ""}</td>
+            <td><code>${esc(r.endpoint || "–")}</code></td>
+            <td class="num">${esc(r.n_paired ?? "–")}</td>
+            <td class="num">${isNum(r.mean_a) && isNum(r.mean_b) ? `${esc(f2(r.mean_a))} / ${esc(f2(r.mean_b))}` : "–"}</td>
+            <td class="num">${esc(signed(r.diff, f2))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+            <td class="num">${esc(fp(r.p_perm))}</td>
+            <td>${badge}</td>`;
+          b.appendChild(tr);
+        }
+      }
+    }
+
+    // Jointly-alive Principal-Stratum table (routed strictly via unified computeVerdict + resolvePVal!)
+    const jaWrap = $("p2-ja-wrap");
+    const jaTb = $("table-p2-ja");
+    const jaRows = Array.isArray(p2.jointly_alive_principal_stratum) ? p2.jointly_alive_principal_stratum.filter((r) => r && typeof r === "object") : [];
+    if (jaWrap && jaTb) {
+      if (!jaRows.length) {
+        jaWrap.classList.add("is-hidden");
+      } else {
+        jaWrap.classList.remove("is-hidden");
+        jaTb.innerHTML = `<thead><tr><th>轨 / 崩溃前终点</th><th>配对对比</th><th class="num">n 对</th><th class="num">中位联合窗</th><th class="num">Δ (95% CI)</th><th class="num">p<sub>perm</sub></th><th class="num">主检验 p 值</th><th>p 口径</th><th>结论</th></tr></thead><tbody></tbody>`;
+        const b = jaTb.querySelector("tbody");
+        for (const r of jaRows) {
+          const vd = computeVerdict(r, r.family_size || jaRows.length || 1);
+          const ci = !vd.isMiss && Array.isArray(r.ci95) && isNum(r.ci95[0]) && isNum(r.ci95[1]) ? `[${f3(r.ci95[0])}, ${f3(r.ci95[1])}]` : "";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${esc(r.track || "JA")}</strong> · ${esc(remapText(r.label || r.endpoint || "–"))}</td>
+            <td>${esc(remapText(r.contrast || "–"))}</td>
+            <td class="num">${esc(r.n_paired ?? "–")}</td>
+            <td class="num">${isNum(r.median_joint_window_s) ? `${esc(f1(r.median_joint_window_s))} s` : "–"}</td>
+            <td class="num">${vd.isMiss ? "–" : esc(signed(r.diff, f3))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+            <td class="num">${esc(fp(r.p_perm))}</td>
+            <td class="num"><strong>${esc(fp(vd.pv.p))}</strong></td>
+            <td class="small muted">${esc(vd.pv.kind)}</td>
+            <td>${vd.badgeHtml}</td>`;
+          b.appendChild(tr);
+        }
+      }
+    }
+  }
+
+  function renderPhase2D2Memory() {
+    const p2 = D.phase2;
+    const nmrEl = $("chart-p2-d2-nmr");
+    if (!p2 || typeof p2 !== "object") {
+      if (nmrEl) C.groupedBar(nmrEl, { categories: [], series: [], emptyText: "未提供 Phase-2 数据" });
+      return;
+    }
+    const d2m = p2.d2_revisit_and_memory || {};
+    const traceBox = $("p2-mem-trace-pills");
+    if (traceBox) {
+      const ate = d2m.d2_mg35_vs_model_m_pose_ate;
+      const atePill = ate && isNum(ate.diff)
+        ? `<span class="qc-pill">D2 相机姿态 ATE (${esc(armLabel("MG35", "native_i2v", p2))} − ${esc(armLabel("Model-M", "native_i2v", p2))}): <strong>${esc(signed(ate.diff, f3))}</strong> (尺度对齐 ATE, n=${esc(ate.n_paired ?? "–")}, p<sub>perm</sub>=${esc(fp(ate.p_perm))})</span>`
+        : "";
+      traceBox.innerHTML = `
+        <span class="qc-pill">已加载 <code>.memory.json</code> 轨迹: <strong>${esc(d2m.n_memory_traces_loaded ?? "–")}</strong></span>
+        <span class="qc-pill">全基准配对场景: <strong>${esc(d2m.n_matched_trace_scenes ?? "–")}</strong></span>
+        <span class="qc-pill">D2 回访配对场景: <strong>${esc(d2m.n_matched_d2_trace_scenes ?? "–")}</strong></span>
+        ${atePill}`;
+    }
+
+    const d2Sums = (d2m.d2_model_summaries && typeof d2m.d2_model_summaries === "object") ? d2m.d2_model_summaries : {};
+    const d2Priority = ["Model-L-Mem", "Model-L", "MG35", "LL2", "Model-M", "Model-S", "Model-S-T2V"];
+    const d2Models = d2Priority.filter((m) => d2Sums[m] && typeof d2Sums[m] === "object")
+      .concat(Object.keys(d2Sums).filter((m) => !d2Priority.includes(m) && d2Sums[m] && typeof d2Sums[m] === "object"));
+    const nmrVals = d2Models.map((m) => ciVal(d2Sums[m].nmr_ci3)).filter(isNum);
+    const nmrY = nmrVals.some((v) => v < 0 || v > 1) ? { format: f2 } : { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: f2 };
+    const seedSub = isNum(p2.target_seed) ? `seed=${p2.target_seed}` : "单种子配对";
+    C.groupedBar(nmrEl, {
+      height: 230,
+      categories: [{ label: "D2 3D 闭环回访场景 (Revisit-NMR ↑)", sub: seedSub }],
+      series: d2Models.map((m) => ({
+        name: armLabel(m, "", p2),
+        color: mMeta(m).color,
+        values: [d2Sums[m].nmr_ci3],
+        counts: [d2Sums[m].n_scenes],
+      })),
+      showCI: state.showCI,
+      y: nmrY,
+      catLabel: "D2 回访记忆",
+      emptyText: "等待 D2 闭环回访场景 Revisit-NMR 汇总数据",
+      aria: "Phase-2 D2 Revisit-NMR 跨模型对比",
+    });
+
+    const d2Tb = $("table-p2-d2-corr");
+    if (d2Tb) {
+      const corrs = Array.isArray(d2m.correlations) ? d2m.correlations.filter((c) => c && typeof c === "object") : [];
+      if (!corrs.length) {
+        d2Tb.innerHTML = `<tbody><tr><td class="muted" style="text-align:center;padding:14px">等待 .memory.json 显式记忆检索轨迹与剂量-效应分析</td></tr></tbody>`;
+      } else {
+        d2Tb.innerHTML = `<thead><tr><th>.memory.json 检索特征 vs 逐场景记忆收益</th><th>范围</th><th class="num">n 场景</th><th class="num">Spearman ρ (95% CI)</th><th class="num">p<sub>perm</sub> (未校正)</th><th class="num">Pearson r (p)</th><th>状态与解读</th></tr></thead><tbody></tbody>`;
+        const b = d2Tb.querySelector("tbody");
+        for (const c of corrs) {
+          const isConst = c.status === "insufficient_data_or_constant" || c.status !== "ok" || !isNum(c.spearman_rho);
+          const ci = !isConst && Array.isArray(c.spearman_ci95) && isNum(c.spearman_ci95[0]) && isNum(c.spearman_ci95[1])
+            ? `[${f2(c.spearman_ci95[0])}, ${f2(c.spearman_ci95[1])}]`
+            : "";
+          let stHtml;
+          if (c.status === "awaiting_data") {
+            stHtml = '<span class="tag neutral">待补数据</span>';
+          } else if (isConst) {
+            stHtml = '<span class="tag neutral">样本不足或特征常量</span>';
+          } else if (!isNum(c.n) || c.n < 6 || c.descriptive_only || c.underpowered) {
+            stHtml = `<span class="tag warn">n=${esc(c.n ?? "–")} 效能不足 仅描述性</span>`;
+          } else if (isNum(c.spearman_p_perm) && c.spearman_p_perm < 0.05) {
+            stHtml = '<span class="tag warn">名义 p&lt;0.05 (未校正)</span>';
+          } else {
+            stHtml = '<span class="tag ns">n.s. (未校正)</span>';
+          }
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${esc(remapText(c.label || c.key || "–"))}</strong></td>
+            <td><span class="tag neutral">${esc(c.scope || "all")}</span></td>
+            <td class="num">${esc(c.n ?? "–")}</td>
+            <td class="num">${isConst ? "–" : `<strong>${esc(signed(c.spearman_rho, f3))}</strong>`}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+            <td class="num">${isConst ? "–" : esc(fp(c.spearman_p_perm))}</td>
+            <td class="num">${isConst || !isNum(c.pearson_r) ? "–" : `${esc(signed(c.pearson_r, f3))} (${esc(fp(c.pearson_p))})`}</td>
+            <td>${stHtml}</td>`;
+          b.appendChild(tr);
+        }
+      }
+    }
+  }
+
+  function renderPhase2Exp3() {
+    const p2 = D.phase2;
+    const e3El = $("chart-p2-exp3");
+    if (!p2 || typeof p2 !== "object") {
+      if (e3El) C.groupedBar(e3El, { categories: [], series: [], emptyText: "未提供 Phase-2 数据" });
+      return;
+    }
+    const hP2 = p2Horizon(p2);
+    const tks = horizonTicks(hP2);
+    const e3 = p2.exp3_stationary || {};
+    const e3Sums = (e3.model_summaries && typeof e3.model_summaries === "object") ? e3.model_summaries : {};
+    const e3Priority = ["Model-L-Mem", "Model-L", "MG35", "LL2", "Model-M-C2", "Model-M", "Model-S", "Model-S-T2V"];
+    const e3Models = e3Priority.filter((m) => e3Sums[m] && typeof e3Sums[m] === "object")
+      .concat(Object.keys(e3Sums).filter((m) => !e3Priority.includes(m) && e3Sums[m] && typeof e3Sums[m] === "object"));
+    if (hP2 === null) {
+      C.groupedBar(e3El, { categories: [], series: [], emptyText: "缺少有效时域 horizon_s，暂不绘制 Exp 3 固定时域柱图" });
+    } else {
+      C.groupedBar(e3El, {
+        height: 230,
+        categories: [{ label: `Exp 3 静止相机 (c2w=I) RMST_${Math.round(hP2)} (s)`, sub: "冻结豁免 · 仅测像素坍塌" }],
+        series: e3Models.map((m) => ({
+          name: armLabel(m, "stationary", p2),
+          color: mMeta(m).color,
+          values: [e3Sums[m].rmst_ci3],
+          counts: [e3Sums[m].n_scenes],
+        })),
+        showCI: state.showCI,
+        y: { min: 0, max: hP2, ticks: tks, format: (v) => f1(v) + " s" },
+        catLabel: "Exp 3 静止相机",
+        emptyText: "等待 Exp 3 静止相机 (c2w=I) 汇总数据",
+        aria: "Exp 3 静止相机 RMST 对比",
+      });
+    }
+
+    const fmBox = $("p2-exp3-failmodes");
+    if (fmBox) {
+      fmBox.textContent = "";
+      for (const m of e3Models) {
+        const s = e3Sums[m];
+        const fc = document.createElement("div");
+        fc.className = "fail-card";
+        const nSc = isNum(s.n_scenes) ? s.n_scenes : null;
+        const cRate = isNum(s.collapse_rate) ? pct(s.collapse_rate) : "–";
+        let cCls = "neutral";
+        let cLbl = `像素坍塌 ${s.collapsed ?? "–"}/${nSc ?? "–"} (${cRate})`;
+        if (!isNum(s.collapse_rate) || nSc === null) {
+          cCls = "neutral";
+        } else if (s.collapse_rate >= 0.4) {
+          cCls = "fail";
+        } else if (nSc < 6) {
+          cCls = "neutral";
+          cLbl = `小样本 (n=${nSc}) · 坍塌 ${s.collapsed ?? "–"}/${nSc}`;
+        } else if (s.collapse_rate === 0) {
+          cCls = "ok";
+          cLbl = s.freeze_exempt_all ? `像素零坍塌 0/${nSc} (冻结豁免)` : `像素零坍塌 0/${nSc}`;
+        } else {
+          cCls = "warn";
+        }
+        const modes = Object.entries(s.fail_mode_counts || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `<span class="tag ${k === "none" ? "neutral" : "warn"}">${esc(k)}: ${esc(v)}</span>`)
+          .join("");
+        const frzBadge = s.freeze_exempt_all === true ? '<span class="tag neutral">静止冻结豁免</span>' : "";
+        fc.innerHTML = `<div class="fc-head"><span><span class="key" style="--k:${mMeta(m).color};margin-right:6px"></span>${esc(armLabel(m, "stationary", p2))}</span><span class="tag ${cCls}">${esc(cLbl)}</span></div>
+          <div class="fc-modes">${frzBadge}${modes || '<span class="tag neutral">无失败模式计数</span>'}</div>`;
+        fmBox.appendChild(fc);
+      }
+    }
+
+    const e3Tb = $("table-p2-exp3-contrasts");
+    if (e3Tb) {
+      const cList = Array.isArray(e3.contrasts) ? e3.contrasts.filter((c) => c && typeof c === "object") : [];
+      if (!cList.length) {
+        e3Tb.innerHTML = `<tbody><tr><td class="muted" style="text-align:center;padding:14px">等待 Exp 3 静止相机配对检验（McNemar + 配对 ΔRMST）</td></tr></tbody>`;
+      } else {
+        e3Tb.innerHTML = `<thead><tr><th>Exp 3 静止相机配对对比</th><th class="num">n 对</th><th class="num">坍塌率 A / B</th><th class="num">不协和 (A独/B独)</th><th class="num">精确 p<sub>McNemar</sub> (探索 Holm)</th><th class="num">ΔRMST (95% CI)</th><th class="num">RMST p<sub>perm</sub> (探索 Holm)</th></tr></thead><tbody></tbody>`;
+        const b = e3Tb.querySelector("tbody");
+        for (const c of cList) {
+          const ci = Array.isArray(c.rmst_ci95) && isNum(c.rmst_ci95[0]) && isNum(c.rmst_ci95[1]) ? `[${f1(c.rmst_ci95[0])}, ${f1(c.rmst_ci95[1])}]` : "";
+          const cmTag = c.cross_modality_warning ? ' <span class="tag warn">跨模态探索</span>' : "";
+          const upTag = !isNum(c.n_paired) || c.n_paired < 6 || c.underpowered || c.descriptive_only ? ' <span class="tag warn">效能不足</span>' : "";
+          const noteHtml = c.p_holm_scope_note ? `<div class="small muted">${esc(remapText(c.p_holm_scope_note))}</div>` : "";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${esc(remapText(c.title || "–"))}</strong>${cmTag}${upTag}${noteHtml}</td>
+            <td class="num">${esc(c.n_paired ?? "–")}</td>
+            <td class="num">${esc(pct(c.rate_a))} / ${esc(pct(c.rate_b))}</td>
+            <td class="num">${esc(c.n_a_only_coll ?? "–")} / ${esc(c.n_b_only_coll ?? "–")}</td>
+            <td class="num">${esc(fp(c.p_mcnemar))} <span class="muted">(${esc(fp(c.mcnemar_p_holm_exp3_exploratory))})</span></td>
+            <td class="num">${isNum(c.rmst_diff) ? esc(signed(c.rmst_diff, f1)) + " s" : "–"}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+            <td class="num">${esc(fp(c.rmst_p_perm))} <span class="muted">(${esc(fp(c.rmst_p_holm_exp3_exploratory))})</span></td>`;
+          b.appendChild(tr);
+        }
+      }
+    }
+  }
+
+  function renderPhase2R11() {
+    const p2 = D.phase2;
+    if (!p2 || typeof p2 !== "object") return;
+    const r11 = p2.r11_sensitivity || {};
+    const r11Notes = $("p2-r11-gate-notes");
+    const r11Within = $("table-p2-r11-within");
+    const r11Cross = $("table-p2-r11-cross");
+    const r11Models = (r11.models && typeof r11.models === "object") ? r11.models : {};
+    const r11Keys = Object.keys(r11Models).filter((mk) => r11Models[mk] && typeof r11Models[mk] === "object");
+
+    if (r11Notes) {
+      r11Notes.textContent = "";
+      if (!r11Keys.length) {
+        r11Notes.innerHTML = `<div class="r11-note">等待 R11 480p@16fps 降采样带宽敏感性核验数据（状态：<code>${esc(r11.status || "awaiting_r11_eval")}</code>）</div>`;
+      } else {
+        for (const mk of r11Keys) {
+          const mb = r11Models[mk];
+          const rows = Array.isArray(mb.rows) ? mb.rows.filter((x) => x && typeof x === "object") : [];
+          const states = rows.map((rr) => ({ metric: rr.metric || rr.label || "metric", st: r11State(rr).state }));
+          const sensMetrics = states.filter((x) => x.st === "sensitive").map((x) => x.metric);
+          const unEvalCount = states.filter((x) => x.st === "not_evaluated").length;
+          const nRuns = isNum(mb.n_paired_runs) ? mb.n_paired_runs : null;
+
+          let gateMsg;
+          let isWarn = false;
+          if (!rows.length || nRuns === null || nRuns < 2 || mb.status === "no_native_matches") {
+            gateMsg = `未完成模型内 R11 带宽配对核验（状态：${mb.status || "待测"}）`;
+          } else if (sensMetrics.length) {
+            isWarn = true;
+            gateMsg = `检测到带宽敏感指标（|相对偏移|>5% 或排序 ρ<0.95）：${sensMetrics.join(", ")}；跨模型比较须并列汇报匹配分辨率结果。`;
+          } else if (unEvalCount > 0) {
+            gateMsg = `已测 ${rows.length - unEvalCount}/${rows.length} 项满足 R11 门控，另有 ${unEvalCount} 项因缺少排序 ρ 或样本不足未充分核验。`;
+          } else {
+            gateMsg = `全部 ${rows.length} 项已测指标满足 R11 带宽门控（|相对偏移|≤5% 且排序 ρ≥0.95）。`;
+          }
+          const div = document.createElement("div");
+          div.className = "r11-note" + (isWarn ? " warn" : "");
+          div.innerHTML = `<strong>${esc(armLabel(mk, "", p2))}</strong>（原生 <code>${esc(mb.native_spec || "–")}</code> vs 降采样 <code>${esc(mb.match_spec || "–")}</code>，配对 n=${esc(nRuns ?? "–")}）— ${esc(gateMsg)}`;
+          r11Notes.appendChild(div);
+        }
+      }
+    }
+
+    if (r11Within) {
+      const allWithin = [];
+      for (const mk of r11Keys) {
+        for (const rr of (Array.isArray(r11Models[mk].rows) ? r11Models[mk].rows : [])) {
+          if (rr && typeof rr === "object") allWithin.push({ model: mk, row: rr });
+        }
+      }
+      if (!allWithin.length) {
+        r11Within.innerHTML = `<tbody><tr><td class="muted" style="text-align:center;padding:12px">等待 R11 模型内原生 vs 降采样配对表</td></tr></tbody>`;
+      } else {
+        r11Within.innerHTML = `<thead><tr><th>模型</th><th>指标与 R11 判定</th><th class="num">n 对</th><th class="num">原生均值</th><th class="num">降采样均值</th><th class="num">Δ (原生 − 降采样, 95% CI)</th><th class="num">相对偏移</th><th class="num">排序 ρ</th><th class="num">p<sub>perm</sub> (未校正)</th></tr></thead><tbody></tbody>`;
+        const b = r11Within.querySelector("tbody");
+        for (const { model, row } of allWithin) {
+          const ci = Array.isArray(row.ci95) && isNum(row.ci95[0]) && isNum(row.ci95[1]) ? `[${f3(row.ci95[0])}, ${f3(row.ci95[1])}]` : "";
+          const relPct = isNum(row.rel_shift_frac) ? `${(row.rel_shift_frac * 100).toFixed(1)}%` : "–";
+          const rSt = r11State(row);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><span class="key" style="--k:${mMeta(model).color};margin-right:6px"></span><strong>${esc(armLabel(model, "", p2))}</strong></td>
+            <td>${esc(remapText(row.label || row.metric || "–"))} ${rSt.tagHtml}</td>
+            <td class="num">${esc(row.n_paired ?? "–")}</td>
+            <td class="num">${esc(f3(row.native_mean))}</td>
+            <td class="num">${esc(f3(row.downsampled_mean))}</td>
+            <td class="num">${esc(signed(row.delta_native_minus_ds, f3))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+            <td class="num">${esc(relPct)}</td>
+            <td class="num">${esc(f3(row.rank_spearman_rho))}</td>
+            <td class="num">${esc(fp(row.p_perm))}</td>`;
+          b.appendChild(tr);
+        }
+      }
+    }
+
+    if (r11Cross) {
+      const cRows = Array.isArray(r11.cross_model_matched_480p) ? r11.cross_model_matched_480p.filter((x) => x && typeof x === "object") : [];
+      if (!cRows.length) {
+        r11Cross.innerHTML = `<tbody><tr><td class="muted" style="text-align:center;padding:12px">等待 R11 匹配 480p@16fps 跨模型验证对比</td></tr></tbody>`;
+      } else {
+        r11Cross.innerHTML = `<thead><tr><th>匹配 480p@16fps 跨模型对比</th><th>指标</th><th class="num">n 对</th><th class="num">均值 A / B</th><th class="num">Δ (95% CI)</th><th class="num">p<sub>perm</sub> (未校正)</th><th>口径</th></tr></thead><tbody></tbody>`;
+        const b = r11Cross.querySelector("tbody");
+        for (const cm of cRows) {
+          for (const mm of (Array.isArray(cm.metrics) ? cm.metrics : [])) {
+            if (!mm || typeof mm !== "object") continue;
+            const ci = Array.isArray(mm.ci95) && isNum(mm.ci95[0]) && isNum(mm.ci95[1]) ? `[${f3(mm.ci95[0])}, ${f3(mm.ci95[1])}]` : "";
+            const nVal = mm.n_paired ?? cm.n_paired_scenes ?? null;
+            const tag = cm.cross_modality_warning
+              ? '<span class="tag warn">跨模态探索</span>'
+              : (!isNum(nVal) || nVal < 6 || mm.underpowered || mm.descriptive_only
+                ? '<span class="tag warn">效能不足 仅描述性</span>'
+                : '<span class="tag neutral">480p 匹配核验</span>');
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td><strong>${esc(remapText(cm.contrast || "–"))}</strong></td>
+              <td>${esc(remapText(mm.label || mm.metric || "–"))}</td>
+              <td class="num">${esc(nVal ?? "–")}</td>
+              <td class="num">${isNum(mm.mean_a) && isNum(mm.mean_b) ? `${esc(f3(mm.mean_a))} / ${esc(f3(mm.mean_b))}` : "–"}</td>
+              <td class="num">${esc(signed(mm.diff, f3))}${ci ? ` <span class="muted">${esc(ci)}</span>` : ""}</td>
+              <td class="num">${esc(fp(mm.p_perm))}</td>
+              <td>${tag}</td>`;
+            b.appendChild(tr);
+          }
+        }
+      }
+    }
+  }
+
+  function renderPhase2Exp4() {
+    const p2 = D.phase2;
+    const e4Wrap = $("p2-exp4-wrap");
+    const e4Tb = $("table-p2-exp4-ops");
+    if (!p2 || !e4Wrap || !e4Tb) return;
+    const e4 = p2.exp4_memory_operators || {};
+    if (e4.status !== "ok" || !e4.operators || !Object.keys(e4.operators).length) {
+      e4Wrap.classList.add("is-hidden");
+      return;
+    }
+    e4Wrap.classList.remove("is-hidden");
+    const e4Sub = $("p2-exp4-sub");
+    if (e4Sub) {
+      e4Sub.textContent = `核验 ${mMeta("Model-L-Mem").short} (Memory-ON) 相对 ${mMeta("Model-L").short} (Memory-OFF) 是否降低阻尼增益 λ 与混沌李雅普诺夫指数 Λ₁（配对 n=${e4.n_paired_scenes ?? "–"}${e4.descriptive_only ? "，描述性方向检查" : ""}）。`;
+    }
+    e4Tb.innerHTML = `<thead><tr><th>动力学算子</th><th class="num">n 对</th><th class="num">Memory-ON 均值</th><th class="num">Memory-OFF 均值</th><th class="num">Δ (ON − OFF)</th><th class="num">下降比例 (n_reduced / n)</th></tr></thead><tbody></tbody>`;
+    const b = e4Tb.querySelector("tbody");
+    for (const [k, v] of Object.entries(e4.operators)) {
+      if (!v || typeof v !== "object") continue;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><strong><code>${esc(k)}</code></strong></td>
+        <td class="num">${esc(v.n_paired ?? "–")}</td>
+        <td class="num">${esc(f3(v.mem_on_mean))}</td>
+        <td class="num">${esc(f3(v.mem_off_mean))}</td>
+        <td class="num"><strong>${esc(signed(v.delta_on_minus_off, f3))}</strong></td>
+        <td class="num">${esc(v.n_reduced ?? "–")} / ${esc(v.n_paired ?? "–")}</td>`;
+      b.appendChild(tr);
+    }
+  }
+
+  function initPhase2Explorer() {
+    const p2 = D.phase2;
+    const card = $("p2-explorer-card");
+    if (!card) return;
+    const strips = p2 && Array.isArray(p2.strips) ? p2.strips.filter((s) => s && typeof s === "object") : [];
+    if (!strips.length) {
+      card.classList.add("is-hidden");
+      return;
+    }
+    card.classList.remove("is-hidden");
+
+    const domSel = $("p2-exp-domain");
+    const scSel = $("p2-exp-scene");
+    const regSel = $("p2-exp-regime");
+    const hP2 = p2Horizon(p2);
+    const modelPriority = ["Model-L-Mem", "Model-L", "MG35", "LL2", "Model-M-C2", "Model-M-Sink3", "Model-M", "Model-S", "Model-S-T2V"];
+
+    function rebuildDomains() {
+      const doms = ["all"].concat([...new Set(strips.map((s) => s.domain || "unknown"))].sort());
+      domSel.textContent = "";
+      for (const d of doms) {
+        const o = document.createElement("option");
+        o.value = d;
+        o.textContent = p2DomainLabel(d);
+        domSel.appendChild(o);
+      }
+      if (!doms.includes(state.p2ExpDomain)) state.p2ExpDomain = "all";
+      domSel.value = state.p2ExpDomain;
+      refreshScenes();
+    }
+
+    function refreshScenes() {
+      const filtered = strips.filter((s) => state.p2ExpDomain === "all" || (s.domain || "unknown") === state.p2ExpDomain);
+      scSel.textContent = "";
+      for (const s of filtered) {
+        const o = document.createElement("option");
+        o.value = s.id;
+        o.textContent = `${s.domain || "?"} · ${s.id}`;
+        scSel.appendChild(o);
+      }
+      if (!filtered.some((s) => s.id === state.p2ExpScene)) state.p2ExpScene = filtered[0] ? filtered[0].id : "";
+      scSel.value = state.p2ExpScene;
+      $("p2-exp-count").textContent = `共 ${filtered.length} 个 Phase-2 样片场景`;
+      refreshRegimes();
+    }
+
+    function refreshRegimes() {
+      const item = strips.find((s) => s.id === state.p2ExpScene);
+      const rList = item && item.regimes ? Object.keys(item.regimes) : [];
+      regSel.textContent = "";
+      for (const r of rList) {
+        const o = document.createElement("option");
+        o.value = r;
+        o.textContent = rLabel(r);
+        regSel.appendChild(o);
+      }
+      if (!rList.includes(state.p2ExpRegime)) state.p2ExpRegime = rList[0] || "";
+      regSel.value = state.p2ExpRegime;
+      renderRows();
+    }
+
+    function renderRows() {
+      const rowsBox = $("p2-exp-rows");
+      const metaBox = $("p2-exp-meta");
+      rowsBox.textContent = "";
+      const item = strips.find((s) => s.id === state.p2ExpScene);
+      if (!item || !item.regimes || !item.regimes[state.p2ExpRegime]) {
+        metaBox.textContent = "当前组合暂无 Phase-2 样片";
+        rowsBox.innerHTML = `<div class="viz-empty">当前筛选组合暂无 Phase-2 样片</div>`;
+        return;
+      }
+      const byM = item.regimes[state.p2ExpRegime];
+      const firstM = Object.values(byM)[0];
+      const regH = hP2 !== null ? hP2 : (firstM && isNum(firstM.duration_s) ? firstM.duration_s : null);
+      if (regH === null) {
+        metaBox.textContent = "缺少有效时域 horizon_s，暂不渲染时间轴样片";
+        rowsBox.innerHTML = `<div class="viz-empty">缺少有效时域 horizon_s，暂不渲染样片</div>`;
+        return;
+      }
+      metaBox.innerHTML = `<strong>${esc(item.id)}</strong> · ${esc(p2DomainLabel(item.domain))}${item.trajectory ? ` · 轨迹 <code>${esc(item.trajectory)}</code>` : ""}${item.caption ? `<div class="muted small" style="margin-top:3px">${esc(item.caption)}</div>` : ""}`;
+
+      const times = (firstM && firstM.strip_times && firstM.strip_times.length) ? firstM.strip_times : defaultStripTimes(regH);
+      const timesEl = $("p2-exp-times");
+      const colsEl = timesEl ? timesEl.querySelector(".cols") : null;
+      if (colsEl) {
+        colsEl.style.setProperty("--n", String(times.length));
+        colsEl.textContent = "";
+        for (const t of times) {
+          const sp = document.createElement("span");
+          sp.textContent = `${Math.round(t)} s`;
+          colsEl.appendChild(sp);
+        }
+      }
+
+      const mOrder = modelPriority.filter((m) => byM[m]).concat(Object.keys(byM).filter((m) => !modelPriority.includes(m)));
+      const maxStripT = Math.max(regH, times[times.length - 1] || 0);
+
+      for (const m of mOrder) {
+        const info = byM[m] || {};
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const lab = document.createElement("div");
+        lab.className = "lab";
+        const st = resolveStripStatus(info, regH);
+        const failBadge = info.fail_mode && info.fail_mode !== "none" ? `<span class="tag neutral">${esc(info.fail_mode)}</span>` : "";
+        const qBadge = isNum(info.qast_musiq)
+          ? `<span class="tag">QAST ${esc(f1(info.qast_musiq))}</span>`
+          : isNum(info.qast_clean)
+          ? `<span class="tag">QAST_clean ${esc(f1(info.qast_clean))} s</span>`
+          : "";
+        const mDisp = armLabel(m, state.p2ExpRegime, p2);
+        lab.innerHTML = `<div class="lab-head"><span class="key" style="--k:${mMeta(m).color}"></span>${esc(mDisp)}</div>
+          <div class="lab-badges"><span class="tag ${st.cls}">${esc(st.tag)}</span>${failBadge}${isNum(info.bad_frac) ? `<span class="tag">坏帧 ${esc(pct0(info.bad_frac))}</span>` : ""}${qBadge}</div>`;
+
+        const sw = document.createElement("div");
+        sw.className = "strip-wrap";
+        const rawImg = typeof info.img === "string" ? info.img.trim() : "";
+        if (!rawImg) {
+          sw.innerHTML = `<div class="viz-empty" style="padding:12px">样片文件缺失</div>`;
+        } else {
+          const imgSrc = rawImg.startsWith("img/") ? rawImg : "img/" + rawImg;
+          const img = document.createElement("img");
+          img.loading = "lazy";
+          img.alt = `Phase-2 ${item.id} ${mDisp} (${state.p2ExpRegime}) 8 帧时序样片`;
+          const openFn = () => openLightbox(imgSrc, `Phase-2 · ${item.id} · ${mDisp} · ${rLabel(state.p2ExpRegime)} (seed ${info.seed ?? "–"})`, sw);
+          const keyFn = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openFn();
+            }
+          };
+          img.onerror = () => {
+            sw.removeAttribute("tabindex");
+            sw.removeAttribute("role");
+            sw.removeAttribute("aria-label");
+            sw.removeEventListener("click", openFn);
+            sw.removeEventListener("keydown", keyFn);
+            sw.innerHTML = `<div class="viz-empty" style="padding:12px">无法加载样片：${esc(imgSrc)}</div>`;
+          };
+          img.src = imgSrc;
+          sw.appendChild(img);
+
+          const rowTimes = (info.strip_times && info.strip_times.length) ? info.strip_times : times;
+          if (isNum(info.onset) && info.onset <= maxStripT) {
+            let frac = info.onset / Math.max(1, maxStripT);
+            if (rowTimes.length >= 2) {
+              let slot = rowTimes.length - 1;
+              for (let i = 0; i < rowTimes.length - 1; i++) {
+                if (info.onset <= rowTimes[i + 1]) {
+                  const seg = Math.max(1e-6, rowTimes[i + 1] - rowTimes[i]);
+                  slot = i + Math.max(0, (info.onset - rowTimes[i]) / seg);
+                  break;
+                }
+              }
+              frac = Math.max(0.01, Math.min(0.98, (slot + 0.5) / rowTimes.length));
+            }
+            const shade = document.createElement("div");
+            shade.className = "onset-shade";
+            shade.style.left = (frac * 100).toFixed(2) + "%";
+            sw.appendChild(shade);
+            const pin = document.createElement("div");
+            pin.className = "onset-pin";
+            pin.style.left = (frac * 100).toFixed(2) + "%";
+            pin.setAttribute("data-label", `T_fail ${Math.round(info.onset)}s`);
+            sw.appendChild(pin);
+          }
+
+          sw.setAttribute("tabindex", "0");
+          sw.setAttribute("role", "button");
+          sw.setAttribute("aria-label", `放大查看 Phase-2 ${item.id} ${mDisp} 样片`);
+          sw.addEventListener("click", openFn);
+          sw.addEventListener("keydown", keyFn);
+        }
+        row.appendChild(lab);
+        row.appendChild(sw);
+        rowsBox.appendChild(row);
+      }
+    }
+
+    domSel.addEventListener("change", (e) => { state.p2ExpDomain = e.target.value; refreshScenes(); });
+    scSel.addEventListener("change", (e) => { state.p2ExpScene = e.target.value; refreshRegimes(); });
+    regSel.addEventListener("change", (e) => { state.p2ExpRegime = e.target.value; renderRows(); });
+    rebuildDomains();
+  }
+
+  function renderPhase2All() {
+    const sec = $("phase2");
+    const navLink = $("nav-phase2");
+    const p2 = D.phase2;
+    if (!sec) return;
+    if (!p2 || typeof p2 !== "object") {
+      sec.classList.add("is-hidden");
+      if (navLink) navLink.classList.add("is-hidden");
+      safeRender("p2-empty-mech", () => C.groupedBar($("chart-p2-mech"), { categories: [], series: [], emptyText: "未提供 Phase-2 数据" }), "chart-p2-mech");
+      safeRender("p2-empty-frustum", () => C.groupedBar($("chart-p2-frustum"), { categories: [], series: [], emptyText: "未提供 Phase-2 数据" }), "chart-p2-frustum");
+      safeRender("p2-empty-family", () => C.forestPlot($("chart-p2-family"), { rows: [], emptyText: "未提供 Phase-2 数据" }), "chart-p2-family");
+      safeRender("p2-empty-d2", () => C.groupedBar($("chart-p2-d2-nmr"), { categories: [], series: [], emptyText: "未提供 Phase-2 数据" }), "chart-p2-d2-nmr");
+      safeRender("p2-empty-exp3", () => C.groupedBar($("chart-p2-exp3"), { categories: [], series: [], emptyText: "未提供 Phase-2 数据" }), "chart-p2-exp3");
+      return;
+    }
+    sec.classList.remove("is-hidden");
+    if (navLink) navLink.classList.remove("is-hidden");
+    safeRender("renderPhase2Banner", renderPhase2Banner, "p2-modality-banner");
+    safeRender("renderPhase2MechChart", renderPhase2MechChart, "chart-p2-mech");
+    safeRender("renderPhase2Frustum", renderPhase2Frustum, "chart-p2-frustum");
+    safeRender("renderPhase2Family", renderPhase2Family, "chart-p2-family");
+    safeRender("renderPhase2D2Memory", renderPhase2D2Memory, "chart-p2-d2-nmr");
+    safeRender("renderPhase2Exp3", renderPhase2Exp3, "chart-p2-exp3");
+    safeRender("renderPhase2R11", renderPhase2R11, "p2-r11-gate-notes");
+    safeRender("renderPhase2Exp4", renderPhase2Exp4, "p2-exp4-wrap");
+  }
+
   function renderPendingBackfillSlots() {
     renderPendingSlot("pending-exp1-domains", "exp1_domains");
     renderPendingSlot("pending-exp2-full", "exp2_factorial");
@@ -1960,6 +3087,8 @@
   safeRender("renderIsolation", renderIsolation, "chart-factorial");
   safeRender("renderBenchmarkGallery", renderBenchmarkGallery, "cp1-gallery-view");
   safeRender("renderEarlyWave1", renderEarlyWave1, "table-early-wave1");
+  renderPhase2All();
+  safeRender("initPhase2Explorer", initPhase2Explorer, "p2-exp-rows");
   renderAllDynamic();
   safeRender("initExplorer", initExplorer, "exp-rows");
 })();

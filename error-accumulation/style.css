@@ -14,6 +14,10 @@
   --c-m: #f47230;
   --c-l: #00b894;
   --c-st2v: #7c6ae6;
+  --c-lmem: #00897b;
+  --c-mg35: #8e44ad;
+  --c-ll2: #c2185b;
+  --c-mc2: #d97706;
   --c-gt: #666666;
   --c-danger: #d63031;
   --c-warn: #d97706;
@@ -45,6 +49,10 @@
     --c-m: #ee7231;
     --c-l: #00c49f;
     --c-st2v: #9888f0;
+    --c-lmem: #26d0b4;
+    --c-mg35: #c084fc;
+    --c-ll2: #f472b6;
+    --c-mc2: #fbbf24;
     --c-gt: #9c9c9c;
     --c-danger: #ff6b6b;
     --c-warn: #f59e0b;
@@ -73,6 +81,10 @@
   --c-m: #ee7231;
   --c-l: #00c49f;
   --c-st2v: #9888f0;
+  --c-lmem: #26d0b4;
+  --c-mg35: #c084fc;
+  --c-ll2: #f472b6;
+  --c-mc2: #fbbf24;
   --c-gt: #9c9c9c;
   --c-danger: #ff6b6b;
   --c-warn: #f59e0b;
@@ -702,6 +714,50 @@ table.heat-table td.heat-cell .sub-ci { display: block; font-size: 11px; color: 
   font-size: 13px;
   color: var(--ink-2);
 }
+
+/* ---- Phase-2 KV-Cache & Explicit Memory World Models ---- */
+.p2-guard-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--c-lmem);
+  background: var(--surface);
+  margin: 12px 0 16px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.p2-guard-bar.warn {
+  border-left-color: var(--c-warn);
+  background: color-mix(in srgb, var(--c-warn) 7%, var(--surface));
+}
+.p2-guard-bar strong { color: var(--ink); }
+.p2-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.fail-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.fail-card {
+  flex: 1 1 200px;
+  background: var(--wash);
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+}
+.fail-card .fc-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 630; color: var(--ink); margin-bottom: 5px; }
+.fail-card .fc-modes { display: flex; flex-wrap: wrap; gap: 4px; }
+.r11-note {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--wash);
+  border: 1px solid var(--hair);
+  border-left: 3px solid var(--c-s);
+  border-radius: 8px;
+  padding: 9px 12px;
+  margin: 8px 0 10px;
+}
+.r11-note.warn { border-left-color: var(--c-warn); background: color-mix(in srgb, var(--c-warn) 7%, var(--surface)); }
 
 footer { border-top: 1px solid var(--hair); margin-top: 52px; padding: 24px 0 56px; font-size: 13.5px; color: var(--ink-3); }
 footer p { margin: 0 0 6px; }

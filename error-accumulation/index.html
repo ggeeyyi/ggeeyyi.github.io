@@ -12,7 +12,7 @@
 <div class="topbar"><div class="wrap">
   <span class="brand">误差累积 · 5 分钟受控基准</span>
   <nav aria-label="主导航">
-    <a href="#roadmap">实验进度</a>
+    <a href="#roadmap" id="nav-roadmap" class="is-hidden">实验进度</a>
     <a href="#overview">总览</a>
     <a href="#isolation">锚点隔离</a>
     <a href="#domains">七域与基准</a>
@@ -20,6 +20,7 @@
     <a href="#axes">多维曲线</a>
     <a href="#explorer">样片浏览器</a>
     <a href="#probes">VBench 与探针</a>
+    <a href="#phase2" id="nav-phase2" class="is-hidden">Phase 2 记忆模型</a>
     <a href="#method">统计与口径</a>
   </nav>
   <button class="theme-btn" id="theme-btn" type="button">深色</button>
@@ -134,10 +135,10 @@
 
   <div class="chart-card is-hidden" id="card-anchor-core3">
     <div class="chart-head">
-      <h3>已完成实证 · Core-3 常驻前缀剥离隔离（Confound C1 因果证明）</h3>
-      <span class="tag ok">✅ Core-3 实测已验证（n = 9 条/组）</span>
+      <h3>Core-3 常驻前缀剥离隔离（Confound C1 配对分析）</h3>
+      <span class="tag neutral" id="core3-status-badge">Core-3 配对数据</span>
     </div>
-    <p class="chart-sub">在严格配对的 3 个长程压力场景 × 3 种子上，仅剥离大尺度模型不可驱逐首帧前缀，原生优势即完全反转；下方完整 21 场景 Exp 2a/2b 析因正在集群计算中。</p>
+    <p class="chart-sub" id="core3-sub">在严格配对的 Core-3 压力场景上对比常驻前缀开启与剥离后的幸存表现；完整 21 场景 Exp 2a/2b 析因见下方主析因图。</p>
     <div class="delta-ribbon" id="core3-delta-ribbon"></div>
     <div id="chart-core3-bar"></div>
     <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-core3-summary"></table></div>
@@ -148,9 +149,9 @@
   <div class="chart-card is-hidden" id="card-jointly-alive">
     <div class="chart-head">
       <h3>Principal-Stratum 联合存活窗口 [2, min(T<sub>A</sub>, T<sub>B</sub>)]：崩溃前内生漂移速率检验</h3>
-      <span class="tag ok">✅ Exp 0 全 GPU 已验证（n = 12 配对场景）</span>
+      <span class="tag neutral" id="ja-status-badge">联合存活检验</span>
     </div>
-    <p class="chart-sub">在消除幸存者偏差的严格联合存活区间上，三尺度的崩溃前内生漂移速率（MUSIQ 斜率、ΔCLIP-T、E_warp）并无显著差距（<code>p_Holm = 1.0</code>），证明原生 0–300 s 巨大差距主要来自存活时域与抗冻结机制。</p>
+    <p class="chart-sub" id="ja-sub">在消除幸存者偏差的严格联合存活区间上检验崩溃前内生漂移速率（MUSIQ 斜率、ΔCLIP-T、E_warp），统计结果与 p 口径以下表实测为准。</p>
     <div class="matrix-wrap" style="margin:10px 0 0"><table class="matrix" id="table-jointly-alive"></table></div>
   </div>
 
@@ -361,10 +362,10 @@
 
   <div class="chart-card is-hidden" id="card-vbench-loophole">
     <div class="chart-head">
-      <h3>实证拆穿：官方 5 s GPU VBench「静止冻结作弊漏洞」vs 竞争风险 CIF &amp; QAST-HealthyMotion</h3>
-      <span class="tag ok">✅ Exp 0 全量 482 切片已实证</span>
+      <h3>官方 5 s GPU VBench「静止冻结漏洞」vs 竞争风险 CIF &amp; QAST-HealthyMotion</h3>
+      <span class="tag neutral" id="vbench-loophole-badge">VBench vs 竞争风险对照</span>
     </div>
-    <p class="chart-sub">传统 5 s VBench 仅测一致性与平滑度而不惩罚运动锁死：在 Exp 0 中，高冻结率模型反而在三项 VBench 一致性指标上排第 1；引入 Aalen–Johansen <code>CIF_freeze</code> 与 <code>QAST-HealthyMotion</code> 后真实排序立刻显形。</p>
+    <p class="chart-sub">传统 5 s VBench 仅测一致性与平滑度而不惩罚运动锁死；下方卡片按当前体制实测排序并列展示 VBench 维度、Aalen–Johansen <code>CIF_freeze</code> 与 <code>QAST-HealthyMotion</code>。</p>
     <div class="loophole-grid" id="vbench-loophole-strip"></div>
   </div>
 
@@ -392,6 +393,115 @@
   </div>
 
   <div class="pending-slot is-hidden" id="pending-exp5-vlm"></div>
+</section>
+
+<!-- ============================================================ P2. 2026 KV-Cache & Explicit Memory World Models -->
+<section id="phase2" class="is-hidden">
+  <h2><span class="num">P2</span>2026 KV-Cache 与显式记忆世界模型对照（Phase 2）</h2>
+  <p class="one-line" id="p2-lede">在严格锁定的单种子配对队列上，围绕同骨干 4 路机制消融（原生滑窗 vs 写口分布稳定化 vs 训练态多镜头注意力汇 LL2 vs 3D 显式记忆 MG35）与大尺度视锥记忆消融（Model-L vs Model-L-Mem），量化显式记忆对 5 分钟视觉幸存、D2 空间回访与静止相机零坍塌的因果贡献。</p>
+
+  <div class="p2-guard-bar" id="p2-modality-banner"></div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <h3 id="p2-h3-ablation">1 · 同骨干 4 路机制消融 与 大尺度视锥记忆消融（Model-L vs Model-L-Mem）</h3>
+      <div class="pills" id="ctrl-p2-mech-metric" role="group" aria-label="选择同骨干消融指标">
+        <button class="pill" type="button" data-pmetric="rmst_causal_s" aria-pressed="true">因果幸存 RMST (s)</button>
+        <button class="pill" type="button" data-pmetric="qast_healthy_motion_s" aria-pressed="false">健康运动幸存 (s)</button>
+        <button class="pill" type="button" data-pmetric="revisit_nmr" aria-pressed="false">D2 回访记忆 NMR</button>
+        <button class="pill" type="button" data-pmetric="stationary_rmst" aria-pressed="false">Exp 3 静止 RMST (s)</button>
+      </div>
+    </div>
+    <p class="chart-sub" id="p2-ablation-sub">左图对比同一中尺度骨干上的 4 种长程机制（每组均标注锁定模态与精确场景数 n）；右图同量纲（秒）对比大尺度模型开启/关闭显式视锥记忆的幸存收益。</p>
+    <div class="multiples">
+      <div><div class="panel-title" id="title-p2-mech">同骨干 4 路机制消融</div><div id="chart-p2-mech"></div></div>
+      <div><div class="panel-title" id="title-p2-frustum">大尺度视锥记忆消融（RMST / QAST-HealthyMotion，单位：秒）</div><div id="chart-p2-frustum"></div></div>
+    </div>
+    <div class="p2-meta-pills" id="p2-ablation-notes"></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <h3>2 · 预注册 Family P2 确认性 Holm–Bonferroni 检验（单种子配对）</h3>
+      <div class="pills" id="ctrl-p2-track-filter" role="group" aria-label="筛选 Family P2 检验轨">
+        <button class="pill" type="button" data-ptrack="all" aria-pressed="true">全部检验</button>
+        <button class="pill" type="button" data-ptrack="P2-1" aria-pressed="false">P2-1 视锥记忆</button>
+        <button class="pill" type="button" data-ptrack="P2-2" aria-pressed="false">P2-2 3D 记忆机制</button>
+        <button class="pill" type="button" data-ptrack="P2-3" aria-pressed="false">P2-3 注意力汇机制</button>
+        <button class="pill" type="button" data-ptrack="sig" aria-pressed="false">仅 Holm 显著</button>
+      </div>
+    </div>
+    <p class="chart-sub" id="p2-family-sub">上方森林图仅绘制同量纲时间类终点（秒）；下方全量表采用五态显著性判定（显著 / 不显著 / 效能不足仅描述 / 退化或常量 / 待补数据），严禁以数据状态替代显著性结论。</p>
+    <div id="chart-p2-family"></div>
+    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-p2-family"></table></div>
+
+    <div class="is-hidden" id="p2-expl-cross-wrap" style="margin-top:14px">
+      <h4 style="margin:0 0 4px">探索性跨模态参考（非预注册主族，不纳入 Family P2 Holm）</h4>
+      <p class="chart-sub" id="p2-expl-cross-sub">当 LL2 锁定为 T2V 模态时，其与 I2V 组的直接比较受首帧条件差异混杂，单独列于此处仅供探索性参考。</p>
+      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-exploratory-cross"></table></div>
+    </div>
+
+    <div class="is-hidden" id="p2-ja-wrap" style="margin-top:14px">
+      <h4 style="margin:0 0 4px">Principal-Stratum 联合存活窗口 [2, min(T<sub>A</sub>, T<sub>B</sub>)] 崩溃前漂移检验（探索性 BH-FDR）</h4>
+      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-ja"></table></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <h3>3 · D2 3D 回访记忆（Revisit-NMR）与 <code>.memory.json</code> 远距检索剂量-效应</h3>
+    </div>
+    <p class="chart-sub">左/上图汇总各模型在 D2 闭环回访场景上的归一化记忆保真度（Revisit-NMR ↑）；下表直接将显式记忆检索轨迹（远距检索占比、Top-1 相似度、平均相似度、检索跨度）与逐场景 ΔRevisit-NMR / ΔRMST 收益做 Spearman 与 Pearson 剂量-效应检验。</p>
+    <div class="p2-meta-pills" id="p2-mem-trace-pills"></div>
+    <div id="chart-p2-d2-nmr"></div>
+    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-p2-d2-corr"></table></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <h3>4 · Exp 3 静止相机 (<code>c2w = I</code>) 坍塌对照 与 R11 480p@16fps 分辨率/帧率敏感性核验</h3>
+    </div>
+    <p class="chart-sub">在静止相机对照下核验各长程机制的内生像素坍塌率与失败模式分布（静止场景冻结检测豁免）；并校验原生高带宽输出降采样至匹配 <code>480p@16fps</code> 后的指标偏差与跨模型排序稳定性。</p>
+    <div id="chart-p2-exp3"></div>
+    <div class="fail-chips" id="p2-exp3-failmodes"></div>
+    <div class="matrix-wrap" style="margin:10px 0 16px"><table class="matrix" id="table-p2-exp3-contrasts"></table></div>
+
+    <h4 style="margin:6px 0 4px">R11 强制带宽对照（原生输出 vs 480p@16fps 降采样 + 匹配分辨率跨模型验证）</h4>
+    <div id="p2-r11-gate-notes"></div>
+    <div class="matrix-wrap" style="margin:8px 0 12px"><table class="matrix" id="table-p2-r11-within"></table></div>
+    <div class="matrix-wrap" style="margin:8px 0 0"><table class="matrix" id="table-p2-r11-cross"></table></div>
+
+    <div class="is-hidden" id="p2-exp4-wrap" style="margin-top:16px">
+      <h4 style="margin:0 0 4px">可选 Exp 4 记忆算子方向检验（Memory-ON vs Memory-OFF）</h4>
+      <p class="chart-sub" id="p2-exp4-sub">核验显式记忆是否降低脉冲阻尼增益 λ 与混沌李雅普诺夫指数 Λ₁。</p>
+      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-exp4-ops"></table></div>
+    </div>
+  </div>
+
+  <figure class="frames is-hidden" id="p2-explorer-card">
+    <div class="chart-head" style="margin-bottom:10px">
+      <h3>5 · Phase-2 记忆模型 8 帧长程样片对比浏览器（命名空间 <code>p2_*</code> 隔离）</h3>
+    </div>
+    <div class="explorer-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">领域</span>
+        <select class="ctrl-select" id="p2-exp-domain" aria-label="Phase-2 样片领域"></select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">场景</span>
+        <select class="ctrl-select" id="p2-exp-scene" aria-label="Phase-2 样片场景"></select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">体制</span>
+        <select class="ctrl-select" id="p2-exp-regime" aria-label="Phase-2 样片体制"></select>
+      </div>
+      <span class="muted small" id="p2-exp-count" style="margin-left:auto"></span>
+    </div>
+    <div class="explorer-meta" id="p2-exp-meta"></div>
+    <div class="times" id="p2-exp-times"><span></span><div class="cols" style="--n:8"><span>0 s</span><span>15 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>295 s</span></div></div>
+    <div id="p2-exp-rows"></div>
+    <figcaption>所有 Phase-2 样片均独立存放于 <code>img/p2_*</code> 命名空间，与 Phase-1 样片零冲突；点击或按 Enter 可放大对比帧级细节。</figcaption>
+  </figure>
 </section>
 
 <!-- ============================================================ 7. Statistical Tables & Method -->
@@ -442,7 +552,7 @@
       <strong id="lb-title">样片放大</strong>
       <button class="theme-btn" id="lb-close" type="button">关闭 (Esc)</button>
     </div>
-    <img id="lb-img" src="" alt="">
+    <img id="lb-img" alt="">
   </div>
 </div>
 
