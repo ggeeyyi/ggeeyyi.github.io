@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5 分钟世界模型误差累积：三尺度受控基准研究</title>
-<meta name="description" content="跨 7 个视觉与物理领域、三个参数尺度（Model-S / Model-M / Model-L）的统一 5 分钟（300 秒）自回归世界模型误差累积研究：2×3 锚点与尺度隔离、10 s 有限窗口截断不变坍塌幸存曲线、多维指标与交互样片。">
+<title>五分钟之后：世界模型的误差如何累积</title>
+<meta name="description" content="三个参数尺度的自回归世界模型，在 7 个领域各推演 300 秒。我们把「模型更大」与「首帧常驻」拆开，看误差何时出现、怎样累积。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,16 +12,16 @@
 <div class="topbar"><div class="wrap">
   <span class="brand">误差累积 · 5 分钟受控基准</span>
   <nav aria-label="主导航">
-    <a href="#roadmap" id="nav-roadmap" class="is-hidden">实验进度</a>
+    <a href="#roadmap" id="nav-roadmap" class="is-hidden">进度</a>
     <a href="#overview">总览</a>
-    <a href="#isolation">锚点隔离</a>
-    <a href="#domains">七域与基准</a>
-    <a href="#survival">因果幸存</a>
-    <a href="#axes">多维曲线</a>
-    <a href="#explorer">样片浏览器</a>
-    <a href="#probes">VBench 与探针</a>
-    <a href="#phase2" id="nav-phase2" class="is-hidden">Phase 2 记忆模型</a>
-    <a href="#method">统计与口径</a>
+    <a href="#isolation">锚点与规模</a>
+    <a href="#domains">七个领域</a>
+    <a href="#survival">何时崩溃</a>
+    <a href="#axes">指标曲线</a>
+    <a href="#explorer">样片</a>
+    <a href="#probes">外部验证</a>
+    <a href="#phase2" id="nav-phase2" class="is-hidden">记忆模型</a>
+    <a href="#method">方法</a>
   </nav>
   <button class="theme-btn" id="theme-btn" type="button">深色</button>
 </div></div>
@@ -31,39 +31,61 @@
 </div>
 
 <header class="hero"><div class="wrap">
-  <p class="kicker" id="hero-kicker">自回归世界模型 5 分钟误差累积研究 · DriftBench-Unified-300s</p>
-  <h1>参数规模 vs 常驻锚点：三个尺度在 5 分钟长程推演中的误差累积</h1>
-  <p class="lede">在统一的 7 领域（静态建筑、3D 探索回访、多物体物理流体、人物动物动作、城市驾驶与机器人、极端光照纹理、多事件光照切换）5 分钟（300 s）基准上，采用 10 s 有限窗口截断不变坍塌起点、95% 场景聚类置信区间、Holm–Bonferroni 多重校正（Family A / Family B / Family L2）以及 2×3 锚点×尺度隔离实验，分离参数规模效应与架构锚点效应。</p>
+  <p class="kicker" id="hero-kicker">DriftBench-Unified-300s · 受控基准研究</p>
+  <h1>五分钟推演：是模型更大，还是锚点更稳？</h1>
+  <p class="lede">自回归世界模型推演得越久，画面离起点越远。我们让三个参数尺度的模型在 7 个领域各跑 300 秒，并把「模型更大」和「首帧常驻」两件事拆开来测。</p>
+
+  <aside class="tldr" id="tldr" aria-labelledby="tldr-title">
+    <p class="tldr-kicker" id="tldr-title">TL;DR · 三条定律</p>
+    <ol class="tldr-laws">
+      <li id="tldr-law-1"><strong>先拆锚点，再比规模</strong>大模型自带常驻首帧。不先拆掉它，「更大所以更稳」无从归因。<a href="#isolation">§1 →</a></li>
+      <li id="tldr-law-2"><strong>不动，不算稳</strong>画面冻结与画面崩溃分开计。停住不动的模型，不记作存活。<a href="#survival">§3 →</a></li>
+      <li id="tldr-law-3"><strong>以场景为单位</strong>确认性结论按场景配对，给出 95% 区间与校正后的 p 值。<a href="#method">§7 →</a></li>
+    </ol>
+  </aside>
 
   <div class="exec-grid" id="exec-grid">
-    <div class="exec-card"><div class="ec-label">基准覆盖</div><div class="ec-val" id="ec-coverage">–</div><div class="ec-sub" id="ec-coverage-sub">受控体制与推演覆盖</div></div>
-    <div class="exec-card"><div class="ec-label">2×3 锚点与尺度隔离（B1 配对估计）</div><div class="ec-val" id="ec-isolation">–</div><div class="ec-sub" id="ec-isolation-sub">配对场景前缀效应与无锚点对比</div></div>
-    <div class="exec-card"><div class="ec-label">确认性主终点（Holm 校正）</div><div class="ec-val" id="ec-holm">–</div><div class="ec-sub" id="ec-holm-sub">Family A 主终点通过率</div></div>
-    <div class="exec-card"><div class="ec-label">非退化质量幸存（QAST）</div><div class="ec-val" id="ec-qast">–</div><div class="ec-sub" id="ec-qast-sub">零幸存者偏差 · 防冻结作弊</div></div>
+    <div class="exec-card"><div class="ec-label">覆盖范围</div><div class="ec-val" id="ec-coverage">–</div><div class="ec-sub" id="ec-coverage-sub">场景 × 模型 × 实验条件</div></div>
+    <div class="exec-card"><div class="ec-label">锚点效应（B1 配对差值）</div><div class="ec-val" id="ec-isolation">–</div><div class="ec-sub" id="ec-isolation-sub">有前缀 − 无前缀，按场景配对</div></div>
+    <div class="exec-card"><div class="ec-label">主终点检验（Holm 校正）</div><div class="ec-val" id="ec-holm">–</div><div class="ec-sub" id="ec-holm-sub">Family A 显著对比数 ÷ 总数</div></div>
+    <div class="exec-card"><div class="ec-label">有质量的存活时间（QAST）</div><div class="ec-val" id="ec-qast">–</div><div class="ec-sub" id="ec-qast-sub">冻结不计入</div></div>
   </div>
+
+  <details class="tech-drawer hero-protocol">
+    <summary>这项研究怎么测 <span class="td-hint">7 个领域 · 10 s 判据 · Holm 校正 · 2×3 隔离</span></summary>
+    <div class="drawer-body">
+      <ul class="points">
+        <li><strong>7 个领域：</strong>静态建筑、3D 探索回访、多物体物理流体、人物动物动作、城市驾驶与机器人、极端光照纹理、多事件光照切换。</li>
+        <li><strong>崩溃判据：</strong>10 s 有限窗口，判定在 <code>t ≤ H − 10 s</code> 内不随截断时长改变。</li>
+        <li><strong>不确定性：</strong>按独立场景聚类的 95% 置信区间，避免帧间与种子伪重复。</li>
+        <li><strong>多重校正：</strong>Holm–Bonferroni，分 Family A / Family B / Family L2 三族控制族错误率。</li>
+        <li><strong>归因设计：</strong>2×3 锚点 × 尺度隔离与静止相机对照，区分参数规模效应与架构锚点效应。</li>
+      </ul>
+    </div>
+  </details>
 </div></header>
 
 <!-- Sticky Interactive Controls -->
 <div class="control-bar" role="region" aria-label="全局视图控制">
   <div class="wrap">
     <div class="ctrl-group">
-      <span class="ctrl-label">实验体制</span>
-      <div class="pills" id="ctrl-regime" role="group" aria-label="选择实验体制"></div>
+      <span class="ctrl-label">实验条件</span>
+      <div class="pills" id="ctrl-regime" role="group" aria-label="选择实验条件"></div>
     </div>
     <div class="ctrl-group">
       <span class="ctrl-label">领域</span>
       <select class="ctrl-select" id="ctrl-domain" aria-label="选择测试领域"></select>
     </div>
     <div class="ctrl-group">
-      <span class="ctrl-label">曲线口径</span>
+      <span class="ctrl-label">口径</span>
       <div class="pills" id="ctrl-estimator" role="group" aria-label="选择曲线估计口径">
-        <button class="pill" type="button" data-est="itt" aria-pressed="true">全样本 ITT</button>
-        <button class="pill" type="button" data-est="alive" aria-pressed="false">崩溃前 Alive</button>
+        <button class="pill" type="button" data-est="itt" aria-pressed="true">全样本（ITT）</button>
+        <button class="pill" type="button" data-est="alive" aria-pressed="false">崩溃前（Alive）</button>
       </div>
     </div>
     <div class="ctrl-group">
-      <label class="ctrl-check"><input type="checkbox" id="ctrl-ci" checked> 95% CI 带</label>
-      <label class="ctrl-check"><input type="checkbox" id="ctrl-ref" checked> 60 s 短期平稳参考带（非 300 s GT）</label>
+      <label class="ctrl-check"><input type="checkbox" id="ctrl-ci" checked> 95% 区间</label>
+      <label class="ctrl-check" title="由 60 s 真实视频估计的短期参考范围，不是 300 s 真值"><input type="checkbox" id="ctrl-ref" checked> 60 s 参考带</label>
     </div>
   </div>
 </div>
@@ -72,34 +94,16 @@
 
 <!-- ============================================================ 0a. Experiment Progress & Roadmap -->
 <section id="roadmap" class="first is-hidden">
-  <h2>Step-1 实验进展总览与在跑任务回填位</h2>
-  <p class="one-line">实时记录当前已完成的 5 项全量实证模块与集群在跑的 5 项待回填实验；未完成实验严格留空并标明目标样本量，绝不填充占位假数。</p>
+  <h2>实验进度</h2>
+  <p class="one-line">已完成的模块给出结果；在跑的实验只留空位和目标样本量，不填占位数据。</p>
   <div class="roadmap-meta" id="roadmap-summary"></div>
   <div class="roadmap-grid" id="roadmap-grid"></div>
 </section>
 
 <!-- ============================================================ 0. Overview -->
 <section id="overview" class="first">
-  <h2>总览与三尺度档案</h2>
-  <p class="one-line" id="regime-desc">当前视图按所选实验体制与领域实时汇总三个尺度的幸存时间、质量加权幸存与崩溃/冻结风险。</p>
-
-  <div class="models">
-    <div class="model" id="model-card-Model-S">
-      <div class="name"><span class="key" style="--k:var(--c-s)"></span><span class="m-name">Model-S（小尺度因果模型）</span></div>
-      <div class="spec">低带宽滑动窗口 · 无默认常驻锚点 · 含 I2V 与 T2V 对照</div>
-      <p>原生支持文本驱动与首帧条件驱动（无显式相机轨迹输入）；滚动上下文窗口无默认锚点，在 2×3 隔离实验中额外提供相对位置编码对齐窗口与非冻结稳定上限配置。</p>
-    </div>
-    <div class="model" id="model-card-Model-M">
-      <div class="name"><span class="key" style="--k:var(--c-m)"></span><span class="m-name">Model-M（中尺度因果世界模型）</span></div>
-      <div class="spec">中尺度滑动窗口 · 首帧+文本+相机位姿 · 无默认常驻锚点</div>
-      <p>原生接受首帧、文本与相机位姿控制；首帧在窗口推进后自然移出，无常驻锚点；稳定上限组采用注意力汇+C2 稳定化。</p>
-    </div>
-    <div class="model" id="model-card-Model-L">
-      <div class="name"><span class="key" style="--k:var(--c-l)"></span><span class="m-name">Model-L（大尺度因果世界模型）</span></div>
-      <div class="spec">高带宽滑动窗口 · 首帧+文本+相机位姿 · 原生常驻前缀</div>
-      <p>原生在滑动窗口之外保留<strong>不可驱逐常驻前缀</strong>；在 2×3 隔离实验中于热身段之后剥离前缀并对齐相对位置窗口，以解耦纯参数规模与常驻锚点。</p>
-    </div>
-  </div>
+  <h2>总览：三个模型，一眼看完</h2>
+  <p class="one-line" id="regime-desc">下方数字随所选实验条件与领域更新：存活时间、有质量的存活时间、崩溃与冻结风险。</p>
 
   <div class="tiles" id="kpi-tiles">
     <div class="tile" id="tile-Model-S">
@@ -121,207 +125,292 @@
       <div class="t-sub">–</div>
     </div>
   </div>
+
+  <details class="tech-drawer">
+    <summary>三个模型分别是什么 <span class="td-hint">Model-S · Model-M · Model-L 窗口与锚点配置</span></summary>
+    <div class="drawer-body">
+      <div class="models">
+        <div class="model" id="model-card-Model-S">
+          <div class="name"><span class="key" style="--k:var(--c-s)"></span><span class="m-name">Model-S · 小尺度</span></div>
+          <div class="spec">低带宽滑动窗口 · 无常驻锚点 · 文本或首帧驱动</div>
+          <p>由文本或首帧驱动，不接受相机轨迹。上下文随窗口滚动，没有任何内容常驻。隔离实验中另测两种配置：对齐相对位置编码的窗口，以及不冻结前提下最稳的设置。</p>
+        </div>
+        <div class="model" id="model-card-Model-M">
+          <div class="name"><span class="key" style="--k:var(--c-m)"></span><span class="m-name">Model-M · 中尺度</span></div>
+          <div class="spec">中尺度滑动窗口 · 无常驻锚点 · 首帧 + 文本 + 相机位姿</div>
+          <p>由首帧、文本和相机位姿共同驱动。窗口前移后首帧随之滑出，同样没有常驻内容。稳定上限组使用注意力汇 + C2 稳定化。</p>
+        </div>
+        <div class="model" id="model-card-Model-L">
+          <div class="name"><span class="key" style="--k:var(--c-l)"></span><span class="m-name">Model-L · 大尺度</span></div>
+          <div class="spec">高带宽滑动窗口 + 常驻前缀 · 首帧 + 文本 + 相机位姿</div>
+          <p>唯一自带锚点的模型：首帧与文本作为<strong>不可驱逐的前缀</strong>留在窗口之外。隔离实验在热身段之后拆掉前缀、对齐相对位置窗口，把「规模」与「锚点」分开。</p>
+        </div>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- ============================================================ 1. 2x3 Isolation & Stationary Control -->
 <section id="isolation">
-  <h2><span class="num">1</span>2×3 锚点×尺度隔离与静止相机对照</h2>
-  <p class="one-line">原生基线对比将"参数规模"与"常驻首帧前缀（Confound C1）"及"相机控制不对称（Confound C2）"混在一起；此处通过受控析因直接解耦。</p>
-
-  <div class="callout warn" id="c1-callout">
-    <div class="c-title">为什么要做 2×3 隔离？（消除混杂因素 C1 / C2）</div>
-    <p style="margin:0">原生部署中 Model-L 内置<strong>常驻首帧+文本前缀</strong>，而 Model-S/M 默认无常驻锚点。本节将三者放进对齐的<strong>无锚点相对位置窗口</strong>（检验纯参数规模），并列对比<strong>各尺度最优稳定上限</strong>与<strong>静止相机 <code>c2w = I</code> 对照</strong>（检验无镜头周转下的内生误差累积）。</p>
-  </div>
-
-  <div class="chart-card is-hidden" id="card-anchor-core3">
-    <div class="chart-head">
-      <h3>Core-3 常驻前缀剥离隔离（Confound C1 配对分析）</h3>
-      <span class="tag neutral" id="core3-status-badge">Core-3 配对数据</span>
-    </div>
-    <p class="chart-sub" id="core3-sub">在严格配对的 Core-3 压力场景上对比常驻前缀开启与剥离后的幸存表现；完整 21 场景 Exp 2a/2b 析因见下方主析因图。</p>
-    <div class="delta-ribbon" id="core3-delta-ribbon"></div>
-    <div id="chart-core3-bar"></div>
-    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-core3-summary"></table></div>
-  </div>
-
-  <div class="pending-slot is-hidden" id="pending-exp2-full"></div>
-
-  <div class="chart-card is-hidden" id="card-jointly-alive">
-    <div class="chart-head">
-      <h3>Principal-Stratum 联合存活窗口 [2, min(T<sub>A</sub>, T<sub>B</sub>)]：崩溃前内生漂移速率检验</h3>
-      <span class="tag neutral" id="ja-status-badge">联合存活检验</span>
-    </div>
-    <p class="chart-sub" id="ja-sub">在消除幸存者偏差的严格联合存活区间上检验崩溃前内生漂移速率（MUSIQ 斜率、ΔCLIP-T、E_warp），统计结果与 p 口径以下表实测为准。</p>
-    <div class="matrix-wrap" style="margin:10px 0 0"><table class="matrix" id="table-jointly-alive"></table></div>
-  </div>
+  <h2><span class="num">1</span>锚点，还是规模？</h2>
+  <p class="one-line">原生对比里，「模型更大」与「首帧常驻」绑在一起。我们用 2×3 析因把它们拆开，再加一组相机静止的对照。</p>
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>2×3 析因与静止对照：三尺度跨体制表现对比（含 95% 置信区间）</h3>
+      <h3>三个尺度 × 各实验条件</h3>
       <div class="pills" id="ctrl-fact-metric" role="group" aria-label="选择析因对比指标">
-        <button class="pill" type="button" data-fmetric="rmst300" aria-pressed="true">因果幸存 RMST (s)</button>
-        <button class="pill" type="button" data-fmetric="qast_musiq" aria-pressed="false">质量幸存 QAST (s)</button>
-        <button class="pill" type="button" data-fmetric="qast_healthy_motion" aria-pressed="false">健康运动幸存 (s)</button>
-        <button class="pill" type="button" data-fmetric="lab_swd" aria-pressed="false">CIELAB 色彩漂移 SWD ↓</button>
+        <button class="pill" type="button" data-fmetric="rmst300" aria-pressed="true">存活时间 RMST (s)</button>
+        <button class="pill" type="button" data-fmetric="qast_musiq" aria-pressed="false">有质量存活 QAST (s)</button>
+        <button class="pill" type="button" data-fmetric="qast_healthy_motion" aria-pressed="false">健康运动存活 (s)</button>
+        <button class="pill" type="button" data-fmetric="lab_swd" aria-pressed="false">色彩漂移 SWD ↓</button>
       </div>
     </div>
-    <p class="chart-sub">各体制展示对应受控子集的点估计与场景聚类 95% 置信区间，悬停或展开下方数据表可查看各组精确样本场景数 <code>n</code>。</p>
+    <p class="chart-sub">柱高为估计值，须线为按场景聚类的 95% 区间。悬停或展开数据表可查看各组场景数 <code>n</code>。</p>
     <div id="chart-factorial"></div>
   </div>
 
-  <div class="chart-card">
-    <div class="chart-head">
-      <h3>Family B 混杂隔离检验：配对效应森林图与完整检验表（Holm–Bonferroni 校正）</h3>
-    </div>
-    <p class="chart-sub">上方森林图仅展示同量纲（秒）的配对场景聚类差值 Δ 与 95% BCa CI（避免混排不同量纲）；下方完整表同步列出 B1–B6 全部检验（含 Page's L 单调趋势 B3/B4 与频谱斜率 B6）。</p>
-    <div id="chart-family-b"></div>
-    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-family-b"></table></div>
-  </div>
+  <div class="pending-slot is-hidden" id="pending-exp2-full"></div>
   <div class="pending-slot is-hidden" id="pending-exp3"></div>
+
+  <details class="tech-drawer">
+    <summary>为什么必须拆：混杂 C1 / C2 <span class="td-hint">常驻前缀与相机控制不对称</span></summary>
+    <div class="drawer-body">
+      <div class="callout warn" id="c1-callout">
+        <div class="c-title">两个混杂因素</div>
+        <p class="no-mb"><strong>C1</strong> · Model-L 自带常驻的首帧 + 文本前缀，Model-S / M 没有。<strong>C2</strong> · 三者接受的相机控制不对称。做法：三者都放进对齐的<strong>无锚点相对位置窗口</strong>，只比参数规模；并列给出<strong>各尺度最稳配置</strong>与<strong>静止相机 <code>c2w = I</code> 对照</strong>，看没有镜头运动时误差是否仍会自行累积。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="tech-drawer">
+    <summary>Core-3：拆掉前缀前后 <span class="td-hint">Core-3 压力场景 · 仅描述</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card is-hidden" id="card-anchor-core3">
+        <div class="chart-head">
+          <h3>Core-3：拆掉前缀前后</h3>
+          <span class="tag neutral" id="core3-status-badge">Core-3 · 仅描述</span>
+        </div>
+        <p class="chart-sub" id="core3-sub">同一批 Core-3 压力场景，前缀开与关各跑一次。场景数少，仅作描述；21 场景的完整析因见上图。</p>
+        <div class="delta-ribbon" id="core3-delta-ribbon"></div>
+        <div id="chart-core3-bar"></div>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-core3-summary"></table></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="tech-drawer">
+    <summary>共同存活窗口内的漂移 <span class="td-hint">[2 s, min(T_A, T_B)] · 崩溃前斜率</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card is-hidden" id="card-jointly-alive">
+        <div class="chart-head">
+          <h3>共同存活窗口内的漂移速度</h3>
+          <span class="tag neutral" id="ja-status-badge">共同存活窗口</span>
+        </div>
+        <p class="chart-sub" id="ja-sub">只看两臂都未崩溃的时段 [2 s, min(T<sub>A</sub>, T<sub>B</sub>)]，比较崩溃之前谁漂得更快（MUSIQ 斜率、ΔCLIP-T、E_warp）。统计量与 p 值口径以表内为准。</p>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-jointly-alive"></table></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="tech-drawer" open>
+    <summary>混杂隔离检验：森林图与 B1–B6 全表 <span class="td-hint">Family B · Holm–Bonferroni 校正</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>混杂隔离检验（Family B）</h3>
+        </div>
+        <p class="chart-sub">森林图只画单位同为「秒」的配对差值 Δ 与 95% BCa 区间。B1–B6 全部检验（含 Page's L 趋势 B3/B4、频谱斜率 B6）见下表，p 值经 Holm–Bonferroni 校正。</p>
+        <div id="chart-family-b"></div>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-family-b"></table></div>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- ============================================================ 2. Multi-Domain Breakdown & CP-1 Gallery -->
 <section id="domains">
-  <h2><span class="num">2</span>七大领域分层拆解（D1–D7）与 CP-1 v3 统一测试集</h2>
-  <p class="one-line">按七类视觉与物理测试领域拆解各尺度的幸存时间、质量保持、色彩漂移与动态稳定性，并展示已通过 3 轮人工视觉质检的 84 场景统一测试集联络图。</p>
+  <h2><span class="num">2</span>七个领域，逐个看</h2>
+  <p class="one-line">同一个模型，换一个领域表现可能完全不同。这里按 D1–D7 拆开存活时间、画质、色彩漂移与运动稳定性。</p>
 
   <div class="pending-slot is-hidden" id="pending-exp1-domains"></div>
 
-  <div class="chart-card is-hidden" id="benchmark-gallery">
-    <div class="chart-head">
-      <h3>CP-1 v3 统一七域基准集可视化联络图（84 场景视觉质检 100% 通过）</h3>
-      <span class="tag ok">✅ CP-1 v3 已锁定并在跑</span>
-    </div>
-    <p class="chart-sub">Compact-70 主测试集（每域 10 场景）+ 14 备用场景 + 24 段非往返 60 s 真实参考视频；点击下方领域标签切换查看每域全部 12 帧首图，点击大图可放大细看。</p>
-    <div class="qc-pills" id="cp1-qc-stats"></div>
-    <div class="pills" id="ctrl-cp1-domain" role="group" aria-label="选择 CP-1 v3 测试领域联络图"></div>
-    <div class="gallery-stage" id="cp1-gallery-view"></div>
-  </div>
-
   <div class="chart-card">
     <div class="chart-head">
-      <h3>领域 × 主指标热力矩阵（点击或按 Enter 选定领域行以联动过滤全页）</h3>
+      <h3>领域 × 指标</h3>
       <div class="pills" id="ctrl-heat-mode" role="group" aria-label="选择热力图显示模式">
         <button class="pill" type="button" data-hmode="Model-L" aria-pressed="false">Model-L</button>
         <button class="pill" type="button" data-hmode="Model-M" aria-pressed="false">Model-M</button>
         <button class="pill" type="button" data-hmode="Model-S" aria-pressed="false">Model-S</button>
-        <button class="pill" type="button" data-hmode="L-S" aria-pressed="true">描述性差值 L − S</button>
-        <button class="pill" type="button" data-hmode="L-M" aria-pressed="false">描述性差值 L − M</button>
+        <button class="pill" type="button" data-hmode="L-S" aria-pressed="true">差值 L − S</button>
+        <button class="pill" type="button" data-hmode="L-M" aria-pressed="false">差值 L − M</button>
       </div>
     </div>
-    <p class="chart-sub" id="heatmap-sub">单模型视图展示点估计与 95% CI；差值视图展示非配对组均值差（按列归一化着色，严格配对 CI 与校正 p 值请见下方森林图）。</p>
+    <p class="chart-sub" id="heatmap-sub">点击某一行（或按 Enter）可筛选到该领域。单模型视图给出估计值与 95% 区间。差值视图是非配对的组均值差，按列归一化着色，只作描述；配对区间与校正 p 值见分领域森林图。</p>
     <div id="chart-heatmap"></div>
   </div>
 
-  <div class="chart-card">
-    <div class="chart-head">
-      <h3>分领域配对效应森林图（严格按精确终点与口径匹配，不做静默替换）</h3>
-      <div class="pills" id="ctrl-dom-forest" role="group" aria-label="选择分领域森林图终点">
-        <button class="pill" type="button" data-dfm="rmst_causal_s" aria-pressed="true">RMST</button>
-        <button class="pill" type="button" data-dfm="qast_musiq_s" aria-pressed="false">QAST-MUSIQ</button>
-        <button class="pill" type="button" data-dfm="audc_lab_swd_itt" aria-pressed="false">CIELAB SWD (ITT)</button>
-        <button class="pill" type="button" data-dfm="audc_d_clipt_itt" aria-pressed="false">ΔCLIP-T (ITT)</button>
-        <button class="pill" type="button" data-dfm="qast_healthy_motion_s" aria-pressed="false">健康运动</button>
-      </div>
-      <div class="pills" id="ctrl-dom-contrast" role="group" aria-label="选择分领域对比尺度对">
-        <button class="pill" type="button" data-dfc="Model-L - Model-S" aria-pressed="true">L − S</button>
-        <button class="pill" type="button" data-dfc="Model-L - Model-M" aria-pressed="false">L − M</button>
-        <button class="pill" type="button" data-dfc="Model-M - Model-S" aria-pressed="false">M − S</button>
+  <details class="tech-drawer">
+    <summary>分领域配对差值 <span class="td-hint">D1–D7 森林图 · 精确口径匹配</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>分领域配对差值</h3>
+          <div class="pills" id="ctrl-dom-forest" role="group" aria-label="选择分领域森林图终点">
+            <button class="pill" type="button" data-dfm="rmst_causal_s" aria-pressed="true">RMST</button>
+            <button class="pill" type="button" data-dfm="qast_musiq_s" aria-pressed="false">QAST-MUSIQ</button>
+            <button class="pill" type="button" data-dfm="audc_lab_swd_itt" aria-pressed="false">色彩漂移 SWD（ITT）</button>
+            <button class="pill" type="button" data-dfm="audc_d_clipt_itt" aria-pressed="false">ΔCLIP-T（ITT）</button>
+            <button class="pill" type="button" data-dfm="qast_healthy_motion_s" aria-pressed="false">健康运动</button>
+          </div>
+          <div class="pills" id="ctrl-dom-contrast" role="group" aria-label="选择分领域对比尺度对">
+            <button class="pill" type="button" data-dfc="Model-L - Model-S" aria-pressed="true">L − S</button>
+            <button class="pill" type="button" data-dfc="Model-L - Model-M" aria-pressed="false">L − M</button>
+            <button class="pill" type="button" data-dfc="Model-M - Model-S" aria-pressed="false">M − S</button>
+          </div>
+        </div>
+        <p class="chart-sub" id="dom-forest-sub">终点与口径逐一精确匹配，缺失即留空，不以相近指标替代。场景数过少的分层达不到显著性门槛（未校正时 <code>n &lt; 6</code> 即如此，校正后门槛更高），标为描述性。</p>
+        <div id="chart-domain-forest"></div>
       </div>
     </div>
-    <p class="chart-sub" id="dom-forest-sub">注：精确双侧符号置换检验在独立场景数 <code>n &lt; 6</code> 时结构上无法达到 <code>α = 0.05</code>，此类分层自动标为描述性参考。</p>
-    <div id="chart-domain-forest"></div>
-  </div>
+  </details>
+
+  <details class="tech-drawer">
+    <summary>测试集一览：84 个场景 <span class="td-hint">CP-1 v3 联络图 · Compact-70 + 14 备用 + 24 真实参考</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card is-hidden" id="benchmark-gallery">
+        <div class="chart-head">
+          <h3>测试集一览（CP-1 v3）</h3>
+          <span class="tag ok">CP-1 v3 · 已锁定</span>
+        </div>
+        <p class="chart-sub">主测试集 Compact-70（每域 10 场景）、14 个备用场景、24 段 60 s 非往返真实参考视频；84 个场景均经 3 轮人工视觉质检。点领域标签看该域 12 张首帧，点图放大。</p>
+        <div class="qc-pills" id="cp1-qc-stats"></div>
+        <div class="pills" id="ctrl-cp1-domain" role="group" aria-label="选择 CP-1 v3 测试领域联络图"></div>
+        <div class="gallery-stage" id="cp1-gallery-view"></div>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- ============================================================ 3. Causal Survival & Competing Risks -->
 <section id="survival">
-  <h2><span class="num">3</span>10 s 有限窗口截断不变坍塌幸存与竞争风险（崩溃 vs 冻结）</h2>
-  <p class="one-line">采用 10 s 有限窗口截断不变坍塌起点 T<sub>fail</sub>（首次连续 10 s 内 ≥80% 帧退化，严格消除无限尾部截断偏差），并将"画面崩溃"与"运动冻结"拆为竞争风险累积发生率（CIF），避免靠画面停滞虚增稳定性。</p>
+  <h2><span class="num">3</span>何时崩溃，怎样崩溃</h2>
+  <p class="one-line">崩溃起点 T<sub>fail</sub>：从某一刻起，连续 10 秒内有 ≥ 80% 的帧退化。画面「崩溃」与画面「冻结」分开计，停住不动不算稳定。</p>
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>Kaplan–Meier 幸存曲线（含 cloglog 95% CI）</h3>
+      <h3>存活曲线（Kaplan–Meier）</h3>
     </div>
     <div id="chart-survival"></div>
-    <p class="chart-sub">10 s 有限前瞻判据对所有 <code>t ≤ H − 10 s</code> 严格满足截断不变性，彻底消除旧版 80%-尾部规则的时域依赖偏差与结尾 5 秒假阳性。</p>
+    <p class="chart-sub">阴影为 cloglog 95% 区间。判据只向前看 10 秒，对 <code>t ≤ H − 10 s</code> 的判定不随总时长改变；旧的「尾部 80%」规则依赖总时长，并会在结尾 5 秒误报，已弃用。</p>
   </div>
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>Aalen–Johansen 竞争风险：先崩溃（Visual Collapse）vs 先冻结（Motion Freeze）</h3>
+      <h3>先崩溃，还是先冻结？（Aalen–Johansen 竞争风险）</h3>
     </div>
     <div class="viz-legend" id="cif-legend"></div>
     <div class="multiples">
-      <div><div class="panel-title">累积视觉崩溃概率 CIF<sub>collapse</sub>(t)</div><div id="chart-cif-collapse"></div></div>
-      <div><div class="panel-title">累积运动冻结概率 CIF<sub>freeze</sub>(t)</div><div id="chart-cif-freeze"></div></div>
+      <div><div class="panel-title">累积崩溃概率 CIF<sub>collapse</sub>(t)</div><div id="chart-cif-collapse"></div></div>
+      <div><div class="panel-title">累积冻结概率 CIF<sub>freeze</sub>(t)</div><div id="chart-cif-freeze"></div></div>
     </div>
-    <p class="chart-sub">恒等式 CIF<sub>collapse</sub>(t) + CIF<sub>freeze</sub>(t) + S<sub>healthy</sub>(t) ≡ 1。若某配置靠冻结画面逃避视觉崩溃，右图将直接上升。</p>
+    <p class="chart-sub">三者之和恒为 1：CIF<sub>collapse</sub> + CIF<sub>freeze</sub> + S<sub>healthy</sub> ≡ 1。靠冻结画面躲开崩溃的配置，右图会上升。</p>
   </div>
 
-  <div class="chart-card">
-    <h3>幸存对比统计（按场景分层的 Log-Rank、Weibull 累积指数 k 与精确 McNemar）</h3>
-    <p class="chart-sub">下表下方对比行的 Log-Rank 与 McNemar 为未做跨家庭多重校正的原始 p 值（明确标为 <code>p_raw</code>），确认性显著性结论以第 7 节 Family A Holm–Bonferroni 为准。</p>
-    <div class="matrix-wrap" style="margin:10px 0 0"><table class="matrix" id="table-survival-stats"></table></div>
-  </div>
+  <details class="tech-drawer">
+    <summary>存活对比统计 <span class="td-hint">Log-Rank · Weibull k · 精确 McNemar</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <h3>存活对比统计</h3>
+        <p class="chart-sub">按场景分层的 Log-Rank、Weibull 累积指数 k 与精确 McNemar。对比行为未经跨族校正的原始 p 值（<code>p_raw</code>）；确认性结论以 §7 Family A 为准。</p>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-survival-stats"></table></div>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- ============================================================ 4. Multi-Axis Time-Resolved Curves -->
 <section id="axes">
-  <h2><span class="num">4</span>多维时间演化曲线（4 组 13 指标）</h2>
-  <p class="one-line">默认展示零幸存者偏差的全样本 ITT 曲线，顶部工具栏可切换至崩溃前 Alive 口径；灰色水平带为非往返真实视频的 <strong>60 s 短期平稳参考带（非 300 s GT）</strong>（取 <code>t ∈ [10, 60] s</code> 5–95% 区间，水平延展仅供短期基线对照）；色彩漂移主评估排除 D7 合法光照切换（单独汇报 D7 过渡达标度）。</p>
+  <h2><span class="num">4</span>十三条曲线，四个维度</h2>
+  <p class="one-line">默认画全部样本（ITT），可在工具栏切到「崩溃前」。横轴统一为推演时间（秒）；灰带是由 60 s 真实视频估计的短期参考范围（<code>t ∈ [10, 60] s</code> 的 5–95% 区间，水平延展），<strong>不是 300 s 真值</strong>。色彩漂移不含 D7：那里的光照切换是合法变化，单独评估。</p>
 
   <div class="chart-card">
-    <div class="chart-head"><h3>组 1 · 感知画质与频谱健康（MUSIQ / LAION 美学 / 径向 FFT 高频与 Nyquist）</h3></div>
+    <div class="chart-head"><h3>组 1 · 画质与频谱</h3></div>
     <div class="viz-legend" id="legend-axes-1"></div>
     <div class="multiples">
       <div><div class="panel-title" id="title-ax-musiq">MUSIQ-SPAQ 画质 ↑</div><div id="chart-ax-musiq"></div></div>
       <div><div class="panel-title" id="title-ax-laion">LAION 美学分 ↑</div><div id="chart-ax-laion"></div></div>
-      <div><div class="panel-title" id="title-ax-fft-hf">径向 FFT 高频占比（防条纹/过锐化）↓</div><div id="chart-ax-fft-hf"></div></div>
-      <div><div class="panel-title" id="title-ax-fft-nyq">子块 Nyquist 网格能量 ↓</div><div id="chart-ax-fft-nyq"></div></div>
+      <div><div class="panel-title" id="title-ax-fft-hf">FFT 高频占比 ↓</div><div id="chart-ax-fft-hf"></div></div>
+      <div><div class="panel-title" id="title-ax-fft-nyq">Nyquist 网格能量 ↓</div><div id="chart-ax-fft-nyq"></div></div>
     </div>
   </div>
 
-  <div class="chart-card">
-    <div class="chart-head"><h3>组 2 · 色彩、亮度与曝光漂移（相对 W₀=[2,6] s 稳定锚点）</h3></div>
-    <div class="viz-legend" id="legend-axes-2"></div>
-    <div class="multiples">
-      <div><div class="panel-title" id="title-ax-lab-swd">CIELAB 3D 切片 Wasserstein 距离（lab_swd）↓</div><div id="chart-ax-lab-swd"></div></div>
-      <div><div class="panel-title" id="title-ax-lab-dl">CIELAB 亮度偏移 ΔL*（0 = 无偏）</div><div id="chart-ax-lab-dl"></div></div>
+  <details class="tech-drawer">
+    <summary>组 2 · 色彩与亮度（相对 W₀ = [2, 6] s） <span class="td-hint">lab_swd · 亮度偏移 ΔL*</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head"><h3>组 2 · 色彩与亮度（相对 W₀ = [2, 6] s）</h3></div>
+        <div class="viz-legend" id="legend-axes-2"></div>
+        <div class="multiples">
+          <div><div class="panel-title" id="title-ax-lab-swd">色彩分布漂移 lab_swd ↓</div><div id="chart-ax-lab-swd"></div></div>
+          <div><div class="panel-title" id="title-ax-lab-dl">亮度偏移 ΔL*（0 为无偏）</div><div id="chart-ax-lab-dl"></div></div>
+        </div>
+      </div>
     </div>
-  </div>
+  </details>
 
-  <div class="chart-card">
-    <div class="chart-head"><h3>组 3 · 语义对齐与多滞后视觉一致性</h3></div>
-    <div class="viz-legend" id="legend-axes-3"></div>
-    <div class="multiples three">
-      <div><div class="panel-title" id="title-ax-clipt">多分块三裁剪 CLIP-T 提示词保持（ΔCLIP-T）↑</div><div id="chart-ax-clipt"></div></div>
-      <div><div class="panel-title" id="title-ax-dino5">DINOv2-S 5 秒滞后一致性 ↑</div><div id="chart-ax-dino5"></div></div>
-      <div><div class="panel-title" id="title-ax-dino15">DINOv2-S 15 秒滞后一致性 ↑</div><div id="chart-ax-dino15"></div></div>
+  <details class="tech-drawer">
+    <summary>组 3 · 语义与时间一致性 <span class="td-hint">ΔCLIP-T · 5 s / 15 s 滞后一致性</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head"><h3>组 3 · 语义与时间一致性</h3></div>
+        <div class="viz-legend" id="legend-axes-3"></div>
+        <div class="multiples three">
+          <div><div class="panel-title" id="title-ax-clipt">提示词保持 ΔCLIP-T ↑</div><div id="chart-ax-clipt"></div></div>
+          <div><div class="panel-title" id="title-ax-dino5">5 s 滞后一致性 ↑</div><div id="chart-ax-dino5"></div></div>
+          <div><div class="panel-title" id="title-ax-dino15">15 s 滞后一致性 ↑</div><div id="chart-ax-dino15"></div></div>
+        </div>
+      </div>
     </div>
-  </div>
+  </details>
 
-  <div class="chart-card">
-    <div class="chart-head"><h3>组 4 · 运动动力学、光流扭曲闪烁与平滑度（匹配物理 Δt = 0.125 s）</h3></div>
-    <div class="viz-legend" id="legend-axes-4"></div>
-    <div class="multiples">
-      <div><div class="panel-title" id="title-ax-flow">RAFT-small 光流幅值 p95（%H/s，抗分辨率/帧率偏差）</div><div id="chart-ax-flow"></div></div>
-      <div><div class="panel-title" id="title-ax-camr2">6-DOF 全局仿射相机拟合 R²（区分连贯运动与乱闪）↑</div><div id="chart-ax-camr2"></div></div>
-      <div><div class="panel-title" id="title-ax-ewarp">遮挡掩膜扭曲误差 E_warp（闪烁/结构抖动）↓</div><div id="chart-ax-ewarp"></div></div>
-      <div><div class="panel-title" id="title-ax-smooth">RAFT 中点插值平滑度 ↑</div><div id="chart-ax-smooth"></div></div>
+  <details class="tech-drawer">
+    <summary>组 4 · 运动与闪烁（Δt = 0.125 s） <span class="td-hint">光流 p95 · 相机 R² · E_warp · 平滑度</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head"><h3>组 4 · 运动与闪烁（Δt = 0.125 s）</h3></div>
+        <div class="viz-legend" id="legend-axes-4"></div>
+        <div class="multiples">
+          <div><div class="panel-title" id="title-ax-flow">光流幅值 p95（%H/s）</div><div id="chart-ax-flow"></div></div>
+          <div><div class="panel-title" id="title-ax-camr2">相机运动拟合 R² ↑</div><div id="chart-ax-camr2"></div></div>
+          <div><div class="panel-title" id="title-ax-ewarp">扭曲误差 E_warp ↓</div><div id="chart-ax-ewarp"></div></div>
+          <div><div class="panel-title" id="title-ax-smooth">插值平滑度 ↑</div><div id="chart-ax-smooth"></div></div>
+        </div>
+      </div>
     </div>
-  </div>
+  </details>
+
+  <details class="tech-drawer">
+    <summary>13 个指标的精确定义 <span class="td-hint">算法、画布与锚点口径</span></summary>
+    <div class="drawer-body">
+      <ul class="points">
+        <li><strong>画质与频谱（384p 规范化画布）：</strong>MUSIQ-SPAQ 无参考感知画质（↑）、LAION 美学分（↑）、径向 FFT 高频占比（防条纹与过锐化，↓）、子块 Nyquist 网格能量（↓）。</li>
+        <li><strong>色彩与亮度（相对 W₀ = [2, 6] s 锚点）：</strong>CIELAB 3D 切片 Wasserstein 距离 <code>lab_swd</code>（↓，主统计排除 D7）、CIELAB 亮度偏移 <code>ΔL*</code>（0 = 无偏）。</li>
+        <li><strong>语义与时间一致性：</strong>多分块三裁剪 CLIP-T 提示词保持 <code>ΔCLIP-T</code>（↑）、DINOv2-S 5 秒滞后一致性（↑）与 15 秒滞后一致性（↑）。</li>
+        <li><strong>运动与闪烁（物理间隔 Δt = 0.125 s，256×448）：</strong>RAFT-small 光流幅值 p95（%H/s，抗分辨率/帧率偏差）、6-DOF 全局仿射相机拟合 R²（区分连贯运动与乱闪，↑）、遮挡掩膜扭曲误差 <code>E_warp</code>（↓）、RAFT 中点插值平滑度（↑）。</li>
+      </ul>
+    </div>
+  </details>
 </section>
 
 <!-- ============================================================ 5. Interactive Filmstrip Explorer -->
 <section id="explorer">
-  <h2><span class="num">5</span>交互式 8 帧长程样片浏览器</h2>
-  <p class="one-line">按领域、场景与实验体制并排对比三尺度的 8 个时间切面（代表性种子为每个配对场景最小编号种子）；红线标出 10 s 有限窗口截断不变坍塌起点 T<sub>fail</sub>，点击或按 Enter 可放大细看。</p>
+  <h2><span class="num">5</span>亲眼看：300 秒样片</h2>
+  <p class="one-line">同一场景、同一实验条件，三个模型并排，各取 8 个时刻。红线是崩溃起点 T<sub>fail</sub>，琥珀线是冻结起点。每个配对场景展示编号最小的种子。点击或按 Enter 放大。</p>
 
   <figure class="frames" id="filmstrip-explorer">
     <div class="explorer-bar">
       <div class="ctrl-group is-hidden" id="exp-cohort-wrap">
-        <span class="ctrl-label">数据队列</span>
+        <span class="ctrl-label">队列</span>
         <div class="pills" id="ctrl-exp-cohort" role="group" aria-label="选择样片数据队列"></div>
       </div>
       <div class="ctrl-group">
@@ -333,174 +422,209 @@
         <select class="ctrl-select" id="exp-scene" aria-label="样片场景"></select>
       </div>
       <div class="ctrl-group">
-        <span class="ctrl-label">体制</span>
-        <select class="ctrl-select" id="exp-regime" aria-label="样片体制"></select>
+        <span class="ctrl-label">实验条件</span>
+        <select class="ctrl-select" id="exp-regime" aria-label="样片实验条件"></select>
       </div>
-      <span class="muted small" id="exp-count" style="margin-left:auto"></span>
+      <span class="muted small ml-auto" id="exp-count"></span>
     </div>
     <div class="explorer-meta" id="exp-meta"></div>
     <div class="times" id="exp-times"><span></span><div class="cols" style="--n:8"><span>0 s</span><span>15 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>295 s</span></div></div>
     <div id="exp-rows"></div>
-    <figcaption>所有样片均在评估单遍解码期间从规范化画布直接截取（8 帧横向渐进 JPEG），确保视觉证据与曲线数值完全同源。</figcaption>
+    <figcaption>样片在评估的同一遍解码中从规范化画布截取（8 帧横排渐进 JPEG），与曲线数值同源。</figcaption>
   </figure>
 
-  <div class="chart-card is-hidden" id="card-early-wave1">
-    <div class="chart-head">
-      <h3>Early Wave-1 首批 18 条新 7 域 300 s 实测探索（D1–D4，seed=4001）</h3>
-      <span class="tag ok">✅ 18/18 视觉复核零管线 Bug</span>
+  <details class="tech-drawer">
+    <summary>Early Wave-1 首批实测 <span class="td-hint">18 条 300 s 推演 · D1–D4</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card is-hidden" id="card-early-wave1">
+        <div class="chart-head">
+          <h3>Early Wave-1：新 7 域首批实测</h3>
+          <span class="tag ok">18/18 已人工复核</span>
+        </div>
+        <p class="chart-sub" id="early-wave1-note">从运行中的 Wave-1 队列按领域分层抽取：6 场景 × 3 臂，D1–D4，seed = 4001，共 18 条 300 s 推演。CPU 预览评估（CLIP-IQA-4、Δt = 0.125 s 光流）。在样片浏览器切到「Early Wave-1」可逐帧核对。</p>
+        <div class="callout" id="early-wave1-findings"></div>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-early-wave1"></table></div>
+      </div>
     </div>
-    <p class="chart-sub" id="early-wave1-note">从正在运行的 144 GPU Wave-1 队列中按领域分层抽取 6 场景 × 3 臂（CPU 预览评估：CLIP-IQA-4 与匹配 Δt=0.125 s 光流），可在上方样片浏览器切至「Early Wave-1」直接逐帧核验。</p>
-    <div class="callout" id="early-wave1-findings"></div>
-    <div class="matrix-wrap" style="margin:10px 0 0"><table class="matrix" id="table-early-wave1"></table></div>
-  </div>
+  </details>
 </section>
 
 <!-- ============================================================ 6. Dynamical Probes, VBench & VLM Arena -->
 <section id="probes">
-  <h2><span class="num">6</span>动力学探针（Exp 4）、官方 GPU VBench 与盲评 VLM 竞技场</h2>
-  <p class="one-line">用 30 秒确定性扰动探针直接测算跨尺度动力学算子（阻尼增益 λ、混沌指数 Λ₁、速率 R-tipping、前缀键-值分解），并以官方 VBench 与本地 7B VLM 盲评交叉验证离线指标。</p>
+  <h2><span class="num">6</span>换一把尺子：探针与外部评测</h2>
+  <p class="one-line">两类独立证据。其一，30 秒确定性扰动探针，直接测动力学算子：阻尼增益 λ、混沌指数 Λ₁、速率 R-tipping、前缀键-值分解。其二，官方 VBench 与本地 7B VLM 盲评，用来交叉核对离线指标。</p>
 
   <div class="chart-card is-hidden" id="card-vbench-loophole">
     <div class="chart-head">
-      <h3>官方 5 s GPU VBench「静止冻结漏洞」vs 竞争风险 CIF &amp; QAST-HealthyMotion</h3>
-      <span class="tag neutral" id="vbench-loophole-badge">VBench vs 竞争风险对照</span>
+      <h3>5 秒 VBench 看不见冻结</h3>
+      <span class="tag neutral" id="vbench-loophole-badge">VBench × 竞争风险</span>
     </div>
-    <p class="chart-sub">传统 5 s VBench 仅测一致性与平滑度而不惩罚运动锁死；下方卡片按当前体制实测排序并列展示 VBench 维度、Aalen–Johansen <code>CIF_freeze</code> 与 <code>QAST-HealthyMotion</code>。</p>
+    <p class="chart-sub">5 s VBench 只测一致性与平滑度，不惩罚运动锁死。下方卡片按当前实验条件的实测排序，并列 VBench 各维度、<code>CIF_freeze</code> 与 <code>QAST-HealthyMotion</code>。</p>
     <div class="loophole-grid" id="vbench-loophole-strip"></div>
   </div>
 
   <div class="pending-slot is-hidden" id="pending-exp4"></div>
-
-  <div class="chart-card">
-    <div class="chart-head"><h3>Exp 4 · 跨尺度动力学算子与弹性（Page's L 单调性）</h3></div>
-    <p class="chart-sub">注：阻尼增益 λ 与混沌指数 Λ₁ 量纲不同，左图若同时展示则明确标注量纲换算；跨尺度弹性表中的 Page's L 检验标明精确置换 <code>p_perm</code>（未做跨表多重校正）。</p>
-    <div class="multiples">
-      <div><div class="panel-title">脉冲阻尼增益 λ<sub>u</sub> 与动力学算子</div><div id="chart-probes-bar"></div></div>
-      <div><div class="panel-title" id="title-prefix-split">Model-L 前缀分解（Full / NOIMG / ONLYIMG / NoPrefix）</div><div id="chart-prefix-split"></div></div>
-    </div>
-    <div id="probes-verdicts" class="viz-legend" style="margin:8px 0 6px"></div>
-    <div class="matrix-wrap" style="margin:8px 0 0"><table class="matrix" id="table-probes"></table></div>
-  </div>
-
-  <div class="chart-card">
-    <div class="chart-head"><h3>官方 GPU VBench（6 维度）、本地 VLM 盲评胜率与 R11 分辨率/帧率敏感性核验</h3></div>
-    <p class="chart-sub" id="external-scope-note">下两图展示独立外部评测汇总；具体评测范围（全局主基准或按所选体制切分）以各自面板标题下方标注为准。</p>
-    <div class="multiples">
-      <div><div class="panel-title" id="title-vbench">官方 GPU VBench 6 维得分（崩溃前 5 s 切片）</div><div id="chart-vbench"></div></div>
-      <div><div class="panel-title" id="title-vlm">Local-7B-VLM-Judge 盲评 8 帧故事板胜率（位置交换去偏）</div><div id="chart-vlm"></div><div class="small muted" id="vlm-elo-summary" style="margin-top:6px"></div></div>
-    </div>
-    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-res-parity"></table></div>
-  </div>
-
   <div class="pending-slot is-hidden" id="pending-exp5-vlm"></div>
+
+  <details class="tech-drawer">
+    <summary>动力学探针（Exp 4） <span class="td-hint">阻尼 λ · 混沌 Λ₁ · 前缀分解 · 跨尺度弹性</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head"><h3>动力学探针（Exp 4）：跨尺度算子与弹性</h3></div>
+        <p class="chart-sub">λ 与 Λ₁ 量纲不同，同图展示时标注换算。跨尺度弹性表的 Page's L 给出精确置换 <code>p_perm</code>，未做跨表校正。</p>
+        <div class="multiples">
+          <div><div class="panel-title">脉冲阻尼增益 λ<sub>u</sub> 与动力学算子</div><div id="chart-probes-bar"></div></div>
+          <div><div class="panel-title" id="title-prefix-split">Model-L 前缀分解（Full / NOIMG / ONLYIMG / NoPrefix）</div><div id="chart-prefix-split"></div></div>
+        </div>
+        <div id="probes-verdicts" class="viz-legend mt-xs"></div>
+        <div class="matrix-wrap mt-xs"><table class="matrix" id="table-probes"></table></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="tech-drawer">
+    <summary>外部评测与分辨率核验 <span class="td-hint">官方 GPU VBench · VLM 盲评 · R11 480p@16fps</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head"><h3>外部评测：VBench、VLM 盲评与 R11 分辨率核验</h3></div>
+        <p class="chart-sub" id="external-scope-note">两图为独立外部评测。评测范围（全局主基准，或按所选实验条件切分）见各图标题下的标注。</p>
+        <div class="multiples">
+          <div><div class="panel-title" id="title-vbench">官方 GPU VBench 6 维得分（崩溃前 5 s 切片）</div><div id="chart-vbench"></div></div>
+          <div><div class="panel-title" id="title-vlm">VLM 盲评胜率（Local-7B-VLM-Judge · 8 帧故事板 · 位置交换去偏）</div><div id="chart-vlm"></div><div class="small muted mt-xs" id="vlm-elo-summary"></div></div>
+        </div>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-res-parity"></table></div>
+      </div>
+    </div>
+  </details>
 </section>
 
 <!-- ============================================================ P2. 2026 KV-Cache & Explicit Memory World Models -->
 <section id="phase2" class="is-hidden">
-  <h2><span class="num">P2</span>2026 KV-Cache 与显式记忆世界模型对照（Phase 2）</h2>
-  <p class="one-line" id="p2-lede">在严格锁定的单种子配对队列上，围绕同骨干 4 路机制消融（原生滑窗 vs 注意力汇+C2 稳定化 vs 训练态多镜头注意力汇 LL2 vs 3D 显式记忆 MG35）与大尺度视锥记忆消融（Model-L vs Model-L-Mem），量化显式记忆对 5 分钟视觉幸存、D2 空间回访与静止相机零坍塌的因果贡献。</p>
+  <h2><span class="num">P2</span>KV-Cache 与显式记忆模型对照（Phase 2）</h2>
+  <p class="one-line" id="p2-lede">显式记忆能让模型撑得更久吗？两组消融，均为锁定的单种子配对队列。其一，同一中尺度骨干上的 4 种长程机制：原生滑窗、注意力汇 + C2 稳定化、训练态多镜头注意力汇（LL2）、3D 显式记忆（MG35）。其二，大尺度模型开关视锥记忆（Model-L vs Model-L-Mem）。看三件事：5 分钟存活、D2 空间回访、静止相机下是否崩溃。</p>
 
   <div class="p2-guard-bar" id="p2-modality-banner"></div>
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3 id="p2-h3-ablation">1 · 同骨干 4 路机制消融 与 大尺度视锥记忆消融（Model-L vs Model-L-Mem）</h3>
+      <h3 id="p2-h3-ablation">1 · 两组消融：同骨干 4 种机制，与视锥记忆开 / 关</h3>
       <div class="pills" id="ctrl-p2-mech-metric" role="group" aria-label="选择同骨干消融指标">
-        <button class="pill" type="button" data-pmetric="rmst_causal_s" aria-pressed="true">因果幸存 RMST (s)</button>
-        <button class="pill" type="button" data-pmetric="qast_healthy_motion_s" aria-pressed="false">健康运动幸存 (s)</button>
-        <button class="pill" type="button" data-pmetric="revisit_nmr" aria-pressed="false">D2 回访记忆 NMR</button>
-        <button class="pill" type="button" data-pmetric="stationary_rmst" aria-pressed="false">Exp 3 静止 RMST (s)</button>
+        <button class="pill" type="button" data-pmetric="rmst_causal_s" aria-pressed="true">存活时间 RMST (s)</button>
+        <button class="pill" type="button" data-pmetric="qast_healthy_motion_s" aria-pressed="false">健康运动存活 (s)</button>
+        <button class="pill" type="button" data-pmetric="revisit_nmr" aria-pressed="false">D2 回访 NMR</button>
+        <button class="pill" type="button" data-pmetric="stationary_rmst" aria-pressed="false">静止相机 RMST (s)</button>
       </div>
     </div>
-    <p class="chart-sub" id="p2-ablation-sub">左图对比同一中尺度骨干上的 4 种长程机制（每组均标注锁定模态与精确场景数 n）；右图同量纲（秒）对比大尺度模型开启/关闭显式视锥记忆的幸存收益。</p>
+    <p class="chart-sub" id="p2-ablation-sub">左：同一中尺度骨干上的 4 种机制，每组标注锁定模态与场景数 n。右：大尺度模型开 / 关视锥记忆的存活时间差，单位同为秒。</p>
     <div class="multiples">
-      <div><div class="panel-title" id="title-p2-mech">同骨干 4 路机制消融</div><div id="chart-p2-mech"></div></div>
-      <div><div class="panel-title" id="title-p2-frustum">大尺度视锥记忆消融（RMST / QAST-HealthyMotion，单位：秒）</div><div id="chart-p2-frustum"></div></div>
+      <div><div class="panel-title" id="title-p2-mech">同骨干 4 种机制消融</div><div id="chart-p2-mech"></div></div>
+      <div><div class="panel-title" id="title-p2-frustum">视锥记忆开 / 关（RMST / 健康运动，秒）</div><div id="chart-p2-frustum"></div></div>
     </div>
     <div class="p2-meta-pills" id="p2-ablation-notes"></div>
   </div>
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>2 · 预注册 Family P2 确认性 Holm–Bonferroni 检验（单种子配对）</h3>
+      <h3>2 · 确认性检验（Family P2，预注册 · 单种子配对）</h3>
       <div class="pills" id="ctrl-p2-track-filter" role="group" aria-label="筛选 Family P2 检验轨">
-        <button class="pill" type="button" data-ptrack="all" aria-pressed="true">全部检验</button>
+        <button class="pill" type="button" data-ptrack="all" aria-pressed="true">全部</button>
         <button class="pill" type="button" data-ptrack="P2-1" aria-pressed="false">P2-1 视锥记忆</button>
-        <button class="pill" type="button" data-ptrack="P2-2" aria-pressed="false">P2-2 3D 记忆机制</button>
-        <button class="pill" type="button" data-ptrack="P2-3" aria-pressed="false">P2-3 注意力汇机制</button>
-        <button class="pill" type="button" data-ptrack="sig" aria-pressed="false">仅 Holm 显著</button>
+        <button class="pill" type="button" data-ptrack="P2-2" aria-pressed="false">P2-2 3D 记忆</button>
+        <button class="pill" type="button" data-ptrack="P2-3" aria-pressed="false">P2-3 注意力汇</button>
+        <button class="pill" type="button" data-ptrack="sig" aria-pressed="false">仅显著</button>
       </div>
     </div>
-    <p class="chart-sub" id="p2-family-sub">上方森林图仅绘制同量纲时间类终点（秒）；下方全量表采用五态显著性判定（显著 / 不显著 / 效能不足仅描述 / 退化或常量 / 待补数据），严禁以数据状态替代显著性结论。</p>
+    <p class="chart-sub" id="p2-family-sub">森林图只画单位为秒的终点。全量表用五种判定：显著、不显著、效能不足（仅描述）、退化或常量、待补数据。「待补数据」不等于「不显著」。</p>
     <div id="chart-p2-family"></div>
-    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-p2-family"></table></div>
 
-    <div class="is-hidden" id="p2-expl-cross-wrap" style="margin-top:14px">
-      <h4 style="margin:0 0 4px">探索性跨模态参考（非预注册主族，不纳入 Family P2 Holm）</h4>
-      <p class="chart-sub" id="p2-expl-cross-sub">当 LL2 锁定为 T2V 模态时，其与 I2V 组的直接比较受首帧条件差异混杂，单独列于此处仅供探索性参考。</p>
-      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-exploratory-cross"></table></div>
-    </div>
+    <details class="tech-drawer mt-sm">
+      <summary>全量检验表与共同存活窗口漂移 <span class="td-hint">Family P2 全表 · 跨模态参考 · BH-FDR 斜率</span></summary>
+      <div class="drawer-body">
+        <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-family"></table></div>
 
-    <div class="is-hidden" id="p2-ja-wrap" style="margin-top:14px">
-      <h4 style="margin:0 0 4px">Principal-Stratum 联合存活窗口 [2, min(T<sub>A</sub>, T<sub>B</sub>)] 崩溃前漂移检验（探索性 BH-FDR）</h4>
-      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-ja"></table></div>
-    </div>
+        <div class="is-hidden mt-md" id="p2-expl-cross-wrap">
+          <h4 class="sub-h4">探索性：跨模态参考（不属预注册主族，不计入 Family P2 校正）</h4>
+          <p class="chart-sub" id="p2-expl-cross-sub">LL2 锁定为 T2V 时，它与 I2V 组的差异混有首帧条件的影响，故单列于此，仅供参考。</p>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-exploratory-cross"></table></div>
+        </div>
+
+        <div class="is-hidden mt-md" id="p2-ja-wrap">
+          <h4 class="sub-h4">共同存活窗口 [2, min(T<sub>A</sub>, T<sub>B</sub>)] 内的漂移检验（探索性，BH-FDR）</h4>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-ja"></table></div>
+        </div>
+      </div>
+    </details>
   </div>
 
-  <div class="chart-card">
-    <div class="chart-head">
-      <h3>3 · D2 3D 回访记忆（Revisit-NMR）与 <code>.memory.json</code> 远距检索剂量-效应</h3>
+  <details class="tech-drawer">
+    <summary>3 · D2 回访记忆与检索剂量-效应 <span class="td-hint">Revisit-NMR · .memory.json 相关性</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>3 · D2 回访记忆与检索剂量-效应</h3>
+        </div>
+        <p class="chart-sub" id="p2-d2-sub">图：各模型在 D2 闭环回访场景上的归一化记忆保真度（Revisit-NMR ↑）。LL2 不接受 c2w 相机位姿，3D 空间记忆的公平对比只含 4 个 c2w 条件模型。表：把 <code>.memory.json</code> 记录的检索轨迹（远距检索占比、Top-1 相似度、平均相似度、检索跨度）与逐场景的 ΔRevisit-NMR / ΔRMST 做 Spearman 与 Pearson 检验。</p>
+        <div class="p2-meta-pills" id="p2-mem-trace-pills"></div>
+        <div id="chart-p2-d2-nmr"></div>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-p2-d2-corr"></table></div>
+      </div>
     </div>
-    <p class="chart-sub" id="p2-d2-sub">左/上图汇总各模型在 D2 闭环回访场景上的归一化记忆保真度（Revisit-NMR ↑；注：LL2 无显式 c2w 相机位姿控制，跨模型 3D 空间记忆公平对比聚焦 4 个 c2w 条件模型）；下表直接将显式记忆检索轨迹（远距检索占比、Top-1 相似度、平均相似度、检索跨度）与逐场景 ΔRevisit-NMR / ΔRMST 收益做 Spearman 与 Pearson 剂量-效应检验。</p>
-    <div class="p2-meta-pills" id="p2-mem-trace-pills"></div>
-    <div id="chart-p2-d2-nmr"></div>
-    <div class="matrix-wrap" style="margin:12px 0 0"><table class="matrix" id="table-p2-d2-corr"></table></div>
-  </div>
+  </details>
 
-  <div class="chart-card">
-    <div class="chart-head">
-      <h3>4 · Exp 3 静止相机 (<code>c2w = I</code>) 坍塌对照 与 R11 480p@16fps 分辨率/帧率敏感性核验</h3>
+  <details class="tech-drawer">
+    <summary>4 · 静止相机对照、R11 分辨率与记忆算子 <span class="td-hint">c2w = I · 480p@16fps · Memory-ON vs OFF</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>4 · 静止相机对照与 R11 分辨率核验</h3>
+        </div>
+        <p class="chart-sub">相机静止（<code>c2w = I</code>）时，各机制的像素崩溃率与失败模式分布；静止场景不做冻结检测。另把原生高带宽输出降采样到 <code>480p@16fps</code>，检查指标偏差与跨模型排序是否稳定。</p>
+        <div id="chart-p2-exp3"></div>
+        <div class="fail-chips" id="p2-exp3-failmodes"></div>
+        <div class="matrix-wrap mt-sm mb-md"><table class="matrix" id="table-p2-exp3-contrasts"></table></div>
+
+        <h4 class="sub-h4">R11：原生输出 vs 480p@16fps（含匹配分辨率的跨模型验证）</h4>
+        <div id="p2-r11-gate-notes"></div>
+        <div class="matrix-wrap mt-xs mb-sm"><table class="matrix" id="table-p2-r11-within"></table></div>
+        <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-r11-cross"></table></div>
+
+        <div class="is-hidden mt-md" id="p2-exp4-wrap">
+          <h4 class="sub-h4">可选：记忆是否改变动力学算子（Memory-ON vs OFF）</h4>
+          <p class="chart-sub" id="p2-exp4-sub">检验显式记忆是否降低阻尼增益 λ 与李雅普诺夫指数 Λ₁。</p>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-exp4-ops"></table></div>
+        </div>
+      </div>
     </div>
-    <p class="chart-sub">在静止相机对照下核验各长程机制的内生像素坍塌率与失败模式分布（静止场景冻结检测豁免）；并校验原生高带宽输出降采样至匹配 <code>480p@16fps</code> 后的指标偏差与跨模型排序稳定性。</p>
-    <div id="chart-p2-exp3"></div>
-    <div class="fail-chips" id="p2-exp3-failmodes"></div>
-    <div class="matrix-wrap" style="margin:10px 0 16px"><table class="matrix" id="table-p2-exp3-contrasts"></table></div>
+  </details>
 
-    <h4 style="margin:6px 0 4px">R11 强制带宽对照（原生输出 vs 480p@16fps 降采样 + 匹配分辨率跨模型验证）</h4>
-    <div id="p2-r11-gate-notes"></div>
-    <div class="matrix-wrap" style="margin:8px 0 12px"><table class="matrix" id="table-p2-r11-within"></table></div>
-    <div class="matrix-wrap" style="margin:8px 0 0"><table class="matrix" id="table-p2-r11-cross"></table></div>
+  <details class="tech-drawer">
+    <summary>5 · 外部评测（Phase 2） <span class="td-hint">3 组独立 VLM 盲评 · 官方 GPU VBench</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card is-hidden" id="p2-external-card">
+        <div class="chart-head">
+          <h3>5 · 外部评测（Phase 2）</h3>
+        </div>
+        <p class="chart-sub" id="p2-external-sub">Phase-2 的 VLM 盲评与官方 VBench 单独呈现。3 组 VLM 锦标赛各有独立的 Bradley–Terry Elo 尺度，不并入 Phase-1 排序。</p>
+        <div class="p2-meta-pills" id="p2-external-pills"></div>
 
-    <div class="is-hidden" id="p2-exp4-wrap" style="margin-top:16px">
-      <h4 style="margin:0 0 4px">可选 Exp 4 记忆算子方向检验（Memory-ON vs Memory-OFF）</h4>
-      <p class="chart-sub" id="p2-exp4-sub">核验显式记忆是否降低脉冲阻尼增益 λ 与混沌李雅普诺夫指数 Λ₁。</p>
-      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-exp4-ops"></table></div>
+        <div class="is-hidden mt-sm" id="p2-vlm-wrap">
+          <h4 class="sub-h4">VLM 盲评（3 组锦标赛 · AB/BA 位置交换）</h4>
+          <p class="chart-sub">裁判 <code>Local-7B-VLM-Judge</code> 对每一对做 AB 与 BA 两次评审，结论不一致记平局（0 文本回退）。表中列出裁判首位偏置（两次都选 A 的比例）、去偏后的非平局胜率及按场景聚类的 95% 区间。</p>
+          <div class="matrix-wrap mt-xs mb-md"><table class="matrix" id="table-p2-vlm"></table></div>
+        </div>
+
+        <div class="is-hidden mt-sm" id="p2-vbench-wrap">
+          <h4 class="sub-h4">官方 GPU VBench 6 维（崩溃前 5 s 窗口）</h4>
+          <p class="chart-sub">与 Phase-1 相同的管线，取 <code>t = 3, 30, 60, 120, 180, 240 s</code>，剔除崩溃之后的片段。5 s 短窗只统计存活片段，分辨不出长程崩溃，须与 300 s RMST 及存活片段数一并阅读。</p>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-vbench"></table></div>
+        </div>
+      </div>
     </div>
-  </div>
-
-  <div class="chart-card is-hidden" id="p2-external-card">
-    <div class="chart-head">
-      <h3>5 · Phase-2 独立外部评测（盲评 VLM Arena 锦标赛 与 官方 GPU VBench）</h3>
-    </div>
-    <p class="chart-sub" id="p2-external-sub">独立呈现 Phase-2 盲评 VLM Arena 与官方 GPU VBench 外部基准；Phase-2 3 组 VLM 锦标赛各自维护独立 Bradley–Terry Elo 尺度，严格不并入 Phase-1 排序。</p>
-    <div class="p2-meta-pills" id="p2-external-pills"></div>
-
-    <div class="is-hidden" id="p2-vlm-wrap" style="margin-top:10px">
-      <h4 style="margin:0 0 4px">Phase-2 独立盲评 VLM Arena（3 组锦标赛 · AB/BA 位置交换去偏核验）</h4>
-      <p class="chart-sub">采用 <code>Local-7B-VLM-Judge</code> 双向 AB/BA 交换评审并在不一致时判平（0 文本回退）；表格如实披露裁判首位 <code>"A"</code> 偏置比例（双A占比）与交换去偏后保留的非平局成对胜率及 95% 场景聚类 CI。</p>
-      <div class="matrix-wrap" style="margin:6px 0 14px"><table class="matrix" id="table-p2-vlm"></table></div>
-    </div>
-
-    <div class="is-hidden" id="p2-vbench-wrap" style="margin-top:10px">
-      <h4 style="margin:0 0 4px">Phase-2 官方 GPU VBench 6 维外部基准（因果首崩前 5 s 存活窗口）</h4>
-      <p class="chart-sub">沿用与 Phase-1 相同的官方 GPU VBench 6 维评测管线（<code>t = 3, 30, 60, 120, 180, 240 s</code>，严格剔除因果坍塌后片段）；注意短窗 5 s VBench 存在存活偏差且无法独立区分长程坍塌，须与上文 300 s RMST 及存活片段数并列解读。</p>
-      <div class="matrix-wrap" style="margin:6px 0 0"><table class="matrix" id="table-p2-vbench"></table></div>
-    </div>
-  </div>
+  </details>
 
   <figure class="frames is-hidden" id="p2-explorer-card">
-    <div class="chart-head" style="margin-bottom:10px">
-      <h3>6 · Phase-2 记忆模型 8 帧长程样片对比浏览器（命名空间 <code>p2_*</code> 隔离）</h3>
+    <div class="chart-head mb-sm">
+      <h3>6 · Phase-2 样片</h3>
     </div>
     <div class="explorer-bar">
       <div class="ctrl-group">
@@ -512,50 +636,55 @@
         <select class="ctrl-select" id="p2-exp-scene" aria-label="Phase-2 样片场景"></select>
       </div>
       <div class="ctrl-group">
-        <span class="ctrl-label">体制</span>
-        <select class="ctrl-select" id="p2-exp-regime" aria-label="Phase-2 样片体制"></select>
+        <span class="ctrl-label">实验条件</span>
+        <select class="ctrl-select" id="p2-exp-regime" aria-label="Phase-2 样片实验条件"></select>
       </div>
-      <span class="muted small" id="p2-exp-count" style="margin-left:auto"></span>
+      <span class="muted small ml-auto" id="p2-exp-count"></span>
     </div>
     <div class="explorer-meta" id="p2-exp-meta"></div>
     <div class="times" id="p2-exp-times"><span></span><div class="cols" style="--n:8"><span>0 s</span><span>15 s</span><span>30 s</span><span>60 s</span><span>120 s</span><span>180 s</span><span>240 s</span><span>295 s</span></div></div>
     <div id="p2-exp-rows"></div>
-    <figcaption>所有 Phase-2 样片均独立存放于 <code>img/p2_*</code> 命名空间，与 Phase-1 样片零冲突；点击或按 Enter 可放大对比帧级细节。</figcaption>
+    <figcaption>Phase-2 样片存于独立的 <code>img/p2_*</code> 命名空间，不与 Phase-1 混用。点击或按 Enter 放大。</figcaption>
   </figure>
 </section>
 
 <!-- ============================================================ 7. Statistical Tables & Method -->
 <section id="method">
-  <h2><span class="num">7</span>预注册确认性统计检验、方法口径与局限</h2>
-  <p class="one-line">以独立场景（Prompt）为聚类推断单位，杜绝帧间与种子伪重复；所有 Family A 主终点严格采用 Holm–Bonferroni 家族错误率控制（FWER α = 0.05）。</p>
+  <h2><span class="num">7</span>检验、口径与局限</h2>
+  <p class="one-line">推断单位是场景（Prompt），不是帧，也不是种子，以避免伪重复。Family A 主终点以 Holm–Bonferroni 控制族错误率（FWER α = 0.05）。</p>
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>Family A 主终点配对检验完整表</h3>
+      <h3>主终点检验（Family A）</h3>
       <div class="pills" id="ctrl-stat-filter" role="group" aria-label="筛选主终点检验表">
-        <button class="pill" type="button" data-sf="all" aria-pressed="true">全部对比</button>
-        <button class="pill" type="button" data-sf="sig" aria-pressed="false">仅 Holm 显著 (p<sub>Holm</sub>&lt;0.05)</button>
+        <button class="pill" type="button" data-sf="all" aria-pressed="true">全部</button>
+        <button class="pill" type="button" data-sf="sig" aria-pressed="false">仅显著（p<sub>Holm</sub> &lt; 0.05）</button>
       </div>
     </div>
-    <div class="matrix-wrap" style="margin:10px 0 0"><table class="matrix" id="table-primary-stats"></table></div>
+    <div class="matrix-wrap mt-sm"><table class="matrix" id="table-primary-stats"></table></div>
   </div>
 
-  <div class="chart-card" id="card-family-l2">
-    <div class="chart-head">
-      <h3>Family L2（Layer-2 语义 / 回访记忆 / 物理合理性）与 D7 合法光照切换专项汇总</h3>
+  <details class="tech-drawer">
+    <summary>Family L2 与 D7 专项 <span class="td-hint">语义 · 回访 · 物理 · D7 光照切换</span></summary>
+    <div class="drawer-body">
+      <div class="chart-card" id="card-family-l2">
+        <div class="chart-head">
+          <h3>语义、回访与物理（Family L2）及 D7 光照切换</h3>
+        </div>
+        <p class="chart-sub">Layer-2 的世界语义、空间记忆与物理合理性独立于 Family A，单独做 Holm–Bonferroni 校正。色彩漂移主终点 <code>AUDC(lab_swd)</code> 只在 <code>D1–D6</code> 统计；<code>D7</code> 的合法光照过渡单独核验是否达标。</p>
+        <div class="matrix-wrap mt-sm"><table class="matrix" id="table-family-l2"></table></div>
+      </div>
     </div>
-    <p class="chart-sub">独立于视觉坍塌主终点（Family A），对 Layer-2 世界语义/空间记忆/物理合理性进行 Holm–Bonferroni 多重校正；主色彩漂移 <code>AUDC(lab_swd)</code> 严格在 <code>D1–D6</code> 上统计，<code>D7</code> 合法光照过渡单独核验达标度。</p>
-    <div class="matrix-wrap" style="margin:10px 0 0"><table class="matrix" id="table-family-l2"></table></div>
-  </div>
+  </details>
 
-  <details class="how" open>
-    <summary>统一测量协议与统计口径（DriftBench-300）</summary>
-    <ul class="points" style="margin-top:8px">
-      <li><strong>画布与时间对齐：</strong>所有模型在抗锯齿等比规范化画布上评测（384p 像素/FFT/IQA、256×448 RAFT-small、224×392 DINOv2、三裁剪多块 CLIP-T），运动三元组严格对齐物理时间间隔 <code>Δt = 0.125 s</code>，消除跨帧率光流噪声偏差。</li>
-      <li><strong>10 s 有限窗口截断不变坍塌起点 T<sub>fail</sub>：</strong>屏蔽首秒 <code>[0, 1) s</code>（对齐 I2V 静态首块），首次出现 <code>bad[t]=1</code> 且 <code>mean(bad[t:t+10]) ≥ 0.80</code> 记为坍塌起点；对所有 <code>t ≤ H − 10 s</code> 严格满足截断不变性，避免旧版无限尾部规则的截断漂移与结尾假阳性。</li>
-      <li><strong>零幸存者偏差与分层效能标注：</strong>所有主曲线并列给出全样本 <strong>ITT</strong> 与崩溃前 <strong>Alive</strong> 口径；主终点使用 <code>RMST</code>、质量加权幸存时间 <code>QAST</code> 与 <code>QAST-HealthyMotion</code>；色彩漂移主终点在 <code>D1–D6</code> 上计算，<code>D7</code> 合法光照切换单独评测；独立场景数 <code>n &lt; 6</code> 的分层显式标注为 <code>n &lt; 6 仅描述性</code>。</li>
-      <li><strong>60 s 短期平稳参考带（非 300 s GT）：</strong>由非往返 60 s 真实视频在 <code>t ∈ [10, 60] s</code> 池化计算 5–95% 自然变化区间，修复旧版往返折叠在 120 s / 240 s 处的锯齿收窄伪影，但不外推为 300 s 真实自然演变 GT。</li>
-      <li><strong>已知局限：</strong>三尺度分属不同训练配方与架构细节，跨尺度结论以 Page's L 单调趋势及分段对数弹性表述，不外推普适幂律指数；R11 专项子实验用于评估高分辨率/高帧率输出带宽的评测敏感性。</li>
+  <details class="how">
+    <summary>测量协议与统计口径（DriftBench-300）</summary>
+    <ul class="points mt-xs">
+      <li><strong>画布与时间对齐：</strong>所有模型先缩放到同一抗锯齿等比画布再评测（384p：像素 / FFT / IQA；256×448：RAFT-small；224×392：DINOv2；CLIP-T：三裁剪多块）。运动指标按物理间隔 <code>Δt = 0.125 s</code> 取帧，避免帧率不同带来的光流偏差。</li>
+      <li><strong>崩溃起点 T<sub>fail</sub>：</strong>跳过首秒 <code>[0, 1) s</code>（对齐 I2V 的静态首块）。首个满足 <code>bad[t]=1</code> 且 <code>mean(bad[t:t+10]) ≥ 0.80</code> 的时刻记为崩溃起点。判据只向前看 10 秒，对 <code>t ≤ H − 10 s</code> 不随总时长变化；旧的无限尾部规则会随截断漂移，并在结尾误报。</li>
+      <li><strong>两种口径并列：</strong>主曲线同时给出全样本 ITT 与崩溃前 Alive。主终点为 <code>RMST</code>、<code>QAST</code> 与 <code>QAST-HealthyMotion</code>。色彩漂移主终点只在 <code>D1–D6</code> 计算，<code>D7</code> 单独评测。场景数 <code>n &lt; 6</code> 的分层标为「仅描述性」。</li>
+      <li><strong>60 s 参考带不是 300 s 真值：</strong>由非往返 60 s 真实视频在 <code>t ∈ [10, 60] s</code> 池化得到 5–95% 自然变化区间。旧版往返折叠在 120 s / 240 s 处的锯齿收窄已修复。参考带不代表 300 s 的真实自然演变。</li>
+      <li><strong>局限：</strong>三个尺度的训练配方与架构细节各不相同。跨尺度结论只以 Page's L 单调趋势和分段对数弹性表述，不推广为普适幂律。R11 子实验评估高分辨率 / 高帧率输出对评测的影响。</li>
     </ul>
   </details>
 </section>
@@ -563,7 +692,7 @@
 </main>
 
 <footer><div class="wrap">
-  <p id="footer-meta">DriftBench-Unified-300s · 零外部依赖静态研究站点</p>
+  <p id="footer-meta">DriftBench-Unified-300s · 纯静态页面，无外部依赖</p>
 </div></footer>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="样片放大预览">
