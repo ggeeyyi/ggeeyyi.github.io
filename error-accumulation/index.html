@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五分钟之后：世界模型的误差如何累积</title>
-<meta name="description" content="自回归世界模型连续生成五分钟，画面能撑多久？四个发现，各配一张图。">
+<meta name="description" content="自回归世界模型连续生成五分钟，画面能撑多久？参测模型、测试集、四个发现，以及每条视频的崩溃过程。">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 </head>
@@ -13,11 +13,13 @@
 <div class="topbar"><div class="wrap">
   <span class="brand">误差累积 · 5 分钟受控基准</span>
   <nav aria-label="主导航">
+    <a href="#models">模型</a>
+    <a href="#dataset">测试集</a>
     <a href="#rank">谁撑得久</a>
     <a href="#anchor">锚点与规模</a>
     <a href="#mech">三种机制</a>
     <a href="#short">短评测</a>
-    <a href="#strips">样片</a>
+    <a href="#videos">看视频</a>
     <a href="report.html">完整报告</a>
   </nav>
   <button class="theme-btn" id="theme-btn" type="button">深色</button>
@@ -29,41 +31,87 @@
 
 <header class="hero"><div class="wrap">
   <p class="kicker" id="hero-kicker">长视频生成误差累积受控基准</p>
-  <h1>五分钟之后，画面还撑得住吗？</h1>
+  <h1><span class="nb">五分钟之后，</span><span class="nb">画面还撑得住吗？</span></h1>
   <p class="lede" id="home-lede">自回归世界模型生成得越久，画面离起点越远。这里让每个模型在同一批场景上连续生成五分钟，看它能撑多久、靠什么撑住。</p>
 </div></header>
 
 <main class="wrap">
 
+<!-- Models -->
+<section id="models" class="first">
+  <h2>参测模型</h2>
+  <p class="one-line">它们的差别，在于生成下一段画面时还能看到什么。</p>
+  <div class="ctx-legend" aria-hidden="true">
+    <span><i class="ctx-cell c-pin"></i>锚点，始终可见</span>
+    <span><i class="ctx-cell c-win"></i>最近几秒</span>
+    <span><i class="ctx-cell c-mem"></i>检索回来的历史</span>
+    <span><i class="ctx-cell c-gone"></i>已经看不到</span>
+    <span><i class="ctx-cell c-next"></i>正在生成</span>
+    <span class="ctx-note">示意图，格数不代表实际窗口长度</span>
+  </div>
+  <div class="model-cards" id="model-cards"></div>
+</section>
+
+<!-- Dataset -->
+<section id="dataset">
+  <h2>测试集</h2>
+  <p class="one-line" id="dataset-line"></p>
+  <div class="domain-list" id="domain-list"></div>
+  <p class="thumb-note" id="thumb-note"></p>
+  <div class="pair-grid uneven">
+    <div class="chart-card" id="card-motion">
+      <div class="chart-head"><h3>相机怎么动（场景数）</h3></div>
+      <div id="chart-motion"></div>
+    </div>
+    <div class="chart-card" id="card-heat">
+      <div class="chart-head"><h3>哪些领域更难：平均存活时间（秒）</h3></div>
+      <div class="cmp-wrap" id="domain-heat"></div>
+      <p class="heat-note">颜色越深，撑得越久。</p>
+    </div>
+  </div>
+</section>
+
 <!-- 1. Ranking -->
-<section id="rank" class="first">
-  <h2><span class="num">1</span>五分钟能撑多久</h2>
+<section id="rank">
+  <h2>五分钟能撑多久</h2>
   <p class="one-line" id="rank-line"></p>
-  <div class="chart-card">
-    <div class="chart-head"><h3>平均存活时间（秒）</h3></div>
-    <div id="chart-rank"></div>
+  <div class="pair-grid">
+    <div class="chart-card">
+      <div class="chart-head"><h3>平均存活时间（秒）</h3></div>
+      <div id="chart-rank"></div>
+    </div>
+    <div class="chart-card" id="card-surv">
+      <div class="chart-head"><h3>还没崩溃的样片比例</h3></div>
+      <div id="chart-surv"></div>
+    </div>
   </div>
   <ul class="points" id="rank-points"></ul>
-  <details class="tech-drawer is-hidden" id="models-drawer">
-    <summary>这些模型分别是什么</summary>
-    <div class="drawer-body"><div class="model-list" id="model-list"></div></div>
-  </details>
 </section>
 
 <!-- 2. Anchor vs scale -->
 <section id="anchor">
-  <h2><span class="num">2</span>大模型更稳，靠的是锚点还是规模？</h2>
+  <h2>大模型更稳，靠的是锚点还是规模？</h2>
   <p class="one-line" id="anchor-line"></p>
   <div class="chart-card">
     <div class="chart-head"><h3>拆掉锚点前后的存活时间（秒）</h3></div>
     <div id="chart-anchor"></div>
   </div>
+  <figure class="frames eg" id="anchor-eg">
+    <div class="explorer-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">同一场景，有无锚点</span>
+        <select class="ctrl-select" id="anchor-eg-scene" aria-label="同一场景，有无锚点的示例场景"></select>
+      </div>
+      <span class="eg-note">默认是最接近平均情况的场景</span>
+    </div>
+    <div id="anchor-eg-rows"></div>
+  </figure>
   <ul class="points" id="anchor-points"></ul>
 </section>
 
 <!-- 3. Three mechanisms -->
 <section id="mech">
-  <h2><span class="num">3</span>注意力汇、3D 记忆、视锥记忆，各管什么</h2>
+  <h2>注意力汇、3D 记忆、视锥记忆，各管什么</h2>
   <p class="one-line" id="mech-line"></p>
   <div class="pair-grid">
     <div class="chart-card" id="card-still">
@@ -75,12 +123,22 @@
       <div id="chart-revisit"></div>
     </div>
   </div>
+  <figure class="frames eg" id="mech-eg">
+    <div class="explorer-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">同一场景，相机静止</span>
+        <select class="ctrl-select" id="mech-eg-scene" aria-label="同一场景，相机静止的示例场景"></select>
+      </div>
+      <span class="eg-note">默认是最接近平均情况的场景</span>
+    </div>
+    <div id="mech-eg-rows"></div>
+  </figure>
   <ul class="points" id="mech-points"></ul>
 </section>
 
 <!-- 4. Short benchmarks -->
 <section id="short">
-  <h2><span class="num">4</span>5 秒的评测，能看出 5 分钟的问题吗？</h2>
+  <h2>5 秒的评测，能看出 5 分钟的问题吗？</h2>
   <p class="one-line" id="short-line"></p>
   <div class="chart-card">
     <div class="chart-head"><h3>5 秒评测得分与五分钟存活时间</h3></div>
@@ -89,23 +147,71 @@
   <ul class="points" id="short-points"></ul>
 </section>
 
-<!-- 5. Filmstrips -->
-<section id="strips">
-  <h2><span class="num">5</span>亲眼看：同一场景，各模型并排</h2>
-  <p class="one-line">每行 8 个时刻。红线是画面开始崩溃的时刻，琥珀线是开始冻结的时刻。点击放大。</p>
-  <figure class="frames" id="home-strips">
-    <div class="explorer-bar">
-      <div class="ctrl-group">
-        <span class="ctrl-label">领域</span>
-        <select class="ctrl-select" id="hs-domain" aria-label="样片领域"></select>
+<!-- 5. What error accumulation looks like -->
+<section id="videos">
+  <h2>误差累积长什么样</h2>
+  <p class="one-line">先看全部场景在同一时刻的样子，再看每条视频何时崩溃，最后逐条细看。</p>
+
+  <div id="wall">
+    <h3>同一时刻，全部场景</h3>
+    <figure class="frames">
+      <div class="explorer-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">模型</span>
+          <div class="pills" id="wall-models" role="group" aria-label="选择模型"></div>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">时刻</span>
+          <div class="pills" id="wall-times" role="group" aria-label="选择时刻"></div>
+          <button class="exp-nav-btn play" id="wall-play" type="button">▶ 播放</button>
+        </div>
       </div>
-      <div class="ctrl-group">
-        <span class="ctrl-label">场景</span>
-        <select class="ctrl-select" id="hs-scene" aria-label="样片场景"></select>
-      </div>
+      <div class="explorer-meta" id="wall-meta" aria-live="polite"></div>
+      <div id="wall-grid"></div>
+      <figcaption>红框表示这条视频此时已经崩溃。点任意一格，在下方细看这条视频。</figcaption>
+    </figure>
+  </div>
+
+  <div id="onsets">
+    <h3>每个点是一条视频：崩溃发生在第几秒</h3>
+    <div class="chart-card">
+      <div id="chart-onsets"></div>
+      <p class="onset-note" id="onsets-note"></p>
+      <div id="onsets-table"></div>
     </div>
-    <div id="hs-rows"></div>
-  </figure>
+  </div>
+
+  <div id="strips">
+    <h3>一条视频的五分钟</h3>
+    <figure class="frames" id="home-strips">
+      <div class="explorer-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-label">领域</span>
+          <select class="ctrl-select" id="hs-domain" aria-label="样片领域"></select>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">场景</span>
+          <select class="ctrl-select" id="hs-scene" aria-label="样片场景"></select>
+        </div>
+        <div class="ctrl-group is-hidden" id="hs-metric-wrap">
+          <span class="ctrl-label">曲线</span>
+          <div class="pills" id="hs-metric" role="group" aria-label="选择曲线指标"></div>
+        </div>
+      </div>
+      <div class="explorer-meta" id="hs-prompt"></div>
+      <div id="chart-trace"></div>
+      <div id="hs-rows"></div>
+      <figcaption>每行 8 个时刻。红线是画面开始崩溃的时刻，琥珀线是开始冻结的时刻。点击样片放大。</figcaption>
+    </figure>
+  </div>
+
+  <div id="fails">
+    <h3>崩溃有哪几种样子</h3>
+    <div class="chart-card">
+      <div class="cmp-wrap" id="fail-table"></div>
+      <p class="heat-note">数字是以这种方式崩溃的视频数，颜色越深越多。点例子可细看那条视频。</p>
+    </div>
+  </div>
 </section>
 
 <!-- Method (collapsed) + full report -->
@@ -118,6 +224,7 @@
         <li><strong>冻结另计：</strong>画面停住不动不算存活。</li>
         <li><strong>误差线：</strong>按场景聚类的 95% 置信区间。差值按同一场景配对，p 值做过多重比较校正。</li>
         <li><strong>回访保真度：</strong>相机绕一圈回到原位置时，画面与第一次经过时的接近程度，0 为完全不记得。</li>
+        <li><strong>画质与色彩漂移曲线：</strong>画质是无参考画质评分（MUSIQ）；色彩漂移是当前画面的颜色分布与开头几秒的距离。两者按 5 秒取平均。</li>
       </ul>
     </div>
   </details>
@@ -141,6 +248,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="home_data.js"></script>
 <script src="charts.js"></script>
 <script src="home.js"></script>
 </body>
