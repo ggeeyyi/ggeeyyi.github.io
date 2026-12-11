@@ -22,6 +22,8 @@
   --c-danger: #d63031;
   --c-warn: #d97706;
   --c-ok: #0a8754;
+  --c-metric-1: #1b64be;
+  --c-metric-2: #d97706;
   --band: rgba(25, 25, 25, 0.085);
   --band-ink: #8a8a8a;
   --heat: 25, 25, 25;
@@ -57,6 +59,8 @@
     --c-danger: #ff6b6b;
     --c-warn: #f59e0b;
     --c-ok: #2ecc71;
+    --c-metric-1: #6aabf1;
+    --c-metric-2: #fbbf24;
     --band: rgba(255, 255, 255, 0.09);
     --band-ink: #929292;
     --heat: 255, 255, 255;
@@ -89,6 +93,8 @@
   --c-danger: #ff6b6b;
   --c-warn: #f59e0b;
   --c-ok: #2ecc71;
+  --c-metric-1: #6aabf1;
+  --c-metric-2: #fbbf24;
   --band: rgba(255, 255, 255, 0.09);
   --band-ink: #929292;
   --heat: 255, 255, 255;
@@ -782,8 +788,6 @@ footer p { margin: 0 0 6px; }
 :root {
   --measure: 38em;
   --sticky-h: 100px; /* dynamically updated by page.js initDrawers() */
-  --c-metric-1: color-mix(in srgb, var(--ink) 64%, transparent);
-  --c-metric-2: color-mix(in srgb, var(--ink) 38%, transparent);
 }
 
 /* fix double scroll offset (html + section was 224px) */
@@ -1014,6 +1018,39 @@ details.tech-drawer:not(:has(+ details.tech-drawer)) { border-bottom: 1px solid 
 /* auto-hide a drawer whose direct contents are all still .is-hidden */
 .tech-drawer:not(:has(> .drawer-body > :not(.is-hidden))) { display: none; }
 
+/* Wave-3 confirmatory slice emphasis & VLM gate warning styling */
+.w3-active-slice {
+  font-weight: 680;
+  color: var(--ink);
+  background: var(--wash);
+  background: color-mix(in srgb, var(--link) 11%, transparent);
+  border-bottom: 1.5px solid var(--link);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.slice-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--wash);
+  background: color-mix(in srgb, var(--link) 10%, var(--wash));
+  color: var(--link);
+  vertical-align: middle;
+  margin-left: 4px;
+}
+.vlm-gate-failed #chart-vlm-elo,
+.vlm-gate-failed #table-vlm-elo { opacity: 0.56; }
+.callout.gate-warn {
+  border-left: 3px solid var(--c-danger);
+  background: var(--wash);
+  background: color-mix(in srgb, var(--c-danger) 8%, var(--surface));
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  max-width: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @supports (interpolate-size: allow-keywords) {
     :root { interpolate-size: allow-keywords; }
@@ -1040,4 +1077,10 @@ details.tech-drawer:not(:has(+ details.tech-drawer)) { border-bottom: 1px solid 
   h2 { font-size: 25px; }
   .chart-card, .frames { padding: 20px 16px; }
   .tech-drawer .td-hint { display: none; }
+  .tile .t-ci { line-height: 1.5; word-break: break-word; }
+  .matrix-wrap { -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 480px) {
+  .p2-meta-pills { gap: 5px; }
+  .p2-meta-pills .qc-pill, .p2-meta-pills .tag { font-size: 11.5px; }
 }

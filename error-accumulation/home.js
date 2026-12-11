@@ -673,9 +673,22 @@
       ? `${short(worst.m)} 有 ${pct0(ws.cif_end_freeze)} 的样片是先冻结的；画面不动，一致性分反而高${isNum(worst.d) ? `（动态度只有 ${f2(worst.d)}）` : ""}。`
       : "";
 
-    const elo = (D.vlm_arena || {}).overall_elo;
+    const vlmObj = D.vlm_arena || {};
+    const ovSb = vlmObj.overall_slot_bias && typeof vlmObj.overall_slot_bias === "object" ? vlmObj.overall_slot_bias : null;
+    const degC = vlmObj.control_diagnostics && typeof vlmObj.control_diagnostics === "object"
+      ? vlmObj.control_diagnostics.degraded_positive_control : null;
+    const degFail = Boolean(degC && isNum(degC.clean_win_rate) && degC.clean_win_rate < Math.max(0.80, isNum(degC.gate_threshold) ? degC.gate_threshold : 0.80));
+    const sbFail = Boolean(ovSb && (ovSb.slot_bias_gate_passed === false || (isNum(ovSb.slot_bias_rate) && ovSb.slot_bias_rate > 0.30)));
+    const vlmFailedGate = Boolean(vlmObj.diagnostic_gate_fail_override === true || sbFail || degFail);
+    const elo = vlmObj.overall_elo;
     let vlmTxt = "";
-    if (elo && typeof elo === "object") {
+    if (vlmFailedGate) {
+      const reasons = [];
+      if (sbFail && ovSb && isNum(ovSb.slot_bias_rate)) reasons.push(`位置偏置 ${pct0(ovSb.slot_bias_rate)}`);
+      if (degFail && degC && isNum(degC.clean_win_rate)) reasons.push(`退化阳性对照胜率 ${pct0(degC.clean_win_rate)}`);
+      const rTxt = reasons.length ? `（${reasons.join("，")}）` : "";
+      vlmTxt = `本地视觉语言模型盲评未能通过质量门控${rTxt}，长时分差被严重压缩，仅作诊断存档（详见完整报告）。`;
+    } else if (elo && typeof elo === "object") {
       const ev = Object.keys(elo).map((k) => elo[k]).filter(isNum);
       const spread = ev.length >= 2 ? Math.max.apply(null, ev) - Math.min.apply(null, ev) : null;
       if (isNum(spread) && spread <= 15) vlmTxt = `让视觉语言模型盲评同样分不开：${ev.length} 个模型的 Elo 相差不到 ${Math.max(1, Math.ceil(spread))} 分。`;

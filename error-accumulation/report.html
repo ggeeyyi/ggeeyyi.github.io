@@ -421,7 +421,7 @@
 <!-- ============================================================ 5. Interactive Filmstrip Explorer -->
 <section id="explorer">
   <h2><span class="num">5</span>亲眼看：300 秒样片</h2>
-  <p class="one-line">同一场景、同一实验条件，全部参测架构并排对照，各取 8 个时刻。红线是崩溃起点 T<sub>fail</sub>，琥珀线是冻结起点。每个配对场景展示编号最小的种子。点击或按 Enter 放大。</p>
+  <p class="one-line">同一场景、同一实验条件，参测模型并排对照，各取 8 个时刻。红线是崩溃起点 T<sub>fail</sub>，琥珀线是冻结起点。每个配对场景展示编号最小的种子。点击或按 Enter 放大。</p>
 
   <figure class="frames" id="filmstrip-explorer">
     <div class="explorer-bar">
@@ -483,10 +483,10 @@
   <div class="pending-slot is-hidden" id="pending-exp5-vlm"></div>
 
   <details class="tech-drawer">
-    <summary>动力学探针（Exp 4） <span class="td-hint">阻尼 λ · 混沌 Λ₁ · 前缀分解 · 跨尺度弹性</span></summary>
+    <summary>动力学探针（Exp 4） <span class="td-hint" id="probes-drawer-hint">阻尼 λ · 混沌 Λ₁ · 前缀分解 · 跨尺度弹性</span></summary>
     <div class="drawer-body">
       <div class="chart-card">
-        <div class="chart-head"><h3>动力学探针（Exp 4）：跨尺度算子与弹性</h3></div>
+        <div class="chart-head"><h3 id="probes-h3-title">动力学探针（Exp 4）：跨尺度算子与弹性</h3></div>
         <p class="chart-sub">λ 与 Λ₁ 量纲不同，同图展示时标注换算。跨尺度弹性表的 Page's L 给出精确置换 <code>p_perm</code>，未做跨表校正。</p>
         <div class="multiples">
           <div><div class="panel-title">脉冲阻尼增益 λ<sub>u</sub> 与动力学算子</div><div id="chart-probes-bar"></div></div>
@@ -494,6 +494,22 @@
         </div>
         <div id="probes-verdicts" class="viz-legend mt-xs"></div>
         <div class="matrix-wrap mt-xs"><table class="matrix" id="table-probes"></table></div>
+      </div>
+
+      <div class="chart-card is-hidden" id="card-probes-w3-ablations">
+        <div class="chart-head"><h3>全架构与机制消融动力学算子（含驱逐窗口与连续时间换算）</h3></div>
+        <p class="chart-sub" id="probes-w3-ablations-sub">汇总各架构原生臂及注意力汇（开/关）、3D 显式记忆（开/关）消融的脉冲阻尼、出窗留存率与混沌指数 Λ₁；连续时间 λ<sub>1s</sub> 与衰减时间常数 τ<sub>u</sub> 按各模型块长换算。</p>
+        <div class="p2-meta-pills" id="probes-w3-meta-pills"></div>
+        <div class="matrix-wrap mt-xs"><table class="matrix" id="table-probes-w3-ablations"></table></div>
+        <div class="is-hidden mt-md" id="probes-w3-controls-wrap">
+          <h4 class="sub-h4">探针敏感性对照核验</h4>
+          <p class="chart-sub">列示块中注入、静态场景、反向扰动等敏感性对照的实测算子及相对同模型主臂的偏差 Δ，供核验注入位置与场景形态敏感度。</p>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-probes-w3-controls"></table></div>
+        </div>
+        <div class="is-hidden mt-md" id="probes-w3-zerohook-wrap">
+          <h4 class="sub-h4">零挂钩数值等价校验</h4>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-probes-w3-zerohook"></table></div>
+        </div>
       </div>
     </div>
   </details>
@@ -508,6 +524,15 @@
           <div><div class="panel-title" id="title-vbench">官方 GPU VBench 6 维得分（崩溃前 5 s 切片）</div><div id="chart-vbench"></div></div>
           <div><div class="panel-title" id="title-vlm">VLM 盲评胜率（Local-7B-VLM-Judge · 8 帧故事板 · 位置交换去偏）</div><div id="chart-vlm"></div><div class="small muted mt-xs" id="vlm-elo-summary"></div></div>
         </div>
+        <div class="is-hidden mt-md" id="vlm-unified6-wrap">
+          <h4 class="sub-h4" id="title-vlm-u6">全架构统一盲评排行榜（Bradley–Terry Elo）</h4>
+          <p class="chart-sub" id="vlm-u6-sub">各实验条件分别以 Elo = 1500 为中心独立拟合，不可跨条件直接比较绝对分数；边际 95% 置信区间重叠仅作描述性参考，配对显著性以成对置换检验 Holm 校正（p<sub>Holm</sub> &lt; 0.05）为准，同时核验位置偏置、岭回归稳健性与控制组门控。</p>
+          <div class="p2-meta-pills" id="vlm-u6-pills"></div>
+          <div class="callout gate-warn is-hidden mt-xs" id="vlm-u6-gate-warn"></div>
+          <div id="chart-vlm-elo"></div>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-vlm-elo"></table></div>
+          <div class="small muted mt-xs is-hidden" id="vlm-u6-h2h-note"></div>
+        </div>
         <div class="matrix-wrap mt-sm"><table class="matrix" id="table-res-parity"></table></div>
       </div>
     </div>
@@ -517,7 +542,7 @@
 <!-- ============================================================ P2. 2026 KV-Cache & Explicit Memory World Models -->
 <section id="phase2" class="is-hidden">
   <h2><span class="num">P2</span>KV-Cache 与显式记忆模型对照（Phase 2）</h2>
-  <p class="one-line" id="p2-lede">显式记忆能让模型撑得更久吗？两组消融，均为锁定的单种子配对队列。其一，同一中尺度骨干上的 4 种长程机制：原生滑窗、注意力汇 + C2 稳定化、训练态多镜头注意力汇（LL2）、3D 显式记忆（MG35）。其二，大尺度模型开关视锥记忆（Model-L vs Model-L-Mem）。看三件事：5 分钟存活、D2 空间回访、静止相机下是否崩溃。</p>
+  <p class="one-line" id="p2-lede">显式记忆能让模型撑得更久吗？两组消融，均为锁定的<span id="p2-lede-seed-scope">单种子配对队列</span>。其一，同一中尺度骨干上的 4 种长程机制：原生滑窗、注意力汇 + C2 稳定化、训练态多镜头注意力汇（LL2）、3D 显式记忆（MG35）。其二，大尺度模型开关视锥记忆（Model-L vs Model-L-Mem）。看三件事：5 分钟存活、D2 空间回访、静止相机下是否崩溃。</p>
 
   <div class="p2-guard-bar" id="p2-modality-banner"></div>
 
@@ -541,7 +566,7 @@
 
   <div class="chart-card">
     <div class="chart-head">
-      <h3>2 · 确认性检验（Family P2，预注册 · 单种子配对）</h3>
+      <h3 id="p2-h3-family">2 · 确认性检验（Family P2，预注册 · 单种子配对）</h3>
       <div class="pills" id="ctrl-p2-track-filter" role="group" aria-label="筛选 Family P2 检验轨">
         <button class="pill" type="button" data-ptrack="all" aria-pressed="true">全部</button>
         <button class="pill" type="button" data-ptrack="P2-1" aria-pressed="false">P2-1 视锥记忆</button>
@@ -570,10 +595,35 @@
         </div>
       </div>
     </details>
+
+    <details class="tech-drawer mt-sm">
+      <summary><span id="p2-w3-drawer-title">双种子三切片确认族（Family P2-W3）与方差分解</span> <span class="td-hint">s4001 · s4002 · Pooled · 场景/种子 ICC</span></summary>
+      <div class="drawer-body">
+        <div class="chart-card is-hidden" id="card-p2-w3-family">
+          <div class="chart-head">
+            <h3>双种子三切片确认性检验（Family P2-W3，预锁定主切片）</h3>
+          </div>
+          <p class="chart-sub" id="p2-w3-rule-sub">每项对比预先锁定唯一主确认切片，并列汇报各单种子切片与合并估计，Holm 校正严格按预注册家族规模执行。</p>
+          <div class="p2-meta-pills" id="p2-w3-cov-pills"></div>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-w3-family"></table></div>
+
+          <div class="is-hidden mt-md" id="p2-w3-sens-wrap">
+            <h4 class="sub-h4">D2 回访记忆敏感性分析（最差下界 / 共同存活配对 / 全帧 / 存活期非匹配对照）</h4>
+            <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-w3-sens"></table></div>
+          </div>
+
+          <div class="is-hidden mt-md" id="p2-w3-icc-wrap">
+            <h4 class="sub-h4">双种子场景间 vs 种子间方差分解（随机效应 ICC）</h4>
+            <p class="chart-sub">量化场景难度（σ<sub>prompt</sub>）与随机种子（σ<sub>seed</sub>）各自的方差占比，及双种子平均带来的标准误缩减比例。</p>
+            <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-w3-icc"></table></div>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
 
   <details class="tech-drawer">
-    <summary>3 · D2 回访记忆与检索剂量-效应 <span class="td-hint">Revisit-NMR · .memory.json 相关性</span></summary>
+    <summary>3 · D2 回访记忆与检索相关性 <span class="td-hint" id="p2-d2-drawer-hint">Revisit-NMR · .memory.json 相关性</span></summary>
     <div class="drawer-body">
       <div class="chart-card">
         <div class="chart-head">
@@ -583,6 +633,17 @@
         <div class="p2-meta-pills" id="p2-mem-trace-pills"></div>
         <div id="chart-p2-d2-nmr"></div>
         <div class="matrix-wrap mt-sm"><table class="matrix" id="table-p2-d2-corr"></table></div>
+
+        <div class="is-hidden mt-md" id="p2-stat-echo-wrap">
+          <h4 class="sub-h4">静止相机 vs 运动相机视锥记忆检索回声诊断（.memory.json 配对）</h4>
+          <p class="chart-sub" id="p2-stat-echo-sub">同场景同种子下比较静止相机（<code>c2w = I</code>）与运动相机的视锥检索行为（Chunk-0 检索占比、远距占比、检索跨度、检索得分），检验静止场景是否放大早期块回声检索。</p>
+          <div class="p2-meta-pills" id="p2-stat-echo-pills"></div>
+          <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-stat-echo"></table></div>
+          <div class="is-hidden mt-sm" id="p2-stat-echo-corr-wrap">
+            <h4 class="sub-h4">静止检索特征与静止存活增益 ΔRMST<sub>stat</sub> 相关性（未校正探索性）</h4>
+            <div class="matrix-wrap mt-xs"><table class="matrix" id="table-p2-stat-echo-corr"></table></div>
+          </div>
+        </div>
       </div>
     </div>
   </details>

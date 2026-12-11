@@ -644,7 +644,7 @@
 
     let ySpec = spec.y ? Object.assign({}, spec.y) : {};
     if (!isNum(ySpec.min) || !isNum(ySpec.max)) {
-      const vals = [0];
+      const vals = isNum(spec.refLine) ? [spec.refLine] : (spec.dotPlot ? [] : [0]);
       for (const s of series) {
         for (const v of s.values || []) {
           if (Array.isArray(v)) {
@@ -654,6 +654,7 @@
           } else if (isNum(v)) vals.push(v);
         }
       }
+      if (!vals.length) vals.push(0, 1);
       const auto = niceTicks(Math.min(...vals), Math.max(...vals), 4);
       ySpec = Object.assign({}, ySpec, auto);
     }
@@ -686,8 +687,16 @@
         const yl = el("text", { x: M.l, y: 12, class: "viz-axis-label", "text-anchor": "start" }, g);
         yl.textContent = ySpec.label;
       }
-      const baselineY = snap(Y(clamp(0, ySpec.min, ySpec.max)));
+      const baselineY = snap(spec.dotPlot ? Y(ySpec.min) : Y(clamp(0, ySpec.min, ySpec.max)));
       el("line", { x1: M.l, x2: M.l + pw, y1: baselineY, y2: baselineY, class: "viz-axis" }, g);
+      if (isNum(spec.refLine) && spec.refLine >= ySpec.min && spec.refLine <= ySpec.max) {
+        const yRef = snap(Y(spec.refLine));
+        el("line", { x1: M.l, x2: M.l + pw, y1: yRef, y2: yRef, class: "viz-zero" }, g);
+        if (spec.refLabel) {
+          const rl = el("text", { x: M.l + pw - 2, y: Math.max(M.t + 10, yRef - 4), class: "viz-forest-sub", "text-anchor": "end" }, g);
+          rl.textContent = spec.refLabel;
+        }
+      }
 
       const groupW = pw / cats.length;
       const padG = Math.min(26, groupW * 0.22);
@@ -741,38 +750,70 @@
           const hi = Array.isArray(raw) ? raw[2] : null;
           const nInfo = s.counts ? s.counts[ci] : null;
           const bx = gx + (useCompact ? ai : si) * (cBarW + gap);
+          const cx = bx + cBarW / 2;
           const y0 = baselineY;
           const yv = Y(val);
-          const barH = Math.abs(y0 - yv);
           const fillC = fillOf(s, cat);
-          const rect = el("rect", {
-            x: bx,
-            y: Math.min(y0, yv),
-            width: cBarW,
-            height: barH,
-            rx: 2,
-            class: "viz-bar",
-            style: `fill:${fillC};opacity:0.86`,
-          }, g);
           const ciOn = spec.showCI !== false && isNum(lo) && isNum(hi) && hi >= lo;
-          if (ciOn) {
-            const cx = bx + cBarW / 2;
-            const yHi = clamp(Y(hi), M.t, M.t + ph);
-            const yLo = clamp(Y(lo), M.t, M.t + ph);
-            el("line", { x1: cx, x2: cx, y1: yHi, y2: yLo, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
-            if (hi <= ySpec.max) {
-              el("line", { x1: cx - 3.5, x2: cx + 3.5, y1: yHi, y2: yHi, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
+          let hitTarget;
+          if (spec.dotPlot) {
+            if (ciOn) {
+              const yHi = clamp(Y(hi), M.t, M.t + ph);
+              const yLo = clamp(Y(lo), M.t, M.t + ph);
+              el("line", { x1: cx, x2: cx, y1: yHi, y2: yLo, class: "viz-whisker", style: `stroke:${fillC};stroke-width:2` }, g);
+              if (hi <= ySpec.max) {
+                el("line", { x1: cx - 4, x2: cx + 4, y1: yHi, y2: yHi, class: "viz-whisker", style: `stroke:${fillC};stroke-width:1.8` }, g);
+              }
+              if (lo >= ySpec.min) {
+                el("line", { x1: cx - 4, x2: cx + 4, y1: yLo, y2: yLo, class: "viz-whisker", style: `stroke:${fillC};stroke-width:1.8` }, g);
+              }
             }
-            if (lo >= ySpec.min) {
-              el("line", { x1: cx - 3.5, x2: cx + 3.5, y1: yLo, y2: yLo, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
+            el("circle", {
+              cx,
+              cy: yv,
+              r: 5.5,
+              class: "viz-dot",
+              style: `fill:${fillC};stroke:var(--surface);stroke-width:1.5`,
+            }, g);
+            const hw = Math.max(24, cBarW);
+            hitTarget = el("rect", {
+              x: cx - hw / 2,
+              y: M.t,
+              width: hw,
+              height: ph,
+              style: "fill:transparent;cursor:pointer",
+            }, g);
+          } else {
+            const barH = Math.abs(y0 - yv);
+            hitTarget = el("rect", {
+              x: bx,
+              y: Math.min(y0, yv),
+              width: cBarW,
+              height: barH,
+              rx: 2,
+              class: "viz-bar",
+              style: `fill:${fillC};opacity:0.86`,
+            }, g);
+            if (ciOn) {
+              const yHi = clamp(Y(hi), M.t, M.t + ph);
+              const yLo = clamp(Y(lo), M.t, M.t + ph);
+              el("line", { x1: cx, x2: cx, y1: yHi, y2: yLo, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
+              if (hi <= ySpec.max) {
+                el("line", { x1: cx - 3.5, x2: cx + 3.5, y1: yHi, y2: yHi, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
+              }
+              if (lo >= ySpec.min) {
+                el("line", { x1: cx - 3.5, x2: cx + 3.5, y1: yLo, y2: yLo, class: "viz-whisker", style: "stroke:var(--ink)" }, g);
+              }
             }
           }
           if (labelsOn) {
-            const up = val >= 0;
-            const edge = up ? Math.min(yv, ciOn ? Y(hi) : yv) : Math.max(yv, ciOn ? Y(lo) : yv);
+            const up = spec.dotPlot ? true : val >= 0;
+            const edge = spec.dotPlot
+              ? Math.min(yv - 3, ciOn ? Y(hi) : yv - 3)
+              : (up ? Math.min(yv, ciOn ? Y(hi) : yv) : Math.max(yv, ciOn ? Y(lo) : yv));
             const vt = el("text", {
-              x: bx + cBarW / 2,
-              y: up ? Math.max(12, edge - 5) : edge + 12,
+              x: cx,
+              y: up ? Math.max(M.t + 10, edge - 5) : edge + 12,
               class: "viz-bar-val",
               "text-anchor": "middle",
             }, gLab);
@@ -785,9 +826,9 @@
               { color: fillC, name: byCat ? (cat.label || s.name) : s.name, value: vTxt },
             ]);
           };
-          rect.addEventListener("pointermove", onBarPointer);
-          rect.addEventListener("pointerdown", onBarPointer);
-          rect.addEventListener("pointerleave", hideTip);
+          hitTarget.addEventListener("pointermove", onBarPointer);
+          hitTarget.addEventListener("pointerdown", onBarPointer);
+          hitTarget.addEventListener("pointerleave", hideTip);
         });
       });
     }
