@@ -59,7 +59,7 @@ a:hover { color: var(--lit); }
   <header>
     <div>
       <h1><i>nanolize</i> 操作教程视频</h1>
-      <p>2 分 39 秒，英文配音，1080p，30 帧/秒。</p>
+      <p>2 分 54 秒，英文配音，1080p，30 帧/秒。</p>
     </div>
     <div class="subs" role="group" aria-label="字幕">
       <button type="button" data-v="both" aria-pressed="true">中英字幕</button>
@@ -79,13 +79,13 @@ a:hover { color: var(--lit); }
     <section>
       <h2>下载</h2>
       <ul class="files">
-        <li><a href="nanolize-tutorial-both.mp4" download>中英字幕版</a><span>mp4，27.5 MB</span></li>
-        <li><a href="nanolize-tutorial-zh.mp4" download>中文字幕版</a><span>mp4，27.0 MB</span></li>
-        <li><a href="nanolize-tutorial-en.mp4" download>英文字幕版</a><span>mp4，27.1 MB</span></li>
-        <li><a href="nanolize-tutorial-none.mp4" download>无字幕版</a><span>mp4，25.8 MB</span></li>
+        <li><a href="nanolize-tutorial-both.mp4" download>中英字幕版</a><span>mp4，25.9 MB</span></li>
+        <li><a href="nanolize-tutorial-zh.mp4" download>中文字幕版</a><span>mp4，25.4 MB</span></li>
+        <li><a href="nanolize-tutorial-en.mp4" download>英文字幕版</a><span>mp4，25.5 MB</span></li>
+        <li><a href="nanolize-tutorial-none.mp4" download>无字幕版</a><span>mp4，24.1 MB</span></li>
         <li><a href="captions.zh.srt" download>中文字幕文件</a><span>srt</span></li>
         <li><a href="captions.en.srt" download>英文字幕文件</a><span>srt</span></li>
-        <li><a href="narration.wav" download>英文配音音轨</a><span>wav，7.6 MB</span></li>
+        <li><a href="narration.wav" download>英文配音音轨</a><span>wav，8.4 MB</span></li>
       </ul>
       <p class="note">四个版本都带配音。字幕做在画面里，无字幕版可以配 srt 文件使用。</p>
     </section>
@@ -95,9 +95,9 @@ a:hover { color: var(--lit); }
 (() => {
   const video = document.getElementById("v"), bar = document.getElementById("bar"), list = document.getElementById("marks");
   // Each chapter: when it begins, how long it lasts (s), and its line of the narration.
-  const BEATS = [["intro", 0, 10.9], ["claude", 10.9, 6.6], ["cmd", 17.5, 7], ["link", 24.5, 6], ["discover", 30.5, 8.4], ["map", 38.9, 9], ["select", 47.9, 8.4], ["submit", 56.3, 5], ["freeze", 61.3, 10.42], ["rewrite", 71.72, 10], ["verify", 81.72, 7.6], ["failed", 89.32, 8], ["kept", 97.32, 7.4], ["deliver", 104.72, 7.8], ["detail", 112.52, 10.6], ["flat", 123.12, 8.6], ["report", 131.72, 9.6], ["back", 141.32, 10.4], ["end", 151.72, 7]];
+  const BEATS = [["title", 0, 5.1], ["intro", 5.1, 10.9], ["claude", 16, 6.6], ["install", 22.6, 10.2], ["cmd", 32.8, 7], ["link", 39.8, 6], ["discover", 45.8, 8.4], ["map", 54.2, 9], ["select", 63.2, 8.4], ["submit", 71.6, 5], ["freeze", 76.6, 10.42], ["rewrite", 87.02, 10], ["verify", 97.02, 7.6], ["failed", 104.62, 8], ["kept", 112.62, 7.4], ["deliver", 120.02, 7.8], ["detail", 127.82, 10.6], ["flat", 138.42, 8.6], ["report", 147.02, 9.6], ["back", 156.62, 10.4], ["end", 167.02, 7]];
   const NAMES = {
-    intro: ["VS Code 里的原仓库 detectron2"], claude: ["在终端启动 Claude Code"], cmd: ["输入 /nanolize:nanolize detectron2"], link: ["点击链接，打开本地运行页面"],
+    title: ["片头"], intro: ["VS Code 里的原仓库 detectron2"], claude: ["在终端启动 Claude Code"], install: ["安装 nanolize 插件：两条命令"], cmd: ["输入 /nanolize:nanolize detectron2"], link: ["点击链接，打开本地运行页面"],
     discover: ["阶段 1 Discover：摸清仓库"], map: ["功能星图：鼠标悬浮查看节点信息"], select: ["阶段 2 Select scope：选择功能"], submit: ["保留全部功能并提交"],
     freeze: ["阶段 3 Freeze contract：白色，测试已冻结", "--frozen"], rewrite: ["阶段 4 Rewrite：深绿，已重写", "--wrote"], verify: ["阶段 5 Verify & repair：亮绿，已验证", "--lit"],
     failed: ["红色：测试没通过，修复后变绿", "--failed"], kept: ["蓝色和圆环：原样保留、无法完全验证", "--kept"], deliver: ["阶段 6 Deliver：交付"],
