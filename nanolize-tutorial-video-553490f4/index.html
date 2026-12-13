@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nanolize 操作教程视频（第一版）：从终端启动、打开本地运行页面、生成功能星图、选择功能，到星图逐步变绿和交付；带英文、中文、中英双语字幕。">
+<title>nanolize 操作教程视频</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: dark; --page: #0b0d10; --panel: #14181d; --line: #262c34; --ink: #e8ebee; --ink2: #9aa3ad; --green: #b9e27a; --on: #1f2a12; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+h1 { font-size: 24px; line-height: 1.3; margin: 0 0 4px; font-weight: 650; }
+h1 i { font-weight: 700; }
+.sub { color: var(--ink2); margin: 0 0 18px; font-size: 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+.bar span { color: var(--ink2); font-size: 13px; margin-right: 4px; }
+button { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--on); border-color: #5c8a1e; color: var(--green); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 10px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; margin-top: 22px; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+h2 { font-size: 13px; letter-spacing: .06em; color: var(--ink2); font-weight: 600; margin: 0 0 8px; text-transform: uppercase; }
+ol.marks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+ol.marks li { border-bottom: 1px solid var(--line); }
+ol.marks button { width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 7px 4px; display: flex; gap: 14px; align-items: baseline; }
+ol.marks button:hover { background: var(--panel); }
+ol.marks time { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--green); flex: none; width: 38px; }
+ul.files { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+ul.files li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+ul.files span { color: var(--ink2); font-size: 13px; white-space: nowrap; }
+a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.facts { color: var(--ink2); font-size: 13px; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1><i>nanolize</i> 操作教程视频</h1>
+  <p class="sub">第一版 · 90 秒 · 1920×1080 · 30 帧/秒 · 无声音</p>
+
+  <div class="bar" role="group" aria-label="字幕版本">
+    <span>字幕</span>
+    <button type="button" data-v="both" aria-pressed="true">中英双语</button>
+    <button type="button" data-v="zh" aria-pressed="false">中文</button>
+    <button type="button" data-v="en" aria-pressed="false">English</button>
+    <button type="button" data-v="none" aria-pressed="false">无字幕</button>
+  </div>
+  <video id="v" controls playsinline preload="metadata" poster="poster.jpg" src="nanolize-tutorial-both.mp4"></video>
+
+  <div class="cols">
+    <section>
+      <h2>分镜（点击跳转）</h2>
+      <ol class="marks" id="marks"></ol>
+    </section>
+    <section>
+      <h2>下载</h2>
+      <ul class="files">
+        <li><a href="nanolize-tutorial-both.mp4" download>中英双语字幕 .mp4</a><span>11.2 MB</span></li>
+        <li><a href="nanolize-tutorial-zh.mp4" download>中文字幕 .mp4</a><span>10.9 MB</span></li>
+        <li><a href="nanolize-tutorial-en.mp4" download>英文字幕 .mp4</a><span>10.9 MB</span></li>
+        <li><a href="nanolize-tutorial-none.mp4" download>无字幕 .mp4</a><span>10.4 MB</span></li>
+        <li><a href="captions.zh.srt" download>中文字幕文件 .srt</a><span>配无字幕版</span></li>
+        <li><a href="captions.en.srt" download>英文字幕文件 .srt</a><span>配无字幕版</span></li>
+      </ul>
+      <p class="facts">H.264 编码。字幕是直接做在画面里的；无字幕版配 .srt 可用于上传到支持外挂字幕的平台。</p>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const video = document.getElementById("v");
+  const MARKS = [[0, "在 VS Code 的终端里启动 Claude Code"], [5, "输入 /nanolize:nanolize detectron2"], [11, "终端给出本地运行页面的链接，点击打开"],
+    [16, "阶段 1 · Discover：初始化，摸清仓库"], [24, "功能星图生成"], [29, "星图展开成功能树，指向功能查看说明"], [36, "选择功能：预设，再逐项勾选"],
+    [42, "保留全部功能，Submit & start"], [47, "阶段 3 · Freeze contract：星星逐个亮起"], [57, "阶段 4 · Rewrite：变成深绿"],
+    [66, "阶段 5 · Verify & repair：变成亮绿"], [76, "阶段 6 · Deliver：交付"], [85, "片尾"]];
+  const stamp = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const list = document.getElementById("marks");
+  for (const [s, text] of MARKS) {
+    const item = document.createElement("li"), go = document.createElement("button"), time = document.createElement("time");
+    go.type = "button"; time.textContent = stamp(s); go.append(time, text);
+    go.addEventListener("click", () => { video.currentTime = s + .4; video.play(); });
+    item.append(go); list.append(item);
+  }
+  for (const pick of document.querySelectorAll("button[data-v]")) pick.addEventListener("click", () => {
+    const at = video.currentTime, playing = !video.paused;
+    for (const other of document.querySelectorAll("button[data-v]")) other.setAttribute("aria-pressed", String(other === pick));
+    video.src = "nanolize-tutorial-" + pick.dataset.v + ".mp4";
+    video.addEventListener("loadedmetadata", () => { video.currentTime = at; if (playing) video.play(); }, {once: true});
+    video.load();
+  });
+})();
+</script>
+</body>
+</html>
