@@ -1,48 +1,76 @@
 1
-00:00:00,700 --> 00:00:04,600
-Open a terminal next to your repository and start your coding agent: here, Claude Code.
+00:00:00,100 --> 00:00:10,780
+nanolize rewrites a repository from scratch into a nano one: about half the tokens, with the selected behaviors preserved. Let's run it on Detectron2.
 
 2
-00:00:05,000 --> 00:00:10,400
-Then nanolize the repository in one line.
+00:00:11,000 --> 00:00:17,380
+Open a terminal next to your repository and start your coding agent. Here, we use Claude Code.
 
 3
-00:00:10,900 --> 00:00:16,000
-nanolize starts a local run page. Click the link to open it.
+00:00:17,600 --> 00:00:24,380
+Type one command: /nanolize, and the folder of the repository.
 
 4
-00:00:16,500 --> 00:00:23,500
-Stage 1 · Discover — the agent maps the repository: environment, tests, structure, capabilities.
+00:00:24,600 --> 00:00:30,380
+nanolize starts a local run page and prints its address. Click the link to open it.
 
 5
-00:00:24,100 --> 00:00:28,500
-The capability map is ready: every star is one capability of the code.
+00:00:30,600 --> 00:00:38,780
+Stage 1 · Discover. The agent maps the repository: its environment, its tests, its structure and its capabilities.
 
 6
-00:00:28,900 --> 00:00:35,700
-Stage 2 · Select scope — the map unfolds into a tree. Point at a capability to read what it is.
+00:00:39,000 --> 00:00:47,780
+The result is a capability map: every star is one capability of the code. Point at a star to read what it is.
 
 7
-00:00:36,100 --> 00:00:42,000
-Choose what to keep: start from a preset, then tick or untick any capability.
+00:00:48,000 --> 00:00:56,180
+Stage 2 · Select scope. The map unfolds into a tree. Start from a preset, then tick or untick any capability.
 
 8
-00:00:42,400 --> 00:00:47,000
-Here we keep everything. Press Submit & start, and the run begins.
+00:00:56,400 --> 00:01:01,180
+Here we keep everything, and press Submit & start.
 
 9
-00:00:47,400 --> 00:00:56,600
-Stage 3 · Freeze contract — test agents pin down the original behavior. Frozen capabilities light up.
+00:01:01,400 --> 00:01:11,598
+Stage 3 · Freeze contract. Test agents pin down the behavior of the original code as tests. A capability whose tests are frozen lights up white.
 
 10
-00:00:57,000 --> 00:01:05,900
-Meanwhile, Stage 4 · Rewrite is already under way: author agents rewrite every capability from scratch. Dark green: rewritten.
+00:01:11,818 --> 00:01:21,598
+Meanwhile, Stage 4 · Rewrite is under way: author agents rewrite every capability from scratch. Dark green means rewritten, not yet verified.
 
 11
-00:01:06,300 --> 00:01:15,900
-Stage 5 · Verify & repair — each rewrite must pass the frozen tests; failures are repaired. Bright green: verified.
+00:01:21,818 --> 00:01:29,198
+Stage 5 · Verify & repair. Every rewrite must pass the frozen tests. Bright green means verified.
 
 12
-00:01:16,300 --> 00:01:24,900
-Stage 6 · Deliver — the nano repository is delivered on its own branch, with a report. Your checkout is never touched.
+00:01:29,418 --> 00:01:37,198
+Red means a test failed. Repair agents fix the code, and the star turns green.
+
+13
+00:01:37,418 --> 00:01:44,598
+Blue stars are kept as the original's code. A ring marks what could not be fully verified.
+
+14
+00:01:44,818 --> 00:01:52,398
+Stage 6 · Deliver. The nano repository is delivered on a branch of its own. Your checkout is never touched.
+
+15
+00:01:52,618 --> 00:02:02,998
+For the full picture, open Detailed progress: every stage, every agent and every check of the run.
+
+16
+00:02:03,218 --> 00:02:11,598
+Back on the overview, switch between the 3D sky and a flat 2D tree at any time.
+
+17
+00:02:11,818 --> 00:02:21,198
+Finally, open the report: what was rewritten, how much smaller it is, and how it was verified.
+
+18
+00:02:21,418 --> 00:02:31,598
+Back in your editor, the nano repository is ready on its own branch: the same capabilities, in far less code.
+
+19
+00:02:31,818 --> 00:02:38,598
+nanolize is open source: github.com/NVlabs/nanolize
 

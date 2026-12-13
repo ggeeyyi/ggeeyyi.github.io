@@ -5,86 +5,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="nanolize 操作教程视频（第一版）：从终端启动、打开本地运行页面、生成功能星图、选择功能，到星图逐步变绿和交付；带英文、中文、中英双语字幕。">
+<meta name="description" content="nanolize 操作教程视频：在 VS Code 的终端里启动，打开本地运行页面，看功能星图、选择功能、各颜色节点的含义，直到交付、详细进度、报告和 nano 仓库。英文配音，中英文字幕。">
 <title>nanolize 操作教程视频</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2306080b'/%3E%3Cpath d='M4.5 12V6.2a3.5 3.5 0 0 1 7 0V12' fill='none' stroke='%23a6d94a' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root { color-scheme: dark; --page: #0b0d10; --panel: #14181d; --line: #262c34; --ink: #e8ebee; --ink2: #9aa3ad; --green: #b9e27a; --on: #1f2a12; }
+@font-face { font-family: "DM Sans"; src: url(fonts/dm-sans-latin-opsz-normal.woff2) format("woff2"); font-weight: 100 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(fonts/dm-sans-latin-opsz-italic.woff2) format("woff2"); font-weight: 100 1000; font-style: italic; font-display: swap; }
+/* The run page's own night and its stars' colours: white frozen, dark green rewritten, bright green verified, red failed, blue kept. */
+:root { color-scheme: dark; --night: #06080b; --panel: #0e1217; --line: #222932; --ink: #eef1f4; --quiet: #93a0ad;
+  --lit: #a6d94a; --wrote: #4f7d14; --frozen: #f4f6f8; --failed: #f0506e; --kept: #6aa7ff; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-h1 { font-size: 24px; line-height: 1.3; margin: 0 0 4px; font-weight: 650; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 16px/1.6 "DM Sans", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 36px 24px 72px; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; margin-bottom: 18px; }
+h1 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; margin: 0; font-weight: 600; letter-spacing: -.01em; }
 h1 i { font-weight: 700; }
-.sub { color: var(--ink2); margin: 0 0 18px; font-size: 14px; }
-.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
-.bar span { color: var(--ink2); font-size: 13px; margin-right: 4px; }
-button { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; cursor: pointer; }
-button[aria-pressed="true"] { background: var(--on); border-color: #5c8a1e; color: var(--green); }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 10px; }
-.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; margin-top: 22px; }
-@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
-h2 { font-size: 13px; letter-spacing: .06em; color: var(--ink2); font-weight: 600; margin: 0 0 8px; text-transform: uppercase; }
-ol.marks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-ol.marks li { border-bottom: 1px solid var(--line); }
-ol.marks button { width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 7px 4px; display: flex; gap: 14px; align-items: baseline; }
-ol.marks button:hover { background: var(--panel); }
-ol.marks time { font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--green); flex: none; width: 38px; }
-ul.files { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-ul.files li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
-ul.files span { color: var(--ink2); font-size: 13px; white-space: nowrap; }
-a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.facts { color: var(--ink2); font-size: 13px; margin: 12px 0 0; }
+header p { margin: 6px 0 0; color: var(--quiet); font-size: 15px; }
+.subs { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.subs button { font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--quiet); }
+.subs button[aria-pressed="true"] { color: var(--night); background: var(--ink); border-color: var(--ink); font-weight: 600; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+/* The chapters as one bar, each as long as it lasts; what has played is lit, as on the run page's own bar of stages. */
+.bar { display: flex; gap: 3px; margin: 14px 0 0; height: 22px; align-items: center; }
+.bar button { flex: 1 1 0; min-width: 0; height: 22px; display: flex; align-items: center; }
+.bar button span { display: block; width: 100%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.bar button i { display: block; height: 100%; width: 0; background: var(--lit); }
+.bar button:hover span, .bar button.now span { height: 8px; border-radius: 4px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 44px; margin-top: 30px; }
+@media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); gap: 30px; } main { padding: 24px 16px 56px; } }
+h2 { font-size: 19px; line-height: 1.3; font-weight: 600; margin: 0 0 10px; }
+ol, ul { list-style: none; margin: 0; padding: 0; }
+.marks { columns: 2; column-gap: 28px; }
+@media (max-width: 560px) { .marks { columns: 1; } }
+.marks li { break-inside: avoid; }
+.marks button { width: 100%; text-align: left; display: grid; grid-template-columns: 40px 12px minmax(0, 1fr); gap: 0 8px; align-items: baseline; padding: 6px 8px; margin-left: -8px; border-radius: 6px; color: var(--quiet); font-size: 15px; line-height: 1.45; }
+.marks button:hover { background: var(--panel); color: var(--ink); }
+.marks button.now { color: var(--ink); background: var(--panel); }
+.marks time { font-variant-numeric: tabular-nums; color: var(--quiet); }
+.marks button.now time { color: var(--lit); }
+.marks .dot { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+.files li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.files li:first-child { border-top: 1px solid var(--line); }
+.files span { color: var(--quiet); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+a:hover { color: var(--lit); }
+.note { color: var(--quiet); font-size: 14px; margin: 14px 0 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1><i>nanolize</i> 操作教程视频</h1>
-  <p class="sub">第一版 · 90 秒 · 1920×1080 · 30 帧/秒 · 无声音</p>
-
-  <div class="bar" role="group" aria-label="字幕版本">
-    <span>字幕</span>
-    <button type="button" data-v="both" aria-pressed="true">中英双语</button>
-    <button type="button" data-v="zh" aria-pressed="false">中文</button>
-    <button type="button" data-v="en" aria-pressed="false">English</button>
-    <button type="button" data-v="none" aria-pressed="false">无字幕</button>
-  </div>
+  <header>
+    <div>
+      <h1><i>nanolize</i> 操作教程视频</h1>
+      <p>2 分 39 秒，英文配音，1080p。</p>
+    </div>
+    <div class="subs" role="group" aria-label="字幕">
+      <button type="button" data-v="both" aria-pressed="true">中英字幕</button>
+      <button type="button" data-v="zh" aria-pressed="false">中文字幕</button>
+      <button type="button" data-v="en" aria-pressed="false">英文字幕</button>
+      <button type="button" data-v="none" aria-pressed="false">无字幕</button>
+    </div>
+  </header>
   <video id="v" controls playsinline preload="metadata" poster="poster.jpg" src="nanolize-tutorial-both.mp4"></video>
+  <div class="bar" id="bar" role="group" aria-label="章节"></div>
 
   <div class="cols">
     <section>
-      <h2>分镜（点击跳转）</h2>
+      <h2>章节</h2>
       <ol class="marks" id="marks"></ol>
     </section>
     <section>
       <h2>下载</h2>
       <ul class="files">
-        <li><a href="nanolize-tutorial-both.mp4" download>中英双语字幕 .mp4</a><span>11.2 MB</span></li>
-        <li><a href="nanolize-tutorial-zh.mp4" download>中文字幕 .mp4</a><span>10.9 MB</span></li>
-        <li><a href="nanolize-tutorial-en.mp4" download>英文字幕 .mp4</a><span>10.9 MB</span></li>
-        <li><a href="nanolize-tutorial-none.mp4" download>无字幕 .mp4</a><span>10.4 MB</span></li>
-        <li><a href="captions.zh.srt" download>中文字幕文件 .srt</a><span>配无字幕版</span></li>
-        <li><a href="captions.en.srt" download>英文字幕文件 .srt</a><span>配无字幕版</span></li>
+        <li><a href="nanolize-tutorial-both.mp4" download>中英字幕版</a><span>mp4，27.5 MB</span></li>
+        <li><a href="nanolize-tutorial-zh.mp4" download>中文字幕版</a><span>mp4，27.0 MB</span></li>
+        <li><a href="nanolize-tutorial-en.mp4" download>英文字幕版</a><span>mp4，27.1 MB</span></li>
+        <li><a href="nanolize-tutorial-none.mp4" download>无字幕版</a><span>mp4，25.9 MB</span></li>
+        <li><a href="captions.zh.srt" download>中文字幕文件</a><span>srt</span></li>
+        <li><a href="captions.en.srt" download>英文字幕文件</a><span>srt</span></li>
+        <li><a href="narration.wav" download>英文配音音轨</a><span>wav，7.6 MB</span></li>
       </ul>
-      <p class="facts">H.264 编码。字幕是直接做在画面里的；无字幕版配 .srt 可用于上传到支持外挂字幕的平台。</p>
+      <p class="note">四个版本都带配音。字幕做在画面里，无字幕版可以配 srt 文件使用。</p>
     </section>
   </div>
 </main>
 <script>
 (() => {
-  const video = document.getElementById("v");
-  const MARKS = [[0, "在 VS Code 的终端里启动 Claude Code"], [5, "输入 /nanolize:nanolize detectron2"], [11, "终端给出本地运行页面的链接，点击打开"],
-    [16, "阶段 1 · Discover：初始化，摸清仓库"], [24, "功能星图生成"], [29, "星图展开成功能树，指向功能查看说明"], [36, "选择功能：预设，再逐项勾选"],
-    [42, "保留全部功能，Submit & start"], [47, "阶段 3 · Freeze contract：星星逐个亮起"], [57, "阶段 4 · Rewrite：变成深绿"],
-    [66, "阶段 5 · Verify & repair：变成亮绿"], [76, "阶段 6 · Deliver：交付"], [85, "片尾"]];
-  const stamp = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  const list = document.getElementById("marks");
-  for (const [s, text] of MARKS) {
-    const item = document.createElement("li"), go = document.createElement("button"), time = document.createElement("time");
-    go.type = "button"; time.textContent = stamp(s); go.append(time, text);
-    go.addEventListener("click", () => { video.currentTime = s + .4; video.play(); });
-    item.append(go); list.append(item);
+  const video = document.getElementById("v"), bar = document.getElementById("bar"), list = document.getElementById("marks");
+  // Each chapter: when it begins, how long it lasts (s), and its line of the narration.
+  const BEATS = [["intro", 0, 10.9], ["claude", 10.9, 6.6], ["cmd", 17.5, 7], ["link", 24.5, 6], ["discover", 30.5, 8.4], ["map", 38.9, 9], ["select", 47.9, 8.4], ["submit", 56.3, 5], ["freeze", 61.3, 10.42], ["rewrite", 71.72, 10], ["verify", 81.72, 7.6], ["failed", 89.32, 8], ["kept", 97.32, 7.4], ["deliver", 104.72, 7.8], ["detail", 112.52, 10.6], ["flat", 123.12, 8.6], ["report", 131.72, 9.6], ["back", 141.32, 10.4], ["end", 151.72, 7]];
+  const NAMES = {
+    intro: ["VS Code 里的原仓库 detectron2"], claude: ["在终端启动 Claude Code"], cmd: ["输入 /nanolize:nanolize detectron2"], link: ["点击链接，打开本地运行页面"],
+    discover: ["阶段 1 Discover：摸清仓库"], map: ["功能星图：鼠标悬浮查看节点信息"], select: ["阶段 2 Select scope：选择功能"], submit: ["保留全部功能并提交"],
+    freeze: ["阶段 3 Freeze contract：白色，测试已冻结", "--frozen"], rewrite: ["阶段 4 Rewrite：深绿，已重写", "--wrote"], verify: ["阶段 5 Verify & repair：亮绿，已验证", "--lit"],
+    failed: ["红色：测试没通过，修复后变绿", "--failed"], kept: ["蓝色和圆环：原样保留、无法完全验证", "--kept"], deliver: ["阶段 6 Deliver：交付"],
+    detail: ["Detailed progress：详细进度"], flat: ["3D 和 2D 切换"], report: ["Open the report：运行报告"], back: ["回到 VS Code：nano 仓库和原仓库对照"], end: ["片尾"]};
+  const stamp = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  const parts = BEATS.map(([id, t0, len]) => {
+    const [name, tone] = NAMES[id] || [id];
+    const seg = document.createElement("button"), track = document.createElement("span"), fill = document.createElement("i");
+    seg.type = "button"; seg.style.flexGrow = String(len); seg.title = stamp(t0) + " " + name; seg.setAttribute("aria-label", seg.title);
+    track.append(fill); seg.append(track); bar.append(seg);
+    const item = document.createElement("li"), go = document.createElement("button"), time = document.createElement("time"), dot = document.createElement("span");
+    go.type = "button"; time.textContent = stamp(t0); dot.className = "dot"; if (tone) dot.style.background = `var(${tone})`;
+    go.append(time, dot, name); item.append(go); list.append(item);
+    const jump = () => { video.currentTime = t0 + .05; video.play(); };
+    seg.addEventListener("click", jump); go.addEventListener("click", jump);
+    return {t0, len, seg, fill, go};
+  });
+  let raf = 0;
+  function paint() {
+    const t = video.currentTime;
+    raf = 0;
+    for (const part of parts) {
+      const done = Math.max(0, Math.min(1, (t - part.t0) / part.len)), now = t >= part.t0 && t < part.t0 + part.len;
+      part.fill.style.width = (done * 100).toFixed(1) + "%";
+      part.seg.classList.toggle("now", now); part.go.classList.toggle("now", now);
+    }
+    if (!video.paused && !video.ended) raf = requestAnimationFrame(paint);
   }
+  const kick = () => { if (!raf) paint(); };      // one loop while it plays, however many events ask
+  for (const type of ["timeupdate", "seeked", "play", "loadedmetadata"]) video.addEventListener(type, kick);
   for (const pick of document.querySelectorAll("button[data-v]")) pick.addEventListener("click", () => {
     const at = video.currentTime, playing = !video.paused;
     for (const other of document.querySelectorAll("button[data-v]")) other.setAttribute("aria-pressed", String(other === pick));
@@ -92,6 +135,7 @@ a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 
     video.addEventListener("loadedmetadata", () => { video.currentTime = at; if (playing) video.play(); }, {once: true});
     video.load();
   });
+  paint();
 })();
 </script>
 </body>
