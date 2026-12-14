@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="GPT-6.3 Astra 通过 Codex 控制 Blender，在 H100 上渲染：五轮看图修改的每一张图、流程和四种渲染方式的实测用时。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<title>Codex 控制 Blender，在 H100 上渲染</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --plaster: #e8edee;      /* the room's wall, in daylight */
+  --panel: #f5f7f7;
+  --ink: #14242b;
+  --muted: #51646c;
+  --line: #c2ccd0;
+  --brass: #86601f;        /* the lamp's fittings */
+  --enamel: #0f4a4f;       /* the lamp's shade */
+  --glow: #f6e3bd;         /* light under the shade */
+  --dusk: #17252c;         /* the wall at dusk, behind the hero title */
+  --display: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Archivo", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --plaster: #17252c; --panel: #1e3038; --ink: #f1e6d0; --muted: #a2b3b8;
+    --line: #31454d; --brass: #d3a85e; --enamel: #6fc0c2;
+  }
+}
+:root[data-theme="dark"] {
+  --plaster: #17252c; --panel: #1e3038; --ink: #f1e6d0; --muted: #a2b3b8;
+  --line: #31454d; --brass: #d3a85e; --enamel: #6fc0c2;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--plaster); color: var(--ink);
+  font-family: var(--body); font-size: 17px; line-height: 1.75;
+}
+img { display: block; max-width: 100%; height: auto; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+/* Hero: the final render, with the title set on the empty wall at its upper left. */
+.hero { position: relative; background: var(--dusk); }
+.hero img { width: 100%; max-height: 92vh; object-fit: cover; object-position: 60% 60%; }
+.hero-text {
+  position: absolute; left: clamp(24px, 5vw, 84px); top: clamp(24px, 7vw, 104px);
+  width: min(46%, 660px); color: var(--glow);
+}
+h1 {
+  margin: 0; font-family: var(--display); font-weight: 800; font-stretch: 112%;
+  font-size: clamp(28px, 3.4vw, 50px); line-height: 1.18; letter-spacing: -0.01em;
+}
+h1 span { white-space: nowrap; }
+.hero-text p { margin: 1.1em 0 0; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.7; color: #d9ccb0; max-width: 25em; text-wrap: pretty; }
+@media (max-width: 860px) {
+  .hero-text { position: static; width: auto; padding: 28px 24px 34px; }
+  .hero-text p { max-width: none; }
+  h1 span { white-space: normal; }
+}
+
+section { padding: 72px 0 0; }
+h2 {
+  margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-stretch: 108%;
+  font-size: clamp(24px, 2.6vw, 32px); line-height: 1.25;
+}
+.lede { margin: 0 0 28px; color: var(--muted); max-width: 40em; }
+
+/* Viewer: one large frame and a strip of the real frames to pick from. */
+.frame { background: var(--dusk); aspect-ratio: 16 / 9; }
+.frame img { width: 100%; height: 100%; object-fit: contain; }
+.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.strip button {
+  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--muted); text-align: left;
+}
+.strip img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; outline: 3px solid transparent; outline-offset: -3px; opacity: .62; }
+.strip span { display: block; padding-top: 6px; font-family: var(--display); font-weight: 600; font-size: 14px; }
+.strip button[aria-pressed="true"] { color: var(--ink); }
+.strip button[aria-pressed="true"] img { outline-color: var(--brass); opacity: 1; }
+.strip button:hover img { opacity: 1; }
+.strip button:focus-visible { outline: 2px solid var(--enamel); outline-offset: 4px; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; margin: 26px 0 0; min-height: 7.5em; }
+.notes h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--brass); }
+.notes p { margin: 0; }
+.notes .wide { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  .strip { grid-template-columns: repeat(3, 1fr); }
+  .notes { grid-template-columns: 1fr; gap: 16px; min-height: 0; }
+}
+
+/* The loop: four steps, the last three repeat. */
+.loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.loop li { counter-increment: step; border-top: 3px solid var(--ink); padding: 14px 0 22px; }
+.loop li::before {
+  content: counter(step); display: block; font-family: var(--display); font-weight: 800;
+  font-stretch: 112%; font-size: 30px; line-height: 1.1; color: var(--brass);
+}
+.loop strong { display: block; margin: 6px 0 2px; font-size: 19px; }
+.loop span { color: var(--muted); font-size: 15.5px; line-height: 1.65; display: block; }
+.again {
+  margin: 0 0 0 calc(25% + 7px); border: 2px solid var(--brass); border-top: 0; height: 22px; position: relative;
+}
+.again b {
+  position: absolute; left: 50%; top: 100%; transform: translate(-50%, -50%); padding: 0 14px;
+  background: var(--plaster); color: var(--brass); font-weight: 700; font-size: 15px; white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .loop { grid-template-columns: 1fr; }
+  .loop li { padding-bottom: 16px; }
+  .again { margin: 6px 0 0; border: 0; border-left: 3px solid var(--brass); height: auto; padding: 2px 0 2px 14px; }
+  .again b { position: static; transform: none; padding: 0; background: none; }
+}
+
+/* Timings */
+.bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 13px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+thead th { font-size: 14.5px; font-weight: 500; color: var(--muted); padding-top: 0; }
+td.t, th.t { text-align: right; white-space: nowrap; }
+td.t { font-family: var(--display); font-weight: 700; font-stretch: 108%; font-size: 22px; font-variant-numeric: tabular-nums; }
+td.t small { font-family: var(--body); font-weight: 400; font-size: 14.5px; color: var(--muted); margin-left: 3px; }
+td small.sub { display: block; color: var(--muted); font-size: 14.5px; }
+.fine { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.toggle { display: inline-flex; margin: 12px 0 0; border: 1px solid var(--line); }
+.toggle button {
+  border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; padding: 7px 18px; cursor: pointer;
+}
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--plaster); }
+.toggle button:focus-visible { outline: 2px solid var(--enamel); outline-offset: 2px; }
+@media (max-width: 800px) { .bench { grid-template-columns: 1fr; gap: 28px; } }
+
+/* Three facts about the machine */
+.facts { margin: 0; padding: 0; list-style: none; max-width: 44em; }
+.facts li { padding: 18px 0; border-top: 1px solid var(--line); }
+.facts li:last-child { border-bottom: 1px solid var(--line); }
+.facts strong { display: block; font-size: 18.5px; }
+.facts span { color: var(--muted); }
+footer.wrap { padding-top: 56px; padding-bottom: 72px; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img src="img/final.jpg" width="1920" height="1080" alt="最终渲染图：胡桃木书桌上的台灯、玻璃球、拉丝金属块和陶瓷杯，暖色灯光，蓝色墙面">
+  <div class="hero-text">
+    <h1><span>Codex 控制 Blender，</span><wbr><span>在 H100 上渲染</span></h1>
+    <p>GPT-6.3 Astra 写脚本，Blender 无界面渲染，模型看图后修改。五轮预览加上面这张最终图，一共 4 分钟。</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section aria-labelledby="h-rounds">
+  <h2 id="h-rounds">每一轮它看到了什么，改了什么</h2>
+  <p class="lede">任务只有一段文字：墙角的小木桌，桌上有玻璃球、拉丝金属块、陶瓷杯和一盏亮着的台灯。下面是模型自己渲染、自己看过的每一张图。</p>
+  <div class="frame"><img id="big" src="img/v1.jpg" width="1280" height="720" alt="第 1 轮渲染图"></div>
+  <ul class="strip" id="strip">
+    <li><button type="button" data-k="v1" aria-pressed="true"><img src="img/v1.jpg" alt="" loading="lazy"><span>第 1 轮</span></button></li>
+    <li><button type="button" data-k="v2" aria-pressed="false"><img src="img/v2.jpg" alt="" loading="lazy"><span>第 2 轮</span></button></li>
+    <li><button type="button" data-k="v3" aria-pressed="false"><img src="img/v3.jpg" alt="" loading="lazy"><span>第 3 轮</span></button></li>
+    <li><button type="button" data-k="v4" aria-pressed="false"><img src="img/v4.jpg" alt="" loading="lazy"><span>第 4 轮</span></button></li>
+    <li><button type="button" data-k="v5" aria-pressed="false"><img src="img/v5.jpg" alt="" loading="lazy"><span>第 5 轮</span></button></li>
+    <li><button type="button" data-k="final" aria-pressed="false"><img src="img/final.jpg" alt="" loading="lazy"><span>最终图</span></button></li>
+  </ul>
+  <div class="notes" id="notes" aria-live="polite"></div>
+</section>
+
+<section aria-labelledby="h-loop">
+  <h2 id="h-loop">流程</h2>
+  <p class="lede">模型和 Blender 在同一台 H100 机器上。没有显示器，模型靠打开渲染出的图片来判断。</p>
+  <ol class="loop">
+    <li><strong>写脚本</strong><span>Codex 写一份 Python 脚本，从零搭出整个场景：模型、材质、灯光、相机。</span></li>
+    <li><strong>渲染</strong><span>Blender 4.5 无界面运行脚本，用 Cycles 在 H100 上出图。预览图每张约 3 秒。</span></li>
+    <li><strong>看图</strong><span>Codex 打开渲染出的图片，找构图、灯光、材质、比例上的问题。</span></li>
+    <li><strong>修改</strong><span>改脚本，回到第 2 步。满意后按最终规格再渲染一次，并保存场景文件。</span></li>
+  </ol>
+  <div class="again"><b>这次重复了五轮</b></div>
+</section>
+
+<section aria-labelledby="h-bench">
+  <h2 id="h-bench">同一个场景，四种渲染方式</h2>
+  <p class="lede">测试场景有 25 个细分过的模型，1920 × 1080，256 采样，带降噪。</p>
+  <div class="bench">
+    <div>
+      <table>
+        <thead><tr><th>渲染方式</th><th class="t">一帧用时</th></tr></thead>
+        <tbody>
+          <tr><td>Cycles，H100<small class="sub">CUDA</small></td><td class="t">12.6<small>秒</small></td></tr>
+          <tr><td>Cycles，H100<small class="sub">OptiX</small></td><td class="t">12.3<small>秒</small></td></tr>
+          <tr><td>EEVEE，H100<small class="sub">实时渲染，光影是近似的</small></td><td class="t">5.8<small>秒</small></td></tr>
+          <tr><td>Cycles，16 核 CPU</td><td class="t">170.7<small>秒</small></td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Blender 的标准测试场景 BMW27（960 × 540，1225 采样）：CUDA 8.2 秒，OptiX 7.7 秒。</p>
+    </div>
+    <div>
+      <div class="frame"><img id="cmp" src="img/bench-cycles.jpg" width="1280" height="720" alt="测试场景，Cycles 渲染"></div>
+      <div class="toggle" id="cmp-toggle">
+        <button type="button" data-src="img/bench-cycles.jpg" data-alt="测试场景，Cycles 渲染" aria-pressed="true">Cycles</button>
+        <button type="button" data-src="img/bench-eevee.jpg" data-alt="测试场景，EEVEE 渲染" aria-pressed="false">EEVEE</button>
+      </div>
+      <p class="fine">切换看差别：玻璃的折射和金属的反射，在 Cycles 里是算出来的，在 EEVEE 里是近似的。</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-facts">
+  <h2 id="h-facts">这台机器上要知道的三件事</h2>
+  <ul class="facts">
+    <li><strong>用 Blender 4.5 LTS，不用 5.3</strong><span>5.3 要求显卡驱动 580 以上，这里是 535。它不报错，直接改用 CPU 渲染。</span></li>
+    <li><strong>第一次用 GPU 渲染要等约 4 分半</strong><span>Blender 要为 H100 编译一次渲染内核。结果会缓存，之后每次启动都直接用。</span></li>
+    <li><strong>脚本必须自己打开 GPU</strong><span>无界面运行不读取保存的设置。没打开时 Blender 用 CPU 渲染，同样不报错。</span></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap">模型 GPT-6.3 Astra（Codex CLI 0.177.4），Blender 4.5.17 LTS，NVIDIA H100 80GB。2026 年 12 月 13 日实测。</footer>
+
+<script>
+(function () {
+  var rounds = {
+    v1: { alt: "第 1 轮渲染图", saw: "金属块挡住了杯柄，玻璃球压在灯座上，灯臂上端快要出画。",
+          did: "拉开物体间距，抬高相机，镜头从 58 mm 放宽到 53 mm，把窗光往前移。" },
+    v2: { alt: "第 2 轮渲染图", saw: "杯柄和台灯都清楚了。金属块太光滑，木纹太直，玻璃球上有一大块发白的反光。",
+          did: "给拉丝加明暗变化，扭曲木纹，减弱补光，压暗墙面，墙上加了一圈浅线条。" },
+    v3: { alt: "第 3 轮渲染图", saw: "拉丝看起来像深沟。一条竖线条穿过灯罩，下沿的线条擦到杯口。",
+          did: "降低拉丝的对比和深度，加宽墙板，加一盏冷色轮廓光照亮金属块顶面，灯座上加了开关。" },
+    v4: { alt: "第 4 轮渲染图", saw: "金属块顶面接到了窗光，但侧面发麻，左上角墙面有一块抢眼的亮斑。",
+          did: "侧面的拉丝方向分别对齐，把轮廓光抬离墙面。" },
+    v5: { alt: "第 5 轮渲染图", saw: "墙面是柔和的渐变，三个可见面的拉丝方向都对，冷暖两种光分得开。",
+          did: "不再改，构图和灯光定稿。" },
+    final: { alt: "最终渲染图", wide: "按最终规格渲染：1920 × 1080，256 采样，带降噪。H100 上用了 12.65 秒，渲染时显卡占用 100%。同时保存了场景文件和能从零重建场景的脚本。" }
+  };
+  var big = document.getElementById("big"), notes = document.getElementById("notes");
+  var buttons = [].slice.call(document.querySelectorAll("#strip button"));
+  function block(title, text, wide) {
+    var d = document.createElement("div"), h = document.createElement("h3"), p = document.createElement("p");
+    if (wide) d.className = "wide";
+    h.textContent = title; p.textContent = text; d.appendChild(h); d.appendChild(p); return d;
+  }
+  function show(k) {
+    var r = rounds[k];
+    big.src = "img/" + k + ".jpg"; big.alt = r.alt;
+    notes.textContent = "";
+    if (r.wide) notes.appendChild(block("最终图", r.wide, true));
+    else { notes.appendChild(block("它看到的", r.saw)); notes.appendChild(block("它改了什么", r.did)); }
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.k === k ? "true" : "false"); });
+  }
+  buttons.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.k); }); });
+  show("v1");
+
+  var cmp = document.getElementById("cmp");
+  var tb = [].slice.call(document.querySelectorAll("#cmp-toggle button"));
+  tb.forEach(function (b) {
+    b.addEventListener("click", function () {
+      cmp.src = b.dataset.src; cmp.alt = b.dataset.alt;
+      tb.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
