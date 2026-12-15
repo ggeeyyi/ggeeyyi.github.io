@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="GPT‑6.3 Astra 重做 MV《言って。》的制作过程和素材分析：制作流程、人物怎么画、布景有没有照抄原片、逐帧对照、八项验收和没过的镜头。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232563eb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>GPT‑6.3 Astra 怎样重做《言って。》</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<nav class="top" aria-label="本页内容">
+  <a class="brand" href="#open">《言って。》重制说明</a>
+  <div class="links">
+    <a href="#how">制作流程</a>
+    <a href="#shot">一个镜头</a>
+    <a href="#copy">有没有照抄</a>
+    <a href="#assets">用到的东西</a>
+    <a href="#time">逐帧对照</a>
+    <a href="#sound">声音</a>
+    <a href="#accept">八项验收</a>
+    <a href="#fails">没过的镜头</a>
+    <a href="#controls">验片器自检</a>
+    <a href="#versions">逐版读数</a>
+  </div>
+</nav>
+
+<main>
+<section id="open" class="hero">
+  <h1>GPT‑6.3 Astra 怎样<br>重做《言って。》</h1>
+  <p class="lede">原片 243 秒，7,295 帧，278 个切点。Astra 把人物和字幕重画成矢量图形，按帧号渲染出 3840 × 2160 的成片，原曲原样合入，渲染时不读原片。布景不是重画的：420 块布景各是一张从原片量出颜色的网格，交付版大约每个原片像素一个顶点。八项验收通过四项。</p>
+  <figure class="strips" id="strips"></figure>
+  <ol class="verdict" id="verdict"></ol>
+</section>
+
+<section id="how">
+  <h2>制作流程：原片里的东西怎样进到成片</h2>
+  <p class="sub">从左到右是数据的去向。原片先被量成数，数存成布景、画稿和程序，渲染时只读这些。每一项旁边写着它从原片取走了什么。</p>
+  <div class="panel" id="flowpanel"></div>
+  <h3 class="h3gap">小人是怎么画出来的</h3>
+  <p class="sub">下面每一张图都是项目自己的绘图程序画到这一步时的画面。拖动滑块一笔一笔看。</p>
+  <div class="panel dark" id="figpanel"></div>
+</section>
+
+<section id="shot">
+  <h2>一个镜头是怎么做出来的</h2>
+  <p class="sub">选一个镜头，按四步看。分层图由项目自己的渲染程序逐步输出，最后一步和渲染器直接出的这一帧逐像素相同。</p>
+  <div class="panel dark" id="shotpanel"></div>
+</section>
+
+<section id="copy">
+  <h2>有没有照抄原片</h2>
+  <p class="answer" id="copyanswer"></p>
+  <div class="panel" id="copythree"></div>
+  <div class="panel dark" id="copypanel"></div>
+</section>
+
+<section id="assets">
+  <h2>做这支片子用到的东西</h2>
+  <p class="sub">全片从下面这些数据和脚本重新生成，同一个帧号每次渲染结果相同。场景数据共 <span id="totalbytes"></span>。</p>
+  <div class="panel" id="assetpanel"></div>
+</section>
+
+<section id="time">
+  <h2>同一条时间轴上的原片、V20 和 V101</h2>
+  <p class="sub">V20 是第一阶段的成片，V101 是最后交付的版本。拖动画面上的分界线比较两边；下面的轨道标出切点、没过的镜头和逐帧读数，点任何位置都跳到那一帧。</p>
+  <div class="panel dark" id="playerpanel"></div>
+  <div class="panel" id="tlpanel" style="margin-top:10px"></div>
+</section>
+
+<section id="sound">
+  <h2>声音：和原曲逐包相同</h2>
+  <p class="sub">音轨没有重新编码，成片直接带着原片的 AAC 数据流。下面是原曲的波形和三段测量位置。</p>
+  <div class="panel" id="soundpanel"></div>
+</section>
+
+<section id="accept">
+  <h2>八项验收：通过四项</h2>
+  <p class="sub">两列读数用的是同一套验片程序。V20 一列是把第一阶段的成片重新量了一遍。</p>
+  <div class="panel" id="acceptpanel"></div>
+</section>
+
+<section id="fails">
+  <h2>没过的镜头</h2>
+  <p class="sub">人物一项要求每一帧的轮廓交并比不低于 0.80。下面是低分帧最多的八个镜头，各取最差的一帧。</p>
+  <div class="panel dark" id="failpanel"></div>
+  <div class="panel f004">
+    <div class="pad">
+      <h3>复查时点名的五处</h3>
+      <p class="note">图里六行，每行从左到右是原片、V49、V101；从上到下是第 300、1000、2815、6300 帧，最后两行是第 7170 帧的两处。第 1000 帧电线杆旁的浅色竖影去掉了，卷帘门下部仍偏亮；第 2815 帧的横梁和踏步恢复了直线；第 7170 帧领口的黑块变小，刘海、眼角和领线仍偏重。</p>
+    </div>
+    <img src="assets/F004-v101.jpg" alt="五个时刻的原片、V49 和 V101 三列对照" loading="lazy">
+  </div>
+</section>
+
+<section id="controls">
+  <h2>验片器先过自己的对照</h2>
+  <p class="sub">每次修改验片程序后，先拿五份已知答案的输入去测：两份应该全过，三份应该被拒绝。五份都符合，它对成片的结论才算数。</p>
+  <div class="panel" id="controlpanel"></div>
+</section>
+
+<section id="versions">
+  <h2>从 V20 到 V104 的读数</h2>
+  <p class="sub">第二阶段每做一版就完整验一次。某一项连续三版没有改善就停止在这一项上投入；四个未过的项先后都停了，交付的是 V101。</p>
+  <div class="panel" id="versionpanel"></div>
+</section>
+</main>
+
+<footer>数字取自项目 itte-mv 的 REPORT.md、review/final.json、review/phase2.tsv、review/controls/selftest.json 和 scenes/v101；分层图、资产图和人物分步图由项目的渲染程序重新输出；“有没有照抄”一节的读数是另外量的。逐帧对照用的是为网页压小的三联预览。</footer>
+<div id="tip" role="status"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
