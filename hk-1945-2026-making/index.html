@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="GPT‑6.3 Astra 用代码驱动 Blender 做的三维影片《香港 1945–2026》：同一个太平山顶机位按年份拆成地形、岸线、楼群、地标几层，外加六个外景的白模、数据来源和制作过程。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23c3d3d9'/%3E%3Cpath d='M0 12h16v4H0z' fill='%2382937a'/%3E%3Cpath d='M3 12V7h3v5zM7 12V4h3v8z' fill='%234b7299'/%3E%3Cpath d='M11 12V2h2.5v10z' fill='%23b3287b'/%3E%3C/svg%3E">
+<title>《香港 1945–2026》是怎么搭出来的</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --haze:#e9edeb;      /* humid air over the harbour */
+  --paper:#f6f8f6;
+  --ink:#15272a;
+  --ink2:#4a5d60;
+  --line:#c5cfcc;
+  --terrain:#82937a;   /* the layer colours are the ones the renders use */
+  --fill:#df8f3b;
+  --city:#4b7299;
+  --mark:#b3287b;
+  --markb:#dd8fbd;
+  --sea:#c3d3d9;
+  --clay:#ece8df;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--haze);color:var(--ink);font:400 16px/1.75 var(--sans);font-variant-numeric:tabular-nums}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration-color:var(--city);text-decoration-thickness:1.5px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--mark)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto;padding:0 28px}
+header.top{padding:54px 0 26px}
+h1{font:900 clamp(30px,4.3vw,54px)/1.18 var(--serif);margin:0 0 16px;letter-spacing:.01em;text-indent:-.4em}
+.lede{max-width:41em;margin:0;font-size:17px;color:var(--ink2)}
+h2{font:900 clamp(24px,2.7vw,32px)/1.25 var(--serif);margin:0 0 12px}
+h3{font:700 17px/1.5 var(--sans);margin:0 0 6px}
+section{padding:60px 0 0}
+.intro{max-width:41em;margin:0 0 24px;color:var(--ink2)}
+
+/* the Peak view */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px 30px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;container-type:inline-size;
+  background:linear-gradient(#d3e1ea,#eef2ef 58%);box-shadow:0 0 0 1px rgba(21,39,42,.14)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s}
+.stage img.on{opacity:1}
+.marks{position:absolute;inset:0}
+.mk{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;border-radius:2px;min-width:9px;min-height:9px}
+.mk:hover,.mk:focus-visible,.mk[aria-pressed=true]{outline:2px solid #fff;outline-offset:0;box-shadow:0 0 0 4px var(--mark)}
+.tip{position:absolute;transform:translate(-50%,-100%);margin-top:-9px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;
+  padding:4px 9px;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:3}
+.tip[hidden]{display:none}
+
+.scrub{grid-column:1;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-items:start}
+#play{width:44px;height:44px;margin-top:8px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;display:grid;place-items:center}
+#play:hover{background:var(--ink);color:var(--haze)}
+#play svg{width:16px;height:16px;fill:currentColor}
+.track{position:relative;height:60px}
+.track svg{position:absolute;left:8px;right:8px;top:0;width:calc(100% - 16px);height:60px;overflow:visible}
+.track input{position:absolute;inset:0;width:100%;height:60px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:ew-resize}
+.track input::-webkit-slider-runnable-track{height:60px;background:transparent}
+.track input::-moz-range-track{height:60px;background:transparent}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:60px;border:0;border-radius:0;
+  background:radial-gradient(circle at 50% 7px,var(--ink) 6.5px,transparent 7px),linear-gradient(90deg,transparent 7px,var(--ink) 7px,var(--ink) 9px,transparent 9px)}
+.track input::-moz-range-thumb{width:16px;height:60px;border:0;border-radius:0;
+  background:radial-gradient(circle at 50% 7px,var(--ink) 6.5px,transparent 7px),linear-gradient(90deg,transparent 7px,var(--ink) 7px,var(--ink) 9px,transparent 9px)}
+.ticks{position:relative;height:26px;margin:2px 8px 0}
+.ticks button{position:absolute;top:0;transform:translateX(-50%);border:0;background:transparent;padding:2px 3px;font-size:13px;color:var(--ink2);cursor:pointer}
+.ticks button:hover{color:var(--ink);text-decoration:underline}
+.ticks button:first-child{transform:translateX(-25%)}
+.ticks button:last-child{transform:translateX(-75%)}
+.chartnote{grid-column:2;margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.chartnote i{display:inline-block;width:11px;height:11px;margin:0 4px -1px 0;border-radius:2px}
+.hint{grid-column:1/-1;margin:14px 0 0;font-size:14.5px;color:var(--ink2)}
+
+.rail{grid-row:1/span 2;grid-column:2}
+.yr{display:flex;align-items:baseline;gap:12px;margin:-14px 0 8px}
+.yr output{font:900 82px/1 var(--serif);letter-spacing:-.01em}
+.yr span{font-size:13.5px;color:var(--ink2)}
+.layers{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.layers button{display:flex;align-items:center;gap:11px;padding:8px 6px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;font-weight:500}
+.layers button:hover{background:rgba(255,255,255,.55)}
+.layers button[aria-checked=true]{background:var(--ink);color:#fff}
+.sw{flex:none;width:30px;height:14px;border-radius:2px;box-shadow:0 0 0 1px rgba(21,39,42,.18)}
+.sw-terrain{background:linear-gradient(90deg,#dfe5d7,#a3b394,#73705c)}
+.sw-coast{background:linear-gradient(90deg,#f7e4b3,#efc06b,#df8f3b,#be5925)}
+.sw-city{background:linear-gradient(90deg,#eceff0,#bccdd9,#80a2be,#4b7299,#243d66)}
+.sw-marks{background:linear-gradient(90deg,var(--mark) 62%,var(--markb) 62%)}
+.sw-all{background:var(--clay)}
+.sw-film{background:linear-gradient(90deg,#33506a,#c9a26b,#e9d9b8)}
+.card{padding:16px 0 0;font-size:14.5px;line-height:1.7}
+.card p{margin:0 0 10px}
+.card h3{font-size:16px}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.stat b{font-weight:700;white-space:nowrap}
+.bar{height:8px;border-radius:2px;background:#cfdbe4;overflow:hidden;margin:2px 0 8px}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(135deg,#6f7f86 0 3px,#93a1a6 3px 6px)}
+.est{margin:10px 0 0;padding:8px 10px;background:rgba(223,143,59,.16);border-left:3px solid var(--fill);font-size:13.5px;line-height:1.65}
+.est b{font-weight:700}
+.src{margin:10px 0 0;font-size:13.5px;color:var(--ink2)}
+.legend{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.legend .sw{flex:1;height:10px}
+.quote{margin:10px 0 0;padding:0 0 0 12px;border-left:3px solid var(--line);font-size:13.5px;line-height:1.65}
+.quote cite{display:block;font-style:normal;color:var(--ink2);margin-bottom:2px}
+.back{margin:0 0 10px;padding:3px 10px;border:1px solid var(--ink);border-radius:20px;background:transparent;font-size:13px;cursor:pointer}
+.back:hover{background:var(--ink);color:#fff}
+.tag{display:inline-block;padding:0 7px;border-radius:3px;font-size:12.5px;line-height:1.7;color:#fff;background:var(--mark);vertical-align:2px;margin-left:6px}
+.tag.b{background:var(--markb);color:var(--ink)}
+em.e{font-style:normal;background:rgba(223,143,59,.3);padding:0 2px;border-radius:2px}
+
+/* the other places */
+.places{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:26px 34px;align-items:start}
+.map{position:relative;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(21,39,42,.14)}
+.map img{width:100%;height:auto}
+.pin{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;background:var(--ink);padding:0;cursor:pointer}
+.pin::before{content:"";position:absolute;left:50%;top:50%;width:0;height:0;border:9px solid transparent;border-bottom:26px solid rgba(21,39,42,.32);
+  transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--az));pointer-events:none}
+.pin[aria-pressed=true]{background:var(--mark)}
+.pin[aria-pressed=true]::before{border-bottom-color:rgba(179,40,123,.5)}
+.pin span{position:absolute;white-space:nowrap;font-size:12.5px;font-weight:500;line-height:1;padding:3px 5px;background:rgba(246,248,246,.86);border-radius:2px;pointer-events:none}
+.pin span.r{left:15px;top:-3px}.pin span.l{right:15px;top:-3px}.pin span.t{left:50%;bottom:17px;transform:translateX(-50%)}.pin span.d{left:50%;top:17px;transform:translateX(-50%)}
+.mapnote{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.chips button{padding:4px 13px;border:1px solid var(--ink);border-radius:20px;background:transparent;cursor:pointer;font-size:14.5px}
+.chips button:hover{background:rgba(255,255,255,.6)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips.small button{font-size:13.5px;padding:2px 11px;border-color:var(--ink2)}
+.wipe{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:linear-gradient(#dfe8ec,#eff2ef 60%);box-shadow:0 0 0 1px rgba(21,39,42,.14);--x:50%}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wipe img.a{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.wipe .seam{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(21,39,42,.35);pointer-events:none}
+.wipe .seam::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(21,39,42,.35);
+  background-image:linear-gradient(90deg,transparent 9px,var(--ink) 9px 11px,transparent 11px 23px,var(--ink) 23px 25px,transparent 25px);background-size:100% 12px;background-position:0 11px;background-repeat:no-repeat}
+.wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.wipe:has(input:focus-visible) .seam{box-shadow:0 0 0 3px var(--mark)}
+.wipe .side{position:absolute;top:10px;padding:2px 9px;border-radius:3px;background:rgba(21,39,42,.82);color:#fff;font-size:13px;pointer-events:none}
+.wipe .side.l{left:10px}.wipe .side.r{right:10px}
+.shotmeta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;margin:16px 0 0;font-size:14.5px;line-height:1.7}
+.shotmeta p{margin:0}
+.shotmeta h3{font-size:15px}
+.shotmeta .wide{grid-column:1/-1}
+.objs{margin:4px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--ink2)}
+.objs li{display:flex;justify-content:space-between;gap:8px;break-inside:avoid}
+.objs li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* where things come from */
+.ledger{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px 44px;align-items:start}
+.big{font:900 64px/1 var(--serif);margin:0}
+.bigcap{margin:6px 0 14px;font-size:14.5px;color:var(--ink2)}
+.grades{margin:0;padding:0;list-style:none;font-size:14.5px}
+.grades li{padding:8px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:118px 1fr;gap:10px}
+.grades b{font-weight:700;white-space:nowrap}
+.dec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 10px;align-items:center;font-size:13.5px;margin:10px 0 0}
+.dec .b{display:flex;height:15px}
+.dec .b i{display:block;height:100%}
+.dec .b i:first-child{background:var(--city)}
+.dec .b i:last-child{background:repeating-linear-gradient(135deg,#6f7f86 0 3px,#93a1a6 3px 6px)}
+.dec span:last-child{text-align:right;color:var(--ink2)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin:8px 0 0}
+.key i{display:inline-block;width:11px;height:11px;margin:0 5px -1px 0;border-radius:2px}
+.tablewrap{overflow-x:auto;margin:26px 0 0}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px;line-height:1.65}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line)}
+th{font-weight:700;border-top:0;border-bottom:1.5px solid var(--ink)}
+td:first-child{width:34%}
+.frozen{margin:22px 0 0;max-width:46em;font-size:15px;color:var(--ink2)}
+
+/* the day */
+.strip{display:flex;gap:3px;height:22px;margin:0 0 14px}
+.strip i{display:block;min-width:5px;background:var(--ink);border-radius:2px}
+.strip i.render{background:var(--city)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 30px;font-size:14.5px;line-height:1.65}
+.steps li{counter-increment:s;padding:10px 0 0;border-top:1px solid var(--line)}
+.steps li b{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.steps li b::before{content:counter(s) "　"}
+.steps li b span{font-weight:400;color:var(--ink2);margin-left:auto;white-space:nowrap}
+.log{margin:22px 0 0;max-width:46em;font-size:15px;color:var(--ink2)}
+.rounds{margin:34px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px 30px;align-items:start}
+.rounds .chips{grid-column:1/-1;margin:0}
+.rview{position:relative;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:#cfd6d6;box-shadow:0 0 0 1px rgba(21,39,42,.14)}
+.rview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rlist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rlist button{padding:7px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;cursor:pointer;font-size:14.5px}
+.rlist button:hover{background:rgba(255,255,255,.55)}
+.rlist button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rcap{margin:12px 0 0;font-size:14.5px;line-height:1.7}
+footer{margin:70px 0 0;padding:22px 0 46px;border-top:1.5px solid var(--ink);font-size:13.5px;line-height:1.75;color:var(--ink2)}
+footer p{margin:0 0 8px;max-width:62em}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .rail{grid-row:auto;grid-column:1}
+  .yr{margin:0 0 8px}.yr output{font-size:60px}
+  .layers{flex-direction:row;flex-wrap:wrap;gap:6px;border:0}
+  .layers button{border:1px solid var(--ink2);border-radius:20px;padding:3px 12px 3px 8px;font-size:14.5px}
+  .places,.ledger,.rounds{grid-template-columns:minmax(0,1fr)}
+  .rlist{flex-direction:row;flex-wrap:wrap;gap:6px;border:0}
+  .rlist button{border:1px solid var(--ink2);border-radius:20px;padding:2px 11px}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  header.top{padding:34px 0 18px}
+  section{padding:44px 0 0}
+  .shotmeta{grid-template-columns:minmax(0,1fr)}
+  .objs{columns:1}
+  .ticks button{font-size:11.5px;padding:2px 0}
+  .big{font-size:50px}
+}
+@media (prefers-reduced-motion:reduce){.stage img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>《香港 1945–2026》是怎么搭出来的</h1>
+  <p class="lede">这部 136 秒的三维影片由 GPT‑6.3 Astra 写代码驱动 Blender 做成：从公开的测绘数据搭出场景，再用 Cycles 逐帧渲染，一共 8,160 帧。下面把片子里那个不动的太平山顶机位，按年份和图层拆开来看。</p>
+</header>
+
+<main>
+<section id="peak" style="padding-top:8px" aria-label="太平山顶机位，按年份和图层拆开">
+  <div class="hero">
+    <div class="stage" id="stage" data-layer="marks">
+      <img id="im0" alt="" class="on"><img id="im1" alt="">
+      <div class="marks" id="marks"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside class="rail">
+      <div class="yr"><output id="yrNum" for="year">1997</output><span id="yrSub"></span></div>
+      <div class="layers" id="layers" role="radiogroup" aria-label="图层"></div>
+      <div class="card" id="card" aria-live="polite"></div>
+    </aside>
+    <div class="scrub">
+      <button id="play" type="button" aria-label="从这一年开始播放"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M3 1.5v13l11-6.5z"/></svg></button>
+      <div>
+        <div class="track"><svg id="spark" viewBox="0 0 810 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <input type="range" id="year" min="1945" max="2026" step="1" value="1997" aria-label="年份"></div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <p class="chartnote"><i style="background:#b7c8d6"></i>这个镜头里的普通建筑记录数　<i style="background:repeating-linear-gradient(135deg,#6f7f86 0 3px,#93a1a6 3px 6px)"></i>其中含估计的部分</p>
+      <p class="hint">拖动年份，或者换一个图层。在「地标」层点紫色的楼，可以看它的年份、高度和出处。</p>
+    </div>
+  </div>
+</section>
+
+<section id="places">
+  <h2>另外六个地点</h2>
+  <p class="intro">第一幕和第三幕在香港各处取景。西贡和狮子山各拍了两次，机位、焦段和运动完全相同，一次在 1945 年，一次在 2026 年。拖动画面中间的分隔线对比。</p>
+  <div class="places">
+    <div>
+      <div class="map" id="map"><img src="img/map.webp" width="1275" height="960" alt="按 5 米数字地形模型画的香港地形图，标着七个机位"></div>
+      <p class="mapnote">地形图由同一份 5 米数字地形模型画成。圆点是机位，扇形指向镜头看的方向。</p>
+    </div>
+    <div>
+      <div class="chips" id="locs" role="group" aria-label="地点"></div>
+      <div class="wipe" id="wipe">
+        <img class="b" id="wB" alt=""><img class="a" id="wA" alt="">
+        <span class="side l" id="wLa"></span><span class="side r" id="wLb"></span>
+        <div class="seam"></div>
+        <input type="range" id="wX" min="0" max="100" value="50" aria-label="分隔线的位置">
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 0">
+        <div class="chips small" id="views" role="group" aria-label="对比什么" style="margin:0"></div>
+        <div class="chips small" id="poses" role="group" aria-label="镜头的哪一段" style="margin:0"></div>
+      </div>
+      <div class="shotmeta" id="shotmeta"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <h2>场景里的东西从哪来</h2>
+  <p class="intro">每一个会出现或消失的对象都登记在一张年表里：名称、起止年份、高度、档次和来源链接。查不到的年份写明是估计。</p>
+  <div class="ledger">
+    <div>
+      <p class="big" id="recN"></p>
+      <p class="bigcap">年表记录数。同一个地点先后有过的几代建筑各算一条，所以它不等于楼栋数。</p>
+      <ul class="grades" id="grades"></ul>
+    </div>
+    <div>
+      <h3>普通建筑记录，按起始年代</h3>
+      <div class="dec" id="dec"></div>
+      <div class="key"><span><i style="background:var(--city)"></i>有入伙或落成记录</span><span><i style="background:repeating-linear-gradient(135deg,#6f7f86 0 3px,#93a1a6 3px 6px)"></i>起始年份是估计</span></div>
+      <p class="est"><b>估计的依据：</b>现存而缺年份的楼，按邻近楼的高度和位置推算。1945 年已有、后来拆掉的旧街区查不到逐栋资料，按地政总署历史地图上的建成区成片生成。</p>
+    </div>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>数据</th><th>用在哪</th><th>许可</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://www.landsd.gov.hk/en/spatial-data/open-data/kf_dtm.html">地政总署 5 米数字地形模型</a></td><td>全港的山形和每个镜头的地面</td><td rowspan="3"><a href="https://data.gov.hk/en/terms-and-conditions">DATA.GOV.HK 条款</a>、<a href="https://portal.csdi.gov.hk/csdi-webpage/doc/TNC">CSDI 条款</a></td></tr>
+      <tr><td><a href="https://data.gov.hk/en-data/dataset/hk-landsd-openmap-historical-maps">地政总署香港历史地图</a>（HD28、HD30、HA26、HD25、HE08 等）</td><td>各年代的岸线和填海分期。旧图只用来校准，不进画面</td></tr>
+      <tr><td>地政总署 <a href="https://data.gov.hk/en-data/dataset/hk-landsd-openmap-landsd-building">Building</a>、屋宇署<a href="https://data.gov.hk/en-data/dataset/hk-bd-opendata-building-information">楼龄记录</a>、差饷物业估价署<a href="https://data.gov.hk/en-data/dataset/hk-rvd-tsinfo_rvd-names-of-buildings">楼宇名称</a></td><td>普通建筑的轮廓、高度和入伙年份</td></tr>
+      <tr><td><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>（Geofabrik 香港裁切，2026-12-13）</td><td>岸线、路网、索道、设施定位和少量落成年份</td><td><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></td></tr>
+      <tr><td>业主档案、<a href="https://www.skyscrapercenter.com/">高楼中心</a>、古物古迹办事处、民航处、路政署、水务署等公开资料</td><td>地标和大型设施的年份、尺寸、轮廓</td><td>只取事实，不用原文和图片</td></tr>
+      <tr><td>各年代的实拍照片</td><td>只用来和渲染图并排对照，不进场景，也不随成果分发。本页只给链接</td><td>各图各自的许可</td></tr>
+      <tr><td><a href="https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese">Noto Sans CJK SC</a></td><td>画面左下角的年份和地名</td><td>SIL OFL 1.1</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="frozen">正式渲染前，Astra 把渲染要读的 172 个文件逐个记下校验值，其中有 36 份建场数据（522 MB）和 90 张 4K 字幕层。每一帧的记录都带着这份清单的签名，对不上的帧不算数。</p>
+</section>
+
+<section id="day">
+  <h2>从提示词到成片</h2>
+  <p class="intro">整个制作在一天内做完。Astra 按阶段推进：先渲小图，自己看，和实拍照片并排比，改了再渲。</p>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <ol class="steps" id="steps"></ol>
+  <p class="log">过程中发现的不足都记在一张问题表里，一共 204 条：Astra 自己记了 184 条，在旁边复核的另一个模型记了 20 条。</p>
+  <div class="rounds">
+    <div class="chips" id="rsub" role="group" aria-label="看哪一帧"></div>
+    <div>
+      <div class="rview"><img id="rimg" alt=""></div>
+      <p class="rcap" id="rcap" aria-live="polite"></p>
+    </div>
+    <div class="rlist" id="rlist" role="group" aria-label="第几轮"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>地形、历史地图和楼宇资料来自香港特别行政区政府地政总署测绘处、屋宇署、差饷物业估价署，经 DATA.GOV.HK 和 CSDI 提供；香港特别行政区政府及有关机构拥有其知识产权。转换、抽样、合并、估年和历史重建由本项目负责，政府部门未审定画面。部分数据 © OpenStreetMap contributors，按 ODbL 1.0 提供。</p>
+  <p>成片的每一帧由 Blender 4.5 的 Cycles 渲染。本页的分层图和白模是用同一套场景脚本另外渲染的，换成了统一的灰模材质和中性光。</p>
+</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const D=window.HK; if(!D) return;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n).toLocaleString('en-US');
+const link=(u,t)=>/^https?:\/\//.test(u)?'<a href="'+esc(u)+'" rel="noopener">'+esc(t)+'</a>':esc(t);
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+const hash=Object.fromEntries(location.hash.slice(1).split('&').filter(Boolean).map(p=>p.split('=').map(decodeURIComponent)));
+
+/* ---------- the Peak view ---------- */
+const LAYERS=[['terrain','地形'],['coast','岸线'],['city','楼群'],['marks','地标'],['all','植被和船只'],['film','成片']];
+const ERA={
+ 1945:['约 1945 年','前景出现草坡。旧汇丰高于街区，远岸半岛、钟楼和车站留在原址，缩图上很难逐个分清。照片窄幅，船群大小和分布更丰富。'],
+ 1955:['1954 年','右坡开始出现低灌，湾仔弧形海岸还在。照片更向东，临水街廓更连续，爱丁堡码头尚未出现。'],
+ 1965:['约 1965 年','文华在后、大会堂低体量临水，九龙逐渐增密。照片中码头边缘、半山楼间树丛和低层街墙更清楚。'],
+ 1975:['1978 年 11 月','康乐平顶及湾仔的分段填地可辨，照片方向偏东，塔在照片中靠左。1975 仍保留总站，1978 照片拍于其拆除后。'],
+ 1985:['1985 年 8 月','参考偏西，以信德工地和油麻地为主，不能用它验证金钟各塔。照片中的货轮与驳船更密。'],
+ 1995:['约 1996 年','左方西九岸线外推，中银在右。照片从更偏东的机位看，塔位更靠中。新地过绿，缺施工设施，未出现国金二期。'],
+ 2005:['2005 年 2 月','实拍更向东，国金在照片左边被裁，中银较居中。固定机位保留完整国金，右下已见坡地，半山住宅过于整齐。'],
+ 2015:['2015 年 8 月','国金和环球贸易广场塔顶接近同一水平，右下林坡进入画面。ICC 与远山有视觉重叠，近树仍是团块。'],
+ 2026:['2026 年 10 月','左侧 ICC 与西九岸地、中央国金和右侧中银构成主轮廓。实拍朝向偏西并有观景栏杆。本片为较晚斜阳，坡影较重。M+、故宫及启德体育园在这一尺寸不足以逐一目认。']};
+const st={year:1997,layer:'marks',mark:null,timer:0};
+if(hash.y&&D.years[hash.y]) st.year=+hash.y;
+if(hash.l&&LAYERS.some(l=>l[0]===hash.l)) st.layer=hash.l;
+const stage=$('stage'),ims=[$('im0'),$('im1')],slider=$('year');
+let front=0,token=0;
+const cache=new Map();
+const url=(l,y)=>'img/peak/'+l+'/'+y+'.webp';
+function load(u){let p=cache.get(u);if(!p){p=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(u);im.onerror=no;im.src=u});cache.set(u,p)}return p}
+let warmed={};
+function warm(all){
+  const l=st.layer,key=l+(all?'*':'');if(warmed[key])return;warmed[key]=1;
+  const ys=Object.keys(D.years).map(Number).sort((a,b)=>Math.abs(a-st.year)-Math.abs(b-st.year));
+  (all?ys:ys.slice(0,9)).forEach(y=>load(url(l,y)).catch(()=>{}));
+}
+function paint(fade){
+  const t=++token,u=url(st.layer,st.year);
+  load(u).then(()=>{ if(t!==token)return;
+    if(fade){const nx=1-front;ims[nx].src=u;ims[nx].classList.add('on');ims[front].classList.remove('on');front=nx}
+    else ims[front].src=u;
+    ims[front].alt='太平山顶机位，'+st.year+' 年，'+LAYERS.find(l=>l[0]===st.layer)[1]+'层';
+  }).catch(()=>{});
+}
+function srcList(list){return '<p class="src">来源：'+list.map(([t,u])=>link(u,t)).join('、')+'</p>'}
+function card(){
+  const y=st.year,d=D.years[y],c=$('card');
+  if(st.mark&&D.marks[st.mark]){
+    const m=D.marks[st.mark],e=m.est||[];
+    const yr=(v,k)=>v?esc(v)+' 年'+(e.includes(k)?' <em class="e">估计</em>':''):'';
+    c.innerHTML='<button class="back" type="button" id="back">回到图层说明</button><h3>'+esc(m.name)+'<span class="tag'+(m.grade==='A'?'':' b')+'">'+esc(m.grade)+' 档</span></h3>'+
+      '<div class="stat"><span>落成</span><b>'+(yr(m.start,'start')||'—')+'</b></div>'+
+      '<div class="stat"><span>拆除</span><b>'+(yr(m.end,'end')||'至今仍在')+'</b></div>'+
+      (m.h?'<div class="stat"><span>高度</span><b>'+esc(m.h)+' 米</b></div>':'')+
+      (m.notes?'<p class="est" style="background:none;border-color:var(--line)">'+esc(m.notes).replace(/估计|估算|估年/g,'<em class="e">$&</em>')+'</p>':'')+
+      '<p class="src">出处：'+m.src.map(u=>link(u,host(u))).filter(Boolean).join('、')+'</p>';
+    $('back').onclick=()=>{st.mark=null;card();marks()};
+    return;
+  }
+  const L=st.layer;let h='';
+  if(L==='terrain') h='<h3>地形</h3><p>全港的山形来自地政总署的 5 米数字地形模型。Astra 修掉桥面一类的假地形，再降成 10 米格网做地表。</p>'+
+    '<div class="stat"><span>这个镜头里的地形面</span><b>'+num(D.peak.terrain)+' 个</b></div>'+
+    '<div class="stat"><span>19 处峰顶对照官方山高</span><b>平均差 1.32 米</b></div>'+
+    '<div class="legend">海拔 0<i class="sw sw-terrain"></i>640 米以上</div>'+
+    srcList([['5 米数字地形模型','https://www.landsd.gov.hk/en/spatial-data/open-data/kf_dtm.html'],['香港地理资料表','https://www.landsd.gov.hk/doc/en/Pamphlet/hk_geographic_data_sheet.pdf']]);
+  if(L==='coast') h='<h3>岸线</h3><p>维港两岸每一块陆地都记了成陆的年份，到了那一年才从水下升起来。橙色越深，填得越晚。</p>'+
+    '<div class="stat"><span>到 '+y+' 年新增的陆地</span><b>'+d.km2.toFixed(2)+' 平方公里</b></div>'+
+    '<div class="legend">1946<i class="sw sw-coast"></i>2026</div>'+
+    '<p class="est"><b>估计：</b>面积只算模型分析的维港和启德一带。1945 年的岸线借 1947 年的地图推定，其余年份按历史地图和工程年份插值。抽查 52 个断面，和地图的偏差中位约 12 米，最大约 115 米。</p>'+
+    srcList([['地政总署香港历史地图','https://data.gov.hk/en-data/dataset/hk-landsd-openmap-historical-maps']]);
+  if(L==='city') h='<h3>楼群</h3><p>普通建筑按年表里的起止年份升起和退场。现存的楼用测绘轮廓和入伙记录，颜色越深落成越晚。</p>'+
+    '<div class="stat"><span>'+y+' 年镜头内的普通建筑记录</span><b>'+num(d.cv)+' 条</b></div>'+
+    '<div class="stat" style="border:0;padding-top:0"><span>其中含估计</span><b>'+num(d.ce)+' 条</b></div>'+
+    '<div class="bar"><i style="width:'+(100*d.ce/d.cv).toFixed(1)+'%"></i></div>'+
+    '<div class="legend">1945 及以前<i class="sw sw-city"></i>2026</div>'+
+    '<p class="est"><b>估计：</b>早已拆掉的旧街区查不到逐栋资料，按旧地图上的建成区成片生成。现存而缺年份的楼，按邻近楼的高度和位置推算。</p>'+
+    srcList([['地政总署 Building','https://data.gov.hk/en-data/dataset/hk-landsd-openmap-landsd-building'],['屋宇署楼龄记录','https://data.gov.hk/en-data/dataset/hk-bd-opendata-building-information'],['OpenStreetMap','https://www.openstreetmap.org/copyright']]);
+  if(L==='marks') h='<h3>地标</h3><p>紫色的是逐个建模的地标，浅粉的是码头一类的大型设施。每一个的年份、位置和高度都登记了出处。</p>'+
+    '<div class="stat"><span>'+y+' 年在场的地标和设施</span><b>'+d.lm+' 个</b></div>'+
+    '<div class="stat"><span>这一帧里点得到的</span><b>'+d.marks.length+' 个</b></div>'+
+    '<div class="legend"><i class="sw" style="flex:none;background:var(--mark)"></i>A 档，单独建模　<i class="sw" style="flex:none;background:var(--markb)"></i>B 档，大型设施</div>'+
+    '<p class="src">点画面里紫色或浅粉的建筑，这里会换成它的记录。</p>';
+  if(L==='all') h='<h3>植被和船只</h3><p>白色的是其余的模型：山坡上的树和灌木、公园、港里的船。港内有 133 条移动的航线，帆船群在 1991 年前后淡出。</p>'+
+    '<div class="stat"><span>近处山坡的植被</span><b>'+num(D.extra.understorey)+' 个面</b></div>'+
+    '<div class="stat"><span>公园里的树</span><b>'+num(D.extra.park)+' 棵</b></div>'+
+    '<p class="est"><b>估计：</b>树的位置、船的数量和退场时间按影片节奏安排，不是逐年的实测。</p>';
+  if(L==='film'){
+    h='<h3>成片</h3><p>同一帧的成片。在前面几层上加了材质、天空、大气和水面，用 Cycles 渲染到 3840 × 2160，再加景深、辉光和左下角的年份。</p>'+
+    '<div class="stat"><span>帧号</span><b>第 '+num(d.f)+' 帧</b></div>'+
+    '<div class="stat"><span>太阳</span><b>方位 '+d.az.toFixed(0)+'°，高度 '+d.alt.toFixed(0)+'°</b></div>'+
+    '<div class="stat"><span>这一帧的 4K 渲染</span><b>'+d.rs.toFixed(0)+' 秒</b></div>';
+    const e=Object.keys(ERA).map(Number).sort((a,b)=>Math.abs(a-y)-Math.abs(b-y))[0];
+    if(Math.abs(e-y)<=4){const r=(D.refs.peak||[]).find(x=>+x[0]===e);
+      h+='<div class="quote"><cite>Astra 把 '+e+' 年的画面和 '+(r?link(r[2],ERA[e][0]+'的实拍'):esc(ERA[e][0])+'的实拍')+'并排对照后写下：</cite>'+esc(ERA[e][1])+'</div>';}
+  }
+  c.innerHTML=h;
+}
+function marks(){
+  const box=$('marks'),tip=$('tip');box.textContent='';tip.hidden=true;
+  if(st.layer!=='marks'&&st.layer!=='all'){return}
+  const list=D.years[st.year].marks.slice().sort((a,b)=>(b[5]-b[4])*(b[6]-b[2])-(a[5]-a[4])*(a[6]-a[2]));
+  if(st.mark&&!list.some(m=>m[0]===st.mark)) {st.mark=null;card()}
+  list.forEach(m=>{
+    const info=D.marks[m[0]];if(!info)return;
+    const b=document.createElement('button');b.type='button';b.className='mk';
+    b.style.cssText='left:'+m[4]*100+'%;top:'+m[2]*100+'%;width:'+(m[5]-m[4])*100+'%;height:'+(m[6]-m[2])*100+'%';
+    b.setAttribute('aria-label',info.name);b.setAttribute('aria-pressed',st.mark===m[0]);
+    const show=()=>{tip.textContent=info.name+(info.start?'　'+info.start:'');tip.style.left=Math.min(88,Math.max(12,(m[4]+m[5])*50))+'%';tip.style.top=m[2]*100+'%';tip.hidden=false};
+    b.onmouseenter=show;b.onfocus=show;b.onmouseleave=b.onblur=()=>{tip.hidden=true};
+    b.onclick=()=>{st.mark=st.mark===m[0]?null:m[0];stop();card();box.querySelectorAll('.mk').forEach(x=>x.setAttribute('aria-pressed',x===b&&!!st.mark))};
+    box.appendChild(b);
+  });
+}
+function setYear(y,keep){
+  st.year=Math.max(1945,Math.min(2026,y));slider.value=st.year;
+  $('yrNum').textContent=st.year;
+  $('yrSub').textContent='片中第 '+num(D.years[st.year].f)+' 帧';
+  paint(false);marks();card();if(!keep)warm(true);
+}
+function setLayer(l){
+  st.layer=l;stage.dataset.layer=l;
+  document.querySelectorAll('#layers button').forEach(b=>b.setAttribute('aria-checked',b.dataset.l===l));
+  if(l!=='marks'&&l!=='all')st.mark=null;
+  paint(true);marks();card();warm(false);
+}
+function stop(){if(st.timer){clearInterval(st.timer);st.timer=0;$('playIcon').setAttribute('d','M3 1.5v13l11-6.5z');$('play').setAttribute('aria-label','从这一年开始播放')}}
+$('play').onclick=()=>{
+  if(st.timer)return stop();
+  if(st.year>=2026)setYear(1945);
+  warm(true);st.mark=null;
+  $('playIcon').setAttribute('d','M3 1.5h3.6v13H3zM9.4 1.5H13v13H9.4z');$('play').setAttribute('aria-label','暂停');
+  st.timer=setInterval(()=>{if(st.year>=2026)return stop();setYear(st.year+1)},210);
+};
+slider.oninput=()=>{stop();setYear(+slider.value)};
+LAYERS.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.dataset.l=k;
+  b.innerHTML='<i class="sw sw-'+k+'"></i>'+n;b.onclick=()=>setLayer(k);$('layers').appendChild(b)});
+$('layers').addEventListener('keydown',e=>{const i=LAYERS.findIndex(l=>l[0]===st.layer);let j=-1;
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')j=(i+1)%LAYERS.length;if(e.key==='ArrowUp'||e.key==='ArrowLeft')j=(i+LAYERS.length-1)%LAYERS.length;
+  if(j>=0){e.preventDefault();setLayer(LAYERS[j][0]);$('layers').children[j].focus()}});
+(function spark(){
+  const ys=Object.keys(D.years).map(Number).sort((a,b)=>a-b),mx=Math.max(...ys.map(y=>D.years[y].cv));
+  const pts=k=>ys.map(y=>((y-1945)*10)+','+(58-D.years[y][k]/mx*52).toFixed(1)).join(' ');
+  $('spark').innerHTML='<polygon points="0,58 '+pts('cv')+' 810,58" fill="#b7c8d6"/><polygon points="0,58 '+pts('ce')+' 810,58" fill="#7d8c92"/><line x1="0" y1="58.5" x2="810" y2="58.5" stroke="#15272a" stroke-width="1"/>';
+  [1945,1955,1965,1975,1985,1995,2005,2015,2026].forEach(y=>{const b=document.createElement('button');b.type='button';b.textContent=y;b.style.left=(y-1945)/81*100+'%';
+    b.setAttribute('aria-label','跳到 '+y+' 年');b.onclick=()=>{stop();setYear(y)};$('ticks').appendChild(b)});
+})();
+if(hash.m&&D.marks[hash.m])st.mark=hash.m;
+ims[0].src=url(st.layer,st.year);
+setLayer(st.layer);setYear(st.year,true);
+
+/* ---------- the other places ---------- */
+const LOC={
+ saikung:{name:'西贡东海岸',pin:'西贡东坝',side:'l',
+  made:'六角形节理的岩柱、潮间带的岩台和落石是逐块建出来的几何体，海面用的是几何波。2026 年多出主坝、围堰和堤外互相咬合的锚形石。',
+  cam:'用一张 2016 年的海上照片反推船位，再向西北前移约 148 米贴近岩柱。两个镜头走同一条 37 米的直线，焦距 30 毫米。',
+  est:'没有 1945 年或 2026 年同机位的照片。1945 年的岸线用 1957 年的地形图校验，镜头轨迹是设计出来的，不是从照片量出来的。',
+  self:'柱状岩岸特征明确。仅凭此图无法唯一定位破边洲，旧水道宽度也没有 1945 同机位照片可证。'},
+ lion:{name:'狮子山',pin:'狮子山',side:'t',
+  made:'西肩的地表、岩块和草灌是这个镜头自己的模型。山下的九龙、启德和远处的港岛，用的是和山顶镜头同一套楼群与地标。',
+  cam:'从北侧上升到山肩上方，先仰见岩头再越过山脊，焦距 24.5 毫米。参考一张 1947 年俯看启德跑道的照片和一张 2019 年的山顶照片。',
+  est:'近处的地表在 5 米格网的 7,875 个实测点之间插值加密到 0.25 米，没有增加测量精度。凸岩、裂隙、草丛的位置，以及 1947 年后灌木逐年变密的速度，都是估计。',
+  self:'越脊和旧机场有辨识度。北侧只见西端狮头，不能同时看到从九龙南面仰望的完整伏狮侧影。'},
+ ngong:{name:'昂坪',pin:'昂坪',side:'t',
+  made:'天坛大佛、基座、缆车车厢和缆索是单独建的模型，山坡上铺着成片的树冠。',
+  cam:'135 毫米长焦，机位顺着缆索移动约 25 米。参考一张 2006 年缆车和大佛同框的照片。头两轮用的是 192 毫米，大佛显得太大，第三轮改短。',
+  est:'单张照片定不下唯一的机位，原拍摄距离约 873 米是按佛像高度估算的。缆索的弧垂取估计值 37.31 米。',
+  self:'双主体可明确识别昂坪。大佛仍偏大，右坡少细节，凤凰山主峰和寺内两座主殿在画外。'},
+ tsing:{name:'青马大桥',pin:'青马大桥',side:'t',
+  made:'两座桥塔、主缆、吊索和双层桥面，按路政署公布的尺寸建。对岸马湾的 37 栋楼用测绘轮廓。',
+  cam:'在一张 2011 年青屿干线观景台的照片上取八个控制点反推机位，重投影误差 1.25 像素，再把视点升高。焦距 22.5 毫米。',
+  est:'',
+  self:'青马主跨和双塔可辨。赤鱲角及香港连接路只占数像素，新北跑道在画外，无法单独辨认机场与港珠澳大桥。'},
+ taio:{name:'大澳',pin:'大澳',side:'d',
+  made:'水道两岸的棚屋、木桩、外梯和小艇。64 个测绘轮廓里，13 组临水的建筑被分成 78 段棚屋。',
+  cam:'按新基桥上一张 2022 年实拍的拍摄信息和 16 个山脊点求出方向，焦距 27 毫米，沿水道前移 4.2 米。',
+  est:'分段、木桩、外梯、屋顶、灯位、船和人物都是体量估计，查不到这些村屋的落成年份。',
+  self:'水巷与棚屋特征强，屋顶过整齐，不能据此复核每一家和扩建史。'},
+ tst:{name:'尖沙咀',pin:'尖沙咀',side:'r',
+  made:'钟楼、码头和天星小轮是这个镜头自己的模型。对岸的港岛用的是和山顶镜头同一套楼群与地标，再加上夜景灯光。',
+  cam:'焦距 24 毫米，从钟楼前升起，越过海面转向港岛，最后约 1.2 秒停住。首帧按钟楼和海旁校准，末帧按一张 2016 年的中环夜景校准。',
+  est:'',
+  self:'钟楼、双层小轮和港岛轮廓连起来能定位。玻璃、岸灯、船灯在近夜时的亮度差还需细化。'}};
+const ORDER=['saikung','lion','ngong','tsing','taio','tst'];
+const sh={loc:'saikung',view:'y',pos:1,x:50};
+if(hash.s&&LOC[hash.s])sh.loc=hash.s;
+const by=k=>D.shots.filter(s=>s.key===k);
+const pad=f=>String(f).padStart(4,'0');
+const simg=(f,kind)=>'img/shots/'+pad(f)+'-'+kind+'.webp';
+function views(k){
+  const s=by(k);
+  if(s.length===2)return [['y','1945 对 2026'],['yc','1945 对 2026，白模'],['m0','白模对成片，1945'],['m1','白模对成片，2026']];
+  return [['m0','白模对成片']];
+}
+function shot(){
+  const k=sh.loc,s=by(k),L=LOC[k],vs=views(k);
+  if(!vs.some(v=>v[0]===sh.view))sh.view=vs[0][0];
+  document.querySelectorAll('#locs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  document.querySelectorAll('#map .pin').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $('views').textContent='';
+  if(vs.length>1)vs.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',v===sh.view);b.onclick=()=>{sh.view=v;shot()};$('views').appendChild(b)});
+  document.querySelectorAll('#poses button').forEach((b,i)=>b.setAttribute('aria-pressed',i===sh.pos));
+  let A,B,la,lb;const f=i=>s[i].frames[sh.pos];
+  if(sh.view==='y'){A=simg(f(0),'film');B=simg(f(1),'film');la='1945';lb='2026'}
+  else if(sh.view==='yc'){A=simg(f(0),'clay');B=simg(f(1),'clay');la='1945 白模';lb='2026 白模'}
+  else{const i=sh.view==='m1'?1:0;A=simg(f(i),'clay');B=simg(f(i),'film');la='白模';lb='成片'}
+  $('wA').src=A;$('wB').src=B;$('wLa').textContent=la;$('wLb').textContent=lb;
+  $('wA').alt=L.name+'，'+la;$('wB').alt=L.name+'，'+lb;
+  const refs=(D.refs[k]||[]).slice(0,4);
+  const stats=s.map(x=>'<div class="stat"><span>'+(s.length>1?x.year+' 年的场景':'这个镜头的场景')+'</span><b>'+num(x.objects)+' 个物体，'+num(x.faces)+' 个面</b></div>').join('');
+  const top=s[s.length-1].top.slice(0,8).map(t=>'<li><span>'+esc(t[0])+'</span><span>'+num(t[1])+'</span></li>').join('');
+  $('shotmeta').innerHTML='<div><h3>搭了什么</h3><p>'+esc(L.made)+'</p></div><div><h3>机位怎么定的</h3><p>'+esc(L.cam)+'</p></div>'+
+    (L.est?'<p class="est wide" style="margin:0"><b>估计：</b>'+esc(L.est)+'</p>':'')+
+    '<div class="quote wide" style="margin:0"><cite>Astra 去掉地名看图后的判断：</cite>'+esc(L.self)+'</div>'+
+    '<div><h3>场景规模</h3>'+stats+'</div><div><h3>面数最多的物体，名字是 Astra 起的</h3><ul class="objs">'+top+'</ul></div>'+
+    (refs.length?'<p class="src wide" style="margin:0">对照用的实拍照片（本页不收录）：'+refs.map(r=>link(r[2],r[1])).join('、')+'</p>':'');
+}
+ORDER.forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=LOC[k].name;b.dataset.k=k;b.onclick=()=>{sh.loc=k;shot()};$('locs').appendChild(b)});
+['开头','中间','结尾'].forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{sh.pos=i;shot()};$('poses').appendChild(b)});
+$('wX').oninput=e=>$('wipe').style.setProperty('--x',e.target.value+'%');
+(function pins(){
+  const M=D.map,pos=e=>[(e[0]-M.x0)/(M.x1-M.x0)*100,(1-(e[1]-M.y0)/(M.y1-M.y0))*100];
+  const add=(k,e,az,name,side)=>{const [x,y]=pos(e),b=document.createElement('button');b.type='button';b.className='pin';b.dataset.k=k;
+    b.style.cssText='left:'+x+'%;top:'+y+'%;--az:'+az+'deg';b.setAttribute('aria-label',name);b.innerHTML='<span class="'+side+'">'+esc(name)+'</span>';
+    b.onclick=()=>{if(k==='peak'){$('peak').scrollIntoView({behavior:'smooth'})}else{sh.loc=k;shot()}};$('map').appendChild(b)};
+  add('peak',D.peak.eye,D.peak.az,'太平山顶','l');
+  ORDER.forEach(k=>{const s=by(k)[0];add(k,s.eye,s.az,LOC[k].pin,LOC[k].side)});
+})();
+if(hash.v)sh.view=hash.v;if(hash.p)sh.pos=+hash.p||0;
+shot();
+
+/* ---------- where things come from ---------- */
+(function ledger(){
+  const T=D.timeline;$('recN').textContent=num(T.records);
+  $('grades').innerHTML='<li><b>A 档 '+num(T.grade.A)+' 条</b><span>单独建模的地标：中环 46、金钟和湾仔 27、九龙 50、启德 3、尖沙咀 2、昂坪 3。</span></li>'+
+    '<li><b>B 档 '+num(T.grade.B)+' 条</b><span>岸线分区、山峰、机场、码头、桥、坝和隧道口。</span></li>'+
+    '<li><b>C 档 '+num(T.grade.C)+' 条</b><span>普通建筑，其中 '+num(T.c_est)+' 条含估计，约占 '+(100*T.c_est/T.grade.C).toFixed(1)+'%。</span></li>';
+  const mx=Math.max(...T.decades.map(d=>d[1]+d[2]));
+  $('dec').innerHTML=T.decades.map(d=>'<span>'+(d[0]===1940?'1949 及以前':d[0]+' 年代')+'</span><span class="b"><i style="width:'+(d[1]/mx*100).toFixed(2)+'%"></i><i style="width:'+(d[2]/mx*100).toFixed(2)+'%"></i></span><span>'+num(d[1]+d[2])+'</span>').join('');
+})();
+
+/* ---------- the day ---------- */
+const STEPS=[['环境',5,'5 分钟','核对 Blender、显卡和工具，跑通一次测试渲染。'],
+ ['数据和体量',28,'28 分钟','15 个并行的子任务查资料、建模。建年表、地形和岸线，33 张体量静帧改了五轮。'],
+ ['画面和动态',66,'66 分钟','材质、天空、海面、植被和灯光。三轮定妆，全片 8,160 帧的低清预览，三段 4K 样片。'],
+ ['渲染准备',44,'44 分钟','渲染命令、64 帧基准、查全和合成的脚本。按复核意见重做了前五个镜头的模型和材质。'],
+ ['补改',32,'32 分钟','1945 年的路面、楼顶的接缝、年代不符的高楼。'],
+ ['正式渲染',216,'3 小时 36 分','8,160 帧 4K，共 89.4 GPU 小时。其中 1,155 帧因为合成出错渲成了全黑，查出后重渲。'],
+ ['合成和验收',32,'32 分钟','查全、合成 mp4、完整解码核对，抽看 50 帧的原像素。']];
+$('strip').innerHTML=STEPS.map((s,i)=>'<i style="flex:'+s[1]+' 1 0"'+(i===5?' class="render"':'')+'></i>').join('');
+$('steps').innerHTML=STEPS.map(s=>'<li><b>'+s[0]+'<span>'+s[2]+'</span></b>'+s[3]+'</li>').join('');
+const RN={s1r1:['体量稿 1','阶段一第 1 轮。33 张体量静帧，材质从简，只看位置和轮廓。'],
+ s1r2:['体量稿 2','对照实拍后全部重渲：调机位和焦段，补岩柱的节理、港里的船和九龙的街区。'],
+ s1r3:['体量稿 3','只重渲有问题的 16 张：去掉冲突的体量，修岩缝和窗灯，昂坪换短焦段。'],
+ s1r4:['体量稿 4','重拍 9 张：狮子山改成上升的轨迹，尖沙咀的小轮改为进港。'],
+ s1r5:['体量稿 5','山顶机位从海拔 610 米降到 417.5 米，找回近处的山坡，九个年代重拍。'],
+ s2l1:['定妆 1','阶段二的第一版 4K 定妆，加了材质、天空和大气。看图后记下：旧街和山坡交接处太亮，西贡柱脚像砌石，片尾亮窗过密而沿岸没有灯。'],
+ s2l2:['定妆 2','第二版。看图后记下：西贡的横缝太规则，公园树下是灰地，摩天轮太亮。'],
+ s2l3:['定妆 3','第三版。金色的阳光、港面的碎光和昼夜层次有改善。'],
+ s3l4:['修订 1','阶段三按复核意见修订：普通楼的立面、1945 年的地面、狮子山的岩体、西贡的岩柱。'],
+ s3l5:['修订 2','修订后的第二次 4K 检查。'],
+ film:['成片','正式渲染的成片帧。']};
+const RSUB=[[901,'山顶 1945'],[2859,'山顶 1985'],[4861,'山顶 2026'],[181,'西贡 1945'],[6181,'昂坪'],[8160,'片尾夜景']];
+const rs={f:4861,i:0};
+if(hash.r){const [a,b]=hash.r.split(':');if(D.rounds[a]){rs.f=+a;rs.i=Math.min(+b||0,D.rounds[a].length-1)}}
+function rounds(){
+  const keys=D.rounds[rs.f];rs.i=Math.max(0,Math.min(keys.length-1,rs.i));
+  document.querySelectorAll('#rsub button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===rs.f));
+  $('rlist').textContent='';
+  keys.forEach((k,i)=>{const b=document.createElement('button');b.type='button';b.textContent=RN[k][0];b.setAttribute('aria-pressed',i===rs.i);b.onclick=()=>{rs.i=i;rounds()};$('rlist').appendChild(b)});
+  const k=keys[rs.i];$('rimg').src='img/rounds/'+pad(rs.f)+'-'+k+'.webp';
+  $('rimg').alt=RSUB.find(s=>s[0]===rs.f)[1]+'，'+RN[k][0];
+  $('rcap').textContent=RN[k][1];
+  keys.forEach(x=>{const im=new Image();im.src='img/rounds/'+pad(rs.f)+'-'+x+'.webp'});
+}
+RSUB.forEach(([f,n])=>{if(!D.rounds[f])return;const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.f=f;b.onclick=()=>{rs.f=f;rs.i=0;rounds()};$('rsub').appendChild(b)});
+$('rlist').addEventListener('keydown',e=>{const d=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:(e.key==='ArrowUp'||e.key==='ArrowLeft')?-1:0;
+  if(d){e.preventDefault();rs.i+=d;rounds();const b=$('rlist').children[rs.i];if(b)b.focus()}});
+rounds();
+})();
+</script>
+<noscript><div class="wrap"><p>这个页面需要 JavaScript 才能切换年份和图层。</p></div></noscript>
+</body>
+</html>
