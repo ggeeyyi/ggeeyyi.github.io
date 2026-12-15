@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="原创战术竞技短片《潮线》的制作拆解：11 个镜头的时间轴、机位图、各阶段画面、制作流程和全部资产的来源。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232563eb'/%3E%3Cpath d='M3 11L7 5l3 4 3-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>《潮线》是怎么做出来的</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --table:#E2E7E8; --paper:#F6F8F7; --ink:#14262E; --ink2:#465960; --ink3:#77878C; --line:#C8D1D3;
+  --amber:#F0A02B; --amber-d:#A4590B; --teal:#2F6F78; --deep:#0D1B21;
+  --k-orig:#2F6F78; --k-base:#6C55A6; --k-mocap:#B4406F; --k-tex:#86772A; --k-model:#3B7A4A;
+  --num:"Barlow Condensed","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--table);color:var(--ink);font:400 15px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--teal);text-underline-offset:3px}
+code{font:500 13px/1 var(--num);letter-spacing:.02em;background:rgba(47,111,120,.1);padding:2px 5px;border-radius:3px}
+:focus-visible{outline:2px solid var(--amber-d);outline-offset:2px}
+.wrap{max-width:1264px;margin:0 auto;padding:0 20px}
+.num{font-family:var(--num);font-weight:600;letter-spacing:.01em}
+
+/* top */
+.top{padding:34px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:end}
+.top h1{margin:0;font-size:clamp(28px,4.2vw,46px);line-height:1.15;font-weight:700;letter-spacing:.01em}
+.top .lede{margin:10px 0 0;max-width:46em;color:var(--ink2)}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;border:1px solid var(--line);background:var(--paper)}
+.top nav a:hover{border-color:var(--ink3)}
+
+/* viewing desk */
+.desk{background:var(--deep);border-radius:10px;padding:14px;color:#E9EFEF;display:grid;grid-template-columns:minmax(0,68fr) minmax(0,32fr);gap:14px}
+.screen{position:relative;border-radius:5px;overflow:hidden;background:#000;aspect-ratio:16/9;align-self:start}
+.screen video{width:100%;height:100%;display:block;background:#000}
+.plan{display:flex;flex-direction:column;min-width:0}
+.plan-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:13px}
+.plan-head b{font-weight:500;font-size:14px}
+.plan-head span{color:#9FB2B6;font-family:var(--num);font-size:15px;white-space:nowrap}
+.plan-map{position:relative;aspect-ratio:1/1;border-radius:5px;overflow:hidden;background:#17282F}
+.plan-map img,.plan-map svg{position:absolute;inset:0;width:100%;height:100%}
+.plan-map img{object-fit:cover;filter:saturate(.8) brightness(.82)}
+.plan-foot{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:12px;color:#9FB2B6}
+.plan-foot svg{width:100%;height:38px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:2px 12px}
+.legend i{display:inline-block;width:14px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+
+.rail{grid-column:1/-1;position:relative;padding-top:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.strip{display:flex;height:62px;border-radius:4px;overflow:hidden}
+.seg{position:relative;flex:1 1 0;min-width:0;padding:0;border:0;background:#1d3138;overflow:hidden;display:block;box-shadow:inset -2px 0 0 var(--deep)}
+.seg .thumbs{position:absolute;inset:0;display:flex}
+.seg .thumbs span{flex:1 1 0;min-width:0;position:relative;overflow:hidden}
+.seg .thumbs i{position:absolute;top:0;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%);background-image:url(img/strip.jpg);background-size:1500% 1000%}
+.seg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(13,27,33,.85),rgba(13,27,33,.05) 55%);transition:opacity .15s}
+.seg.on::after{opacity:.35}
+.seg.on{outline:2px solid var(--amber);outline-offset:-2px;z-index:1}
+.seg .lab{position:absolute;left:6px;bottom:3px;z-index:1;font-size:12px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.seg .lab b{font:600 15px/1 var(--num);margin-right:4px}
+.cost{display:block;width:100%;height:34px;margin-top:4px}
+.head{position:absolute;top:14px;bottom:0;width:2px;margin-left:-1px;background:var(--amber);box-shadow:0 0 14px rgba(240,160,43,.8);pointer-events:none}
+.head span{position:absolute;top:-17px;left:0;transform:translateX(-50%);font:600 14px/1 var(--num);color:var(--deep);background:var(--amber);padding:2px 6px 3px;border-radius:3px;white-space:nowrap}
+.peek{position:absolute;bottom:calc(100% - 14px);width:160px;margin-left:-80px;pointer-events:none;z-index:3}
+.peek i{display:block;width:160px;height:90px;border-radius:4px;background-image:url(img/strip.jpg);background-size:1500% 1000%;box-shadow:0 6px 20px rgba(0,0,0,.5);outline:1px solid rgba(255,255,255,.25)}
+.rail-note{grid-column:1/-1;margin:0;font-size:13px;color:#9FB2B6}
+
+/* panels */
+section.block{margin-top:44px}
+.block>h2{margin:0 0 4px;font-size:24px;line-height:1.3;font-weight:700}
+.block>.say{margin:0 0 14px;color:var(--ink2);max-width:52em}
+.sheet{background:var(--paper);border-radius:10px;padding:20px}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{border:0;background:none;padding:9px 14px 10px;font-size:15px;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--amber)}
+.pick{display:inline-flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.pick button{border:0;background:none;padding:6px 12px;font-size:13.5px;color:var(--ink2);border-right:1px solid var(--line)}
+.pick button:last-child{border-right:0}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* shot sheet */
+.shot-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.shot-head h2{margin:0;font-size:26px;line-height:1.2;display:flex;align-items:baseline;gap:10px}
+.shot-head h2 .num{font-size:40px;color:var(--amber-d)}
+.shot-head p{margin:0;color:var(--ink2);flex:1 1 260px}
+.step{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1}
+.shot-body{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:24px}
+.viewer-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px;color:var(--ink2)}
+.viewer{position:relative;aspect-ratio:16/9;background:var(--deep);border-radius:6px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;--x:50%;cursor:ew-resize}
+.viewer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.viewer .under{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tide{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--amber);box-shadow:0 0 0 1px rgba(13,27,33,.3),0 0 16px rgba(240,160,43,.75)}
+.tide::after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px;border-radius:50%;background:var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M15 12l-6 6 6 6M21 12l6 6-6 6' fill='none' stroke='%230D1B21' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.vtag{position:absolute;top:10px;padding:2px 9px 3px;font-size:12.5px;background:rgba(13,27,33,.74);color:#fff;border-radius:3px;pointer-events:none}
+.vtag.l{left:10px}.vtag.r{right:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:13px;color:var(--ink2)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px 3px 9px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--k-orig)}
+.chip em{font-style:normal;color:var(--ink3);font-family:var(--num);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip[aria-pressed=true] em{color:#B9C6C9}
+.spec{margin:0;display:grid;gap:9px}
+.spec div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px}
+.spec dt{color:var(--ink3);font-size:13.5px}
+.spec dd{margin:0}
+.spec .big{font:600 19px/1 var(--num)}
+.facts h3{margin:20px 0 8px;font-size:15px}
+.ops{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ops li{border-left:3px solid var(--line);padding:1px 0 1px 12px}
+.ops b{font-weight:500}
+.ops p{margin:2px 0 0;color:var(--ink2);font-size:13.5px;line-height:1.6}
+.jump{border:0;background:none;padding:0 0 0 8px;color:var(--teal);font:600 14.5px/1 var(--num);text-decoration:underline;text-underline-offset:3px}
+
+/* flow */
+.clock{position:relative;height:30px;border-radius:5px;overflow:hidden;display:flex;margin-bottom:6px}
+.clock span{display:block;height:100%;min-width:3px;color:#fff;font:600 14px/30px var(--num);padding-left:8px;white-space:nowrap;overflow:hidden}
+.clock-ax{display:flex;justify-content:space-between;font:500 13px/1 var(--num);color:var(--ink3);margin-bottom:16px}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.stage{border-top:4px solid var(--c);padding-top:10px}
+.stage h3{margin:0;font-size:16px}
+.stage .when{font:500 14px/1.5 var(--num);color:var(--ink3)}
+.stage img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;margin:8px 0}
+.stage p{margin:0;font-size:13.5px;line-height:1.65;color:var(--ink2)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:st;list-style:none;margin:0;padding:0}
+.pipe li{counter-increment:st;position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px}
+.pipe li::before{content:counter(st);font:600 26px/1 var(--num);color:var(--amber-d);display:block;margin-bottom:4px}
+.pipe b{display:block;font-size:15px}
+.pipe p{margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.modes{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+.modes h3,.fixes h3{margin:0 0 8px;font-size:15px}
+table.q{border-collapse:collapse;width:100%;font-size:13.5px}
+table.q th,table.q td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+table.q th{font-weight:500;color:var(--ink3)}
+table.q td.n{font:600 16px/1 var(--num)}
+.px{display:inline-block;background:var(--teal);vertical-align:middle;border-radius:1px}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 40px}
+.bargrp{margin-bottom:14px;break-inside:avoid}
+.bargrp h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
+.bargrp h3 span{font:600 15px/1 var(--num);color:var(--ink3)}
+.bar{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px;line-height:1.9}
+.bar i{display:block;height:10px;border-radius:2px;background:var(--teal)}
+.bar em{font:600 14px/1 var(--num);font-style:normal;text-align:right;color:var(--ink2)}
+.fixes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+.fixlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px;line-height:1.6}
+.fixlist li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px}
+.fixlist b{font:600 15px/1.5 var(--num);color:var(--amber-d)}
+.fixlist s{text-decoration:none;color:var(--ink3)}
+.fixes figure{margin:0 0 14px}
+.fixes figure img{border-radius:5px;width:100%}
+.fixes figcaption,.cap{font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.6}
+
+/* topics */
+.two{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:24px;align-items:start}
+.stack{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--deep)}
+.stack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.stack img.on{opacity:1}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;counter-reset:s;list-style:none;padding:0}
+.steps button{counter-increment:s;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px 6px 10px;font-size:13.5px}
+.steps button::before{content:counter(s);font:600 15px/1 var(--num);color:var(--amber-d);margin-right:7px}
+.steps button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps button[aria-pressed=true]::before{color:var(--amber)}
+.side p{margin:0 0 10px;color:var(--ink2)}
+.side h3{margin:0 0 6px;font-size:15px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.maps figure{margin:0}
+.maps img{border-radius:4px;aspect-ratio:1/1;object-fit:cover;width:100%}
+.shelf{max-height:560px;overflow:auto;padding-right:6px}
+.shelf h3{margin:12px 0 6px;font-size:14px;color:var(--ink2);font-weight:500}
+.shelf h3:first-child{margin-top:0}
+.balls{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px}
+.ball{position:relative;border:0;background:none;padding:2px;border-radius:8px}
+.ball img{width:100%;aspect-ratio:1/1}
+.ball[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--amber)}
+.ball small{position:absolute;right:2px;bottom:2px;font:600 12px/1 var(--num);background:var(--ink);color:#fff;border-radius:8px;padding:2px 5px}
+.matinfo{margin-top:10px}
+.matinfo h3{margin:0 0 2px;font-size:16px}
+.matinfo p{margin:0 0 8px;color:var(--ink2);font-size:13.5px}
+.minis{display:flex;flex-wrap:wrap;gap:2px}
+.minis img{width:44px;height:44px}
+.mocap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.mocap canvas{width:100%;aspect-ratio:4/3;background:#fff;border:1px solid var(--line);border-radius:6px;cursor:grab;touch-action:pan-y;display:block}
+.clipbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.clipbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13.5px}
+.clipbar button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.clipinfo{margin-top:8px;font-size:13.5px;color:var(--ink2)}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chain figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.chain img{width:100%;aspect-ratio:4/5;object-fit:contain;background:linear-gradient(#EEF2F2,#DDE4E5)}
+.chain figcaption{padding:8px 10px 10px;font-size:13px;line-height:1.55;color:var(--ink2)}
+.chain figcaption b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+.carview{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:linear-gradient(#EEF2F2,#D9E0E1)}
+.carview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s;transform:scale(1.3)}
+.carlab{position:absolute;width:0;height:0;font-size:12.5px;line-height:1.3;pointer-events:none;transition:opacity .3s,left .3s,top .3s}
+.carlab::before{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px #fff}
+.carlab span{position:absolute;top:-11px;left:12px;white-space:nowrap;background:rgba(255,255,255,.9);padding:1px 6px 2px;border-radius:3px}
+.carlab.lft span{left:auto;right:12px}
+.range{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13.5px;color:var(--ink2)}
+.range input{flex:1;accent-color:var(--amber-d)}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.frames figure{margin:0}
+.frames img{border-radius:4px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.frames figcaption{font-size:13px;color:var(--ink2);margin-top:3px}
+.frames figcaption .num{color:var(--ink);font-size:15px;margin-right:5px}
+
+/* assets */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 13px;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.filters button i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink3))}
+.filters button em{font:600 15px/1 var(--num);font-style:normal;color:var(--ink3)}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters button[aria-pressed=true] em{color:#B9C6C9}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--paper);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;border-top:4px solid var(--c)}
+.card .pic{aspect-ratio:16/10;background:linear-gradient(#EEF2F2,#DCE3E4);position:relative}
+.card .pic img{width:100%;height:100%;object-fit:cover}
+.card .pic img.fit{object-fit:contain}
+.card .pic .inset{position:absolute;right:8px;bottom:8px;width:84px;height:84px}
+.card .pic canvas{width:100%;height:100%;display:block}
+.card .txt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .kind{font-size:12.5px;color:var(--c);font-weight:500}
+.card h3{margin:0;font-size:16px;line-height:1.35}
+.card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.card .src{font-size:13px;color:var(--ink2)}
+.use{margin-top:auto;padding-top:8px;display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.use button{border:0;padding:0;height:22px;border-radius:3px;background:#E3E8E9;font:600 13px/22px var(--num);color:#A9B5B8}
+.use button.on{background:var(--c);color:#fff}
+.use-cap{font-size:12px;color:var(--ink3)}
+
+footer{margin:48px 0 40px;font-size:13px;color:var(--ink2);line-height:1.8}
+footer p{margin:0 0 6px;max-width:70em}
+
+@media (max-width:900px){
+  .top{grid-template-columns:1fr}
+  .desk{grid-template-columns:1fr}
+  .plan-map{max-width:420px}
+  .shot-body,.two,.mocap,.modes,.fixes{grid-template-columns:1fr}
+  .stages{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipe{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bars{grid-template-columns:1fr}
+  .seg .lab span{display:none}
+}
+@media (max-width:520px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card .txt{padding:8px 9px 10px;gap:4px}
+  .card h3{font-size:14px}
+  .card p,.card .src{font-size:12px;line-height:1.5}
+  .card .pic .inset{width:48px;height:48px;right:4px;bottom:4px}
+  .use{gap:2px}
+  .use button{height:18px;font-size:10.5px;line-height:18px}
+  .shot-head p{flex-basis:100%;order:3}
+  .wrap{padding:0 12px}
+  .sheet{padding:14px}
+  .stages,.pipe{grid-template-columns:1fr}
+  .chain{grid-template-columns:1fr 1fr}
+  .tabs button{padding:8px 10px 9px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stack img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>《潮线》是怎么做出来的</h1>
+    <p class="lede">一部 150 秒、4K60 的原创战术竞技短片。海岛、街区、车、角色、相机和每一帧的动作，都是 GPT‑6.3 Astra 写的 Python 在 Blender 里搭出来的，再用 H100 逐帧渲染成 9,000 张图。这一页把它拆开看。</p>
+  </div>
+  <nav aria-label="本页内容">
+    <a href="#shot">分镜拆解</a><a href="#flow">制作流程</a><a href="#topics">四个专题</a><a href="#assets">资产</a>
+  </nav>
+</header>
+
+<section class="desk" id="desk" aria-label="看片台">
+  <div class="screen"><video id="film" src="tide-480.mp4" poster="img/s05-final.webp" controls muted playsinline preload="metadata"></video></div>
+  <div class="plan">
+    <div class="plan-head"><b id="planTitle">机位图</b><span id="planMeta"></span></div>
+    <div class="plan-map"><img id="planImg" alt=""><svg id="planSvg" viewBox="0 0 1000 1000" aria-hidden="true"></svg></div>
+    <div class="plan-foot">
+      <svg id="planZ" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="legend"><span><i style="border-color:#F0A02B"></i>相机轨迹和视野</span><span><i style="border-color:#7FE0E8"></i>角色</span><span id="legCar" hidden><i style="border-color:#fff"></i>车</span><span>下方曲线是相机高度</span></div>
+    </div>
+  </div>
+  <div class="rail" id="rail">
+    <div class="strip" id="strip"></div>
+    <svg class="cost" id="cost" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="head" id="head"><span id="headTag"></span></div>
+    <div class="peek" id="peek" hidden><i></i></div>
+  </div>
+  <p class="rail-note">播放或拖动时间轴，右边的俯视图会跟着显示这一刻相机和角色在场景里的位置。点一个镜头，下面换成它的拆解。时间轴下方的曲线是每帧的渲染用时，最慢的一帧 <span class="num" id="maxS"></span> 秒。</p>
+</section>
+
+<section class="block" id="shot">
+  <div class="sheet">
+    <div class="shot-head">
+      <button class="step" id="prevShot" aria-label="上一镜">‹</button>
+      <h2><span class="num" id="shotNum"></span><span id="shotName"></span></h2>
+      <p id="shotWhen"></p>
+      <button class="step" id="nextShot" aria-label="下一镜">›</button>
+    </div>
+    <div class="shot-body">
+      <div>
+        <div class="viewer-bar"><span>分割线左边看</span>
+          <div class="pick" id="layerPick">
+            <button data-l="board">阶段一 分镜</button><button data-l="prev">阶段二 预览</button><button data-l="clay">线框灰模</button><button data-l="flat">均匀光材质</button>
+          </div><span>右边是成片</span></div>
+        <div class="viewer" id="viewer" role="slider" tabindex="0" aria-label="左右对比分割线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <img id="vFinal" alt=""><img class="under" id="vUnder" alt=""><canvas id="vMask" width="800" height="450"></canvas>
+          <div class="tide"></div><span class="vtag l" id="vTagL"></span><span class="vtag r" id="vTagR"></span>
+        </div>
+        <div class="chips" id="visChips"></div>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="flow">
+  <h2>制作流程</h2>
+  <p class="say">从开始到交片 8 小时 1 分钟，没有人动手改过场景。Astra 把全片写成一份可以按任意精度重渲的程序，先用很低的精度把 9,000 帧全渲一遍看节奏，再一轮轮提高精度、看图、返修。八小时里约七成花在最后的正式渲染上。</p>
+  <div class="sheet">
+    <div class="tabs" role="tablist" id="flowTabs">
+      <button role="tab" aria-selected="true" data-t="fStages">五个阶段</button><button role="tab" aria-selected="false" data-t="fPipe">一帧的流水线</button><button role="tab" aria-selected="false" data-t="fCode">代码分工</button><button role="tab" aria-selected="false" data-t="fFix">发现和返修</button>
+    </div>
+    <div id="fStages" role="tabpanel">
+      <div class="clock" id="clock"></div>
+      <div class="clock-ax"><span>17:38</span><span>19:00</span><span>20:00</span><span>21:00</span><span>22:00</span><span>23:00</span><span>0:00</span><span>1:39</span></div>
+      <div class="stages" id="stages"></div>
+    </div>
+    <div id="fPipe" role="tabpanel" hidden>
+      <ol class="pipe">
+        <li><b>分镜头</b><p><code>cuts.json</code> 把 9,000 帧分给 11 个镜头，每个镜头有自己的原点。</p></li>
+        <li><b>搭场景</b><p><code>Project(镜号)</code> 调用各部门的模块，用 Python 建出海岛、建筑、车和角色。一个进程只搭一次。</p></li>
+        <li><b>按帧求值</b><p><code>shot.update(帧)</code> 算出这一刻的相机、角色、车和道具。动捕片段按走过的路程取相位，再用 IK 修手脚。</p></li>
+        <li><b>快门采样</b><p><code>Exposure.prepare</code> 在快门打开、正中、关闭三个时刻各求值一次，跨度 1/120 秒，运动模糊由此而来。</p></li>
+        <li><b>Cycles 渲染</b><p>自适应采样，上限 128，GPU 降噪，AgX 色彩。平均每帧 <span class="num" id="meanS"></span> 秒。</p></li>
+        <li><b>合成</b><p>合成器里加景深和辉光，输出 3840×2160 的 PNG。</p></li>
+        <li><b>逐帧检查</b><p>检查器核对尺寸、像素摘要、黑帧和重复帧；9,000 个摘要各不相同才放行。</p></li>
+        <li><b>编码</b><p>x264，CRF 14，60 fps，无音轨；再整片解码一遍核对帧数和时间戳。</p></li>
+      </ol>
+      <div class="modes">
+        <div>
+          <h3>同一份代码，五档精度</h3>
+          <table class="q">
+            <thead><tr><th>档位</th><th>画幅</th><th>采样</th><th>模型</th><th>用在</th></tr></thead>
+            <tbody id="modeRows"></tbody>
+          </table>
+        </div>
+        <div>
+          <h3>同一帧在三个阶段</h3>
+          <div class="stack" id="evoStack" style="aspect-ratio:16/9"></div>
+          <ul class="steps" id="evoSteps"></ul>
+        </div>
+      </div>
+    </div>
+    <div id="fCode" role="tabpanel" hidden>
+      <p class="say" style="margin-bottom:16px">全片约 <span class="num" id="lineSum"></span> 行 Python。阶段一分成 15 路并行，各写各的目录，下面按目录统计行数。</p>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div id="fFix" role="tabpanel" hidden>
+      <div class="fixes">
+        <div>
+          <h3>看护一侧提出的 8 个画面问题</h3>
+          <ul class="fixlist" id="fixlist"></ul>
+          <p class="cap" style="margin-top:12px">Astra 自己另外记了 109 条不足，编号 G001–G109。</p>
+        </div>
+        <div>
+          <figure><img src="img/ev-ridge.webp" alt="第 6 镜长焦段修正前后" loading="lazy"><figcaption>F-08，帧 4989。左：长焦画面右下角有一块橙色亮斑。右：相机略抬高后重渲。</figcaption></figure>
+          <figure><img src="img/ev-tails.webp" alt="光效黑片修正前后" loading="lazy"><figcaption>正式渲染开始后发现的黑色扇形（帧 5408、7872、8148）。上排修正前，下排修正后；受影响的帧当时都还没渲，只换了一个场景模块。</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="topics">
+  <h2>四个专题</h2>
+  <p class="say">各挑一类资产，从最原始的样子一路看到成片。</p>
+  <div class="sheet">
+    <div class="tabs" role="tablist" id="topicTabs">
+      <button role="tab" aria-selected="true" data-t="tIsle">地形灰模到海岛</button><button role="tab" aria-selected="false" data-t="tMat">材质球到实景</button><button role="tab" aria-selected="false" data-t="tMove">动捕骨架到角色动作</button><button role="tab" aria-selected="false" data-t="tCar">车体部件到车内镜头</button>
+    </div>
+    <div id="tIsle" role="tabpanel">
+      <div class="two">
+        <div>
+          <div class="stack" id="isleStack"></div>
+          <ul class="steps" id="isleSteps"></ul>
+        </div>
+        <div class="side">
+          <p>整座岛是一张 8.96 公里见方、44 万个顶点的网格。高度、海床、流域和梯田都由程序算出来，没有用现成的地形数据。</p>
+          <div class="maps">
+            <figure><img src="img/map-watershed.webp" alt="流域图" loading="lazy"><figcaption class="cap">流域图：地表材质按它来混合。</figcaption></figure>
+            <figure><img src="img/map-shelf.webp" alt="海床图" loading="lazy"><figcaption class="cap">海床图：海面材质读它来画深水和浅滩。</figcaption></figure>
+          </div>
+          <p>地表材质用流域图做遮罩，叠上一张 Poly Haven 的岩地贴图。树是两种外部模型，按规则撒布；村落、海面和云是后面几步加上去的。</p>
+        </div>
+      </div>
+    </div>
+    <div id="tMat" role="tabpanel" hidden>
+      <div class="two">
+        <div>
+          <div class="viewer" id="matView" style="cursor:default"><img id="matImg" alt=""><canvas id="matMask" width="800" height="450"></canvas><span class="vtag l" id="matTag"></span></div>
+          <div class="matinfo" id="matInfo"></div>
+        </div>
+        <div class="shelf" id="shelf"></div>
+      </div>
+    </div>
+    <div id="tMove" role="tabpanel" hidden>
+      <div class="mocap">
+        <div>
+          <div class="clipbar" id="clipbar"></div>
+          <canvas id="skel" width="800" height="600" aria-label="动捕骨架回放，可左右拖动旋转"></canvas>
+          <div class="clipinfo" id="clipinfo"></div>
+        </div>
+        <div>
+          <div class="chain">
+            <figure><img src="img/kit-base-clay.webp" alt="基础人体网格" loading="lazy"><figcaption><b>公开基础网格</b>MakeHuman hm08，13,380 个顶点，1.78 米。</figcaption></figure>
+            <figure><img src="img/kit-pathfinder-a-clay.webp" alt="角色灰模" loading="lazy"><figcaption><b>穿上原创服装</b>裁出短衣和裤子，加面罩、半盔、背心、背包，重新蒙皮。</figcaption></figure>
+            <figure><img src="img/kit-pathfinder-a.webp" alt="角色成品" loading="lazy"><figcaption><b>上材质</b>17 类服装材质，臂带颜色区分队伍。姿态取自第 9 镜。</figcaption></figure>
+          </div>
+          <p class="cap" style="margin-top:12px">左边画的是 26 个主要关节。每一帧先从动捕片段取出关节位置，再把身体各部分对到关节上；脚尖锁定的时段（图中橙点）脚不许滑动，上下车、匍匐、跳伞和扶起没有对应的实录，是在这些片段上改出来的。</p>
+        </div>
+      </div>
+    </div>
+    <div id="tCar" role="tabpanel" hidden>
+      <div class="two">
+        <div>
+          <div class="carview" id="carview"></div>
+          <div class="range"><span>装好</span><input type="range" id="carRange" min="0" max="4" step="1" value="3" aria-label="拆开程度"><span>拆开</span>
+            <div class="pick"><button id="carClay" aria-pressed="false">线框灰模</button></div></div>
+          <p class="cap" style="margin-top:10px">车由 <span class="num" id="carParts"></span> 个部件拼成：41 块车身板、12 件的驾驶门、四个带转向节的车轮、后挂备胎、方向盘和转向柱。门能开，轮子会转，方向盘跟着转向。</p>
+        </div>
+        <div class="side">
+          <h3>同一辆车在第 5 镜里</h3>
+          <div class="frames" id="carFrames"></div>
+          <figure style="margin:12px 0 0"><img src="img/design-cockpit.webp" alt="驾驶座设计帧" loading="lazy" style="border-radius:4px"><figcaption class="cap">设计阶段的驾驶座试拍。帧 3871 到 4047 相机切进车内，双手随方向盘转动。</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="assets">
+  <h2>用到的资产</h2>
+  <p class="say">每张卡下面的 11 个格子是 11 个镜头，亮着的表示这一镜的场景里用到了它，点一下可以跳到那一镜。</p>
+  <div class="filters" id="filters"></div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<footer>
+  <p>《潮线》是原创短片，没有使用任何现成游戏的画面、模型、音乐或界面。</p>
+  <p>动作数据：The 100STYLE Dataset，Ian Mason，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，使用时做了换轴、切段、镜像、插值和重定向。基础人体：MakeHuman Community，CC0。贴图和树木模型：Poly Haven，CC0。其余模型、材质和动画由 GPT‑6.3 Astra 在 Blender 4.5 LTS 里用 Python 生成。</p>
+</footer>
+</div>
+
+<script src="data.js"></script>
+<script src="plan.js"></script>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
