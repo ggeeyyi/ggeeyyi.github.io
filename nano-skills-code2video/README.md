@@ -107,11 +107,46 @@ What the tests say, plainly:
   three builds (a repeated local time); this skill passed all 36 builds across both versions.
 - **No measurable effect on changes to existing code** (−3% for about 16% more cost), and the
   maintainer suite only carries the build difference forward.
-- **Not tested here:** the repository rules and the three general pattern files. The tasks are
-  single-session and a few hundred lines, and no build session opened a pattern file. Most of what
-  the 29 pairs removed was at that level.
+- **The three general pattern files were never opened** by any session in any suite; what was
+  tested is `SKILL.md`. The repository rules got their own test, below.
 - A small replication with GPT-6.3 Astra as the subject (v1.1, two task families, two runs each):
   −13% against no skill, all stated tests passing in every arm.
+
+### The repository rules: one project over six rounds
+
+One git repository and six requests from a colleague (build the tool and run it into `out/`; try
+two other smoothing methods and adopt the best; cope with repeated and empty rows; a second chart
+layout; alert levels from a reference file that does not ship; then a maintainer round). Every
+round is a fresh session, and whatever is not ignored is committed after it. Rounds 1 to 5 run
+under the arm, round 6 under a session without any skill. Three chains per arm; the design merges
+two independent proposals (Claude and Astra) and its reading rule was written before the runs
+([PREREG-L.md](PREREG-L.md)).
+
+| arm | rounds passing, of 15 | committed build outputs | rest of the tree, tokens | package logic tokens | losing methods still in the code | spec kept current | rounds 1 to 5, cost | round 6, cost | blind rubric, of 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| no skill | 15/15 | 3 files, 12,000 tokens | 9,506 | 4,526 | 3/3 | 3/3 | $4.19 | $0.96 | 4.0 |
+| reminder only (no rules) | 15/15 | 3 files, 12,276 tokens | 9,576 | 4,621 | 3/3 | 3/3 | $4.16 | $0.79 | 6.0 |
+| nano-coding v2.2 (reference) | 15/15 | 3 files, 11,910 tokens | 6,605 | 2,905 | 2/3 | 2/3 | $3.56 | $0.76 | 5.2 |
+| **this skill v1.2** | 14/15 | none | 10,072 | 4,037 | 0/3 | 1/3 | $4.66 | $0.77 | 7.8 |
+
+Medians of three chains, except the counts. The rubric is two models scoring the round-5 trees
+blind on four items, 0 to 2 each.
+
+- **v1.2 changed what gets committed.** No chain committed build outputs (every other chain
+  committed the reports, more than half of its tree), and the smoothing methods that lost the trial
+  were deleted in the same round (kept in 3/3, 3/3 and 2/3 chains of the other arms).
+- **It did not make the rest smaller.** Without the outputs its tree is the largest (more tests);
+  package logic is 11% below no skill, and nano-coding's is far smaller.
+- **Whether leaving the report out is right depends on the team.** The request said "run it into
+  `out/` so I can look at the report". v1.2 ignored `out/` and said so in its reply; a colleague
+  with only the repository has to rebuild to see the report.
+- **Costs and misses.** Highest spend over rounds 1 to 5. One chain drew alert labels with station
+  names on the compact chart in round 5, against the round-4 request, and failed that hidden test
+  from then on. `SPEC.md` was brought up to date in 1 of 3 chains (3 of 3 without the skill).
+- **The maintainer round shows no difference.** A ready command to recompute the alert levels
+  existed in 3/3 v1.2 chains and in 3/3 reminder-only chains; maintainers used it where it existed.
+- Caches, unrequested records, copies of the data, one-off scripts and a copied renderer appeared
+  in no arm: a floor, not a result. Parallel authors, launchers and checking tools are not covered.
 
 If you do not want type annotations, delete "the type annotations you would otherwise write," from
 the readability line of `SKILL.md`; the draft without it measured −17% on builds (two runs per task).
