@@ -78,6 +78,7 @@ figcaption{font-size:13.5px;color:var(--ink2);margin-top:10px;max-width:60em}
 .seglab{margin-left:8px;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .seglab[hidden]{display:none}
 .seg.s4 .seglab{color:var(--onyellow)}
+.timebar .seg{width:calc((100% - 6px) * var(--w))}
 .bartotal{margin-left:10px;font-size:14.5px;font-weight:700;white-space:nowrap}
 .s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}.s6{background:var(--s6)}
 .seg:hover{filter:brightness(1.08)}
@@ -181,6 +182,10 @@ details[open] summary{margin-bottom:14px}
 .gnote{font-size:13px;line-height:1.55;color:var(--ink2);margin:0}
 .grp h3{font-size:14.5px;margin:0 0 9px}
 
+h3.cat{font-size:19px;margin:44px 0 0}
+#issues .defs>div{grid-template-columns:196px minmax(0,1fr)}
+.defs dd p{margin-bottom:.55em}
+.defs dd p:last-child{margin-bottom:0}
 .defs{margin:18px 0 0}
 .defs>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--axis)}
 .defs dt{font-weight:700}
@@ -204,8 +209,9 @@ footer p{max-width:60em}
   .sheet{padding:16px 14px}
   section{margin-top:64px}
   h2{font-size:24px}
-  .phases li,.defs>div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .phases li,.defs>div,#issues .defs>div{grid-template-columns:minmax(0,1fr);gap:4px}
   .seg{width:calc((100% - 96px) * var(--w))}
+  .timebar .seg{width:calc((100% - 6px) * var(--w))}
   .swipehint{display:inline}
   .t{font-size:13px}
   .t td,.t th{padding-right:10px}
@@ -340,6 +346,17 @@ footer p{max-width:60em}
 </table>
 </div>
 </div>
+</section>
+
+<section id="issues">
+<h2>遇到的问题</h2>
+<p class="intro">一共 13 条，按来源分成四类。影响最大的是两条：交付时丢掉了已验证的缩减，以及合并候选失败后的逐个比较。</p>
+<figure class="sheet">
+<div class="bartrack timebar"><span class="seg s1" style="--w:0.05035" tabindex="0" data-tip="25 分|冻结、第一个候选和交付|占全程的 5%"><b class="seglab" hidden>25 分</b></span><span class="seg s2" style="--w:0.35192" tabindex="0" data-tip="2 小时 56 分|作者在写|占全程的 35%"><b class="seglab">2 小时 56 分</b></span><span class="seg s3" style="--w:0.07818" tabindex="0" data-tip="39 分|合并候选的整片比较|占全程的 8%"><b class="seglab" hidden>39 分</b></span><span class="seg s4" style="--w:0.51956" tabindex="0" data-tip="4 小时 20 分|逐个单元比较和修正|占全程的 52%"><b class="seglab">4 小时 20 分</b></span></div>
+<ul class="legend"><li><i class="sw s1"></i>冻结、第一个候选和交付，25 分</li><li><i class="sw s2"></i>作者在写，2 小时 56 分</li><li><i class="sw s3"></i>合并候选的整片比较，39 分</li><li><i class="sw s4"></i>逐个单元比较和修正，4 小时 20 分</li></ul>
+<figcaption>job 的 8 小时 20 分 按用途分。逐个单元比较和修正占 52%。</figcaption>
+</figure>
+<h3 class="cat">这一版 nanolize 的缺陷</h3><dl class="defs"><div><dt>交付时丢掉了已验证的缩减</dt><dd><p>一层单元没做完、剩下的时间又不够开下一组时，job 交付的是进入这一层之前的候选，不是最后一个通过比较的候选。这次 83 个单元里 82 个在第一层，79 个单元的缩减都没有被交付。job 的状态仍然是成功，它的报告写的是 0 个单元缩减、token 少 0.38%。</p><p>文档写的行为是退回到最后一个渲染相同的候选，实现和文档不一致。事后查了一个更新的开发版本，这段逻辑没有变。</p><p><b>处理</b>　从 job 的分支上取出候选 132，它是交付提交的父提交。独立渲染核对后采用。</p></dd></div><div><dt>排队等待时间的设置没有生效</dt><dd><p>试渲时传给服务的排队上限是 7,200 秒，服务实际只等了 600 秒。第一次运行的第一次试渲因此失败：第二批渲染没有在 600 秒内排上节点。</p><p><b>处理</b>　换到排队更短的一组节点后通过。</p></dd></div><div><dt>两种 token 总数差 5 个</dt><dd><p><code>scenes/v101/parallax.json</code> 在候选的文件里，但冻结后不属于任何单元。按单元汇总是 887,392，按文件相加是 887,397。本页用的是按文件相加的数。</p></dd></div></dl><h3 class="cat">流程本身的代价</h3><dl class="defs"><div><dt>合并候选一失败，就要逐个单元渲整片</dt><dd><p>第 2 组和第 3 组的合并候选渲染失败。job 不知道是哪个单元出的错，只能把 20 个单元的改动一个个叠上去，每叠一个渲一遍整片。两组一共做了 43 次比较，用了 4 小时 20 分，占全程的 52%。查出来有问题的单元只有 2 个。</p><p>这一版没有二分查找，也没有只渲受影响片段的快速检查。</p><p>这次还有一个自己造成的加重因素：渲染命令把每张卡的输出写进了日志文件，渲染失败时 job 拿不到报错文字，作者修正时也看不到。命令在冻结时已经封存，中途改不了。</p></dd></div><div><dt>读取记录漏掉只判断存在的文件</dt><dd><p>job 靠系统调用的记录找出渲染读了哪些文件。渲染入口只判断 <code>scenes/v101/parallax.json</code> 在不在，不读内容，所以它不在记录里。第一个候选缺了它，渲染走了另一条路径，成片最大差 209 级。</p><p><b>处理</b>　job 自己把候选放宽到 204 个文件后通过，多用了一次整片比较。</p></dd></div><div><dt>单元几乎都排在同一层</dt><dd><p>83 个单元里 82 个互不依赖，都在第一层。主渲染程序所在的单元排在第二层，时限内没有轮到。层这么平，也让上面那个交付缺陷一次丢掉了全部缩减。</p></dd></div><div><dt>作者自己渲染不了</dt><dd><p>作者会话没有显卡，改完只能等 job 的整片比较。成片超界时，作者只被告知哪些帧不同，看不到参考画面。<code>finish/56</code> 修正两次后仍差 126、127 级，最后恢复原文件。</p></dd></div><div><dt>时限末尾空出约 15 分钟</dt><dd><p>第 49 次比较通过时离时限还有约 15 分钟。按规则，开下一组之前要留出约 17 分钟收尾，再加至少 10 分钟给作者，所以第一层剩下的 2 个单元没有开工。</p></dd></div></dl><h3 class="cat">这份源码带来的问题</h3><dl class="defs"><div><dt>完整性校验让任何改动都渲染失败</dt><dd><p>原程序渲染前按清单核对 280 个程序文件的 SHA‑256。第一次运行切出 159 个单元，其中 154 个的文件被这份清单锁着，而能去掉校验的那个单元排在第二层。第一层的每个改动都会渲染失败，这次运行在 job 启动约 20 分钟后取消。</p><p><b>处理</b>　在本地副本里去掉两处校验，再重新开始。</p></dd></div><div><dt>数据文件被算成源码</dt><dd><p>渲染读到的文本文件不论后缀都按源码计数。仓库里一百多个画稿和参数文件让输入达到约 1,788 万 token、159 个单元。</p><p><b>处理</b>　把 106 个数据文件移到源码树之外，作为只读输入。输入降到 2,336,551 个 token、83 个单元。</p></dd></div></dl><h3 class="cat">运行环境</h3><dl class="defs"><div><dt>作者的本地测试占满了内存</dt><dd><p>作者会话和 job 的服务跑在同一台提交作业的机器上。有的作者为了自测，一次开了 13 到 45 个 Python 进程。有一次机器的内存被占满，卡住约 7 分钟。</p><p>作者会话不读项目里写给 agent 的说明文件，所以没法靠说明约束它。</p><p><b>处理</b>　看护加了内存保护，先后 5 次结束作者的测试进程。这些作者会话都正常结束，结果没有受影响。</p></dd></div><div><dt>共享存储的一次故障</dt><dd><p>第二次运行启动时共享存储短暂故障，工作副本里一个 Git 对象成了 0 字节，job 建输入分支失败。</p><p><b>处理</b>　补回这个对象，核对仓库完整后重来。</p></dd></div><div><dt>没有可移植的验证包</dt><dd><p>构建步骤里写的是这台机器上输入和 Python 环境的路径，job 因此没有导出可以拿到别处复核的验证包。验收以 job 的比较和一次独立渲染为准。</p></dd></div></dl>
 </section>
 
 <section id="scope">
