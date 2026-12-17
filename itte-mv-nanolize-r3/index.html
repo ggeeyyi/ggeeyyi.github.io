@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="《言って。》制片源码在 nanolize 新版本上的第三次运行：源码从 2,336,551 个 token 缩到 1,260,582 个，成片逐字节相同。这次运行遇到的问题，以及为什么缩得比上次的 887,397 少。">
+<title>《言って。》制片源码的第三次 nanolize 运行：问题和压缩率</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --plane:#e8e9ec; --surface:#ffffff; --ink:#16151c; --ink2:#5b5a66; --grid:#e4e5e9; --axis:#bfc0c7;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17;
+  --good:#0aac23; --serious:#f18a59; --critical:#dc3c3d;
+  --track:#cce3fd; --neutral:#cfd0d6; --bandc:rgba(22,21,28,.055);
+  --link:#1b64be; --code:#eceef2; --onyellow:#0b0b0b;
+  --fringe-a:rgba(0,160,235,.55); --fringe-b:rgba(232,42,96,.42);
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --plane:#0f0e13; --surface:#1a1920; --ink:#eeedf3; --ink2:#a3a2ae; --grid:#2c2b34; --axis:#4b4a55;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23;
+    --track:#0e3d7e; --neutral:#45444e; --bandc:rgba(255,255,255,.065);
+    --link:#84b9f3; --code:#26252d; --onyellow:#ffffff;
+    --fringe-a:rgba(40,180,255,.6); --fringe-b:rgba(255,70,120,.5);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --plane:#0f0e13; --surface:#1a1920; --ink:#eeedf3; --ink2:#a3a2ae; --grid:#2c2b34; --axis:#4b4a55;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23;
+  --track:#0e3d7e; --neutral:#45444e; --bandc:rgba(255,255,255,.065);
+  --link:#84b9f3; --code:#26252d; --onyellow:#ffffff;
+  --fringe-a:rgba(40,180,255,.6); --fringe-b:rgba(255,70,120,.5);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:16px;line-height:1.75}
+.wrap{max-width:1120px;margin:0 auto;padding:64px 28px 96px}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,.chart:focus-visible,.seg:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans SC",monospace;font-size:.88em;background:var(--code);padding:.08em .34em;border-radius:3px;overflow-wrap:anywhere}
+p{margin:0 0 .9em;max-width:41em}
+
+h1{font-size:clamp(31px,4.7vw,54px);line-height:1.2;font-weight:800;letter-spacing:.01em;margin:0 0 22px;
+  text-shadow:-2px 0 var(--fringe-a),2px 0 var(--fringe-b)}
+.lede{font-size:19px;line-height:1.8;max-width:39em;margin-bottom:34px}
+h2{font-size:28px;line-height:1.3;font-weight:800;margin:0 0 14px}
+h3{font-size:16px;margin:0 0 4px}
+h3.sub{margin:40px 0 10px;font-size:17px}
+section{margin-top:92px}
+.intro{color:var(--ink2);max-width:44em}
+
+/* film strip */
+.strip{margin:0}
+.frames{display:grid;grid-template-columns:repeat(6,1fr);border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;background:var(--ink);gap:1.5px}
+.frames img{display:block;width:100%;height:auto}
+figcaption{font-size:13.5px;color:var(--ink2);margin-top:10px;max-width:60em}
+
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:34px 0 0;padding-top:18px;border-top:1.5px solid var(--ink)}
+.facts dt{font-size:13px;color:var(--ink2);margin-bottom:2px}
+.facts dd{margin:0;font-size:14.5px;line-height:1.65}
+
+/* sheets: the white cut-outs figures sit on */
+.sheet{background:var(--surface);border:1.5px solid var(--ink);border-radius:3px;padding:22px 24px 20px;margin:22px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:44px;align-items:start;margin-top:30px}
+
+/* before / after bars */
+.barrow{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:12px;margin:6px 0 12px}
+.barname{font-size:14px;color:var(--ink2)}
+.bartrack{display:flex;align-items:center;gap:2px;min-width:0}
+.seg{flex:none;width:calc((100% - 112px) * var(--w));height:28px;border-radius:4px;display:flex;align-items:center;min-width:2px}
+.seglab{margin-left:8px;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seglab[hidden]{display:none}
+.seg.s4 .seglab{color:var(--onyellow)}
+.timebar .seg{width:calc((100% - 6px) * var(--w))}
+.bartotal{margin-left:10px;font-size:14.5px;font-weight:700;white-space:nowrap}
+.s1{background:var(--s1)}.s2{background:var(--s2)}.s3{background:var(--s3)}.s4{background:var(--s4)}.s5{background:var(--s5)}.s6{background:var(--s6)}
+.seg:hover{filter:brightness(1.08)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;padding:0;margin:14px 0 0;font-size:13.5px;color:var(--ink2)}
+.legend li{display:flex;align-items:center;gap:7px}
+.sw{display:inline-block;flex:none;width:10px;height:10px;border-radius:2px}
+td .sw{margin-right:8px}
+.legend.keys{margin:0 0 16px}
+.k{display:inline-block;flex:none}
+.k.line{width:20px;height:2px;background:var(--s1)}
+.k.band{width:14px;height:12px;background:var(--bandc);outline:1px solid var(--grid)}
+.k.sq{width:10px;height:10px;border-radius:2px}
+.k.a1{background:var(--s1)}.k.a2{background:var(--s2)}.k.ok{background:var(--good)}
+.k.x::before{content:"×";color:var(--critical);font-weight:800;font-size:16px;line-height:1}
+.k.dm{width:9px;height:9px;background:var(--serious);transform:rotate(45deg)}
+.k.cellk{position:relative;width:16px;height:16px;border-radius:3px;background:linear-gradient(to top,var(--s1) 55%,var(--track) 55%);
+  font-size:12px;font-weight:700;line-height:16px;text-align:center;color:var(--ink);font-style:normal}
+.k.cellk.rep::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}
+.k.cellk.res,.k.cellk.idl{background:var(--neutral)}
+
+/* tables */
+.t{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55}
+.t th{text-align:left;font-weight:500;color:var(--ink2);font-size:13px;padding:0 12px 7px 0;border-bottom:1px solid var(--axis);white-space:nowrap}
+.t td{padding:8px 12px 8px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+.t th:last-child,.t td:last-child{padding-right:0}
+.t .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tfoot td{font-weight:600}
+.t tfoot tr:first-child td{border-top:1px solid var(--axis)}
+.t.wide td{padding-right:18px}
+.t code{white-space:nowrap}
+.upath{display:block;font-size:12.5px;color:var(--ink2);overflow-wrap:anywhere;font-weight:400}
+.uname{display:block;font-weight:600}
+.st{white-space:nowrap}
+.st::before{display:inline-block;width:1.1em;font-weight:800}
+.st.ok::before{content:"✓";color:var(--good)}
+.st.fail::before{content:"×";color:var(--critical)}
+.st.diff::before{content:"◆";color:var(--serious);font-size:.8em}
+.keep{white-space:nowrap}
+.meter{display:inline-block;width:72px;height:8px;border-radius:4px;background:var(--track);vertical-align:middle;margin-right:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--s1);border-radius:4px}
+.keep .num{display:inline-block;min-width:2.8em;text-align:right;font-variant-numeric:tabular-nums}
+
+details{margin-top:18px}
+summary{cursor:pointer;font-size:14px;color:var(--link);width:max-content;max-width:100%}
+details[open] summary{margin-bottom:14px}
+.scrollx{overflow-x:auto}
+.swipehint{display:none}
+
+/* trajectory */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;min-width:880px;font-family:inherit;touch-action:pan-y}
+.band{fill:var(--bandc)}
+.bandlab{font-size:11.5px;fill:var(--ink2)}
+.grid{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.tick{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.tick.dim{font-size:11px;opacity:.85}
+.axt{font-size:12px;fill:var(--ink2)}
+.wash{fill:var(--s1);opacity:.10}
+.line{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ring{fill:var(--surface)}
+.dot{fill:var(--s1)}
+.mk.fail path{stroke:var(--critical);stroke-width:2.4;stroke-linecap:round;fill:none}
+.mk.diff .fill{fill:var(--serious)}
+.note{font-size:12.5px;fill:var(--ink2)}
+.note.strong{fill:var(--ink);font-weight:700}
+.ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:6 4}
+.hollow{fill:var(--surface);stroke:var(--ink2);stroke-width:2}
+.au.implement{fill:var(--s1)}
+.au.repair{fill:var(--s2)}
+.cmp.ok{fill:var(--good)}
+.cmp.fail{fill:var(--critical)}
+.cmp.diff{fill:var(--serious)}
+.glyph.fail{stroke:var(--critical);stroke-width:1.9;stroke-linecap:round;fill:none}
+.glyph.diff{fill:var(--serious)}
+.rowlab{font-size:12.5px;fill:var(--ink)}
+.rowsub{font-size:11px;fill:var(--ink2)}
+.xh{stroke:var(--ink);stroke-width:1;opacity:.5;pointer-events:none}
+#xd{pointer-events:none}
+
+.phases{list-style:none;padding:0;margin:34px 0 0}
+.phases li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;padding:16px 0 6px;border-top:1px solid var(--axis)}
+.ph-t b{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+.ph-t span{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ph-b p{max-width:46em;margin-bottom:.6em}
+
+/* units */
+.mosaic{display:flex;flex-wrap:wrap;gap:26px 34px}
+.grp{width:190px}
+.grp.narrow{width:112px}
+.cells{display:grid;grid-template-columns:repeat(5,34px);gap:5px}
+.grp.narrow .cells{grid-template-columns:repeat(3,34px)}
+.cell{position:relative;width:34px;height:34px;border:0;padding:0;border-radius:4px;background:var(--track);overflow:hidden;cursor:default;font:inherit;color:var(--ink)}
+.cell i{position:absolute;left:0;right:0;bottom:0;background:var(--s1)}
+.cell.restored,.cell.idle{background:var(--neutral)}
+.cell .g{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:700}
+.cell.repaired::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.cell:hover,.cell:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gnum{font-size:13px;font-variant-numeric:tabular-nums;margin:11px 0 2px;font-weight:600}
+.gnote{font-size:13px;line-height:1.55;color:var(--ink2);margin:0}
+.grp h3{font-size:14.5px;margin:0 0 9px}
+
+h3.cat{font-size:19px;margin:44px 0 0}
+#issues .defs>div{grid-template-columns:196px minmax(0,1fr)}
+.defs dd p{margin-bottom:.55em}
+.defs dd p:last-child{margin-bottom:0}
+.defs{margin:18px 0 0}
+.defs>div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--axis)}
+.defs dt{font-weight:700}
+.defs dd{margin:0;max-width:46em}
+
+footer{margin-top:72px;padding-top:16px;border-top:1.5px solid var(--ink);font-size:13.5px;color:var(--ink2)}
+footer p{max-width:60em}
+
+#tip{position:fixed;z-index:10;left:0;top:0;pointer-events:none;background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);border-radius:3px;
+  padding:8px 11px;font-size:13px;line-height:1.55;max-width:330px}
+#tip[hidden]{display:none}
+#tip strong{display:block;font-size:14.5px}
+#tip div{color:var(--ink2)}
+
+@media (max-width:860px){
+  .wrap{padding:40px 18px 72px}
+  .lede{font-size:17px}
+  .frames{grid-template-columns:repeat(3,1fr)}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .two{grid-template-columns:minmax(0,1fr);gap:22px}
+  .sheet{padding:16px 14px}
+  section{margin-top:64px}
+  h2{font-size:24px}
+  .phases li,.defs>div,#issues .defs>div{grid-template-columns:minmax(0,1fr);gap:4px}
+  .seg{width:calc((100% - 96px) * var(--w))}
+  .timebar .seg{width:calc((100% - 6px) * var(--w))}
+  .swipehint{display:inline}
+  .t{font-size:13px}
+  .t td,.t th{padding-right:10px}
+  .t.wide{min-width:560px}
+}
+@media (max-width:480px){
+  .facts{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---- additions for the third run's page ---- */
+:root{--prev:#8f8e9b}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--prev:#777683}}
+:root[data-theme="dark"]{--prev:#777683}
+.facts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+h3.part{font-size:20px;margin:56px 0 8px}
+h3.part+p{color:var(--ink2);max-width:46em}
+.barrow.w{grid-template-columns:56px minmax(0,1fr)}
+.k2,.k3,.k4,.k5{}
+.c2{background:var(--s2)}.c3{background:var(--s3)}.c4{background:var(--s4)}.c5{background:var(--s5)}
+.seg.c4 .seglab{color:var(--onyellow)}
+.cur{background:var(--s1)}.prv{background:var(--prev)}
+.seg.prv .seglab,.seg.s6 .seglab{color:#fff}
+/* signed bars */
+.gap{display:grid;grid-template-columns:minmax(150px,250px) minmax(0,1fr);gap:9px 14px;align-items:center;margin:4px 0 2px}
+.gapname{font-size:14px;line-height:1.4}
+.gapname small{display:block;color:var(--ink2);font-size:12.5px}
+.gaptrack{position:relative;height:26px}
+.gaptrack::before{content:"";position:absolute;left:var(--zero);top:-5px;bottom:-5px;width:1px;background:var(--axis)}
+.gapbar{position:absolute;top:0;height:26px;border-radius:4px;min-width:2px}
+.gapbar.pos{left:calc(var(--zero) + 1px);width:calc((100% - var(--zero) - 212px) * var(--w));background:var(--s1)}
+.gapbar.neg{right:calc(100% - var(--zero) + 1px);width:calc(var(--zero) * var(--w));background:var(--prev)}
+.gapval{position:absolute;top:0;line-height:26px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gapval.pos{left:calc(var(--zero) + (100% - var(--zero) - 212px) * var(--w) + 9px)}
+.gapval.neg{left:calc(var(--zero) + 9px)}
+/* paired bars: the previous run in grey, this run in blue */
+.pairs{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:16px 16px;align-items:center}
+.pairname{font-size:14px;line-height:1.4}
+.pairname small{display:block;color:var(--ink2);font-size:12.5px}
+.pairbars{display:grid;gap:3px}
+.pb{display:flex;align-items:center;gap:9px;min-width:0}
+.pb i{flex:none;display:block;height:16px;border-radius:4px;width:calc((100% - 190px) * var(--w));min-width:2px}
+.pb span{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb span b{font-weight:600}
+.pb span em{font-style:normal;color:var(--ink2)}
+/* the three ways of writing a point */
+.enc{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:12px 18px;align-items:center}
+.enc .who{font-size:14px;font-weight:600;line-height:1.4}
+.enc .who small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.enc pre{margin:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;background:var(--code);padding:8px 10px;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.enc .dens{display:flex;align-items:center;gap:8px}
+.enc .dens i{display:block;height:16px;border-radius:4px;width:calc((100% - 62px) * var(--w));min-width:2px}
+.enc .dens span{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* quotations of the two prompts */
+.quotes{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);gap:0 22px;margin-top:18px}
+.quotes>div{padding:12px 0;border-top:1px solid var(--axis);font-size:14px;line-height:1.65}
+.quotes .qh{font-size:13px;color:var(--ink2);border-top:0;padding-top:0}
+.quotes .ql{font-weight:700}
+.quotes q{quotes:none;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;display:block;background:var(--code);padding:7px 9px;border-radius:3px;margin-top:6px;overflow-wrap:anywhere}
+.quotes .zh{display:block}
+/* scatter */
+.scat svg{display:block;width:100%;height:auto;max-width:560px;font-family:inherit}
+.scat .u{fill:var(--s1);fill-opacity:.62;stroke:var(--surface);stroke-width:1.5}
+.scat .u:hover,.scat .u:focus{fill-opacity:1;outline:none;stroke:var(--ink)}
+.scat .diag{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:6 4}
+.scat .lead{stroke:var(--ink2);stroke-width:1}
+.cmp.wait{fill:var(--neutral)}
+.cmp.other{fill:none;stroke:var(--ink2);stroke-width:1.5}
+.k.wt{width:14px;height:10px;border-radius:2px;background:var(--neutral)}
+.k.ot{width:13px;height:9px;border-radius:2px;border:1.5px solid var(--ink2)}
+.then td:first-child{width:46%}
+.t .pos{color:var(--ink)}
+.t .delta{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border:1px solid var(--axis);border-radius:10px;color:var(--ink2);margin-left:8px;white-space:nowrap;font-weight:400}
+@media (max-width:860px){
+  .facts.three{grid-template-columns:minmax(0,1fr)}
+  .gap{grid-template-columns:minmax(0,1fr);gap:2px}
+  .gap .gaptrack{margin-bottom:12px}
+  .gapbar.pos{width:calc((100% - var(--zero) - 84px) * var(--w))}
+  .gapval.pos{left:calc(var(--zero) + (100% - var(--zero) - 84px) * var(--w) + 7px)}
+  .gapval .tag{display:none}
+  .pairs{grid-template-columns:minmax(0,1fr);gap:4px}
+  .pairs .pairbars{margin-bottom:12px}
+  .pb i{width:calc((100% - 170px) * var(--w))}
+  .enc{grid-template-columns:minmax(0,1fr);gap:6px}
+  .enc .dens{margin-bottom:14px}
+  .quotes{grid-template-columns:minmax(0,1fr);gap:0}
+  .quotes .qh{display:none}
+  .quotes .ql{border-top:1.5px solid var(--ink);padding-bottom:2px}
+  .quotes .qo,.quotes .qn{border-top:0;padding-top:4px}
+  .quotes .qo::before{content:"上次";display:block;font-size:12.5px;color:var(--ink2)}
+  .quotes .qn::before{content:"这次";display:block;font-size:12.5px;color:var(--ink2)}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<h1>《言って。》制片源码的第三次 nanolize 运行</h1>
+<p class="lede">同一份源码、同一条渲染命令，换到 nanolize 的新版本上再跑一遍。交付成功，成片和原片逐字节相同。源码从 2,336,551 个 token 缩到 1,260,582 个，少了 46.0%；<a href="https://ggeeyyi.github.io/itte-mv-nanolize/">上次</a>缩到 887,397 个，少了 62.0%。这一页分析为什么这次缩得少，并列出这次运行遇到的问题。</p>
+<dl class="facts">
+<div><dt>对象</dt><dd><a href="https://github.com/ggeeyyi/itte-mv-remake">ggeeyyi/itte-mv-remake</a> 的制片源码，输入和上次完全一样</dd></div>
+<div><dt>版本和验收</dt><dd>nanolize 的 PR #123；960 × 540 整片渲染，每一帧和音轨逐位相同</dd></div>
+<div><dt>执行</dt><dd>流程由 Codex 里的 GPT‑6.3 Astra 主持，作者也是它；Claude Fable 5.2 只做看护</dd></div>
+<div><dt>用时</dt><dd>2026 年 12 月 16 日，job 跑了 10 小时 46 分，其间做了 7 次整片比较</dd></div>
+</dl>
+</header>
+
+<section id="result">
+<h2>结果</h2>
+<figure class="sheet">
+<div class="bars">
+<div class="barrow w"><div class="barname">输入</div><div class="bartrack"><span class="seg c2" style="--w:0.56713" tabindex="0" data-tip="1,325,136 token|form40.py 里的坐标表|占输入的 56.7%，是输入里这一类的 100%"><b class="seglab">1.33M</b></span><span class="seg c3" style="--w:0.22169" tabindex="0" data-tip="517,983 token|其余的数据表和清单|占输入的 22.2%，是输入里这一类的 100%"><b class="seglab">518K</b></span><span class="seg c4" style="--w:0.19904" tabindex="0" data-tip="465,073 token|代码|占输入的 19.9%，是输入里这一类的 100%"><b class="seglab">465K</b></span><span class="seg c5" style="--w:0.01214" tabindex="0" data-tip="28,359 token|注释和文档串|占输入的 1.2%，是输入里这一类的 100%"><b class="seglab">28K</b></span><span class="bartotal">2,336,551</span></div></div>
+<div class="barrow w"><div class="barname">上次</div><div class="bartrack"><span class="seg c2" style="--w:0.17154" tabindex="0" data-tip="400,808 token|form40.py 里的坐标表|占上次的 45.2%，是输入里这一类的 30%"><b class="seglab">401K</b></span><span class="seg c3" style="--w:0.05425" tabindex="0" data-tip="126,755 token|其余的数据表和清单|占上次的 14.3%，是输入里这一类的 24%"><b class="seglab">127K</b></span><span class="seg c4" style="--w:0.15010" tabindex="0" data-tip="350,718 token|代码|占上次的 39.5%，是输入里这一类的 75%"><b class="seglab">351K</b></span><span class="seg c5" style="--w:0.00390" tabindex="0" data-tip="9,116 token|注释和文档串|占上次的 1.0%，是输入里这一类的 32%"><b class="seglab">9,116</b></span><span class="bartotal">887,397</span></div></div>
+<div class="barrow w"><div class="barname">这次</div><div class="bartrack"><span class="seg c2" style="--w:0.28109" tabindex="0" data-tip="656,775 token|form40.py 里的坐标表|占这次的 52.1%，是输入里这一类的 50%"><b class="seglab">657K</b></span><span class="seg c3" style="--w:0.07259" tabindex="0" data-tip="169,609 token|其余的数据表和清单|占这次的 13.5%，是输入里这一类的 33%"><b class="seglab">170K</b></span><span class="seg c4" style="--w:0.18258" tabindex="0" data-tip="426,616 token|代码|占这次的 33.8%，是输入里这一类的 92%"><b class="seglab">427K</b></span><span class="seg c5" style="--w:0.00324" tabindex="0" data-tip="7,582 token|注释和文档串|占这次的 0.6%，是输入里这一类的 27%"><b class="seglab">7,582</b></span><span class="bartotal">1,260,582</span></div></div>
+</div>
+<ul class="legend"><li><i class="sw c2"></i>form40.py 里的坐标表</li><li><i class="sw c3"></i>其余的数据表和清单</li><li><i class="sw c4"></i>代码</li><li><i class="sw c5"></i>注释和文档串</li></ul>
+<figcaption>三条横条按同一比例画，单位是 token，颜色表示这些 token 是什么。数据指写在代码里的字面量表格和 JSON 清单，一个字面量至少 200 个 token 才算。</figcaption>
+</figure>
+<div class="two">
+<div>
+<p>这次的交付通过了 job 的 7 次整片比较，每一次都和原片逐字节相同。job 之外又用交付的文件夹独立渲染了一遍，结果也相同。</p>
+<p>83 个单元里 82 个缩减了，1 个保持原样，没有单元被恢复。上次有 3 个单元没轮到、1 个被恢复，正式交付还退回到了最初的候选。</p>
+<p>压缩率比上次低 16.0 个百分点，多剩下 373,185 个 token。</p>
+</div>
+<div class="scrollx">
+<table class="t">
+<thead><tr><th></th><th class="num">输入</th><th class="num">上次</th><th class="num">这次</th></tr></thead>
+<tbody>
+<tr><td>token</td><td class="num">2,336,551</td><td class="num">887,397</td><td class="num"><b>1,260,582</b></td></tr>
+<tr><td>比输入少</td><td class="num"></td><td class="num">62.0%</td><td class="num"><b>46.0%</b></td></tr>
+<tr><td>文件</td><td class="num">212</td><td class="num">204</td><td class="num">194</td></tr>
+<tr><td>字节</td><td class="num">5,625,834</td><td class="num">2,133,167</td><td class="num">3,427,516</td></tr>
+<tr><td>整片比较</td><td class="num"></td><td class="num">49 次</td><td class="num">7 次</td></tr>
+<tr><td>job 用时</td><td class="num"></td><td class="num">8 小时 20 分</td><td class="num">10 小时 46 分</td></tr>
+<tr><td>正式交付</td><td class="num"></td><td class="num">退回最初候选</td><td class="num">最后通过的候选</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="why">
+<h2>为什么缩得比上次少</h2>
+<p class="intro">两次的输入、渲染命令、模型和推理强度都一样。差的 373,185 个 token 里，约 80% 是数据表写得没有上次省，约 20% 是代码减得少。两者背后是同一件事：验收从“最多差 2 级”换成“逐位相同”之后，新版给作者的指令保守得多。</p>
+
+<h3 class="part">差在哪些单元</h3>
+<p>差距的三分之二在一个文件上。其余 82 个单元里，75 个这次剩得更多，6 个剩得更少。</p>
+<figure class="sheet">
+<div class="gap"><div class="gapname">finish/45/form40.py<small>一个文件，一个镜头的矢量路径坐标</small></div><div class="gaptrack" style="--zero:11.5%" tabindex="0" data-tip="+255,642 token|finish/45/form40.py|这次的结果减去上次的结果"><i class="gapbar pos" style="--w:1.00000"></i><span class="gapval pos" style="--w:1.00000">+255,642<span class="tag">差距的 69%</span></span></div><div class="gapname">其余 74 个这次剩得更多的单元</div><div class="gaptrack" style="--zero:11.5%" tabindex="0" data-tip="+97,272 token|其余 74 个这次剩得更多的单元|这次的结果减去上次的结果"><i class="gapbar pos" style="--w:0.38050"></i><span class="gapval pos" style="--w:0.38050">+97,272<span class="tag">差距的 26%</span></span></div><div class="gapname">art/letters/emblems<small>字幕徽记的路径表</small></div><div class="gaptrack" style="--zero:11.5%" tabindex="0" data-tip="+39,698 token|art/letters/emblems|这次的结果减去上次的结果"><i class="gapbar pos" style="--w:0.15529"></i><span class="gapval pos" style="--w:0.15529">+39,698<span class="tag">差距的 11%</span></span></div><div class="gapname">新增的 8 个文件<small>7 个来自合并重复段落，1 个是第 1 组的作者新建的</small></div><div class="gaptrack" style="--zero:11.5%" tabindex="0" data-tip="+6,371 token|新增的 8 个文件|这次的结果减去上次的结果"><i class="gapbar pos" style="--w:0.02492"></i><span class="gapval pos" style="--w:0.02492">+6,371<span class="tag">差距的 2%</span></span></div><div class="gapname">6 个这次剩得更少的单元<small>其中 4 个上次没处理或被恢复</small></div><div class="gaptrack" style="--zero:11.5%" tabindex="0" data-tip="−25,798 token|6 个这次剩得更少的单元|这次的结果减去上次的结果"><i class="gapbar neg" style="--w:1.00000"></i><span class="gapval neg">−25,798</span></div></div>
+<figcaption>每一行是这次的结果减去上次的结果，单位是 token。向右是这次多剩下的，向左是这次少的。五行相加是 373,185。</figcaption>
+</figure>
+<div class="two">
+<figure class="sheet scat" style="margin-top:0">
+<svg viewBox="0 0 560 520" role="img" aria-labelledby="sct scd"><title id="sct">83 个单元两次各剩下多少</title><desc id="scd">横轴是上次剩下的比例，纵轴是这次剩下的比例。76 个单元在对角线上方，这次剩得更多。每个单元的数值见页面后面的明细表。</desc><line class="grid" x1="62" x2="536" y1="472.0" y2="472.0"/><line class="grid" x1="62.0" x2="62.0" y1="472" y2="26"/><text class="tick" x="54" y="476.0" text-anchor="end">0%</text><line class="grid" x1="62" x2="536" y1="360.5" y2="360.5"/><line class="grid" x1="180.5" x2="180.5" y1="472" y2="26"/><text class="tick" x="54" y="364.5" text-anchor="end">25%</text><text class="tick" x="180.5" y="490" text-anchor="middle">25%</text><line class="grid" x1="62" x2="536" y1="249.0" y2="249.0"/><line class="grid" x1="299.0" x2="299.0" y1="472" y2="26"/><text class="tick" x="54" y="253.0" text-anchor="end">50%</text><text class="tick" x="299.0" y="490" text-anchor="middle">50%</text><line class="grid" x1="62" x2="536" y1="137.5" y2="137.5"/><line class="grid" x1="417.5" x2="417.5" y1="472" y2="26"/><text class="tick" x="54" y="141.5" text-anchor="end">75%</text><text class="tick" x="417.5" y="490" text-anchor="middle">75%</text><line class="grid" x1="62" x2="536" y1="26.0" y2="26.0"/><line class="grid" x1="536.0" x2="536.0" y1="472" y2="26"/><text class="tick" x="54" y="30.0" text-anchor="end">100%</text><text class="tick" x="536.0" y="490" text-anchor="middle">100%</text><line class="base" x1="62" x2="536" y1="472" y2="472"/><line class="base" x1="62" x2="62" y1="472" y2="26"/><line class="diag" x1="62.0" y1="472.0" x2="536.0" y2="26.0"/><text class="note" x="116.5" y="442.7" transform="rotate(-43.3 116.5 442.7)" text-anchor="middle">两次一样</text><text class="note strong" x="74" y="42">这次剩得多</text><text class="note strong" x="528" y="460" text-anchor="end">这次剩得少</text><text class="axt" x="299.0" y="512" text-anchor="middle">上次剩下的 token 占输入的比例</text><text class="axt" x="16" y="249.0" transform="rotate(-90 16 249.0)" text-anchor="middle">这次剩下的比例</text><circle class="u" cx="206.0" cy="250.6" r="14.8" tabindex="0" data-tip="finish/45|输入 1,327,274 token|上次剩 403,317（30%），这次剩 658,959（50%）"/><circle class="u" cx="253.7" cy="197.1" r="12.6" tabindex="0" data-tip="art/letters/emblems|输入 187,214 token|上次剩 75,702（40%），这次剩 115,400（62%）"/><circle class="u" cx="62.0" cy="472.0" r="12.2" tabindex="0" data-tip="review（资产清单）|输入 132,942 token|上次剩 0（0%），这次剩 1（0%）"/><circle class="u" cx="377.2" cy="137.9" r="11.4" tabindex="0" data-tip="finish（74 个脚本）|输入 65,461 token|上次剩 43,537（67%），这次剩 49,041（75%）"/><circle class="u" cx="276.7" cy="185.0" r="10.6" tabindex="0" data-tip="finish/29|输入 32,940 token|上次剩 14,919（45%），这次剩 21,200（64%）"/><circle class="u" cx="378.2" cy="133.0" r="10.6" tabindex="0" data-tip="art/street|输入 32,061 token|上次剩 21,389（67%），这次剩 24,370（76%）"/><circle class="u" cx="235.0" cy="149.8" r="10.3" tabindex="0" data-tip="finish/38|输入 26,045 token|上次剩 9,504（36%），这次剩 18,815（72%）"/><circle class="u" cx="231.9" cy="147.5" r="10.3" tabindex="0" data-tip="finish/47|输入 24,438 token|上次剩 8,757（36%），这次剩 17,782（73%）"/><circle class="u" cx="143.1" cy="319.1" r="10.2" tabindex="0" data-tip="程序清单|输入 23,187 token|上次剩 3,965（17%），这次剩 7,948（34%）"/><circle class="u" cx="433.5" cy="90.1" r="10.2" tabindex="0" data-tip="art/outside|输入 22,479 token|上次剩 17,620（78%），这次剩 19,247（86%）"/><circle class="u" cx="355.6" cy="137.3" r="10.1" tabindex="0" data-tip="art/dance|输入 21,786 token|上次剩 13,494（62%），这次剩 16,349（75%）"/><circle class="u" cx="536.0" cy="227.2" r="10.1" tabindex="0" data-tip="tools（主程序）|输入 21,410 token|上次剩 26,469（124%），这次剩 11,752（55%）|上次没轮到"/><circle class="u" cx="259.9" cy="208.3" r="10.0" tabindex="0" data-tip="finish/84|输入 19,959 token|上次剩 8,331（42%），这次剩 11,803（59%）"/><circle class="u" cx="231.1" cy="150.7" r="9.9" tabindex="0" data-tip="finish/25|输入 18,666 token|上次剩 6,658（36%），这次剩 13,448（72%）"/><circle class="u" cx="286.6" cy="149.0" r="9.8" tabindex="0" data-tip="finish/69|输入 15,912 token|上次剩 7,541（47%），这次剩 11,525（72%）"/><circle class="u" cx="309.7" cy="188.1" r="9.7" tabindex="0" data-tip="art/heads|输入 15,011 token|上次剩 7,843（52%），这次剩 9,556（64%）"/><circle class="u" cx="361.0" cy="134.9" r="9.7" tabindex="0" data-tip="art/stairs|输入 14,420 token|上次剩 9,095（63%），这次剩 10,898（76%）"/><circle class="u" cx="338.9" cy="170.3" r="9.3" tabindex="0" data-tip="finish/22|输入 10,936 token|上次剩 6,388（58%），这次剩 7,398（68%）"/><circle class="u" cx="356.7" cy="134.7" r="9.2" tabindex="0" data-tip="finish/108|输入 9,295 token|上次剩 5,778（62%），这次剩 7,030（76%）"/><circle class="u" cx="290.1" cy="168.5" r="9.1" tabindex="0" data-tip="finish/20|输入 9,031 token|上次剩 4,346（48%），这次剩 6,146（68%）"/><circle class="u" cx="294.2" cy="184.8" r="9.1" tabindex="0" data-tip="tools/camerawork|输入 8,932 token|上次剩 4,376（49%），这次剩 5,752（64%）"/><circle class="u" cx="335.9" cy="136.9" r="9.1" tabindex="0" data-tip="finish/79|输入 8,926 token|上次剩 5,157（58%），这次剩 6,707（75%）"/><circle class="u" cx="467.9" cy="63.9" r="9.1" tabindex="0" data-tip="tools/skyline|输入 8,753 token|上次剩 7,495（86%），这次剩 8,009（92%）"/><circle class="u" cx="257.5" cy="259.4" r="9.0" tabindex="0" data-tip="art/hall|输入 7,886 token|上次剩 3,253（41%），这次剩 3,759（48%）"/><circle class="u" cx="403.1" cy="114.2" r="8.9" tabindex="0" data-tip="finish/106|输入 7,501 token|上次剩 5,398（72%），这次剩 6,018（80%）"/><circle class="u" cx="407.1" cy="26.0" r="8.8" tabindex="0" data-tip="finish/41|输入 7,090 token|上次剩 5,162（73%），这次剩 7,090（100%）|这次作者的改动被拒收，保持原样"/><circle class="u" cx="409.8" cy="132.1" r="8.8" tabindex="0" data-tip="finish/39|输入 6,989 token|上次剩 5,128（73%），这次剩 5,326（76%）"/><circle class="u" cx="434.9" cy="96.9" r="8.8" tabindex="0" data-tip="finish/4|输入 6,854 token|上次剩 5,392（79%），这次剩 5,765（84%）"/><circle class="u" cx="418.3" cy="120.6" r="8.8" tabindex="0" data-tip="finish/13|输入 6,840 token|上次剩 5,142（75%），这次剩 5,389（79%）"/><circle class="u" cx="296.1" cy="165.3" r="8.8" tabindex="0" data-tip="finish/87|输入 6,697 token|上次剩 3,307（49%），这次剩 4,606（69%）"/><circle class="u" cx="382.6" cy="102.8" r="8.7" tabindex="0" data-tip="finish/28|输入 6,494 token|上次剩 4,392（68%），这次剩 5,376（83%）"/><circle class="u" cx="373.2" cy="138.8" r="8.7" tabindex="0" data-tip="finish/67|输入 6,360 token|上次剩 4,175（66%），这次剩 4,752（75%）"/><circle class="u" cx="386.0" cy="115.1" r="8.7" tabindex="0" data-tip="finish/16|输入 6,299 token|上次剩 4,306（68%），这次剩 5,041（80%）"/><circle class="u" cx="408.7" cy="81.7" r="8.7" tabindex="0" data-tip="finish/18|输入 6,265 token|上次剩 4,582（73%），这次剩 5,482（88%）"/><circle class="u" cx="536.0" cy="306.0" r="8.7" tabindex="0" data-tip="tools/sound|输入 6,253 token|上次剩 6,253（100%），这次剩 2,327（37%）|上次没轮到"/><circle class="u" cx="412.9" cy="88.3" r="8.7" tabindex="0" data-tip="finish/33|输入 6,198 token|上次剩 4,589（74%），这次剩 5,332（86%）"/><circle class="u" cx="331.3" cy="113.8" r="8.7" tabindex="0" data-tip="finish/30|输入 6,045 token|上次剩 3,435（57%），这次剩 4,855（80%）"/><circle class="u" cx="283.8" cy="145.2" r="8.6" tabindex="0" data-tip="finish/63|输入 5,957 token|上次剩 2,787（47%），这次剩 4,365（73%）"/><circle class="u" cx="144.9" cy="388.5" r="8.6" tabindex="0" data-tip="tools/cel|输入 5,864 token|上次剩 1,025（17%），这次剩 1,098（19%）"/><circle class="u" cx="404.0" cy="85.2" r="8.6" tabindex="0" data-tip="finish/118|输入 5,751 token|上次剩 4,149（72%），这次剩 4,988（87%）"/><circle class="u" cx="385.3" cy="65.7" r="8.6" tabindex="0" data-tip="finish/78|输入 5,724 token|上次剩 3,904（68%），这次剩 5,215（91%）"/><circle class="u" cx="290.2" cy="147.4" r="8.5" tabindex="0" data-tip="finish/23|输入 5,263 token|上次剩 2,534（48%），这次剩 3,830（73%）"/><circle class="u" cx="400.1" cy="86.6" r="8.5" tabindex="0" data-tip="finish/26|输入 5,156 token|上次剩 3,678（71%），这次剩 4,456（86%）"/><circle class="u" cx="346.2" cy="86.5" r="8.5" tabindex="0" data-tip="finish/32|输入 5,123 token|上次剩 3,072（60%），这次剩 4,428（86%）"/><circle class="u" cx="435.2" cy="146.7" r="8.5" tabindex="0" data-tip="finish/43|输入 5,051 token|上次剩 3,977（79%），这次剩 3,684（73%）"/><circle class="u" cx="451.9" cy="84.5" r="8.5" tabindex="0" data-tip="finish/93|输入 5,013 token|上次剩 4,124（82%），这次剩 4,355（87%）"/><circle class="u" cx="468.1" cy="79.7" r="8.4" tabindex="0" data-tip="finish/88|输入 4,973 token|上次剩 4,261（86%），这次剩 4,374（88%）"/><circle class="u" cx="438.0" cy="74.4" r="8.4" tabindex="0" data-tip="finish/60|输入 4,960 token|上次剩 3,935（79%），这次剩 4,422（89%）"/><circle class="u" cx="415.2" cy="102.4" r="8.4" tabindex="0" data-tip="finish/14|输入 4,944 token|上次剩 3,684（75%），这次剩 4,097（83%）"/><circle class="u" cx="341.6" cy="160.9" r="8.4" tabindex="0" data-tip="art/opening|输入 4,586 token|上次剩 2,705（59%），这次剩 3,199（70%）"/><circle class="u" cx="400.1" cy="83.9" r="8.3" tabindex="0" data-tip="finish/96|输入 4,574 token|上次剩 3,263（71%），这次剩 3,980（87%）"/><circle class="u" cx="213.3" cy="472.0" r="8.3" tabindex="0" data-tip="tools/figures|输入 4,502 token|上次剩 1,437（32%），这次剩 0（0%）"/><circle class="u" cx="436.3" cy="72.7" r="8.3" tabindex="0" data-tip="finish/82|输入 4,384 token|上次剩 3,462（79%），这次剩 3,925（90%）"/><circle class="u" cx="420.2" cy="84.2" r="8.3" tabindex="0" data-tip="finish/83|输入 4,197 token|上次剩 3,172（76%），这次剩 3,649（87%）"/><circle class="u" cx="306.1" cy="84.2" r="8.2" tabindex="0" data-tip="finish/89|输入 4,100 token|上次剩 2,111（51%），这次剩 3,565（87%）"/><circle class="u" cx="433.1" cy="92.1" r="8.2" tabindex="0" data-tip="finish/15|输入 4,068 token|上次剩 3,185（78%），这次剩 3,465（85%）"/><circle class="u" cx="315.5" cy="140.8" r="8.2" tabindex="0" data-tip="tools/headink|输入 3,857 token|上次剩 2,063（53%），这次剩 2,864（74%）"/><circle class="u" cx="476.6" cy="72.0" r="8.1" tabindex="0" data-tip="finish/101|输入 3,832 token|上次剩 3,352（87%），这次剩 3,437（90%）"/><circle class="u" cx="350.9" cy="72.0" r="8.1" tabindex="0" data-tip="finish/90|输入 3,816 token|上次剩 2,326（61%），这次剩 3,422（90%）"/><circle class="u" cx="396.0" cy="83.5" r="8.1" tabindex="0" data-tip="finish/59|输入 3,796 token|上次剩 2,675（70%），这次剩 3,307（87%）"/><circle class="u" cx="414.6" cy="107.8" r="8.1" tabindex="0" data-tip="finish/61|输入 3,580 token|上次剩 2,663（74%），这次剩 2,923（82%）"/><circle class="u" cx="445.4" cy="74.1" r="8.1" tabindex="0" data-tip="finish/86|输入 3,567 token|上次剩 2,885（81%），这次剩 3,182（89%）"/><circle class="u" cx="536.0" cy="470.6" r="8.0" tabindex="0" data-tip="tools/typeart|输入 3,486 token|上次剩 4,496（129%），这次剩 11（0%）|上次没轮到"/><circle class="u" cx="443.4" cy="89.8" r="8.0" tabindex="0" data-tip="finish/10|输入 3,405 token|上次剩 2,740（80%），这次剩 2,918（86%）"/><circle class="u" cx="422.0" cy="119.5" r="7.9" tabindex="0" data-tip="finish/81|输入 3,006 token|上次剩 2,283（76%），这次剩 2,376（79%）"/><circle class="u" cx="276.6" cy="219.9" r="7.9" tabindex="0" data-tip="finish/62|输入 2,979 token|上次剩 1,349（45%），这次剩 1,684（57%）"/><circle class="u" cx="256.6" cy="212.2" r="7.8" tabindex="0" data-tip="tools/dancers|输入 2,942 token|上次剩 1,208（41%），这次剩 1,714（58%）"/><circle class="u" cx="410.4" cy="125.5" r="7.8" tabindex="0" data-tip="finish/92|输入 2,834 token|上次剩 2,083（74%），这次剩 2,202（78%）"/><circle class="u" cx="396.6" cy="141.8" r="7.8" tabindex="0" data-tip="finish/91|输入 2,819 token|上次剩 1,990（71%），这次剩 2,087（74%）"/><circle class="u" cx="536.0" cy="176.8" r="7.8" tabindex="0" data-tip="finish/56|输入 2,781 token|上次剩 2,781（100%），这次剩 1,841（66%）|上次改写后被恢复"/><circle class="u" cx="260.0" cy="261.3" r="7.7" tabindex="0" data-tip="finish/125|输入 2,631 token|上次剩 1,099（42%），这次剩 1,243（47%）"/><circle class="u" cx="427.2" cy="70.4" r="7.6" tabindex="0" data-tip="finish/121|输入 2,423 token|上次剩 1,867（77%），这次剩 2,182（90%）"/><circle class="u" cx="373.8" cy="152.8" r="7.6" tabindex="0" data-tip="finish/119|输入 2,367 token|上次剩 1,557（66%），这次剩 1,694（72%）"/><circle class="u" cx="297.7" cy="209.3" r="7.6" tabindex="0" data-tip="finish/110|输入 2,287 token|上次剩 1,137（50%），这次剩 1,347（59%）"/><circle class="u" cx="464.2" cy="68.2" r="7.5" tabindex="0" data-tip="finish/107|输入 2,250 token|上次剩 1,909（85%），这次剩 2,037（91%）"/><circle class="u" cx="316.3" cy="82.0" r="7.5" tabindex="0" data-tip="finish/71|输入 2,239 token|上次剩 1,201（54%），这次剩 1,958（87%）"/><circle class="u" cx="357.6" cy="160.0" r="7.5" tabindex="0" data-tip="finish/11|输入 2,227 token|上次剩 1,389（62%），这次剩 1,558（70%）"/><circle class="u" cx="312.0" cy="224.0" r="7.5" tabindex="0" data-tip="finish/132|输入 2,093 token|上次剩 1,104（53%），这次剩 1,164（56%）"/><circle class="u" cx="297.7" cy="123.1" r="7.5" tabindex="0" data-tip="finish/135|输入 2,077 token|上次剩 1,033（50%），这次剩 1,625（78%）"/><circle class="u" cx="463.5" cy="77.2" r="7.4" tabindex="0" data-tip="finish/2|输入 2,013 token|上次剩 1,705（85%），这次剩 1,782（89%）"/><circle class="u" cx="338.3" cy="161.1" r="7.4" tabindex="0" data-tip="finish/0|输入 2,000 token|上次剩 1,166（58%），这次剩 1,394（70%）"/><circle class="u" cx="297.9" cy="168.0" r="6.9" tabindex="0" data-tip="art/letters|输入 1,272 token|上次剩 633（50%），这次剩 867（68%）"/><circle class="u" cx="187.0" cy="354.3" r="4.6" tabindex="0" data-tip="交付清单|输入 163 token|上次剩 43（26%），这次剩 43（26%）"/><line class="lead" x1="217.9" y1="259.5" x2="248.0" y2="276.6"/><text class="note" x="252.0" y="280.6" text-anchor="start">finish/45/form40.py</text><text class="note" x="234.1" y="201.1" text-anchor="end">art/letters/emblems</text><text class="note" x="518.9" y="231.2" text-anchor="end">tools（主程序），上次没轮到</text></svg>
+<figcaption>一个点是一个单元，点越大输入越大。对角线上方的 76 个单元这次剩得更多。把指针移到点上可以看到是哪个单元。</figcaption>
+</figure>
+<div>
+<p>差距不只在大文件上。按每个单元剩下的比例看，居中的单元上次剩 66%，这次剩 75%。83 个单元里 76 个都朝同一个方向偏，这不像是单次运行的偶然。</p>
+<p>反方向的 6 个单元里，4 个是上次没处理好的：主渲染程序所在的 <code>tools</code> 等 3 个单元上次没轮到，<code>finish/56</code> 上次改写后成片差 126 级、被恢复。这次它们都缩减了，合计比上次少 25,798 个 token。</p>
+</div>
+</div>
+
+<h3 class="part">差的是什么</h3>
+<p>把每个文件的 token 分成数据、代码、注释三类，再看两次各剩下多少。</p>
+<figure class="sheet">
+<ul class="legend keys"><li><i class="k sq" style="background:var(--prev)"></i>上次</li><li><i class="k sq a1"></i>这次</li></ul>
+<div class="pairs"><div class="pairname">数据表和清单<small>字面量的坐标、路径和 JSON</small></div><div class="pairbars"><div class="pb"><i class="prv" style="--w:0.6384"></i><span><em>上次</em> <b>剩 29%</b></span></div><div class="pb"><i class="cur" style="--w:1.0000"></i><span><em>这次</em> <b>剩 45%</b></span></div></div><div class="pairname">代码<small>去掉数据、注释和文档串之后</small></div><div class="pairbars"><div class="pb"><i class="prv" style="--w:0.8221"></i><span><em>上次</em> <b>剩 75%</b></span></div><div class="pb"><i class="cur" style="--w:1.0000"></i><span><em>这次</em> <b>剩 92%</b></span></div></div><div class="pairname">注释和文档串</div><div class="pairbars"><div class="pb"><i class="prv" style="--w:1.0000"></i><span><em>上次</em> <b>剩 32%</b></span></div><div class="pb"><i class="cur" style="--w:0.8317"></i><span><em>这次</em> <b>剩 27%</b></span></div></div></div>
+<figcaption>条的长度是剩下的 token 占输入里同一类的比例。</figcaption>
+<details>
+<summary>三类 token 的数值</summary>
+<div class="scrollx"><table class="t wide">
+<thead><tr><th>类别</th><th class="num">输入</th><th class="num">上次</th><th class="num">比输入</th><th class="num">这次</th><th class="num">比输入</th><th class="num">这次 − 上次</th></tr></thead>
+<tbody><tr><td><i class="sw c2"></i>form40.py 里的坐标表</td><td class="num">1,325,136</td><td class="num">400,808</td><td class="num">−70%</td><td class="num">656,775</td><td class="num">−50%</td><td class="num">+255,967</td></tr><tr><td><i class="sw c3"></i>其余的数据表和清单</td><td class="num">517,983</td><td class="num">126,755</td><td class="num">−76%</td><td class="num">169,609</td><td class="num">−67%</td><td class="num">+42,854</td></tr><tr><td><i class="sw c4"></i>代码</td><td class="num">465,073</td><td class="num">350,718</td><td class="num">−25%</td><td class="num">426,616</td><td class="num">−8%</td><td class="num">+75,898</td></tr><tr><td><i class="sw c5"></i>注释和文档串</td><td class="num">28,359</td><td class="num">9,116</td><td class="num">−68%</td><td class="num">7,582</td><td class="num">−73%</td><td class="num">−1,534</td></tr></tbody>
+<tfoot><tr><td>合计</td><td class="num">2,336,551</td><td class="num">887,397</td><td class="num">−62%</td><td class="num">1,260,582</td><td class="num">−46%</td><td class="num">+373,185</td></tr></tfoot>
+</table></div>
+</details>
+</figure>
+<p style="margin-top:18px">数据占输入的 79%，所以总的压缩率主要看数据表怎么写。代码这一类上次少了 25%，这次只少了 8%。</p>
+
+<h3 class="part">同一张坐标表的三种写法</h3>
+<p><code>scenes/v101/finish/45/form40.py</code> 把一个镜头的矢量路径直接写在代码里，约 31.8 万个点。两次的作者都保留了全部的点，没有损失，只是写法不同。</p>
+<figure class="sheet">
+<div class="enc">
+<div class="who" style="font-weight:400;color:var(--ink2);font-size:13px">版本</div><div style="color:var(--ink2);font-size:13px">一条路径的开头</div><div style="color:var(--ink2);font-size:13px">每个点用几个 token</div>
+<div class="who">原版<small>1,327,274 token</small></div><pre>[[[[454,114],[432,118],[412,128],[405,135],[398,149],[396,180],…</pre><div class="dens"><i class="c2" style="--w:1.0000"></i><span>4.17</span></div><div class="who">上次<small>403,317 token</small></div><pre>428147hrjnmooolplnnqeujokqmqisknonopmommlolqookrnqmolmmoomoqmommkq…</pre><div class="dens"><i class="prv" style="--w:0.2867"></i><span>1.19</span></div><div class="who">这次<small>658,959 token</small></div><pre>428147422151418151417152418153416155414155414158405165401166398169…</pre><div class="dens"><i class="cur" style="--w:0.4801"></i><span>2.00</span></div>
+</div>
+<figcaption>原版每个点写成 <code>[x,y]</code>。上次的作者把路径的第一个点写成 6 位数字，之后的点写成相对上一个点的两个字母。这次的作者把每个点都写成 6 位数字。计数器把 3 位数字算作 1 个 token，所以这次每个点正好 2 个；两个字母常常只算 1 个。</figcaption>
+</figure>
+<p style="margin-top:18px">两种写法解出来的坐标完全一样，逐位相同的验收都能通过。这次的作者在收尾说明里写的是“保留原始坐标与计算顺序”，上次的是“以相对坐标简化矢量路径”。这一个选择就是 255,642 个 token，占差距的 69%。</p>
+
+<h3 class="part">作者被告知了什么</h3>
+<p>作者是同一个模型、同样的推理强度，拿到的任务说明不一样。上次的验收允许每个采样差 2 级，这次要求逐位相同，新版为这种验收写了一套保守得多的说明。</p>
+<div class="quotes">
+<div class="qh"></div><div class="qh">上次（最多差 2 级），提示词 5,656 个字符</div><div class="qh">这次（逐位相同），提示词 14,085 个字符</div>
+<div class="ql">任务</div>
+<div class="qo"><span class="zh">把你的单元在原地改小，可以简化和合并。</span><q>Make your unit smaller in place. … For implement, simplify and merge within the rule below.</q></div>
+<div class="qn"><span class="zh">不写新的实现，只在现有代码上删减。</span><q>You write no new implementation: you reduce the code that is here, in place.</q></div>
+<div class="ql">能改什么</div>
+<div class="qo"><span class="zh">可以重写计算、合并相似的代码，结果在上限之内就行。</span><q>You may rewrite computations and merge similar code even when their results differ within this bound.</q></div>
+<div class="qn"><span class="zh">数学上相等的改写在这里也不算相等。只有三种改动是安全的，改变计算方式的都不安全。</span><q>A rewrite that is equal in mathematics is not equal here. … Removing code that never runs, a parameter whose every caller passes one value or the second copy of a function inside your unit is safe. Changing how a value is computed is not, however small the change looks.</q></div>
+<div class="ql">体积目标</div>
+<div class="qo"><span class="zh">没有提。合同里同样写着 50% 的参考目标。</span></div>
+<div class="qn"><span class="zh">明说没有必须达到的大小。</span><q>The contract's size target is advisory and for the whole candidate: there is no size you have to reach, and no reduction is wanted that changes the product.</q></div>
+<div class="ql">自测</div>
+<div class="qo"><span class="zh">改动前后各渲一遍，用比较工具按 2 级的上限比。</span></div>
+<div class="qn"><span class="zh">改动前后各渲一遍，逐字节比较；一次只渲一遍。</span></div>
+</div>
+<p style="margin-top:18px">同一个单元 <code>finish/38</code> 的两份收尾说明能看出差别。上次：“复用原始矢量线稿计算轮廓，删除重复数据和不可见笔画”，缩减 63.5%。这次只报告了删减和逐字节比对的结果，缩减 25.3%。上次的 80 份说明里有 15 份提到“复用”已有的数据或计算，这次的 83 份里没有。</p>
+<p>上次虽然允许差 2 级，候选 132 渲出的成片其实也和原片逐字节相同。也就是说，上次那些更大胆的改写大多并没有改变结果。新版的说明把它们一并排除了，换来的是这次没有一个合并候选失败。</p>
+
+<h3 class="part">作者做了多少</h3>
+<p>每个作者会话的工作量大约是上次的一半。80 个两次都有作者的单元里，78 个这次用时更短。</p>
+<figure class="sheet">
+<ul class="legend keys"><li><i class="k sq" style="background:var(--prev)"></i>上次</li><li><i class="k sq a1"></i>这次</li></ul>
+<div class="pairs"><div class="pairname">一个作者会话的时长</div><div class="pairbars"><div class="pb"><i class="prv" style="--w:1.0000"></i><span><em>上次</em> <b>9.0 分</b></span></div><div class="pb"><i class="cur" style="--w:0.4951"></i><span><em>这次</em> <b>4.5 分</b></span></div></div><div class="pairname">写出的 token<small>回答和命令</small></div><div class="pairbars"><div class="pb"><i class="prv" style="--w:1.0000"></i><span><em>上次</em> <b>15,231</b></span></div><div class="pb"><i class="cur" style="--w:0.5705"></i><span><em>这次</em> <b>8,690</b></span></div></div><div class="pairname">其中用于推理的</div><div class="pairbars"><div class="pb"><i class="prv" style="--w:1.0000"></i><span><em>上次</em> <b>5,908</b></span></div><div class="pb"><i class="cur" style="--w:0.5399"></i><span><em>这次</em> <b>3,190</b></span></div></div><div class="pairname">运行的命令<small>读文件、改文件、自测</small></div><div class="pairbars"><div class="pb"><i class="prv" style="--w:1.0000"></i><span><em>上次</em> <b>27</b> 条</span></div><div class="pb"><i class="cur" style="--w:0.8148"></i><span><em>这次</em> <b>22</b> 条</span></div></div><div class="pairname">整个会话处理的 token<small>每一轮的输入累加</small></div><div class="pairbars"><div class="pb"><i class="prv" style="--w:1.0000"></i><span><em>上次</em> <b>3.9M</b></span></div><div class="pb"><i class="cur" style="--w:0.3520"></i><span><em>这次</em> <b>1.4M</b></span></div></div></div>
+<figcaption>每一项都是各单元作者会话的中位数。上次 80 个会话，这次 83 个，不含合并重复段落的 7 个。</figcaption>
+</figure>
+
+<h3 class="part">小结</h3>
+<dl class="defs">
+<div><dt>数据写得不够省</dt><dd><p>差距的约 80%。同样的数据，这次的作者选了更规整但更费 token 的写法。其中 <code>form40.py</code> 一张表占 69%。</p></dd></div>
+<div><dt>代码减得少</dt><dd><p>差距的约 20%。逐位相同的说明只把三种改动列为安全，作者基本只做了这三种，会话的工作量减半。</p></dd></div>
+<div><dt>换来了什么</dt><dd><p>这次 7 次整片比较全部通过，没有单元被恢复；上次 49 次比较里有 7 次不通过，逐个排查用了 4 小时 20 分。</p></dd></div>
+<div><dt>不是原因的</dt><dd><p>模型、推理强度、输入、渲染命令和 50% 的参考目标两次都一样。作者从 8 个同时写变成 1 个只影响用时，不影响大小。</p></dd></div>
+<div><dt>想缩得更多</dt><dd><p>可以试两件事。一是在逐位相同的说明里点明：整数数据的无损改写不算改变计算。二是像处理另外 106 个数据文件那样，把这张坐标表也移到源码之外，让压缩率只反映代码。</p></dd></div>
+</dl>
+</section>
+
+<section id="trajectory">
+<h2>这次运行的轨迹</h2>
+<p class="intro">job 先渲两遍原片冻结基准，再合并几个单元之间重复的段落，然后把 83 个单元分成 5 组交给作者。每组写完合并成一个候选，渲染整片和原片比。</p>
+<figure class="sheet">
+<ul class="legend keys">
+<li><i class="k line"></i>已通过的候选有多少 token</li>
+<li><i class="k band"></i>一组作者</li>
+<li><i class="k sq a1"></i>作者会话</li>
+<li><i class="k wt"></i>比较：等节点和准备</li>
+<li><i class="k sq ok"></i>比较：渲染，结果相同</li>
+<li><i class="k ot"></i>其他步骤：等探路批次、冻结、执行覆盖</li>
+</ul>
+<div class="scrollx"><div class="chart" id="chart" tabindex="0" aria-label="轨迹图。按左右方向键逐次查看 7 次比较。"><svg id="traj" viewBox="0 0 1080 520" role="img" aria-labelledby="trajt trajd"><title id="trajt">已通过候选的 token 数、作者会话和 7 次全片比较，按 job 开始后的时间排列</title><desc id="trajd">已通过候选的大小从输入的 2,336,551 降到 1,260,582；虚线是上次的结果 887,397。每次比较的数值见图下的表。</desc><rect class="band" x="131.4" y="30" width="36.5" height="416"/><text class="bandlab" x="149.7" y="23" text-anchor="middle">重复段落</text><rect class="band" x="174.2" y="30" width="136.5" height="416"/><text class="bandlab" x="242.5" y="23" text-anchor="middle">第 1 组</text><rect class="band" x="332.4" y="30" width="122.1" height="416"/><text class="bandlab" x="393.5" y="23" text-anchor="middle">第 2 组</text><rect class="band" x="469.8" y="30" width="121.4" height="416"/><text class="bandlab" x="530.5" y="23" text-anchor="middle">第 3 组</text><rect class="band" x="648.3" y="30" width="33.0" height="416"/><text class="bandlab" x="664.8" y="23" text-anchor="middle">第 4 组</text><rect class="band" x="723.2" y="30" width="116.2" height="416"/><text class="bandlab" x="781.3" y="23" text-anchor="middle">第 5 组</text><line class="base" x1="74" x2="896" y1="300.0" y2="300.0"/><text class="tick" x="66" y="304.0" text-anchor="end">0</text><line class="grid" x1="74" x2="896" y1="248.8" y2="248.8"/><text class="tick" x="66" y="252.8" text-anchor="end">500K</text><line class="grid" x1="74" x2="896" y1="197.5" y2="197.5"/><text class="tick" x="66" y="201.5" text-anchor="end">1M</text><line class="grid" x1="74" x2="896" y1="146.2" y2="146.2"/><text class="tick" x="66" y="150.2" text-anchor="end">1.5M</text><line class="grid" x1="74" x2="896" y1="95.0" y2="95.0"/><text class="tick" x="66" y="99.0" text-anchor="end">2M</text><text class="axt" x="66" y="23" text-anchor="end">token</text><path class="wash" d="M74.0,60.5 H118.1 V62.4 H174.1 V63.3 H332.4 V90.8 H469.8 V162.7 H648.3 V164.8 H723.2 V166.2 H877.6 V170.8 H878.0 V300.0 H74.0 Z"/><path class="line" d="M74.0,60.5 H118.1 V62.4 H174.1 V63.3 H332.4 V90.8 H469.8 V162.7 H648.3 V164.8 H723.2 V166.2 H877.6 V170.8 H878.0"/><line class="ref" x1="74" x2="878.0" y1="209.0" y2="209.0"/><text class="note strong" x="82.0" y="48.5">输入 2,336,551</text><text class="note" x="340.4" y="81.8">第 1 组通过，−268,238</text><text class="note" x="477.8" y="123.7">第 2 组通过，−701,734</text><text class="note" x="477.8" y="140.7">其中 finish/45 一个单元 −668,315</text><circle class="ring" cx="878.0" cy="170.8" r="7.5"/><circle class="dot" cx="878.0" cy="170.8" r="5.5"/><text class="note strong" x="892.0" y="168.8">这次交付的</text><text class="note" x="892.0" y="185.8">候选 96：1,260,582</text><text class="note strong" x="892.0" y="210.0">上次的结果</text><text class="note" x="892.0" y="227.0">候选 132：887,397</text><rect class="au implement" x="133.0" y="330" width="4.8" height="12" rx="2"/><rect class="au implement" x="138.9" y="330" width="1.8" height="12" rx="2"/><rect class="au implement" x="142.0" y="330" width="2.3" height="12" rx="2"/><rect class="au implement" x="145.4" y="330" width="6.0" height="12" rx="2"/><rect class="au implement" x="152.6" y="330" width="2.7" height="12" rx="2"/><rect class="au implement" x="156.5" y="330" width="3.3" height="12" rx="2"/><rect class="au implement" x="161.1" y="330" width="3.0" height="12" rx="2"/><rect class="au implement" x="178.4" y="330" width="1.6" height="12" rx="2"/><rect class="au implement" x="181.1" y="330" width="1.6" height="12" rx="2"/><rect class="au implement" x="182.9" y="330" width="2.5" height="12" rx="2"/><rect class="au implement" x="186.6" y="330" width="6.6" height="12" rx="2"/><rect class="au implement" x="194.4" y="330" width="3.6" height="12" rx="2"/><rect class="au implement" x="199.3" y="330" width="14.6" height="12" rx="2"/><rect class="au implement" x="215.1" y="330" width="2.7" height="12" rx="2"/><rect class="au implement" x="218.9" y="330" width="5.3" height="12" rx="2"/><rect class="au implement" x="225.5" y="330" width="4.0" height="12" rx="2"/><rect class="au implement" x="230.7" y="330" width="7.3" height="12" rx="2"/><rect class="au implement" x="239.1" y="330" width="5.4" height="12" rx="2"/><rect class="au implement" x="245.7" y="330" width="5.2" height="12" rx="2"/><rect class="au implement" x="252.2" y="330" width="10.5" height="12" rx="2"/><rect class="au implement" x="264.0" y="330" width="7.4" height="12" rx="2"/><rect class="au implement" x="272.5" y="330" width="3.8" height="12" rx="2"/><rect class="au implement" x="277.6" y="330" width="6.9" height="12" rx="2"/><rect class="au implement" x="285.7" y="330" width="3.9" height="12" rx="2"/><rect class="au implement" x="290.8" y="330" width="2.4" height="12" rx="2"/><rect class="au implement" x="294.4" y="330" width="5.2" height="12" rx="2"/><rect class="au implement" x="300.8" y="330" width="2.1" height="12" rx="2"/><rect class="au implement" x="336.6" y="330" width="3.7" height="12" rx="2"/><rect class="au implement" x="341.6" y="330" width="4.3" height="12" rx="2"/><rect class="au implement" x="347.1" y="330" width="2.9" height="12" rx="2"/><rect class="au implement" x="351.2" y="330" width="2.6" height="12" rx="2"/><rect class="au implement" x="355.1" y="330" width="5.2" height="12" rx="2"/><rect class="au implement" x="361.5" y="330" width="2.2" height="12" rx="2"/><rect class="au implement" x="364.9" y="330" width="5.1" height="12" rx="2"/><rect class="au implement" x="371.2" y="330" width="3.2" height="12" rx="2"/><rect class="au implement" x="375.6" y="330" width="2.9" height="12" rx="2"/><rect class="au implement" x="379.8" y="330" width="5.3" height="12" rx="2"/><rect class="au implement" x="386.3" y="330" width="4.4" height="12" rx="2"/><rect class="au implement" x="391.8" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="397.5" y="330" width="3.6" height="12" rx="2"/><rect class="au implement" x="402.3" y="330" width="3.7" height="12" rx="2"/><rect class="au implement" x="407.2" y="330" width="8.2" height="12" rx="2"/><rect class="au implement" x="416.6" y="330" width="4.0" height="12" rx="2"/><rect class="au implement" x="421.8" y="330" width="6.7" height="12" rx="2"/><rect class="au implement" x="429.7" y="330" width="5.2" height="12" rx="2"/><rect class="au implement" x="436.1" y="330" width="5.2" height="12" rx="2"/><rect class="au implement" x="442.5" y="330" width="4.6" height="12" rx="2"/><rect class="au implement" x="474.0" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="479.7" y="330" width="3.2" height="12" rx="2"/><rect class="au implement" x="484.1" y="330" width="2.5" height="12" rx="2"/><rect class="au implement" x="487.9" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="493.6" y="330" width="2.9" height="12" rx="2"/><rect class="au implement" x="497.7" y="330" width="3.5" height="12" rx="2"/><rect class="au implement" x="502.4" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="508.1" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="513.8" y="330" width="2.4" height="12" rx="2"/><rect class="au implement" x="517.5" y="330" width="3.8" height="12" rx="2"/><rect class="au implement" x="522.5" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="528.3" y="330" width="5.5" height="12" rx="2"/><rect class="au implement" x="535.0" y="330" width="4.7" height="12" rx="2"/><rect class="au implement" x="540.9" y="330" width="3.6" height="12" rx="2"/><rect class="au implement" x="545.7" y="330" width="2.4" height="12" rx="2"/><rect class="au implement" x="549.3" y="330" width="2.7" height="12" rx="2"/><rect class="au implement" x="553.2" y="330" width="4.8" height="12" rx="2"/><rect class="au implement" x="559.2" y="330" width="3.8" height="12" rx="2"/><rect class="au implement" x="564.2" y="330" width="5.9" height="12" rx="2"/><rect class="au implement" x="571.4" y="330" width="13.4" height="12" rx="2"/><rect class="au implement" x="649.7" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="655.3" y="330" width="1.6" height="12" rx="2"/><rect class="au implement" x="657.5" y="330" width="12.0" height="12" rx="2"/><rect class="au implement" x="670.8" y="330" width="4.5" height="12" rx="2"/><rect class="au implement" x="676.5" y="330" width="2.1" height="12" rx="2"/><rect class="au implement" x="727.3" y="330" width="2.9" height="12" rx="2"/><rect class="au implement" x="731.5" y="330" width="2.6" height="12" rx="2"/><rect class="au implement" x="735.3" y="330" width="2.3" height="12" rx="2"/><rect class="au implement" x="738.8" y="330" width="4.0" height="12" rx="2"/><rect class="au implement" x="744.0" y="330" width="1.6" height="12" rx="2"/><rect class="au implement" x="746.6" y="330" width="2.7" height="12" rx="2"/><rect class="au implement" x="750.9" y="330" width="4.8" height="12" rx="2"/><rect class="au implement" x="756.9" y="330" width="4.8" height="12" rx="2"/><rect class="au implement" x="762.9" y="330" width="3.8" height="12" rx="2"/><rect class="au implement" x="767.9" y="330" width="4.4" height="12" rx="2"/><rect class="au implement" x="773.6" y="330" width="6.4" height="12" rx="2"/><rect class="au implement" x="781.1" y="330" width="3.8" height="12" rx="2"/><rect class="au implement" x="786.2" y="330" width="6.7" height="12" rx="2"/><rect class="au implement" x="794.2" y="330" width="3.9" height="12" rx="2"/><rect class="au implement" x="799.3" y="330" width="5.7" height="12" rx="2"/><rect class="au implement" x="806.2" y="330" width="6.0" height="12" rx="2"/><rect class="au implement" x="813.5" y="330" width="6.3" height="12" rx="2"/><rect class="au implement" x="821.0" y="330" width="12.5" height="12" rx="2"/><text class="rowlab" x="66" y="335" text-anchor="end">作者会话</text><text class="rowsub" x="66" y="349" text-anchor="end">一次 1 个</text><rect class="cmp wait" x="110.5" y="368" width="1.6" height="12" rx="2"/><rect class="cmp ok" x="113.6" y="368" width="3.5" height="12" rx="2"/><text class="tick dim" x="114.3" y="363" text-anchor="middle">1</text><rect class="cmp ok" x="169.6" y="368" width="3.5" height="12" rx="2"/><text class="tick dim" x="171.0" y="363" text-anchor="middle">2</text><rect class="cmp wait" x="310.7" y="368" width="15.4" height="12" rx="2"/><rect class="cmp ok" x="327.7" y="368" width="3.7" height="12" rx="2"/><text class="tick dim" x="321.6" y="363" text-anchor="middle">3</text><rect class="cmp wait" x="454.5" y="368" width="9.4" height="12" rx="2"/><rect class="cmp ok" x="465.4" y="368" width="3.4" height="12" rx="2"/><text class="tick dim" x="462.2" y="363" text-anchor="middle">4</text><rect class="cmp wait" x="591.2" y="368" width="51.2" height="12" rx="2"/><rect class="cmp ok" x="643.9" y="368" width="3.4" height="12" rx="2"/><text class="tick dim" x="619.8" y="363" text-anchor="middle">5</text><rect class="cmp wait" x="681.4" y="368" width="35.9" height="12" rx="2"/><rect class="cmp ok" x="718.8" y="368" width="3.4" height="12" rx="2"/><text class="tick dim" x="702.3" y="363" text-anchor="middle">6</text><rect class="cmp wait" x="839.5" y="368" width="32.3" height="12" rx="2"/><rect class="cmp ok" x="873.2" y="368" width="3.3" height="12" rx="2"/><text class="tick dim" x="858.5" y="363" text-anchor="middle">7</text><text class="rowlab" x="66" y="378" text-anchor="end">全片比较</text><rect class="cmp other" x="74.0" y="406" width="7.0" height="12" rx="2"/><rect class="cmp other" x="82.2" y="406" width="26.9" height="12" rx="2"/><rect class="cmp other" x="118.1" y="406" width="12.3" height="12" rx="2"/><text class="rowlab" x="66" y="416" text-anchor="end">其他步骤</text><line class="base" x1="74" x2="896" y1="446" y2="446"/><line class="base" x1="74.0" x2="74.0" y1="446" y2="451"/><text class="tick" x="74.0" y="466" text-anchor="middle">0 小时</text><text class="tick dim" x="74.0" y="482" text-anchor="middle">09:42</text><line class="base" x1="148.7" x2="148.7" y1="446" y2="451"/><text class="tick" x="148.7" y="466" text-anchor="middle">1 小时</text><text class="tick dim" x="148.7" y="482" text-anchor="middle">10:42</text><line class="base" x1="223.5" x2="223.5" y1="446" y2="451"/><text class="tick" x="223.5" y="466" text-anchor="middle">2 小时</text><text class="tick dim" x="223.5" y="482" text-anchor="middle">11:42</text><line class="base" x1="298.2" x2="298.2" y1="446" y2="451"/><text class="tick" x="298.2" y="466" text-anchor="middle">3 小时</text><text class="tick dim" x="298.2" y="482" text-anchor="middle">12:42</text><line class="base" x1="372.9" x2="372.9" y1="446" y2="451"/><text class="tick" x="372.9" y="466" text-anchor="middle">4 小时</text><text class="tick dim" x="372.9" y="482" text-anchor="middle">13:42</text><line class="base" x1="447.6" x2="447.6" y1="446" y2="451"/><text class="tick" x="447.6" y="466" text-anchor="middle">5 小时</text><text class="tick dim" x="447.6" y="482" text-anchor="middle">14:42</text><line class="base" x1="522.4" x2="522.4" y1="446" y2="451"/><text class="tick" x="522.4" y="466" text-anchor="middle">6 小时</text><text class="tick dim" x="522.4" y="482" text-anchor="middle">15:42</text><line class="base" x1="597.1" x2="597.1" y1="446" y2="451"/><text class="tick" x="597.1" y="466" text-anchor="middle">7 小时</text><text class="tick dim" x="597.1" y="482" text-anchor="middle">16:42</text><line class="base" x1="671.8" x2="671.8" y1="446" y2="451"/><text class="tick" x="671.8" y="466" text-anchor="middle">8 小时</text><text class="tick dim" x="671.8" y="482" text-anchor="middle">17:42</text><line class="base" x1="746.5" x2="746.5" y1="446" y2="451"/><text class="tick" x="746.5" y="466" text-anchor="middle">9 小时</text><text class="tick dim" x="746.5" y="482" text-anchor="middle">18:42</text><line class="base" x1="821.3" x2="821.3" y1="446" y2="451"/><text class="tick" x="821.3" y="466" text-anchor="middle">10 小时</text><text class="tick dim" x="821.3" y="482" text-anchor="middle">19:42</text><line class="base" x1="896.0" x2="896.0" y1="446" y2="451"/><text class="tick" x="896.0" y="466" text-anchor="middle">11 小时</text><text class="tick dim" x="896.0" y="482" text-anchor="middle">20:42</text><line id="xh" class="xh" x1="0" x2="0" y1="30" y2="446" visibility="hidden"/><circle id="xd" class="dot" cx="0" cy="0" r="4.5" visibility="hidden"/></svg></div></div>
+<figcaption>横轴是 job 开始后的时间，下面一行是当地时间（PST）。虚线是上次的结果。把指针移到图上，或者聚焦后按左右方向键，可以读出那一刻的状态。<span class="swipehint">窄屏上这张图可以左右滑动。</span></figcaption>
+<details>
+<summary>7 次比较的表</summary>
+<div class="scrollx"><table class="t wide">
+<thead><tr><th class="num">次序</th><th class="num">开始</th><th>比较的候选</th><th>结果</th><th class="num">全程</th><th class="num">其中渲染</th><th class="num">候选的 token</th></tr></thead>
+<tbody><tr><td class="num">1</td><td class="num">0:29</td><td>第一个候选：只留渲染读到的 194 个文件</td><td><span class="st ok">相同</span></td><td class="num">6 分</td><td class="num">215 秒</td><td class="num">2,317,781</td></tr><tr><td class="num">2</td><td class="num">1:15</td><td>7 组重复段落合并之后</td><td><span class="st ok">相同</span></td><td class="num">5 分</td><td class="num">219 秒</td><td class="num">2,309,617</td></tr><tr><td class="num">3</td><td class="num">3:10</td><td>第 1 组 20 个单元的合并候选</td><td><span class="st ok">相同</span></td><td class="num">17 分</td><td class="num">228 秒</td><td class="num">2,041,379</td></tr><tr><td class="num">4</td><td class="num">5:06</td><td>第 2 组 20 个单元的合并候选</td><td><span class="st ok">相同</span></td><td class="num">12 分</td><td class="num">211 秒</td><td class="num">1,339,645</td></tr><tr><td class="num">5</td><td class="num">6:55</td><td>第 3 组 20 个单元的合并候选</td><td><span class="st ok">相同</span></td><td class="num">46 分</td><td class="num">213 秒</td><td class="num">1,319,047</td></tr><tr><td class="num">6</td><td class="num">8:08</td><td>第 4 组 5 个单元的合并候选</td><td><span class="st ok">相同</span></td><td class="num">34 分</td><td class="num">214 秒</td><td class="num">1,304,923</td></tr><tr><td class="num">7</td><td class="num">10:15</td><td>第 5 组 18 个单元的合并候选，也就是交付的版本</td><td><span class="st ok">相同</span></td><td class="num">31 分</td><td class="num">209 秒</td><td class="num">1,260,582</td></tr></tbody>
+</table></div>
+</details>
+</figure>
+<figure class="sheet">
+<div class="bartrack timebar"><span class="seg s1" style="--w:0.70367" tabindex="0" data-tip="7 小时 34 分|作者在写（一次一个）|占全程的 70%"><b class="seglab">7 小时 34 分</b></span><span class="seg prv" style="--w:0.19479" tabindex="0" data-tip="2 小时 6 分|全片比较里等节点和准备|占全程的 19%"><b class="seglab">2 小时 6 分</b></span><span class="seg s6" style="--w:0.03896" tabindex="0" data-tip="25 分|全片比较里的渲染|占全程的 4%"><b class="seglab">25 分</b></span><span class="seg c4" style="--w:0.03466" tabindex="0" data-tip="22 分|冻结|占全程的 3%"><b class="seglab">22 分</b></span><span class="seg c5" style="--w:0.01654" tabindex="0" data-tip="11 分|执行覆盖|占全程的 2%"><b class="seglab">11 分</b></span><span class="seg c3" style="--w:0.01138" tabindex="0" data-tip="7 分|其余|占全程的 1%"><b class="seglab">7 分</b></span></div>
+<ul class="legend"><li><i class="sw s1"></i>作者在写（一次一个），7 小时 34 分</li><li><i class="sw prv"></i>全片比较里等节点和准备，2 小时 6 分</li><li><i class="sw s6"></i>全片比较里的渲染，25 分</li><li><i class="sw c4"></i>冻结，22 分</li><li><i class="sw c5"></i>执行覆盖，11 分</li><li><i class="sw c3"></i>其余，7 分</li></ul>
+<figcaption>job 的 10 小时 46 分 按用途分。作者在写占 70%；7 次比较里真正在渲染的只有 25 分。</figcaption>
+</figure>
+</section>
+
+<section id="issues">
+<h2>这次运行的问题</h2>
+<p class="intro">先看上次的主要问题这次怎么样了，再列这次遇到的 13 条，按来源分成三类。影响最大的是两条：作者只能一个一个地写，以及逐位相同的验收让作者只做最稳妥的改动。</p>
+<div class="scrollx"><table class="t wide then">
+<thead><tr><th>上次的问题</th><th>这次</th></tr></thead>
+<tbody><tr><td>正式交付退回到最初的候选，79 个单元的缩减没有被交付</td><td>交付的就是最后通过比较的候选 96，194 个文件逐个相同</td></tr><tr><td>两组的合并候选渲染失败，改成一个单元一个单元地比，用了 4 小时 20 分</td><td>6 个合并候选都一次通过；全片比较从 49 次降到 7 次</td></tr><tr><td>第一个候选漏掉一个只判断存在、不读内容的文件，成片最大差 209 级</td><td>只留渲染读到的 194 个文件，第一次比较就相同</td></tr><tr><td>作者的自测几次占满机器的内存</td><td>没有发生：作者一次只有一个，提示词里也要求一次只渲一遍</td></tr><tr><td>3 个单元没轮到，1 个改写后被恢复</td><td>83 个单元都处理了，82 个缩减，1 个保持原样</td></tr></tbody>
+</table></div>
+<h3 class="cat">这一版 nanolize 带来的</h3><dl class="defs"><div><dt>作者只能一个一个地写</dt><dd><p>新版按运行 job 的那台机器的内存决定同时开几个作者。它给每个作者预留一次整片渲染的内存：原片渲染的峰值 9,046 MiB 乘 1.25，也就是 11,308 MiB，另外再留一份备用。这台机器可用 22,118 MiB，算下来只够 1 个。要了 8 个，每一组都被压成 1 个，这条规则没有开关。</p><p>预留的量和实际用量差得很远。9,046 MiB 是在 8 张显卡的节点上渲整片量到的；作者所在的机器没有显卡，自测时只在 CPU 上渲自己单元的几十到几百帧。整个运行期间，这台机器上全部进程的内存在 4.7 到 8.1 GB 之间，其中还包括别的会话。</p><p>90 次作者调用排成一队，各组加起来用了 7 小时 34 分，占全程的 70%。上次同样的单元最多 8 个同时写，四组一共 2 小时 56 分。</p></dd></div><div><dt>逐位相同的验收让作者只敢做最稳妥的改动</dt><dd><p>这一版在逐位相同的验收下告诉作者：只有删掉不运行的代码、去掉只有一个取值的参数、合并重复的函数是安全的，任何改变计算方式的改动都不安全。结果是 6 个合并候选全部一次通过，但代码本身只少了 8%，上次是 25%。详见上面的<a href="#why">分析</a>。</p></dd></div><div><dt>减少的量大半来自数据换写法</dt><dd><p>这次少掉的 1,075,969 个 token 里，62% 来自 <code>form40.py</code> 的坐标表换了一种写法，12% 来自去掉渲染不读的资产清单。代码本身少了 38,457 个。</p><p>规则只拒绝数据比原文件多的改动，数据换一种更省 token 的写法算作缩减。总的压缩率因此主要由作者怎么写这张表决定，两次运行差的也主要是这个。</p></dd></div><div><dt>被拒收的单元没有再试</dt><dd><p><code>finish/41</code> 的作者把一段代码改成了数据表，文件里的字面数据比原文件多，交回时被拒收。这一组照常合并了其余 19 个单元，这个单元保持原样（7,090 个 token），之后没有再给它安排作者。</p></dd></div><div><dt>合并重复段落这一步收益很小</dt><dd><p>新版在逐个单元缩减之前先找出几个单元之间重复的段落，分 7 组各交给一个作者合并。这一步用了 29 分 写，再加一次 5 分 的全片比较，一共少了 8,164 个 token，是输入的 0.35%。</p><p>合并出来的 7 个文件叫 <code>shared_1.py</code> 到 <code>shared_7.py</code>，放在参与合并的某一道修订的目录里，最小的一个只有 12 个 token。</p></dd></div><div><dt>Codex 作者不能在命令里指定推理强度</dt><dd><p>新版规定作者用 Codex 时不接受推理强度的参数，带上就在第一阶段之前停下。第一次启动因此停了一次。</p><p><b>处理</b>　去掉参数重新启动，推理强度由 Codex 账号的配置给出。两次运行的作者会话记录里都是 xhigh。</p></dd></div></dl><h3 class="cat">流程本身的代价</h3><dl class="defs"><div><dt>每次全片比较都要重新排队</dt><dd><p>每组写完都要渲一遍整片。7 次比较一共 2 小时 31 分，其中渲染只有 25 分，其余是等节点和准备。等得最久的一次是 42 分。</p><p>每次比较是一个新的批次，用完节点就放掉，下一次重新排。</p></dd></div><div><dt>冻结和执行覆盖各要多渲原片</dt><dd><p>冻结时原片渲两遍互相比较，用了 22 分。新版多了执行覆盖这一步：再渲一遍原片，记下哪些函数和代码行没有运行，作为提示交给作者，用了 11 分。</p><p>提示有人用：83 个作者的收尾说明里，29 个提到删掉了没运行或没用到的代码，上次 80 个里只有 7 个。</p></dd></div><div><dt>交付的文件夹不是一个完整的仓库</dt><dd><p>交付里只有渲染读到的文件。<code>README.md</code>、依赖清单、<code>check_inputs.py</code> 和 4K 那一档要用的 <code>tools/reprint.py</code> 等 18 个文件一开始就不在候选里，缩减时又去掉 8 个。拿到交付的人要对照原仓库才知道怎么运行。</p></dd></div><div><dt>没有可移植的验证包</dt><dd><p>构建步骤里写的是这台机器上输入和 Python 环境的位置，job 因此没有导出可以拿到别处复核的验证包。验收以 job 的 7 次比较和一次 job 之外的独立渲染为准。</p></dd></div></dl><h3 class="cat">运行环境</h3><dl class="defs"><div><dt>显卡节点的名额</dt><dd><p>同一个账号下还有另外两个 nanolize 运行在渲染，可用的显卡节点名额是共用的。第 5 次比较等了 42 分才排上。</p><p><b>处理</b>　看护把排队超过 15 分钟的批次放宽到另一组节点。</p></dd></div><div><dt>调度器对查询限速</dt><dd><p>job 每 2 秒查一次每个在排队的批次。集群对每个用户的查询有限速，几个运行同时查就会超，查不到状态的批次过 5 分钟会被 job 取消。</p><p><b>处理</b>　给 job 用的查询命令加了一层缓存，这次没有批次被取消。</p></dd></div><div><dt>开头的探路批次排不上</dt><dd><p>job 开头先发一个空批次确认检查在哪里跑。它发到的那组 CPU 节点当时预计要等两小时。</p><p><b>处理</b>　手动放宽到另一组 CPU 节点，3 秒后开始。</p></dd></div></dl>
+</section>
+
+<section id="units">
+<h2>83 个单元</h2>
+<p class="intro">每个单元两次各剩下多少，按这次比上次多剩的量排序。</p>
+<details>
+<summary>83 个单元的明细表</summary>
+<div class="scrollx"><table class="t wide units">
+<thead><tr><th>单元</th><th class="num">输入</th><th class="num">上次</th><th class="num">剩下</th><th class="num">这次</th><th class="num">剩下</th><th class="num">这次 − 上次</th><th>说明</th></tr></thead>
+<tbody><tr><td><span class="uname">finish/45</span></td><td class="num">1,327,274</td><td class="num">403,317</td><td class="num">30%</td><td class="num">658,959</td><td class="num">50%</td><td class="num">+255,642</td><td></td></tr><tr><td><span class="uname">art/letters/emblems</span></td><td class="num">187,214</td><td class="num">75,702</td><td class="num">40%</td><td class="num">115,400</td><td class="num">62%</td><td class="num">+39,698</td><td></td></tr><tr><td><span class="uname">finish/38</span></td><td class="num">26,045</td><td class="num">9,504</td><td class="num">36%</td><td class="num">18,815</td><td class="num">72%</td><td class="num">+9,311</td><td></td></tr><tr><td><span class="uname">finish/47</span></td><td class="num">24,438</td><td class="num">8,757</td><td class="num">36%</td><td class="num">17,782</td><td class="num">73%</td><td class="num">+9,025</td><td></td></tr><tr><td><span class="uname">finish/25</span></td><td class="num">18,666</td><td class="num">6,658</td><td class="num">36%</td><td class="num">13,448</td><td class="num">72%</td><td class="num">+6,790</td><td></td></tr><tr><td><span class="uname">finish/29</span></td><td class="num">32,940</td><td class="num">14,919</td><td class="num">45%</td><td class="num">21,200</td><td class="num">64%</td><td class="num">+6,281</td><td></td></tr><tr><td><span class="uname">finish（74 个脚本）</span></td><td class="num">65,461</td><td class="num">43,537</td><td class="num">67%</td><td class="num">49,041</td><td class="num">75%</td><td class="num">+5,504</td><td></td></tr><tr><td><span class="uname">finish/69</span></td><td class="num">15,912</td><td class="num">7,541</td><td class="num">47%</td><td class="num">11,525</td><td class="num">72%</td><td class="num">+3,984</td><td></td></tr><tr><td><span class="uname">程序清单</span></td><td class="num">23,187</td><td class="num">3,965</td><td class="num">17%</td><td class="num">7,948</td><td class="num">34%</td><td class="num">+3,983</td><td></td></tr><tr><td><span class="uname">finish/84</span></td><td class="num">19,959</td><td class="num">8,331</td><td class="num">42%</td><td class="num">11,803</td><td class="num">59%</td><td class="num">+3,472</td><td></td></tr><tr><td><span class="uname">art/street</span></td><td class="num">32,061</td><td class="num">21,389</td><td class="num">67%</td><td class="num">24,370</td><td class="num">76%</td><td class="num">+2,981</td><td></td></tr><tr><td><span class="uname">art/dance</span></td><td class="num">21,786</td><td class="num">13,494</td><td class="num">62%</td><td class="num">16,349</td><td class="num">75%</td><td class="num">+2,855</td><td></td></tr><tr><td><span class="uname">finish/41</span></td><td class="num">7,090</td><td class="num">5,162</td><td class="num">73%</td><td class="num">7,090</td><td class="num">100%</td><td class="num">+1,928</td><td>这次作者的改动被拒收，保持原样</td></tr><tr><td><span class="uname">art/stairs</span></td><td class="num">14,420</td><td class="num">9,095</td><td class="num">63%</td><td class="num">10,898</td><td class="num">76%</td><td class="num">+1,803</td><td></td></tr><tr><td><span class="uname">finish/20</span></td><td class="num">9,031</td><td class="num">4,346</td><td class="num">48%</td><td class="num">6,146</td><td class="num">68%</td><td class="num">+1,800</td><td></td></tr><tr><td><span class="uname">art/heads</span></td><td class="num">15,011</td><td class="num">7,843</td><td class="num">52%</td><td class="num">9,556</td><td class="num">64%</td><td class="num">+1,713</td><td></td></tr><tr><td><span class="uname">art/outside</span></td><td class="num">22,479</td><td class="num">17,620</td><td class="num">78%</td><td class="num">19,247</td><td class="num">86%</td><td class="num">+1,627</td><td></td></tr><tr><td><span class="uname">finish/63</span></td><td class="num">5,957</td><td class="num">2,787</td><td class="num">47%</td><td class="num">4,365</td><td class="num">73%</td><td class="num">+1,578</td><td></td></tr><tr><td><span class="uname">finish/79</span></td><td class="num">8,926</td><td class="num">5,157</td><td class="num">58%</td><td class="num">6,707</td><td class="num">75%</td><td class="num">+1,550</td><td></td></tr><tr><td><span class="uname">finish/89</span></td><td class="num">4,100</td><td class="num">2,111</td><td class="num">51%</td><td class="num">3,565</td><td class="num">87%</td><td class="num">+1,454</td><td></td></tr><tr><td><span class="uname">finish/30</span></td><td class="num">6,045</td><td class="num">3,435</td><td class="num">57%</td><td class="num">4,855</td><td class="num">80%</td><td class="num">+1,420</td><td></td></tr><tr><td><span class="uname">tools/camerawork</span></td><td class="num">8,932</td><td class="num">4,376</td><td class="num">49%</td><td class="num">5,752</td><td class="num">64%</td><td class="num">+1,376</td><td></td></tr><tr><td><span class="uname">finish/32</span></td><td class="num">5,123</td><td class="num">3,072</td><td class="num">60%</td><td class="num">4,428</td><td class="num">86%</td><td class="num">+1,356</td><td></td></tr><tr><td><span class="uname">finish/78</span></td><td class="num">5,724</td><td class="num">3,904</td><td class="num">68%</td><td class="num">5,215</td><td class="num">91%</td><td class="num">+1,311</td><td></td></tr><tr><td><span class="uname">finish/87</span></td><td class="num">6,697</td><td class="num">3,307</td><td class="num">49%</td><td class="num">4,606</td><td class="num">69%</td><td class="num">+1,299</td><td></td></tr><tr><td><span class="uname">finish/23</span></td><td class="num">5,263</td><td class="num">2,534</td><td class="num">48%</td><td class="num">3,830</td><td class="num">73%</td><td class="num">+1,296</td><td></td></tr><tr><td><span class="uname">finish/108</span></td><td class="num">9,295</td><td class="num">5,778</td><td class="num">62%</td><td class="num">7,030</td><td class="num">76%</td><td class="num">+1,252</td><td></td></tr><tr><td><span class="uname">finish/90</span></td><td class="num">3,816</td><td class="num">2,326</td><td class="num">61%</td><td class="num">3,422</td><td class="num">90%</td><td class="num">+1,096</td><td></td></tr><tr><td><span class="uname">finish/22</span></td><td class="num">10,936</td><td class="num">6,388</td><td class="num">58%</td><td class="num">7,398</td><td class="num">68%</td><td class="num">+1,010</td><td></td></tr><tr><td><span class="uname">finish/28</span></td><td class="num">6,494</td><td class="num">4,392</td><td class="num">68%</td><td class="num">5,376</td><td class="num">83%</td><td class="num">+984</td><td></td></tr><tr><td><span class="uname">finish/18</span></td><td class="num">6,265</td><td class="num">4,582</td><td class="num">73%</td><td class="num">5,482</td><td class="num">88%</td><td class="num">+900</td><td></td></tr><tr><td><span class="uname">finish/118</span></td><td class="num">5,751</td><td class="num">4,149</td><td class="num">72%</td><td class="num">4,988</td><td class="num">87%</td><td class="num">+839</td><td></td></tr><tr><td><span class="uname">tools/headink</span></td><td class="num">3,857</td><td class="num">2,063</td><td class="num">53%</td><td class="num">2,864</td><td class="num">74%</td><td class="num">+801</td><td></td></tr><tr><td><span class="uname">finish/26</span></td><td class="num">5,156</td><td class="num">3,678</td><td class="num">71%</td><td class="num">4,456</td><td class="num">86%</td><td class="num">+778</td><td></td></tr><tr><td><span class="uname">finish/71</span></td><td class="num">2,239</td><td class="num">1,201</td><td class="num">54%</td><td class="num">1,958</td><td class="num">87%</td><td class="num">+757</td><td></td></tr><tr><td><span class="uname">finish/33</span></td><td class="num">6,198</td><td class="num">4,589</td><td class="num">74%</td><td class="num">5,332</td><td class="num">86%</td><td class="num">+743</td><td></td></tr><tr><td><span class="uname">finish/16</span></td><td class="num">6,299</td><td class="num">4,306</td><td class="num">68%</td><td class="num">5,041</td><td class="num">80%</td><td class="num">+735</td><td></td></tr><tr><td><span class="uname">finish/96</span></td><td class="num">4,574</td><td class="num">3,263</td><td class="num">71%</td><td class="num">3,980</td><td class="num">87%</td><td class="num">+717</td><td></td></tr><tr><td><span class="uname">finish/59</span></td><td class="num">3,796</td><td class="num">2,675</td><td class="num">70%</td><td class="num">3,307</td><td class="num">87%</td><td class="num">+632</td><td></td></tr><tr><td><span class="uname">finish/106</span></td><td class="num">7,501</td><td class="num">5,398</td><td class="num">72%</td><td class="num">6,018</td><td class="num">80%</td><td class="num">+620</td><td></td></tr><tr><td><span class="uname">finish/135</span></td><td class="num">2,077</td><td class="num">1,033</td><td class="num">50%</td><td class="num">1,625</td><td class="num">78%</td><td class="num">+592</td><td></td></tr><tr><td><span class="uname">finish/67</span></td><td class="num">6,360</td><td class="num">4,175</td><td class="num">66%</td><td class="num">4,752</td><td class="num">75%</td><td class="num">+577</td><td></td></tr><tr><td><span class="uname">tools/skyline</span></td><td class="num">8,753</td><td class="num">7,495</td><td class="num">86%</td><td class="num">8,009</td><td class="num">92%</td><td class="num">+514</td><td></td></tr><tr><td><span class="uname">art/hall</span></td><td class="num">7,886</td><td class="num">3,253</td><td class="num">41%</td><td class="num">3,759</td><td class="num">48%</td><td class="num">+506</td><td></td></tr><tr><td><span class="uname">tools/dancers</span></td><td class="num">2,942</td><td class="num">1,208</td><td class="num">41%</td><td class="num">1,714</td><td class="num">58%</td><td class="num">+506</td><td></td></tr><tr><td><span class="uname">art/opening</span></td><td class="num">4,586</td><td class="num">2,705</td><td class="num">59%</td><td class="num">3,199</td><td class="num">70%</td><td class="num">+494</td><td></td></tr><tr><td><span class="uname">finish/60</span></td><td class="num">4,960</td><td class="num">3,935</td><td class="num">79%</td><td class="num">4,422</td><td class="num">89%</td><td class="num">+487</td><td></td></tr><tr><td><span class="uname">finish/83</span></td><td class="num">4,197</td><td class="num">3,172</td><td class="num">76%</td><td class="num">3,649</td><td class="num">87%</td><td class="num">+477</td><td></td></tr><tr><td><span class="uname">finish/82</span></td><td class="num">4,384</td><td class="num">3,462</td><td class="num">79%</td><td class="num">3,925</td><td class="num">90%</td><td class="num">+463</td><td></td></tr><tr><td><span class="uname">finish/14</span></td><td class="num">4,944</td><td class="num">3,684</td><td class="num">75%</td><td class="num">4,097</td><td class="num">83%</td><td class="num">+413</td><td></td></tr><tr><td><span class="uname">finish/4</span></td><td class="num">6,854</td><td class="num">5,392</td><td class="num">79%</td><td class="num">5,765</td><td class="num">84%</td><td class="num">+373</td><td></td></tr><tr><td><span class="uname">finish/62</span></td><td class="num">2,979</td><td class="num">1,349</td><td class="num">45%</td><td class="num">1,684</td><td class="num">57%</td><td class="num">+335</td><td></td></tr><tr><td><span class="uname">finish/121</span></td><td class="num">2,423</td><td class="num">1,867</td><td class="num">77%</td><td class="num">2,182</td><td class="num">90%</td><td class="num">+315</td><td></td></tr><tr><td><span class="uname">finish/86</span></td><td class="num">3,567</td><td class="num">2,885</td><td class="num">81%</td><td class="num">3,182</td><td class="num">89%</td><td class="num">+297</td><td></td></tr><tr><td><span class="uname">finish/15</span></td><td class="num">4,068</td><td class="num">3,185</td><td class="num">78%</td><td class="num">3,465</td><td class="num">85%</td><td class="num">+280</td><td></td></tr><tr><td><span class="uname">finish/61</span></td><td class="num">3,580</td><td class="num">2,663</td><td class="num">74%</td><td class="num">2,923</td><td class="num">82%</td><td class="num">+260</td><td></td></tr><tr><td><span class="uname">finish/13</span></td><td class="num">6,840</td><td class="num">5,142</td><td class="num">75%</td><td class="num">5,389</td><td class="num">79%</td><td class="num">+247</td><td></td></tr><tr><td><span class="uname">art/letters</span></td><td class="num">1,272</td><td class="num">633</td><td class="num">50%</td><td class="num">867</td><td class="num">68%</td><td class="num">+234</td><td></td></tr><tr><td><span class="uname">finish/93</span></td><td class="num">5,013</td><td class="num">4,124</td><td class="num">82%</td><td class="num">4,355</td><td class="num">87%</td><td class="num">+231</td><td></td></tr><tr><td><span class="uname">finish/0</span></td><td class="num">2,000</td><td class="num">1,166</td><td class="num">58%</td><td class="num">1,394</td><td class="num">70%</td><td class="num">+228</td><td></td></tr><tr><td><span class="uname">finish/110</span></td><td class="num">2,287</td><td class="num">1,137</td><td class="num">50%</td><td class="num">1,347</td><td class="num">59%</td><td class="num">+210</td><td></td></tr><tr><td><span class="uname">finish/39</span></td><td class="num">6,989</td><td class="num">5,128</td><td class="num">73%</td><td class="num">5,326</td><td class="num">76%</td><td class="num">+198</td><td></td></tr><tr><td><span class="uname">finish/10</span></td><td class="num">3,405</td><td class="num">2,740</td><td class="num">80%</td><td class="num">2,918</td><td class="num">86%</td><td class="num">+178</td><td></td></tr><tr><td><span class="uname">finish/11</span></td><td class="num">2,227</td><td class="num">1,389</td><td class="num">62%</td><td class="num">1,558</td><td class="num">70%</td><td class="num">+169</td><td></td></tr><tr><td><span class="uname">finish/125</span></td><td class="num">2,631</td><td class="num">1,099</td><td class="num">42%</td><td class="num">1,243</td><td class="num">47%</td><td class="num">+144</td><td></td></tr><tr><td><span class="uname">finish/119</span></td><td class="num">2,367</td><td class="num">1,557</td><td class="num">66%</td><td class="num">1,694</td><td class="num">72%</td><td class="num">+137</td><td></td></tr><tr><td><span class="uname">finish/107</span></td><td class="num">2,250</td><td class="num">1,909</td><td class="num">85%</td><td class="num">2,037</td><td class="num">91%</td><td class="num">+128</td><td></td></tr><tr><td><span class="uname">finish/92</span></td><td class="num">2,834</td><td class="num">2,083</td><td class="num">74%</td><td class="num">2,202</td><td class="num">78%</td><td class="num">+119</td><td></td></tr><tr><td><span class="uname">finish/88</span></td><td class="num">4,973</td><td class="num">4,261</td><td class="num">86%</td><td class="num">4,374</td><td class="num">88%</td><td class="num">+113</td><td></td></tr><tr><td><span class="uname">finish/91</span></td><td class="num">2,819</td><td class="num">1,990</td><td class="num">71%</td><td class="num">2,087</td><td class="num">74%</td><td class="num">+97</td><td></td></tr><tr><td><span class="uname">finish/81</span></td><td class="num">3,006</td><td class="num">2,283</td><td class="num">76%</td><td class="num">2,376</td><td class="num">79%</td><td class="num">+93</td><td></td></tr><tr><td><span class="uname">finish/101</span></td><td class="num">3,832</td><td class="num">3,352</td><td class="num">87%</td><td class="num">3,437</td><td class="num">90%</td><td class="num">+85</td><td></td></tr><tr><td><span class="uname">finish/2</span></td><td class="num">2,013</td><td class="num">1,705</td><td class="num">85%</td><td class="num">1,782</td><td class="num">89%</td><td class="num">+77</td><td></td></tr><tr><td><span class="uname">tools/cel</span></td><td class="num">5,864</td><td class="num">1,025</td><td class="num">17%</td><td class="num">1,098</td><td class="num">19%</td><td class="num">+73</td><td></td></tr><tr><td><span class="uname">finish/132</span></td><td class="num">2,093</td><td class="num">1,104</td><td class="num">53%</td><td class="num">1,164</td><td class="num">56%</td><td class="num">+60</td><td></td></tr><tr><td><span class="uname">review（资产清单）</span></td><td class="num">132,942</td><td class="num">0</td><td class="num">0%</td><td class="num">1</td><td class="num">0%</td><td class="num">+1</td><td></td></tr><tr><td><span class="uname">交付清单</span></td><td class="num">163</td><td class="num">43</td><td class="num">26%</td><td class="num">43</td><td class="num">26%</td><td class="num">+0</td><td></td></tr><tr><td><span class="uname">finish/43</span></td><td class="num">5,051</td><td class="num">3,977</td><td class="num">79%</td><td class="num">3,684</td><td class="num">73%</td><td class="num">−293</td><td></td></tr><tr><td><span class="uname">finish/56</span></td><td class="num">2,781</td><td class="num">2,781</td><td class="num">100%</td><td class="num">1,841</td><td class="num">66%</td><td class="num">−940</td><td>上次改写后被恢复</td></tr><tr><td><span class="uname">tools/figures</span></td><td class="num">4,502</td><td class="num">1,437</td><td class="num">32%</td><td class="num">0</td><td class="num">0%</td><td class="num">−1,437</td><td></td></tr><tr><td><span class="uname">tools/sound</span></td><td class="num">6,253</td><td class="num">6,253</td><td class="num">100%</td><td class="num">2,327</td><td class="num">37%</td><td class="num">−3,926</td><td>上次没轮到</td></tr><tr><td><span class="uname">tools/typeart</span></td><td class="num">3,486</td><td class="num">4,496</td><td class="num">129%</td><td class="num">11</td><td class="num">0%</td><td class="num">−4,485</td><td>上次没轮到</td></tr><tr><td><span class="uname">tools（主程序）</span></td><td class="num">21,410</td><td class="num">26,469</td><td class="num">124%</td><td class="num">11,752</td><td class="num">55%</td><td class="num">−14,717</td><td>上次没轮到</td></tr></tbody>
+</table></div>
+</details>
+</section>
+
+<section id="setup">
+<h2>两次运行的设置</h2>
+<div class="scrollx"><table class="t wide">
+<thead><tr><th></th><th>上次，12 月 15 日</th><th>这次，12 月 16 日</th></tr></thead>
+<tbody><tr><td><b>nanolize 的版本</b></td><td>开发分支的 <code>81ea0a5</code></td><td>PR #123 的 <code>88e1150</code></td></tr><tr><td><b>验收</b></td><td>每个采样最多差 2 级</td><td>逐位相同。新版没有按级数设上限的选项；另一档“看起来一样”要求压片步骤读图片文件，这份源码是经管道送原始帧，按说明也会按逐位相同处理</td></tr><tr><td><b>同时写的作者</b></td><td>最多 8 个</td><td>1 个</td></tr><tr><td><b>时限</b></td><td>10 小时</td><td>没有另设，按默认是 48 小时</td></tr><tr><td>输入</td><td><code>c2v</code> 分支的 <code>3a5dd23</code>，212 个文件</td><td>相同</td></tr><tr><td>渲染命令和外部数据</td><td>一台 8 张 H100 的节点，960 × 540 整片</td><td>相同</td></tr><tr><td>模型和推理强度</td><td>Codex 里的 GPT‑6.3 Astra，xhigh</td><td>相同</td></tr><tr><td>体积目标</td><td>输入的 50%，只作参考</td><td>相同</td></tr><tr><td>一组的单元数</td><td>20</td><td>20</td></tr></tbody>
+</table></div>
+<p class="intro" style="margin-top:14px">加粗的四项不同，其余相同。</p>
+</section>
+
+<footer>
+<p>token 用 nanolize 自带的计数器逐文件计数（tiktoken 的 <code>cl100k_base</code>）。上次的结果指候选 132，也就是上次运行最后采用的版本。</p>
+</footer>
+
+</div>
+<div id="tip" role="status" aria-live="polite" hidden></div>
+<script>
+(function(){
+var D={"x0":74,"x1":896,"hmax":11.0,"w":1080,"yt1":300,"yt0":54,"vmax":2400000.0,"orig":2336551,"steps":[[0.0,2336551],[0.5899,2317781],[1.3401,2309617],[3.4578,2041379],[5.2965,1339645],[7.6858,1319047],[8.688,1304923],[10.7535,1260582]],"hend":10.7587,"clock0":1797442965.4049532,"comps":[[0.4882,0.5899,1,"第一个候选：只留渲染读到的 194 个文件",366,215],[1.2566,1.3401,2,"7 组重复段落合并之后",301,219],[3.1677,3.4578,3,"第 1 组 20 个单元的合并候选",1044,228],[5.092,5.2965,4,"第 2 组 20 个单元的合并候选",736,211],[6.9213,7.6858,5,"第 3 组 20 个单元的合并候选",2752,213],[8.1277,8.688,6,"第 4 组 5 个单元的合并候选",2017,214],[10.2433,10.7535,7,"第 5 组 18 个单元的合并候选，也就是交付的版本",1837,209]],"authors":[[0.7892,0.8689,"6 个单元共有的重复段落","重复段落"],[0.869,0.9092,"3 个单元共有的重复段落","重复段落"],[0.9093,0.9556,"2 个单元共有的重复段落","重复段落"],[0.9558,1.0523,"5 个单元共有的重复段落","重复段落"],[1.0524,1.1045,"2 个单元共有的重复段落","重复段落"],[1.1046,1.1654,"3 个单元共有的重复段落","重复段落"],[1.1656,1.2217,"3 个单元共有的重复段落","重复段落"],[1.3968,1.4331,"交付清单","第 1 组"],[1.4333,1.4578,"review（资产清单）","第 1 组"],[1.458,1.5069,"程序清单","第 1 组"],[1.507,1.6115,"art/dance","第 1 组"],[1.6116,1.676,"art/hall","第 1 组"],[1.6761,1.8875,"art/heads","第 1 组"],[1.8877,1.9393,"art/letters","第 1 组"],[1.9395,2.0265,"art/letters/emblems","第 1 组"],[2.0267,2.0964,"art/opening","第 1 组"],[2.0966,2.2098,"art/outside","第 1 组"],[2.21,2.2981,"art/stairs","第 1 组"],[2.2983,2.3845,"art/street","第 1 组"],[2.3847,2.5419,"finish（74 个脚本）","第 1 组"],[2.542,2.6565,"finish/0","第 1 组"],[2.6567,2.7241,"finish/10","第 1 组"],[2.7243,2.8322,"finish/101","第 1 组"],[2.8324,2.901,"finish/106","第 1 组"],[2.9012,2.9491,"finish/107","第 1 组"],[2.9493,3.0349,"finish/11","第 1 组"],[3.035,3.0792,"finish/110","第 1 组"],[3.5144,3.5805,"finish/118","第 2 组"],[3.5806,3.6545,"finish/121","第 2 组"],[3.6546,3.71,"finish/14","第 2 组"],[3.7101,3.7612,"finish/15","第 2 组"],[3.7614,3.8472,"finish/18","第 2 组"],[3.8474,3.893,"finish/2","第 2 组"],[3.8932,3.9773,"finish/22","第 2 组"],[3.9775,4.0362,"finish/23","第 2 组"],[4.0364,4.0918,"finish/26","第 2 组"],[4.092,4.1785,"finish/29","第 2 组"],[4.1787,4.2532,"finish/30","第 2 组"],[4.2533,4.329,"finish/32","第 2 组"],[4.3292,4.3928,"finish/33","第 2 组"],[4.393,4.4585,"finish/38","第 2 组"],[4.4587,4.5839,"finish/39","第 2 组"],[4.584,4.6538,"finish/4","第 2 组"],[4.654,4.7595,"finish/41","第 2 组"],[4.7597,4.8449,"finish/43","第 2 组"],[4.8451,4.9311,"finish/45","第 2 组"],[4.9312,5.0088,"finish/59","第 2 组"],[5.3523,5.4292,"finish/60","第 3 组"],[5.4294,5.4879,"finish/61","第 3 组"],[5.4881,5.5381,"finish/62","第 3 组"],[5.5383,5.6151,"finish/67","第 3 组"],[5.6153,5.6701,"finish/71","第 3 组"],[5.6703,5.7329,"finish/78","第 3 组"],[5.7331,5.8092,"finish/81","第 3 组"],[5.8094,5.8857,"finish/82","第 3 组"],[5.8859,5.9346,"finish/83","第 3 组"],[5.9348,6.0017,"finish/86","第 3 组"],[6.0019,6.0788,"finish/87","第 3 组"],[6.0791,6.169,"finish/88","第 3 组"],[6.1692,6.2483,"finish/89","第 3 组"],[6.2485,6.312,"finish/90","第 3 组"],[6.3123,6.3602,"finish/91","第 3 组"],[6.3604,6.4121,"finish/92","第 3 组"],[6.4123,6.4929,"finish/93","第 3 组"],[6.4931,6.5599,"finish/96","第 3 组"],[6.5601,6.6558,"tools/camerawork","第 3 组"],[6.656,6.8516,"tools/cel","第 3 组"],[7.7035,7.7794,"tools/dancers","第 4 组"],[7.7794,7.8082,"tools/figures","第 4 组"],[7.8083,7.9856,"tools/headink","第 4 组"],[7.9857,8.0624,"tools/sound","第 4 组"],[8.0625,8.1064,"tools/typeart","第 4 组"],[8.7426,8.7981,"finish/108","第 5 组"],[8.7982,8.8488,"finish/119","第 5 组"],[8.8492,8.8959,"finish/125","第 5 组"],[8.8961,8.9663,"finish/13","第 5 组"],[8.9665,9.0003,"finish/132","第 5 组"],[9.0005,9.0521,"finish/135","第 5 组"],[9.0578,9.1387,"finish/16","第 5 组"],[9.1388,9.2189,"finish/20","第 5 组"],[9.2191,9.2857,"finish/25","第 5 组"],[9.2859,9.3612,"finish/28","第 5 组"],[9.3614,9.4629,"finish/47","第 5 组"],[9.4631,9.5306,"finish/56","第 5 组"],[9.5308,9.6369,"finish/63","第 5 组"],[9.6371,9.7058,"finish/69","第 5 组"],[9.7059,9.7981,"finish/79","第 5 组"],[9.7983,9.8951,"finish/84","第 5 组"],[9.8953,9.9963,"tools（主程序）","第 5 组"],[9.9966,10.1798,"tools/skyline","第 5 组"]],"others":[[0.0,0.1069,"等一个 CPU 节点做探路批次"],[0.1102,0.4832,"冻结：原片渲两遍，互相比较"],[0.5899,0.7678,"执行覆盖：原片再渲一遍，记下哪些代码没运行"]],"groups":[[0.7688,1.2565,"重复段落"],[1.341,3.1677,"第 1 组"],[3.4578,5.092,"第 2 组"],[5.2966,6.9213,"第 3 组"],[7.6858,8.1276,"第 4 组"],[8.6881,10.2433,"第 5 组"]]};
+var tip=document.getElementById('tip');
+function show(lines,x,y){
+  tip.textContent='';
+  lines.forEach(function(s,i){var e=document.createElement(i?'div':'strong');e.textContent=s;tip.appendChild(e);});
+  tip.hidden=false;
+  var r=tip.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  var left=x+14,top=y+16;
+  if(left+r.width>vw-8)left=Math.max(8,x-14-r.width);
+  if(top+r.height>vh-8)top=Math.max(8,y-14-r.height);
+  tip.style.left=left+'px';tip.style.top=top+'px';
+}
+function hide(){tip.hidden=true;}
+
+/* marks that carry their own readout */
+Array.prototype.forEach.call(document.querySelectorAll('[data-tip]'),function(el){
+  var lines=el.getAttribute('data-tip').split('|');
+  el.addEventListener('pointermove',function(e){show(lines,e.clientX,e.clientY);});
+  el.addEventListener('pointerleave',hide);
+  el.addEventListener('focus',function(){var r=el.getBoundingClientRect();show(lines,r.left+r.width/2,r.bottom-6);});
+  el.addEventListener('blur',hide);
+});
+
+/* a label stays inside its segment only when it fits */
+function fit(){
+  Array.prototype.forEach.call(document.querySelectorAll('.seg'),function(s){
+    var l=s.querySelector('.seglab');if(!l)return;
+    l.hidden=false;
+    if(l.offsetWidth+16>s.clientWidth)l.hidden=true;
+  });
+}
+fit();window.addEventListener('resize',fit);
+
+/* timeline: one crosshair reads every row at that moment */
+var svg=document.getElementById('traj'),chart=document.getElementById('chart');
+var xh=document.getElementById('xh'),xd=document.getElementById('xd');
+if(!svg)return;
+function two(v){return ('0'+v).slice(-2);}
+function fmtH(h){var m=Math.round(h*60);return Math.floor(m/60)+':'+two(m%60);}
+function clock(h){var t=new Date((D.clock0+h*3600-8*3600)*1000);return two(t.getUTCHours())+':'+two(t.getUTCMinutes());}
+function num(v){return v.toLocaleString('en-US');}
+function mins(s){var m=Math.round(s/60);return m+' 分';}
+function at(h,cx,cy){
+  h=Math.max(0,Math.min(D.hend,h));
+  var tok=D.orig,i;
+  for(i=0;i<D.steps.length;i++){if(D.steps[i][0]<=h)tok=D.steps[i][1];}
+  var x=D.x0+(D.x1-D.x0)*h/D.hmax;
+  xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.setAttribute('visibility','visible');
+  xd.setAttribute('cx',x);xd.setAttribute('cy',D.yt1-(D.yt1-D.yt0)*tok/D.vmax);xd.setAttribute('visibility','visible');
+  var lines=[num(tok)+' token','已通过的候选，是输入的 '+(100*tok/D.orig).toFixed(1)+'%','job 开始后 '+fmtH(h)+'，当地时间 '+clock(h)];
+  var c=null,said=false;
+  D.comps.forEach(function(k){if(k[0]<=h&&h<=k[1])c=k;});
+  if(c){lines.push('第 '+c[2]+' 次全片比较：'+c[3]+'。相同。全程 '+mins(c[4])+'，其中渲染 '+Math.round(c[5])+' 秒');said=true;}
+  var as=D.authors.filter(function(a){return a[0]<=h&&h<=a[1];});
+  if(as.length){lines.push('作者在写：'+as.map(function(a){return a[2];}).join('、')+'（'+as[0][3]+'）');said=true;}
+  D.others.forEach(function(o){if(o[0]<=h&&h<=o[1]){lines.push(o[2]);said=true;}});
+  if(!said){
+    var g=null;D.groups.forEach(function(k){if(k[0]<=h&&h<=k[1])g=k;});
+    lines.push(g?g[2]+'：两个作者会话之间（建工作区、收改动）':'两步之间');
+  }
+  show(lines,cx,cy);
+}
+function leave(){hide();xh.setAttribute('visibility','hidden');xd.setAttribute('visibility','hidden');}
+svg.addEventListener('pointermove',function(e){
+  var r=svg.getBoundingClientRect();
+  var h=((e.clientX-r.left)*D.w/r.width-D.x0)/(D.x1-D.x0)*D.hmax;
+  if(h<-0.06||h>D.hmax){leave();return;}
+  at(h,e.clientX,e.clientY);
+});
+svg.addEventListener('pointerleave',leave);
+var ki=-1;
+chart.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    ki=Math.max(0,Math.min(D.comps.length-1,ki+(e.key==='ArrowRight'?1:-1)));
+    var c=D.comps[ki],h=(c[0]+c[1])/2,r=svg.getBoundingClientRect();
+    at(h,r.left+(D.x0+(D.x1-D.x0)*h/D.hmax)*r.width/D.w,r.top+r.height*0.42);
+  }else if(e.key==='Escape'){leave();}
+});
+chart.addEventListener('blur',leave);
+})();
+
+</script>
+</body>
+</html>
