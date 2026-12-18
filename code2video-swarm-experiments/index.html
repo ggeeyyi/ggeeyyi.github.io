@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜头群：三个小实验的结果</title>
+<meta name="description" content="镜头群方案的三个小实验：拉取式渲染农场重放一部 4K60 片、技能库的三组对照、单卡 H100 上的密度和精细度探针。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#f0f0f0; --surface:#ffffff; --sunk:#f5f5f5; --ink:#191919; --ink2:#5d5d5d;
+  --line:#d8d8d8; --grid:#e7e7e7; --axis:#bdbdbd; --link:#1c5cab;
+  --c-render:#257de0; --c-agent:#f47230; --c-node:#00b894; --c-human:#f2a600; --c-review:#ee7fac; --c-other:#a6a6a6;
+  --tint:24%;
+  --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","PingFang SC","Noto Sans SC","Microsoft YaHei",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+    --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+    --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+    --tint:36%;
+    --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  }
+}
+:root[data-theme=dark]{
+  --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+  --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+  --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+  --tint:36%;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--link);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:64px 0 0}
+h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:.06em;margin:0;font-weight:800}
+.ruler{height:16px;margin:22px 0 0;
+  background:
+    repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 80px) left bottom/100% 16px no-repeat,
+    repeating-linear-gradient(90deg,var(--axis) 0 1px,transparent 1px 16px) left bottom/100% 8px no-repeat}
+.sub{font-size:clamp(19px,2.6vw,26px);line-height:1.4;font-weight:600;margin:22px 0 0;max-width:34em}
+.lead{max-width:41em;margin:14px 0 0}
+.meta{color:var(--ink2);font-size:14.5px;margin:14px 0 0;max-width:52em}
+section{margin:64px 0}
+h2{font-size:27px;line-height:1.3;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;line-height:1.4;margin:32px 0 6px;font-weight:700}
+p{margin:8px 0}
+.say{max-width:42em}
+.dim{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin:16px 0 0}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.panel-head b{font-size:16px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.seg button{font:inherit;font-size:14px;line-height:1.4;padding:6px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.scroll-x{overflow-x:auto}
+.cap{color:var(--ink2);font-size:14px;max-width:46em;margin:12px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;margin:0 0 12px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.sw.hatch{background:repeating-linear-gradient(135deg,var(--ink2) 0 1px,transparent 1px 4px);border:1px solid var(--axis)}
+
+/* three results */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:28px 0 0;padding:0;list-style:none}
+.three li{border-top:2px solid var(--ink);padding-top:12px}
+.three span{font-size:14px;color:var(--ink2)}
+.three b{display:block;font-size:17px;line-height:1.45;margin:2px 0 6px}
+.three p{margin:0;font-size:15px}
+
+/* tables with data bars */
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--axis);padding:8px 14px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--grid);padding:9px 14px 9px 0;vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+td.k{font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tbl{min-width:680px}
+td.bar{white-space:nowrap}
+td.bar .v{display:inline-block;min-width:3.6em;text-align:right}
+.db{display:inline-block;width:84px;height:8px;background:var(--sunk);border-radius:2px;vertical-align:middle;margin-left:10px;position:relative}
+.db i{position:absolute;left:0;top:0;bottom:0;min-width:1px;background:var(--c-render);border-radius:2px}
+td .flag{display:inline-block;font-size:12px;line-height:1.5;padding:0 6px;border:1px solid var(--axis);border-radius:4px;margin-left:8px;color:var(--ink2)}
+td .flag.bad{border-color:var(--c-agent);color:var(--ink)}
+
+/* horizontal bars */
+.chart{font-size:13.5px;min-width:560px}
+.c-row{display:grid;grid-template-columns:var(--namew,230px) 1fr;align-items:stretch}
+.c-name{padding:4px 12px 4px 0;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+.c-name small{display:block;color:var(--ink2);font-size:12px}
+.c-lane{position:relative;min-height:30px}
+.c-row.axis .c-lane{min-height:22px}
+.c-lane .g{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.c-lane .t{position:absolute;top:2px;transform:translateX(-50%);color:var(--ink2);font-size:12px;white-space:nowrap}
+.c-lane .t.first{transform:none}
+.c-bar{position:absolute;left:0;top:50%;margin-top:-8px;height:16px;background:var(--c,var(--c-render));border-radius:0 4px 4px 0;min-width:2px}
+.c-val{position:absolute;top:50%;transform:translateY(-50%);line-height:1.2;padding-left:8px;white-space:nowrap}
+
+/* stacked share bars (pairwise preference) */
+.pref{font-size:13.5px}
+.pref-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 12px;align-items:center;margin:6px 0}
+.pref-row .q{color:var(--ink2)}
+.pref-bar{display:flex;gap:2px;height:22px}
+.pref-bar span{display:flex;align-items:center;justify-content:center;min-width:2px;flex-shrink:1;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;background:var(--c)}
+.pref-bar span.tie{background:var(--sunk);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.pref-bar span:first-child{border-radius:4px 0 0 4px}
+.pref-bar span:last-child{border-radius:0 4px 4px 0}
+.pref h4{font-size:14.5px;margin:18px 0 2px}
+
+/* column charts on a shared time axis */
+.cc{font-size:12px;color:var(--ink2);margin:16px 0 0}
+.cc-title{font-size:13.5px;color:var(--ink);font-weight:600;margin:0 0 8px}
+.cc-plot{position:relative;margin-left:38px;border-bottom:1px solid var(--axis)}
+.cc-plot .gl{position:absolute;left:0;right:0;height:1px;background:var(--grid)}
+.cc-plot .gl.cap{background:none;border-top:1px dashed var(--axis)}
+.cc-plot .yl{position:absolute;left:-38px;width:32px;text-align:right;transform:translateY(50%);line-height:1}
+.cc-cols{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:flex-end;gap:2px}
+.cc-cols i{flex:1 1 0;min-width:0;background:var(--c,var(--c-render));border-radius:2px 2px 0 0}
+.cc-cols i.none{background:none}
+.cc-x{position:relative;height:20px;margin-left:38px}
+.cc-x span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.cc-x span.first{transform:none}
+
+/* paired bars: the earlier run against the replay */
+.pb-row{display:grid;grid-template-columns:var(--namew,230px) minmax(0,1fr);gap:0 12px;padding:11px 0;border-bottom:1px solid var(--grid);font-size:13.5px}
+.pb-row:last-child{border-bottom:0}
+.pb-name{font-weight:600;font-size:14.5px;line-height:1.45}
+.pb-name small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.pb-bars div{display:flex;align-items:center;gap:8px;height:22px}
+.pb-bars i{height:14px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;flex:none}
+.pb-bars span{white-space:nowrap}
+
+/* changes table */
+.chg td:first-child{font-weight:600;width:22%}
+.chg td{width:39%}
+
+/* frames */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:4px;background:var(--sunk)}
+.shots figcaption{font-size:13px;color:var(--ink2);margin-top:4px}
+.shots .gname{grid-column:1/-1;font-weight:700;font-size:14.5px;margin-top:10px;display:flex;align-items:center;gap:8px}
+
+/* supply chart */
+.svgc{display:block;width:100%;height:auto}
+.svgc text{font:12px var(--sans);fill:var(--ink2)}
+.svgc .ax{stroke:var(--axis);stroke-width:1}
+.svgc .gr{stroke:var(--grid);stroke-width:1}
+
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 40px;margin:12px 0 0;padding:0;list-style:none;max-width:60em}
+.rules li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rules b{margin-right:.4em}
+.asks{max-width:46em;padding-left:1.4em}
+.asks li{margin:8px 0}
+footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+#tip{position:fixed;z-index:20;left:0;top:0;max-width:300px;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.55;pointer-events:none;white-space:pre-line;visibility:hidden}
+
+@media (max-width:860px){
+  .three{grid-template-columns:1fr;gap:18px}
+  .rules{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  header{padding-top:40px}
+  section{margin:48px 0}
+  .panel{padding:14px}
+  .chart{--namew:150px}
+  .pb-row{--namew:118px}
+  .pref-row{grid-template-columns:92px minmax(0,1fr);gap:0 8px}
+}
+#t-sess .db{width:52px;margin-left:8px}
+#t-sess td.bar .v{min-width:3em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>镜头群</h1>
+  <div class="ruler" aria-hidden="true"></div>
+  <p class="sub">三个小实验的结果：农场重放、技能库对照、密度和精细度探针</p>
+  <p class="lead">方案里列的七个小实验，先做了互不依赖的三个：一个管时间，一个管质量，一个量元素加多之后的代价。下面每一节先给结论，再给图。</p>
+  <ul class="three">
+    <li><span>实验一，农场重放</span><b id="lead-farm">还在渲，黑帧已经在第一张帧被拦住</b><p id="lead-farm-p">8,160 帧 4K 在拉取式农场上重渲。每个进程上岗先渲一张标准帧，全黑的故障在这一步就被发现，没有一张坏帧进入成片。</p></li>
+    <li><span>实验四，技能库对照</span><b>这套技能没有让画面更密、更细</b><p>九个会话做同一个镜头。不给技能的一组在盲评里被选中得一样多或更多，带技能的两组多用约 45 % 的输入 token。</p></li>
+    <li><span>实验五，密度和精细度探针</span><b>先到上限的是第一帧的时间，不是显存</b><p>1000 万个实例只用 7 GB 显存，第一帧却要 66 秒。剔除、细分、倒角各有一条必须照做的做法。</p></li>
+  </ul>
+  <p class="meta">2026-12-18。<a href="../code2video-swarm-harness/">方案（镜头群 v0.3）</a>，<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-experiments/RESULTS.md">实验记录全文</a>。</p>
+</header>
+
+<main>
+
+<section id="farm">
+  <h2>实验一：农场重放</h2>
+  <p class="say">把香港那部片的 8,160 帧 4K 原样重渲一遍，场景和渲染设置不动，只换调度。帧切成 2–10 帧的小块放进队列，每张 GPU 上一个常驻的 Blender 进程自己来领；每个进程上岗前先渲一张标准帧和成片对比，每一帧发布前再验一遍；同时干活的 GPU 最多 32 张，和原来那次一样。</p>
+  <p class="say" id="e1-status"></p>
+
+  <div class="panel">
+    <div class="panel-head"><b>GPU 到位和出帧</b></div>
+    <div id="c-supply"></div>
+    <div id="c-frames"></div>
+    <p class="cap" id="e1-cap">横轴是提交后的分钟数，每 5 分钟一格。提交后 13.7 分钟来了前 6 张 GPU，20 分钟时 16 张，54 分钟时到齐 32 张。前面是在排队，和农场本身无关；GPU 一到位，出帧就稳定在 16 张时每 5 分钟约 150 帧、32 张时约 300 帧。</p>
+  </div>
+
+  <div class="panel" id="p-compare" hidden>
+    <div class="panel-head"><b>和原来那次比</b></div>
+    <ul class="legend"><li><i class="sw" style="--c:var(--g-a)"></i>原来那次</li><li><i class="sw" style="--c:var(--c-render)"></i>农场重放</li></ul>
+    <div id="c-compare"></div>
+    <p class="cap" id="e1-cap2"></p>
+  </div>
+
+  <h3>黑帧：每个进程的第一张帧就拦住了，原因也找到了</h3>
+  <p class="say">原来那次是全片渲完才发现 1,155 张全黑的帧，重渲又花了 38 分钟。这次最先上岗的 6 个进程在体检的标准帧上就得到一张全黑的图，换成 CPU 合成器重渲后和成片一致，然后才开始领帧。这个结果写进农场的共享记录，之后的 26 个进程直接从 CPU 合成器起步。发布的帧里没有黑帧，也没有一帧被逐帧校验退回。</p>
+  <div class="panel">
+    <div class="panel-head"><b>同一张标准帧，每次只改一处</b></div>
+    <div class="scroll-x"><div class="tbl" id="t-bisect"></div></div>
+    <p class="cap">一张 H100，成片的渲染设置，每种改法渲两帧，两帧结果相同。渲染本身没有问题：全黑只在“合成器里有图片节点，并且用 GPU 合成器”时出现，和景深、辉光、曝光、图片的来源和色彩空间、分辨率、精度都无关，每帧还多花约 30 秒。为什么图片节点在后台的 GPU 合成器里会这样，还没有查到底。</p>
+  </div>
+  <ul class="rules">
+    <li><b>体检要查合成之后的成片帧。</b>这个故障渲染层是好的，坏在合成；只看渲染层会漏掉。</li>
+    <li><b>一个进程查出的故障，全农场共享。</b>前 6 个进程先试 GPU 合成器再换 CPU 重渲，体检各花约 75–85 秒；之后的进程只要 18–22 秒。</li>
+    <li><b>GPU 按小作业零散地要。</b>要整台 8 卡机器的作业一直没排到；1–6 张卡的小作业十几分钟后陆续到。农场设一个上限，多出来的进程等一会儿就退出。</li>
+    <li><b>图片叠加不放在 GPU 合成器里。</b>标题这一类叠加改在 CPU 合成器或者成片之后做。</li>
+  </ul>
+</section>
+
+<section id="skills">
+  <h2>实验四：技能库对照</h2>
+  <p class="say">同一个镜头（“街角，雨后，黄昏”：八十年代南方小镇的骑楼和一个开着的小吃摊，35 毫米镜头，6 秒推进 2 米），九个互不相干的 Codex 会话各做一遍，每个会话一张 H100、60 分钟，画面里的一切都由自己写的代码生成。三组各三个会话：A 不给技能；B 给材质、布景、灯光三个技能；C 再加“元素清单和分轮加密”的技能。九个会话都在时限内交齐了三张 4K 帧。</p>
+
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <b>九个会话交出的第 72 帧</b>
+      <div class="seg" role="group" aria-label="切换画面">
+        <button type="button" data-view="frame" aria-pressed="true">整帧</button>
+        <button type="button" data-view="stall" aria-pressed="false">1:1 局部（摊位）</button>
+      </div>
+    </div>
+    <div class="shots" id="shots" data-pane="frame"></div>
+    <div class="shots" id="shots-stall" data-pane="stall" hidden></div>
+    <p class="cap">每张图下面的百分数，是这个会话在盲评“哪张更适合当电影里的一帧”时被选中的比例（Codex 评委和 Claude 评委各 36 次比较，合并）。同一组里三个会话之间的差别，比组和组之间的差别大。点图看大图。</p>
+  </div>
+
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <b>盲评：两两比较里谁被选中</b>
+      <div class="seg" role="group" aria-label="切换评委">
+        <button type="button" data-view="codex" aria-pressed="true">Codex 评委</button>
+        <button type="button" data-view="claude" aria-pressed="false">Claude 评委</button>
+      </div>
+    </div>
+    <ul class="legend">
+      <li><i class="sw" style="--c:var(--g-a)"></i>A 不给技能</li>
+      <li><i class="sw" style="--c:var(--g-b)"></i>B 三个技能</li>
+      <li><i class="sw" style="--c:var(--g-c)"></i>C 三个技能加清单和分轮</li>
+      <li><i class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></i>分不出</li>
+    </ul>
+    <div class="scroll-x">
+      <div class="pref" id="pref-codex" data-pane="codex"></div>
+      <div class="pref" id="pref-claude" data-pane="claude" hidden></div>
+    </div>
+    <p class="cap">每一对组有 54 次比较（两组各三个会话两两配对，每对看整帧和五处 1:1 局部），左右随机，评委不知道哪张来自哪一组。评委是全新的会话，每个只看两张图。另外混进 6 次“同一张图放两边”的对照：Claude 评委 18 个回答全部判分不出，Codex 评委 18 个里 16 个。比较之间并不独立（一个会话出现在很多次比较里），所以这些数只能说明方向。</p>
+  </div>
+
+  <h3>结论：这套技能没有让画面更密、更细</h3>
+  <ul class="rules">
+    <li><b>两类评委都没有更偏向带技能的组。</b>“东西更多”一项，A 对 B 是 39 比 15（Codex）和 32 比 15（Claude）。“更适合当电影的一帧”，Codex 评委在 A 对 C 上是 41 比 13。</li>
+    <li><b>数出来的可见元素没有差别。</b>画面里大于 64 像素的连通网格块，三组的中位数是 6,048、6,349、5,426。</li>
+    <li><b>带技能的组更贵。</b>输入 token 的中位数从 2,130 万到 3,070 万和 3,110 万，用时从 47 分钟到 58 和 54 分钟。</li>
+    <li><b>技能改变的是场景的组织方式。</b>A 组把东西并成 213–584 个网格，没有实例；B、C 组是一万多个独立物体，其中 1,800–7,400 个是实例。</li>
+  </ul>
+  <div class="scroll-x"><div class="tbl" id="t-sess" style="margin-top:18px"></div></div>
+  <p class="cap">我的解读（不是测出来的）：这个模型不给技能时已经会做招牌、电线、蒸笼、落叶这些层次，题目本身也写明了按“东西多不多、细不细”评；技能里的做法它大多已经会，读技能、跑检查、按清单分轮反而占掉了 60 分钟里做东西的时间。这个实验只测了“单个会话、限时 60 分钟”，没有测方案里“每个区域每一层各一个会话”的并行加密。</p>
+</section>
+
+<section id="probes">
+  <h2>实验五：密度和精细度探针</h2>
+  <p class="say">每一项用一张 H100，Blender 4.5.17，Cycles。量的是：一个镜头里能放多少东西，代价先撞到哪一个上限。</p>
+
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <b>一张 H100 上的实测</b>
+      <div class="seg" role="group" aria-label="切换探针">
+        <button type="button" data-view="inst" aria-pressed="true">实例化的规模</button>
+        <button type="button" data-view="nest" aria-pressed="false">Realize 和嵌套</button>
+        <button type="button" data-view="cull" aria-pressed="false">剔除</button>
+        <button type="button" data-view="subd" aria-pressed="false">自适应细分</button>
+        <button type="button" data-view="bevel" aria-pressed="false">倒角和遮蔽</button>
+      </div>
+    </div>
+
+    <div data-pane="inst">
+      <div class="scroll-x"><div class="tbl" id="t-inst"></div></div>
+      <p class="cap">一个约 1 万三角形的物体，实例化 1 万到 1 亿份，4K、64 次采样。每个实例占显存 360 字节、主机内存约 1.3 KB，第一帧多花约 6.7 微秒。先到的上限是第一帧的时间和主机内存，不是显存：1000 万个实例时显存才用了 7 GB，第一帧已经要 66 秒，其中采样只有 3.4 秒。</p>
+    </div>
+    <div data-pane="nest" hidden>
+      <div class="scroll-x"><div class="tbl" id="t-nest"></div></div>
+      <p class="cap">上半：同样的东西，实例化和 Realize 的差别。10 万份 Realize 直接崩溃。下半：嵌套实例（树上再实例化叶子）能正确渲染，几何也只有一份，但渲染器按“树 × 叶子”的数量建物体，代价和 2010 万个实例一样。叶子先并进树里，再实例化树。</p>
+    </div>
+    <div data-pane="cull" hidden>
+      <div class="scroll-x"><div class="tbl" id="t-cull"></div></div>
+      <p class="cap">100 万个实例，画面里约五分之一。后三列是和“不剔除”那张图的差（8 位色阶的平均绝对差），第二行是换一个随机种子的噪点本底。只开相机剔除，镜面球里的倒影和画面外投进来的影子都变了；加上“近处保留”就和不剔除一样。开关设在承载散布的物体上完全无效。</p>
+    </div>
+    <div data-pane="subd" hidden>
+      <div class="scroll-x"><div class="tbl" id="t-subd"></div></div>
+      <p class="cap">8K 高度图做真置换的地面，4K、96 次采样。自适应细分在后台渲染下能用；1 像素切分约 8850 万三角形（折算）。机位一动它就整块重切，每帧 29 秒；指定一个固定的切分相机之后回到 3.2 秒，量到的爬动比噪点小一到两个量级。</p>
+    </div>
+    <div data-pane="bevel" hidden>
+      <div class="scroll-x"><div class="chart" id="c-bevel"></div></div>
+      <p class="cap">同一个场景每帧渲染时间相对“不加”的增加，4K、512 次采样。倒角和遮蔽这两个着色节点每次渲染都要付钱；烘成贴图只付一次（不到 6 秒），之后几乎不要钱。</p>
+    </div>
+  </div>
+
+  <h3>Infinigen 当离线烘焙房：走得通，入库前要做四件事</h3>
+  <p class="say">Infinigen 在它自己的环境里出资产（它要 Blender 4.2），存成库文件，再链接进 4.5.17。34 个资产全部生成成功，全部能链接，节点、材质、几何没有一处损坏，4.5 里重新求值的三角形数和包围盒与 4.2 一致。这一项的检查渲染是在 CPU 上做的，没有 GPU 上的数字。</p>
+  <div class="panel">
+    <a href="infinigen.jpg"><img src="infinigen.jpg" alt="34 个 Infinigen 资产链接进 Blender 4.5.17 后渲染的目录帧：花瓶、酒杯、瓶子、碗、果盘、松果、石头、树、蕨、椅子、沙发、灯等" loading="lazy" style="display:block;width:100%;height:auto;border-radius:4px"></a>
+    <p class="cap">34 个资产链接进 4.5.17 之后的目录帧。每个生成 13–65 秒（中位 21 秒），库文件一共约 0.5 GB。看得出的问题：最下一排两把椅子的表面被置换撕坏了；每个资产是单色的；果盘一个就有 1,099 万三角形。</p>
+  </div>
+  <ul class="rules">
+    <li><b>置换方式逐个定。</b>椅子和餐桌的真置换把表面撕成块状，改成凹凸后干净；沙发和落地灯反过来。入库时两种各渲一张，挑好的存。</li>
+    <li><b>定目标尺寸。</b>植物的尺寸不可信：蕨 3.4 米宽，多肉 9 厘米。</li>
+    <li><b>限制面数。</b>34 个里 6 个超过 100 万三角形。</li>
+    <li><b>多出几个种子，颜色和旧化自己加。</b>同一个种子铺开后重复很明显。</li>
+  </ul>
+  <p class="say dim">它适合填中层和细碎层的数量，不适合直接当主体。</p>
+</section>
+
+<section id="changes">
+  <h2>方案要改的地方</h2>
+  <p class="say">按三个实验的结果，对方案（v0.3）逐条修订。左边是方案里的章节。</p>
+  <div class="scroll-x"><div class="tbl"><table class="chg">
+    <thead><tr><th>方案里的哪一处</th><th>量到的</th><th>改成</th></tr></thead>
+    <tbody>
+    <tr><td>技能库，元素清单和配额（5.10、5.11）</td><td>单个会话、60 分钟：带技能的两组没有更密更细，输入 token 多约 45 %。</td><td>不再把技能写进每个制作会话的任务书。技能里的检查脚本留给审片一侧。加密改试“每个区域、每一层各一个会话”的并行做法，先做对照，再决定写不写进方案。</td></tr>
+    <tr><td>指标：可见的不同物体数（5.11）</td><td>这个数取决于场景怎么组织：不给技能的一组把东西并成几百个网格，数出来少十倍，画面并不少。</td><td>改数“可见的连通网格块”，和组织方式无关。</td></tr>
+    <tr><td>成对比较（5.7）</td><td>Codex 和 Claude 两类评委方向一致。Codex 评委有 56–60 % 选左边，同图对照 18 个回答里错 2 个。</td><td>左右随机并且各占一半；每批混进同图对照；两类评委各判一遍。</td></tr>
+    <tr><td>实例数量的预算（5.11）</td><td>每个实例占显存 360 字节、主机内存约 1.3 KB。先到上限的是第一帧：1000 万个 66 秒，1 亿个 693 秒。</td><td>预算按第一帧时间和主机内存定，一个镜头先限在 1000 万个以内；农场每一块的帧数要多到摊得开第一帧。</td></tr>
+    <tr><td>散布的写法（5.11）</td><td>嵌套实例按乘积建物体；剔除开关设在承载物体上无效，只按相机剔除会改变倒影和影子；自适应细分机位一动就整块重切。</td><td>先并再实例化；开关设在源物体上，并保留近处 60 米；指定固定的切分相机。</td></tr>
+    <tr><td>倒角和遮蔽（5.10）</td><td>着色节点每帧多花 11–64 %，烘成贴图只多 2 %。</td><td>定稿后烘成贴图。</td></tr>
+    <tr><td>Infinigen 资产库（第 8 节第 8 项）</td><td>34 个资产全部能用；有置换撕裂、尺寸不可信、个别面数过千万、同种子重复四个问题。</td><td>入库加一步：两种置换各渲一张挑好的，定目标尺寸，限制面数，多出几个种子。</td></tr>
+    <tr><td>农场的入队体检（5.5）</td><td>体检在每个进程的第一张帧拦住了全黑的故障。</td><td>体检查合成之后的帧；查出的故障全农场共享；合成器可以降级到 CPU。</td></tr>
+    <tr><td>农场的卡（5.5）</td><td>整台机器的作业排不到，零散的小作业陆续到，到齐 32 张用了 54 分钟。</td><td>立项时就按 1–6 张卡的小作业开始要，设上限，来一张用一张。</td></tr>
+    </tbody>
+  </table></div></div>
+</section>
+
+<section id="caveats">
+  <h2>口径</h2>
+  <ul class="asks">
+    <li>实验四只有一个镜头、每组三个会话、一个模型（Codex，GPT-6.3 Astra，推理强度 high）、60 分钟时限。组内的差别比组间大，统计只说明方向。A3 和 C3 共用了一张 GPU。</li>
+    <li>实验四用的四个技能是为这次实验写的，结论只对这四个、对“单个会话限时做完”这种用法成立。题目里写明了按东西多不多、细不细来评，所以不给技能的一组也知道标准。</li>
+    <li>实验五是单卡上的合成测试场景，绝对值换了镜头会变。Infinigen 那一项的检查渲染在 CPU 上做，没有 GPU 上的数字。</li>
+    <li id="cav-farm">实验一的帧是用 CPU 合成器出的。GPU 是陆续到位的，所以墙钟里有排队的时间。原来那次的数字来自之前对运行记录的分析。</li>
+    <li>这一页发布在公开站点，没有写分区名、节点名、作业号、账号、路径和额度信息。</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  镜头群，三个小实验的结果，2026-12-18。<a href="../code2video-swarm-harness/">方案（v0.3）</a>，<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-experiments/RESULTS.md">实验记录全文</a>。
+</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function el(tag,cls,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e}
+function tip(e,text){e.setAttribute('data-tip',text); e.tabIndex=0; e.setAttribute('aria-label',text.replace(/\n/g,'，'))}
+function fmt(v,d){return v==null?'–':(typeof v==='number'?v.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}):v)}
+
+/* table whose numeric columns carry a small bar scaled to the column maximum */
+function barTable(host,cols,rows){
+  var t=el('table'), hr=el('tr');
+  cols.forEach(function(c){var th=el('th',null,c.label); hr.appendChild(th)});
+  var th=el('thead'); th.appendChild(hr); t.appendChild(th);
+  var max={}; cols.forEach(function(c){ if(c.bar){max[c.k]=0; rows.forEach(function(r){ if(typeof r[c.k]==='number'&&!r.head)max[c.k]=Math.max(max[c.k],r[c.k]) })} });
+  var tb=el('tbody');
+  rows.forEach(function(r){
+    var tr=el('tr');
+    if(r.head){var td=el('td','k',r.head); td.colSpan=cols.length; td.style.paddingTop='18px'; tr.appendChild(td); tb.appendChild(tr); return}
+    cols.forEach(function(c,i){
+      var v=r[c.k], td=el('td',i===0?'k':(c.bar?'bar':''));
+      if(c.bar){
+        td.appendChild(el('span','v',fmt(v,c.d)));
+        if(typeof v==='number'){var db=el('span','db'), b=el('i'); b.style.width=(v/max[c.k]*100)+'%'; db.appendChild(b); td.appendChild(db)}
+        if(r.flag&&r.flag[c.k]){td.appendChild(el('span','flag'+(r.flag[c.k].bad?' bad':''),r.flag[c.k].t))}
+      } else td.textContent=fmt(v,c.d);
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb); host.appendChild(t);
+}
+
+function hbars(host,rows,max,ticks,unit){
+  var room=22, pos=function(v){return v/max*(100-room)};
+  var ax=el('div','c-row axis'); ax.appendChild(el('div','c-name')); var lane=el('div','c-lane');
+  ticks.forEach(function(t,i){var s=el('span','t'+(i===0?' first':''),t+(i===ticks.length-1?' '+unit:'')); s.style.left=pos(t)+'%'; lane.appendChild(s)});
+  ax.appendChild(lane); host.appendChild(ax);
+  rows.forEach(function(d){
+    var row=el('div','c-row'), n=el('div','c-name',d.n); if(d.sub)n.appendChild(el('small',null,d.sub));
+    var ln=el('div','c-lane');
+    ticks.forEach(function(t){var g=el('i','g'); g.style.left=pos(t)+'%'; ln.appendChild(g)});
+    var b=el('div','c-bar'); b.style.width=pos(d.v)+'%'; if(d.c)b.style.setProperty('--c',d.c); tip(b,d.n+'\n'+d.label+(d.tip?'\n'+d.tip:''));
+    var v=el('div','c-val',d.label); v.style.left=pos(d.v)+'%';
+    ln.appendChild(b); ln.appendChild(v); row.appendChild(n); row.appendChild(ln); host.appendChild(row);
+  });
+}
+
+/* ---------- experiment 5 ---------- */
+barTable($('#t-inst'),
+ [{k:'n',label:'实例数'},{k:'first',label:'第一帧（秒）',bar:1,d:1},{k:'next',label:'之后每帧（秒）',bar:1,d:1},{k:'gpu',label:'显存（GB）',bar:1,d:2},{k:'host',label:'主机内存（GB）',bar:1,d:2}],
+ [{n:'1 万',first:4.6,next:2.8,gpu:3.75,host:0.99},{n:'10 万',first:4.0,next:3.2,gpu:3.78,host:1.10},{n:'100 万',first:9.1,next:3.7,gpu:4.09,host:2.09},
+  {n:'1000 万',first:66.2,next:6.8,gpu:7.12,host:13.47},{n:'3000 万',first:206.0,next:14.8,gpu:13.82,host:39.12},{n:'1 亿',first:692.7,next:40.5,gpu:37.28,host:128.88}]);
+
+barTable($('#t-nest'),
+ [{k:'n',label:'做法'},{k:'obj',label:'渲染器里的物体数'},{k:'first',label:'第一帧（秒）',bar:1,d:1},{k:'gpu',label:'显存（GB）',bar:1,d:2},{k:'host',label:'主机内存（GB）',bar:1,d:2}],
+ [{head:'1 万份、每份约 1 万三角形'},
+  {n:'实例化',obj:'1 万',first:4.6,gpu:3.75,host:0.99},
+  {n:'Realize 成一个网格',obj:'1（9,936 万三角形）',first:28.9,gpu:9.90,host:27.23},
+  {n:'10 万份 Realize',obj:'1（9.9 亿三角形）',first:'崩溃',gpu:'–',host:'98，崩溃时'},
+  {head:'10 万棵树，每棵 200 片叶子'},
+  {n:'叶子先并进树里，再实例化树',obj:'10 万',first:6.2,gpu:3.78,host:1.09},
+  {n:'嵌套：树上再实例化叶子',obj:'2010 万',first:129.9,gpu:10.50,host:23.81}]);
+
+barTable($('#t-cull'),
+ [{k:'n',label:'做法'},{k:'first',label:'第一帧（秒）',bar:1,d:1},{k:'host',label:'主机内存（GB）',bar:1,d:2},{k:'shadow',label:'空地上的影子',bar:1,d:2},{k:'mirror',label:'镜面球',bar:1,d:2},{k:'all',label:'整帧',bar:1,d:2}],
+ [{n:'不剔除',first:6.7,host:1.96,shadow:'–',mirror:'–',all:'–'},
+  {n:'不剔除，换随机种子（噪点本底）',first:6.7,host:1.94,shadow:1.08,mirror:1.41,all:1.03},
+  {n:'相机剔除，开关在源物体上',first:4.7,host:1.16,shadow:2.64,mirror:10.89,all:2.34,flag:{mirror:{t:'跳变',bad:1}}},
+  {n:'相机剔除，开关只在承载物体上',first:6.9,host:1.96,shadow:0,mirror:0,all:0,flag:{first:{t:'无效'}}},
+  {n:'相机剔除加距离剔除 60 米',first:3.9,host:1.16,shadow:0,mirror:0.24,all:0.02},
+  {n:'节点里的视锥遮罩',first:2.6,host:0.90,shadow:0.25,mirror:7.26,all:0.80,flag:{mirror:{t:'跳变',bad:1}}},
+  {n:'节点里：视锥之内或 60 米之内',first:2.8,host:0.90,shadow:0,mirror:0.24,all:0.02}]);
+
+barTable($('#t-subd'),
+ [{k:'n',label:'做法'},{k:'tri',label:'三角形'},{k:'first',label:'第一帧（秒）',bar:1,d:1},{k:'next',label:'机位移动后每帧（秒）',bar:1,d:1},{k:'gpu',label:'显存（GB）',bar:1,d:2},{k:'host',label:'主机内存（GB）',bar:1,d:2}],
+ [{n:'只做凹凸',tri:'2,048',first:2.7,next:2.1,gpu:4.00,host:2.78},
+  {n:'固定网格 4097×4097',tri:'3,355 万',first:13.0,next:2.7,gpu:6.03,host:9.85},
+  {n:'固定网格 8193×8193',tri:'1.34 亿',first:41.1,next:2.9,gpu:12.19,host:31.96},
+  {n:'自适应 1 像素，按当前机位切',tri:'约 8,850 万',first:30.4,next:28.9,gpu:9.44,host:15.79,flag:{next:{t:'每帧重切',bad:1}}},
+  {n:'自适应 1 像素，切分相机固定',tri:'约 8,850 万',first:28.7,next:3.2,gpu:9.44,host:15.79},
+  {n:'自适应 0.5 像素',tri:'约 3.53 亿',first:108.1,next:'–',gpu:25.79,host:59.15}]);
+
+hbars($('#c-bevel'),
+ [{n:'烘焙成贴图',sub:'法线和遮蔽各一张 2K',v:2,label:'+2 %'},
+  {n:'倒角修改器',sub:'3 段，真几何',v:5,label:'+5 %'},
+  {n:'倒角节点，4 次采样',sub:'默认值',v:11,label:'+11 %'},
+  {n:'倒角节点，8 次采样',v:17,label:'+17 %'},
+  {n:'倒角节点，16 次采样',v:28,label:'+28 %'},
+  {n:'遮蔽节点，16 次采样',sub:'做脏污遮罩',v:56,label:'+56 %'},
+  {n:'倒角 4 次加遮蔽 16 次',v:64,label:'+64 %'}],64,[0,20,40,60],'%');
+
+/* ---------- experiment 4 ---------- */
+var E4={"judges":{"codex":{"B vs A":{"more_things":[15,0,39],"finer_detail":[31,0,23],"better_frame":[24,0,30]},"C vs A":{"more_things":[21,0,33],"finer_detail":[18,0,36],"better_frame":[13,0,41]},"C vs B":{"more_things":[30,0,24],"finer_detail":[21,0,33],"better_frame":[26,0,28]}},"claude":{"B vs A":{"more_things":[15,7,32],"finer_detail":[27,3,24],"better_frame":[23,0,31]},"C vs A":{"more_things":[18,7,29],"finer_detail":[21,1,32],"better_frame":[23,0,31]},"C vs B":{"more_things":[30,2,22],"finer_detail":[24,1,29],"better_frame":[25,0,29]}}},"sessions":{"A1":{"min":47.2,"tok":21.3,"blender":32,"lines":2299,"helper":0,"pieces":6569,"objs":173,"inst":0,"tris":3.66,"win":79},"A2":{"min":46.5,"tok":24.6,"blender":28,"lines":2337,"helper":0,"pieces":5551,"objs":492,"inst":0,"tris":3.0,"win":51},"A3":{"min":51.5,"tok":17.9,"blender":24,"lines":2497,"helper":0,"pieces":6048,"objs":431,"inst":0,"tris":3.58,"win":54},"B1":{"min":58.6,"tok":36.9,"blender":74,"lines":2444,"helper":9,"pieces":6228,"objs":4160,"inst":5356,"tris":3.34,"win":58},"B2":{"min":48.5,"tok":30.2,"blender":24,"lines":2651,"helper":10,"pieces":6349,"objs":3135,"inst":3097,"tris":3.28,"win":36},"B3":{"min":57.9,"tok":30.7,"blender":63,"lines":2287,"helper":8,"pieces":6661,"objs":3903,"inst":1810,"tris":3.31,"win":50},"C1":{"min":35.6,"tok":22.6,"blender":18,"lines":2278,"helper":13,"pieces":5426,"objs":3684,"inst":7445,"tris":3.8,"win":43},"C2":{"min":56.2,"tok":31.1,"blender":64,"lines":3029,"helper":31,"pieces":7346,"objs":4291,"inst":6175,"tris":4.3,"win":44},"C3":{"min":53.5,"tok":33.3,"blender":42,"lines":2563,"helper":16,"pieces":4446,"objs":3723,"inst":5006,"tris":2.65,"win":33}}};
+var GN={A:'A 不给技能',B:'B 三个技能',C:'C 加清单和分轮'}, GC={A:'var(--g-a)',B:'var(--g-b)',C:'var(--g-c)'};
+['frame','stall'].forEach(function(kind){
+  var host=$(kind==='frame'?'#shots':'#shots-stall');
+  ['A','B','C'].forEach(function(g){
+    var h=el('div','gname'); var sw=el('i','sw'); sw.style.setProperty('--c',GC[g]); h.appendChild(sw); h.appendChild(document.createTextNode(GN[g])); host.appendChild(h);
+    [1,2,3].forEach(function(i){
+      var s=g+i, f=el('figure'), a=el('a'), im=el('img');
+      a.href='img/'+s+'-'+kind+'.jpg'; im.src=a.href; im.loading='lazy'; im.width=kind==='frame'?960:960; im.height=kind==='frame'?540:960;
+      im.alt='会话 '+s+' 的第 72 帧'+(kind==='frame'?'整帧':'摊位处的 1:1 局部');
+      a.appendChild(im); f.appendChild(a); f.appendChild(el('figcaption',null,s+'，被选中 '+E4.sessions[s].win+' %')); host.appendChild(f);
+    });
+  });
+});
+var QN={more_things:'东西更多',finer_detail:'细节更细',better_frame:'更适合当一帧'};
+['codex','claude'].forEach(function(j){
+  var host=$('#pref-'+j);
+  Object.keys(E4.judges[j]).forEach(function(gp){
+    var hi=gp[0], lo=gp[gp.length-1];
+    host.appendChild(el('h4',null,hi+' 对 '+lo));
+    Object.keys(QN).forEach(function(q){
+      var v=E4.judges[j][gp][q], n=v[0]+v[1]+v[2], row=el('div','pref-row'), bar=el('div','pref-bar');
+      row.appendChild(el('div','q',QN[q]));
+      [[hi,v[0]],[null,v[1]],[lo,v[2]]].forEach(function(p){
+        if(!p[1])return;
+        var s=el('span',p[0]?null:'tie',(p[0]||'平')+' '+p[1]); s.style.flex=p[1]+' 0 0'; if(p[0])s.style.setProperty('--c',GC[p[0]]);
+        tip(s,(p[0]?'选了 '+p[0]+' 组的图':'分不出')+'：'+p[1]+' 次，共 '+n+' 次'); bar.appendChild(s);
+      });
+      row.appendChild(bar); host.appendChild(row);
+    });
+  });
+});
+(function(){
+  var rows=[]; ['A','B','C'].forEach(function(g){ rows.push({head:GN[g]}); [1,2,3].forEach(function(i){var s=E4.sessions[g+i]; rows.push({n:g+i,min:s.min,tok:s.tok,blender:s.blender,pieces:s.pieces,objs:s.objs,inst:s.inst,tris:s.tris,helper:s.helper})}) });
+  barTable($('#t-sess'),[{k:'n',label:'会话'},{k:'min',label:'用时（分）',bar:1,d:1},{k:'tok',label:'输入 token（百万）',bar:1,d:1},{k:'blender',label:'调 Blender 的次数',bar:1},
+    {k:'pieces',label:'可见的连通块',bar:1},{k:'objs',label:'可见的物体',bar:1},{k:'inst',label:'实例',bar:1},{k:'helper',label:'调技能脚本的次数'}],rows);
+})();
+
+/* ---------- experiment 1 ---------- */
+/*E1*/var E1={"final":false,"asof":"07:26","planned":8160,"published":3473,"wall_min":94.9,"first_frame_min":15.1,"render_gpu_h":30.7,"allocated_gpu_h":31.6,"expected_gpu_h":61.9,"dup":0,"builds":36,"psnr_min":48.2,"psnr_med":51.3,"bins":[[0,0,0],[5,0,0],[10,0,0],[15,32,6],[20,134,16],[25,149,16],[30,150,16],[35,153,16],[40,151,16],[45,153,16],[50,166,22],[55,297,32],[60,301,32],[65,299,32],[70,301,32],[75,296,32],[80,298,32],[85,299,32]],"arrive":[[13.7,6],[20.0,12],[20.4,16],[53.1,20],[54.1,21],[54.1,22],[54.2,23],[54.2,24],[54.2,25],[54.3,26],[54.3,27],[54.4,28],[54.4,29],[54.4,30],[54.5,31],[54.7,32],[54.7,33]],"checks":32,"gpu_fail":6,"frame_rej":0,"check_s":[18,22],"by_shot":{"peak":33.3,"saikung":16.6,"taio":60.6,"lion":16.9,"ngong":43.3,"tsing":17.2,"tst":39.4}};/*E1_END*/
+function colChart(host,o){
+  var c=el('div','cc'); c.appendChild(el('div','cc-title',o.title));
+  var plot=el('div','cc-plot'); plot.style.height=o.h+'px';
+  o.ticks.forEach(function(t){ if(t){var g=el('i','gl'+(t===o.cap?' cap':'')); g.style.bottom=(t/o.max*100)+'%'; plot.appendChild(g)}
+    var y=el('span','yl',fmt(t)); y.style.bottom=(t/o.max*100)+'%'; plot.appendChild(y) });
+  var cols=el('div','cc-cols');
+  o.vals.forEach(function(v,i){var b=el('i',v?null:'none'); b.style.height=(v/o.max*100)+'%'; if(o.c)b.style.setProperty('--c',o.c);
+    tip(b,'提交后 '+o.mins[i]+'–'+(o.mins[i]+5)+' 分钟\n'+o.tip(v)); cols.appendChild(b)});
+  plot.appendChild(cols); c.appendChild(plot);
+  var x=el('div','cc-x'), n=o.vals.length;
+  for(var m=0;m<=o.mins[n-1]+5;m+=30){var s=el('span',m===0?'first':null,m+(m===0?' 分钟':'')); s.style.left=(m/5/n*100)+'%'; x.appendChild(s)}
+  c.appendChild(x); host.appendChild(c);
+}
+function hm(min){var h=Math.floor(min/60), m=Math.round(min-h*60); if(m===60){h++;m=0} return h+':'+(m<10?'0':'')+m}
+function pairBars(host,rows){
+  rows.forEach(function(r){
+    var row=el('div','pb-row'), n=el('div','pb-name',r.n); if(r.sub)n.appendChild(el('small',null,r.sub));
+    var bars=el('div','pb-bars'), max=Math.max(r.a.v,r.b.v)||1;
+    [[r.a,'var(--g-a)','原来那次'],[r.b,'var(--c-render)','农场重放']].forEach(function(p){
+      var d=el('div'), b=el('i'); b.style.width=(p[0].v/max*72)+'%'; b.style.setProperty('--c',p[1]);
+      tip(b,p[2]+'\n'+r.n+'：'+p[0].label); d.appendChild(b); d.appendChild(el('span',null,p[0].label)); bars.appendChild(d)});
+    row.appendChild(n); row.appendChild(bars); host.appendChild(row);
+  });
+}
+if(E1){
+  var mins=E1.bins.map(function(b){return b[0]});
+  colChart($('#c-supply'),{title:'在干活的 GPU（张）',h:96,max:36,cap:32,ticks:[0,16,32],vals:E1.bins.map(function(b){return b[2]}),mins:mins,c:'var(--g-a)',tip:function(v){return v+' 张 GPU 在出帧'}});
+  colChart($('#c-frames'),{title:'每 5 分钟发布的帧',h:132,max:360,ticks:[0,100,200,300],vals:E1.bins.map(function(b){return b[1]}),mins:mins,tip:function(v){return v+' 帧'}});
+  if(!E1.final){
+    $('#e1-status').textContent='这一项还在渲：截至 '+E1.asof+'（提交后 '+hm(E1.wall_min)+'），已发布 '+fmt(E1.published)+' / '+fmt(E1.planned)+' 帧，和成片逐帧比 PSNR 最低 '+E1.psnr_min+' dB、中位 '+E1.psnr_med+' dB。渲完后这一节会补上和原来那次的对比。';
+  } else {
+    $('#p-compare').hidden=false;
+    pairBars($('#c-compare'),[
+      {n:'墙钟',sub:'从提交到最后一帧',a:{v:216,label:'3:36'},b:{v:E1.wall_min,label:hm(E1.wall_min)}},
+      {n:'分配的 GPU 小时',a:{v:89.4,label:'89.4'},b:{v:E1.allocated_gpu_h,label:fmt(E1.allocated_gpu_h,1)}},
+      {n:'折算成 32 张一直满载',sub:'分配的 GPU 小时 ÷ 32',a:{v:89.4/32*60,label:hm(89.4/32*60)},b:{v:E1.allocated_gpu_h/32*60,label:hm(E1.allocated_gpu_h/32*60)}},
+      {n:'其中纯渲染的 GPU 小时',a:{v:61.9,label:'61.9'},b:{v:E1.render_gpu_h,label:fmt(E1.render_gpu_h,1)}},
+      {n:'渲完之后才发现的坏帧',a:{v:1155,label:'1,155 帧'},b:{v:0,label:'0'}}]);
+  }
+}
+barTable($('#t-bisect'),[{k:'n',label:'改法'},{k:'s',label:'每帧（秒）',bar:1,d:1}],
+ [{head:'对照'},
+  {n:'原样：成片的合成设置，GPU 合成器',s:45.7,flag:{s:{t:'全黑',bad:1}}},
+  {n:'合成器里什么节点都不接',s:15.2,flag:{s:{t:'正常'}}},
+  {n:'改用 CPU 合成器，其余不动',s:15.3,flag:{s:{t:'正常'}}},
+  {head:'每次去掉一个节点'},
+  {n:'去掉辉光',s:45.0,flag:{s:{t:'全黑',bad:1}}},
+  {n:'去掉景深',s:45.2,flag:{s:{t:'全黑',bad:1}}},
+  {n:'去掉曝光节点',s:37.9,flag:{s:{t:'全黑',bad:1}}},
+  {n:'去掉标题图片这一路',s:15.6,flag:{s:{t:'正常'}}},
+  {head:'只动标题图片'},
+  {n:'只把标题图片接到输出',s:44.4,flag:{s:{t:'全黑',bad:1}}},
+  {n:'图片改成线性色彩空间',s:36.1,flag:{s:{t:'全黑',bad:1}}},
+  {n:'图片打包进工程文件',s:36.4,flag:{s:{t:'全黑',bad:1}}},
+  {n:'换一种混合节点',s:45.4,flag:{s:{t:'全黑',bad:1}}},
+  {n:'换成程序里生成的图片，不读文件',s:45.2,flag:{s:{t:'全黑',bad:1}}},
+  {head:'其它设置'},
+  {n:'分辨率减半',s:28.3,flag:{s:{t:'全黑',bad:1}}},
+  {n:'合成精度调到最高',s:45.4,flag:{s:{t:'全黑',bad:1}}}]);
+
+/*EXP_JS*/
+
+/* ---------- switches and tooltip ---------- */
+$$('[data-switch]').forEach(function(p){
+  var btns=$$('.seg button',p);
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    $$('[data-pane]',p).forEach(function(d){d.hidden=d.getAttribute('data-pane')!==b.getAttribute('data-view')});
+  })});
+});
+(location.hash.match(/v=([\w,-]+)/)||[0,''])[1].split(',').forEach(function(v){var b=v&&$('.seg button[data-view="'+v+'"]'); if(b)b.click()});
+var T=$('#tip');
+function show(e){var t=e.currentTarget.getAttribute('data-tip'); if(!t)return; T.textContent=t; T.style.visibility='visible'; move(e)}
+function move(e){var r=e.currentTarget.getBoundingClientRect(), x=(e.clientX!=null&&e.clientX>0)?e.clientX:r.left+r.width/2, y=(e.clientY!=null&&e.clientY>0)?e.clientY:r.top;
+  var w=T.offsetWidth, h=T.offsetHeight; x=Math.min(Math.max(8,x+12),window.innerWidth-w-8); y=y-h-12<8?y+18:y-h-12; T.style.transform='translate('+x+'px,'+y+'px)'}
+function hide(){T.style.visibility='hidden'}
+$$('[data-tip]').forEach(function(e){e.addEventListener('mouseenter',show); e.addEventListener('mousemove',move); e.addEventListener('mouseleave',hide); e.addEventListener('focus',show); e.addEventListener('blur',hide)});
+})();
+</script>
+</body>
+</html>
