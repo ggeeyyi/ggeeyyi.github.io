@@ -172,6 +172,20 @@ details .scroll-x{margin-top:8px}
 .chips li{border:1px dashed var(--axis);border-radius:6px;padding:8px 10px}
 .chips b{display:block}
 
+/* quality section */
+.route.c3{grid-template-columns:repeat(3,1fr)}
+.crops{display:grid;grid-template-columns:minmax(220px,1fr) 1.3fr;gap:24px;align-items:start;margin:14px 0 0}
+.crops .frame{position:relative;aspect-ratio:16/9;border:1px solid var(--axis);border-radius:6px;background:var(--sunk)}
+.crops .frame span{position:absolute;left:10px;top:6px;font-size:13px;color:var(--ink2)}
+.crops .frame i{position:absolute;width:11%;aspect-ratio:1;border:2px solid var(--c-review);border-radius:3px;font:600 12px/1 var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c-review) 14%,var(--surface))}
+.crops .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none;counter-reset:t;font-size:13.5px;line-height:1.5}
+.crops .tiles li{counter-increment:t;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--surface)}
+.crops .tiles b{display:block}
+.crops .tiles b::before{content:counter(t) " ";font-family:var(--mono);font-weight:400;color:var(--ink2)}
+.strip{grid-column:1/-1;display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:13.5px}
+.strip i{width:34px;height:34px;border:2px solid var(--c-review);border-radius:3px;background:color-mix(in srgb,var(--c-review) 14%,var(--surface))}
+.strip span{margin-left:10px}
+
 /* calculator */
 .calc{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:32px}
 .field{margin:0 0 14px}
@@ -203,7 +217,8 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 @media (max-width:860px){
   .three{grid-template-columns:1fr;gap:18px}
   .rules{grid-template-columns:1fr}
-  .route{grid-template-columns:1fr 1fr}
+  .route,.route.c3{grid-template-columns:1fr 1fr}
+  .crops{grid-template-columns:1fr}
   .farm{grid-template-columns:1fr}
   .farm .arr{transform:rotate(135deg);justify-self:center;margin:2px 0}
   .chips{grid-template-columns:1fr 1fr}
@@ -216,7 +231,8 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   header{padding-top:40px}
   section{margin:48px 0}
   .panel{padding:14px}
-  .route{grid-template-columns:1fr}
+  .route,.route.c3{grid-template-columns:1fr}
+  .crops .tiles{grid-template-columns:1fr 1fr}
   .chips{grid-template-columns:1fr}
   .flow{grid-template-columns:1fr 1fr}
 }
@@ -230,7 +246,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <div class="ruler" aria-hidden="true"></div>
   <p class="sub">用 agent 群和很多张单卡 H100 做影视级 code2video 的 harness 方案</p>
   <p class="lead">现在的做法是一个主 agent 带几个子 agent，全片做完再整片渲染。方案把它换成三件事：调度交给代码；每个镜头有自己的一组 agent 和一个预览工位；镜头锁一个就渲一个。</p>
-  <p class="meta">提案 v0.1，2026-12-18，还没有开始实现。这一页只放核心的图和表，细节在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里。</p>
+  <p class="meta">提案 v0.2，2026-12-18，还没有开始实现。这一页只放核心的图和表，细节在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里。</p>
 </header>
 
 <main>
@@ -271,7 +287,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <ol class="three">
     <li><b>H100 是计算卡，光栅化很弱</b><p>EEVEE 在 H100 上 4K 一帧约 11 秒，和 Cycles 是同一个量级，当不了快速成片引擎。3D 镜头继续用 Cycles；three.js 和 WebGL 只做片头、字幕、数据图这类镜头。</p></li>
     <li><b>单卡好排，只在小规模上成立</b><p>十几张卡以内，30–50 秒到位。一次申请 64 张单卡，等了 45 分钟一张也没有开始。农场要按“来多少用多少”设计，立项时就开始排。</p></li>
-    <li><b>六七十个并发 agent，订阅跑不动</b><p>订阅大约只够 1–3 个连续运行的 agent。这个规模要走 API 额度，按公开价一部片约 2,000–5,000 美元，快速模式再翻倍。</p></li>
+    <li><b>六七十个并发会话，上限还没测</b><p>制作会话走现有的 Codex 额度，按用量计，之前的运行记录里没有时间窗限制。这么多并发会不会被限速，放在三镜头试点里量。按公开价估一部片约 2,000–5,000 美元，快速模式再翻倍。</p></li>
   </ol>
 </section>
 
@@ -438,6 +454,132 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <p class="cap">不过关就回到候选，轮数和时间都有上限，到了就用当时最好的一个。你否决的镜头只返这一个，已经渲的帧作废。每个镜头的合同里写明用哪条出画路线，交付物都是场景线性的 EXR 帧，合成和调色不关心帧是谁出的。</p>
 </section>
 
+<section id="quality">
+  <h2>画面精细度和质量</h2>
+  <p class="say">上一版的质量手段几乎都落在“选”这一步：多做几个候选，挑最好的。没有教 agent 怎么做细的 skill，审片清单只有名字，也没有专门管精细度的检查。这一版补上“做”和“查”。</p>
+  <div class="scroll-x"><table class="tbl">
+    <thead><tr><th></th><th>做的时候</th><th>查的时候</th><th>选的时候</th></tr></thead>
+    <tbody>
+      <tr><td class="k">上一版已有</td><td>CC0 资产库；生成的道具、人物动作、声音；半精度 EXR 和统一调色</td><td>场景状态对合同；资产体检；各专业的是非清单（只有名字）</td><td>每镜 2–3 个候选成对比较；定调 6–8 个候选</td></tr>
+      <tr><td class="k">这一版新增</td><td>技能库；细节预算写进镜头合同；分六遍加细</td><td>代码算的精细度指标；1:1 局部和连续帧审片；审片清单写进 skill</td><td>成对比较多问一句“哪个更接近参考板”；主镜头多给候选</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>技能库：一个专业一个 skill</h3>
+  <p class="say">一个 skill 有四样东西：规则、配方（当前 Blender 版本上能直接用的代码）、检查（可执行，只回答是或否）、样例（好坏各一组图）。制作会话按镜头类型加载两三个；审片会话加载同一个 skill 的检查部分。</p>
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <div class="seg" role="group" aria-label="切换专业">
+        <button type="button" data-view="s-surf" aria-pressed="true">材质和表面</button>
+        <button type="button" data-view="s-light" aria-pressed="false">灯光</button>
+        <button type="button" data-view="s-cam" aria-pressed="false">摄影</button>
+        <button type="button" data-view="s-geo" aria-pressed="false">几何和布景</button>
+        <button type="button" data-view="s-anim" aria-pressed="false">动画</button>
+        <button type="button" data-view="s-comp" aria-pressed="false">合成和调色</button>
+        <button type="button" data-view="s-render" aria-pressed="false">渲染设置</button>
+        <button type="button" data-view="s-type" aria-pressed="false">片头和字幕</button>
+      </div>
+    </div>
+    <div class="route c3" data-pane="s-surf">
+      <div><h4>规则</h4><ul><li>不用纯色平涂，粗糙度和颜色都有变化。</li><li>硬边都有倒角。</li><li>近景加微表面：法线细节、磨损、污渍。</li><li>主体的贴图密度不低于成片的像素密度。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>没有任何纹理或程序变化的材质有几个。</li><li>可见的硬边里有倒角的比例。</li><li>贴图密度比：每个成片像素对应多少贴图像素。</li><li>数值是否在物理范围内。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>blender-pbr-materials（EL4CTEO/blender-skills，MIT）。</li><li>Poly Haven 和 ambientCG 的 PBR 贴图。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-light" hidden>
+      <div><h4>规则</h4><ul><li>先定主光方向和主辅光比，再加轮廓光。</li><li>用环境光贴图给反射和补光。</li><li>加空气感：体积雾或深度雾，拉开前后层次。</li><li>曝光在统一的显示变换下看，不靠后期硬拉。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>亮度直方图。</li><li>纯黑和过曝像素的比例。</li><li>主体和背景的亮度比。</li><li>主体底部有没有接触阴影。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>blender-lighting-lookdev（EL4CTEO/blender-skills，MIT）。</li><li>按被摄物分的灯光配置（cc-blender-skill，MIT，只借内容）。</li><li>Poly Haven 的环境光贴图。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-cam" hidden>
+      <div><h4>规则</h4><ul><li>机位高度和焦段按合同，不默认平视。</li><li>主体放在构图的受力点上，给视线和运动方向留空间。</li><li>运动缓入缓出，一个镜头只做一种运动。</li><li>景深按景别给光圈。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>机位高度和焦段对合同。</li><li>主体屏幕包围盒的位置和占比。</li><li>相机运动曲线的加速度上限。</li><li>焦点是否落在主体上。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>blender-camera-framing（EL4CTEO/blender-skills，MIT）。</li><li>公开测评：66 % 要求低机位的镜头被拍成了平视。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-geo" hidden>
+      <div><h4>规则</h4><ul><li>主形、次级形、细碎形三层都要有。</li><li>轮廓处细分到看不出多边形。</li><li>地面、墙角、桌面有散布物，用实例化。</li><li>远景用低模，预算留给主体。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>轮廓边在屏幕上的长度。</li><li>镜头里不同物体的数量。</li><li>大块空白平面的占比。</li><li>实例化率和内存。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>Poly Haven 的模型。</li><li>TRELLIS.2 生成的静态道具。</li><li>圆明园工作流的模块化复用和体检。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-anim" hidden>
+      <div><h4>规则</h4><ul><li>缓入缓出，关键动作有预备和过冲。</li><li>主体动的时候带次级运动。</li><li>群体里每个个体的相位和速度不同。</li><li>关键动作对上音乐的节拍。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>位置曲线有没有突变。</li><li>同类物体运动相位的离散度。</li><li>关键帧和节拍的偏差。</li><li>脚滑：接触点的水平位移。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>Kimodo，自带脚滑修正。</li><li>blender-animation（EL4CTEO/blender-skills，MIT）。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-comp" hidden>
+      <div><h4>规则</h4><ul><li>全片一次显示变换，参数在决定簿里。</li><li>景深、辉光、光晕、颗粒、暗角都有，强度克制。</li><li>相邻镜头的天空、肤色、黑位一致。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>相邻镜头平均色和对比度的差。</li><li>高光和暗部有没有被截断。</li><li>颗粒强度是否在目标范围。</li><li>渐变区域有没有色带。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>OCIO 2.5 的显示变换和查找表。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-render" hidden>
+      <div><h4>规则</h4><ul><li>采样数和噪点阈值按镜头类型给。</li><li>间接光钳制，防萤火虫。</li><li>降噪带反照率和法线通道。</li><li>时间上要稳：不闪、不涌动。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>孤立亮点计数。</li><li>相邻帧用运动矢量对齐后求差。</li><li>4K 渲染和 1080p 放大的差：没有差别就不用渲 4K。</li><li>设置是否和决定簿一致。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>blender-rendering（EL4CTEO/blender-skills，MIT）。</li><li>OIDN。</li><li>圆明园工作流的采样设置。</li></ul></div>
+    </div>
+    <div class="route c3" data-pane="s-type" hidden>
+      <div><h4>规则</h4><ul><li>字号、行长、安全区。</li><li>文字和背景的对比度。</li><li>每屏停留时间够读完。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>文字包围盒是否出界或互相重叠。</li><li>对比度。</li><li>停留时长对字数。</li><li>字体是否真的加载到了。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>CloudAI-X/threejs-skills（13 个，MIT）。</li><li>HyperFrames 自带的 skill。</li></ul></div>
+    </div>
+    <p class="cap">现成的开源 skill 包讲的是 Blender 和 three.js 的通用操作，多数要求 Blender 5.x 或者要接 MCP。借的是规则和配方，执行走自己的预览工位。针对影视级精细度的部分没有找到现成的，要自己写。建议先写前三个。</p>
+  </div>
+
+  <h3>细节预算：按镜头的重要性分三档</h3>
+  <div class="scroll-x"><table class="tbl">
+    <thead><tr><th>档</th><th>用在哪</th><th>候选数</th><th>做到第几遍</th><th>主体贴图密度比</th><th>审片看什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k">主镜头</td><td>全片最重要的三四个镜头，近景和特写</td><td>3</td><td>六遍全做</td><td>不低于 1</td><td>3 个时间点各 6 块局部，加连续帧</td></tr>
+      <tr><td class="k">普通镜头</td><td>大多数</td><td>2</td><td>六遍全做</td><td>不低于 0.5</td><td>2 个时间点各 4 块局部，加连续帧</td></tr>
+      <tr><td class="k">过场</td><td>一两秒的转场、远景</td><td>1</td><td>到第五遍</td><td>不查</td><td>整帧</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">贴图密度比是主体表面上每个成片像素对应多少个贴图像素。表里的数值是起点，要在试点里标定。</p>
+
+  <h3>分遍加细：一个镜头做六遍</h3>
+  <ol class="flow">
+    <li style="--c:var(--c-agent)"><b>灰盒</b><span>机位、时长、遮挡。查场景状态对合同</span></li>
+    <li style="--c:var(--c-agent)"><b>主形</b><span>大的体块和轮廓。查轮廓和比例</span></li>
+    <li style="--c:var(--c-agent)"><b>次级形和布景</b><span>结构细节、散布物。查物体数量和空白占比</span></li>
+    <li style="--c:var(--c-agent)"><b>表面</b><span>材质、倒角、微细节。查平涂材质数、倒角率、贴图密度比</span></li>
+    <li style="--c:var(--c-agent)"><b>灯光和空气</b><span>主辅光、环境光、雾。查直方图和亮度比，然后做成对比较</span></li>
+    <li style="--c:var(--c-review)"><b>镜头效果和调色</b><span>景深、辉光、颗粒。1:1 局部和连续帧审片，然后校样</span></li>
+  </ol>
+  <p class="cap">每一遍结束有自己的检查，日片里的版本逐遍替换。成对比较放在第五遍之后，胜出的一个才做第六遍和校样。</p>
+
+  <h3>审片看 1:1 的局部，不看整帧</h3>
+  <div class="crops">
+    <div class="frame" aria-hidden="true"><span>4K 整帧</span><i style="left:42%;top:36%">1</i><i style="left:10%;top:68%">2</i><i style="left:68%;top:12%">3</i><i style="left:86%;top:44%">4</i><i style="left:22%;top:24%">5</i><i style="left:58%;top:66%">6</i></div>
+    <ol class="tiles">
+      <li><b>主体</b>按屏幕包围盒取</li>
+      <li><b>前景</b>离机位最近的表面</li>
+      <li><b>背景</b>最远的一层</li>
+      <li><b>边缘</b>轮廓和画面边角</li>
+      <li><b>暗部</b>看噪点和细节</li>
+      <li><b>高光</b>看截断和萤火虫</li>
+    </ol>
+    <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>同一块局部的连续 8 帧：看闪烁、抖动、降噪的涌动</span></div>
+  </div>
+  <p class="cap">看图的模型会先把整帧缩小，4K 里的细节缩小后看不见。所以局部由代码切好再给审片模型。审片模型实际的输入分辨率要在试点里确认。</p>
+
+  <h3>精细度指标：代码算，不靠看</h3>
+  <div class="scroll-x"><table class="tbl">
+    <thead><tr><th>指标</th><th>怎么算</th><th>防什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k">贴图密度比</td><td>贴图分辨率、UV 面积、物体到机位的距离</td><td>近景发糊</td></tr>
+      <tr><td class="k">屏幕三角形边长</td><td>轮廓边投影到屏幕上的长度</td><td>轮廓露出多边形</td></tr>
+      <tr><td class="k">倒角覆盖率</td><td>可见硬边里有倒角的比例</td><td>塑料感</td></tr>
+      <tr><td class="k">平涂材质数</td><td>没有任何纹理或程序变化的材质数量</td><td>玩具感</td></tr>
+      <tr><td class="k">4K 细节增量</td><td>4K 渲染和 1080p 放大到 4K 的差</td><td>白渲 4K：没有差别的镜头渲 1440p 就够</td></tr>
+      <tr><td class="k">高频能量</td><td>局部的拉普拉斯方差，和参考画面比</td><td>整体发糊或过锐</td></tr>
+      <tr><td class="k">噪点和萤火虫</td><td>孤立亮点计数</td><td>采样不够</td></tr>
+      <tr><td class="k">时间闪烁</td><td>相邻帧用运动矢量对齐后求差</td><td>降噪闪烁、摩尔纹</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">每个指标的阈值都要先在真实镜头上标定，并且过四种对照（参考片通过、空白片不通过、旧版同分、故意弄坏的被抓住），才能当门槛。这一节全部是设计，还没有在任何镜头上试过。</p>
+
+  <h3>一个要避开的现有 skill</h3>
+  <p class="say">现有的 Codex 环境里装着一个以“代码 token 最少”为目标的 code2video skill：单文件、不留预览开关和检查脚本、只完整渲一次、720p 抽 3–6 帧检查，“生成视频”类的请求会自动触发它。它和这套方案方向相反，harness 的会话要用不带它的配置。之前三部片是在它装上之前做的，没有用到它。</p>
+</section>
+
 <section id="render">
   <h2>预览和渲染</h2>
   <p class="say">预览工位是一个常驻的 Blender 进程，场景一直开着，agent 通过文件队列让它出图。预览都是零点几秒的短任务，一张 H100 可以放几个工位。</p>
@@ -521,6 +663,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
       <tr><td class="k">卡住就重发一份新会话</td><td>时间：不等一个会话自己想通</td><td>公开测评里 135 个零分有 123 个是“只分析不动手”或“交了不验证”</td></tr>
       <tr><td class="k">检测器上线前的对照验证</td><td>不白跑</td><td>MV 第一阶段 2 小时 38 分，相当一部分是在对着 4 个不可靠的检测器优化</td></tr>
       <tr><td class="k">工具 agent 在旁边造工具</td><td>后面的镜头更快</td><td>圆明园那篇工作流</td></tr>
+      <tr><td class="k">按镜头重要性分三档给候选数和遍数</td><td>质量花在看得见的地方</td><td>细节预算</td></tr>
       <tr><td class="k">持续模式</td><td>只给单个难题，比如一个难缠的模拟</td><td>它是单线程长跑，不产生并行</td></tr>
     </tbody>
   </table></div>
@@ -549,13 +692,15 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <h2>需要你定的事</h2>
   <div class="cols">
     <div>
-      <h3>五个决定</h3>
+      <h3>要定的</h3>
       <ol class="asks">
-        <li><b>模型额度。</b>六七十个并发会话要 API 额度。走哪家，预算上限多少。</li>
+        <li><b>模型额度（已定）。</b>制作会话用现有的 Codex 额度。还没定的是预算上限；并发上限在试点里量。</li>
         <li><b>成片规格。</b>60 帧每秒的帧数是 24 帧的 2.5 倍。之前三部里两部是 60 帧。</li>
-        <li><b>制作和审片各用哪家模型。</b>建议制作用 GPT-6.3 Astra（之前三部都是它做的），审片用 Claude。</li>
+        <li><b>审片用哪家模型。</b>建议是非清单用 Codex 的新会话（不带制作会话的上下文），成对比较和终检再加几个 Claude 会话。</li>
         <li><b>农场的卡。</b>能不能用可抢占的资源，目标多少张。</li>
-        <li><b>从哪个实验开始。</b>建议右边的第 1 个。</li>
+        <li><b>从哪个实验开始。</b>建议右边的第 1 个和第 4 个同时做：一个管时间，一个管质量。</li>
+        <li><b>现有的 code2video skill 怎么处理。</b>建议不改它，harness 的会话用不带它的配置。</li>
+        <li><b>技能库先写哪几个。</b>建议材质和表面、灯光、摄影。</li>
       </ol>
     </div>
     <div>
@@ -564,7 +709,8 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
         <li><b>农场重放。</b>用香港片现成的场景在拉取式农场上重渲成片。同样 32 张卡，能不能从 3:36 回到 2 小时以内；黑帧能不能在第一分钟被拦住。</li>
         <li><b>工位。</b>用一个真实镜头量“改一行到看到图”的时间，目标是秒级。</li>
         <li><b>运动模糊和分辨率。</b>运动模糊放到合成里能省多少，1440p 加超分的画质差多少。</li>
-        <li><b>一场戏的试点。</b>3 个镜头、每镜 2 个候选，整条线走通，量并发会话的实际限速。</li>
+        <li><b>技能库对照。</b>同一个镜头，带技能库和不带各做 3 份，用 1:1 局部做成对比较。先证明技能库有用，再往下写。</li>
+        <li><b>一场戏的试点。</b>3 个镜头、每镜 2 个候选，整条线走通，量并发会话的实际限速，确认审片模型的输入分辨率。</li>
         <li><b>整片。</b></li>
       </ol>
     </div>
@@ -578,7 +724,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     <tbody>
       <tr><td class="k">实测</td><td>三部片的时间拆分；今晚在一张 H100 上的渲染、浏览器、存盘、编码、拿卡测试</td><td>时间拆分可信。渲染测试用的是合成场景，比值可以参考，绝对值不能外推到真实镜头</td></tr>
       <tr><td class="k">估算</td><td>方案的时间线、2–3 小时的总时长、并发会话数、费用</td><td>没有任何一部分被实现或运行过。主要取决于能拿到多少张卡、并发会话会不会被限速</td></tr>
-      <tr><td class="k">调研</td><td>路线、开放权重模型、多 agent 协作的公开资料</td><td>每条带来源链接。我逐条核对过原页面的有六条，其余没有逐条核对。几个模型在 H100 上的速度是从别的显卡推的</td></tr>
+      <tr><td class="k">调研</td><td>路线、开放权重模型、多 agent 协作的公开资料</td><td>每条带来源链接。我逐条核对过原页面的有六条，其余没有逐条核对。几个模型在 H100 上的速度是从别的显卡推的。开源 skill 包只做了简短检索，读了四个包的说明页，没有装起来试</td></tr>
     </tbody>
   </table></div>
   <p class="cap">每个数字的出处、调研的来源链接、农场和审片的细节，都在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里。这一页发布在公开站点，没有写本机的分区名、配额、节点名、账号和路径。</p>
@@ -586,7 +732,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 
 </main>
 
-<footer>镜头群，提案 v0.1，2026-12-18。</footer>
+<footer>镜头群，提案 v0.2，2026-12-18。v0.2 定了模型额度，新增“画面精细度和质量”一节。</footer>
 </div>
 <div id="tip" role="tooltip"></div>
 
