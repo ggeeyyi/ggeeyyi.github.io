@@ -123,6 +123,9 @@ button:focus-visible,[tabindex]:focus-visible,summary:focus-visible,input:focus-
 .c-dot{position:absolute;top:50%;margin-top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c-render);box-shadow:0 0 0 2px var(--surface)}
 .c-dot.ref{background:var(--surface);box-shadow:inset 0 0 0 2px var(--c-render)}
 .c-range{position:absolute;top:50%;margin-top:-4px;height:8px;border-radius:4px;background:var(--c-render);min-width:10px}
+.c-range.ref{background:var(--surface);box-shadow:inset 0 0 0 2px var(--c-render)}
+#d-count{--namew:236px;min-width:780px}
+sup{font-size:.72em;line-height:0}
 .stack{position:absolute;left:0;top:50%;margin-top:-11px;height:22px;display:flex;gap:2px}
 .stack span{height:100%;background:var(--c);min-width:2px}
 .stack span:last-child{border-radius:0 4px 4px 0}
@@ -186,6 +189,15 @@ details .scroll-x{margin-top:8px}
 .strip i{width:34px;height:34px;border:2px solid var(--c-review);border-radius:3px;background:color-mix(in srgb,var(--c-review) 14%,var(--surface))}
 .strip span{margin-left:10px}
 
+/* region x layer grid: one cell is one session, stacked cells run at the same time */
+.cells{display:grid;grid-template-columns:64px repeat(7,minmax(96px,1fr));gap:4px 6px;min-width:820px;font-size:13px;line-height:1.4;margin:12px 0 0}
+.cells .h{align-self:end;padding:0 0 4px}
+.cells .h b{display:block;font-size:13.5px}
+.cells .h span{display:block;color:var(--ink2);font-size:12px}
+.cells .r{align-self:center;color:var(--ink2);font-size:12.5px}
+.cells .c{min-height:26px;border-radius:3px;border-left:3px solid var(--c);background-color:color-mix(in srgb,var(--c) var(--tint),var(--surface))}
+.cells .c.span{display:flex;align-items:center;padding:6px 8px;background-color:color-mix(in srgb,var(--c) 12%,var(--surface))}
+
 /* calculator */
 .calc{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:32px}
 .field{margin:0 0 14px}
@@ -235,6 +247,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   .crops .tiles{grid-template-columns:1fr 1fr}
   .chips{grid-template-columns:1fr}
   .flow{grid-template-columns:1fr 1fr}
+  #d-count{--namew:150px;min-width:640px}
 }
 </style>
 </head>
@@ -246,7 +259,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <div class="ruler" aria-hidden="true"></div>
   <p class="sub">用 agent 群和很多张单卡 H100 做影视级 code2video 的 harness 方案</p>
   <p class="lead">现在的做法是一个主 agent 带几个子 agent，全片做完再整片渲染。方案把它换成三件事：调度交给代码；每个镜头有自己的一组 agent 和一个预览工位；镜头锁一个就渲一个。</p>
-  <p class="meta">提案 v0.2，2026-12-18，还没有开始实现。这一页只放核心的图和表，细节在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里。</p>
+  <p class="meta">提案 v0.3，2026-12-18，还没有开始实现。这一页只放核心的图和表，细节在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里。v0.3 新增<a href="#density">元素数量和精细度</a>一节，依据是<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/COMMUNITY-SKILLS.md">开源社区做法的摘录</a>。</p>
 </header>
 
 <main>
@@ -456,12 +469,13 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 
 <section id="quality">
   <h2>画面精细度和质量</h2>
-  <p class="say">上一版的质量手段几乎都落在“选”这一步：多做几个候选，挑最好的。没有教 agent 怎么做细的 skill，审片清单只有名字，也没有专门管精细度的检查。这一版补上“做”和“查”。</p>
+  <p class="say">第一版的质量手段几乎都落在“选”这一步：多做几个候选，挑最好的。没有教 agent 怎么做细的 skill，审片清单只有名字，也没有专门管精细度的检查。v0.2 补上“做”和“查”，v0.3 再补“东西更多”这条线（下一节）。</p>
   <div class="scroll-x"><table class="tbl">
     <thead><tr><th></th><th>做的时候</th><th>查的时候</th><th>选的时候</th></tr></thead>
     <tbody>
-      <tr><td class="k">上一版已有</td><td>CC0 资产库；生成的道具、人物动作、声音；半精度 EXR 和统一调色</td><td>场景状态对合同；资产体检；各专业的是非清单（只有名字）</td><td>每镜 2–3 个候选成对比较；定调 6–8 个候选</td></tr>
-      <tr><td class="k">这一版新增</td><td>技能库；细节预算写进镜头合同；分六遍加细</td><td>代码算的精细度指标；1:1 局部和连续帧审片；审片清单写进 skill</td><td>成对比较多问一句“哪个更接近参考板”；主镜头多给候选</td></tr>
+      <tr><td class="k">v0.1 已有</td><td>CC0 资产库；生成的道具、人物动作、声音；半精度 EXR 和统一调色</td><td>场景状态对合同；资产体检；各专业的是非清单（只有名字）</td><td>每镜 2–3 个候选成对比较；定调 6–8 个候选</td></tr>
+      <tr><td class="k">v0.2 新增</td><td>技能库；细节预算写进镜头合同；分六遍加细</td><td>代码算的精细度指标；1:1 局部和连续帧审片；审片清单写进 skill</td><td>成对比较多问一句“哪个更接近参考板”；主镜头多给候选</td></tr>
+      <tr><td class="k">v0.3 新增</td><td>元素清单；按区域并行的布景会话；配额分遍；散布和实例化规则；三路素材</td><td>清单对数；可见的不同物体数；承托面覆盖率；三个距离的检查帧</td><td>先做密度样板再铺开；审片意见带有数字的改法</td></tr>
     </tbody>
   </table></div>
 
@@ -481,9 +495,9 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
       </div>
     </div>
     <div class="route c3" data-pane="s-surf">
-      <div><h4>规则</h4><ul><li>不用纯色平涂，粗糙度和颜色都有变化。</li><li>硬边都有倒角。</li><li>近景加微表面：法线细节、磨损、污渍。</li><li>主体的贴图密度不低于成片的像素密度。</li></ul></div>
+      <div><h4>规则</h4><ul><li>不用纯色平涂。每种材质写四样：底色、变化、磨损、脏污聚在哪。</li><li>硬边都有倒角，段数按成片里的像素算。</li><li>旧化是全片共用的一个节点组；曲率和遮蔽遮罩先烘焙。</li><li>颗粒不小于 2 个成片像素；微细节放在粗糙度里。</li><li>主体的贴图密度不低于成片的像素密度。</li></ul></div>
       <div><h4>可执行的检查</h4><ul><li>没有任何纹理或程序变化的材质有几个。</li><li>可见的硬边里有倒角的比例。</li><li>贴图密度比：每个成片像素对应多少贴图像素。</li><li>数值是否在物理范围内。</li></ul></div>
-      <div><h4>可以借的</h4><ul><li>blender-pbr-materials（EL4CTEO/blender-skills，MIT）。</li><li>Poly Haven 和 ambientCG 的 PBR 贴图。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>EL4CTEO/blender-skills 的材质和表面细节两份规则（MIT），只借规则。</li><li>X 上 @maxt3chno、@hayashimon1 的提示词。</li><li>Poly Haven 和 ambientCG 的 PBR 贴图、贴花。</li></ul></div>
     </div>
     <div class="route c3" data-pane="s-light" hidden>
       <div><h4>规则</h4><ul><li>先定主光方向和主辅光比，再加轮廓光。</li><li>用环境光贴图给反射和补光。</li><li>加空气感：体积雾或深度雾，拉开前后层次。</li><li>曝光在统一的显示变换下看，不靠后期硬拉。</li></ul></div>
@@ -496,9 +510,9 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
       <div><h4>可以借的</h4><ul><li>blender-camera-framing（EL4CTEO/blender-skills，MIT）。</li><li>公开测评：66 % 要求低机位的镜头被拍成了平视。</li></ul></div>
     </div>
     <div class="route c3" data-pane="s-geo" hidden>
-      <div><h4>规则</h4><ul><li>主形、次级形、细碎形三层都要有。</li><li>轮廓处细分到看不出多边形。</li><li>地面、墙角、桌面有散布物，用实例化。</li><li>远景用低模，预算留给主体。</li></ul></div>
-      <div><h4>可执行的检查</h4><ul><li>轮廓边在屏幕上的长度。</li><li>镜头里不同物体的数量。</li><li>大块空白平面的占比。</li><li>实例化率和内存。</li></ul></div>
-      <div><h4>可以借的</h4><ul><li>Poly Haven 的模型。</li><li>TRELLIS.2 生成的静态道具。</li><li>圆明园工作流的模块化复用和体检。</li></ul></div>
+      <div><h4>规则</h4><ul><li>宏观、中层、细碎三层都要有。</li><li>每个承托面上都有小物，按“这里发生过什么”成组摆，每组 3–7 件。</li><li>重复的东西全部实例化，并且各不相同：缩放 0.8–1.2，朝向随机。</li><li>散布按密度、间距、坡度；视线通道和机位路径两侧留空。</li><li>轮廓处细分到看不出多边形。</li></ul></div>
+      <div><h4>可执行的检查</h4><ul><li>清单里每一类的数量，对场景里的实例数。</li><li>前景、中景、背景各能看见多少个不同的物体。</li><li>空白占比；有小物的承托面占比。</li><li>实例数除以不同网格数；内存。</li></ul></div>
+      <div><h4>可以借的</h4><ul><li>Blender 4.5 自带的散布节点，不装插件。</li><li>Infinigen 的 23 个散布配方，离线生成。</li><li>Holodeck 的配额提示词，SceneWeaver 的完成度量表。</li><li>Poly Haven 的模型；TRELLIS.2 生成的静态道具。</li></ul></div>
     </div>
     <div class="route c3" data-pane="s-anim" hidden>
       <div><h4>规则</h4><ul><li>缓入缓出，关键动作有预备和过冲。</li><li>主体动的时候带次级运动。</li><li>群体里每个个体的相位和速度不同。</li><li>关键动作对上音乐的节拍。</li></ul></div>
@@ -520,7 +534,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
       <div><h4>可执行的检查</h4><ul><li>文字包围盒是否出界或互相重叠。</li><li>对比度。</li><li>停留时长对字数。</li><li>字体是否真的加载到了。</li></ul></div>
       <div><h4>可以借的</h4><ul><li>CloudAI-X/threejs-skills（13 个，MIT）。</li><li>HyperFrames 自带的 skill。</li></ul></div>
     </div>
-    <p class="cap">现成的开源 skill 包讲的是 Blender 和 three.js 的通用操作，多数要求 Blender 5.x 或者要接 MCP。借的是规则和配方，执行走自己的预览工位。针对影视级精细度的部分没有找到现成的，要自己写。建议先写前三个。</p>
+    <p class="cap">现成的开源 skill 包里，规则和版本无关，可以直接抄进自己的 skill；配方多数面向 Blender 5.x 或者要接 MCP，要在 4.5 上自己写、自己验，执行走自己的预览工位。建议先写材质和表面、几何和布景、灯光这三个。</p>
   </div>
 
   <h3>细节预算：按镜头的重要性分三档</h3>
@@ -538,7 +552,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <ol class="flow">
     <li style="--c:var(--c-agent)"><b>灰盒</b><span>机位、时长、遮挡。查场景状态对合同</span></li>
     <li style="--c:var(--c-agent)"><b>主形</b><span>大的体块和轮廓。查轮廓和比例</span></li>
-    <li style="--c:var(--c-agent)"><b>次级形和布景</b><span>结构细节、散布物。查物体数量和空白占比</span></li>
+    <li style="--c:var(--c-agent)"><b>次级形和布景</b><span>结构细节；按配额分小遍加密（下一节）。查清单对数、可见物体数、空白占比</span></li>
     <li style="--c:var(--c-agent)"><b>表面</b><span>材质、倒角、微细节。查平涂材质数、倒角率、贴图密度比</span></li>
     <li style="--c:var(--c-agent)"><b>灯光和空气</b><span>主辅光、环境光、雾。查直方图和亮度比，然后做成对比较</span></li>
     <li style="--c:var(--c-review)"><b>镜头效果和调色</b><span>景深、辉光、颗粒。1:1 局部和连续帧审片，然后校样</span></li>
@@ -578,6 +592,154 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 
   <h3>一个要避开的现有 skill</h3>
   <p class="say">现有的 Codex 环境里装着一个以“代码 token 最少”为目标的 code2video skill：单文件、不留预览开关和检查脚本、只完整渲一次、720p 抽 3–6 帧检查，“生成视频”类的请求会自动触发它。它和这套方案方向相反，harness 的会话要用不带它的配置。之前三部片是在它装上之前做的，没有用到它。</p>
+</section>
+
+<section id="density">
+  <h2>元素数量和精细度：开源社区怎么做</h2>
+  <p class="say">这一版读了 X 上约 60 条分享（长提示词、规则文件、skill）和 22 个开源项目的规则原文，只看一件事：别人怎么让画面里的东西更多、每样东西更细。逐条的做法、数字和出处在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/COMMUNITY-SKILLS.md">社区做法摘录</a>里。</p>
+  <ul class="three">
+    <li><b>热门的 skill 包在教克制</b><p>“一个主体胜过一群”“不要把每个面都摆满”。密度优先的规则要自己写，并且写明哪里不许摆。</p></li>
+    <li><b>数量来自数据和散布</b><p>模型一件一件地摆，一个场景是十几到一百件。上万靠数据文件加生成器，上百万靠实例化散布。</p></li>
+    <li><b>只加数量会像游戏</b><p>数量要和表面一起加。精细度的规则更成熟，最好的几条按成片里的像素算。</p></li>
+  </ul>
+
+  <h3>一种做法能放进多少个元素</h3>
+  <div class="panel">
+    <div class="panel-head"><b>每种做法的量级（个，对数轴）</b></div>
+    <div class="scroll-x"><div class="chart" id="d-count"></div></div>
+    <p class="cap">实心是读到原文的数，或者我们自己片子里的数；空心是推算或转述。所以分工是：agent 决定放什么、放在哪一类位置、放多密，位置交给求解器和散布节点算。公开的对照里，模型直接写坐标的布局得分是 0.364，交给约束求解是 0.706。</p>
+    <details><summary>看数据表</summary>
+      <div class="scroll-x"><table class="tbl" id="d-table"></table></div>
+    </details>
+  </div>
+
+  <h3>之前两部 Blender 片用了哪些手段</h3>
+  <div class="scroll-x"><table class="tbl">
+    <thead><tr><th>手段</th><th>香港 1945–2026</th><th>《潮线》</th><th>没有它，画面会怎样</th></tr></thead>
+    <tbody>
+      <tr><td class="k">凹凸和程序纹理</td><td>57 行</td><td>99 行</td><td class="dim">两部片都有</td></tr>
+      <tr><td class="k">倒角（修改器和着色节点）</td><td>36 行</td><td>12 行</td><td class="dim">两部片都有</td></tr>
+      <tr><td class="k">曲率遮罩、每个实例的随机量</td><td>没有</td><td>18 行</td><td>边角不旧；重复的东西一模一样</td></tr>
+      <tr><td class="k">真置换、法线贴图</td><td>没有</td><td>3 行</td><td>近看是平的</td></tr>
+      <tr><td class="k">环境遮蔽遮罩、贴花</td><td>没有</td><td>没有</td><td>没有积污、水痕、标牌</td></tr>
+      <tr><td class="k">散布（Geometry Nodes 或粒子）</td><td>没有</td><td>没有</td><td>地面、屋顶、台面是空的</td></tr>
+      <tr><td class="k">集合实例或物体实例</td><td>没有</td><td>2 行</td><td>重复的东西不能按实例变化</td></tr>
+      <tr><td class="k">细分曲面</td><td>没有</td><td>没有</td><td>轮廓露出多边形</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">数的是项目自己的 Python 文件里出现这种写法的行数，是粗指标。两部片都做了一部分表面工作，但都没有任何散布或实例化系统。香港片主城区的 87,769 条楼是盒子状的体量：宏观这一层的数量已经有了，缺的是中层、细碎层、生命层和立面上的门窗招牌。第三部 MV 不是 Blender 流程，不在表里。</p>
+
+  <h3>社区的规则，按用途分</h3>
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <div class="seg" role="group" aria-label="切换规则的用途">
+        <button type="button" data-view="q-count" aria-pressed="true">元素数量</button>
+        <button type="button" data-view="q-fine" aria-pressed="false">精细度</button>
+        <button type="button" data-view="q-check" aria-pressed="false">检查</button>
+        <button type="button" data-view="q-against" aria-pressed="false">方向相反的规则</button>
+      </div>
+    </div>
+    <div class="scroll-x" data-pane="q-count"><table class="tbl">
+      <thead><tr><th>做法</th><th>具体的数或原话</th><th>出处</th></tr></thead>
+      <tbody>
+        <tr><td class="k">先写清单，再建模</td><td>25–50 个有真实名字的零件；一个数据文件，每栋楼一行。“数量在循环里，不在模型的意图里”</td><td>X：@AmirMushich、@alexalbert__、@0xCodio</td></tr>
+        <tr><td class="k">配额分遍</td><td>每个房间至少 10 件大物；再要 10 件；然后墙上、天花板；最后在每件能放东西的大物上放小物</td><td>Holodeck 的提示词</td></tr>
+        <tr><td class="k">完成度量表</td><td>每层架子多于 5 件；每个台面都有小物；空白少于 50 %，超过 30 % 是空的就不及格</td><td>SceneWeaver 的评审代码</td></tr>
+        <tr><td class="k">三层密度，三个距离</td><td>宏观、中层、细碎同时有；全景、区域、人眼高度各看一张</td><td>OpenMontage</td></tr>
+        <tr><td class="k">两级数量</td><td>大件之外再放约 260 个小件；“加点不算数”</td><td>X：@Nyxera0x</td></tr>
+        <tr><td class="k">分层散布</td><td>先冠层，再灌木，再前景；每平方米密度、泊松间距、坡度和高度上限；每层一个种子</td><td>EL4CTEO/blender-skills</td></tr>
+        <tr><td class="k">重复的各不相同</td><td>一个网格放 420 棵树；缩放 0.8–1.2，朝向 0–360°；“整齐的阵列看着假”</td><td>varg、arjun988、blender-mcp</td></tr>
+        <tr><td class="k">使用痕迹成组摆</td><td>一件发生过的事，3–7 件道具，1–2 处磨损或贴花；开着的店铺、摆出来的货、系着的船</td><td>arjun988；X：@Khazix0918</td></tr>
+        <tr><td class="k">生命层和比例参照物</td><td>人约 24 像素高，线缆、栏杆、窗；鸟、尘、落叶；每 2–4 秒有新东西</td><td>three.js cinematic skill；X：@xilo2991</td></tr>
+        <tr><td class="k">密度不挡主体</td><td>道路、水面、视线通道设禁入区；道具离机位路径 5 米以外</td><td>OpenMontage、varg</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll-x" data-pane="q-fine" hidden><table class="tbl">
+      <thead><tr><th>做法</th><th>具体的数或原话</th><th>出处</th></tr></thead>
+      <tbody>
+        <tr><td class="k">硬边倒角，段数按像素算</td><td>投影半径 r 像素、分 n 段，误差是 r × (1 − cos(π/n))；同一种工艺的零件圆角一致</td><td>EL4CTEO；X：@semichenkko</td></tr>
+        <tr><td class="k">材质不许平涂</td><td>每种材质写四样：底色、变化、磨损、脏污聚在哪</td><td>X：@maxt3chno</td></tr>
+        <tr><td class="k">磨损有原因、有位置</td><td>边缘磨损在手碰的地方，露出正确的底材；污垢在凹处；灰在朝上的面；留出干净的区域</td><td>EL4CTEO</td></tr>
+        <tr><td class="k">旧化是共用的节点组</td><td>掉漆、灰、水渍、指纹一套，全片共用；曲率和遮蔽遮罩烘成 1–2K，再用噪声打散</td><td>X：@hayashimon1、@maxt3chno</td></tr>
+        <tr><td class="k">颗粒按像素定</td><td>100 mm 的面占 500 像素时，0.4 mm 的颗粒只有 2 像素宽，再细就是噪点</td><td>EL4CTEO</td></tr>
+        <tr><td class="k">微细节放在粗糙度里</td><td>不放在凹凸里；法线贴图和置换只用一个；粗糙度必须有变化</td><td>Scenario Labs；blender-mcp</td></tr>
+        <tr><td class="k">按距离选手段</td><td>特写用几何；中景用法线；远景只留底色和粗糙度；背景用贴花或面片</td><td>arjun988；Infinigen</td></tr>
+        <tr><td class="k">贴图密度按镜头算</td><td>每米像素 = 画面宽 ÷（2 × 距离 × tan 半视角）。4K、35 mm 镜头是 3733 ÷ 距离</td><td>Poly Haven 的标准；推导</td></tr>
+        <tr><td class="k">相机到得了的地方用真几何</td><td>一片一片的叶子、螺纹、瓦垄、树皮置换；“不要棒棒糖树”</td><td>X：@Ayu_AI_0912、@MrTacticalX</td></tr>
+        <tr><td class="k">收尾时保住细节</td><td>辉光只给最亮的点；颗粒加在时间滤波之后；关键帧 512 采样对 128</td><td>HyperFrames、varg；X：@AmirMushich</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll-x" data-pane="q-check" hidden><table class="tbl">
+      <thead><tr><th>做法</th><th>具体的数或原话</th><th>出处</th></tr></thead>
+      <tbody>
+        <tr><td class="k">做的人不给自己打分</td><td>渲染图发给一个没看过任何过程的新评审，或者另一家模型</td><td>X：@everestchris6；varg；HyperFrames</td></tr>
+        <tr><td class="k">回答能直接照做</td><td>是或否；最多五个问题，从最严重的排起；每个带一个有数字的改法</td><td>X：@everestchris6；varg</td></tr>
+        <tr><td class="k">问“实拍还是渲染”</td><td>通过之前不停。它抓得住丑，抓不住错，事实要另外查</td><td>X：@Khazix0918、@sharifshameem、@sanshaokeji</td></tr>
+        <tr><td class="k">密度要量</td><td>参考图和渲染图都裁到主体包围盒，暗像素占比要到参考图的 0.8</td><td>X：@Nyxera0x</td></tr>
+        <tr><td class="k">先做质量样板</td><td>先把一组构件或最难的一段做到通过，再铺到全场</td><td>X：@Khazix0918；cpp-3d-styles</td></tr>
+        <tr><td class="k">特写当证据</td><td>每加一层细节出一张特写；100 % 裁切；小图会藏住小毛病</td><td>X：@maxt3chno、@AmirMushich；Cinetic</td></tr>
+        <tr><td class="k">改正写回规则</td><td>每次纠正写进规则文件；先把失败归类、改 skill，再修产品</td><td>X：@semichenkko；RobLe3</td></tr>
+        <tr><td class="k">数东西比算像素可靠</td><td>4,000 张照片的人工评分：物体数相关 0.49，边缘密度 0.42，压缩率 −0.27</td><td>Nagle 和 Lavie，2020</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll-x" data-pane="q-against" hidden><table class="tbl">
+      <thead><tr><th>规则</th><th>出处</th><th>建议怎么处理</th></tr></thead>
+      <tbody>
+        <tr><td class="k">“一个主体胜过一群。”</td><td>HyperFrames（约 11 万星）</td><td>只用在片头和字幕镜头</td></tr>
+        <tr><td class="k">“不要加多余的元素。”</td><td>Remotion 的 skill</td><td>同上</td></tr>
+        <tr><td class="k">“停，不要把每个面都摆满。”</td><td>arjun988/blender-skills</td><td>改成：每个能放东西的面都要有东西，但成组摆，留出通道</td></tr>
+        <tr><td class="k">“不要再加图形，把已有的修精。”</td><td>Anthropic 的 canvas-design</td><td>留作最后一遍的规则：前面加够，最后只修不加</td></tr>
+        <tr><td class="k">“不要让场景拥挤。”</td><td>SceneWeaver 的设计提示词</td><td>不用形容词，用空白占比和禁入区来定</td></tr>
+        <tr><td class="k">“明暗关系成立之前，不要在几何细节上花功夫。”</td><td>RobLe3</td><td>采纳：先定机位和光，再加细</td></tr>
+        <tr><td class="k">“挡住主体的密度不算制作细节。”</td><td>OpenMontage</td><td>采纳：视线通道是禁入区</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">帖子和 skill 里说的效果都是作者自己的说法，没有一条在本机跑过。@Khazix0918 和 @sharifshameem 的提示词原文是转述。</p>
+  </div>
+
+  <h3>放进方案：四层元素，各由谁来做</h3>
+  <div class="scroll-x"><table class="tbl">
+    <thead><tr><th>层</th><th>例子</th><th>量级</th><th>谁做</th><th>怎么做</th></tr></thead>
+    <tbody>
+      <tr><td class="k">宏观</td><td>地形、路网、水系、建筑体量</td><td>10<sup>2</sup>–10<sup>5</sup></td><td>代码：数据文件加生成器</td><td>公开数据或规则系统，一次生成全场</td></tr>
+      <tr><td class="k">中层</td><td>主体的构件、桥、车船、家具、树丛；立面上的门窗、阳台、招牌</td><td>每个区域 10–100 件</td><td>布景会话，每个区域每一层一个</td><td>配额分遍；位置由求解器或规则算，不直接写坐标</td></tr>
+      <tr><td class="k">细碎</td><td>地被、碎石、落叶、杂物、线缆、栏杆、贴花、污渍</td><td>10<sup>3</sup>–10<sup>7</sup> 个实例</td><td>代码：散布节点组，参数来自清单</td><td>每平方米密度、最小间距、坡度和高度范围、离机位的距离带</td></tr>
+      <tr><td class="k">生命</td><td>人、车流、鸟、船、烟、旗、水面</td><td>10–10<sup>4</sup></td><td>一两个会话加一次模拟</td><td>模拟只做一次，烘成数组，渲染时按时间查表</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">立项时按场景写一份元素清单，四层都列出来，每一项写数量或密度、相同还是各异、离机位最近多远。素材从三路来：自己写的生成器；Infinigen 离线生成的资产库（BSD 许可，182 个自然类生成器、23 个散布配方）；CC0 素材镜像（Poly Haven、ambientCG）加一张记来源和许可的清单。</p>
+
+  <h3>区域乘层：一格是一个会话</h3>
+  <ul class="legend" style="margin-top:10px">
+    <li><i class="sw" style="--c:var(--c-agent)"></i>布景会话</li>
+    <li><i class="sw" style="--c:var(--c-other)"></i>代码</li>
+    <li><i class="sw" style="--c:var(--c-review)"></i>审片会话（另一家模型）</li>
+  </ul>
+  <div class="scroll-x"><div class="cells" id="cells"></div></div>
+  <p class="cap">横向是先后，上下叠放的格子同时进行。场景按机位路径会到的地方切成 3–7 个区域，图里画的是 6 个。每个区域的每一层是一份独立的工作，互相不等，所以 agent 的数量直接换成元素的数量。素材库就位以后，原来做道具的会话大部分改去做布景，并发的峰值不变。多个镜头共用的区域只做一次。</p>
+
+  <h3>数量也由代码数</h3>
+  <div class="scroll-x"><table class="tbl">
+    <thead><tr><th>指标</th><th>怎么算</th><th>防什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k">清单对数</td><td>清单里每一类的数量，和场景里实际的实例数逐项比</td><td>说了没做</td></tr>
+      <tr><td class="k">可见的不同物体数</td><td>低采样渲一张物体遮片，数覆盖超过若干像素的物体；前景、中景、背景分别数</td><td>中景是空的</td></tr>
+      <tr><td class="k">承托面覆盖率</td><td>上面有小物的承托面 ÷ 全部承托面</td><td>桌面、屋顶、甲板是空的</td></tr>
+      <tr><td class="k">空白占比</td><td>画面里没有任何物体边界的大块区域的占比</td><td>画面是空的</td></tr>
+      <tr><td class="k">重复度</td><td>实例数 ÷ 不同网格数；同类实例的缩放、朝向、颜色的离散度</td><td>整齐得像阵列</td></tr>
+      <tr><td class="k">密度对参考</td><td>参考图和渲染图都裁到主体包围盒，比暗像素占比</td><td>比参考稀</td></tr>
+      <tr><td class="k">三个距离</td><td>全景、区域、人眼高度各渲一张</td><td>航拍看着满，走近是空的</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">配额和阈值都是起点，要在试点里用真实镜头标定。元素多了每帧渲染会变慢，变慢多少没有数据，要先做一组单卡探针：实例数从 1 万加到 1000 万，量内存和时间。在量出来之前，下面的时间估算要按“每帧秒数会上升”来读。</p>
+
+  <h3>香港片装过一个开源 skill 包，为什么没用上</h3>
+  <p class="say">任务书要求安装 EL4CTEO/blender-skills，也装了：32 个 skill，45 个工具。环境检查阶段试了 6 个工具，之后的成片代码里没有任何一处调用它。上一版把它当成新发现，这里改正。</p>
+  <ul class="rules">
+    <li><b>工具面向 Blender 5.x。</b>规则和版本无关，可以直接抄进自己的 skill；配方要在 4.5 上自己写、自己验。</li>
+    <li><b>skill 没有进任务书。</b>它要新开的会话才加载，也没有哪个会话被要求用。harness 按角色把 skill 写进每个会话的任务书。</li>
+    <li><b>没有检查逼着用。</b>每个 skill 带可执行的检查，过不了就不算锁定。</li>
+  </ul>
 </section>
 
 <section id="render">
@@ -698,9 +860,10 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
         <li><b>成片规格。</b>60 帧每秒的帧数是 24 帧的 2.5 倍。之前三部里两部是 60 帧。</li>
         <li><b>审片用哪家模型。</b>建议是非清单用 Codex 的新会话（不带制作会话的上下文），成对比较和终检再加几个 Claude 会话。</li>
         <li><b>农场的卡。</b>能不能用可抢占的资源，目标多少张。</li>
-        <li><b>从哪个实验开始。</b>建议右边的第 1 个和第 4 个同时做：一个管时间，一个管质量。</li>
+        <li><b>从哪个实验开始。</b>建议右边的第 1、4、5 个同时做：一个管时间，一个管质量，一个量元素加多之后的代价。三个互不依赖。</li>
         <li><b>现有的 code2video skill 怎么处理。</b>建议不改它，harness 的会话用不带它的配置。</li>
-        <li><b>技能库先写哪几个。</b>建议材质和表面、灯光、摄影。</li>
+        <li><b>技能库先写哪几个。</b>建议材质和表面、几何和布景、灯光。</li>
+        <li><b>外部素材的边界（新增）。</b>三种选法：只用自己写的程序化生成；再加 Infinigen 离线生成的资产库；再加 CC0 的扫描贴图和模型。建议三种都用，带一张记来源和许可的清单。如果要求成片全部由代码生成，就停在第二种。</li>
       </ol>
     </div>
     <div>
@@ -709,8 +872,9 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
         <li><b>农场重放。</b>用香港片现成的场景在拉取式农场上重渲成片。同样 32 张卡，能不能从 3:36 回到 2 小时以内；黑帧能不能在第一分钟被拦住。</li>
         <li><b>工位。</b>用一个真实镜头量“改一行到看到图”的时间，目标是秒级。</li>
         <li><b>运动模糊和分辨率。</b>运动模糊放到合成里能省多少，1440p 加超分的画质差多少。</li>
-        <li><b>技能库对照。</b>同一个镜头，带技能库和不带各做 3 份，用 1:1 局部做成对比较。先证明技能库有用，再往下写。</li>
-        <li><b>一场戏的试点。</b>3 个镜头、每镜 2 个候选，整条线走通，量并发会话的实际限速，确认审片模型的输入分辨率。</li>
+        <li><b>技能库对照。</b>同一个镜头做三组，每组 3 份：不带 skill；带 skill；带 skill 再加元素清单和配额分遍。用 1:1 局部做成对比较，同时记可见的不同物体数。</li>
+        <li><b>密度和精细度探针（新增）。</b>单卡，每项 30 分钟以内：实例数从 1 万加到 1000 万时的内存和时间；嵌套实例；剔除能省多少；自适应细分在后台能不能用；倒角和遮蔽节点的成本；Infinigen 的资产能不能进 4.5。</li>
+        <li><b>一场戏的试点。</b>3 个镜头、每镜 2 个候选，整条线走通，量并发会话的实际限速，确认审片模型的输入分辨率，标定配额和指标的阈值。</li>
         <li><b>整片。</b></li>
       </ol>
     </div>
@@ -724,15 +888,17 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     <tbody>
       <tr><td class="k">实测</td><td>三部片的时间拆分；今晚在一张 H100 上的渲染、浏览器、存盘、编码、拿卡测试</td><td>时间拆分可信。渲染测试用的是合成场景，比值可以参考，绝对值不能外推到真实镜头</td></tr>
       <tr><td class="k">估算</td><td>方案的时间线、2–3 小时的总时长、并发会话数、费用</td><td>没有任何一部分被实现或运行过。主要取决于能拿到多少张卡、并发会话会不会被限速</td></tr>
-      <tr><td class="k">调研</td><td>路线、开放权重模型、多 agent 协作的公开资料</td><td>每条带来源链接。我逐条核对过原页面的有六条，其余没有逐条核对。几个模型在 H100 上的速度是从别的显卡推的。开源 skill 包只做了简短检索，读了四个包的说明页，没有装起来试</td></tr>
+      <tr><td class="k">调研</td><td>路线、开放权重模型、多 agent 协作的公开资料</td><td>每条带来源链接。我逐条核对过原页面的有六条，其余没有逐条核对。几个模型在 H100 上的速度是从别的显卡推的</td></tr>
+      <tr><td class="k">社区做法</td><td>X 上约 60 条分享、22 个开源项目的规则原文，以及散布、素材库、度量方面的资料</td><td>摘录里逐条标了哪些读了原文、哪些是转述。效果都是作者自己的说法，没有一条在本机跑过。实例的内存开销和数量上限是按源码推的，没有实测</td></tr>
+      <tr><td class="k">设计</td><td>技能库、细节预算、元素清单、配额、各项指标</td><td>没有在任何镜头上试过，表里的数值都是起点</td></tr>
     </tbody>
   </table></div>
-  <p class="cap">每个数字的出处、调研的来源链接、农场和审片的细节，都在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里。这一页发布在公开站点，没有写本机的分区名、配额、节点名、账号和路径。</p>
+  <p class="cap">每个数字的出处、调研的来源链接、农场和审片的细节，都在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>和<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/COMMUNITY-SKILLS.md">社区做法摘录</a>里。这一页发布在公开站点，没有写本机的分区名、配额、节点名、账号和路径。</p>
 </section>
 
 </main>
 
-<footer>镜头群，提案 v0.2，2026-12-18。v0.2 定了模型额度，新增“画面精细度和质量”一节。</footer>
+<footer>镜头群，提案 v0.3，2026-12-18。v0.2 定了模型额度，新增“画面精细度和质量”一节。v0.3 新增“元素数量和精细度”一节和社区做法摘录，改正了一处关于开源 skill 包的说法。</footer>
 </div>
 <div id="tip" role="tooltip"></div>
 
@@ -835,7 +1001,7 @@ var AFTER=[
     [{c:'agent',s:0,e:10,l:'立项',tip:'立项：规划 3–5 个会话，检索 10 个。产出梗概、决定簿、镜头合同、资产清单、检测器计划'},
      {c:'agent',s:10,e:30,l:'灰盒预演，每场一个',sl:'灰盒预演',tip:'灰盒预演：代理几何加机位和时长，全片 Workbench 预演，出音效清单'},
      {c:'agent',s:40,e:85,l:'镜头：16 镜，每镜 2–3 个候选',sl:'镜头候选',tip:'镜头：16 个镜头各 2–3 个候选，互不协调。0:55 起陆续锁定'}],
-    [{c:'agent',s:10,e:50,l:'资产 20–30 个，先代理后成品',sl:'资产',tip:'资产：20–30 个会话并行，先出代理几何，再换成品'}],
+    [{c:'agent',s:10,e:55,l:'资产和布景，约 30 个会话',sl:'资产和布景',tip:'资产和布景：生成器和素材库先出代理几何，再换成品。0:30 起每个区域、每一层各一个会话做加密，在所在区域的第一个镜头锁定之前做完'}],
     [{c:'agent',s:25,e:45,l:'定调 6–8 个候选',sl:'定调',tip:'定调：同样三帧的 6–8 种观感，胜出者写进决定簿'},
      {c:'agent',s:45,e:118,l:'声音：配乐、音效、旁白；剪辑',sl:'声音和剪辑',tip:'声音和剪辑：按预演给出的时间点做配乐、音效、旁白'}],
     [{c:'agent',s:10,e:85,l:'工具：规则检查、体检、资产接口',sl:'工具',tip:'工具 agent：在旁边造检查器和工具，后面的镜头更快'}],
@@ -892,14 +1058,15 @@ function hbars(host,rows,max,ticks,unit,room){
     lane.appendChild(b); lane.appendChild(v); row.appendChild(nameCell(d)); row.appendChild(lane); host.appendChild(row);
   });
 }
-function logdots(host,rows){
-  var lo=-2,hi=2,room=18, pos=function(v){return (Math.log(v)/Math.LN10-lo)/(hi-lo)*(100-room)};
-  var ticks=[0.01,0.1,1,10,100];
-  axisRow(host,ticks,pos,function(t){return t<1?(t*1000)+' 毫秒':t+' 秒'});
+function logdots(host,rows,o){
+  o=o||{};
+  var lo=o.lo==null?-2:o.lo, hi=o.hi==null?2:o.hi, room=o.room||18, pos=function(v){return (Math.log(v)/Math.LN10-lo)/(hi-lo)*(100-room)};
+  var ticks=o.ticks||[0.01,0.1,1,10,100];
+  axisRow(host,ticks,pos,o.fmt||function(t){return t<1?(t*1000)+' 毫秒':t+' 秒'});
   rows.forEach(function(d){
     var row=el('div','c-row'), lane=el('div','c-lane'); gridIn(lane,ticks,pos);
     var m, right;
-    if(d.lo){ m=el('div','c-range'); m.style.left=pos(d.lo)+'%'; m.style.width=(pos(d.hi)-pos(d.lo))+'%'; right=pos(d.hi); }
+    if(d.lo){ m=el('div','c-range'+(d.ref?' ref':'')); m.style.left=pos(d.lo)+'%'; m.style.width=(pos(d.hi)-pos(d.lo))+'%'; right=pos(d.hi); }
     else { m=el('div','c-dot'+(d.ref?' ref':'')); m.style.left=pos(d.v)+'%'; right=pos(d.v); }
     tip(m,d.n+(d.sub?'，'+d.sub:'')+'\n'+d.label);
     var v=el('div','c-val',d.label); v.style.left='calc('+right+'% + 4px)';
@@ -970,6 +1137,53 @@ function mTable(k){
   t.appendChild(tb); $('#m-title').textContent=M[k].title;
 }
 mTable('m-routes');
+
+/* ---------- element counts: how many elements each way of working reaches ---------- */
+(function(){
+  var rows=[
+    {n:'模型一件一件地摆',sub:'公开的场景生成系统，每个场景',lo:14,hi:100,label:'十几到一百件',src:'SceneWeaver 平均 36.5 件，Holodeck 22–32 件，SceneCraft 最多一百件'},
+    {n:'一条长提示词里点名的零件',sub:'X 上的单物体提示词',lo:25,hi:310,label:'25–50 个大件，另加约 260 个小件',src:'@AmirMushich、@Nyxera0x'},
+    {n:'一个脚本里共用一个网格',sub:'开源项目的示例',lo:420,hi:570,label:'420 棵树；570 张立牌',src:'varg 的 blender-code-film；OpenShanshui'},
+    {n:'数据文件加生成器',sub:'我们的香港片，公开测绘数据',v:87769,label:'87,769 条楼的体量',src:'香港 1945–2026 的报告'},
+    {n:'别人的航拍场景',sub:'转述，仍被说像游戏',v:40000,ref:true,label:'4 万多棵树',src:'X：@sanshaokeji 的转述，原帖没找到'},
+    {n:'实例化散布',sub:'按 Blender 4.5 源码推算，没有实测',lo:1e6,hi:1e7,ref:true,label:'100 万–1000 万个，约 0.5–5 GB 显存',src:'每个实例按 0.4–0.5 KB 估'},
+    {n:'电影制作的参考量级',sub:'迪士尼公开的海岛场景，转述',v:39.3e6,ref:true,label:'3,930 万个实例',src:'检索摘要，原文没读到'}
+  ];
+  function fmt(t){return t>=1e8?'1 亿':t>=1e4?(t/1e4)+' 万':t.toLocaleString('en-US')}
+  logdots($('#d-count'),rows,{lo:1,hi:8,room:38,ticks:[10,100,1e3,1e4,1e5,1e6,1e7,1e8],fmt:fmt});
+  var t=$('#d-table'), th=el('thead'), tr=el('tr');
+  ['做法','量级','依据'].forEach(function(h){tr.appendChild(el('th',null,h))}); th.appendChild(tr); t.appendChild(th);
+  var tb=el('tbody');
+  rows.forEach(function(d){var r=el('tr'); r.appendChild(el('td',null,d.n+'（'+d.sub+'）')); r.appendChild(el('td',null,d.label)); r.appendChild(el('td',null,d.src)); tb.appendChild(r)});
+  t.appendChild(tb);
+})();
+
+/* ---------- region x layer grid ---------- */
+(function(){
+  var host=$('#cells'), R=6;
+  var cols=[
+    {n:'宏观',d:'一次生成全场',c:'other',span:'数据文件和生成器：地形、路网、建筑体量'},
+    {n:'大件',d:'每个区域 10 加 10 件',c:'agent'},
+    {n:'小物和使用痕迹',d:'每个承托面都有',c:'agent'},
+    {n:'散布',d:'按清单的密度',c:'other',span:'散布节点组：冠层、灌木、地被、杂物'},
+    {n:'表面和旧化',d:'四要素，共用节点组',c:'agent'},
+    {n:'生命层',d:'一两个会话加一次模拟',c:'agent',span:'鸟、车流、行人、船、烟、旗'},
+    {n:'检查帧',d:'三个距离，数可见物体',c:'review'}
+  ];
+  host.appendChild(el('div','h'));
+  cols.forEach(function(c){var h=el('div','h'); h.appendChild(el('b',null,c.n)); h.appendChild(el('span',null,c.d)); host.appendChild(h)});
+  for(var r=0;r<R;r++){var lab=el('div','r','区域 '+(r+1)); lab.style.gridColumn='1'; lab.style.gridRow=String(r+2); host.appendChild(lab)}
+  cols.forEach(function(c,i){
+    if(c.span){
+      var s=el('div','c span',c.span); s.style.setProperty('--c',C[c.c]); s.style.gridColumn=String(i+2); s.style.gridRow='2 / span '+R;
+      tip(s,c.n+'：'+c.span+'\n全场一份，不按区域分'); host.appendChild(s); return;
+    }
+    for(var r=0;r<R;r++){
+      var d=el('div','c'); d.style.setProperty('--c',C[c.c]); d.style.gridColumn=String(i+2); d.style.gridRow=String(r+2);
+      tip(d,'区域 '+(r+1)+'，'+c.n+'\n一个一次性会话：'+c.d); host.appendChild(d);
+    }
+  });
+})();
 
 /* ---------- switchable panels ---------- */
 $$('[data-switch]').forEach(function(p){
