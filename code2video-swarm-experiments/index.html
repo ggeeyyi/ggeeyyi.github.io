@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>镜头群：三个小实验的结果</title>
-<meta name="description" content="镜头群方案的三个小实验：拉取式渲染农场重放一部 4K60 片、技能库的三组对照、单卡 H100 上的密度和精细度探针。">
+<title>镜头群：四个小实验的结果</title>
+<meta name="description" content="镜头群方案的四个小实验：拉取式渲染农场重放一部 4K60 片、技能库的三组对照、单卡 H100 上的密度和精细度探针、一个会话对九个会话分工的对照。">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -69,7 +69,7 @@ button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid 
 .sw.hatch{background:repeating-linear-gradient(135deg,var(--ink2) 0 1px,transparent 1px 4px);border:1px solid var(--axis)}
 
 /* three results */
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:28px 0 0;padding:0;list-style:none}
+.three{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px;margin:28px 0 0;padding:0;list-style:none;max-width:60em}
 .three li{border-top:2px solid var(--ink);padding-top:12px}
 .three span{font-size:14px;color:var(--ink2)}
 .three b{display:block;font-size:17px;line-height:1.45;margin:2px 0 6px}
@@ -178,6 +178,23 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 }
 #t-sess .db{width:52px;margin-left:8px}
 #t-sess td.bar .v{min-width:3em}
+/*E8_CSS*/
+.clock{min-width:640px;font-size:13px;--namew:150px}
+.clock-row{display:grid;grid-template-columns:var(--namew) minmax(0,1fr);gap:0 12px;align-items:center;margin:8px 0}
+.clock-row .n{color:var(--ink2)}
+.clock-row .n b{color:var(--ink);display:block}
+.clock-track{position:relative;height:54px;background:linear-gradient(var(--line),var(--line)) 20% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 70% 0/1px 100% no-repeat;border-left:1px solid var(--axis);border-right:1px solid var(--line)}
+.clock-track.one{height:12px}
+.clock-track i{position:absolute;height:6px;border-radius:2px;background:var(--c)}
+.clock-track.one i{height:8px;top:2px}
+.clock-head{display:grid;grid-template-columns:var(--namew) minmax(0,1fr);gap:0 12px;color:var(--ink2);font-size:12.5px}
+.clock-head div{position:relative;height:34px}
+.clock-head span{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap}
+.clock-head span.st{bottom:16px;color:var(--ink);font-weight:600}
+@media (max-width:640px){.clock{--namew:96px}}
+#e8-sess .db{width:52px;margin-left:8px}
+#e8-sess td.bar .v{min-width:3em}
+/*E8_CSS_END*/
 </style>
 </head>
 <body>
@@ -186,14 +203,15 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 <header>
   <h1>镜头群</h1>
   <div class="ruler" aria-hidden="true"></div>
-  <p class="sub">三个小实验的结果：农场重放、技能库对照、密度和精细度探针</p>
-  <p class="lead">方案里列的七个小实验，先做了互不依赖的三个：一个管时间，一个管质量，一个量元素加多之后的代价。下面每一节先给结论，再给图。</p>
+  <p class="sub">四个小实验的结果：农场重放、技能库对照、密度探针、并行加密对照</p>
+  <p class="lead">方案里列的小实验做了四个。前三个互不依赖：一个管时间，一个管质量，一个量元素加多之后的代价。第四个是看了前三个的结果以后加的：技能没起作用，那多开会话分工有没有用。下面每一节先给结论，再给图。</p>
   <ul class="three">
     <li><span>实验一，农场重放</span><b id="lead-farm">折算成 32 张 GPU 满载是 2:02，原来是 2:48；没有黑帧</b><p id="lead-farm-p">8,160 帧 4K 全部重渲完，和成片逐帧一致。分配的 GPU 小时从 89.4 降到 64.9，94 % 用在渲染上。GPU 是陆续排到的，实际墙钟 2:49（原来 3:36）。纯渲染本身要 1:55，2 小时以内没有做到，差 2 分钟。</p></li>
     <li><span>实验四，技能库对照</span><b>这套技能没有让画面更密、更细</b><p>九个会话做同一个镜头。不给技能的一组在盲评里被选中得一样多或更多，带技能的两组多用约 45 % 的输入 token。</p></li>
     <li><span>实验五，密度和精细度探针</span><b>先到上限的是第一帧的时间，不是显存</b><p>1000 万个实例只用 7 GB 显存，第一帧却要 66 秒。剔除、细分、倒角各有一条必须照做的做法。</p></li>
+    <li><span>实验八，并行加密对照</span><b>九个会话分工做，画面更密、更细，评委几乎全票</b><p>同一个镜头、同样 60 分钟。团队对单会话，“东西更多”是 53 比 1，“细节更细”是 54 比 0。代价是约 6 倍的 token；光和构图没有跟着变好。</p></li>
   </ul>
-  <p class="meta">2026-12-18。<a href="../code2video-swarm-harness/">方案（镜头群 v0.3）</a>，<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-experiments/RESULTS.md">实验记录全文</a>。</p>
+  <p class="meta">2026-12-18。<a href="../code2video-swarm-harness/">方案（镜头群 v0.4）</a>，<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-experiments/RESULTS.md">实验记录全文</a>。</p>
 </header>
 
 <main>
@@ -279,7 +297,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     <li><b>技能改变的是场景的组织方式。</b>A 组把东西并成 213–584 个网格，没有实例；B、C 组是一万多个独立物体，其中 1,800–7,400 个是实例。</li>
   </ul>
   <div class="scroll-x"><div class="tbl" id="t-sess" style="margin-top:18px"></div></div>
-  <p class="cap">我的解读（不是测出来的）：这个模型不给技能时已经会做招牌、电线、蒸笼、落叶这些层次，题目本身也写明了按“东西多不多、细不细”评；技能里的做法它大多已经会，读技能、跑检查、按清单分轮反而占掉了 60 分钟里做东西的时间。这个实验只测了“单个会话、限时 60 分钟”，没有测方案里“每个区域每一层各一个会话”的并行加密。</p>
+  <p class="cap">我的解读（不是测出来的）：这个模型不给技能时已经会做招牌、电线、蒸笼、落叶这些层次，题目本身也写明了按“东西多不多、细不细”评；技能里的做法它大多已经会，读技能、跑检查、按清单分轮反而占掉了 60 分钟里做东西的时间。这个实验只测了“单个会话、限时 60 分钟”，没有测方案里“每个区域每一层各一个会话”的并行加密；那个放在了<a href="#swarm">实验八</a>。</p>
 </section>
 
 <section id="probes">
@@ -335,13 +353,74 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <p class="say dim">它适合填中层和细碎层的数量，不适合直接当主体。</p>
 </section>
 
+<!--E8_HTML-->
+<section id="swarm">
+  <h2>实验八：并行加密对照</h2>
+  <p class="say">同一个镜头、同样 60 分钟、同一个模型，都不带技能，比两种用法。单会话：一个会话、一张 H100，自己做完。团队：一个带队会话用 12 分钟定布局、搭粗模、把活切成 7 个包；七个分工会话同时各做一个包，一人一张 H100，做到第 42 分钟；一个收尾会话把七个包装起来，用三张 H100 渲成片帧。会话之间只靠文件交接。每种用法 3 份；实验四不给技能的那三份也拿来比。</p>
+
+  <div class="panel">
+    <div class="panel-head"><b>同样 60 分钟，两种用法</b></div>
+    <ul class="legend">
+      <li><i class="sw" style="--c:var(--g-b)"></i>团队里的一个会话</li>
+      <li><i class="sw" style="--c:var(--g-a)"></i>单会话</li>
+    </ul>
+    <div class="scroll-x"><div class="clock" id="e8-clock"></div></div>
+    <p class="cap">上下叠放的细条是同时在做的会话，竖线是计划里的交接时间（第 12 和第 42 分钟），上一段的会话都做完就提前交接。三个团队的 21 个包全部一次装上，没有报错。团队用了 53–55 分钟；单会话在第 36–45 分钟自己收工。</p>
+  </div>
+
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <b>交出的第 72 帧</b>
+      <div class="seg" role="group" aria-label="切换画面">
+        <button type="button" data-view="e8-frame" aria-pressed="true">整帧</button>
+        <button type="button" data-view="e8-stall" aria-pressed="false">1:1 局部（摊位）</button>
+      </div>
+    </div>
+    <div class="shots" id="e8-shots" data-pane="e8-frame"></div>
+    <div class="shots" id="e8-shots-stall" data-pane="e8-stall" hidden></div>
+    <p class="cap">每张图下面的百分数，是这个会话在盲评“哪张更适合当电影里的一帧”时被选中的比例（两类评委各 36 次比较，合并）。点图看大图。实验四的三份单会话在上面那一节。</p>
+  </div>
+
+  <div class="panel" data-switch>
+    <div class="panel-head">
+      <b>盲评：两两比较里谁被选中</b>
+      <div class="seg" role="group" aria-label="切换评委">
+        <button type="button" data-view="e8-codex" aria-pressed="true">Codex 评委</button>
+        <button type="button" data-view="e8-claude" aria-pressed="false">Claude 评委</button>
+      </div>
+    </div>
+    <ul class="legend">
+      <li><i class="sw" style="--c:var(--g-b)"></i>P 团队（9 个会话）</li>
+      <li><i class="sw" style="--c:var(--g-a)"></i>A 单会话，这次新跑的</li>
+      <li><i class="sw" style="--c:var(--g-c)"></i>O 单会话，实验四的 A 组</li>
+      <li><i class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></i>分不出</li>
+    </ul>
+    <div class="scroll-x">
+      <div class="pref" id="e8-pref-codex" data-pane="e8-codex"></div>
+      <div class="pref" id="e8-pref-claude" data-pane="e8-claude" hidden></div>
+    </div>
+    <p class="cap">每一对组 54 次比较（三个会话对三个会话，每对看整帧和五处 1:1 局部），左右随机。另有 6 次“同一张图放两边”的对照，两类评委的 18 个回答全部判分不出。最下面一组是参照：同一种单会话做法的前后两批，新的一批在后两项上约 2 比 1 占先，团队的优势远大于这个差别。比较之间不独立，这些数只说明方向。</p>
+  </div>
+
+  <h3>结论：分工让画面更密、更细；光和构图没有跟着变好</h3>
+  <ul class="rules">
+    <li><b>“东西更多”“细节更细”几乎全票。</b>团队对新跑的单会话是 53 比 1 和 54 比 0（Codex 评委）、50 比 2 和 53 比 1（Claude 评委）。对实验四的单会话也一样。</li>
+    <li><b>“更适合当一帧”两类评委不一样。</b>Claude 评委 52 比 2 选团队；Codex 评委 35 比 19，只看整帧时是 3 比 6。它给的理由是单会话的光更有气氛、焦点更清楚。</li>
+    <li><b>代码数出来只多 20 %。</b>画面里不小于 64 像素的相连网格块，团队是 7,576、6,510、8,329，单会话是 6,336、6,217、7,288。这个数挑不出更好的那一份。</li>
+    <li><b>代价是约 6 倍的 token。</b>一个团队合计 1.17–1.30 亿输入 token、约 50 万输出 token，写了 1.2–1.4 万行代码；一个单会话是 1,640–2,130 万、约 7 万和约 2,400 行。</li>
+  </ul>
+  <div class="scroll-x"><div class="tbl" id="e8-sess" style="margin-top:18px"></div></div>
+  <p class="cap">我的解读（不是测出来的）：一个会话 60 分钟能写的东西是有限的，而且三批单会话都没有用满时间；七个会话同时写，每个只管一小块，所以每一块都更细。光和构图是整体的事，分给七个人以后只有收尾的 15 分钟在管。没有分开的因素：团队在分工阶段用 7 张卡、收尾用 3 张卡，成片帧的采样数是单会话的 2–5 倍，“细节更细”里有一部分可能来自更干净的渲染。只有一个镜头、每种用法 3 份。</p>
+</section>
+<!--E8_HTML_END-->
+
 <section id="changes">
   <h2>方案要改的地方</h2>
-  <p class="say">按三个实验的结果，对方案（v0.3）逐条修订。左边是方案里的章节。</p>
+  <p class="say">按四个实验的结果，对方案逐条修订，都已经写进 v0.4。左边是方案里的章节。</p>
   <div class="scroll-x"><div class="tbl"><table class="chg">
     <thead><tr><th>方案里的哪一处</th><th>量到的</th><th>改成</th></tr></thead>
     <tbody>
-    <tr><td>技能库，元素清单和配额（5.10、5.11）</td><td>单个会话、60 分钟：带技能的两组没有更密更细，输入 token 多约 45 %。</td><td>不再把技能写进每个制作会话的任务书。技能里的检查脚本留给审片一侧。加密改试“每个区域、每一层各一个会话”的并行做法，先做对照，再决定写不写进方案。</td></tr>
+    <tr><td>技能库，元素清单和配额（5.10、5.11）</td><td>单个会话、60 分钟：带技能的两组没有更密更细，输入 token 多约 45 %。</td><td>不再把技能写进每个制作会话的任务书。技能里的检查脚本留给审片一侧。加密改试“每个区域、每一层各一个会话”的并行做法：实验八做了对照，见最后三行。</td></tr>
     <tr><td>指标：可见的不同物体数（5.11）</td><td>这个数取决于场景怎么组织：不给技能的一组把东西并成几百个网格，数出来少十倍，画面并不少。</td><td>改数“可见的连通网格块”，和组织方式无关。</td></tr>
     <tr><td>成对比较（5.7）</td><td>Codex 和 Claude 两类评委方向一致。Codex 评委有 56–60 % 选左边，同图对照 18 个回答里错 2 个。</td><td>左右随机并且各占一半；每批混进同图对照；两类评委各判一遍。</td></tr>
     <tr><td>实例数量的预算（5.11）</td><td>每个实例占显存 360 字节、主机内存约 1.3 KB。先到上限的是第一帧：1000 万个 66 秒，1 亿个 693 秒。</td><td>预算按第一帧时间和主机内存定，一个镜头先限在 1000 万个以内；农场每一块的帧数要多到摊得开第一帧。</td></tr>
@@ -351,6 +430,9 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     <tr><td>农场的入队体检（5.5）</td><td>体检在每个进程的第一张帧拦住了全黑的故障。</td><td>体检查合成之后的帧；查出的故障全农场共享；合成器可以降级到 CPU。</td></tr>
     <tr><td>农场的卡（5.5）</td><td>整台机器的作业到渲完都没排到；短的小作业陆续到，到齐 32 张用了 54 分钟；一小时时限的任务同时到期后，接替的又排了 38 分钟。</td><td>立项时就按 1–8 张卡的短作业开始要，设上限，来一张用一张；接替的作业提前排，时限错开。</td></tr>
     <tr><td>时间估算（第 6 节）</td><td>8,160 帧 4K 的纯渲染是 61.3 GPU 小时，32 张卡的下限是 1:55；农场的开销约 6 %。</td><td>渲染时间按“纯渲染的 GPU 小时 × 1.06 ÷ 卡数，再加排队”估。要更快只能加卡，或者降低每帧的成本。</td></tr>
+    <tr><td>按区域和层并行加密（5.11）</td><td>同一个镜头、同样 60 分钟：九个会话分工做的画面在“东西更多”“细节更细”上几乎全票胜出。21 个包全部一次装上。token 约 6 倍。</td><td>主镜头默认这样做：带队会话定布局和公共尺寸，分工会话只写自己的模块，装配脚本固定，收尾会话出片。次要镜头用单会话。</td></tr>
+    <tr><td>灯光和构图（5.10、5.7）</td><td>Codex 评委只看整帧时没有更偏向团队，理由是单会话的光更有气氛、焦点更清楚。</td><td>光和构图要单独有人管：加一个只管灯光的会话，或者把收尾拉长。成对比较里“更适合当一帧”和“东西多不多”分开报。</td></tr>
+    <tr><td>数量指标（5.11）</td><td>相连网格块只多 20 %，评委却几乎全票；数出来最少的一个团队照样全胜。</td><td>相连网格块只当下限检查，不用来在候选之间挑。挑候选靠成对比较。</td></tr>
     </tbody>
   </table></div></div>
 </section>
@@ -362,6 +444,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     <li>实验四用的四个技能是为这次实验写的，结论只对这四个、对“单个会话限时做完”这种用法成立。题目里写明了按东西多不多、细不细来评，所以不给技能的一组也知道标准。</li>
     <li>实验五是单卡上的合成测试场景，绝对值换了镜头会变。Infinigen 那一项的检查渲染在 CPU 上做，没有 GPU 上的数字。</li>
     <li id="cav-farm">实验一的帧是用 CPU 合成器出的，和成片逐帧比（按每帧的预览图）PSNR 最低 48.2 dB、中位 50.2 dB。GPU 是陆续排到的，墙钟里有排队的时间；“折算成 32 张”是分配的 GPU 小时除以 32，不是实测的墙钟。原来那次的数字来自之前对运行记录的分析。</li>
+    <li>实验八只有一个镜头、一个模型、每种用法三份。团队多用的不只是会话，还有显卡（分工阶段 7 张、收尾 3 张，单会话 1 张），成片帧的采样数也更高；“细节更细”里有多少来自更干净的渲染，没有分开。没有测更多的分工会话、第二轮修改、专门管灯光的会话。</li>
     <li>这一页发布在公开站点，没有写分区名、节点名、作业号、账号、路径和额度信息。</li>
   </ul>
 </section>
@@ -369,7 +452,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 </main>
 
 <footer>
-  镜头群，三个小实验的结果，2026-12-18。<a href="../code2video-swarm-harness/">方案（v0.3）</a>，<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-experiments/RESULTS.md">实验记录全文</a>。
+  镜头群，四个小实验的结果，2026-12-18。<a href="../code2video-swarm-harness/">方案（v0.4）</a>，<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-experiments/RESULTS.md">实验记录全文</a>。
 </footer>
 </div>
 <div id="tip" role="tooltip"></div>
@@ -565,6 +648,68 @@ barTable($('#t-bisect'),[{k:'n',label:'改法'},{k:'s',label:'每帧（秒）',b
   {head:'其它设置'},
   {n:'分辨率减半',s:28.3,flag:{s:{t:'全黑',bad:1}}},
   {n:'合成精度调到最高',s:45.4,flag:{s:{t:'全黑',bad:1}}}]);
+
+/*E8*/var E8={"judges":{"claude":{"O vs A":{"more_things":[28,3,23],"finer_detail":[18,3,33],"better_frame":[19,0,35]},"P vs A":{"more_things":[50,2,2],"finer_detail":[53,0,1],"better_frame":[52,0,2]},"P vs O":{"more_things":[52,0,2],"finer_detail":[54,0,0],"better_frame":[53,0,1]}},"codex":{"O vs A":{"more_things":[28,0,26],"finer_detail":[18,0,36],"better_frame":[16,0,38]},"P vs A":{"more_things":[53,0,1],"finer_detail":[54,0,0],"better_frame":[35,0,19]},"P vs O":{"more_things":[52,0,2],"finer_detail":[54,0,0],"better_frame":[46,0,8]}}},"sessions":{"A4":{"min":36.1,"tok":16.4,"out":71,"blender":19,"lines":2356,"pieces":6336,"objs":474,"inst":0,"tris":2.39,"win":38,"smin":36.1},"A5":{"min":45.2,"tok":21.3,"out":75,"blender":21,"lines":2496,"pieces":6217,"objs":489,"inst":0,"tris":3.89,"win":44,"smin":45.2},"A6":{"min":41.0,"tok":19.9,"out":72,"blender":20,"lines":2384,"pieces":7288,"objs":627,"inst":0,"tris":4.75,"win":49,"smin":41.0},"O1":{"min":47.2,"tok":21.3,"out":78,"blender":32,"lines":2299,"pieces":6569,"objs":173,"inst":0,"tris":3.66,"win":33,"smin":47.2},"O2":{"min":46.5,"tok":24.6,"out":83,"blender":28,"lines":2337,"pieces":5551,"objs":492,"inst":0,"tris":3.0,"win":12,"smin":46.5},"O3":{"min":51.5,"tok":17.9,"out":80,"blender":24,"lines":2497,"pieces":6048,"objs":431,"inst":0,"tris":3.58,"win":15,"smin":51.5},"P1":{"min":54.1,"tok":125.5,"out":494,"blender":215,"lines":14127,"pieces":7576,"objs":837,"inst":0,"tris":5.9,"win":85,"clock":{"lead":9.9,"w1":39.5,"w2":37.1,"w3":38.1,"w4":35.9,"w5":36.2,"w6":36.2,"w7":37.7,"fin":54.1},"smin":215.4},"P2":{"min":53.0,"tok":130.4,"out":505,"blender":200,"lines":12301,"pieces":6510,"objs":600,"inst":0,"tris":4.49,"win":93,"clock":{"lead":9.8,"w1":37.9,"w2":38.1,"w3":35.3,"w4":35.5,"w5":30.7,"w6":34.6,"w7":36.8,"fin":53.0},"smin":204.6},"P3":{"min":54.5,"tok":116.5,"out":506,"blender":234,"lines":13988,"pieces":8329,"objs":1056,"inst":0,"tris":5.8,"win":81,"clock":{"lead":10.4,"w1":34.0,"w2":38.0,"w3":35.5,"w4":38.1,"w5":37.1,"w6":37.5,"w7":38.8,"fin":54.5},"smin":211.5}}};/*E8_END*/
+(function(){
+  var GN={P:'团队：9 个会话，同样 60 分钟',A:'单会话，这次新跑的',O:'单会话，实验四的 A 组（同一份任务书）'}, GC={P:'var(--g-b)',A:'var(--g-a)',O:'var(--g-c)'};
+  var S=E8.sessions, names=Object.keys(S), byG=function(g){return names.filter(function(n){return n[0]===g}).sort()};
+  /* the clock */
+  var host=$('#e8-clock'), T=70, pct=function(m){return (m/T*100)+'%'};
+  var head=el('div','clock-head'); head.appendChild(el('div')); var hd=el('div');
+  [[0,'0'],[12,'12'],[42,'42'],[60,'60 分钟']].forEach(function(k){var x=el('span',null,k[1]); x.style.left=pct(k[0]); hd.appendChild(x)});
+  [[6,'带队'],[27,'七个分工会话同时做'],[51,'收尾']].forEach(function(k){var x=el('span','st',k[1]); x.style.left=pct(k[0]); hd.appendChild(x)});
+  head.appendChild(hd); host.appendChild(head);
+  function row(name,sub,lanes,one,c){
+    var r=el('div','clock-row'), n=el('div','n'); n.appendChild(el('b',null,name)); n.appendChild(document.createTextNode(sub)); r.appendChild(n);
+    var tr=el('div','clock-track'+(one?' one':'')); tr.style.backgroundSize='1px 100%'; tr.style.backgroundPosition=pct(12)+' 0, '+pct(42)+' 0';
+    lanes.forEach(function(l){var b=el('i'); b.style.left=pct(l[0]); b.style.width=pct(Math.max(.4,l[1]-l[0])); if(!one)b.style.top=(l[2]*7+1)+'px'; b.style.setProperty('--c',c); tip(b,l[3]); tr.appendChild(b)});
+    r.appendChild(tr); host.appendChild(r);
+  }
+  byG('P').forEach(function(n){
+    var c=S[n].clock||{}, lanes=[], le=c.lead||12, be=0;
+    lanes.push([0,le,0,n+' 带队会话：第 0 到 '+fmt(le,1)+' 分钟']);
+    for(var i=1;i<=7;i++){var e=c['w'+i]; if(e==null)continue; be=Math.max(be,e); lanes.push([le,e,i-1,n+' 分工会话 '+i+'：第 '+fmt(le,1)+' 到 '+fmt(e,1)+' 分钟'])}
+    if(c.fin!=null)lanes.push([be||42,c.fin,0,n+' 收尾会话：第 '+fmt(be||42,1)+' 到 '+fmt(c.fin,1)+' 分钟']);
+    row(n,'9 个会话合计 '+fmt(S[n].smin,0)+' 分钟',lanes,false,GC.P);
+  });
+  byG('A').forEach(function(n){ row(n,'1 个会话',[[0,S[n].min,0,n+'：一个会话做了 '+fmt(S[n].min,1)+' 分钟']],true,GC.A) });
+  /* the frames */
+  ['frame','stall'].forEach(function(kind){
+    var h2=$(kind==='frame'?'#e8-shots':'#e8-shots-stall');
+    ['P','A'].forEach(function(g){
+      var h=el('div','gname'), sw=el('i','sw'); sw.style.setProperty('--c',GC[g]); h.appendChild(sw); h.appendChild(document.createTextNode(GN[g])); h2.appendChild(h);
+      byG(g).forEach(function(s){
+        var f=el('figure'), a=el('a'), im=el('img');
+        a.href='img/'+s+'-'+kind+'.jpg'; im.src=a.href; im.loading='lazy'; im.width=960; im.height=kind==='frame'?540:960;
+        im.alt='会话 '+s+' 的第 72 帧'+(kind==='frame'?'整帧':'摊位处的 1:1 局部');
+        a.appendChild(im); f.appendChild(a); f.appendChild(el('figcaption',null,s+(S[s].win!=null?'，被选中 '+S[s].win+' %':''))); h2.appendChild(f);
+      });
+    });
+  });
+  /* the judges */
+  var QN={more_things:'东西更多',finer_detail:'细节更细',better_frame:'更适合当一帧'}, PN={'P vs A':'团队 P 对 单会话 A（这次新跑的）','P vs O':'团队 P 对 单会话 O（实验四的 A 组）','O vs A':'参照：单会话 O 对 单会话 A（同一做法的前后两批）'};
+  ['codex','claude'].forEach(function(j){
+    var h3=$('#e8-pref-'+j), J=E8.judges[j]; if(!J)return;
+    ['P vs A','P vs O','O vs A'].forEach(function(gp){
+      if(!J[gp])return; var hi=gp[0], lo=gp[gp.length-1];
+      h3.appendChild(el('h4',null,PN[gp]));
+      Object.keys(QN).forEach(function(q){
+        var v=J[gp][q], n=v[0]+v[1]+v[2], r=el('div','pref-row'), bar=el('div','pref-bar');
+        r.appendChild(el('div','q',QN[q]));
+        [[hi,v[0]],[null,v[1]],[lo,v[2]]].forEach(function(p){
+          if(!p[1])return;
+          var x=el('span',p[0]?null:'tie',p[1]/n<0.05?'':(p[0]||'平')+' '+p[1]); x.style.flex=p[1]+' 0 0'; if(p[0])x.style.setProperty('--c',GC[p[0]]);
+          tip(x,(p[0]?'选了 '+p[0]+' 的图':'分不出')+'：'+p[1]+' 次，共 '+n+' 次'); bar.appendChild(x);
+        });
+        r.appendChild(bar); h3.appendChild(r);
+      });
+    });
+  });
+  /* the table */
+  var rows=[]; ['P','A','O'].forEach(function(g){ rows.push({head:GN[g]}); byG(g).forEach(function(n){var x=S[n]; rows.push({n:n,min:x.min,smin:x.smin,tok:x.tok,out:x.out,blender:x.blender,lines:x.lines,pieces:x.pieces,objs:x.objs,inst:x.inst,tris:x.tris})}) });
+  barTable($('#e8-sess'),[{k:'n',label:'会话'},{k:'min',label:'墙钟（分）',bar:1,d:1},{k:'smin',label:'会话时间合计（分）',bar:1,d:0},{k:'tok',label:'输入 token（百万）',bar:1,d:1},
+    {k:'out',label:'输出 token（千）',bar:1},{k:'lines',label:'代码行',bar:1},{k:'pieces',label:'可见的连通块',bar:1},{k:'objs',label:'可见的物体',bar:1}],rows);
+})();
 
 /*EXP_JS*/
 
