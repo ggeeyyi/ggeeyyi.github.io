@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜头群图解：怎么快，怎么细</title>
+<meta name="description" content="用同一晚做出来的六部 4K 短片，图解一套 code2video 流程：时间是怎么压下来的，画面是怎么做细、做真的，以及还差什么。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23161d21'/%3E%3Cpath d='M0 5l5-5h4L0 9zM7 16l9-9v4l-5 5z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light;
+  --page:#f1f3f0; --sheet:#ffffff; --sunk:#e7ebe7;
+  --ink:#161d21; --ink2:#55626a; --ink3:#89949a; --line:#d7ddd9; --axis:#b3bcb8;
+  --codex:#257de0; --fable:#f47230; --render:#00b894; --code:#7d888e;
+  --b1:#9dc8f7; --b2:#6aabf1; --b3:#338ced; --b4:#1b64be; --b5:#0e3d7e;
+  --h0:#eef1ee; --h1:#cdeee6; --h2:#8fdcc9; --h3:#45c5a8; --h4:#00a583; --h5:#007a61; --h6:#004f3f;
+  --num:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","Noto Sans SC",sans-serif;
+  --sans:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","Noto Sans SC",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --page:#0f1416; --sheet:#171c1f; --sunk:#20282c;
+    --ink:#e8eceb; --ink2:#a5b0b5; --ink3:#73808a; --line:#2b3439; --axis:#48545c;
+    --codex:#338ced; --fable:#e76624; --render:#00a888; --code:#8b959c;
+    --b1:#1757ac; --b2:#2370cd; --b3:#338ced; --b4:#6aabf1; --b5:#b6d5f8;
+    --h0:#1c2326; --h1:#12382f; --h2:#0c5446; --h3:#08735f; --h4:#00957a; --h5:#22b597; --h6:#7fdcc8;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0f1416; --sheet:#171c1f; --sunk:#20282c;
+  --ink:#e8eceb; --ink2:#a5b0b5; --ink3:#73808a; --line:#2b3439; --axis:#48545c;
+  --codex:#338ced; --fable:#e76624; --render:#00a888; --code:#8b959c;
+  --b1:#1757ac; --b2:#2370cd; --b3:#338ced; --b4:#6aabf1; --b5:#b6d5f8;
+  --h0:#1c2326; --h1:#12382f; --h2:#0c5446; --h3:#08735f; --h4:#00957a; --h5:#22b597; --h6:#7fdcc8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.75}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--codex);outline-offset:2px;border-radius:3px}
+img,video{max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.slate{height:14px;background:repeating-linear-gradient(-55deg,var(--ink) 0 26px,var(--page) 26px 52px)}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* ---- top ---- */
+header.top{padding:44px 0 8px}
+.kicker{margin:0 0 18px;font-size:15px;color:var(--ink2)}
+h1{margin:0;font-size:clamp(34px,5.6vw,68px);line-height:1.14;font-weight:800;letter-spacing:-.01em}
+.lede{margin:26px 0 0;max-width:40em;font-size:18px;line-height:1.8}
+nav.jump{margin:30px 0 0;padding:14px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+nav.jump ul{display:flex;flex-wrap:wrap;gap:6px 30px;list-style:none;margin:0;padding:0;font-size:15.5px}
+nav.jump a{text-decoration:none;font-weight:600}
+nav.jump a:hover{text-decoration:underline}
+
+section{padding:56px 0 8px}
+h2{margin:0 0 10px;font-size:30px;line-height:1.25;font-weight:800}
+.say{margin:0 0 22px;max-width:42em;color:var(--ink2)}
+.part{display:flex;align-items:stretch;gap:18px;margin:0 0 14px}
+.part i{flex:0 0 12px;background:repeating-linear-gradient(-55deg,var(--ink) 0 9px,var(--page) 9px 18px)}
+.part h2{font-size:clamp(34px,4.6vw,52px);line-height:1.15;margin:0}
+h3{margin:0 0 8px;font-size:21px;line-height:1.4;font-weight:700}
+p{margin:0 0 12px}
+small,.cap{font-size:13.5px;color:var(--ink2);line-height:1.65}
+.cap{margin:10px 0 0;max-width:62em}
+
+/* ---- figures ---- */
+.fig{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px 20px 16px;margin:0}
+.fig-t{margin:0 0 4px;font-size:15.5px;font-weight:700;line-height:1.45}
+.fig-s{margin:0 0 12px;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg{display:block;width:100%;height:auto;font-family:var(--sans)}
+svg text{fill:var(--ink2);font-size:12px}
+svg text.k{fill:var(--ink);font-weight:600}
+svg text.n{font-family:var(--num);font-variant-numeric:tabular-nums}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .base{stroke:var(--axis);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 10px;padding:0;list-style:none;font-size:13.5px;color:var(--ink2)}
+.legend li{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.sw.round{border-radius:50%}
+.sw.hatch{background:repeating-linear-gradient(135deg,var(--ink3) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--ink3)}
+details.tv{margin:12px 0 0;font-size:14px}
+details.tv summary{cursor:pointer;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13px;border-bottom:1.5px solid var(--ink)}
+td.r,th.r{text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums}
+td.k{font-weight:600;white-space:nowrap}
+
+/* ---- film picker ---- */
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.tab{appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;background:none;border:1px solid var(--line);border-radius:6px;padding:0;overflow:hidden;display:block}
+.tab img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--sunk)}
+.tab span{display:block;padding:7px 10px 9px;line-height:1.35}
+.tab b{display:block;font-size:15px}
+.tab small{display:block;font-size:12.5px}
+.tab .num{font-size:13px;color:var(--ink2);margin-right:6px}
+.tab[aria-selected="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--sheet)}
+.seg{display:inline-flex;gap:0;margin:0 0 10px;border:1px solid var(--axis);border-radius:5px;overflow:hidden}
+.seg button{appearance:none;font:inherit;font-size:14px;color:var(--ink2);background:none;border:0;padding:4px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page);font-weight:600}
+.under{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin:18px 0 0}
+.under video{display:block;width:100%;height:auto;border-radius:5px;background:#000}
+.under h4{margin:0 0 6px;font-size:14px;color:var(--ink2);font-weight:600}
+.under p{font-size:14.5px;line-height:1.65;margin:0 0 8px}
+.facts{margin:0;padding:0;list-style:none;font-size:14.5px}
+.facts li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.facts li span:first-child{color:var(--ink2)}
+.facts b{font-family:var(--num);font-size:16px;font-variant-numeric:tabular-nums}
+
+/* ---- framework ---- */
+.places{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1.25fr) 92px minmax(0,1.25fr);align-items:stretch;gap:0}
+.place{border:1.5px solid var(--ink);border-radius:6px;padding:14px 16px;background:var(--sheet)}
+.place h3{font-size:17px;margin:0 0 2px}
+.place>small{display:block;margin:0 0 10px}
+.place ul{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.55}
+.place li{padding:5px 0;border-top:1px solid var(--line)}
+.place li b{display:block}
+.wire{display:flex;flex-direction:column;justify-content:center;gap:26px;font-size:12.5px;line-height:1.4;color:var(--ink2);text-align:center;padding:0 6px}
+.wire span{display:block;position:relative;padding:0 0 9px}
+.wire span::after{content:"";position:absolute;left:0;right:0;bottom:2px;border-top:1.5px solid var(--ink)}
+.wire span.rt::before,.wire span.lt::before{content:"";position:absolute;bottom:-2px;border:5px solid transparent}
+.wire span.rt::before{right:-2px;border-left-color:var(--ink)}
+.wire span.lt::before{left:-2px;border-right-color:var(--ink)}
+.gpus{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:6px 0 2px;max-width:232px}
+.gpus i{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;aspect-ratio:1/1;border-radius:3px;border:1px solid var(--axis);padding:2px}
+.gpus i.r{background:var(--render);border-color:var(--render)}
+.gpus i.x{border:1.5px solid var(--ink)}
+.gpus u{display:block;width:6px;height:6px;border-radius:50%;background:var(--codex)}
+.gpus u.f{background:var(--fable)}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{padding:0 12px 0 0;border-top:2px solid var(--ink);position:relative;counter-increment:st}
+.steps li+li{padding-left:12px;border-left:1px solid var(--line)}
+.steps h4{margin:8px 0 0;font-size:15.5px;line-height:1.3}
+.steps h4::before{content:counter(st);font-family:var(--num);color:var(--ink3);margin-right:6px}
+.steps .t{display:block;font-size:12.5px;color:var(--ink2);min-height:3.2em;line-height:1.45;margin:2px 0 6px}
+.dots{display:flex;flex-wrap:wrap;gap:3px;min-height:88px;align-content:flex-start;margin:0 0 8px}
+.dots u{display:block;width:8px;height:8px;border-radius:50%;background:var(--codex)}
+.dots u.f{background:var(--fable)}
+.dots u.c{border-radius:1.5px;background:var(--code)}
+.dots.fr{gap:1px}
+.dots.fr u{width:4px;height:4px;border-radius:0;background:var(--render)}
+.steps p{font-size:13px;line-height:1.55;margin:0 0 6px}
+.steps p.g{color:var(--ink2)}
+.steps .cnt{font-size:12.5px;color:var(--ink2);margin:0 0 6px;line-height:1.45}
+
+/* ---- mechanisms ---- */
+.mech{display:grid;grid-template-columns:54px minmax(0,5fr) minmax(0,7fr);gap:0 26px;padding:30px 0;border-top:1px solid var(--line)}
+.mech .no{font-family:var(--num);font-size:44px;line-height:1;color:var(--ink3);font-weight:600}
+.mech.wide .cols .no{margin:0 0 10px}
+.mech .txt{max-width:33em}
+.mech .txt p{font-size:16px}
+.meas{font-size:14.5px;color:var(--ink2);border-left:3px solid var(--axis);padding:1px 0 1px 12px;margin:14px 0 0}
+.meas b{color:var(--ink)}
+.mech.wide{grid-template-columns:minmax(0,1fr)}
+.mech.wide .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 34px;margin:0 0 20px}
+.mech.wide .cols h3{font-size:19px}
+.note{background:var(--sunk);border-radius:6px;padding:16px 20px;margin:26px 0 0;max-width:none}
+.note h3{font-size:18px}
+.note ul{margin:0;padding:0 0 0 1.2em;font-size:15px}
+.note li{margin:0 0 6px;max-width:56em}
+
+.hbar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:4px 12px;align-items:center;font-size:13.5px;margin:0 0 6px}
+.hbar .b{display:flex;gap:2px;height:20px}
+.hbar .b i{display:block;height:100%;border-radius:3px;min-width:2px}
+.hbar .v{font-family:var(--num);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px}
+.mini b{display:block;font-size:13.5px}
+.mini small{display:block;font-size:12.5px;margin:0 0 2px}
+.pack{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px 14px;align-items:center;font-size:13.5px}
+.pack .gpus{max-width:none;margin:0}
+.pack small{grid-column:2;margin:-6px 0 4px}
+
+/* votes */
+.vrow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.4em;gap:4px 12px;align-items:center;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow .l small{display:block;font-size:12.5px;line-height:1.4}
+.vb{display:flex;gap:2px;height:14px}
+.vb i{display:block;height:100%;border-radius:2px;background:var(--axis)}
+.vb i.w{background:var(--ink)}
+.vb i.t{background:var(--sunk)}
+.vrow .v{font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledger td{padding:5px 8px 5px 0;vertical-align:middle;white-space:nowrap;font-size:13.5px}
+.ledger .vb{width:52px;display:inline-flex;vertical-align:middle;margin-right:6px;height:10px}
+.ledger td.g{font-weight:600;white-space:nowrap}
+.ledger tr.first td{border-top:1.5px solid var(--axis)}
+.pill{display:inline-block;font-size:12.5px;line-height:1.55;padding:0 7px;border-radius:3px;border:1px solid var(--axis);white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.pill.no{border-style:dashed;color:var(--ink2)}
+.fixgrid{display:grid;grid-template-columns:minmax(0,9.5em) repeat(3,minmax(0,1fr));gap:6px;font-size:13px;align-items:stretch}
+.fixgrid .h{color:var(--ink2);font-size:12.5px}
+.fixgrid .c{border-radius:4px;padding:6px 8px;line-height:1.4;border:1px solid var(--line)}
+.fixgrid .c.ok{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.fixgrid .c.rule{border-style:dashed;border-color:var(--ink3)}
+.fixgrid .c b{font-family:var(--num);font-size:15px;display:block}
+.crops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.crops figure{margin:0}
+.crops img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:4px;background:var(--sunk)}
+.crops figcaption{font-size:12.5px;color:var(--ink2);margin:4px 0 0;line-height:1.4}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.55}
+.kit li{border-top:1px solid var(--line);padding:7px 0 0}
+.kit b{display:block}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--sheet);border:1px solid var(--axis);border-radius:5px;padding:3px 8px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:26px 0 0}
+.gap .fig h3{font-size:18px}
+.gap ul{margin:0;padding:0 0 0 1.2em;font-size:15px}
+.gap li{margin:0 0 6px}
+footer{margin:64px 0 0;padding:26px 0 60px;border-top:2px solid var(--ink);font-size:14.5px;color:var(--ink2)}
+footer p{max-width:60em}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:300px;background:var(--ink);color:var(--page);font-size:13px;line-height:1.5;padding:6px 10px;border-radius:5px;display:none;white-space:pre-line}
+noscript p{background:var(--sunk);padding:12px 16px;border-radius:6px}
+
+@media (max-width:1000px){
+  .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .under{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .under>div:first-child{grid-column:1/-1;max-width:480px}
+  .places{grid-template-columns:minmax(0,1fr);gap:0}
+  .wire{flex-direction:row;flex-wrap:wrap;gap:6px 18px;padding:10px 0;justify-content:flex-start;text-align:left}
+  .wire span{padding:0}
+  .wire span::after,.wire span::before{display:none}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 0}
+  .steps li:nth-child(5){border-left:0;padding-left:0}
+  .mech{grid-template-columns:40px minmax(0,1fr)}
+  .mech>.fig,.mech>.figs{grid-column:2;margin-top:16px}
+  .mech.wide .cols{grid-template-columns:minmax(0,1fr)}
+  .crops{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gap,.two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:620px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  br.wide{display:none}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .under{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps li:nth-child(odd){border-left:0;padding-left:0}
+  .steps li:nth-child(even){border-left:1px solid var(--line);padding-left:12px}
+  .mech,.mech.wide{grid-template-columns:minmax(0,1fr);padding:24px 0}
+  .mech .no{font-size:30px;margin:0 0 6px}
+  .mech>.fig,.mech>.figs{grid-column:1}
+  .minis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kit{grid-template-columns:minmax(0,1fr)}
+  .fig{padding:14px 12px 12px}
+  .vrow{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.6em}
+  .hbar{grid-template-columns:6.5em minmax(0,1fr) 3.6em}
+}
+</style>
+</head>
+<body>
+<div class="slate" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><rect width="2" height="6" style="fill:var(--ink3)"/></pattern>
+</defs></svg>
+
+<header class="top"><div class="wrap">
+  <p class="kicker">镜头群 harness 图解</p>
+  <h1>一句话进去，4K 短片出来。<br class="wide">它怎么快，画面怎么细。</h1>
+  <p class="lede">镜头群是一套把一句场景描述做成 4K 短片的流程：一段调度程序，带着一百多个只做一件事的模型会话和几十张 H100。这一页用同一晚、同一个资源池里做出来的六部短片，讲两件事：时间是怎么压下来的，画面是怎么做细、做真的。没做到的也写在里面。</p>
+  <nav class="jump" aria-label="本页内容"><ul>
+    <li><a href="#films">六部片怎么走过流程</a></li>
+    <li><a href="#frame">框架</a></li>
+    <li><a href="#fast">怎么快</a></li>
+    <li><a href="#fine">怎么细、怎么真</a></li>
+    <li><a href="#ledger">六部片的账</a></li>
+  </ul></nav>
+</div></header>
+
+<main>
+<noscript><div class="wrap"><p>这一页的图是用页面里带的数据现画的，需要打开 JavaScript。文字版的全部数字在<a href="../code2video-swarm-overview/">全记录</a>里。</p></div></noscript>
+
+<section id="films"><div class="wrap">
+  <h2>六部片，各自是怎么走过流程的</h2>
+  <p class="say">一条横杠是一个会话，从它开始画到它结束。六部片用同一把尺，单位是分钟。选一部看。</p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="选一部片"></div>
+  <div class="fig" id="boardfig">
+    <div id="scenepick"></div>
+    <p class="fig-t" id="board-t"></p>
+    <ul class="legend">
+      <li><span class="sw" style="background:var(--codex)"></span>Codex 会话</li>
+      <li><span class="sw" style="background:var(--fable)"></span>Fable 会话</li>
+      <li><span class="sw" style="background:var(--code)"></span>代码任务（Blender 装景、锁定）</li>
+      <li><span class="sw" style="background:var(--render)"></span>正在渲这部片的显卡</li>
+      <li><span class="sw hatch"></span>等别的农场渲完</li>
+    </ul>
+    <div class="scroll-x"><div id="board" style="min-width:860px"></div></div>
+    <p class="cap">读法：从上到下是这场戏里的角色，每个角色一栏，栏里一条横杠是一个会话；“搭建”一栏里还有两个灯光会话、一个声音会话和一个整合会话，“评审”一栏里有三位写审片意见的。评审会话只有几秒到半分钟，同时发出去，叠成一根尖峰。最下面一栏是每分钟有多少张卡在渲这部片的帧。鼠标停在上面看细节。</p>
+    <details class="tv"><summary>用表格看这部片的数字</summary><div class="scroll-x" id="board-tv"></div></details>
+  </div>
+  <div class="under" id="under"></div>
+</div></section>
+
+<section id="frame"><div class="wrap">
+  <h2>框架：三处地方，一条流水线</h2>
+  <p class="say">调度是一段程序，不是一个 agent。它管任务图、时钟和投票；会话一个只做一件事，做完就丢。所有状态都是共享盘上的小文件，所以任何一台机器都能接手任何一件事，机器可以随时来、随时走。</p>
+  <div class="places">
+    <div class="place">
+      <h3>登录节点</h3><small>只做轻的事，单线程，只写小文件</small>
+      <ul>
+        <li><b>建运行</b>一场戏、一部多场戏的影片、一次盲评对照，各是一个运行</li>
+        <li><b>订机器的常驻进程</b>每 30 秒看一次队列和渲染预报，决定订什么、撤什么</li>
+        <li><b>重启调度</b>改了流程代码以后，让某个运行的调度换一任</li>
+      </ul>
+    </div>
+    <div class="wire" aria-hidden="true"><span class="rt">写小文件</span><span class="lt">读心跳、队列、预报</span></div>
+    <div class="place">
+      <h3>共享盘上的池子</h3><small>所有状态都在这里</small>
+      <ul>
+        <li><b>运行名单</b>节点每隔几秒重读，运行可以随时加入</li>
+        <li><b>每个运行一个文件夹</b>配置；任务记录；会话和代码任务的队列；调度的租约和心跳；帧块队列；渲好的帧</li>
+        <li><b>全池共用</b>各节点的心跳；订单记录；会话启动的节拍；告警</li>
+      </ul>
+    </div>
+    <div class="wire" aria-hidden="true"><span class="lt">改名领任务，谁先改到归谁</span><span class="rt">每 5 秒心跳，交结果，交帧</span></div>
+    <div class="place">
+      <h3>计算节点</h3><small>每台一个节点代理，代码一样，区别只在能领什么</small>
+      <ul>
+        <li><b>会话节点，8 张 H100</b>几个会话共用一张卡；计时和锁定独占一张卡；没有会话的卡去渲帧
+          <div class="gpus" aria-hidden="true"><i><u></u><u></u><u></u><u class="f"></u></i><i><u></u><u></u><u></u></i><i class="x"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div></li>
+        <li><b>只渲帧的节点</b>整机或半机，可以被抢占
+          <div class="gpus" aria-hidden="true"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div></li>
+        <li><b>CPU 节点</b>评审、审片、声音会话；三种节点都能寄宿调度程序</li>
+      </ul>
+    </div>
+  </div>
+  <p class="cap">会话在隔离的环境里跑：只看得见自己的工作目录和一套只读的工具，配置和缓存都在共享盘上为它新建的目录里。</p>
+
+  <h3 style="margin-top:44px">一场戏的流水线：三个镜头，各 5 秒，共 360 帧</h3>
+  <p class="say" style="margin-bottom:16px">一个点是一个会话，方块是一个代码任务，数的是钟表匠这一场实际发出去的。时限是流程给每一段的时钟。</p>
+  <ul class="legend">
+    <li><span class="sw round" style="background:var(--codex)"></span>Codex 会话</li>
+    <li><span class="sw round" style="background:var(--fable)"></span>Fable 会话</li>
+    <li><span class="sw" style="background:var(--code);border-radius:2px"></span>代码任务</li>
+    <li><span class="sw" style="background:var(--render);border-radius:0;width:8px;height:8px"></span>一帧 4K</li>
+  </ul>
+  <ol class="steps" id="steps"></ol>
+  <p class="cap">别的走法：单个会话（一个会话独自做完三个镜头，用来做对照，也适合次要的戏）；多场戏的影片（一个总设定会话写全片设定和共用的代码模块，每场戏各走一遍上面的流水线，同时进行，最后剪接）；盲评对照（拿几次渲完的运行成对比较）；调光（锁定之后只改天光、曝光和成像层，现在还是单独的一步）。</p>
+</div></section>
+
+<section id="fast"><div class="wrap">
+  <div class="part"><i aria-hidden="true"></i><h2>怎么快</h2></div>
+  <p class="say">一场 15 秒的戏，从一句话到农场开工是 103 到 113 分钟，换题材、换推理强度都差不多；帧本身在 21 到 48 张卡上 21 到 36 分钟渲完。这一晚合计 150 到 215 分钟，多出来的是五个农场共用显卡时的排队。</p>
+  <div class="fig">
+    <p class="fig-t">七条流水线的时间去了哪（分钟）</p>
+    <ul class="legend" id="tb-legend"></ul>
+    <div class="scroll-x"><div id="timebars" style="min-width:760px"></div></div>
+    <p class="cap">实测。“等别的农场”是从这场戏的农场开工到它的第一帧开渲；农场空着时这一段是 2.5 到 3 分钟的正常启动。最后一碗第一场的“第二轮、镜头、锁定”比别的场多约 20 分钟，是一次锁定超时和重跑，当晚已改。</p>
+  </div>
+
+  <article class="mech">
+    <div class="no">1</div>
+    <div class="txt">
+      <h3>调度是一段程序，没有总指挥 agent</h3>
+      <p>之前的三部片各由一个主 agent 带着做，用了 8 到 11.7 小时。拆开记录看，主 agent 是串行瓶颈：它自己的推理占了“模型在推理”那段墙钟的 90% 到 97%，其中约三分之一花在监视、发消息和等待上；另有 1.4 小时和 5.1 小时在等人回话。</p>
+      <p>现在任务图、时钟和投票写在一段程序里。会话只拿到一件事和一个时限，做完就丢；取舍交给盲评，不交给人。整条线没有一步等人。</p>
+      <p class="meas"><b>实测</b>　这一晚 20 次运行、2,439 个模型会话，没有一次需要人介入。三部旧片各长两分钟以上，和这里 15 秒一场的戏不能直接比，这里看的是时间的构成。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">之前三部片：启动到交付的时间花在哪（小时）</p>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--render)"></span>正式渲染</li>
+        <li><span class="sw" style="background:var(--codex)"></span>模型推理</li>
+        <li><span class="sw" style="background:var(--code)"></span>等预览、测试、编码</li>
+        <li><span class="sw hatch"></span>等人</li>
+        <li><span class="sw" style="background:var(--sunk)"></span>其他</li>
+      </ul>
+      <div id="oldbars"></div>
+      <p class="cap">拆的是三次从零制作的全部运行记录。MV 复现那一次的正式渲染没有单独计时。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">2</div>
+    <div class="txt">
+      <h3>一场戏的工作同时展开，到点就收</h3>
+      <p>一场戏有 800 到 860 个会话分钟的工作，压进一百来分钟的墙钟，平均相当于七八个会话不停地并行。14 个区域包同时搭；灯光、声音和搭建同时做；第二轮、镜头和审片意见同时做。制作阶段同时在线二十来个会话，评审发出去的那一刻冲到 85 到 93 个。</p>
+      <p>每一段有固定的时限，到点就收，所以到农场开工的时间几乎不随题材变。把制作会话开到最高一档推理强度，也没有把它拉长。</p>
+      <p class="meas"><b>实测</b>　六场戏到农场开工：102.6、108.5、111.5、112.5、112.6 和 133.1 分钟。会话分钟 807 到 865。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">同时在线的模型会话数，从开始到农场开工</p>
+      <p class="fig-s">六场戏各一张小图，同一把尺：横轴 0 到 140 分钟，纵轴 0 到 100 个会话。竖线是农场开工，数字是最高的一刻，尖峰是评审。</p>
+      <div class="minis" id="minis"></div>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">3</div>
+    <div class="txt">
+      <h3>评审成批发出去，几秒钟回来</h3>
+      <p>选哪套灯光、每个镜头用哪一版、修片有没有变好，都交给一批互相看不见的评审会话盲评。一场戏里有约 140 个评审和审片会话，评审每位 8 到 10 秒，检查清单 18 到 31 秒。</p>
+      <p>评审不占显卡，优先去 CPU 节点。会话启动现在按全池统一的节拍走，每 0.7 秒放行一个，免得一起涌向服务端被拒；一批 93 位评审要 65 秒发完，仍然是一两分钟的事。</p>
+      <p class="meas"><b>实测</b>　最大的一次是对照实验的 465 位评审，6.0 分钟答完。节拍修好以后的下一次，396 位评审，被拒绝的启动是 0。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t" id="zoom-t">放大看一次投票</p>
+      <p class="fig-s" id="zoom-s"></p>
+      <div id="zoom"></div>
+    </div>
+  </article>
+
+  <article class="mech wide">
+    <div>
+      <div class="cols">
+        <div>
+          <div class="no">4</div><h3>卡不空着：几个会话一张卡，整卡让给农场</h3>
+          <p>会话节点上的卡大半时间是空的：均匀摊着会话的四台节点，平均利用率只有 12% 到 29%。所以一张卡最多放 6 个会话，计时和锁定才独占一张卡。农场开着或 25 分钟内要开时，新会话挤到已有会话的卡上，八张卡只留三张给会话。</p>
+          <div class="pack" aria-label="一台 8 卡会话节点上的会话怎么放">
+            <span>修正之前</span><div class="gpus"><i><u></u><u></u><u></u></i><i><u></u><u></u><u class="f"></u></i><i><u></u><u></u><u></u></i><i><u></u><u></u></i><i><u></u><u></u><u></u></i><i><u></u><u class="f"></u><u></u></i><i><u></u><u></u></i><i><u></u><u></u><u></u></i></div>
+            <small>农场只领没有会话的卡：一张也领不到</small>
+            <span>现在</span><div class="gpus"><i><u></u><u></u><u></u><u></u></i><i><u></u><u></u><u class="f"></u><u></u></i><i><u></u><u></u><u></u><u class="f"></u></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div>
+            <small>三张卡放会话，五张整卡渲帧</small>
+          </div>
+        </div>
+        <div>
+          <div class="no">5</div><h3>农场：帧切成小块，哪张卡空了哪张来领</h3>
+          <p>镜头一锁定，它的帧就两帧一块放进队列。每张没有会话的卡上有一个常驻的 Blender，领块、渲帧、查画面、交帧；领走的块到时间没交，回到队列。卡可以随时来、随时走，不用事先把帧分给谁。</p>
+          <p>每个进程上岗的第一帧先被检查，每帧渲完先查画面再入库。</p>
+          <p class="meas"><b>实测</b>　这一晚 2,565 帧 4K，0 帧重复，0 帧黑帧。之前 8,160 帧的重放：分配的 GPU 小时从 89.4 降到 64.9。</p>
+        </div>
+        <div>
+          <div class="no">6</div><h3>机器按“短、多投、一换一”来订</h3>
+          <p>订机器的进程不反复查询集群，只读共享盘上的心跳、队列和渲染预报。会话缺卡就订会话节点；农场开工前十几分钟按预报订只渲帧的节点；CPU 节点快到期就续。申请的时限短，同一个需求同时投给几个队列；到期的节点一换一。</p>
+          <p class="meas"><b>实测</b>　队列上限以内，一台 8 卡节点 0.5 到 5 分钟到位。超出上限的四张等了 34 到 119 分钟。</p>
+        </div>
+      </div>
+      <div class="fig">
+        <p class="fig-t">这一晚的全景：七条流水线、22 张订单、104 张显卡，同一把钟</p>
+        <ul class="legend">
+          <li><span class="sw" style="background:var(--codex)"></span>会话阶段</li>
+          <li><span class="sw" style="background:var(--render)"></span>在渲这场戏的显卡数</li>
+          <li><span class="sw hatch"></span>农场开了，还没有卡</li>
+          <li><span class="sw" style="background:var(--ink);width:3px;border-radius:0"></span>调度换了一任</li>
+          <li><span class="sw" style="background:var(--code)"></span>订单在等</li>
+          <li>显卡利用率 <span id="heat-legend" style="display:inline-flex;gap:1px;vertical-align:middle;margin-left:4px"></span></li>
+        </ul>
+        <div class="scroll-x"><div id="night" style="min-width:900px"></div></div>
+        <p class="cap">横轴是从第一张订单算起的小时。上：每条流水线的会话阶段和农场；五个农场共用手上的显卡，一个接一个地渲。中：每张订单从下单到节点到位。下：每张显卡每 3 分钟的平均利用率，一行一张卡；另外 13 次运行（三组只渲 15 帧的单个会话、特写实验、调光、盲评）没有画；节点 1 到 4 是前两小时的会话节点，卡大半空着，后面以渲帧为主的节点是 73% 到 89%。节点编号和全记录里的一致。</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">7</div>
+    <div class="txt">
+      <h3>多场戏并行；坏了自己接上</h3>
+      <p>多场戏的影片，先由一个总设定会话用 15 分钟写全片设定和共用的代码模块，然后每场戏各有自己的调度，同时进行、互相隔离，最后按顺序剪接。两场戏的短片用了 202 分钟，不是 164 加 187。</p>
+      <p>节点有时限、会被抢占，所以调度可以随时被杀。每个运行同一时刻只有一个调度，每 5 秒写一次心跳；停了 45 秒，任何一台节点都可以接任，从任务记录从头重放：已经发出的任务不重发，保留原来的期限。节点退出时把手上的任务放回队列。</p>
+      <p class="meas"><b>实测</b>　这一晚每个运行的调度换了 3 到 8 任，没有丢一个任务。寄宿了大部分调度的那台节点到时限时，11 个运行在一分钟内被别的节点接管。出错测试里注入七种故障，174 个任务全部有结果，360 帧不多不少。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">调度换任：心跳停了 45 秒，别的节点接着走</p>
+      <div id="lease"></div>
+      <p class="cap">示意图，时间按流程里的设定画。接任靠“不存在才创建”一个任期文件，两台节点同时去接也只有一台成功；旧的调度看到更高的任期就自己退出。</p>
+    </div>
+  </article>
+
+  <div class="note">
+    <h3>还慢在哪，哪些没有量</h3>
+    <ul>
+      <li><b>农场在排队。</b>五个农场共用 32 到 48 张卡，后开工的四场等了 47 到 90 分钟才渲到第一帧。按各场实际到农场开工和实际渲帧的时间算，不排队是 125 到 159 分钟一场。</li>
+      <li><b>显卡有一半时间闲着。</b>订到手的 151 个 GPU 小时里平均利用率 54.5%。把会话挤到少数几张卡上的修正是当晚才加的，只在之后启动的节点上生效。</li>
+      <li><b>没有量过提速倍数。</b>对照实验是按同样的时间设计的：单个会话 110 分钟也能做完一场戏，团队多出来的是细节和真实感。和旧流程的同题对比没有做。</li>
+      <li><b>并发的上限没有测。</b>最多 270 个会话同时在线，是一次评审；制作阶段一场戏最多 93 个。</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="fine"><div class="wrap">
+  <div class="part"><i aria-hidden="true"></i><h2>怎么细，怎么真</h2></div>
+  <p class="say">同一句场景描述、同样的时间，团队流程对单个会话的盲评是“细节更细”163 比 5，“更像照片”153 比 15。起作用的是分工、对着机位加密、主角物件单独做、把光调对，再加上每一步都有量得出来的检查和投票。离照片还有一截，放在这一节最后。</p>
+
+  <article class="mech">
+    <div class="no">1</div>
+    <div class="txt">
+      <h3>把布景拆成最多 14 个区域包，一包一个会话</h3>
+      <p>主创会话把场景划成最多 14 个区域包，每个包有边界、清单和它在哪个镜头里要被看见，交给一个搭建会话，28 分钟。一个会话只管一小块地方，才有余力做到抽屉把手和墙上的水渍。</p>
+      <p>清单是下限：搭建会话报告做出来的件数是清单的 2 到 5 倍。</p>
+      <p class="meas"><b>实测</b>　同一个镜头、同样 60 分钟，分工的团队对一个会话：“东西更多”53 比 1，“细节更细”54 比 0。</p>
+    </div>
+    <div class="fig">
+      <div class="pick"><label for="scn">看哪一场</label><select id="scn"></select></div>
+      <p class="fig-t" id="pk-t"></p>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--codex)"></span>搭建会话报告做了多少件</li>
+        <li><span class="sw" style="background:var(--ink);width:3px;border-radius:0"></span>清单上要求的件数</li>
+      </ul>
+      <div id="pk"></div>
+      <p class="cap">件数是会话自己报告的；右边是这个包装进场景以后量到的三角面数。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">2</div>
+    <div class="txt">
+      <h3>第二轮：对着机位图再做一遍</h3>
+      <p>第一轮装好以后，每个机位渲一张 4K 图，量出每个包在画面里看得见多少部件（不小于 64 像素的相连部件）。Fable 看着这三张图给每个包写审片意见。</p>
+      <p>机位看得到的每个包再开一个会话，带着机位图和意见，加密、加细、加会动的东西。画面外的地方不再花时间。量出来部件数掉到原来八成以下的版本不采纳。</p>
+      <p class="meas"><b>实测</b>　对前一晚没有第二轮的试点：“细节更细”42 比 0，“东西更多”28 比 14。镜头里会动的东西每镜 636 到 3,858 个。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t" id="r2-t"></p>
+      <ul class="legend">
+        <li><span class="sw round" style="background:none;box-shadow:inset 0 0 0 1.5px var(--ink2)"></span>第二轮之前</li>
+        <li><span class="sw round" style="background:var(--codex)"></span>第二轮之后（Codex）</li>
+        <li><span class="sw round" style="background:var(--fable)"></span>第二轮之后（Fable 做的一版）</li>
+      </ul>
+      <div id="r2"></div>
+      <p class="cap">每个包在三个机位里看得见的部件数。主角物件的包有两个版本，所以有两个实心点。跟上面的图选的是同一场。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">3</div>
+    <div class="txt">
+      <h3>主角物件单独做两版，盲评选更真的</h3>
+      <p>每场戏有一个主角物件：表芯、冰上的鱼、机柜、一碗云吞。它的包在第二轮做两个版本，流程把两版各装进场景，切出近景里 1:1 的局部，6 位评审盲评“哪个更真”。</p>
+      <p>云吞特写的实验量过：起作用的是“单独做一轮、盯着评审会看的那一块改”这一步本身。b 版可以交给 Fable，三次里赢了一次，所以它只当第二个候选。</p>
+      <p class="meas"><b>实测</b>　短片的云吞特写对前一晚的试点：“更像照片”12 比 2。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">六场戏的主角物件：两版的“更真”票（各 6 票）</p>
+      <div id="hero"></div>
+      <div class="crops" id="crops"></div>
+      <p class="cap">下面一排是成片近景里 560 × 560 的一块，从 4K 帧里切出来，不缩小。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">4</div>
+    <div class="txt">
+      <h3>每个镜头做两版，先比密度，再比画面</h3>
+      <p>每个镜头两个镜头会话：a 版求稳，b 版可以另找画面。两版都要先过锁定检查，再由 24 位评审看三帧整帧和五处 1:1 局部。</p>
+      <p>取舍的顺序是从试点的教训来的：只问“更好的画面”，会选出东西更少的版本。现在“东西更多”和“细节更细”都拿到七成以上票的版本直接入选；否则看“更好的画面”，先只看整帧的票；再不行看“更有动静”。</p>
+      <p class="meas"><b>实测</b>　18 个镜头里 1 个由密度直接定，17 个由整帧的“更好的画面”定。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">18 个镜头，各自是怎么选出来的（a 版的票 : b 版的票）</p>
+      <div class="scroll-x"><table class="ledger" id="shots" style="min-width:540px"></table></div>
+      <p class="cap">深色一段是入选的那一版拿到的票。“画面”一栏只数看整帧的 9 票；另外两栏是全部 24 票，其余是答“一样”的。中继站的近景两问都过了七成，由密度直接定；其余 17 个由整帧的画面票定。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">5</div>
+    <div class="txt">
+      <h3>光：两套灯光盲评，锁定之后还能调</h3>
+      <p>两个灯光会话各做一套：一套写实，光只来自场景里有的东西；一套加强，反差更深、冷暖分得更开。装景后每个机位渲一张 4K 图，9 位评审盲选。</p>
+      <p>锁定以后镜头文件原样不动，只改天光、曝光和成像层，每镜渲 5 帧再投票。把天光压暗、曝光提上来，场景自己的灯就从暮色里跳出来。只加镜头与胶片层在更密的场景上反而输。</p>
+      <p class="meas"><b>实测</b>　压暗天光对原样：“更好的画面”29 比 12，“更像照片”25 比 16。只加镜头层：10 比 25。整个调光过程 8.0 分钟。它现在还是单独的一步。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">六场戏选了哪套灯光（各 9 票）</p>
+      <div id="look"></div>
+      <p class="fig-t" style="margin-top:18px">调光：三种改法对原样，“更好的画面”（各 42 票）</p>
+      <div id="relook"></div>
+      <p class="cap">调光是在雨后街角团队那一场上做的；浅色一段是答“一样”的票。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">6</div>
+    <div class="txt">
+      <h3>修片要过两道关</h3>
+      <p>每个镜头一个修片会话，照着评审写的意见改一轮，10 分钟。改完先过规则：画面上看得见的部件不能少于原来的九成，每帧的渲染时间不能超出上限。过了规则，再由 9 位评审比修片前后的同一帧，票数更多才采纳。</p>
+      <p>改坏了的版本进不了成片：没被采纳的镜头用的是修片之前的版本。</p>
+      <p class="meas"><b>实测</b>　18 个镜头里 10 个采纳，6 个评审认为没有更好，2 个没到投票就被规则挡下。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">18 个修片的结果（修片之后 : 之前）</p>
+      <div class="fixgrid" id="fix"></div>
+      <p class="cap">深色是采纳了修片之后的版本；虚线框是被规则挡下，没有投票。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">7</div>
+    <div class="txt">
+      <h3>渲染：4K 路径追踪，按景别给每帧时间</h3>
+      <p>成片的每一帧是 3840 × 2160 的路径追踪（Cycles，跑在 H100 上），运动模糊在渲染里做。锁定时独占一张卡计时，按每帧的时间上限定采样：远景 80 秒，中景 90 秒，近景 240 秒。</p>
+      <p>特写最吃采样。试点统一给 70 秒，近景只渲到 2,048 个采样里的 299 个。近景放到 240 秒以后，按锁定时的计时，五场里四场的近景能渲到 388 到 506 个；鱼市的近景最重，176 个。成片从存好的场景文件渲，渲染时不运行 Python，所以会动的东西必须写成关键帧和修改器。</p>
+      <p class="meas"><b>实测</b>　一场戏 360 帧是 9 到 12 个 GPU 小时。镜头与胶片层每帧多不到 1 秒；运动模糊多 1% 到 3%。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">每帧实际渲了多久（秒，一张 H100）</p>
+      <div id="perframe"></div>
+      <p class="cap">每场戏三个镜头各 120 帧的平均。雨后街角两场的近景上限是 150 秒，其余是 240 秒。</p>
+    </div>
+  </article>
+
+  <article class="mech">
+    <div class="no">8</div>
+    <div class="txt">
+      <h3>会话手里的卡、库和尺子</h3>
+      <p>每个制作会话拿到一页机器说明、六张技能卡、几个小库和一套检查工具。卡是按上一部片评审的原话和这台机器上的实测写的，每张一两屏。</p>
+      <p>要说明的是：量下来，卡和库帮了 Fable（23 比 1），没有帮到 Codex（整场戏的对照一次输一次赢）。所以质量主要来自上面七条里的分工、检查和投票，卡和库是可选的知识。</p>
+    </div>
+    <div class="fig">
+      <p class="fig-t">会话拿到什么</p>
+      <ul class="kit">
+        <li><b>技能卡，六张</b>为什么一眼像渲染图；密度；动态；灯光；镜头；食物和液体</li>
+        <li><b>第一张卡的检查</b>不许排成一线；不许两件一样；边要有倒角；表面分三层；接触的地方更暗更脏</li>
+        <li><b>按像素算的尺子</b>2 米处用 35 毫米镜头，4K 画面的一个像素是 0.5 毫米；比一个像素还小的细节是白做的</li>
+        <li><b>表面和动态的小库</b>色差和粗糙度的变化、污渍、潮湿和水洼、倒角；摆动、闪烁、漂移、蒸汽，都写成关键帧</li>
+        <li><b>成像的小库</b>镜头与胶片层、调色、雾、运动模糊、景深、采样；一行调用给出盲评选出来的组合</li>
+        <li><b>检查工具</b>装景并渲检查图；从 4K 画面切 1:1 的局部；独占一张卡计时；每个包在画面里占多少</li>
+      </ul>
+    </div>
+  </article>
+
+  <div class="gap">
+    <div class="fig">
+      <h3>量到的效果：同样的时间，团队对单个会话</h3>
+      <p class="fig-s">同一句场景描述、同一个模型和推理强度；四对比较合计，每问 168 票。</p>
+      <div id="result"></div>
+      <p class="cap">画面上看得见的部件：远景团队 11,287 个，单个会话 5,801 到 7,844 个；中景 7,250 对 1,883 到 3,709。“更好的画面”没有分出胜负：光和构图要另外解决。这是同样时间下的质量，不是提速。</p>
+    </div>
+    <div class="fig">
+      <h3>还不够真</h3>
+      <ul>
+        <li><b>没有一张被当成照片。</b>单张盲看“照片还是渲染”：两场戏的短片 36 次、三段展示短片 90 次，都是 0 次。雨后街角团队那一场的近景，18 票里有 1 到 2 票。</li>
+        <li><b>评审点名的破绽：</b>边缘一律锐利，像画出来的；蒸汽像贴上去的带子；生面皮僵硬像蜡；湿地面亮得像金属；雪像雕出来的。</li>
+        <li><b>构图和光的气氛不如前一晚的试点。</b>画面更密更细，“更好的画面”却是 8 比 34。流程里还没有一个只管“这一帧看哪里”的角色。</li>
+        <li><b>下一步跟着破绽走，都还没做：</b>把柔和度和景深并进一个要投票的调光阶段；蒸汽改用体积来做；面皮这类软而半透明的东西单独做材质；给每场戏一个只管构图的角色。</li>
+        <li>评审是模型的许多次独立会话，不是人；只评了静帧和四帧连拍；每部片只做了一次。</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="ledger"><div class="wrap">
+  <h2>六部片的账</h2>
+  <p class="say">全部来自同一晚、同一个资源池。场景、材质、动画、灯光和声音都是会话写的代码生成的，没有用外部素材。</p>
+  <div class="fig"><div class="scroll-x"><table id="acct" style="min-width:1040px"></table></div>
+  <p class="cap">农场一栏是“等别的农场 + 实际在渲”，单位都是分钟。部件是画面上不小于 64 像素的相连部件。会话数只数模型会话。03 和 04 是同一句场景描述的对照：04 的一个会话做了 110 分钟，其余是锁定和检查。01 的合计是整部片 202 分钟，两场戏同时做。</p></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>这一页的数字是 2026 年 12 月 19 日从那一晚的运行记录里抽出来的：每个会话的起止时间、每一帧在哪张卡上渲了多久、每一次投票的票数、每张显卡的利用率。片子、剧照和局部图放在<a href="../code2video-swarm-overview/">全记录</a>那一页上，这一页直接引用，没有另存一份。更细的表、出错测试、前期的实验和每个数字的出处也在那里。</p>
+  <p>公开版去掉了集群的队列名、节点名、作业号、账号名、每人的上限、本机路径和模型版本名；节点按下单的先后编号。</p>
+  <p>同一系列：<a href="../code2video-swarm-harness/">方案</a>　<a href="../code2video-swarm-experiments/">四个小实验</a>　<a href="../code2video-swarm-pilot/">一场戏的试点</a>　<a href="../code2video-swarm-v2/">第二版</a>　<a href="../code2video-swarm-overview/">全记录</a></p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script id="data" type="application/json">{"made":"2026-12-19 09:58","bin":3.0,"films":{"01":[{"run":"film1","offset":0.0,"pool_start":22.01,"stages":[["1-show",0.0,14.84],["2-scenes",14.84,186.63],["3-cut",201.47,0.77]],"role_names":["showrunner","code task","judge: continuity"],"roles":[["showrunner",0,1,14.7],["code task",2,1,0.1],["judge: continuity",0,2,0.3],["judge: continuity",1,1,0.2]],"sessions":[[0.062,14.672,0,0,1,"show"],[14.748,0.084,1,2,0,"sharedtest"],[202.043,0.177,2,0,0,"cont_1_0"],[202.055,0.165,2,0,0,"cont_1_1"],[202.058,0.181,2,1,0,"cont_1_2"]],"peak":3,"terms":3,"n_model":4,"n_codex":3,"n_fable":1,"session_min":15.2,"judges_on_cpu":3,"set":{"objects":null,"triangles":null,"instances":null,"animated":null,"lights":null},"packages":[],"shots":{"S1":{"version":null,"fix":null,"fix_votes":null,"rules_failed":null,"pick":null,"rule":null,"votes":null,"cands":[],"est_frame_s":null,"time_limit_s":null,"samples":null,"samples_within":null,"pieces":null,"moving":null,"moving_share":null},"S2":{"version":null,"fix":null,"fix_votes":null,"rules_failed":null,"pick":null,"rule":null,"votes":null,"cands":[],"est_frame_s":null,"time_limit_s":null,"samples":null,"samples_within":null,"pieces":null,"moving":null,"moving_share":null},"S3":{"version":null,"fix":null,"fix_votes":null,"rules_failed":null,"pick":null,"rule":null,"votes":null,"cands":[],"est_frame_s":null,"time_limit_s":null,"samples":null,"samples_within":null,"pieces":null,"moving":null,"moving_share":null}}},{"run":"lb_a","offset":14.87,"pool_start":36.88,"stages":[["1-lead",14.87,13.44],["2-build",28.31,34.31],["3-look",62.62,3.95],["4-shots",66.57,57.71],["5-fix",124.28,23.66],["6-farm",147.94,29.28],["7-film",177.23,1.46]],"role_names":["lead","code task","builder","sound","lighting","integrator","judge: lighting","reviewer","round 2","shot","judge: hero","judge: checklist","judge: shot pair","judge: motion","fix","judge: fix"],"roles":[["lead",0,1,13.3],["code task",2,15,133.3],["builder",0,13,337.4],["sound",0,1,6.9],["lighting",0,2,66.0],["integrator",0,1,7.8],["judge: lighting",0,6,1.0],["judge: lighting",1,3,0.5],["reviewer",1,3,3.8],["round 2",0,13,186.2],["shot",0,6,122.8],["round 2",1,1,11.1],["judge: hero",0,4,0.5],["judge: hero",1,2,0.2],["judge: checklist",0,6,1.7],["judge: shot pair",0,48,7.1],["judge: shot pair",1,24,3.3],["judge: checklist",1,6,3.1],["judge: motion",0,6,1.1],["judge: motion",1,3,0.5],["fix",0,3,28.5],["judge: fix",0,18,2.7],["judge: fix",1,9,1.4]],"sessions":[[14.884,13.256,0,0,1,"lead"],[28.148,0.136,1,2,1,"previs_lead"],[28.319,25.474,2,0,1,"w01"],[28.319,25.714,2,0,1,"w02"],[28.319,26.055,2,0,1,"w03"],[28.327,25.701,2,0,1,"w04"],[28.336,25.868,2,0,1,"w06"],[28.336,26.244,2,0,1,"w05"],[28.337,26.004,2,0,1,"w07"],[28.357,6.868,3,0,0,"snd"],[28.378,25.974,2,0,1,"w08"],[28.395,26.093,2,0,1,"w09"],[28.395,32.538,4,0,1,"L2"],[28.395,33.462,4,0,1,"L1"],[28.403,26.017,2,0,1,"w10"],[28.404,25.982,2,0,1,"w11"],[28.405,25.986,2,0,1,"w13"],[28.409,26.318,2,0,1,"w12"],[54.83,7.76,5,0,1,"integ"],[62.68,3.242,1,2,1,"set_L1"],[62.692,3.6,1,2,1,"set_L2"],[66.341,0.16,6,0,0,"lj_S1_0"],[66.341,0.16,6,0,0,"lj_S1_1"],[66.343,0.16,6,0,0,"lj_S2_0"],[66.343,0.193,6,1,0,"lj_S1_2"],[66.343,0.211,6,0,0,"lj_S2_1"],[66.344,0.139,6,0,0,"lj_S3_0"],[66.344,0.139,6,0,0,"lj_S3_1"],[66.344,0.139,6,1,0,"lj_S2_2"],[66.345,0.139,6,1,0,"lj_S3_2"],[66.623,1.495,7,1,0,"crit_S1"],[66.624,1.37,7,1,0,"crit_S2"],[66.625,0.928,7,1,0,"crit_S3"],[66.634,14.099,8,0,1,"r2_road"],[66.657,13.421,8,0,1,"r2_bike"],[66.715,14.331,8,0,1,"r2_east"],[66.719,14.03,8,0,1,"r2_lane"],[66.72,13.72,8,0,1,"r2_west"],[66.72,14.509,8,0,1,"r2_upper"],[66.737,13.874,8,0,1,"r2_kitchen"],[66.737,14.821,8,0,1,"r2_fire"],[66.737,14.919,8,0,1,"r2_pass"],[66.737,15.755,8,0,1,"r2_bowla"],[66.738,14.166,8,0,1,"r2_stall"],[66.738,14.44,8,0,1,"r2_seats"],[66.759,19.854,9,0,1,"S2a"],[66.759,19.974,9,0,1,"S2b"],[66.759,20.725,9,0,1,"S1a"],[66.759,20.742,9,0,1,"S1b"],[66.76,20.037,9,0,1,"S3a"],[66.773,21.497,9,0,1,"S3b"],[66.775,11.065,8,1,1,"r2_bowlb"],[66.811,14.106,8,0,1,"r2_life"],[82.578,3.975,1,2,1,"r2set"],[82.596,4.025,1,2,1,"r2setb"],[86.655,0.123,10,0,0,"hj_0_0"],[86.655,0.141,10,0,0,"hj_0_1"],[86.657,0.122,10,1,0,"hj_0_2"],[86.657,0.139,10,0,0,"hj_1_0"],[86.658,0.121,10,0,0,"hj_1_1"],[86.659,0.12,10,1,0,"hj_1_2"],[88.297,9.268,1,2,1,"lock_S1a"],[88.308,10.897,1,2,1,"lock_S1b"],[88.308,11.138,1,2,1,"lock_S2a"],[88.48,10.855,1,2,1,"lock_S2b"],[105.701,15.509,1,2,1,"lock_S3z"],[109.066,14.444,1,2,1,"lock_S3a"],[109.067,14.29,1,2,1,"lock_S3b"],[123.544,0.251,11,0,0,"ck_S1a"],[123.554,0.172,12,0,0,"pj_S1_cs_1"],[123.556,0.142,12,0,0,"pj_S1_f1_1"],[123.556,0.171,12,1,0,"pj_S1_cs_2"],[123.556,0.222,12,0,0,"pj_S1_f1_0"],[123.557,0.183,12,1,0,"pj_S1_f1_2"],[123.558,0.141,12,0,0,"pj_S1_f2_0"],[123.558,0.141,12,0,0,"pj_S1_f2_1"],[123.559,0.118,12,1,0,"pj_S1_f2_2"],[123.559,0.236,12,0,0,"pj_S1_f3_0"],[123.575,0.255,11,0,0,"ck_S2b"],[123.575,0.274,11,0,0,"ck_S2a"],[123.575,0.344,11,0,0,"ck_S1b"],[123.577,0.446,11,1,0,"ckf_S1a"],[123.578,0.463,11,1,0,"ckf_S1b"],[123.589,0.26,11,0,0,"ck_S3a"],[123.589,0.277,11,0,0,"ck_S3b"],[123.59,0.675,11,1,0,"ckf_S2a"],[123.592,0.501,11,1,0,"ckf_S2b"],[123.594,0.482,11,1,0,"ckf_S3a"],[123.595,0.567,11,1,0,"ckf_S3b"],[123.606,0.155,13,0,0,"mj_S1_strip_1"],[123.606,0.19,13,0,0,"mj_S1_strip_0"],[123.609,0.188,13,0,0,"mj_S2_strip_0"],[123.609,0.188,13,1,0,"mj_S1_strip_2"],[123.609,0.221,13,0,0,"mj_S2_strip_1"],[123.61,0.151,13,0,0,"mj_S3_strip_0"],[123.622,0.119,12,0,0,"pj_S1_cb_1"],[123.622,0.157,12,0,0,"pj_S1_cb_0"],[123.622,0.157,13,0,0,"mj_S3_strip_1"],[123.679,0.188,13,1,0,"mj_S2_strip_2"],[123.688,0.141,12,0,0,"pj_S1_cc_0"],[123.688,0.177,12,0,0,"pj_S1_cc_1"],[123.689,0.139,12,0,0,"pj_S1_cl_1"],[123.689,0.14,12,1,0,"pj_S1_cc_2"],[123.689,0.158,12,0,0,"pj_S1_cl_0"],[123.69,0.139,12,0,0,"pj_S1_cr_0"],[123.69,0.139,12,0,0,"pj_S1_cr_1"],[123.69,0.156,12,1,0,"pj_S1_cb_2"],[123.691,0.104,12,1,0,"pj_S1_cl_2"],[123.691,0.12,12,1,0,"pj_S1_cr_2"],[123.691,0.138,12,0,0,"pj_S1_cs_0"],[123.691,0.156,12,0,0,"pj_S1_f3_1"],[123.692,0.137,12,1,0,"pj_S1_f3_2"],[123.694,0.134,12,0,0,"pj_S2_cc_0"],[123.707,0.14,12,0,0,"pj_S2_cc_1"],[123.708,0.12,12,0,0,"pj_S2_cl_0"],[123.708,0.12,12,0,0,"pj_S2_cl_1"],[123.709,0.137,12,0,0,"pj_S2_cs_1"],[123.709,0.138,12,0,0,"pj_S2_cr_0"],[123.709,0.139,12,0,0,"pj_S2_cr_1"],[123.709,0.139,12,1,0,"pj_S2_cc_2"],[123.709,0.14,12,0,0,"pj_S2_cb_1"],[123.709,0.158,12,0,0,"pj_S2_cb_0"],[123.709,0.158,12,0,0,"pj_S2_cs_0"],[123.709,0.171,12,1,0,"pj_S2_cl_2"],[123.71,0.135,12,1,0,"pj_S2_cr_2"],[123.71,0.138,12,1,0,"pj_S2_cs_2"],[123.724,0.138,12,0,0,"pj_S2_f1_0"],[123.724,0.157,12,0,0,"pj_S2_f1_1"],[123.725,0.103,12,1,0,"pj_S2_f1_2"],[123.725,0.138,12,1,0,"pj_S2_cb_2"],[123.725,0.139,12,0,0,"pj_S2_f2_1"],[123.725,0.155,12,0,0,"pj_S2_f3_1"],[123.725,0.155,12,0,0,"pj_S3_cc_0"],[123.725,0.157,12,0,0,"pj_S2_f2_0"],[123.725,0.174,12,0,0,"pj_S2_f3_0"],[123.726,0.136,12,0,0,"pj_S3_cl_0"],[123.726,0.138,12,1,0,"pj_S2_f3_2"],[123.726,0.154,12,0,0,"pj_S3_cc_1"],[123.726,0.191,12,1,0,"pj_S2_f2_2"],[123.727,0.12,12,1,0,"pj_S3_cc_2"],[123.74,0.14,12,0,0,"pj_S3_cb_0"],[123.74,0.141,12,0,0,"pj_S3_cb_1"],[123.741,0.122,12,0,0,"pj_S3_cr_1"],[123.741,0.124,12,0,0,"pj_S3_cr_0"],[123.741,0.14,12,0,0,"pj_S3_cs_0"],[123.741,0.14,13,1,0,"mj_S3_strip_2"],[123.741,0.141,12,0,0,"pj_S3_cl_1"],[123.741,0.158,12,0,0,"pj_S3_cs_1"],[123.742,0.121,12,0,0,"pj_S3_f2_0"],[123.742,0.122,12,1,0,"pj_S3_cl_2"],[123.742,0.122,12,1,0,"pj_S3_cr_2"],[123.742,0.125,12,0,0,"pj_S3_f2_1"],[123.742,0.139,12,1,0,"pj_S3_cb_2"],[123.742,0.14,12,0,0,"pj_S3_f3_0"],[123.742,0.143,12,0,0,"pj_S3_f1_1"],[123.742,0.155,12,0,0,"pj_S3_f3_1"],[123.742,0.158,12,0,0,"pj_S3_f1_0"],[123.743,0.121,12,1,0,"pj_S3_cs_2"],[123.743,0.121,12,1,0,"pj_S3_f2_2"],[123.743,0.139,12,1,0,"pj_S3_f1_2"],[123.744,0.124,12,1,0,"pj_S3_f3_2"],[124.291,9.092,14,0,1,"S1fix"],[124.291,9.759,14,0,1,"S2fix"],[124.294,9.636,14,0,1,"S3fix"],[134.066,9.09,1,2,1,"lock_S1fix"],[134.068,9.194,1,2,1,"lock_S2fix"],[134.084,13.6,1,2,1,"lock_S3fix"],[147.69,0.141,15,0,0,"fj_S1_f1_0"],[147.708,0.159,15,0,0,"fj_S1_f1_1"],[147.711,0.138,15,1,0,"fj_S1_f1_2"],[147.712,0.12,15,0,0,"fj_S1_f2_0"],[147.722,0.145,15,0,0,"fj_S1_f2_1"],[147.723,0.144,15,1,0,"fj_S1_f2_2"],[147.723,0.161,15,0,0,"fj_S1_f3_1"],[147.723,0.179,15,0,0,"fj_S1_f3_0"],[147.725,0.177,15,0,0,"fj_S2_f1_0"],[147.725,0.196,15,1,0,"fj_S1_f3_2"],[147.726,0.177,15,0,0,"fj_S2_f1_1"],[147.727,0.14,15,0,0,"fj_S2_f2_0"],[147.727,0.157,15,1,0,"fj_S2_f1_2"],[147.741,0.126,15,0,0,"fj_S2_f2_1"],[147.744,0.159,15,0,0,"fj_S2_f3_0"],[147.744,0.159,15,1,0,"fj_S2_f2_2"],[147.756,0.183,15,1,0,"fj_S2_f3_2"],[147.757,0.146,15,0,0,"fj_S3_f1_0"],[147.758,0.145,15,0,0,"fj_S3_f1_1"],[147.762,0.122,15,0,0,"fj_S3_f2_0"],[147.762,0.123,15,1,0,"fj_S3_f1_2"],[147.772,0.149,15,0,0,"fj_S2_f3_1"],[147.772,0.168,15,0,0,"fj_S3_f2_1"],[147.775,0.128,15,1,0,"fj_S3_f2_2"],[147.776,0.145,15,0,0,"fj_S3_f3_1"],[147.776,0.164,15,0,0,"fj_S3_f3_0"],[147.78,0.124,15,1,0,"fj_S3_f3_2"]],"peak":85,"terms":6,"n_model":179,"n_codex":128,"n_fable":51,"session_min":806.7,"judges_on_cpu":139,"farm":{"frames":360,"workers":32,"nodes":4,"wall":29.28,"gpu_h":9.93,"start":147.94,"per_shot_s":[43.9,46.9,207.2],"done":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[4,7,0],[5,4,0],[5,7,2],[6,8,7],[8,5,3],[5,7,1],[7,5,10],[8,8,0],[7,5,12],[6,7,8],[7,5,2],[7,8,3],[7,5,10],[6,7,9],[7,5,0],[7,8,12],[6,5,8],[7,6,2],[5,7,11],[0,1,3],[0,0,8],[0,0,3],[0,0,3],[0,0,1],[0,0,1],[0,0,1]],"busy":[0,0,0,16,16,22,22,24,24,32,32,32,32,32,32,32,32,32,32,32,32,32,32,17,14,7,6,3,2,1],"records":360,"first_frame":3.18},"set":{"objects":8298,"triangles":5913778,"instances":7733,"animated":1524,"lights":30},"packages":[{"id":"ROAD","title":"Wet flagstones and the running gutter","asked":1611,"built":2626,"objects":56,"tris":288570,"animated":8,"state":"delivered","r2":{"only":[415,462,true,"codex"]}},{"id":"BIKE","title":"The interrupted bicycle foreground","asked":406,"built":1437,"objects":621,"tris":300404,"animated":37,"state":"delivered","r2":{"only":[249,436,true,"codex"]}},{"id":"WEST","title":"Closed shops to the left","asked":605,"built":1625,"objects":424,"tris":486642,"animated":27,"state":"delivered","r2":{"only":[1845,2254,true,"codex"]}},{"id":"UPPER","title":"Rooms and washing above the hatch","asked":425,"built":827,"objects":364,"tris":272030,"animated":10,"state":"delivered","r2":{"only":[903,1161,true,"codex"]}},{"id":"EAST","title":"Far corner and the facing alley wall","asked":732,"built":2092,"objects":404,"tris":427166,"animated":17,"state":"delivered","r2":{"only":[2375,2656,true,"codex"]}},{"id":"LANE","title":"Rain alley and vanishing distance","asked":752,"built":1351,"objects":596,"tris":389576,"animated":39,"state":"delivered","r2":{"only":[798,955,true,"codex"]}},{"id":"STALL","title":"Shop shell, worn pass, rain hood and lamps","asked":478,"built":1587,"objects":457,"tris":400795,"animated":1,"state":"delivered","r2":{"only":[2120,2324,true,"codex"]}},{"id":"FIRE","title":"West hearth and hot working rail","asked":272,"built":602,"objects":1085,"tris":424524,"animated":76,"state":"delivered","r2":{"only":[163,230,true,"codex"]}},{"id":"KITCHEN","title":"Prep bench, receiver and back of kitchen","asked":303,"built":604,"objects":2255,"tris":924517,"animated":50,"state":"delivered","r2":{"only":[1173,1319,true,"codex"]}},{"id":"PASS","title":"Tools, condiments and the little blanching pot","asked":273,"built":860,"objects":531,"tris":351808,"animated":87,"state":"delivered","r2":{"only":[204,311,true,"codex"]}},{"id":"SEATS","title":"The last table on the street","asked":288,"built":744,"objects":183,"tris":322718,"animated":48,"state":"delivered","r2":{"only":[803,951,true,"codex"]}},{"id":"BOWL","title":"Six cooked wontons and the wet spoon","asked":238,"built":641,"objects":245,"tris":1132804,"animated":151,"state":"delivered","r2":{"a":[178,309,true,"codex"],"b":[178,228,true,"claude"]}},{"id":"LIFE","title":"Air, hot breath, roof water and impacts","asked":930,"built":9071,"objects":1052,"tris":192224,"animated":970,"state":"delivered","r2":{"only":[312,368,true,"codex"]}}],"look":{"winner":"L2","votes":{"L1":0,"L2":9,"tie":0,"no_answer":0}},"hero":{"package":"BOWL","winner":"a","votes":{"more_real":{"a":6,"b":0,"tie":0},"finer_detail":{"a":6,"b":0,"tie":0}},"models":{"a":"codex","b":"claude"}},"shots":{"S1":{"version":"S1fix","fix":"accepted","fix_votes":{"before":1,"after":8,"tie":0},"rules_failed":[],"pick":"S1a","rule":"better frame (whole frames)","votes":{"better_frame":{"S1a":10,"S1b":14,"tie":0},"better_frame_frames":{"S1a":7,"S1b":2,"tie":0},"more_things":{"S1a":4,"S1b":17,"tie":3},"more_things_frames":{"S1a":1,"S1b":6,"tie":2},"finer_detail":{"S1a":12,"S1b":7,"tie":5},"finer_detail_frames":{"S1a":6,"S1b":1,"tie":2},"more_alive":{"S1a":0,"S1b":2,"tie":1}},"cands":[["S1a",true,null],["S1b",true,null]],"est_frame_s":80.0,"time_limit_s":39.8,"samples":2048,"samples_within":159,"pieces":7613,"moving":3858,"moving_share":0.44592930169753087},"S2":{"version":"S2a","fix":"not better: kept the version before the fix","fix_votes":{"before":7,"after":2,"tie":0},"rules_failed":["must_see_ok"],"pick":"S2a","rule":"better frame (whole frames)","votes":{"better_frame":{"S2a":13,"S2b":11,"tie":0},"better_frame_frames":{"S2a":6,"S2b":3,"tie":0},"more_things":{"S2a":8,"S2b":16,"tie":0},"more_things_frames":{"S2a":5,"S2b":4,"tie":0},"finer_detail":{"S2a":16,"S2b":3,"tie":5},"finer_detail_frames":{"S2a":5,"S2b":1,"tie":3},"more_alive":{"S2a":1,"S2b":2,"tie":0}},"cands":[["S2a",true,null],["S2b",true,null]],"est_frame_s":90.0,"time_limit_s":43.6,"samples":2048,"samples_within":130,"pieces":5513,"moving":3606,"moving_share":0.23526475694444443},"S3":{"version":"S3fix","fix":"accepted","fix_votes":{"before":0,"after":9,"tie":0},"rules_failed":[],"pick":"S3a","rule":"better frame (whole frames)","votes":{"better_frame":{"S3a":15,"S3b":9,"tie":0},"better_frame_frames":{"S3a":6,"S3b":3,"tie":0},"more_things":{"S3a":8,"S3b":10,"tie":6},"more_things_frames":{"S3a":2,"S3b":7,"tie":0},"finer_detail":{"S3a":4,"S3b":19,"tie":1},"finer_detail_frames":{"S3a":0,"S3b":9,"tie":0},"more_alive":{"S3a":0,"S3b":0,"tie":3}},"cands":[["S3a",true,null],["S3b",true,null]],"est_frame_s":240.0,"time_limit_s":202.1,"samples":2048,"samples_within":388,"pieces":584,"moving":3604,"moving_share":0.3422386188271605}}},{"run":"lb_b","offset":14.87,"pool_start":36.88,"stages":[["1-lead",14.87,14.31],["2-build",29.18,33.12],["3-look",62.3,2.92],["4-shots",65.22,37.1],["5-fix",102.32,21.08],["6-farm",123.39,76.68],["7-film",200.07,1.37]],"role_names":["lead","code task","sound","builder","lighting","integrator","judge: lighting","round 2","reviewer","shot","judge: hero","judge: checklist","judge: motion","judge: shot pair","fix","judge: fix"],"roles":[["lead",0,1,14.0],["code task",2,14,87.7],["sound",0,1,7.4],["builder",0,14,360.1],["lighting",0,2,65.7],["integrator",0,1,6.1],["judge: lighting",0,6,0.9],["judge: lighting",1,3,0.4],["round 2",0,14,192.6],["reviewer",1,3,3.2],["round 2",1,1,5.9],["shot",0,6,125.2],["judge: hero",0,4,0.5],["judge: hero",1,2,0.2],["judge: checklist",0,6,1.9],["judge: checklist",1,6,3.2],["judge: motion",0,6,1.1],["judge: motion",1,3,0.5],["judge: shot pair",0,48,7.6],["judge: shot pair",1,24,3.1],["fix",0,3,28.8],["judge: fix",0,18,2.7],["judge: fix",1,9,1.4]],"sessions":[[14.935,14.034,0,0,1,"lead"],[29.049,0.118,1,2,1,"previs_lead"],[29.227,7.423,2,0,0,"snd"],[29.253,25.189,3,0,1,"w02"],[29.253,25.634,3,0,1,"w01"],[29.253,26.263,3,0,1,"w03"],[29.254,25.206,3,0,1,"w04"],[29.254,25.854,3,0,1,"w05"],[29.254,25.974,3,0,1,"w06"],[29.254,26.008,3,0,1,"w07"],[29.275,32.701,4,0,1,"L1"],[29.275,33.007,4,0,1,"L2"],[29.327,25.485,3,0,1,"w12"],[29.327,25.692,3,0,1,"w09"],[29.327,25.793,3,0,1,"w11"],[29.327,25.794,3,0,1,"w08"],[29.327,25.947,3,0,1,"w10"],[29.328,25.621,3,0,1,"w13"],[29.328,25.674,3,0,1,"w14"],[55.615,6.086,5,0,1,"integ"],[62.3,2.557,1,2,1,"set_L1"],[62.368,2.625,1,2,1,"set_L2"],[65.009,0.159,6,0,0,"lj_S1_0"],[65.01,0.141,6,0,0,"lj_S1_1"],[65.012,0.139,6,0,0,"lj_S2_0"],[65.012,0.139,6,0,0,"lj_S2_1"],[65.012,0.175,6,1,0,"lj_S1_2"],[65.013,0.147,6,0,0,"lj_S3_0"],[65.014,0.12,6,1,0,"lj_S2_2"],[65.022,0.156,6,0,0,"lj_S3_1"],[65.024,0.119,6,1,0,"lj_S3_2"],[65.221,14.207,7,0,1,"r2_room"],[65.238,13.883,7,0,1,"r2_hatch"],[65.238,14.515,7,0,1,"r2_bamboo"],[65.238,14.515,7,0,1,"r2_fire"],[65.266,1.322,8,1,0,"crit_S1"],[65.275,1.208,8,1,0,"crit_S2"],[65.276,0.688,8,1,0,"crit_S3"],[65.284,13.055,7,0,1,"r2_rear"],[65.301,13.687,7,0,1,"r2_china"],[65.301,13.909,7,0,1,"r2_elm"],[65.302,14.011,7,0,1,"r2_pass"],[65.319,12.577,7,0,1,"r2_dial"],[65.319,15.189,7,0,1,"r2_foldsa"],[65.321,5.859,7,1,1,"r2_foldsb"],[65.321,12.283,7,0,1,"r2_rinse"],[65.324,13.421,7,0,1,"r2_street"],[65.342,20.259,9,0,1,"S1b"],[65.342,20.671,9,0,1,"S2a"],[65.342,20.791,9,0,1,"S1a"],[65.393,13.045,7,0,1,"r2_life"],[65.393,20.654,9,0,1,"S2b"],[65.393,21.403,9,0,1,"S3a"],[65.394,14.274,7,0,1,"r2_shops"],[65.411,21.454,9,0,1,"S3b"],[80.548,2.872,1,2,1,"r2set"],[80.565,2.787,1,2,1,"r2setb"],[83.436,0.125,10,0,0,"hj_0_0"],[83.441,0.121,10,0,0,"hj_0_1"],[83.443,0.119,10,1,0,"hj_0_2"],[83.443,0.136,10,0,0,"hj_1_0"],[83.456,0.141,10,0,0,"hj_1_1"],[83.458,0.122,10,1,0,"hj_1_2"],[86.893,6.762,1,2,1,"lock_S1a"],[86.893,6.762,1,2,1,"lock_S1b"],[86.894,7.079,1,2,1,"lock_S2a"],[86.899,6.942,1,2,1,"lock_S2b"],[86.899,11.946,1,2,1,"lock_S3a"],[86.911,14.662,1,2,1,"lock_S3b"],[101.607,0.29,11,0,0,"ck_S1b"],[101.607,0.307,11,0,0,"ck_S1a"],[101.609,0.515,11,1,0,"ckf_S1a"],[101.628,0.496,11,1,0,"ckf_S1b"],[101.639,0.327,11,0,0,"ck_S2a"],[101.639,0.362,11,0,0,"ck_S2b"],[101.64,0.64,11,1,0,"ckf_S2a"],[101.642,0.183,12,0,0,"mj_S1_strip_1"],[101.642,0.201,12,0,0,"mj_S1_strip_0"],[101.642,0.534,11,1,0,"ckf_S2b"],[101.644,0.181,13,0,0,"pj_S1_cb_0"],[101.644,0.218,12,1,0,"mj_S1_strip_2"],[101.654,0.312,11,0,0,"ck_S3a"],[101.655,0.277,11,0,0,"ck_S3b"],[101.656,0.554,11,1,0,"ckf_S3a"],[101.658,0.185,12,0,0,"mj_S2_strip_0"],[101.658,0.204,12,0,0,"mj_S2_strip_1"],[101.658,0.501,11,1,0,"ckf_S3b"],[101.66,0.141,12,1,0,"mj_S2_strip_2"],[101.66,0.165,13,0,0,"pj_S1_cb_1"],[101.672,0.172,12,0,0,"mj_S3_strip_0"],[101.672,0.19,12,0,0,"mj_S3_strip_1"],[101.675,0.169,12,1,0,"mj_S3_strip_2"],[101.676,0.149,13,1,0,"pj_S1_cb_2"],[101.677,0.185,13,0,0,"pj_S1_cc_0"],[101.69,0.135,13,0,0,"pj_S1_cl_0"],[101.69,0.154,13,0,0,"pj_S1_cc_1"],[101.691,0.153,13,0,0,"pj_S1_cr_0"],[101.691,0.154,13,0,0,"pj_S1_cl_1"],[101.692,0.171,13,0,0,"pj_S1_cr_1"],[101.731,0.196,13,0,0,"pj_S1_f1_0"],[101.735,0.204,13,0,0,"pj_S1_f1_1"],[101.754,0.132,13,1,0,"pj_S1_cc_2"],[101.755,0.13,13,1,0,"pj_S1_cr_2"],[101.755,0.155,13,1,0,"pj_S1_cl_2"],[101.755,0.158,13,0,0,"pj_S1_cs_1"],[101.755,0.175,13,0,0,"pj_S1_f2_0"],[101.755,0.194,13,0,0,"pj_S1_cs_0"],[101.756,0.119,13,1,0,"pj_S1_f1_2"],[101.756,0.122,13,1,0,"pj_S1_cs_2"],[101.756,0.166,13,0,0,"pj_S1_f2_1"],[101.756,0.201,13,0,0,"pj_S1_f3_0"],[101.756,0.201,13,0,0,"pj_S1_f3_1"],[101.757,0.122,13,1,0,"pj_S1_f2_2"],[101.757,0.129,13,1,0,"pj_S1_f3_2"],[101.774,0.124,13,0,0,"pj_S2_cb_0"],[101.774,0.176,13,0,0,"pj_S2_cc_0"],[101.775,0.138,13,0,0,"pj_S2_cc_1"],[101.775,0.138,13,0,0,"pj_S2_cl_1"],[101.775,0.155,13,0,0,"pj_S2_cr_1"],[101.775,0.159,13,0,0,"pj_S2_cl_0"],[101.775,0.173,13,0,0,"pj_S2_cr_0"],[101.776,0.122,13,1,0,"pj_S2_cl_2"],[101.776,0.128,13,0,0,"pj_S2_cs_0"],[101.776,0.128,13,1,0,"pj_S2_cc_2"],[101.776,0.151,13,0,0,"pj_S2_cb_1"],[101.776,0.181,13,0,0,"pj_S2_cs_1"],[101.777,0.126,13,1,0,"pj_S2_cs_2"],[101.777,0.172,13,1,0,"pj_S2_cr_2"],[101.778,0.144,13,0,0,"pj_S2_f1_0"],[101.778,0.162,13,0,0,"pj_S2_f1_1"],[101.779,0.143,13,1,0,"pj_S2_f1_2"],[101.779,0.161,13,0,0,"pj_S2_f2_0"],[101.78,0.124,13,1,0,"pj_S2_f2_2"],[101.78,0.142,13,0,0,"pj_S2_f2_1"],[101.781,0.159,13,0,0,"pj_S2_f3_1"],[101.781,0.194,13,0,0,"pj_S2_f3_0"],[101.782,0.14,13,1,0,"pj_S2_f3_2"],[101.789,0.142,13,1,0,"pj_S2_cb_2"],[101.789,0.159,13,0,0,"pj_S3_cc_0"],[101.79,0.125,13,0,0,"pj_S3_cs_0"],[101.79,0.141,13,0,0,"pj_S3_cc_1"],[101.791,0.122,13,1,0,"pj_S3_cc_2"],[101.791,0.143,13,0,0,"pj_S3_cs_1"],[101.791,0.153,13,0,0,"pj_S3_f1_0"],[101.791,0.158,13,0,0,"pj_S3_f1_1"],[101.792,0.118,13,1,0,"pj_S3_f1_2"],[101.792,0.124,13,1,0,"pj_S3_cs_2"],[101.792,0.14,13,0,0,"pj_S3_f2_1"],[101.792,0.158,13,0,0,"pj_S3_f2_0"],[101.792,0.176,13,0,0,"pj_S3_f3_0"],[101.793,0.121,13,1,0,"pj_S3_f2_2"],[101.793,0.123,13,1,0,"pj_S3_f3_2"],[101.793,0.152,13,0,0,"pj_S3_f3_1"],[101.799,0.123,13,0,0,"pj_S3_cb_0"],[101.8,0.122,13,0,0,"pj_S3_cl_0"],[101.8,0.14,13,0,0,"pj_S3_cr_0"],[101.8,0.14,13,0,0,"pj_S3_cr_1"],[101.8,0.141,13,0,0,"pj_S3_cb_1"],[101.8,0.175,13,0,0,"pj_S3_cl_1"],[101.807,0.12,13,1,0,"pj_S3_cb_2"],[101.808,0.124,13,1,0,"pj_S3_cl_2"],[101.808,0.137,13,1,0,"pj_S3_cr_2"],[102.326,9.749,14,0,1,"S1fix"],[102.377,9.373,14,0,1,"S2fix"],[102.441,9.691,14,0,1,"S3fix"],[112.149,5.838,1,2,1,"lock_S1fix"],[112.161,6.224,1,2,1,"lock_S2fix"],[112.397,10.509,1,2,1,"lock_S3fix"],[122.953,0.176,15,0,0,"fj_S1_f1_0"],[122.959,0.153,15,0,0,"fj_S1_f1_1"],[122.96,0.134,15,1,0,"fj_S1_f1_2"],[122.961,0.134,15,0,0,"fj_S1_f2_0"],[122.974,0.138,15,0,0,"fj_S1_f2_1"],[122.976,0.153,15,0,0,"fj_S1_f3_0"],[122.976,0.191,15,1,0,"fj_S1_f2_2"],[122.99,0.14,15,0,0,"fj_S1_f3_1"],[122.991,0.175,15,1,0,"fj_S1_f3_2"],[122.992,0.138,15,0,0,"fj_S2_f1_0"],[122.992,0.138,15,0,0,"fj_S2_f1_1"],[122.993,0.155,15,1,0,"fj_S2_f1_2"],[122.994,0.137,15,0,0,"fj_S2_f2_0"],[123.005,0.125,15,1,0,"fj_S3_f1_2"],[123.006,0.106,15,0,0,"fj_S3_f2_1"],[123.006,0.143,15,0,0,"fj_S3_f2_0"],[123.008,0.141,15,0,0,"fj_S3_f3_0"],[123.008,0.141,15,1,0,"fj_S3_f2_2"],[123.008,0.159,15,0,0,"fj_S3_f3_1"],[123.011,0.12,15,1,0,"fj_S3_f3_2"],[123.015,0.115,15,0,0,"fj_S2_f2_1"],[123.027,0.14,15,0,0,"fj_S2_f3_0"],[123.027,0.158,15,1,0,"fj_S2_f2_2"],[123.041,0.315,15,0,0,"fj_S2_f3_1"],[123.042,0.159,15,0,0,"fj_S3_f1_0"],[123.042,0.159,15,1,0,"fj_S2_f3_2"],[123.043,0.142,15,0,0,"fj_S3_f1_1"]],"peak":92,"terms":6,"n_model":181,"n_codex":130,"n_fable":51,"session_min":832.8,"judges_on_cpu":139,"farm":{"frames":360,"workers":33,"nodes":5,"wall":76.67,"gpu_h":11.32,"start":123.39,"per_shot_s":[54.6,66.9,218.2],"done":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,1,0],[0,1,0],[0,0,0],[0,1,2],[7,3,0],[6,4,0],[7,7,5],[8,7,7],[7,6,4],[7,6,2],[7,7,6],[7,6,7],[8,6,4],[7,7,3],[12,6,9],[7,5,4],[7,7,3],[8,7,5],[7,6,8],[6,6,3],[2,7,2],[0,8,8],[0,5,6],[0,1,8],[0,0,3],[0,0,9],[0,0,8],[0,0,3],[0,0,1]],"busy":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,18,27,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,33,27,23,22,20,12,4,1],"records":360,"first_frame":47.4},"set":{"objects":4320,"triangles":3986821,"instances":4101,"animated":716,"lights":28},"packages":[{"id":"ROOM","title":"Lime, roof and worn aisle","asked":463,"built":1332,"objects":33,"tris":140537,"animated":0,"state":"delivered","r2":{"only":[449,465,true,"codex"]}},{"id":"REAR","title":"Wash recess and moving reed curtain","asked":243,"built":622,"objects":62,"tris":258482,"animated":3,"state":"delivered","r2":{"only":[1011,1226,true,"codex"]}},{"id":"HATCH","title":"Pass frame, rain hood, two pendants and red sign","asked":181,"built":509,"objects":661,"tris":199655,"animated":5,"state":"delivered","r2":{"only":[658,696,true,"codex"]}},{"id":"PASS","title":"Wet ring, little pot and counter remnants","asked":237,"built":1607,"objects":276,"tris":227470,"animated":34,"state":"delivered","r2":{"only":[395,529,true,"codex"]}},{"id":"FIRE","title":"Coal range and open stock","asked":256,"built":1014,"objects":552,"tris":266538,"animated":150,"state":"delivered","r2":{"only":[638,711,true,"codex"]}},{"id":"BAMBOO","title":"Three steaming tiers, hanging ladle and west rack","asked":275,"built":492,"objects":322,"tris":390606,"animated":10,"state":"delivered","r2":{"only":[947,1184,true,"codex"]}},{"id":"ELM","title":"East workbench, towel and tube","asked":297,"built":786,"objects":831,"tris":285447,"animated":8,"state":"delivered","r2":{"only":[1064,1140,true,"codex"]}},{"id":"CHINA","title":"Nested bowls and draining things","asked":242,"built":410,"objects":161,"tris":328896,"animated":8,"state":"delivered","r2":{"only":[45,84,true,"codex"]}},{"id":"DIAL","title":"Radio, loose date and east cupboard","asked":113,"built":210,"objects":512,"tris":244113,"animated":2,"state":"delivered","r2":{"only":[449,477,true,"codex"]}},{"id":"RINSE","title":"Last rinse and scraped filling dish","asked":269,"built":2490,"objects":43,"tris":307597,"animated":0,"state":"delivered","r2":{"only":[276,422,true,"codex"]}},{"id":"FOLDS","title":"Hero board and six raw wontons","asked":1842,"built":9441,"objects":25,"tris":746420,"animated":0,"state":"delivered","r2":{"a":[74,112,true,"codex"],"b":[74,84,true,"claude"]}},{"id":"STREET","title":"Silver paving, lane, pools and abandoned seats","asked":304,"built":994,"objects":97,"tris":169308,"animated":14,"state":"delivered","r2":{"only":[128,167,true,"codex"]}},{"id":"SHOPS","title":"Opposite arcade and evening windows","asked":301,"built":523,"objects":233,"tris":275306,"animated":37,"state":"delivered","r2":{"only":[1090,1144,true,"codex"]}},{"id":"LIFE","title":"Breath, dripping water, insects and flour in air","asked":536,"built":5014,"objects":488,"tris":146446,"animated":442,"state":"delivered","r2":{"only":[33,44,true,"codex"]}}],"look":{"winner":"L2","votes":{"L1":1,"L2":8,"tie":0,"no_answer":0}},"hero":{"package":"FOLDS","winner":"b","votes":{"more_real":{"a":0,"b":6,"tie":0},"finer_detail":{"a":0,"b":6,"tie":0}},"models":{"a":"codex","b":"claude"}},"shots":{"S1":{"version":"S1b","fix":"not better: kept the version before the fix","fix_votes":{"before":8,"after":1,"tie":0},"rules_failed":[],"pick":"S1b","rule":"better frame (whole frames)","votes":{"better_frame":{"S1a":5,"S1b":19,"tie":0},"better_frame_frames":{"S1a":3,"S1b":6,"tie":0},"more_things":{"S1a":7,"S1b":17,"tie":0},"more_things_frames":{"S1a":4,"S1b":5,"tie":0},"finer_detail":{"S1a":9,"S1b":10,"tie":5},"finer_detail_frames":{"S1a":3,"S1b":4,"tie":2},"more_alive":{"S1a":2,"S1b":1,"tie":0}},"cands":[["S1a",true,null],["S1b",true,null]],"est_frame_s":80.0,"time_limit_s":51.0,"samples":2048,"samples_within":195,"pieces":4704,"moving":1266,"moving_share":0.26729685088734567},"S2":{"version":"S2b","fix":"not better: kept the version before the fix","fix_votes":{"before":9,"after":0,"tie":0},"rules_failed":[],"pick":"S2b","rule":"better frame (whole frames)","votes":{"better_frame":{"S2a":4,"S2b":20,"tie":0},"better_frame_frames":{"S2a":1,"S2b":8,"tie":0},"more_things":{"S2a":8,"S2b":16,"tie":0},"more_things_frames":{"S2a":0,"S2b":9,"tie":0},"finer_detail":{"S2a":9,"S2b":13,"tie":2},"finer_detail_frames":{"S2a":4,"S2b":3,"tie":2},"more_alive":{"S2a":0,"S2b":3,"tie":0}},"cands":[["S2a",true,null],["S2b",true,null]],"est_frame_s":90.0,"time_limit_s":63.2,"samples":2048,"samples_within":221,"pieces":3047,"moving":1267,"moving_share":0.38443057966820987},"S3":{"version":"S3fix","fix":"accepted","fix_votes":{"before":1,"after":8,"tie":0},"rules_failed":[],"pick":"S3a","rule":"better frame (whole frames)","votes":{"better_frame":{"S3a":21,"S3b":3,"tie":0},"better_frame_frames":{"S3a":7,"S3b":2,"tie":0},"more_things":{"S3a":6,"S3b":18,"tie":0},"more_things_frames":{"S3a":0,"S3b":9,"tie":0},"finer_detail":{"S3a":11,"S3b":6,"tie":7},"finer_detail_frames":{"S3a":1,"S3b":5,"tie":3},"more_alive":{"S3a":0,"S3b":1,"tie":2}},"cands":[["S3a",true,null],["S3b",true,null]],"est_frame_s":240.0,"time_limit_s":214.1,"samples":2048,"samples_within":506,"pieces":733,"moving":1357,"moving_share":0.1460496238425926}}}],"02":[{"run":"show_watchmaker","offset":0.0,"pool_start":50.08,"stages":[["1-lead",0.0,13.71],["2-build",13.71,35.12],["3-look",48.83,3.72],["4-shots",52.55,39.92],["5-fix",92.47,20.13],["6-farm",112.6,79.01],["7-film",191.61,0.32]],"role_names":["lead","code task","builder","sound","lighting","integrator","judge: lighting","round 2","reviewer","shot","judge: hero","judge: checklist","judge: shot pair","judge: motion","fix","judge: fix"],"roles":[["lead",0,1,13.5],["code task",2,14,92.3],["builder",0,14,368.3],["sound",0,1,10.4],["lighting",0,2,65.2],["integrator",0,1,7.3],["judge: lighting",0,6,0.9],["judge: lighting",1,3,0.5],["round 2",0,15,213.8],["reviewer",1,3,3.0],["shot",0,6,129.3],["judge: hero",0,4,0.6],["judge: hero",1,2,0.3],["judge: checklist",0,6,2.1],["judge: checklist",1,6,3.2],["judge: shot pair",0,48,7.0],["judge: motion",0,6,1.4],["judge: motion",1,3,0.7],["judge: shot pair",1,24,3.4],["fix",0,3,29.4],["judge: fix",0,18,2.8],["judge: fix",1,9,1.6]],"sessions":[[0.004,13.492,0,0,1,"lead"],[13.518,0.169,1,2,1,"previs_lead"],[13.723,25.827,2,0,1,"w01"],[13.732,25.862,2,0,1,"w06"],[13.732,25.887,2,0,1,"w05"],[13.732,26.187,2,0,1,"w02"],[13.732,26.193,2,0,1,"w03"],[13.732,26.973,2,0,1,"w04"],[13.733,25.433,2,0,1,"w07"],[13.733,25.861,2,0,1,"w11"],[13.733,26.073,2,0,1,"w08"],[13.733,26.613,2,0,1,"w09"],[13.733,27.222,2,0,1,"w12"],[13.733,27.686,2,0,1,"w10"],[13.745,10.433,3,0,0,"snd"],[13.75,31.932,4,0,1,"L1"],[13.763,33.316,4,0,1,"L2"],[13.784,26.355,2,0,1,"w13"],[13.801,26.168,2,0,1,"w14"],[41.541,7.263,5,0,1,"integ"],[48.89,3.394,1,2,1,"set_L1"],[48.958,3.19,1,2,1,"set_L2"],[52.31,0.14,6,0,0,"lj_S1_0"],[52.318,0.149,6,0,0,"lj_S1_1"],[52.335,0.167,6,0,0,"lj_S2_0"],[52.335,0.167,6,1,0,"lj_S1_2"],[52.349,0.135,6,0,0,"lj_S2_1"],[52.35,0.152,6,0,0,"lj_S3_0"],[52.35,0.169,6,1,0,"lj_S2_2"],[52.364,0.156,6,0,0,"lj_S3_1"],[52.365,0.155,6,1,0,"lj_S3_2"],[52.558,15.016,7,0,1,"r2_cases"],[52.563,14.377,7,0,1,"r2_clocks"],[52.563,15.39,7,0,1,"r2_room"],[52.607,1.262,8,1,0,"crit_S1"],[52.614,1.274,8,1,0,"crit_S2"],[52.615,0.466,8,1,0,"crit_S3"],[52.618,13.061,7,0,1,"r2_street"],[52.618,13.317,7,0,1,"r2_window"],[52.632,21.858,9,0,1,"S1a"],[52.635,14.118,7,0,1,"r2_dome"],[52.635,14.408,7,0,1,"r2_bench"],[52.636,15.452,7,0,1,"r2_iron"],[52.639,12.663,7,0,1,"r2_lamp"],[52.639,14.644,7,0,1,"r2_parts"],[52.657,12.679,7,0,1,"r2_life"],[52.657,14.78,7,0,1,"r2_heartb"],[52.657,15.441,7,0,1,"r2_hearta"],[52.662,14.146,7,0,1,"r2_papers"],[52.662,14.319,7,0,1,"r2_tools"],[52.68,21.246,9,0,1,"S2a"],[52.68,21.709,9,0,1,"S1b"],[52.68,21.846,9,0,1,"S2b"],[52.68,22.035,9,0,1,"S3a"],[52.681,20.65,9,0,1,"S3b"],[68.14,3.381,1,2,1,"r2set"],[68.208,3.398,1,2,1,"r2setb"],[71.65,0.137,10,0,0,"hj_0_0"],[71.65,0.154,10,0,0,"hj_0_1"],[71.652,0.118,10,1,0,"hj_0_2"],[71.666,0.138,10,0,0,"hj_1_1"],[71.666,0.156,10,0,0,"hj_1_0"],[71.668,0.172,10,1,0,"hj_1_2"],[74.745,6.228,1,2,1,"lock_S1b"],[74.745,6.229,1,2,1,"lock_S1a"],[75.02,7.68,1,2,1,"lock_S2a"],[76.224,7.455,1,2,1,"lock_S2b"],[76.237,14.499,1,2,1,"lock_S3a"],[76.239,15.506,1,2,1,"lock_S3b"],[91.774,0.398,11,0,0,"ck_S1a"],[91.779,0.322,11,0,0,"ck_S1b"],[91.782,0.668,11,1,0,"ckf_S1a"],[91.783,0.179,12,0,0,"pj_S1_cc_0"],[91.783,0.493,11,1,0,"ckf_S1b"],[91.784,0.152,12,0,0,"pj_S1_cc_1"],[91.799,0.356,11,0,0,"ck_S2a"],[91.799,0.391,11,0,0,"ck_S2b"],[91.801,0.458,11,1,0,"ckf_S2a"],[91.802,0.475,11,1,0,"ckf_S2b"],[91.813,0.289,11,0,0,"ck_S3b"],[91.813,0.325,11,0,0,"ck_S3a"],[91.814,0.498,11,1,0,"ckf_S3a"],[91.816,0.251,13,0,0,"mj_S1_strip_1"],[91.816,0.374,13,0,0,"mj_S1_strip_0"],[91.816,0.566,11,1,0,"ckf_S3b"],[91.818,0.215,13,0,0,"mj_S2_strip_0"],[91.818,0.285,13,1,0,"mj_S1_strip_2"],[91.829,0.185,13,0,0,"mj_S2_strip_1"],[91.831,0.166,13,0,0,"mj_S3_strip_0"],[91.831,0.202,13,1,0,"mj_S2_strip_2"],[91.832,0.183,13,0,0,"mj_S3_strip_1"],[91.833,0.164,12,0,0,"pj_S1_cb_0"],[91.833,0.2,13,1,0,"mj_S3_strip_2"],[91.834,0.146,12,0,0,"pj_S1_cb_1"],[91.849,0.132,12,1,0,"pj_S1_cb_2"],[91.85,0.148,12,0,0,"pj_S1_cl_0"],[91.85,0.165,12,0,0,"pj_S1_cl_1"],[91.851,0.164,12,0,0,"pj_S1_cr_0"],[91.863,0.152,12,0,0,"pj_S1_cr_1"],[91.905,0.182,12,1,0,"pj_S1_cc_2"],[91.915,0.134,12,0,0,"pj_S1_cs_1"],[91.915,0.151,12,0,0,"pj_S1_cs_0"],[91.916,0.132,12,0,0,"pj_S1_f2_1"],[91.916,0.133,12,1,0,"pj_S1_cl_2"],[91.916,0.149,12,0,0,"pj_S1_f3_0"],[91.916,0.15,12,1,0,"pj_S1_cr_2"],[91.916,0.151,12,0,0,"pj_S1_f1_1"],[91.916,0.151,12,0,0,"pj_S1_f2_0"],[91.916,0.169,12,0,0,"pj_S1_f1_0"],[91.916,0.205,12,1,0,"pj_S1_cs_2"],[91.917,0.115,12,1,0,"pj_S1_f2_2"],[91.917,0.132,12,1,0,"pj_S1_f1_2"],[91.917,0.149,12,0,0,"pj_S1_f3_1"],[91.918,0.148,12,1,0,"pj_S1_f3_2"],[91.931,0.154,12,0,0,"pj_S2_cb_0"],[91.932,0.118,12,0,0,"pj_S2_cc_0"],[91.932,0.118,12,0,0,"pj_S2_cc_1"],[91.932,0.136,12,0,0,"pj_S2_cb_1"],[91.934,0.134,12,0,0,"pj_S2_cl_0"],[91.934,0.169,12,1,0,"pj_S2_cc_2"],[91.945,0.139,12,0,0,"pj_S2_cl_1"],[91.946,0.12,12,1,0,"pj_S3_f2_2"],[91.946,0.156,12,0,0,"pj_S2_f1_0"],[91.946,0.156,12,0,0,"pj_S2_f1_1"],[91.946,0.158,12,0,0,"pj_S3_f3_0"],[91.946,0.158,12,0,0,"pj_S3_f3_1"],[91.946,0.174,12,1,0,"pj_S2_cs_2"],[91.948,0.12,12,1,0,"pj_S2_f1_2"],[91.948,0.137,12,0,0,"pj_S2_f2_0"],[91.948,0.137,12,0,0,"pj_S2_f2_1"],[91.948,0.139,12,1,0,"pj_S3_f3_2"],[91.949,0.136,12,0,0,"pj_S2_cr_0"],[91.949,0.136,12,0,0,"pj_S2_cr_1"],[91.949,0.153,12,0,0,"pj_S2_f3_0"],[91.949,0.172,12,0,0,"pj_S2_f3_1"],[91.949,0.172,12,1,0,"pj_S2_f2_2"],[91.95,0.133,12,0,0,"pj_S2_cs_0"],[91.95,0.133,12,0,0,"pj_S2_cs_1"],[91.95,0.151,12,1,0,"pj_S2_cl_2"],[91.95,0.171,12,1,0,"pj_S2_f3_2"],[91.95,0.185,12,1,0,"pj_S2_cb_2"],[91.951,0.117,12,1,0,"pj_S2_cr_2"],[91.963,0.157,12,0,0,"pj_S3_cb_0"],[91.964,0.154,12,0,0,"pj_S3_cb_1"],[91.965,0.121,12,0,0,"pj_S3_cl_1"],[91.965,0.137,12,0,0,"pj_S3_cl_0"],[91.965,0.138,12,0,0,"pj_S3_cc_0"],[91.965,0.138,12,0,0,"pj_S3_cc_1"],[91.965,0.138,12,0,0,"pj_S3_cr_0"],[91.966,0.117,12,1,0,"pj_S3_cb_2"],[91.966,0.117,12,1,0,"pj_S3_cc_2"],[91.966,0.119,12,1,0,"pj_S3_cl_2"],[91.966,0.137,12,0,0,"pj_S3_cr_1"],[91.966,0.137,12,0,0,"pj_S3_cs_1"],[91.966,0.151,12,0,0,"pj_S3_cs_0"],[91.967,0.099,12,1,0,"pj_S3_cs_2"],[91.967,0.116,12,1,0,"pj_S3_cr_2"],[91.967,0.136,12,0,0,"pj_S3_f1_0"],[91.967,0.151,12,0,0,"pj_S3_f1_1"],[91.98,0.137,12,0,0,"pj_S3_f2_0"],[91.981,0.12,12,0,0,"pj_S3_f2_1"],[91.981,0.122,12,1,0,"pj_S3_f1_2"],[92.476,9.65,14,0,1,"S1fix"],[92.48,9.909,14,0,1,"S2fix"],[92.495,9.813,14,0,1,"S3fix"],[102.424,5.424,1,2,1,"lock_S1fix"],[102.428,5.906,1,2,1,"lock_S2fix"],[102.429,9.851,1,2,1,"lock_S3fix"],[112.323,0.148,15,0,0,"fj_S1_f1_0"],[112.328,0.178,15,0,0,"fj_S3_f3_1"],[112.332,0.229,15,1,0,"fj_S3_f3_2"],[112.337,0.151,15,0,0,"fj_S1_f1_1"],[112.347,0.16,15,1,0,"fj_S1_f1_2"],[112.348,0.14,15,0,0,"fj_S1_f2_1"],[112.348,0.159,15,0,0,"fj_S1_f2_0"],[112.349,0.105,15,1,0,"fj_S1_f2_2"],[112.349,0.158,15,0,0,"fj_S1_f3_0"],[112.35,0.175,15,0,0,"fj_S1_f3_1"],[112.351,0.156,15,0,0,"fj_S2_f1_0"],[112.351,0.192,15,1,0,"fj_S1_f3_2"],[112.365,0.159,15,0,0,"fj_S2_f1_1"],[112.367,0.121,15,0,0,"fj_S2_f2_0"],[112.367,0.158,15,1,0,"fj_S2_f1_2"],[112.381,0.145,15,0,0,"fj_S2_f2_1"],[112.383,0.16,15,0,0,"fj_S2_f3_0"],[112.383,0.16,15,0,0,"fj_S2_f3_1"],[112.383,0.197,15,1,0,"fj_S2_f2_2"],[112.385,0.158,15,0,0,"fj_S3_f1_0"],[112.385,0.177,15,1,0,"fj_S2_f3_2"],[112.396,0.148,15,0,0,"fj_S3_f1_1"],[112.399,0.144,15,0,0,"fj_S3_f2_0"],[112.399,0.181,15,1,0,"fj_S3_f1_2"],[112.4,0.144,15,0,0,"fj_S3_f2_1"],[112.402,0.159,15,1,0,"fj_S3_f2_2"],[112.403,0.159,15,0,0,"fj_S3_f3_0"]],"peak":89,"terms":8,"n_model":181,"n_codex":131,"n_fable":50,"session_min":864.6,"judges_on_cpu":139,"farm":{"frames":360,"workers":40,"nodes":5,"wall":79.01,"gpu_h":12.03,"start":112.6,"per_shot_s":[64.0,73.4,223.6],"done":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[2,2,0],[3,2,0],[4,3,0],[4,4,8],[6,5,2],[5,6,0],[4,7,2],[8,5,13],[8,9,5],[8,7,2],[7,8,9],[8,9,8],[8,5,4],[8,7,3],[8,8,10],[8,8,7],[8,8,2],[7,6,1],[6,6,11],[0,5,5],[0,0,2],[0,0,13],[0,0,4],[0,0,1],[0,0,1],[0,0,7],[0,0,0]],"busy":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,17,18,18,25,32,39,40,40,40,40,40,40,40,38,37,36,36,36,36,28,20,18,12,9,8,7,0],"records":360,"first_frame":52.49},"set":{"objects":3458,"triangles":6109547,"instances":3284,"animated":925,"lights":27},"packages":[{"id":"ROOM","title":"The threshold, shell and east work wall","asked":499,"built":851,"objects":166,"tris":313639,"animated":1,"state":"delivered","r2":{"only":[825,1132,true,"codex"]}},{"id":"CASES","title":"West return, parts library and longcase","asked":432,"built":868,"objects":242,"tris":433300,"animated":15,"state":"delivered","r2":{"only":[1130,1310,true,"codex"]}},{"id":"CLOCKS","title":"The wall of disagreeing clocks","asked":385,"built":999,"objects":540,"tris":620973,"animated":83,"state":"delivered","r2":{"only":[1155,1260,true,"codex"]}},{"id":"WINDOW","title":"Rain glass, lace and the radiator","asked":527,"built":2561,"objects":74,"tris":325925,"animated":5,"state":"delivered","r2":{"only":[490,645,true,"codex"]}},{"id":"STREET","title":"Wet cobbles and a single gas-style street lantern","asked":889,"built":3110,"objects":519,"tris":345580,"animated":391,"state":"delivered","r2":{"only":[0,0,true,"codex"]}},{"id":"BENCH","title":"Cabinetmaker’s bench, insert, stool and floor island","asked":446,"built":1584,"objects":100,"tris":298311,"animated":0,"state":"delivered","r2":{"only":[1168,1242,true,"codex"]}},{"id":"LAMP","title":"Green opaline counterweighted pendant","asked":143,"built":319,"objects":41,"tris":244298,"animated":4,"state":"delivered","r2":{"only":[61,66,true,"codex"]}},{"id":"IRON","title":"Lathe, staking tools and tool bank","asked":337,"built":541,"objects":369,"tris":576808,"animated":1,"state":"delivered","r2":{"only":[2335,2737,true,"codex"]}},{"id":"DOME","title":"The two running tests under bell glass","asked":210,"built":532,"objects":297,"tris":545699,"animated":34,"state":"delivered","r2":{"only":[429,511,true,"codex"]}},{"id":"PARTS","title":"Sorting trays, open watches and discarded straps","asked":279,"built":580,"objects":275,"tris":581378,"animated":23,"state":"delivered","r2":{"only":[797,900,true,"codex"]}},{"id":"TOOLS","title":"Repair in progress, hand tools and watchmaker’s optics","asked":121,"built":196,"objects":149,"tris":494009,"animated":0,"state":"delivered","r2":{"only":[911,1094,true,"codex"]}},{"id":"PAPERS","title":"Tea, parcels, counter books and personal effects","asked":152,"built":299,"objects":247,"tris":450071,"animated":1,"state":"delivered","r2":{"only":[402,463,true,"codex"]}},{"id":"HEART","title":"Perrin no. 317, the opened silver pocket watch","asked":264,"built":1179,"objects":55,"tris":753384,"animated":8,"state":"delivered","r2":{"a":[1717,3543,true,"codex"],"b":[1717,4489,true,"codex"]}},{"id":"LIFE","title":"The draught, last tea and a bicycle passing","asked":431,"built":2455,"objects":357,"tris":126160,"animated":355,"state":"delivered","r2":{"only":[0,0,true,"codex"]}}],"look":{"winner":"L2","votes":{"L1":1,"L2":8,"tie":0,"no_answer":0}},"hero":{"package":"HEART","winner":"b","votes":{"more_real":{"a":0,"b":6,"tie":0},"finer_detail":{"a":2,"b":4,"tie":0}},"models":{"a":"codex","b":"codex"}},"shots":{"S1":{"version":"S1fix","fix":"accepted","fix_votes":{"before":0,"after":9,"tie":0},"rules_failed":[],"pick":"S1a","rule":"better frame (whole frames)","votes":{"better_frame":{"S1a":15,"S1b":9,"tie":0},"better_frame_frames":{"S1a":9,"S1b":0,"tie":0},"more_things":{"S1a":17,"S1b":7,"tie":0},"more_things_frames":{"S1a":6,"S1b":3,"tie":0},"finer_detail":{"S1a":3,"S1b":15,"tie":6},"finer_detail_frames":{"S1a":0,"S1b":6,"tie":3},"more_alive":{"S1a":1,"S1b":2,"tie":0}},"cands":[["S1a",true,null],["S1b",true,null]],"est_frame_s":80.0,"time_limit_s":60.2,"samples":2048,"samples_within":186,"pieces":6507,"moving":1332,"moving_share":0.1445504195601852},"S2":{"version":"S2a","fix":"not better: kept the version before the fix","fix_votes":{"before":5,"after":4,"tie":0},"rules_failed":["must_see_ok"],"pick":"S2a","rule":"better frame (whole frames)","votes":{"better_frame":{"S2a":12,"S2b":12,"tie":0},"better_frame_frames":{"S2a":6,"S2b":3,"tie":0},"more_things":{"S2a":4,"S2b":20,"tie":0},"more_things_frames":{"S2a":0,"S2b":9,"tie":0},"finer_detail":{"S2a":21,"S2b":1,"tie":2},"finer_detail_frames":{"S2a":8,"S2b":0,"tie":1},"more_alive":{"S2a":2,"S2b":0,"tie":1}},"cands":[["S2a",true,null],["S2b",true,null]],"est_frame_s":90.0,"time_limit_s":69.6,"samples":2048,"samples_within":146,"pieces":4942,"moving":1334,"moving_share":0.28814091435185185},"S3":{"version":"S3fix","fix":"accepted","fix_votes":{"before":3,"after":6,"tie":0},"rules_failed":[],"pick":"S3b","rule":"better frame (whole frames)","votes":{"better_frame":{"S3a":16,"S3b":8,"tie":0},"better_frame_frames":{"S3a":4,"S3b":5,"tie":0},"more_things":{"S3a":24,"S3b":0,"tie":0},"more_things_frames":{"S3a":9,"S3b":0,"tie":0},"finer_detail":{"S3a":13,"S3b":9,"tie":2},"finer_detail_frames":{"S3a":1,"S3b":6,"tie":2},"more_alive":{"S3a":0,"S3b":3,"tie":0}},"cands":[["S3a",true,null],["S3b",true,null]],"est_frame_s":240.0,"time_limit_s":219.5,"samples":2048,"samples_within":476,"pieces":4199,"moving":1331,"moving_share":0.27895604263117285}}}],"03":[{"run":"ctl_team","offset":0.0,"pool_start":6.82,"stages":[["1-lead",0.0,13.72],["2-build",13.72,33.98],["3-look",47.69,3.09],["4-shots",50.78,37.5],["5-fix",88.29,23.21],["6-farm",111.49,38.17],["7-film",149.66,0.32]],"role_names":["lead","code task","builder","sound","lighting","integrator","judge: lighting","reviewer","round 2","shot","judge: hero","judge: checklist","judge: shot pair","judge: motion","fix","judge: fix"],"roles":[["lead",0,1,13.4],["code task",2,14,94.3],["builder",0,14,363.7],["sound",0,1,6.8],["lighting",0,2,65.8],["integrator",0,1,7.2],["judge: lighting",0,6,1.0],["judge: lighting",1,3,0.6],["reviewer",1,3,4.4],["round 2",0,14,201.1],["shot",0,6,122.2],["round 2",1,1,7.4],["judge: hero",0,4,0.5],["judge: hero",1,2,0.3],["judge: checklist",0,6,1.6],["judge: checklist",1,6,2.8],["judge: shot pair",0,48,7.0],["judge: shot pair",1,24,3.4],["judge: motion",0,6,1.0],["judge: motion",1,3,0.5],["fix",0,3,28.0],["judge: fix",0,18,2.6],["judge: fix",1,9,1.4]],"sessions":[[0.064,13.426,0,0,1,"lead"],[13.523,0.185,1,2,1,"previs_lead"],[13.725,25.985,2,0,1,"w03"],[13.725,26.019,2,0,1,"w01"],[13.725,26.375,2,0,1,"w02"],[13.726,25.883,2,0,1,"w04"],[13.743,25.832,2,0,1,"w06"],[13.743,25.984,2,0,1,"w07"],[13.743,26.036,2,0,1,"w08"],[13.743,26.256,2,0,1,"w05"],[13.763,6.784,3,0,0,"snd"],[13.795,25.745,2,0,1,"w10"],[13.795,25.865,2,0,1,"w09"],[13.795,25.949,2,0,1,"w12"],[13.795,25.993,2,0,1,"w11"],[13.795,26.146,2,0,1,"w13"],[13.812,31.982,4,0,1,"L1"],[13.813,25.677,2,0,1,"w14"],[13.813,33.867,4,0,1,"L2"],[40.144,7.213,5,0,1,"integ"],[47.761,2.593,1,2,1,"set_L1"],[47.829,2.677,1,2,1,"set_L2"],[50.546,0.16,6,0,0,"lj_S1_0"],[50.546,0.212,6,0,0,"lj_S1_1"],[50.548,0.211,6,1,0,"lj_S1_2"],[50.549,0.157,6,0,0,"lj_S2_1"],[50.549,0.193,6,0,0,"lj_S2_0"],[50.55,0.156,6,0,0,"lj_S3_0"],[50.55,0.226,6,1,0,"lj_S2_2"],[50.551,0.156,6,0,0,"lj_S3_1"],[50.552,0.189,6,1,0,"lj_S3_2"],[50.848,1.931,7,1,0,"crit_S1"],[50.849,1.824,7,1,0,"crit_S2"],[50.849,14.421,8,0,1,"r2_house"],[50.851,0.605,7,1,0,"crit_S3"],[50.917,14.73,8,0,1,"r2_west"],[50.917,14.985,8,0,1,"r2_road"],[50.935,13.533,8,0,1,"r2_east"],[50.935,13.55,8,0,1,"r2_cycles"],[50.935,13.567,8,0,1,"r2_fruit"],[50.935,14.813,8,0,1,"r2_lane"],[50.936,13.498,8,0,1,"r2_wire"],[50.953,15.087,8,0,1,"r2_basina"],[50.955,14.553,8,0,1,"r2_frame"],[50.955,14.706,8,0,1,"r2_goods"],[50.955,15.321,8,0,1,"r2_fire"],[51.022,14.248,8,0,1,"r2_seats"],[51.039,19.61,9,0,1,"S2a"],[51.039,20.19,9,0,1,"S2b"],[51.039,20.48,9,0,1,"S1a"],[51.039,21.459,9,0,1,"S1b"],[51.04,7.421,8,1,1,"r2_basinb"],[51.04,14.127,8,0,1,"r2_life"],[51.057,20.098,9,0,1,"S3a"],[51.057,20.41,9,0,1,"S3b"],[66.38,2.972,1,2,1,"r2set"],[66.397,2.92,1,2,1,"r2setb"],[69.379,0.123,10,0,0,"hj_0_0"],[69.379,0.123,10,0,0,"hj_0_1"],[69.381,0.12,10,0,0,"hj_1_0"],[69.381,0.12,10,0,0,"hj_1_1"],[69.381,0.19,10,1,0,"hj_0_2"],[69.383,0.102,10,1,0,"hj_1_2"],[72.532,6.711,1,2,1,"lock_S1b"],[72.532,6.797,1,2,1,"lock_S1a"],[72.55,7.358,1,2,1,"lock_S2a"],[72.55,7.7,1,2,1,"lock_S2b"],[74.032,13.368,1,2,1,"lock_S3a"],[74.032,13.641,1,2,1,"lock_S3b"],[87.68,0.262,11,0,0,"ck_S1a"],[87.694,0.287,11,0,0,"ck_S1b"],[87.705,0.255,11,0,0,"ck_S2a"],[87.706,0.255,11,0,0,"ck_S2b"],[87.71,0.473,11,1,0,"ckf_S1a"],[87.712,0.566,11,1,0,"ckf_S1b"],[87.724,0.257,11,0,0,"ck_S3a"],[87.727,0.457,11,1,0,"ckf_S2a"],[87.73,0.398,11,1,0,"ckf_S2b"],[87.742,0.257,11,0,0,"ck_S3b"],[87.745,0.476,11,1,0,"ckf_S3a"],[87.748,0.455,11,1,0,"ckf_S3b"],[87.754,0.188,12,0,0,"pj_S1_f1_0"],[87.755,0.169,12,0,0,"pj_S1_f1_1"],[87.76,0.129,12,0,0,"pj_S1_f2_0"],[87.76,0.13,12,1,0,"pj_S1_f1_2"],[87.775,0.168,13,0,0,"mj_S1_strip_0"],[87.776,0.167,13,0,0,"mj_S1_strip_1"],[87.78,0.163,13,1,0,"mj_S1_strip_2"],[87.792,0.169,13,0,0,"mj_S2_strip_0"],[87.792,0.188,13,0,0,"mj_S2_strip_1"],[87.794,0.149,13,1,0,"mj_S2_strip_2"],[87.795,0.167,13,0,0,"mj_S3_strip_0"],[87.808,0.172,13,0,0,"mj_S3_strip_1"],[87.814,0.185,13,1,0,"mj_S3_strip_2"],[87.815,0.147,12,0,0,"pj_S1_cb_0"],[87.816,0.153,12,0,0,"pj_S1_cc_0"],[87.816,0.153,12,0,0,"pj_S1_cc_1"],[87.818,0.116,12,1,0,"pj_S1_cc_2"],[87.818,0.133,12,0,0,"pj_S1_cl_1"],[87.818,0.151,12,0,0,"pj_S1_cl_0"],[87.819,0.134,12,0,0,"pj_S1_cs_1"],[87.819,0.151,12,0,0,"pj_S1_cs_0"],[87.82,0.098,12,1,0,"pj_S1_cs_2"],[87.82,0.132,12,1,0,"pj_S1_cl_2"],[87.82,0.149,12,0,0,"pj_S1_f2_1"],[87.82,0.167,12,0,0,"pj_S1_f3_0"],[87.821,0.166,12,0,0,"pj_S1_f3_1"],[87.821,0.184,12,1,0,"pj_S1_f2_2"],[87.822,0.121,12,0,0,"pj_S1_cb_1"],[87.822,0.201,12,1,0,"pj_S1_f3_2"],[87.823,0.121,12,0,0,"pj_S1_cr_1"],[87.823,0.139,12,0,0,"pj_S2_cb_0"],[87.823,0.158,12,0,0,"pj_S1_cr_0"],[87.839,0.131,12,1,0,"pj_S1_cb_2"],[87.839,0.148,12,0,0,"pj_S2_f1_0"],[87.84,0.129,12,1,0,"pj_S1_cr_2"],[87.84,0.146,12,0,0,"pj_S2_f2_0"],[87.84,0.165,12,0,0,"pj_S2_f1_1"],[87.841,0.128,12,0,0,"pj_S2_f2_1"],[87.841,0.145,12,0,0,"pj_S2_f3_0"],[87.841,0.146,12,0,0,"pj_S2_f3_1"],[87.841,0.217,12,1,0,"pj_S2_f1_2"],[87.842,0.127,12,1,0,"pj_S2_f3_2"],[87.842,0.18,12,1,0,"pj_S2_f2_2"],[87.859,0.145,12,0,0,"pj_S2_cc_1"],[87.859,0.146,12,0,0,"pj_S2_cc_0"],[87.859,0.165,12,0,0,"pj_S2_cb_1"],[87.86,0.127,12,0,0,"pj_S2_cl_0"],[87.86,0.127,12,0,0,"pj_S2_cr_0"],[87.86,0.128,12,1,0,"pj_S2_cc_2"],[87.86,0.144,12,0,0,"pj_S2_cl_1"],[87.86,0.181,12,1,0,"pj_S2_cb_2"],[87.861,0.126,12,1,0,"pj_S2_cl_2"],[87.861,0.127,12,0,0,"pj_S2_cs_0"],[87.861,0.144,12,0,0,"pj_S2_cs_1"],[87.861,0.197,12,0,0,"pj_S2_cr_1"],[87.862,0.108,12,1,0,"pj_S2_cs_2"],[87.862,0.125,12,0,0,"pj_S3_cb_0"],[87.862,0.161,12,0,0,"pj_S3_cb_1"],[87.862,0.179,12,1,0,"pj_S2_cr_2"],[87.863,0.124,12,0,0,"pj_S3_cc_0"],[87.863,0.124,12,1,0,"pj_S3_cb_2"],[87.863,0.143,12,0,0,"pj_S3_f1_0"],[87.863,0.143,12,0,0,"pj_S3_f1_1"],[87.863,0.159,12,0,0,"pj_S3_cc_1"],[87.864,0.123,12,0,0,"pj_S3_cr_0"],[87.864,0.14,12,0,0,"pj_S3_cr_1"],[87.864,0.141,12,0,0,"pj_S3_cl_0"],[87.864,0.141,12,0,0,"pj_S3_cl_1"],[87.865,0.122,12,0,0,"pj_S3_f2_0"],[87.865,0.14,12,0,0,"pj_S3_cs_0"],[87.865,0.14,12,0,0,"pj_S3_cs_1"],[87.866,0.157,12,0,0,"pj_S3_f2_1"],[87.866,0.157,12,0,0,"pj_S3_f3_0"],[87.866,0.157,12,0,0,"pj_S3_f3_1"],[87.875,0.129,12,1,0,"pj_S3_cc_2"],[87.875,0.131,12,1,0,"pj_S3_cl_2"],[87.876,0.128,12,1,0,"pj_S3_cr_2"],[87.877,0.111,12,1,0,"pj_S3_cs_2"],[87.877,0.161,12,1,0,"pj_S3_f1_2"],[87.881,0.159,12,1,0,"pj_S3_f2_2"],[87.882,0.124,12,1,0,"pj_S3_f3_2"],[88.348,9.711,14,0,1,"S1fix"],[88.365,8.842,14,0,1,"S2fix"],[88.431,9.456,14,0,1,"S3fix"],[98.075,6.647,1,2,1,"lock_S1fix"],[98.092,7.674,1,2,1,"lock_S2fix"],[98.092,13.02,1,2,1,"lock_S3fix"],[111.142,0.152,15,0,0,"fj_S1_f1_0"],[111.143,0.151,15,0,0,"fj_S1_f1_1"],[111.16,0.115,15,1,0,"fj_S1_f1_2"],[111.161,0.109,15,0,0,"fj_S1_f2_0"],[111.175,0.119,15,0,0,"fj_S1_f2_1"],[111.176,0.135,15,1,0,"fj_S1_f2_2"],[111.177,0.152,15,0,0,"fj_S1_f3_0"],[111.192,0.138,15,0,0,"fj_S1_f3_1"],[111.193,0.119,15,1,0,"fj_S1_f3_2"],[111.194,0.173,15,0,0,"fj_S2_f1_0"],[111.208,0.138,15,0,0,"fj_S2_f1_1"],[111.21,0.12,15,0,0,"fj_S2_f2_0"],[111.21,0.137,15,1,0,"fj_S2_f1_2"],[111.224,0.123,15,0,0,"fj_S2_f2_1"],[111.226,0.141,15,0,0,"fj_S2_f3_0"],[111.226,0.211,15,1,0,"fj_S2_f2_2"],[111.24,0.144,15,0,0,"fj_S2_f3_1"],[111.241,0.178,15,1,0,"fj_S2_f3_2"],[111.242,0.178,15,0,0,"fj_S3_f1_0"],[111.242,0.178,15,0,0,"fj_S3_f1_1"],[111.244,0.141,15,0,0,"fj_S3_f2_0"],[111.244,0.141,15,1,0,"fj_S3_f1_2"],[111.258,0.127,15,0,0,"fj_S3_f2_1"],[111.26,0.177,15,1,0,"fj_S3_f2_2"],[111.261,0.159,15,0,0,"fj_S3_f3_0"],[111.276,0.18,15,0,0,"fj_S3_f3_1"],[111.277,0.161,15,1,0,"fj_S3_f3_2"]],"peak":93,"terms":4,"n_model":181,"n_codex":130,"n_fable":51,"session_min":843.0,"judges_on_cpu":139,"farm":{"frames":360,"workers":22,"nodes":6,"wall":38.17,"gpu_h":8.94,"start":111.49,"per_shot_s":[62.0,72.8,133.5],"done":[[0,0,0],[0,0,0],[0,0,0],[1,2,0],[2,2,2],[2,0,2],[2,3,0],[2,3,4],[2,3,0],[2,2,3],[2,1,1],[2,3,3],[2,3,1],[3,3,3],[2,2,1],[4,4,9],[5,3,1],[5,4,6],[5,5,4],[5,5,6],[5,3,4],[5,4,5],[4,3,5],[5,5,0],[4,5,9],[5,4,1],[5,4,6],[5,3,4],[5,4,6],[5,5,4],[5,5,6],[5,4,4],[5,4,1],[5,3,8],[3,6,1],[1,5,8],[0,5,0],[0,0,0],[0,0,2]],"busy":[0,0,6,8,8,9,9,9,9,9,9,10,11,16,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,20,21,21,21,21,14,7,2,2],"records":360,"first_frame":2.49},"set":{"objects":2819,"triangles":6610570,"instances":11763,"animated":839,"lights":12},"packages":[{"id":"ROAD","title":"Blacktop, stone walks, drainage and rain debris","asked":4647,"built":11623,"objects":71,"tris":548614,"animated":26,"state":"delivered","r2":{"only":[1086,1476,true,"codex"]}},{"id":"WEST","title":"Repair shop, pharmacy and rented rooms to the left","asked":956,"built":1789,"objects":267,"tris":439276,"animated":1,"state":"delivered","r2":{"only":[3328,3567,true,"codex"]}},{"id":"HOUSE","title":"Corner house, green balcony and the television room","asked":351,"built":1273,"objects":97,"tris":446516,"animated":3,"state":"delivered","r2":{"only":[2429,2589,true,"codex"]}},{"id":"EAST","title":"Right hand shops, tiled tea rooms and flats","asked":671,"built":1255,"objects":181,"tris":381385,"animated":13,"state":"delivered","r2":{"only":[1239,1340,true,"codex"]}},{"id":"LANE","title":"Side walls, service alley and the far turning","asked":458,"built":756,"objects":190,"tris":422552,"animated":57,"state":"delivered","r2":{"only":[1956,2129,true,"codex"]}},{"id":"WIRE","title":"Cable canopy, line of washing and flowering vine","asked":2980,"built":5358,"objects":223,"tris":483300,"animated":196,"state":"delivered","r2":{"only":[961,1122,true,"codex"]}},{"id":"CYCLES","title":"The mender’s pavement and loaded roadsters","asked":533,"built":964,"objects":120,"tris":422014,"animated":13,"state":"delivered","r2":{"only":[1199,1326,true,"codex"]}},{"id":"FRUIT","title":"Fruit seller’s handcart and patched umbrella","asked":535,"built":1684,"objects":521,"tris":365185,"animated":9,"state":"delivered","r2":{"only":[763,840,true,"codex"]}},{"id":"FRAME","title":"Patched canvas kitchen, counter and working lights","asked":597,"built":1653,"objects":188,"tris":438232,"animated":2,"state":"delivered","r2":{"only":[1975,2109,true,"codex"]}},{"id":"FIRE","title":"Boiler, baskets and the hot end of the counter","asked":549,"built":1566,"objects":120,"tris":497806,"animated":56,"state":"delivered","r2":{"only":[519,590,true,"codex"]}},{"id":"GOODS","title":"Cold counter, drying cabinet, pantry and fan","asked":611,"built":1369,"objects":155,"tris":641121,"animated":13,"state":"delivered","r2":{"only":[1269,1298,true,"codex"]}},{"id":"SEATS","title":"Customer stools, a table at the lane and the wash stand","asked":343,"built":936,"objects":58,"tris":472597,"animated":7,"state":"delivered","r2":{"only":[1028,1165,true,"codex"]}},{"id":"BASIN","title":"Hero • the leak, the enamel fish basin and the floating blossom","asked":474,"built":2472,"objects":170,"tris":791780,"animated":108,"state":"delivered","r2":{"a":[311,369,true,"codex"],"b":[311,403,true,"claude"]}},{"id":"LIFE","title":"Lantern, steam, street water and passing headlight","asked":262,"built":891,"objects":450,"tris":260180,"animated":332,"state":"delivered","r2":{"only":[103,113,true,"codex"]}}],"look":{"winner":"L1","votes":{"L1":5,"L2":4,"tie":0,"no_answer":0}},"hero":{"package":"BASIN","winner":"a","votes":{"more_real":{"a":6,"b":0,"tie":0},"finer_detail":{"a":6,"b":0,"tie":0}},"models":{"a":"codex","b":"claude"}},"shots":{"S1":{"version":"S1fix","fix":"accepted","fix_votes":{"before":0,"after":9,"tie":0},"rules_failed":[],"pick":"S1a","rule":"better frame (whole frames)","votes":{"better_frame":{"S1a":15,"S1b":9,"tie":0},"better_frame_frames":{"S1a":8,"S1b":1,"tie":0},"more_things":{"S1a":1,"S1b":23,"tie":0},"more_things_frames":{"S1a":0,"S1b":9,"tie":0},"finer_detail":{"S1a":5,"S1b":15,"tie":4},"finer_detail_frames":{"S1a":4,"S1b":4,"tie":1},"more_alive":{"S1a":2,"S1b":0,"tie":1}},"cands":[["S1a",true,null],["S1b",true,null]],"est_frame_s":80.0,"time_limit_s":57.8,"samples":2048,"samples_within":148,"pieces":11287,"moving":1751,"moving_share":0.31598283179012343},"S2":{"version":"S2fix","fix":"accepted","fix_votes":{"before":2,"after":7,"tie":0},"rules_failed":[],"pick":"S2b","rule":"better frame (whole frames)","votes":{"better_frame":{"S2a":7,"S2b":17,"tie":0},"better_frame_frames":{"S2a":3,"S2b":6,"tie":0},"more_things":{"S2a":11,"S2b":13,"tie":0},"more_things_frames":{"S2a":3,"S2b":6,"tie":0},"finer_detail":{"S2a":3,"S2b":18,"tie":3},"finer_detail_frames":{"S2a":1,"S2b":8,"tie":0},"more_alive":{"S2a":0,"S2b":3,"tie":0}},"cands":[["S2a",true,null],["S2b",true,null]],"est_frame_s":90.0,"time_limit_s":68.5,"samples":2048,"samples_within":151,"pieces":7250,"moving":1704,"moving_share":0.21593364197530865},"S3":{"version":"S3fix","fix":"accepted","fix_votes":{"before":2,"after":7,"tie":0},"rules_failed":[],"pick":"S3b","rule":"better frame (whole frames)","votes":{"better_frame":{"S3a":5,"S3b":19,"tie":0},"better_frame_frames":{"S3a":3,"S3b":6,"tie":0},"more_things":{"S3a":3,"S3b":16,"tie":5},"more_things_frames":{"S3a":2,"S3b":6,"tie":1},"finer_detail":{"S3a":9,"S3b":15,"tie":0},"finer_detail_frames":{"S3a":3,"S3b":6,"tie":0},"more_alive":{"S3a":0,"S3b":3,"tie":0}},"cands":[["S3a",true,null],["S3b",true,null]],"est_frame_s":150.0,"time_limit_s":128.5,"samples":2048,"samples_within":151,"pieces":571,"moving":1702,"moving_share":0.7710079089506173}}}],"04":[{"run":"ctl_sc1","offset":0.0,"pool_start":6.82,"stages":[["1-solo",0.0,124.05],["6-farm",124.05,42.78],["7-film",166.83,0.3]],"role_names":["solo","code task","judge: checklist"],"roles":[["solo",0,1,109.9],["code task",2,3,27.4],["judge: checklist",0,3,0.8],["judge: checklist",1,3,1.4]],"sessions":[[0.065,109.863,0,0,1,"solo"],[111.113,7.166,1,2,1,"lock_S1s"],[111.476,8.235,1,2,1,"lock_S2s"],[111.476,12.006,1,2,1,"lock_S3s"],[123.516,0.267,2,0,0,"ck_S1s"],[123.525,0.293,2,0,0,"ck_S2s"],[123.526,0.258,2,0,0,"ck_S3s"],[123.527,0.514,2,1,0,"ckf_S1s"],[123.528,0.461,2,1,0,"ckf_S2s"],[123.543,0.463,2,1,0,"ckf_S3s"]],"peak":6,"terms":4,"n_model":7,"n_codex":4,"n_fable":3,"session_min":112.1,"judges_on_cpu":6,"farm":{"frames":360,"workers":27,"nodes":5,"wall":42.77,"gpu_h":7.16,"start":124.05,"per_shot_s":[43.6,56.5,114.9],"done":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[3,2,0],[4,4,3],[7,6,4],[8,6,5],[9,7,6],[9,7,5],[7,9,8],[8,7,5],[9,8,8],[8,8,6],[7,7,7],[9,7,6],[9,8,8],[8,7,6],[8,7,9],[6,7,5],[1,9,10],[0,4,7],[0,0,6],[0,0,6]],"busy":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,13,19,23,23,24,24,25,25,25,26,26,27,27,27,27,27,26,17,12,6],"records":360,"first_frame":22.13},"set":{"objects":null,"triangles":null,"instances":null,"animated":null,"lights":null},"packages":[{"id":"ROW","title":"River Street","asked":0,"built":null,"objects":null,"tris":null,"animated":null,"state":null,"r2":{}},{"id":"ROAD","title":"Street","asked":0,"built":null,"objects":null,"tris":null,"animated":null,"state":null,"r2":{}},{"id":"SHOP","title":"Open late","asked":0,"built":null,"objects":null,"tris":null,"animated":null,"state":null,"r2":{}},{"id":"FISH","title":"Two regulars","asked":0,"built":null,"objects":null,"tris":null,"animated":null,"state":null,"r2":{}},{"id":"STREET","title":"Street life","asked":0,"built":null,"objects":null,"tris":null,"animated":null,"state":null,"r2":{}},{"id":"GARDEN","title":"Riverbank","asked":0,"built":null,"objects":null,"tris":null,"animated":null,"state":null,"r2":{}}],"shots":{"S1":{"version":"S1s","fix":null,"fix_votes":null,"rules_failed":[],"pick":null,"rule":null,"votes":null,"cands":[],"est_frame_s":80.0,"time_limit_s":40.3,"samples":2048,"samples_within":131,"pieces":7844,"moving":2583,"moving_share":0.34430483217592595},"S2":{"version":"S2s","fix":null,"fix_votes":null,"rules_failed":[],"pick":null,"rule":null,"votes":null,"cands":[],"est_frame_s":90.0,"time_limit_s":53.1,"samples":2048,"samples_within":124,"pieces":3365,"moving":2582,"moving_share":0.15558437017746912},"S3":{"version":"S3s","fix":null,"fix_votes":null,"rules_failed":[],"pick":null,"rule":null,"votes":null,"cands":[],"est_frame_s":150.0,"time_limit_s":110.9,"samples":2048,"samples_within":229,"pieces":447,"moving":2582,"moving_share":0.7905418113425926}}}],"05":[{"run":"show_fishmarket","offset":0.0,"pool_start":60.72,"stages":[["1-lead",0.0,14.81],["2-build",14.81,34.98],["3-look",49.79,3.79],["4-shots",53.58,36.69],["5-fix",90.27,22.33],["6-farm",112.59,86.74],["7-film",199.34,0.33]],"role_names":["lead","code task","builder","sound","lighting","integrator","judge: lighting","round 2","reviewer","shot","judge: hero","judge: checklist","judge: motion","judge: shot pair","fix","judge: fix"],"roles":[["lead",0,1,14.6],["code task",2,14,101.2],["builder",0,14,365.1],["sound",0,1,10.6],["lighting",0,2,65.6],["integrator",0,1,7.7],["judge: lighting",0,6,1.0],["judge: lighting",1,3,0.5],["round 2",0,15,218.8],["reviewer",1,3,4.0],["shot",0,6,125.9],["judge: hero",0,4,0.5],["judge: hero",1,2,0.3],["judge: checklist",0,6,1.9],["judge: checklist",1,6,3.3],["judge: motion",0,6,1.2],["judge: motion",1,3,0.6],["judge: shot pair",0,48,7.5],["judge: shot pair",1,24,3.1],["fix",0,3,29.0],["judge: fix",0,12,1.8],["judge: fix",1,6,1.0]],"sessions":[[0.01,14.591,0,0,1,"lead"],[14.671,0.135,1,2,1,"previs_lead"],[14.892,26.289,2,0,1,"w01"],[14.944,26.324,2,0,1,"w02"],[14.951,25.559,2,0,1,"w03"],[14.955,25.92,2,0,1,"w05"],[14.955,26.687,2,0,1,"w04"],[14.955,27.034,2,0,1,"w06"],[14.956,25.926,2,0,1,"w07"],[14.959,25.993,2,0,1,"w08"],[14.973,25.748,2,0,1,"w11"],[14.973,25.883,2,0,1,"w13"],[14.973,25.96,2,0,1,"w10"],[14.973,25.977,2,0,1,"w12"],[14.973,26.465,2,0,1,"w09"],[14.986,10.574,3,0,0,"snd"],[14.99,32.264,4,0,1,"L2"],[14.99,33.345,4,0,1,"L1"],[14.991,25.363,2,0,1,"w14"],[42.093,7.669,5,0,1,"integ"],[49.843,3.354,1,2,1,"set_L1"],[49.843,3.492,1,2,1,"set_L2"],[53.372,0.155,6,0,0,"lj_S1_0"],[53.372,0.172,6,0,0,"lj_S1_1"],[53.374,0.153,6,0,0,"lj_S2_0"],[53.374,0.153,6,1,0,"lj_S1_2"],[53.374,0.17,6,0,0,"lj_S2_1"],[53.376,0.169,6,0,0,"lj_S3_0"],[53.376,0.187,6,1,0,"lj_S2_2"],[53.39,0.155,6,0,0,"lj_S3_1"],[53.391,0.154,6,1,0,"lj_S3_2"],[53.645,14.704,7,0,1,"r2_gear"],[53.655,14.762,7,0,1,"r2_hall"],[53.656,1.914,8,1,0,"crit_S1"],[53.658,1.637,8,1,0,"crit_S2"],[53.659,0.468,8,1,0,"crit_S3"],[53.676,14.347,7,0,1,"r2_quay"],[53.69,20.973,9,0,1,"S1b"],[53.69,21.298,9,0,1,"S1a"],[53.691,20.58,9,0,1,"S2a"],[53.727,14.743,7,0,1,"r2_bank"],[53.74,14.643,7,0,1,"r2_bench"],[53.741,14.042,7,0,1,"r2_row"],[53.741,15.257,7,0,1,"r2_goods"],[53.758,15.412,7,0,1,"r2_catcha"],[53.758,15.549,7,0,1,"r2_catchb"],[53.759,14.299,7,0,1,"r2_fleet"],[53.772,13.821,7,0,1,"r2_rig"],[53.772,14.902,7,0,1,"r2_life"],[53.773,13.651,7,0,1,"r2_sea"],[53.81,14.508,7,0,1,"r2_tools"],[53.827,14.166,7,0,1,"r2_town"],[53.846,20.177,9,0,1,"S2b"],[53.855,21.412,9,0,1,"S3a"],[53.858,21.466,9,0,1,"S3b"],[69.341,4.337,1,2,1,"r2set"],[69.342,4.357,1,2,1,"r2setb"],[73.731,0.113,10,0,0,"hj_0_0"],[73.74,0.121,10,0,0,"hj_0_1"],[73.742,0.119,10,1,0,"hj_0_2"],[73.742,0.136,10,0,0,"hj_1_0"],[73.756,0.141,10,0,0,"hj_1_1"],[73.757,0.14,10,1,0,"hj_1_2"],[75.349,7.572,1,2,1,"lock_S1a"],[75.353,8.064,1,2,1,"lock_S1b"],[75.358,8.093,1,2,1,"lock_S2a"],[76.843,8.34,1,2,1,"lock_S2b"],[76.857,12.482,1,2,1,"lock_S3a"],[77.275,12.343,1,2,1,"lock_S3b"],[89.631,0.317,11,0,0,"ck_S1a"],[89.641,0.29,11,0,0,"ck_S1b"],[89.642,0.548,11,1,0,"ckf_S1a"],[89.643,0.599,11,1,0,"ckf_S1b"],[89.654,0.588,11,1,0,"ckf_S2b"],[89.655,0.189,12,0,0,"mj_S1_strip_1"],[89.655,0.207,12,0,0,"mj_S1_strip_0"],[89.656,0.149,13,0,0,"pj_S1_cb_0"],[89.656,0.205,12,1,0,"mj_S1_strip_2"],[89.657,0.149,13,0,0,"pj_S1_cb_1"],[89.658,0.166,13,0,0,"pj_S1_cc_0"],[89.658,0.166,13,1,0,"pj_S1_cb_2"],[89.659,0.185,13,0,0,"pj_S1_cc_1"],[89.674,0.257,11,0,0,"ck_S2b"],[89.674,0.292,11,0,0,"ck_S2a"],[89.675,0.344,11,0,0,"ck_S3a"],[89.675,0.377,11,0,0,"ck_S3b"],[89.676,0.549,11,1,0,"ckf_S2a"],[89.678,0.477,11,1,0,"ckf_S3a"],[89.689,0.173,12,0,0,"mj_S2_strip_1"],[89.689,0.19,12,0,0,"mj_S2_strip_0"],[89.689,0.19,12,0,0,"mj_S3_strip_0"],[89.69,0.154,13,0,0,"pj_S1_cl_1"],[89.69,0.172,13,0,0,"pj_S1_cl_0"],[89.69,0.189,13,0,0,"pj_S1_cr_0"],[89.69,0.207,12,0,0,"mj_S3_strip_1"],[89.691,0.153,13,0,0,"pj_S1_cr_1"],[89.716,0.492,11,1,0,"ckf_S3b"],[89.729,0.185,12,1,0,"mj_S2_strip_2"],[89.733,0.164,12,1,0,"mj_S3_strip_2"],[89.761,0.079,13,1,0,"pj_S1_cc_2"],[89.771,0.086,13,1,0,"pj_S1_cl_2"],[89.771,0.137,13,0,0,"pj_S1_cs_1"],[89.771,0.155,13,0,0,"pj_S1_cs_0"],[89.771,0.172,13,0,0,"pj_S1_f1_1"],[89.771,0.225,13,0,0,"pj_S1_f1_0"],[89.772,0.137,13,0,0,"pj_S1_f2_1"],[89.772,0.137,13,1,0,"pj_S1_cs_2"],[89.772,0.154,13,0,0,"pj_S1_f2_0"],[89.772,0.171,13,0,0,"pj_S1_f3_0"],[89.772,0.171,13,0,0,"pj_S1_f3_1"],[89.773,0.17,13,1,0,"pj_S1_f2_2"],[89.773,0.17,13,1,0,"pj_S1_f3_2"],[89.773,0.172,13,1,0,"pj_S1_f1_2"],[89.79,0.135,13,0,0,"pj_S2_cc_0"],[89.79,0.152,13,0,0,"pj_S2_cc_1"],[89.791,0.118,13,1,0,"pj_S1_cr_2"],[89.791,0.152,13,0,0,"pj_S2_f1_0"],[89.791,0.171,13,0,0,"pj_S2_cs_0"],[89.791,0.186,13,0,0,"pj_S2_f1_1"],[89.792,0.116,13,1,0,"pj_S2_cc_2"],[89.792,0.117,13,0,0,"pj_S2_f2_1"],[89.792,0.169,13,1,0,"pj_S2_f1_2"],[89.792,0.187,13,0,0,"pj_S2_f2_0"],[89.793,0.151,13,1,0,"pj_S2_f2_2"],[89.805,0.139,13,0,0,"pj_S2_cb_1"],[89.805,0.156,13,0,0,"pj_S2_cb_0"],[89.806,0.136,13,0,0,"pj_S2_cr_1"],[89.806,0.16,13,0,0,"pj_S2_cl_0"],[89.806,0.16,13,0,0,"pj_S2_cl_1"],[89.806,0.172,13,1,0,"pj_S2_cb_2"],[89.806,0.173,13,0,0,"pj_S2_cr_0"],[89.807,0.067,13,1,0,"pj_S2_cl_2"],[89.807,0.119,13,1,0,"pj_S2_cr_2"],[89.807,0.154,13,0,0,"pj_S2_cs_1"],[89.807,0.17,13,0,0,"pj_S2_f3_1"],[89.807,0.181,13,0,0,"pj_S2_f3_0"],[89.808,0.119,13,0,0,"pj_S3_f2_0"],[89.808,0.119,13,1,0,"pj_S2_cs_2"],[89.808,0.152,13,0,0,"pj_S3_f2_1"],[89.808,0.153,13,0,0,"pj_S3_f1_0"],[89.808,0.153,13,1,0,"pj_S2_f3_2"],[89.808,0.154,13,0,0,"pj_S3_f1_1"],[89.808,0.171,13,0,0,"pj_S3_f3_0"],[89.809,0.099,13,1,0,"pj_S3_f1_2"],[89.809,0.135,13,1,0,"pj_S3_f2_2"],[89.809,0.152,13,0,0,"pj_S3_f3_1"],[89.822,0.121,13,0,0,"pj_S3_cb_0"],[89.822,0.166,13,0,0,"pj_S3_cb_1"],[89.823,0.12,13,1,0,"pj_S3_cb_2"],[89.823,0.156,13,0,0,"pj_S3_cc_0"],[89.823,0.174,13,0,0,"pj_S3_cc_1"],[89.824,0.12,13,0,0,"pj_S3_cl_0"],[89.824,0.12,13,1,0,"pj_S3_cc_2"],[89.824,0.138,13,0,0,"pj_S3_cl_1"],[89.824,0.142,13,0,0,"pj_S3_cr_0"],[89.825,0.119,13,1,0,"pj_S3_cl_2"],[89.825,0.137,13,0,0,"pj_S3_cs_0"],[89.825,0.142,13,0,0,"pj_S3_cr_1"],[89.826,0.119,13,1,0,"pj_S3_cr_2"],[89.839,0.123,13,0,0,"pj_S3_cs_1"],[89.84,0.122,13,1,0,"pj_S3_cs_2"],[89.84,0.138,13,1,0,"pj_S3_f3_2"],[90.276,9.664,14,0,1,"S1fix"],[90.288,9.606,14,0,1,"S2fix"],[90.289,9.692,14,0,1,"S3fix"],[99.992,8.022,1,2,1,"lock_S1fix"],[99.992,8.26,1,2,1,"lock_S2fix"],[99.999,12.34,1,2,1,"lock_S3fix"],[112.353,0.18,15,0,0,"fj_S2_f1_0"],[112.354,0.18,15,0,0,"fj_S2_f1_1"],[112.356,0.122,15,0,0,"fj_S2_f2_0"],[112.356,0.14,15,1,0,"fj_S2_f1_2"],[112.357,0.14,15,0,0,"fj_S2_f2_1"],[112.357,0.157,15,1,0,"fj_S2_f2_2"],[112.358,0.157,15,0,0,"fj_S2_f3_0"],[112.358,0.157,15,0,0,"fj_S2_f3_1"],[112.359,0.156,15,0,0,"fj_S3_f1_0"],[112.359,0.212,15,1,0,"fj_S2_f3_2"],[112.373,0.142,15,0,0,"fj_S3_f1_1"],[112.375,0.121,15,0,0,"fj_S3_f2_1"],[112.375,0.122,15,0,0,"fj_S3_f2_0"],[112.375,0.196,15,1,0,"fj_S3_f1_2"],[112.376,0.14,15,1,0,"fj_S3_f2_2"],[112.391,0.143,15,0,0,"fj_S3_f3_1"],[112.391,0.161,15,0,0,"fj_S3_f3_0"],[112.393,0.159,15,1,0,"fj_S3_f3_2"]],"peak":88,"terms":7,"n_model":172,"n_codex":125,"n_fable":47,"session_min":863.8,"judges_on_cpu":130,"farm":{"frames":360,"workers":54,"nodes":8,"wall":86.74,"gpu_h":11.0,"start":112.59,"per_shot_s":[54.3,58.7,217.2],"done":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[1,2,0],[2,3,0],[4,3,0],[6,4,5],[6,5,3],[7,5,1],[7,5,5],[6,7,6],[6,7,1],[6,7,2],[6,8,8],[6,5,3],[10,9,0],[12,9,15],[10,9,3],[10,9,4],[8,9,2],[7,9,16],[0,3,11],[0,2,2],[0,0,8],[0,0,6],[0,0,10],[0,0,3],[0,0,6]],"busy":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,13,14,20,23,24,25,30,29,26,26,34,36,40,40,48,48,48,48,30,28,25,21,19,9,6],"records":360,"first_frame":61.64},"set":{"objects":5069,"triangles":7084647,"instances":19188,"animated":703,"lights":21},"packages":[{"id":"QUAY","title":"The wet paving, coping and running drain","asked":2653,"built":5847,"objects":74,"tris":260354,"animated":40,"state":"delivered","r2":{"only":[559,688,true,"codex"]}},{"id":"GEAR","title":"The handcart, edge of the pier and tide gear","asked":1733,"built":2444,"objects":140,"tris":371580,"animated":2,"state":"delivered","r2":{"only":[1029,1258,true,"codex"]}},{"id":"HALL","title":"Cast iron posts and the corrugated auction shed","asked":1410,"built":2564,"objects":75,"tris":392719,"animated":0,"state":"delivered","r2":{"only":[696,846,true,"codex"]}},{"id":"BANK","title":"The landward shops and striped windbreak","asked":2402,"built":5234,"objects":311,"tris":540704,"animated":44,"state":"delivered","r2":{"only":[1968,2025,true,"codex"]}},{"id":"ROW","title":"The receding run of auction tables","asked":3234,"built":4510,"objects":504,"tris":414157,"animated":90,"state":"delivered","r2":{"only":[433,469,true,"codex"]}},{"id":"BENCH","title":"Stall carpentry, understory and the seller’s dresser","asked":374,"built":1233,"objects":1675,"tris":322873,"animated":26,"state":"delivered","r2":{"only":[1677,2181,true,"codex"]}},{"id":"GOODS","title":"Two trays of shellfish, flatfish and scattered ice","asked":2301,"built":8958,"objects":224,"tris":2083880,"animated":26,"state":"delivered","r2":{"only":[873,965,true,"codex"]}},{"id":"CATCH","title":"The close tray of Atlantic mackerel","asked":5660,"built":21428,"objects":372,"tris":807146,"animated":28,"state":"delivered","r2":{"a":[2696,10121,true,"codex"],"b":[2696,7983,true,"codex"]}},{"id":"TOOLS","title":"Chalk prices, dial scale, knives, tea and tap","asked":305,"built":1705,"objects":645,"tris":344685,"animated":11,"state":"delivered","r2":{"only":[727,818,true,"codex"]}},{"id":"RIG","title":"The shed wiring, pendant bulbs, tubes and lot signs","asked":598,"built":1481,"objects":155,"tris":259326,"animated":56,"state":"delivered","r2":{"only":[299,426,true,"codex"]}},{"id":"SEA","title":"Tidal basin and a run of corks","asked":1135,"built":4906,"objects":35,"tris":311797,"animated":19,"state":"delivered","r2":{"only":[131,333,true,"codex"]}},{"id":"FLEET","title":"The yellow wheelhouse and moored fishing boats","asked":483,"built":973,"objects":270,"tris":522816,"animated":13,"state":"delivered","r2":{"only":[1630,1899,true,"codex"]}},{"id":"TOWN","title":"The far side of the harbour","asked":789,"built":11392,"objects":181,"tris":332768,"animated":9,"state":"delivered","r2":{"only":[1668,1903,true,"codex"]}},{"id":"LIFE","title":"Breath, rinse water, rain rings and crossing gulls","asked":362,"built":1851,"objects":396,"tris":119842,"animated":336,"state":"delivered","r2":{"only":[69,101,true,"codex"]}}],"look":{"winner":"L1","votes":{"L1":6,"L2":3,"tie":0,"no_answer":0}},"hero":{"package":"CATCH","winner":"a","votes":{"more_real":{"a":6,"b":0,"tie":0},"finer_detail":{"a":4,"b":2,"tie":0}},"models":{"a":"codex","b":"codex"}},"shots":{"S1":{"version":"S1a","fix":"rejected: more rule checks fail (['time_ok'])","fix_votes":null,"rules_failed":[],"pick":"S1a","rule":"better frame (whole frames)","votes":{"better_frame":{"S1a":11,"S1b":13,"tie":0},"better_frame_frames":{"S1a":6,"S1b":3,"tie":0},"more_things":{"S1a":9,"S1b":15,"tie":0},"more_things_frames":{"S1a":3,"S1b":6,"tie":0},"finer_detail":{"S1a":16,"S1b":5,"tie":3},"finer_detail_frames":{"S1a":6,"S1b":1,"tie":2},"more_alive":{"S1a":0,"S1b":2,"tie":1}},"cands":[["S1a",true,null],["S1b",true,null]],"est_frame_s":80.0,"time_limit_s":49.3,"samples":2048,"samples_within":72,"pieces":7266,"moving":2265,"moving_share":0.5000120563271605},"S2":{"version":"S2a","fix":"not better: kept the version before the fix","fix_votes":{"before":6,"after":3,"tie":0},"rules_failed":[],"pick":"S2a","rule":"better frame (whole frames)","votes":{"better_frame":{"S2a":20,"S2b":4,"tie":0},"better_frame_frames":{"S2a":7,"S2b":2,"tie":0},"more_things":{"S2a":20,"S2b":4,"tie":0},"more_things_frames":{"S2a":8,"S2b":1,"tie":0},"finer_detail":{"S2a":2,"S2b":18,"tie":4},"finer_detail_frames":{"S2a":1,"S2b":7,"tie":1},"more_alive":{"S2a":0,"S2b":3,"tie":0}},"cands":[["S2a",true,null],["S2b",true,null]],"est_frame_s":90.0,"time_limit_s":53.9,"samples":2048,"samples_within":82,"pieces":6707,"moving":2264,"moving_share":0.4775853587962963},"S3":{"version":"S3fix","fix":"accepted","fix_votes":{"before":0,"after":9,"tie":0},"rules_failed":[],"pick":"S3b","rule":"better frame (whole frames)","votes":{"better_frame":{"S3a":9,"S3b":15,"tie":0},"better_frame_frames":{"S3a":2,"S3b":7,"tie":0},"more_things":{"S3a":4,"S3b":20,"tie":0},"more_things_frames":{"S3a":0,"S3b":9,"tie":0},"finer_detail":{"S3a":19,"S3b":4,"tie":1},"finer_detail_frames":{"S3a":8,"S3b":0,"tie":1},"more_alive":{"S3a":1,"S3b":2,"tie":0}},"cands":[["S3a",true,null],["S3b",true,null]],"est_frame_s":240.0,"time_limit_s":211.2,"samples":2048,"samples_within":176,"pieces":8616,"moving":2269,"moving_share":0.5555603780864198}}}],"06":[{"run":"show_relay","offset":0.0,"pool_start":60.72,"stages":[["1-lead",0.0,13.97],["2-build",13.97,33.92],["3-look",47.9,2.85],["4-shots",50.75,32.17],["5-fix",82.92,19.62],["6-farm",102.54,112.38],["7-film",214.92,0.31]],"role_names":["lead","code task","sound","builder","lighting","integrator","judge: lighting","round 2","reviewer","shot","judge: hero","judge: checklist","judge: shot pair","judge: motion","fix","judge: fix"],"roles":[["lead",0,1,13.7],["code task",2,14,69.6],["sound",0,1,9.5],["builder",0,14,363.1],["lighting",0,2,64.7],["integrator",0,1,7.4],["judge: lighting",0,6,1.0],["judge: lighting",1,3,0.6],["round 2",0,15,216.9],["reviewer",1,3,3.6],["shot",0,6,126.9],["judge: hero",0,4,0.6],["judge: hero",1,2,0.3],["judge: checklist",0,6,1.8],["judge: checklist",1,6,3.0],["judge: shot pair",0,48,7.0],["judge: shot pair",1,24,3.3],["judge: motion",0,6,1.1],["judge: motion",1,3,0.4],["fix",0,3,29.2],["judge: fix",0,12,1.9],["judge: fix",1,6,1.1]],"sessions":[[0.021,13.684,0,0,1,"lead"],[13.793,0.153,1,2,1,"previs_lead"],[14.018,9.504,2,0,0,"snd"],[14.046,25.845,3,0,1,"w01"],[14.049,26.253,3,0,1,"w02"],[14.056,25.871,3,0,1,"w03"],[14.056,26.007,3,0,1,"w04"],[14.057,25.852,3,0,1,"w06"],[14.057,25.87,3,0,1,"w07"],[14.057,26.366,3,0,1,"w05"],[14.059,25.945,3,0,1,"w08"],[14.073,25.725,3,0,1,"w12"],[14.073,25.795,3,0,1,"w09"],[14.073,25.812,3,0,1,"w10"],[14.073,25.88,3,0,1,"w11"],[14.074,25.93,3,0,1,"w13"],[14.074,25.938,3,0,1,"w14"],[14.148,31.349,4,0,1,"L1"],[14.149,33.329,4,0,1,"L2"],[40.457,7.422,5,0,1,"integ"],[47.903,2.456,1,2,1,"set_L1"],[47.903,2.559,1,2,1,"set_L2"],[50.478,0.167,6,0,0,"lj_S1_0"],[50.488,0.158,6,0,0,"lj_S1_1"],[50.49,0.173,6,1,0,"lj_S1_2"],[50.491,0.173,6,0,0,"lj_S2_0"],[50.491,0.173,6,0,0,"lj_S2_1"],[50.492,0.189,6,1,0,"lj_S2_2"],[50.493,0.172,6,0,0,"lj_S3_0"],[50.506,0.176,6,0,0,"lj_S3_1"],[50.508,0.208,6,1,0,"lj_S3_2"],[50.817,13.876,7,0,1,"r2_ridge"],[50.821,0.658,8,1,0,"crit_S3"],[50.822,14.724,7,0,1,"r2_yard"],[50.827,1.597,8,1,0,"crit_S1"],[50.839,14.198,7,0,1,"r2_mast"],[50.839,14.398,7,0,1,"r2_fence"],[50.84,14.421,7,0,1,"r2_rig"],[50.84,14.534,7,0,1,"r2_truck"],[50.84,14.792,7,0,1,"r2_plant"],[50.842,1.307,8,1,0,"crit_S2"],[50.858,13.989,7,0,1,"r2_door"],[50.858,14.332,7,0,1,"r2_frame"],[50.858,14.366,7,0,1,"r2_racka"],[50.858,14.384,7,0,1,"r2_feed"],[50.859,14.074,7,0,1,"r2_shell"],[50.859,21.651,9,0,1,"S1a"],[50.872,14.971,7,0,1,"r2_glass"],[50.872,21.723,9,0,1,"S1b"],[50.907,14.607,7,0,1,"r2_life"],[50.907,15.208,7,0,1,"r2_rackb"],[50.925,21.716,9,0,1,"S2b"],[50.925,21.733,9,0,1,"S2a"],[50.942,20.106,9,0,1,"S3a"],[50.956,19.955,9,0,1,"S3b"],[66.132,3.073,1,2,1,"r2set"],[66.205,3.136,1,2,1,"r2setb"],[69.392,0.171,10,0,0,"hj_0_0"],[69.406,0.122,10,0,0,"hj_0_1"],[69.409,0.12,10,1,0,"hj_0_2"],[69.409,0.154,10,0,0,"hj_1_0"],[69.423,0.123,10,0,0,"hj_1_1"],[69.424,0.14,10,1,0,"hj_1_2"],[72.674,4.592,1,2,1,"lock_S1a"],[72.674,4.601,1,2,1,"lock_S1b"],[72.676,5.447,1,2,1,"lock_S2a"],[72.682,5.49,1,2,1,"lock_S2b"],[72.682,9.549,1,2,1,"lock_S3a"],[72.692,9.386,1,2,1,"lock_S3b"],[82.254,0.277,11,0,0,"ck_S1a"],[82.254,0.311,11,0,0,"ck_S1b"],[82.255,0.483,11,1,0,"ckf_S1a"],[82.257,0.143,12,0,0,"pj_S1_cc_0"],[82.257,0.148,12,0,0,"pj_S1_cc_1"],[82.257,0.465,11,1,0,"ckf_S1b"],[82.259,0.141,12,0,0,"pj_S1_cs_0"],[82.259,0.184,12,1,0,"pj_S1_cc_2"],[82.274,0.292,11,0,0,"ck_S2b"],[82.274,0.311,11,0,0,"ck_S2a"],[82.275,0.516,11,1,0,"ckf_S2a"],[82.277,0.462,11,1,0,"ckf_S2b"],[82.287,0.261,11,0,0,"ck_S3a"],[82.288,0.314,11,0,0,"ck_S3b"],[82.289,0.606,11,1,0,"ckf_S3a"],[82.291,0.187,13,0,0,"mj_S1_strip_0"],[82.291,0.187,13,0,0,"mj_S1_strip_1"],[82.291,0.501,11,1,0,"ckf_S3b"],[82.293,0.15,13,1,0,"mj_S1_strip_2"],[82.293,0.168,13,0,0,"mj_S2_strip_0"],[82.304,0.174,13,0,0,"mj_S2_strip_1"],[82.306,0.137,13,1,0,"mj_S2_strip_2"],[82.306,0.172,13,0,0,"mj_S3_strip_0"],[82.307,0.136,12,0,0,"pj_S1_cb_0"],[82.307,0.172,13,0,0,"mj_S3_strip_1"],[82.308,0.153,12,0,0,"pj_S1_cb_1"],[82.311,0.112,12,1,0,"pj_S1_cb_2"],[82.311,0.15,12,0,0,"pj_S1_cl_0"],[82.323,0.155,12,0,0,"pj_S1_cr_0"],[82.323,0.156,12,0,0,"pj_S1_cl_1"],[82.387,0.088,12,1,0,"pj_S1_cl_2"],[82.387,0.139,12,0,0,"pj_S1_cr_1"],[82.388,0.123,12,0,0,"pj_S1_cs_1"],[82.389,0.121,12,1,0,"pj_S1_cr_2"],[82.389,0.122,12,1,0,"pj_S1_cs_2"],[82.389,0.123,12,0,0,"pj_S1_f2_0"],[82.389,0.138,12,0,0,"pj_S1_f1_0"],[82.389,0.138,12,0,0,"pj_S1_f1_1"],[82.389,0.138,12,0,0,"pj_S1_f2_1"],[82.389,0.174,12,0,0,"pj_S1_f3_0"],[82.39,0.156,12,1,0,"pj_S1_f1_2"],[82.39,0.157,12,0,0,"pj_S1_f3_1"],[82.39,0.157,12,1,0,"pj_S1_f2_2"],[82.391,0.191,12,1,0,"pj_S1_f3_2"],[82.4,0.148,12,0,0,"pj_S2_cb_0"],[82.405,0.125,12,0,0,"pj_S2_cb_1"],[82.406,0.143,12,0,0,"pj_S2_cc_0"],[82.407,0.139,12,0,0,"pj_S2_cc_1"],[82.408,0.136,12,0,0,"pj_S2_cl_0"],[82.408,0.136,12,0,0,"pj_S2_cs_1"],[82.408,0.174,12,0,0,"pj_S2_cs_0"],[82.409,0.12,12,1,0,"pj_S2_cc_2"],[82.423,0.124,12,1,0,"pj_S2_cb_2"],[82.423,0.138,12,0,0,"pj_S2_cr_0"],[82.423,0.141,12,0,0,"pj_S2_cl_1"],[82.423,0.141,12,0,0,"pj_S2_cr_1"],[82.424,0.122,12,1,0,"pj_S2_cl_2"],[82.424,0.123,12,0,0,"pj_S2_f2_1"],[82.424,0.137,12,0,0,"pj_S2_f1_0"],[82.424,0.159,12,0,0,"pj_S2_f1_1"],[82.424,0.159,12,0,0,"pj_S2_f2_0"],[82.425,0.122,12,1,0,"pj_S2_cs_2"],[82.425,0.136,12,1,0,"pj_S2_f1_2"],[82.425,0.137,12,1,0,"pj_S2_cr_2"],[82.425,0.139,12,1,0,"pj_S2_f2_2"],[82.425,0.141,13,1,0,"mj_S3_strip_2"],[82.425,0.153,12,0,0,"pj_S3_f1_0"],[82.425,0.154,12,0,0,"pj_S2_f3_1"],[82.425,0.157,12,0,0,"pj_S2_f3_0"],[82.426,0.139,12,1,0,"pj_S2_f3_2"],[82.439,0.124,12,0,0,"pj_S3_cc_1"],[82.439,0.143,12,0,0,"pj_S3_cb_1"],[82.439,0.143,12,0,0,"pj_S3_cc_0"],[82.439,0.161,12,0,0,"pj_S3_cb_0"],[82.44,0.121,12,0,0,"pj_S3_cr_0"],[82.44,0.121,12,1,0,"pj_S3_cb_2"],[82.44,0.124,12,0,0,"pj_S3_cl_0"],[82.44,0.124,12,1,0,"pj_S3_cc_2"],[82.44,0.138,12,0,0,"pj_S3_cr_1"],[82.44,0.138,12,0,0,"pj_S3_cs_0"],[82.44,0.139,12,0,0,"pj_S3_cl_1"],[82.441,0.123,12,1,0,"pj_S3_cr_2"],[82.441,0.125,12,1,0,"pj_S3_cl_2"],[82.441,0.141,12,0,0,"pj_S3_f3_0"],[82.441,0.142,12,0,0,"pj_S3_f2_0"],[82.441,0.156,12,0,0,"pj_S3_cs_1"],[82.441,0.159,12,0,0,"pj_S3_f1_1"],[82.441,0.175,12,0,0,"pj_S3_f2_1"],[82.442,0.102,12,1,0,"pj_S3_cs_2"],[82.442,0.137,12,1,0,"pj_S3_f1_2"],[82.442,0.175,12,0,0,"pj_S3_f3_1"],[82.442,0.226,12,1,0,"pj_S3_f2_2"],[82.443,0.192,12,1,0,"pj_S3_f3_2"],[82.924,9.52,14,0,1,"S1fix"],[82.938,9.873,14,0,1,"S2fix"],[82.943,9.774,14,0,1,"S3fix"],[92.843,4.526,1,2,1,"lock_S1fix"],[92.844,5.21,1,2,1,"lock_S2fix"],[92.847,9.382,1,2,1,"lock_S3fix"],[102.264,0.166,15,0,0,"fj_S1_f1_0"],[102.274,0.156,15,0,0,"fj_S1_f1_1"],[102.275,0.137,15,0,0,"fj_S1_f2_0"],[102.275,0.137,15,0,0,"fj_S1_f2_1"],[102.275,0.155,15,1,0,"fj_S1_f1_2"],[102.291,0.139,15,0,0,"fj_S1_f3_0"],[102.291,0.156,15,0,0,"fj_S1_f3_1"],[102.291,0.209,15,1,0,"fj_S1_f2_2"],[102.293,0.189,15,1,0,"fj_S1_f3_2"],[102.293,0.242,15,0,0,"fj_S2_f1_0"],[102.307,0.175,15,0,0,"fj_S2_f1_1"],[102.308,0.192,15,1,0,"fj_S2_f1_2"],[102.309,0.139,15,0,0,"fj_S2_f2_0"],[102.323,0.142,15,0,0,"fj_S2_f2_1"],[102.324,0.158,15,1,0,"fj_S2_f2_2"],[102.325,0.139,15,0,0,"fj_S2_f3_1"],[102.325,0.176,15,0,0,"fj_S2_f3_0"],[102.327,0.191,15,1,0,"fj_S2_f3_2"]],"peak":89,"terms":7,"n_model":172,"n_codex":125,"n_fable":47,"session_min":856.8,"judges_on_cpu":130,"farm":{"frames":360,"workers":48,"nodes":7,"wall":112.38,"gpu_h":11.97,"start":102.54,"per_shot_s":[54.2,72.5,232.5],"done":[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[3,0,0],[4,4,0],[6,5,0],[5,5,7],[5,6,3],[8,8,3],[10,7,1],[10,6,12],[9,10,6],[10,11,4],[10,8,6],[9,7,13],[9,7,6],[10,11,3],[9,10,6],[3,8,13],[0,7,6],[0,0,3],[0,0,11],[0,0,2],[0,0,5],[0,0,5],[0,0,5]],"busy":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,18,23,24,28,38,40,48,48,48,48,48,48,48,48,48,44,29,21,19,17,15,10,5],"records":360,"first_frame":89.98},"set":{"objects":1148,"triangles":9040562,"instances":50349,"animated":252,"lights":29},"packages":[{"id":"RIDGE","title":"Approach cut, rock shelf and mountain skyline","asked":1659,"built":10656,"objects":27,"tris":571150,"animated":0,"state":"delivered","r2":{"only":[218,380,true,"codex"]}},{"id":"YARD","title":"Drifts, access apron, tyre scars and disappearing footprints","asked":1256,"built":5495,"objects":15,"tris":377909,"animated":0,"state":"delivered","r2":{"only":[33,89,true,"codex"]}},{"id":"FENCE","title":"Gate wings, chain link, service pole and windsock","asked":559,"built":1763,"objects":98,"tris":217324,"animated":8,"state":"delivered","r2":{"only":[1020,1186,true,"codex"]}},{"id":"TRUCK","title":"Buried maintenance pickup and loose bed cover","asked":392,"built":1961,"objects":40,"tris":366960,"animated":0,"state":"delivered","r2":{"only":[157,139,true,"codex"]}},{"id":"PLANT","title":"Diesel island, generator and bridge trays","asked":305,"built":1070,"objects":54,"tris":221954,"animated":15,"state":"delivered","r2":{"only":[289,370,true,"codex"]}},{"id":"MAST","title":"Tower steelwork, climbing rail, guys and feeder loop","asked":706,"built":1670,"objects":47,"tris":273278,"animated":0,"state":"delivered","r2":{"only":[512,520,true,"codex"]}},{"id":"RIG","title":"Tracking dish, radomes, aerial arrays and dual beacons","asked":317,"built":2096,"objects":47,"tris":257070,"animated":2,"state":"delivered","r2":{"only":[406,483,true,"codex"]}},{"id":"SHELL","title":"Concrete envelope, snowy roof, icicle fringe and interior depth","asked":545,"built":2140,"objects":114,"tris":271096,"animated":8,"state":"delivered","r2":{"only":[391,465,true,"codex"]}},{"id":"FEED","title":"Wall cable entry, isolation boxes and abandoned snow tools","asked":405,"built":1746,"objects":108,"tris":286617,"animated":3,"state":"delivered","r2":{"only":[631,680,true,"codex"]}},{"id":"DOOR","title":"Steel entrance, threshold, warnings and failing sodium fixture","asked":275,"built":1160,"objects":111,"tris":257130,"animated":7,"state":"delivered","r2":{"only":[14,9,false,"codex"]}},{"id":"FRAME","title":"Inspection surround, thawing sill and auxiliary equipment bays","asked":578,"built":1437,"objects":106,"tris":282238,"animated":2,"state":"delivered","r2":{"only":[500,570,true,"codex"]}},{"id":"RACK","title":"Hero DC voltmeter and live receiver bank","asked":633,"built":1449,"objects":34,"tris":495233,"animated":3,"state":"delivered","r2":{"a":[879,939,true,"codex"],"b":[879,908,true,"codex"]}},{"id":"GLASS","title":"Heated pane, dendritic frost and mobile melt","asked":4297,"built":54888,"objects":137,"tris":450839,"animated":90,"state":"delivered","r2":{"only":[2086,1998,true,"codex"]}},{"id":"LIFE","title":"Storm layers, snow streamers, vapor and detached water","asked":33435,"built":47012,"objects":178,"tris":4710032,"animated":111,"state":"delivered","r2":{"only":[52,70,true,"codex"]}}],"look":{"winner":"L2","votes":{"L1":3,"L2":6,"tie":0,"no_answer":0}},"hero":{"package":"RACK","winner":"b","votes":{"more_real":{"a":1,"b":5,"tie":0},"finer_detail":{"a":1,"b":5,"tie":0}},"models":{"a":"codex","b":"codex"}},"shots":{"S1":{"version":"S1fix","fix":"accepted","fix_votes":{"before":2,"after":7,"tie":0},"rules_failed":[],"pick":"S1b","rule":"better frame (whole frames)","votes":{"better_frame":{"S1a":6,"S1b":18,"tie":0},"better_frame_frames":{"S1a":0,"S1b":9,"tie":0},"more_things":{"S1a":14,"S1b":6,"tie":4},"more_things_frames":{"S1a":5,"S1b":2,"tie":2},"finer_detail":{"S1a":12,"S1b":9,"tie":3},"finer_detail_frames":{"S1a":3,"S1b":5,"tie":1},"more_alive":{"S1a":0,"S1b":2,"tie":1}},"cands":[["S1a",true,null],["S1b",true,null]],"est_frame_s":80.0,"time_limit_s":66.9,"samples":2048,"samples_within":246,"pieces":3870,"moving":641,"moving_share":0.7019402247299382},"S2":{"version":"S2b","fix":"not better: kept the version before the fix","fix_votes":{"before":8,"after":1,"tie":0},"rules_failed":["must_see_ok"],"pick":"S2b","rule":"better frame (whole frames)","votes":{"better_frame":{"S2a":4,"S2b":20,"tie":0},"better_frame_frames":{"S2a":0,"S2b":9,"tie":0},"more_things":{"S2a":0,"S2b":24,"tie":0},"more_things_frames":{"S2a":0,"S2b":9,"tie":0},"finer_detail":{"S2a":14,"S2b":9,"tie":1},"finer_detail_frames":{"S2a":9,"S2b":0,"tie":0},"more_alive":{"S2a":0,"S2b":3,"tie":0}},"cands":[["S2a",true,null],["S2b",true,null]],"est_frame_s":90.0,"time_limit_s":75.5,"samples":2048,"samples_within":140,"pieces":1918,"moving":636,"moving_share":0.7705705054012346},"S3":{"version":"S3b","fix":"rejected: fewer things in the frame (3579 visible pieces, before 4759)","fix_votes":null,"rules_failed":[],"pick":"S3b","rule":"density gate: more things and finer detail","votes":{"better_frame":{"S3a":7,"S3b":17,"tie":0},"better_frame_frames":{"S3a":1,"S3b":8,"tie":0},"more_things":{"S3a":5,"S3b":19,"tie":0},"more_things_frames":{"S3a":0,"S3b":9,"tie":0},"finer_detail":{"S3a":5,"S3b":17,"tie":2},"finer_detail_frames":{"S3a":2,"S3b":6,"tie":1},"more_alive":{"S3a":0,"S3b":3,"tie":0}},"cands":[["S3a",true,null],["S3b",true,null]],"est_frame_s":240.0,"time_limit_s":227.1,"samples":2048,"samples_within":424,"pieces":4759,"moving":707,"moving_share":0.3237964168595679}}}]},"night":{"runs":[{"tag":"03","start":6.82,"farm_start":118.32,"farm_end":156.49,"end":156.8,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.2,8.9,8.8,11.4,18.6,19.9,19.9,19.9,19.9,19.9,20.1,6.4,0.3],"terms":[6.82,11.03,11.78,130.97],"gpu_h":8.94},{"tag":"04","start":6.82,"farm_start":130.88,"farm_end":173.66,"end":173.95,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,11.5,23.0,24.3,25.6,26.8,24.9,7.8],"terms":[6.82,11.03,11.78,130.97],"gpu_h":7.16},{"tag":"01a","start":36.88,"farm_start":169.95,"farm_end":199.23,"end":200.69,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.7,19.7,26.6,32.2,31.9,31.9,31.8,17.8,4.4,0.6],"terms":[36.87,120.02,130.23,131.0,173.85,174.67],"gpu_h":9.93},{"tag":"01b","start":36.88,"farm_start":145.4,"farm_end":222.07,"end":223.45,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1,9.4,30.3,32.1,31.9,31.9,31.8,29.9,21.7,6.1,0.0],"terms":[36.87,120.02,130.23,131.0,173.85,174.67],"gpu_h":11.32},{"tag":"02","start":50.08,"farm_start":162.68,"farm_end":241.69,"end":242.01,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.0,17.4,31.0,40.0,39.9,37.0,35.7,23.1,11.0,3.1],"terms":[50.07,120.02,130.23,131.0,173.85,174.67,236.93,237.75],"gpu_h":12.03},{"tag":"05","start":60.72,"farm_start":173.32,"farm_end":260.06,"end":260.39,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,7.2,19.5,26.0,27.3,37.4,45.0,33.9,20.0,4.8],"terms":[60.72,130.23,131.0,173.85,174.67,236.93,237.75],"gpu_h":11.0},{"tag":"06","start":60.72,"farm_start":163.26,"farm_end":275.65,"end":275.96,"busy":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,10.3,25.6,42.0,48.0,47.9,39.2,18.5,8.6],"terms":[60.72,130.23,131.0,173.85,174.67,236.93,237.75],"gpu_h":11.97}],"nodes":[{"n":1,"gpus":8,"start":0.45,"end":119.92,"util":11.8,"sessions":59,"frames":0},{"n":2,"gpus":8,"start":11.45,"end":130.93,"util":15.7,"sessions":78,"frames":2},{"n":3,"gpus":8,"start":59.02,"end":178.45,"util":27.3,"sessions":52,"frames":86},{"n":4,"gpus":8,"start":59.02,"end":177.45,"util":28.8,"sessions":54,"frames":151},{"n":5,"gpus":8,"start":120.68,"end":239.03,"util":76.6,"sessions":4,"frames":468},{"n":6,"gpus":8,"start":131.2,"end":249.55,"util":79.0,"sessions":0,"frames":394},{"n":7,"gpus":8,"start":178.87,"end":276.03,"util":89.4,"sessions":0,"frames":336},{"n":8,"gpus":8,"start":214.57,"end":275.83,"util":82.9,"sessions":0,"frames":238},{"n":9,"gpus":8,"start":100.23,"end":275.85,"util":74.5,"sessions":8,"frames":610},{"n":10,"gpus":8,"start":245.28,"end":275.83,"util":74.3,"sessions":0,"frames":84},{"n":11,"gpus":8,"start":249.98,"end":275.85,"util":75.8,"sessions":0,"frames":74},{"n":12,"gpus":4,"start":246.45,"end":275.82,"util":73.4,"sessions":0,"frames":50},{"n":13,"gpus":4,"start":247.22,"end":275.93,"util":83.5,"sessions":0,"frames":72},{"n":14,"gpus":8,"start":277.42,"end":278.42,"util":0.0,"sessions":0,"frames":0}],"heat":[{"node":1,"gpu":0,"s":"0067ba4762hzm020120244021234j056634a0000....................................................."},{"node":1,"gpu":1,"s":"0048eb20a80006101137aae86f64k942061e2250....................................................."},{"node":1,"gpu":2,"s":"002864aeg620200424263197202706b946862200....................................................."},{"node":1,"gpu":3,"s":"0048666aac2011240202451444000257ce482000....................................................."},{"node":1,"gpu":4,"s":"00246222a80200002204200040348b537ae887b0....................................................."},{"node":1,"gpu":5,"s":"002a8448e60020402a2026226202227i84475480....................................................."},{"node":1,"gpu":6,"s":"000666010002020006247202722046a443684020....................................................."},{"node":1,"gpu":7,"s":"0000006000yw4000212244464604047863062220....................................................."},{"node":2,"gpu":0,"s":"...0001001hzp00100i144253002048787142r7crz20................................................."},{"node":2,"gpu":1,"s":"...0000000ezr20200238667320n7224148434400000................................................."},{"node":2,"gpu":2,"s":"...0000011izm01000034355642la334444001202000................................................."},{"node":2,"gpu":3,"s":"...0000042js751216d32260150cvvt5212220604400................................................."},{"node":2,"gpu":4,"s":"...0000002jze12000024183220nd225444242422500................................................."},{"node":2,"gpu":5,"s":"...0000002jzn01001069524402cvvta384400441300................................................."},{"node":2,"gpu":6,"s":"...0000001hzl2000002i8a72a0nh64693054rzr2000................................................."},{"node":2,"gpu":7,"s":"...0000001lzs012011606050022c678022c24b40000................................................."},{"node":3,"gpu":0,"s":"...................00000400223446a5220ba02ezxvxkvirvxxxzxr00................................."},{"node":3,"gpu":1,"s":"...................00000008535081re0c0drzp86lzj6020ivvxxxc00................................."},{"node":3,"gpu":2,"s":"...................000000002122440e0e0arxp94klpg024czzzxvn60................................."},{"node":3,"gpu":3,"s":"...................00020100124020420484cqsttjxxvxxv9xzzzzc00................................."},{"node":3,"gpu":4,"s":"...................000004132832122010774nl284rp224502h8tzl00................................."},{"node":3,"gpu":5,"s":"...................000000022002121001044np8084jl40004gzzzn00................................."},{"node":3,"gpu":6,"s":"...................00024002041001310008aef8860ae000700000000................................."},{"node":3,"gpu":7,"s":"...................00021249bc7ea266a4p4nsvtv3j6en20248000000................................."},{"node":4,"gpu":0,"s":"...................000007820204254024i8482c8f0di0004xyxxx800................................."},{"node":4,"gpu":1,"s":"...................000207824223240402k62ir5pxzwzxxzxxxxzyl80................................."},{"node":4,"gpu":2,"s":"...................002000220242432102041nvvlxxvxxxxcxzxxrj00................................."},{"node":4,"gpu":3,"s":"...................0000001326a02275202a4c4jcjevp200hixxxxl00................................."},{"node":4,"gpu":4,"s":"...................000000000023502254da30820jxvzxvvpxxxxtn00................................."},{"node":4,"gpu":5,"s":"...................0000147021522202262c58621hxxvxxxh00lztr60................................."},{"node":4,"gpu":6,"s":"...................00000323063a458646024a7366r40648cxx200000................................."},{"node":4,"gpu":7,"s":"...................0001221743586b272542382000txd046400000000................................."},{"node":5,"gpu":0,"s":"........................................uxxxxvzxvzrzzzzzytpvvvvvpzrxvzxxrxvzvx60............."},{"node":5,"gpu":1,"s":"........................................uvxxvywvyvxrxzxztzvzxxzzyrxzzzzxrzzzxx00............."},{"node":5,"gpu":2,"s":"........................................uxxzxxxzxzxrvxxxvvzxzxxzrtzzzxxzzrzxxxa0............."},{"node":5,"gpu":3,"s":"........................................uxxxxvzxvyrvxxxyptvzxxzxxvxzzxzzztzz0000............."},{"node":5,"gpu":4,"s":"........................................uxxzxxxzxzxzvxxxrxpvvwvtrvtwzxtzztxz4000............."},{"node":5,"gpu":5,"s":"........................................008zzxpna4b4b6ae06vxvtxxrzxxzzztxzxzp000............."},{"node":5,"gpu":6,"s":"........................................00nb0eze200ee0bj06vvvvxvxxxxxzzzzrzze000............."},{"node":5,"gpu":7,"s":"........................................00jb2gzh000gxp0006vxvvvxrxxzzzzrxxzxxxa0............."},{"node":6,"gpu":0,"s":"...........................................lzxzxxxzrxxzxxtzxzzxxtpzxxxxtxxvywxtzp000........."},{"node":6,"gpu":1,"s":"...........................................lzzxxxyxrxxwxxpxxzzzxztzzzxxztxxvxxzze000........."},{"node":6,"gpu":2,"s":"...........................................lzxxzxzxrxxxxzrxvtvvvzzrzvvxxxrzxxxzxg000........."},{"node":6,"gpu":3,"s":"...........................................lzxzxyxzrxxzyzrwvvxvtttvzzzxzxsxxyvzznt00........."},{"node":6,"gpu":4,"s":"...........................................lzxxyzvzpxvxxvtrxzzzxztzxzxzztzzxzzzxpv00........."},{"node":6,"gpu":5,"s":"...........................................04l6nzl000etl26xzzzxztrzxzzzxzrzzzxtxt000........."},{"node":6,"gpu":6,"s":"...........................................04xxa000000gpxexzzxxzsrzxzzzxzrzzzxtxt000........."},{"node":6,"gpu":7,"s":"...........................................00hd00000000006xzzxxzrrxxxvxtvxxzxxrxz200........."},{"node":7,"gpu":0,"s":"...........................................................pxzxzrpzzzzxxzqwxxzrxzxzzzruxxt000"},{"node":7,"gpu":1,"s":"...........................................................pxzzzrryzzvvqzzyxzzzrzzzxtzzxxp000"},{"node":7,"gpu":2,"s":"...........................................................pxzzzrpxvwzvzzrzzxzrzzxzxzxvzxzxa0"},{"node":7,"gpu":3,"s":"...........................................................pxzxztpzzxxzzxsxxxvrvzvywxxxzxxzv0"},{"node":7,"gpu":4,"s":"...........................................................pxzxztpxxxzxrzxzxyzzrzxzxrxzyzn000"},{"node":7,"gpu":5,"s":"...........................................................pxzzzrpzzxxzzzrxxxvrxwvxvxztxxzzj0"},{"node":7,"gpu":6,"s":"...........................................................pxzxztxtzxxzzzrzvzxzxtxzzzqxvvl000"},{"node":7,"gpu":7,"s":"...........................................................pxzzzrpzzxvvzzrxxxyryzxzxzvvxvzzp0"},{"node":8,"gpu":0,"s":".......................................................................rxzxxxzzrzzxzzzpzxp00."},{"node":8,"gpu":1,"s":".......................................................................gzzxxzxzrvxvwrzzxxl00."},{"node":8,"gpu":2,"s":".......................................................................gzzxyzxzrvxvvrzzxxl00."},{"node":8,"gpu":3,"s":".......................................................................gzzxzzxzrvxvvrzzxxl00."},{"node":8,"gpu":4,"s":".......................................................................gzzxxzxztzvtzttvvvj00."},{"node":8,"gpu":5,"s":".......................................................................gxxxxxxrxtxvvzztzzxxr."},{"node":8,"gpu":6,"s":".......................................................................gxxxxxyrtvzvtrvxxvl00."},{"node":8,"gpu":7,"s":".......................................................................gzzyxzxzrxxzxzxvzza00."},{"node":9,"gpu":0,"s":".................................00an8e6lingaq00000vvxxvxrtxvxvvqqvxxxxrxxzzxzzrzvvyxxtxxxzp."},{"node":9,"gpu":1,"s":".................................00ap767hrvrq2lc000tzxzzzrzzxxzxrzxxxzzzzrzzzxtvwxvwrzxzxc00."},{"node":9,"gpu":2,"s":".................................00euxv0h7jvpxwvzxvrxxxxrrzzzxzzrrxvxxvxtxxzzzxtzxzzrzzzxz00."},{"node":9,"gpu":3,"s":".................................0000j49nf8u7j60000ad0004rpvvvxvtvtxxxxxtxxxxxzzrzxzztxzxzr0."},{"node":9,"gpu":4,"s":".................................0000l4grjpxzxzzxzzpxxxxxtrxzzzxztzzxxzzwvzxzzzxxzxzxtxzxyr0."},{"node":9,"gpu":5,"s":".................................0002tvvnrvwwxwxxxtdl00006zzxzzxtpzzxzzzzrzxxztzxxzzxrzxzzx0."},{"node":9,"gpu":6,"s":".................................00000c7jxxzxzzxzxwrvvxxn6yzxzzxtrvxwzvzzrzxzxtvxxvxnstvrzxt."},{"node":9,"gpu":7,"s":".................................00000b9gxvxxxxvxxr00d6006twtuvwpxxzxxxrxxvxxxzzrxzxzrxzzxj0."},{"node":10,"gpu":0,"s":".................................................................................lzxryzzxj00."},{"node":10,"gpu":1,"s":".................................................................................lzxrxvvvt00."},{"node":10,"gpu":2,"s":".................................................................................lzxryzzxj00."},{"node":10,"gpu":3,"s":".................................................................................lzxntxvxj00."},{"node":10,"gpu":4,"s":".................................................................................lzxzzvxzzzv."},{"node":10,"gpu":5,"s":".................................................................................lzxrzzzxj00."},{"node":10,"gpu":6,"s":".................................................................................lzxrxzzzj00."},{"node":10,"gpu":7,"s":".................................................................................lzxrvvvvv00."},{"node":11,"gpu":0,"s":"...................................................................................uxtvzxz00."},{"node":11,"gpu":1,"s":"...................................................................................uxrzxxzz6."},{"node":11,"gpu":2,"s":"...................................................................................uxrzxzxz6."},{"node":11,"gpu":3,"s":"...................................................................................uxrvvtc00."},{"node":11,"gpu":4,"s":"...................................................................................uxrvzww40."},{"node":11,"gpu":5,"s":"...................................................................................uxttzxl00."},{"node":11,"gpu":6,"s":"...................................................................................uxrzxzzz6."},{"node":11,"gpu":7,"s":"...................................................................................uxrzxyzz6."},{"node":12,"gpu":0,"s":"..................................................................................qxxztzza00."},{"node":12,"gpu":1,"s":"..................................................................................szpzzzxz40."},{"node":12,"gpu":2,"s":"..................................................................................szzzutvt00."},{"node":12,"gpu":3,"s":"..................................................................................szrzzyxz60."},{"node":13,"gpu":0,"s":"..................................................................................tvtzzxxm00."},{"node":13,"gpu":1,"s":"..................................................................................rtttvtuxyr."},{"node":13,"gpu":2,"s":"..................................................................................tztvvvwxzp."},{"node":13,"gpu":3,"s":"..................................................................................ttrwvzzxxt."},{"node":14,"gpu":0,"s":"............................................................................................0"},{"node":14,"gpu":1,"s":"............................................................................................0"},{"node":14,"gpu":2,"s":"............................................................................................0"},{"node":14,"gpu":3,"s":"............................................................................................0"},{"node":14,"gpu":4,"s":"............................................................................................0"},{"node":14,"gpu":5,"s":"............................................................................................0"},{"node":14,"gpu":6,"s":"............................................................................................0"},{"node":14,"gpu":7,"s":"............................................................................................0"}],"orders":[{"kind":"8 卡节点，长时限队列","cls":"long","asked":0.0,"wait":null},{"kind":"8 卡节点，短时限","cls":"fast","asked":0.0,"wait":0.8},{"kind":"8 卡节点，短时限","cls":"fast","asked":6.69,"wait":5.2},{"kind":"CPU 节点","cls":"cpu","asked":6.89,"wait":0.5},{"kind":"8 卡节点，短时限","cls":"fast","asked":58.72,"wait":1.0},{"kind":"8 卡节点，短时限","cls":"fast","asked":58.76,"wait":1.0},{"kind":"CPU 节点","cls":"cpu","asked":85.79,"wait":1.0},{"kind":"8 卡节点，短时限","cls":"fast","asked":87.3,"wait":33.6},{"kind":"8 卡节点，短时限","cls":"fast","asked":90.31,"wait":41.1},{"kind":"8 卡节点，短时限","cls":"fast","asked":93.32,"wait":85.6},{"kind":"8 卡节点，短时限","cls":"fast","asked":96.32,"wait":118.7},{"kind":"8 卡节点，另一个快队列","cls":"fast","asked":99.8,"wait":0.5},{"kind":"8 卡只渲帧，长时限队列","cls":"long","asked":113.34,"wait":null},{"kind":"8 卡只渲帧，长时限队列","cls":"long","asked":113.85,"wait":null},{"kind":"CPU 节点","cls":"cpu","asked":165.41,"wait":0.5},{"kind":"8 卡只渲帧","cls":"farm","asked":178.94,"wait":66.6},{"kind":"8 卡只渲帧","cls":"farm","asked":214.99,"wait":35.1},{"kind":"CPU 节点","cls":"cpu","asked":244.54,"wait":0.5},{"kind":"4 卡只渲帧","cls":"farm","asked":245.57,"wait":1.0},{"kind":"4 卡只渲帧","cls":"farm","asked":246.58,"wait":1.0},{"kind":"CPU 节点","cls":"cpu","asked":276.33,"wait":null},{"kind":"8 卡节点，短时限","cls":"fast","asked":276.87,"wait":1.0}],"first_run":6.82,"span":278.42}}</script>
+<script>
+(function(){
+'use strict';
+var D=JSON.parse(document.getElementById('data').textContent);
+var OV='../code2video-swarm-overview/';
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function f1(x){return (Math.round(x*10)/10).toFixed(1)}
+function f0(x){return String(Math.round(x))}
+function int(x){return Math.round(x).toLocaleString('en-US')}
+function sum(a){var t=0;for(var i=0;i<a.length;i++)t+=a[i];return t}
+function svg(w,h,body,label){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label||'')+'">'+body+'</svg>'}
+
+/* ---------- names ---------- */
+var FM={
+ '01':{t:'最后一碗',s:'两场戏，30 秒',how:'多场戏的影片：一个总设定会话，然后两场戏各走一遍团队流程，同时做，最后剪接',eff:'high',line:'1980 年代南方小镇，下雨的傍晚。第一场从外面看街角的云吞摊，停在柜台上的一碗云吞汤上；第二场是几分钟之后摊子后面的厨房，停在案板上最后几只生云吞上。两场要读得出是同一个地方、同一个傍晚。',clip:'film.mp4',poster:'img/film_poster.jpg'},
+ '02':{t:'钟表匠',s:'一场戏，15 秒',how:'一场戏，团队流程',eff:'最高一档',line:'A watchmaker’s bench, late at night. 1960 年代钟表修理铺的里间，打烊很久了。',clip:'show_wm.mp4',poster:'img/wm_poster.jpg'},
+ '03':{t:'雨后街角',s:'团队流程，15 秒',how:'一场戏，团队流程；对照实验里的团队一组',eff:'high',line:'1980 年代南方小镇的街角，雨刚停，黄昏，一个小吃摊。',clip:'ctl_team.mp4',poster:'img/ctl_team_s2.jpg'},
+ '04':{t:'雨后街角',s:'单个会话，15 秒',how:'对照：一个会话独自做完三个镜头；之后的锁定、农场、成片相同',eff:'high',line:'1980 年代南方小镇的街角，雨刚停，黄昏，一个小吃摊。',clip:'ctl_solo.mp4',poster:'img/ctl_solo_cards_s2.jpg'},
+ '05':{t:'鱼市',s:'一场戏，15 秒',how:'一场戏，团队流程',eff:'最高一档',line:'The fish market on the quay, before sunrise. 1970 年代的码头鱼市，蓝调时分，铁皮棚下。',clip:'show_fm.mp4',poster:'img/fm_poster.jpg'},
+ '06':{t:'中继站',s:'一场戏，15 秒',how:'一场戏，团队流程',eff:'最高一档',line:'The relay station, in the storm. 夜里暴风雪中山脊上的无线电中继站。',clip:'show_rl.mp4',poster:'img/rl_poster.jpg'}
+};
+var ORDER=['01','02','03','04','05','06'];
+var RUNS={};
+ORDER.forEach(function(k){D.films[k].forEach(function(r){RUNS[r.run]=r})});
+var SCN=[['ctl_team','雨后街角（团队）','03'],['lb_a','最后一碗 第一场','01'],['lb_b','最后一碗 第二场','01'],['show_watchmaker','钟表匠','02'],['show_fishmarket','鱼市','05'],['show_relay','中继站','06']];
+var SOLO=['ctl_sc1','雨后街角（单个会话）','04'];
+var STG={'1-lead':'立项','2-build':'搭建','3-look':'定调','4-shots':'第二轮、镜头、锁定','5-fix':'修片','6-farm':'农场','7-film':'成片','1-solo':'一个会话做三个镜头','1-show':'总设定','2-scenes':'两场戏同时做','3-cut':'剪辑'};
+var RZ={'lead':'主创','solo':'单个会话','showrunner':'总设定','builder':'搭建','lighting':'灯光','sound':'声音','integrator':'整合','round 2':'第二轮','shot':'镜头','fix':'修片','reviewer':'审片意见','code task':'代码任务','judge: lighting':'灯光盲评','judge: hero':'主角物件盲评','judge: checklist':'检查清单','judge: shot pair':'镜头两版盲评','judge: motion':'动静评审','judge: fix':'修片前后盲评','judge: continuity':'剪接点评审'};
+var SHOT={S1:'远景',S2:'中景',S3:'近景'};
+var HEROZ={BASIN:'搪瓷盆',BOWL:'一碗云吞汤',FOLDS:'案板上的生云吞',HEART:'表芯',CATCH:'冰上的鲭鱼',RACK:'机柜和电压表'};
+function codeName(n){
+  var m;
+  if(n==='previs_lead')return '方块布景的预览';
+  if(n==='set_L1')return '装景，写实的一套灯光';
+  if(n==='set_L2')return '装景，加强的一套灯光';
+  if(n==='r2set')return '第二轮之后装景';
+  if(n==='r2setb')return '第二轮之后装景（主角物件 b 版）';
+  if(n==='sharedtest')return '共用模块在 Blender 里试跑';
+  if((m=n.match(/^lock_(S\d)(a|b|fix|s|z)$/)))return '锁定 '+SHOT[m[1]]+(m[2]==='fix'?' 修片版':m[2]==='s'?'':m[2]==='z'?'（重跑）':' '+m[2]+' 版');
+  return n;
+}
+function sessOf(run){
+  var rn=run.role_names;
+  return run.sessions.map(function(a){return {s:a[0],d:a[1],role:rn[a[2]],kind:a[3],gpu:a[4],name:a[5]}});
+}
+var KIND=['Codex','Fable','代码任务'];
+var KCOL=['var(--codex)','var(--fable)','var(--code)'];
+
+/* ---------- tooltip ---------- */
+var tip=$('#tip');
+function showTip(e){
+  var t=e.target.closest?e.target.closest('[data-t]'):null;
+  if(!t){tip.style.display='none';return}
+  tip.textContent=t.getAttribute('data-t');
+  tip.style.display='block';
+  var w=tip.offsetWidth,h=tip.offsetHeight,x=e.clientX+14,y=e.clientY+16;
+  if(x+w>window.innerWidth-8)x=e.clientX-w-10;
+  if(y+h>window.innerHeight-8)y=e.clientY-h-12;
+  tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px';
+}
+document.addEventListener('mousemove',showTip);
+document.addEventListener('mouseleave',function(){tip.style.display='none'});
+document.addEventListener('scroll',function(){tip.style.display='none'},{passive:true});
+
+/* ---------- the board ---------- */
+var LANES=[
+ {n:'立项',test:function(r){return r==='lead'||r==='showrunner'}},
+ {n:'单个会话',test:function(r){return r==='solo'}},
+ {n:'搭建',test:function(r){return r==='builder'||r==='lighting'||r==='sound'||r==='integrator'}},
+ {n:'第二轮',test:function(r){return r==='round 2'}},
+ {n:'镜头',test:function(r){return r==='shot'}},
+ {n:'修片',test:function(r){return r==='fix'}},
+ {n:'代码任务',test:function(r){return r==='code task'}},
+ {n:'评审',judge:1,test:function(r){return r.indexOf('judge')===0||r==='reviewer'}}
+];
+function packRows(list,gap){
+  var ends=[];
+  list.forEach(function(s){
+    var r=-1;
+    for(var i=0;i<ends.length;i++){if(ends[i]<=s.s-gap){r=i;break}}
+    if(r<0){r=ends.length;ends.push(0)}
+    ends[r]=s.s+s.d;s.row=r;
+  });
+  return ends.length;
+}
+function drawBoard(run,film){
+  var W=1120,L=112,R=16,XMAX=225,sx=(W-L-R)/XMAX;
+  function X(m){return L+m*sx}
+  var S=sessOf(run),o='',y=6,i;
+  var stages=run.stages.slice();
+  // film-level strip
+  if(film){
+    o+='<text x="8" y="'+(y+13)+'" class="k">整部片</text>';
+    film.stages.forEach(function(st){
+      var x0=X(st[1]),w=Math.max(2,st[2]*sx-2);
+      o+='<rect x="'+x0+'" y="'+y+'" width="'+w+'" height="18" rx="3" style="fill:var(--sunk)" data-t="'+esc(STG[st[0]]+'\n'+f1(st[2])+' 分钟')+'"/>';
+      if(w>90)o+='<text x="'+(x0+6)+'" y="'+(y+13)+'">'+STG[st[0]]+' '+f1(st[2])+'</text>';
+      else if(w>30)o+='<text x="'+(x0+5)+'" y="'+(y+13)+'" class="n">'+f1(st[2])+'</text>';
+    });
+    y+=26;
+  }
+  // stage header
+  var top=y;
+  o+='<text x="8" y="'+(y+15)+'" class="k">'+(film?'这一场':'阶段')+'</text>';
+  stages.forEach(function(st){
+    var x0=X(st[1]),w=Math.max(2,st[2]*sx-2),nm=STG[st[0]]||st[0];
+    o+='<rect x="'+x0+'" y="'+y+'" width="'+w+'" height="22" rx="3" style="fill:var(--sunk)" data-t="'+esc(nm+'\n'+f1(st[2])+' 分钟，从第 '+f1(st[1])+' 分钟开始')+'"/>';
+    var label=nm+' '+f1(st[2]);
+    if(w>label.length*10.5)o+='<text x="'+(x0+6)+'" y="'+(y+15)+'" class="k">'+nm+' <tspan class="n" style="fill:var(--ink2);font-weight:400">'+f1(st[2])+'</tspan></text>';
+    else if(w>34)o+='<text x="'+(x0+5)+'" y="'+(y+15)+'" class="n">'+f1(st[2])+'</text>';
+  });
+  y+=30;
+  var lanesTop=y,body='';
+  LANES.forEach(function(ln){
+    var items=S.filter(function(s){return ln.test(s.role)});
+    if(!items.length)return;
+    var rows,pitch,hgt;
+    if(ln.judge){
+      items.sort(function(a,b){return (a.kind-b.kind)||(a.s-b.s)});
+      // stack ticks: same-minute bursts pile up
+      var cols={};
+      items.forEach(function(s){var c=Math.floor(s.s*2);var k=cols[c]||0;s.row=k;cols[c]=k+1});
+      rows=0;for(var c in cols)rows=Math.max(rows,cols[c]);
+      pitch=2;hgt=Math.max(16,rows*pitch);
+    }else{
+      items.sort(function(a,b){return (a.s-b.s)||(a.name<b.name?-1:1)});
+      rows=packRows(items,0.3);pitch=7;hgt=rows*pitch;
+    }
+    y+=7;
+    var nC=items.filter(function(s){return s.kind===0}).length,nF=items.filter(function(s){return s.kind===1}).length;
+    var cnt=items.length;
+    body+='<text x="8" y="'+(y+Math.min(hgt,26)/2+5)+'" class="k">'+ln.n+'</text><text x="'+(L-8)+'" y="'+(y+Math.min(hgt,26)/2+5)+'" text-anchor="end" class="n">'+cnt+'</text>';
+    items.forEach(function(s){
+      var x0=X(s.s),w,yy,hh,t;
+      if(ln.judge){
+        w=Math.max(1.8,s.d*sx);yy=y+hgt-(s.row+1)*pitch;hh=pitch;
+        var c=Math.floor(s.s*2),tot=0,ff=0;
+        items.forEach(function(q){if(Math.floor(q.s*2)===c){tot++;if(q.kind===1)ff++}});
+        t='第 '+f1(c/2)+' 分钟前后：'+tot+' 个评审会话同时发出\nCodex '+(tot-ff)+'，Fable '+ff+'\n这一个：'+(RZ[s.role]||s.role)+'，'+f0(s.d*60)+' 秒';
+        x0=X(c/2);w=Math.max(2.4,0.5*sx-0.6);
+      }else{
+        w=Math.max(2,s.d*sx);yy=y+s.row*pitch;hh=pitch-2;
+        var nm=s.role==='code task'?codeName(s.name):(RZ[s.role]||s.role)+'会话'+(s.role==='round 2'||s.role==='builder'||s.role==='shot'||s.role==='fix'?' '+s.name:'');
+        t=nm+'\n'+KIND[s.kind]+(s.kind<2?(s.gpu?'，在会话节点上':'，在 CPU 节点上'):'')+'\n'+f1(s.d)+' 分钟，从第 '+f1(s.s)+' 分钟开始';
+      }
+      body+='<rect x="'+x0.toFixed(1)+'" y="'+yy+'" width="'+w.toFixed(1)+'" height="'+hh+'" '+(ln.judge?'':'rx="1.5" ')+'style="fill:'+KCOL[s.kind]+'" data-t="'+esc(t)+'"/>';
+    });
+    y+=hgt+7;
+    body+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="grid"/>';
+  });
+  // farm lane
+  var fm=run.farm;
+  if(fm){
+    var mx=Math.max.apply(null,fm.busy),u=1.5,hgt=Math.max(40,mx*u+8);
+    y+=10;
+    body+='<text x="8" y="'+(y+16)+'" class="k">在渲的显卡</text><text x="8" y="'+(y+32)+'">最多 '+mx+' 张</text>';
+    var base=y+hgt;
+    if(fm.first_frame>4){
+      var qx=X(fm.start),qw=fm.first_frame*sx;
+      body+='<rect x="'+qx+'" y="'+(base-12)+'" width="'+qw+'" height="12" fill="url(#hatch)" data-t="'+esc('农场开工了，卡还在渲别的戏\n等了 '+f1(fm.first_frame)+' 分钟才渲到第一帧')+'"/>';
+      if(qw>130)body+='<text x="'+(qx+qw/2)+'" y="'+(base-18)+'" text-anchor="middle">等别的农场 '+f0(fm.first_frame)+' 分钟</text>';
+    }
+    fm.busy.forEach(function(b,i){
+      if(!b)return;
+      var d=fm.done[i]||[0,0,0];
+      body+='<rect x="'+(X(fm.start+i)+0.3).toFixed(1)+'" y="'+(base-b*u)+'" width="'+(sx-0.6).toFixed(1)+'" height="'+(b*u)+'" style="fill:var(--render)" data-t="'+esc('农场开工后第 '+i+' 分钟\n'+b+' 张卡在渲这部片\n这一分钟渲完：远景 '+d[0]+' 帧，中景 '+d[1]+' 帧，近景 '+d[2]+' 帧')+'"/>';
+    });
+    body+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" class="base"/>';
+    y=base+6;
+  }
+  // grid and axis
+  var grid='';
+  for(i=0;i<=XMAX;i+=30){
+    grid+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+lanesTop+'" y2="'+y+'" class="grid"/>';
+    grid+='<text x="'+X(i)+'" y="'+(y+16)+'" text-anchor="middle" class="n">'+i+'</text>';
+  }
+  grid+='<text x="'+(W-R)+'" y="'+(y+32)+'" text-anchor="end">从这部片开始算的分钟</text>';
+  var H=y+38;
+  var end=stages[stages.length-1][1]+stages[stages.length-1][2];
+  return svg(W,H,o+grid+body,'会话排期板：'+run.n_model+' 个模型会话，共 '+f1(end)+' 分钟');
+}
+function boardTable(run){
+  var o='<table><tr><th>阶段</th><th class="r">开始（分钟）</th><th class="r">用时（分钟）</th></tr>';
+  run.stages.forEach(function(st){o+='<tr><td>'+(STG[st[0]]||st[0])+'</td><td class="r">'+f1(st[1])+'</td><td class="r">'+f1(st[2])+'</td></tr>'});
+  o+='</table><table style="margin-top:14px"><tr><th>角色</th><th>谁做</th><th class="r">会话数</th><th class="r">会话分钟</th></tr>';
+  run.roles.forEach(function(r){o+='<tr><td>'+(RZ[r[0]]||r[0])+'</td><td>'+KIND[r[1]]+'</td><td class="r">'+r[2]+'</td><td class="r">'+f1(r[3])+'</td></tr>'});
+  return o+'</table>';
+}
+function farmSplit(run){var f=run.farm;return f?{wait:f.first_frame,render:f.wall-f.first_frame}:null}
+function decisions(run){
+  if(!run.look)return '<p>这一组没有分工，也没有投票：一个会话独自交出三个镜头，流程只做锁定检查、渲染和成片。</p>';
+  var o='<ul class="facts">';
+  var lv=run.look.votes,w=run.look.winner;
+  o+='<li><span>灯光</span><span>'+(w==='L1'?'写实的一套':'加强的一套')+'，<b>'+lv[w]+' : '+lv[w==='L1'?'L2':'L1']+'</b></span></li>';
+  if(run.hero){var hv=run.hero.votes.more_real,hw=run.hero.winner;
+    o+='<li><span>主角物件</span><span>'+(HEROZ[run.hero.package]||run.hero.package)+'：'+hw+' 版（'+(run.hero.models[hw]==='claude'?'Fable':'Codex')+' 做的），更真 <b>'+hv[hw]+' : '+hv[hw==='a'?'b':'a']+'</b></span></li>'}
+  ['S1','S2','S3'].forEach(function(k){
+    var s=run.shots[k],v=s.votes.better_frame_frames||{},p=s.pick,q=p.slice(0,2)+(p.slice(2)==='a'?'b':'a');
+    var fx=s.fix==='accepted'?'修片采纳 <b>'+s.fix_votes.after+' : '+s.fix_votes.before+'</b>':s.fix.indexOf('not better')===0?'修片没有更好 <b>'+s.fix_votes.after+' : '+s.fix_votes.before+'</b>，用修片前的':'修片被规则挡下，用修片前的';
+    o+='<li><span>'+SHOT[k]+'</span><span>'+p.slice(2)+' 版，整帧的画面票 <b>'+(v[p]||0)+' : '+(v[q]||0)+'</b>；'+fx+'</span></li>';
+  });
+  return o+'</ul>';
+}
+function facts(key,run,all){
+  var o='<ul class="facts">',f=run.farm,sp=farmSplit(run);
+  var toFarm=f?f.start-run.offset:0;
+  var endS=run.stages[run.stages.length-1],tot=endS[1]+endS[2]-run.offset;
+  o+='<li><span>模型会话</span><span><b>'+run.n_model+'</b> 个（Codex '+run.n_codex+'，Fable '+run.n_fable+'）</span></li>';
+  o+='<li><span>会话分钟</span><span><b>'+int(run.session_min)+'</b>，同时在线最多 <b>'+run.peak+'</b> 个</span></li>';
+  if(f){
+    o+='<li><span>到农场开工</span><span><b>'+f1(toFarm)+'</b> 分钟</span></li>';
+    o+='<li><span>农场</span><span>等 <b>'+f1(sp.wait)+'</b> + 渲 <b>'+f1(sp.render)+'</b> 分钟；最多 '+Math.max.apply(null,f.busy)+' 张卡，'+f1(f.gpu_h)+' GPU 小时</span></li>';
+    o+='<li><span>每帧</span><span>远 <b>'+f0(f.per_shot_s[0])+'</b>，中 <b>'+f0(f.per_shot_s[1])+'</b>，近 <b>'+f0(f.per_shot_s[2])+'</b> 秒</span></li>';
+  }
+  o+='<li><span>'+(all?'这一场合计':'合计')+'</span><span><b>'+f1(tot)+'</b> 分钟'+(all?'；整部片 <b>'+f1(all)+'</b> 分钟':'')+'</span></li>';
+  if(run.set&&run.set.objects)o+='<li><span>布景</span><span>'+int(run.set.objects)+' 个物体，'+(run.set.triangles/1e6).toFixed(2)+' 百万三角面，'+int(run.set.animated)+' 个带动画</span></li>';
+  o+='<li><span>调度换任</span><span>'+run.terms+' 任</span></li>';
+  return o+'</ul>';
+}
+var cur='02',curScene=1;
+function showFilm(key){
+  cur=key;
+  var runs=D.films[key],m=FM[key],film=null,run=runs[0];
+  if(key==='01'){film=runs[0];run=runs[curScene]}
+  document.querySelectorAll('#tabs .tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.k===key?'true':'false')});
+  var sp=$('#scenepick');
+  if(key==='01'){
+    sp.innerHTML='<div class="seg" role="group" aria-label="看哪一场"><button type="button" data-s="1" aria-pressed="'+(curScene===1)+'">第一场：街角的云吞摊</button><button type="button" data-s="2" aria-pressed="'+(curScene===2)+'">第二场：后面的厨房</button></div>';
+  }else sp.innerHTML='';
+  $('#board-t').textContent=key+' '+m.t+(key==='01'?(curScene===1?'，第一场':'，第二场'):'')+'：'+run.n_model+' 个模型会话的排期板';
+  $('#board').innerHTML=drawBoard(run,film);
+  $('#board-tv').innerHTML=boardTable(run);
+  var filmTot=film?film.stages[film.stages.length-1][1]+film.stages[film.stages.length-1][2]:0;
+  $('#under').innerHTML='<div><video controls preload="none" playsinline poster="'+OV+m.poster+'" src="'+OV+m.clip+'"></video><p style="margin-top:8px"><small>这里是 720p 的压缩版，成片是 3840 × 2160。</small></p></div>'+
+    '<div><h4>交给流程的话</h4><p>'+esc(m.line)+'</p><h4 style="margin-top:14px">怎么做的</h4><p>'+m.how+'。制作会话的推理强度：'+m.eff+'；评审一直是 medium。</p>'+(film?'<p>总设定 '+f1(film.stages[0][2])+' 分钟，两场戏同时做 '+f1(film.stages[1][2])+' 分钟，剪辑 '+f1(film.stages[2][2])+' 分钟。剪接点由 3 位评审看：3 位都认为是同一部片。</p>':'')+'</div>'+
+    '<div><h4>这'+(film?'一场':'部片')+'的数字</h4>'+facts(key,run,filmTot)+'<h4 style="margin-top:16px">流程替它做的取舍</h4>'+decisions(run)+'</div>';
+}
+(function(){
+  var o='';
+  ORDER.forEach(function(k){var m=FM[k];
+    o+='<button class="tab" role="tab" type="button" data-k="'+k+'" aria-selected="false"><img loading="lazy" alt="" src="'+OV+m.poster+'"><span><b><span class="num">'+k+'</span>'+m.t+'</b><small>'+m.s+'</small></span></button>'});
+  var tabs=$('#tabs');tabs.innerHTML=o;
+  tabs.addEventListener('click',function(e){var b=e.target.closest('.tab');if(b)showFilm(b.dataset.k)});
+  $('#scenepick').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curScene=+b.dataset.s;showFilm('01')}});
+  var hk=(location.hash.match(/f=(\d\d)/)||[])[1];
+  var hs=(location.hash.match(/s=(\d)/)||[])[1];if(hs)curScene=+hs;
+  showFilm(FM[hk]?hk:'02');
+})();
+
+/* ---------- pipeline dots ---------- */
+(function(){
+  var run=RUNS['show_watchmaker'],S=sessOf(run);
+  function pick(fn){return S.filter(fn)}
+  function isJ(pre){return function(s){return s.role==='judge: '+pre}}
+  var steps=[
+   {n:'立项',t:'17 分钟以内',it:pick(function(s){return s.role==='lead'||s.name==='previs_lead'}),out:'方块布景和三个机位；最多 14 个区域包的边界和清单；每个镜头的合同；谁是主角物件。',g:'规划不合格，自动换第二个主创。'},
+   {n:'搭建',t:'搭建 28 分钟，灯光 34，声音 20，整合 8',it:pick(function(s){return /^(builder|lighting|sound|integrator)$/.test(s.role)}),out:'每个包一个模块；两套灯光；环境声；整合会话把模块装到一起、修接缝。',g:'清单是下限。'},
+   {n:'定调',t:'约 3 分钟',it:pick(function(s){return /^set_L/.test(s.name)||s.role==='judge: lighting'}),out:'两套灯光各装一遍景，每个机位渲一张 4K 图。',g:'9 位评审盲选一套灯光；量出每个包在画面里看得见多少。'},
+   {n:'第二轮和镜头',t:'第二轮 16 分钟，镜头 22 分钟，同时进行',it:pick(function(s){return /^(round 2|reviewer|shot|judge: hero)$/.test(s.role)||/^r2set/.test(s.name)}),out:'看得见的每个包再做一轮；审片意见；每镜两版；主角物件两版。',g:'部件数掉到八成以下不采纳；主角物件盲评“哪个更真”。'},
+   {n:'锁定和评审',t:'16 分钟以内',it:pick(function(s){return /^lock_S\d[ab]$/.test(s.name)||/^judge: (checklist|shot pair|motion)$/.test(s.role)}),out:'独占一张卡：存档、计时定采样、渲样张、查合同。',g:'每镜两版盲评，先比密度，再比画面。'},
+   {n:'修片',t:'10 分钟',it:pick(function(s){return s.role==='fix'||/^lock_S\dfix$/.test(s.name)||s.role==='judge: fix'}),out:'每镜一个修片会话照评审的意见改一轮，重新锁定。',g:'部件不少于九成，而且票数更多，才采纳。'},
+   {n:'农场',t:'看帧数和手上的卡',frames:run.farm.frames,out:'360 帧 4K，路径追踪，两帧一块，谁空谁领。',g:'每个进程的第一帧先查；每帧渲完先查画面再入库。'},
+   {n:'成片',t:'不到 1 分钟',code:1,out:'4K 和 1080p 两个文件，加上环境声。',g:'代码做，不用会话。'}
+  ];
+  var o='';
+  steps.forEach(function(st){
+    var dots='',cnt='';
+    if(st.frames){for(var i=0;i<st.frames;i++)dots+='<u></u>';cnt=st.frames+' 帧';
+      o+='<li><h4>'+st.n+'</h4><span class="t">'+st.t+'</span><div class="dots fr" aria-hidden="true">'+dots+'</div><p class="cnt">'+cnt+'</p><p>'+st.out+'</p><p class="g">'+st.g+'</p></li>';return}
+    if(st.code){o+='<li><h4>'+st.n+'</h4><span class="t">'+st.t+'</span><div class="dots" aria-hidden="true"><u class="c"></u></div><p class="cnt">1 个代码任务</p><p>'+st.out+'</p><p class="g">'+st.g+'</p></li>';return}
+    var it=st.it.slice().sort(function(a,b){return a.kind===2?1:b.kind===2?-1:a.kind-b.kind});
+    var n=[0,0,0];
+    it.forEach(function(s){n[s.kind]++;dots+='<u'+(s.kind===1?' class="f"':s.kind===2?' class="c"':'')+'></u>'});
+    var parts=[];if(n[0])parts.push('Codex '+n[0]);if(n[1])parts.push('Fable '+n[1]);if(n[2])parts.push('代码任务 '+n[2]);
+    o+='<li><h4>'+st.n+'</h4><span class="t">'+st.t+'</span><div class="dots" aria-hidden="true">'+dots+'</div><p class="cnt">'+parts.join('，')+'</p><p>'+st.out+'</p><p class="g">'+st.g+'</p></li>';
+  });
+  $('#steps').innerHTML=o;
+})();
+
+/* ---------- time bars ---------- */
+(function(){
+  var rows=SCN.concat([SOLO]);
+  var seg=[['1-lead','立项','var(--b1)'],['2-build','搭建','var(--b2)'],['3-look','定调','var(--b3)'],['4-shots','第二轮、镜头、锁定','var(--b4)'],['5-fix','修片','var(--b5)'],['1-solo','一个会话做三个镜头','var(--b3)']];
+  var W=1120,L=176,R=150,XMAX=220,sx=(W-L-R)/XMAX,rh=30,o='',y=20,i;
+  function X(m){return L+m*sx}
+  for(i=0;i<=XMAX;i+=30){o+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+(y-4)+'" y2="'+(y+rows.length*rh)+'" class="grid"/><text x="'+X(i)+'" y="12" text-anchor="middle" class="n">'+i+'</text>'}
+  o+='<text x="'+(W-R+14)+'" y="12">到开渲</text><text x="'+(W-4)+'" y="12" text-anchor="end" class="k">合计</text>';
+  rows.forEach(function(rw){
+    var run=RUNS[rw[0]],x=0,f=run.farm,off=run.offset;
+    o+='<text x="8" y="'+(y+18)+'" class="k">'+rw[1]+'</text>';
+    run.stages.forEach(function(st){
+      var sg=null;seg.forEach(function(s){if(s[0]===st[0])sg=s});
+      if(!sg)return;
+      var x0=X(st[1]-off),w=Math.max(1,st[2]*sx-2);
+      o+='<rect x="'+x0.toFixed(1)+'" y="'+(y+4)+'" width="'+w.toFixed(1)+'" height="18" rx="3" style="fill:'+sg[2]+'" data-t="'+esc(rw[1]+'\n'+sg[1]+'：'+f1(st[2])+' 分钟')+'"/>';
+    });
+    var fs=f.start-off,wt=f.first_frame,rd=f.wall-f.first_frame;
+    o+='<rect x="'+X(fs).toFixed(1)+'" y="'+(y+4)+'" width="'+Math.max(1,wt*sx-2).toFixed(1)+'" height="18" rx="3" fill="url(#hatch)" data-t="'+esc(rw[1]+'\n农场开工到第一帧开渲：'+f1(wt)+' 分钟')+'"/>';
+    o+='<rect x="'+X(fs+wt).toFixed(1)+'" y="'+(y+4)+'" width="'+Math.max(1,rd*sx-2).toFixed(1)+'" height="18" rx="3" style="fill:var(--render)" data-t="'+esc(rw[1]+'\n在渲：'+f1(rd)+' 分钟，最多 '+Math.max.apply(null,f.busy)+' 张卡，'+f1(f.gpu_h)+' GPU 小时')+'"/>';
+    var last=run.stages[run.stages.length-1],tot=last[1]+last[2]-off;
+    o+='<text x="'+(W-R+14)+'" y="'+(y+18)+'" class="n">'+f1(fs)+'</text><text x="'+(W-4)+'" y="'+(y+18)+'" text-anchor="end" class="n k">'+f1(tot)+'</text>';
+    y+=rh;
+  });
+  $('#timebars').innerHTML=svg(W,y+6,o,'七条流水线的时间分段');
+  var lg='';
+  seg.slice(0,5).forEach(function(s){lg+='<li><span class="sw" style="background:'+s[2]+'"></span>'+s[1]+'</li>'});
+  lg+='<li><span class="sw hatch"></span>等别的农场</li><li><span class="sw" style="background:var(--render)"></span>在渲</li>';
+  $('#tb-legend').innerHTML=lg;
+})();
+
+/* ---------- old films ---------- */
+(function(){
+  var rows=[['香港 1945–2026','4K60，8,160 帧',[218,116,89,84,6]],['《潮线》','4K60，9,000 帧',[292,127,49,0,13]],['MV 复现','4K30，7,295 帧',[0,356,27,304,14]]];
+  var col=['var(--render)','var(--codex)','var(--code)','hatch','var(--sunk)'],nm=['正式渲染','模型推理','等预览、测试、编码','等人','其他'];
+  var o='',mx=701;
+  rows.forEach(function(r){
+    var t=sum(r[2]),b='';
+    r[2].forEach(function(v,i){if(!v)return;
+      var st=col[i]==='hatch'?'background:repeating-linear-gradient(135deg,var(--ink3) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--ink3)':'background:'+col[i];
+      b+='<i style="width:'+(v/mx*100).toFixed(2)+'%;'+st+'" data-t="'+esc(r[0]+'\n'+nm[i]+'：'+Math.floor(v/60)+' 小时 '+(v%60)+' 分')+'"></i>'});
+    o+='<div class="hbar"><span><b>'+r[0]+'</b><br><small>'+r[1]+'</small></span><div class="b">'+b+'</div><span class="v">'+Math.floor(t/60)+':'+('0'+t%60).slice(-2)+'</span></div>';
+  });
+  $('#oldbars').innerHTML=o;
+})();
+
+/* ---------- concurrency minis ---------- */
+(function(){
+  var o='';
+  SCN.forEach(function(rw){
+    var run=RUNS[rw[0]],off=run.offset,end=run.farm.start-off,ev=[];
+    run.sessions.forEach(function(a){if(a[3]>1)return;ev.push([a[0]-off,1]);ev.push([a[0]-off+a[1],-1])});
+    ev.sort(function(a,b){return (a[0]-b[0])||(a[1]-b[1])});
+    var n=Math.ceil(end),mxs=[],cur=0,p=0,m;
+    for(m=0;m<n;m++){var mx=cur;while(p<ev.length&&ev[p][0]<m+1){cur+=ev[p][1];if(cur>mx)mx=cur;p++}mxs.push(mx)}
+    var W=340,H=170,L=26,B=18,T=6,sx=(W-L-6)/140,sy=(H-B-T)/100;
+    var d='M'+L+' '+(H-B),pk=0,pkm=0;
+    mxs.forEach(function(v,i){var yy=H-B-Math.min(100,v)*sy;d+='L'+(L+i*sx).toFixed(1)+' '+yy.toFixed(1)+'L'+(L+(i+1)*sx).toFixed(1)+' '+yy.toFixed(1);if(v>pk){pk=v;pkm=i}});
+    d+='L'+(L+n*sx).toFixed(1)+' '+(H-B)+'Z';
+    var s='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+(H-B-50*sy)+'" y2="'+(H-B-50*sy)+'" class="grid"/><line x1="'+L+'" x2="'+(W-6)+'" y1="'+(H-B-100*sy)+'" y2="'+(H-B-100*sy)+'" class="grid"/>';
+    s+='<path d="'+d+'" style="fill:var(--codex)"/><line x1="'+L+'" x2="'+(W-6)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" class="base"/>';
+    [0,60,120].forEach(function(t){s+='<text x="'+(L+t*sx)+'" y="'+(H-4)+'" text-anchor="middle" class="n">'+t+'</text>'});
+    s+='<text x="'+(L-4)+'" y="'+(H-B-50*sy+4)+'" text-anchor="end" class="n">50</text><text x="'+(L-4)+'" y="'+(H-B-100*sy+4)+'" text-anchor="end" class="n">100</text>';
+    var lx=Math.min(W-40,L+(pkm+0.5)*sx+6);
+    s+='<text x="'+lx+'" y="'+(H-B-Math.min(100,pk)*sy+11)+'" class="k n">'+run.peak+'</text>';
+    s+='<line x1="'+(L+end*sx)+'" x2="'+(L+end*sx)+'" y1="'+T+'" y2="'+(H-B)+'" style="stroke:var(--ink);stroke-width:1.5"/>';
+    o+='<div class="mini" data-t="'+esc(rw[1]+'\n'+int(run.session_min)+' 个会话分钟，'+f1(end)+' 分钟到农场开工\n同时在线最多 '+run.peak+' 个')+'"><b>'+rw[1]+'</b><small>'+int(run.session_min)+' 会话分钟，'+f1(end)+' 分钟开渲</small>'+svg(W,H,s,rw[1]+' 同时在线的会话数')+'</div>';
+  });
+  $('#minis').innerHTML=o;
+})();
+
+/* ---------- one vote, zoomed ---------- */
+(function(){
+  var run=RUNS['show_watchmaker'],S=sessOf(run).filter(function(s){return /^judge: (shot pair|checklist|motion)$/.test(s.role)});
+  S.sort(function(a,b){return a.s-b.s});
+  var t0=S[0].s,endMax=0;
+  S.forEach(function(s){s.a=(s.s-t0)*60;s.b=s.a+s.d*60;if(s.b>endMax)endMax=s.b});
+  var W=560,L=14,R=14,pitch=3,T=4,H=T+S.length*pitch+40,xm=Math.ceil(endMax/10)*10,sx=(W-L-R)/xm,o='',i;
+  for(i=0;i<=xm;i+=10){o+='<line x1="'+(L+i*sx)+'" x2="'+(L+i*sx)+'" y1="'+T+'" y2="'+(T+S.length*pitch+2)+'" class="grid"/><text x="'+(L+i*sx)+'" y="'+(T+S.length*pitch+16)+'" text-anchor="middle" class="n">'+i+'</text>'}
+  S.forEach(function(s,i){
+    o+='<rect x="'+(L+s.a*sx).toFixed(1)+'" y="'+(T+i*pitch)+'" width="'+Math.max(2,(s.b-s.a)*sx).toFixed(1)+'" height="2" style="fill:'+KCOL[s.kind]+'" data-t="'+esc((RZ[s.role]||s.role)+'\n'+KIND[s.kind]+'，'+f0(s.d*60)+' 秒\n第 '+f1(s.a)+' 秒启动')+'"/>';
+  });
+  o+='<text x="'+(W-R)+'" y="'+(H-4)+'" text-anchor="end">从第一个评审启动算起的秒</text>';
+  var nF=S.filter(function(s){return s.kind===1}).length;
+  $('#zoom').innerHTML=svg(W,H,o,'一次投票里每个评审会话的起止');
+  $('#zoom-t').textContent='放大看一次投票：钟表匠选镜头版本，'+S.length+' 个评审会话';
+  $('#zoom-s').textContent='一条是一位评审，按启动的先后排。Codex '+(S.length-nF)+' 位，Fable '+nF+' 位；'+f0(S[S.length-1].a)+' 秒内全部启动，'+f0(endMax)+' 秒全部答完。这一次发生在启动节拍修好之前，所以挤在一起。';
+})();
+
+/* ---------- the night ---------- */
+(function(){
+  var N=D.night,W=1120,L=168,R=16,XMAX=Math.ceil(N.span/30)*30,sx=(W-L-R)/XMAX,BIN=D.bin,o='',y=18,i;
+  function X(m){return L+m*sx}
+  var names={'03':'03 雨后街角（团队）','04':'04 雨后街角（单个会话）','01a':'01 最后一碗 第一场','01b':'01 最后一碗 第二场','02':'02 钟表匠','05':'05 鱼市','06':'06 中继站'};
+  var runs=N.runs.slice().sort(function(a,b){return a.farm_start-b.farm_start});
+  var top=y;
+  o+='<text x="8" y="'+(y-4)+'" class="k">流水线</text>';
+  runs.forEach(function(r){
+    var base=y+26;
+    o+='<text x="8" y="'+(y+20)+'">'+names[r.tag]+'</text>';
+    o+='<rect x="'+X(r.start)+'" y="'+(base-6)+'" width="'+((r.farm_start-r.start)*sx-1)+'" height="6" rx="2" style="fill:var(--codex)" data-t="'+esc(names[r.tag]+'\n会话阶段：'+f1(r.farm_start-r.start)+' 分钟')+'"/>';
+    var firstBusy=-1;
+    r.busy.forEach(function(b,i){if(b>=0.5&&firstBusy<0)firstBusy=i});
+    var waitEnd=firstBusy<0?r.farm_end:Math.max(r.farm_start,firstBusy*BIN);
+    if(waitEnd-r.farm_start>3)o+='<rect x="'+X(r.farm_start)+'" y="'+(base-6)+'" width="'+((waitEnd-r.farm_start)*sx)+'" height="6" fill="url(#hatch)" data-t="'+esc(names[r.tag]+'\n农场开了，卡还在渲别的戏')+'"/>';
+    r.busy.forEach(function(b,i){
+      if(b<0.5)return;
+      var hh=b*0.42;
+      o+='<rect x="'+(X(i*BIN)+0.4).toFixed(1)+'" y="'+(base-hh).toFixed(1)+'" width="'+(BIN*sx-0.8).toFixed(1)+'" height="'+hh.toFixed(1)+'" style="fill:var(--render)" data-t="'+esc(names[r.tag]+'\n第 '+f0(i*BIN)+' 到 '+f0((i+1)*BIN)+' 分钟：平均 '+f0(b)+' 张卡在渲它的帧')+'"/>';
+    });
+    r.terms.slice(1).forEach(function(t){o+='<rect x="'+(X(t)-1)+'" y="'+(base-13)+'" width="2" height="13" style="fill:var(--ink)" data-t="'+esc(names[r.tag]+'\n调度换了一任，从记录接着走')+'"/>'});
+    o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" class="grid"/>';
+    y+=32;
+  });
+  // orders
+  y+=18;
+  o+='<text x="8" y="'+(y-2)+'" class="k">订单</text>';
+  var groups=[['fast','8 卡节点，快的队列'],['long','时限长的队列'],['farm','只渲帧的节点'],['cpu','CPU 节点']];
+  groups.forEach(function(g){
+    var list=N.orders.filter(function(q){return q.cls===g[0]}).map(function(q){return {s:q.asked,d:(q.wait===null?N.span-q.asked:Math.max(q.wait,1.2)),q:q}});
+    list.sort(function(a,b){return a.s-b.s});
+    var rows=packRows(list,4);
+    o+='<text x="8" y="'+(y+12)+'">'+g[1]+'</text>';
+    list.forEach(function(it){
+      var q=it.q,yy=y+it.row*9+3,x0=X(q.asked);
+      if(q.wait===null){
+        o+='<rect x="'+x0+'" y="'+yy+'" width="'+(it.d*sx)+'" height="6" fill="url(#hatch)" data-t="'+esc(q.kind+'\n第 '+f0(q.asked)+' 分钟下单，一直没有开始，不再需要时撤掉')+'"/>';
+      }else{
+        o+='<rect x="'+x0+'" y="'+yy+'" width="'+Math.max(3,q.wait*sx)+'" height="6" rx="2" style="fill:var(--code)" data-t="'+esc(q.kind+'\n第 '+f0(q.asked)+' 分钟下单，等了 '+f1(q.wait)+' 分钟到位')+'"/>';
+        if(q.wait>=20)o+='<text x="'+(x0+q.wait*sx+4)+'" y="'+(yy+7)+'" class="n" style="font-size:11px">'+f0(q.wait)+' 分</text>';
+      }
+    });
+    y+=Math.max(18,rows*9+6);
+  });
+  // heat
+  y+=20;
+  o+='<text x="8" y="'+(y-2)+'" class="k">显卡</text>';
+  var LV=[['var(--h0)','不到 3%'],['var(--h1)','3–15%'],['var(--h2)','15–35%'],['var(--h3)','35–55%'],['var(--h4)','55–75%'],['var(--h5)','75–90%'],['var(--h6)','90% 以上']];
+  function lvl(c){if(c==='.')return -1;var u=parseInt(c,36)/35*100;return u<3?0:u<15?1:u<35?2:u<55?3:u<75?4:u<90?5:6}
+  var rowH=3.6,curNode=0,gy=y;
+  N.heat.forEach(function(g){
+    if(g.node!==curNode){
+      if(curNode)y+=5;
+      curNode=g.node;gy=y;
+      var nd=N.nodes[g.node-1];
+      var kind=(nd.end-nd.start<3)?'到位时已经没有活':nd.sessions>20?'会话为主':'渲帧为主';
+      o+='<text x="8" y="'+(y+(nd.gpus>4?14:11))+'">节点 '+nd.n+'　'+nd.gpus+' 卡</text>';
+      if(nd.gpus>4)o+='<text x="8" y="'+(y+27)+'" class="n" style="font-size:11px">'+kind+'，'+f1(nd.util)+'%</text>';
+      else o+='<text x="'+(L-8)+'" y="'+(y+11)+'" text-anchor="end" class="n" style="font-size:11px">'+f1(nd.util)+'%</text>';
+    }
+    var s=g.s,i=0;
+    while(i<s.length){
+      var lv=lvl(s[i]),j=i;
+      while(j<s.length&&lvl(s[j])===lv)j++;
+      if(lv>=0)o+='<rect x="'+X(i*BIN).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+((j-i)*BIN*sx).toFixed(1)+'" height="'+(rowH-0.6)+'" style="fill:'+LV[lv][0]+'" data-t="'+esc('节点 '+g.node+' 的第 '+(g.gpu+1)+' 张卡\n第 '+f0(i*BIN)+' 到 '+f0(j*BIN)+' 分钟\n利用率 '+LV[lv][1])+'"/>';
+      i=j;
+    }
+    y+=rowH;
+  });
+  y+=8;
+  var grid='';
+  for(i=0;i<=XMAX;i+=30){
+    grid+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+top+'" y2="'+y+'" class="grid"/>';
+    grid+='<text x="'+X(i)+'" y="'+(y+15)+'" text-anchor="middle" class="n">'+(i%60===0?(i/60)+' 小时':'')+'</text>';
+  }
+  $('#night').innerHTML=svg(W,y+22,grid+o,'这一晚的流水线、订单和每张显卡的利用率');
+  var lg='';LV.forEach(function(l){lg+='<span class="sw" style="background:'+l[0]+';border-radius:0" data-t="'+l[1]+'"></span>'});
+  $('#heat-legend').innerHTML=lg+'<span style="margin-left:6px">0 到 100%</span>';
+})();
+
+/* ---------- lease diagram ---------- */
+(function(){
+  var W=560,H=150,L=104,sx=(W-L-16)/120,o='',t;
+  function X(s){return L+s*sx}
+  o+='<text x="8" y="26" class="k">节点 A</text><text x="8" y="42">第 3 任调度</text>';
+  o+='<text x="8" y="92" class="k">节点 B</text><text x="8" y="108">第 4 任调度</text>';
+  for(t=0;t<=35;t+=5)o+='<rect x="'+(X(t)-1.5)+'" y="16" width="3" height="24" style="fill:var(--codex)"/>';
+  o+='<line x1="'+X(0)+'" x2="'+X(37)+'" y1="40" y2="40" class="base"/>';
+  o+='<text x="'+(X(38)+6)+'" y="26" class="k">节点到时限</text><text x="'+(X(38)+6)+'" y="42">最后一次心跳在第 35 秒</text>';
+  o+='<rect x="'+X(35)+'" y="54" width="'+(45*sx)+'" height="10" fill="url(#hatch)"/><text x="'+(X(80)+8)+'" y="63">45 秒没有心跳</text>';
+  for(t=80;t<=120;t+=5)o+='<rect x="'+(X(t)-1.5)+'" y="82" width="3" height="24" style="fill:var(--codex)"/>';
+  o+='<line x1="'+X(80)+'" x2="'+X(120)+'" y1="106" y2="106" class="base"/>';
+  o+='<text x="'+(X(80)-8)+'" y="92" text-anchor="end">建下一个任期文件</text><text x="'+(X(80)-8)+'" y="108" text-anchor="end">读任务记录，从头重放</text>';
+  [0,30,60,90,120].forEach(function(t){o+='<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="middle" class="n">'+t+' 秒</text>'});
+  $('#lease').innerHTML=svg(W,H,o,'调度换任的示意图');
+})();
+
+/* ---------- packages and round 2 ---------- */
+function drawPk(key){
+  var run=RUNS[key],P=run.packages,W=560,L=74,R=132,rh=17,o='',mx=0;
+  P.forEach(function(p){mx=Math.max(mx,p.built||0,p.asked||0)});
+  var sx=(W-L-R)/mx,y=4;
+  P.forEach(function(p){
+    var hero=run.hero&&run.hero.package===p.id;
+    o+='<text x="8" y="'+(y+12)+'"'+(hero?' class="k"':'')+'>'+esc(p.id)+'</text>';
+    o+='<rect x="'+L+'" y="'+(y+2)+'" width="'+Math.max(1,(p.built||0)*sx)+'" height="11" rx="2" style="fill:var(--codex)" data-t="'+esc(p.id+'：'+(p.title||'')+'\n清单 '+int(p.asked||0)+' 件，会话报告做了 '+int(p.built||0)+' 件\n装进场景：'+int(p.objects||0)+' 个物体，'+int(p.tris||0)+' 个三角面')+'"/>';
+    o+='<rect x="'+(L+(p.asked||0)*sx-1.5)+'" y="'+(y-1)+'" width="3" height="17" style="fill:var(--ink)"/>';
+    o+='<text x="'+(W-R+8)+'" y="'+(y+12)+'" class="n">'+int(p.built||0)+' 件</text><text x="'+(W-4)+'" y="'+(y+12)+'" text-anchor="end" class="n">'+((p.tris||0)/1e3).toFixed(0)+' 千面</text>';
+    y+=rh;
+  });
+  $('#pk').innerHTML=svg(W,y+2,o,'每个区域包要求的件数和做出来的件数');
+  var a=0,b=0;P.forEach(function(p){a+=p.asked||0;b+=p.built||0});
+  $('#pk-t').textContent=P.length+' 个区域包：清单上共 '+int(a)+' 件，交上来 '+int(b)+' 件（'+(b/a).toFixed(1)+' 倍）';
+  // round 2
+  var mx2=0,rows=[];
+  P.forEach(function(p){var v=p.r2||{},ks=Object.keys(v);if(!ks.length)return;rows.push(p);ks.forEach(function(k){mx2=Math.max(mx2,v[k][0]||0,v[k][1]||0)})});
+  var L2=74,R2=96,sx2=(W-L2-R2)/mx2,y2=6,o2='',up=0,tot=0;
+  rows.forEach(function(p){
+    var v=p.r2,ks=Object.keys(v),before=v[ks[0]][0]||0,cy=y2+8;
+    var hero=run.hero&&run.hero.package===p.id,best=0;
+    o2+='<text x="8" y="'+(cy+4)+'"'+(hero?' class="k"':'')+'>'+esc(p.id)+'</text>';
+    ks.forEach(function(k){best=Math.max(best,v[k][1]||0)});
+    o2+='<line x1="'+(L2+before*sx2)+'" x2="'+(L2+best*sx2)+'" y1="'+cy+'" y2="'+cy+'" style="stroke:var(--axis);stroke-width:2"/>';
+    o2+='<circle cx="'+(L2+before*sx2)+'" cy="'+cy+'" r="4" style="fill:var(--sheet);stroke:var(--ink2);stroke-width:1.5" data-t="'+esc(p.id+'\n第二轮之前：'+int(before)+' 个看得见的部件')+'"/>';
+    ks.forEach(function(k){
+      var after=v[k][1]||0,cl=v[k][3]==='claude'?'var(--fable)':'var(--codex)';
+      o2+='<circle cx="'+(L2+after*sx2)+'" cy="'+cy+'" r="4.5" style="fill:'+cl+';stroke:var(--sheet);stroke-width:1.5" data-t="'+esc(p.id+(ks.length>1?' '+k+' 版':'')+'\n第二轮之后：'+int(after)+' 个（之前 '+int(before)+'）'+(v[k][2]?'':'\n没有采纳'))+'"/>';
+    });
+    o2+='<text x="'+(W-4)+'" y="'+(cy+4)+'" text-anchor="end" class="n">'+int(before)+' → '+int(best)+'</text>';
+    tot++;if(best>before)up++;
+    y2+=rh;
+  });
+  $('#r2').innerHTML=svg(W,y2+4,o2,'第二轮前后每个包看得见的部件数');
+  $('#r2-t').textContent='第二轮前后，每个包看得见的部件：'+tot+' 个包里 '+up+' 个变多了';
+}
+(function(){
+  var sel=$('#scn'),o='';
+  SCN.forEach(function(r){o+='<option value="'+r[0]+'"'+(r[0]==='show_watchmaker'?' selected':'')+'>'+r[1]+'</option>'});
+  sel.innerHTML=o;sel.addEventListener('change',function(){drawPk(sel.value)});
+  drawPk('show_watchmaker');
+})();
+
+/* ---------- votes ---------- */
+function vb(a,b,tie,winA){
+  var t=a+b+(tie||0)||1;
+  return '<div class="vb"><i class="'+(winA?'w':'')+'" style="width:'+(a/t*100)+'%"></i>'+(tie?'<i class="t" style="width:'+(tie/t*100)+'%"></i>':'')+'<i class="'+(winA?'':'w')+'" style="width:'+(b/t*100)+'%"></i></div>';
+}
+(function(){
+  // hero
+  var o='<div class="vrow" style="border:0;padding:0 0 2px"><span></span><span style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2)"><span>a 版</span><span>b 版</span></span><span></span></div>';
+  SCN.forEach(function(rw){
+    var h=RUNS[rw[0]].hero,v=h.votes.more_real,w=h.winner;
+    var who=function(k){return h.models[k]==='claude'?'Fable':'Codex'};
+    o+='<div class="vrow"><span class="l"><b>'+rw[1]+'</b><small>'+(HEROZ[h.package]||h.package)+'</small></span>'+vb(v.a,v.b,v.tie,w==='a')+'<span class="v">'+v.a+' : '+v.b+'</span><span class="l" style="grid-column:1/-1"><small>a 版 '+who('a')+'，b 版 '+who('b')+'；入选 '+w+' 版（'+who(w)+' 做的）</small></span></div>';
+  });
+  $('#hero').innerHTML=o;
+  var crops=[['crop_wm_s3.jpg','钟表匠：表芯'],['crop_fm_s3.jpg','鱼市：冰上的鱼'],['crop_rl_s3.jpg','中继站：机柜'],['crop_film_s1_s3.jpg','最后一碗 第一场'],['crop_film_s2_s3.jpg','最后一碗 第二场'],['crop_team_s3.jpg','雨后街角（团队）']];
+  o='';crops.forEach(function(c){o+='<figure><a href="'+OV+'img/'+c[0]+'"><img loading="lazy" src="'+OV+'img/'+c[0]+'" alt="'+c[1]+'的近景局部" width="560" height="560"></a><figcaption>'+c[1]+'</figcaption></figure>'});
+  $('#crops').innerHTML=o;
+  // shots ledger
+  o='<tr><th>哪一场</th><th>镜头</th><th>入选</th><th>东西更多</th><th>细节更细</th><th>画面（整帧）</th></tr>';
+  SCN.forEach(function(rw){
+    ['S1','S2','S3'].forEach(function(k,i){
+      var s=RUNS[rw[0]].shots[k],v=s.votes,a=k+'a',b=k+'b',wa=s.pick===a;
+      function cell(q){var x=v[q]||{};return '<td>'+vb(x[a]||0,x[b]||0,x.tie||0,wa)+'<span class="num">'+(x[a]||0)+' : '+(x[b]||0)+'</span></td>'}
+      o+='<tr'+(i===0?' class="first"':'')+'>'+(i===0?'<td class="g" rowspan="3">'+rw[1]+'</td>':'')+'<td>'+SHOT[k]+'</td><td><span class="pill on">'+(wa?'a':'b')+' 版</span></td>'+cell('more_things')+cell('finer_detail')+cell('better_frame_frames')+'</tr>';
+    });
+  });
+  $('#shots').innerHTML=o;
+  // look
+  o='';
+  SCN.forEach(function(rw){
+    var l=RUNS[rw[0]].look,v=l.votes,w=l.winner;
+    o+='<div class="vrow"><span class="l"><b>'+rw[1]+'</b><small>选了'+(w==='L1'?'写实':'加强')+'的一套</small></span>'+vb(v.L1,v.L2,v.tie,w==='L1')+'<span class="v">'+v.L1+' : '+v.L2+'</span></div>';
+  });
+  $('#look').innerHTML='<div class="vrow" style="border:0;padding:0 0 2px"><span></span><span style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2)"><span>写实</span><span>加强</span></span><span></span></div>'+o;
+  var rl=[['压暗天光，提曝光',29,12,1],['压得更暗',32,8,2],['只加镜头与胶片层',10,25,7]];
+  o='<div class="vrow" style="border:0;padding:0 0 2px"><span></span><span style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2)"><span>选改过的</span><span>选原样</span></span><span></span></div>';
+  rl.forEach(function(r){o+='<div class="vrow"><span class="l"><b>'+r[0]+'</b></span>'+vb(r[1],r[2],r[3],r[1]>r[2])+'<span class="v">'+r[1]+' : '+r[2]+'</span></div>'});
+  $('#relook').innerHTML=o;
+  // fix grid
+  o='<span class="h"></span><span class="h">远景</span><span class="h">中景</span><span class="h">近景</span>';
+  SCN.forEach(function(rw){
+    o+='<span><b>'+rw[1]+'</b></span>';
+    ['S1','S2','S3'].forEach(function(k){
+      var s=RUNS[rw[0]].shots[k],fv=s.fix_votes;
+      if(s.fix==='accepted')o+='<span class="c ok"><b>'+fv.after+' : '+fv.before+'</b>采纳</span>';
+      else if(fv)o+='<span class="c"><b>'+fv.after+' : '+fv.before+'</b>没有更好</span>';
+      else o+='<span class="c rule"><b>没有投票</b>'+(s.fix.indexOf('time_ok')>0?'每帧时间超出上限':'看得见的部件变少')+'</span>';
+    });
+  });
+  $('#fix').innerHTML=o;
+  // result
+  var res=[['细节更细',163,5],['更像照片',153,15],['东西更多',132,36],['更好的画面',99,69]];
+  o='<div class="vrow" style="border:0;padding:0 0 2px"><span></span><span style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2)"><span>选团队</span><span>选单个会话</span></span><span></span></div>';
+  res.forEach(function(r){o+='<div class="vrow"><span class="l"><b>'+r[0]+'</b></span>'+vb(r[1],r[2],0,true)+'<span class="v">'+r[1]+' : '+r[2]+'</span></div>'});
+  $('#result').innerHTML=o;
+})();
+
+/* ---------- seconds per frame ---------- */
+(function(){
+  var rows=SCN.concat([SOLO]),W=560,L=150,R=20,XMAX=250,sx=(W-L-R)/XMAX,rh=32,o='',y=6,i;
+  function X(v){return L+v*sx}
+  for(i=0;i<=XMAX;i+=50)o+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+y+'" y2="'+(y+rows.length*rh)+'" class="grid"/><text x="'+X(i)+'" y="'+(y+rows.length*rh+15)+'" text-anchor="middle" class="n">'+i+'</text>';
+  rows.forEach(function(rw){
+    var ps=RUNS[rw[0]].farm.per_shot_s,cy=y+rh/2;
+    o+='<text x="8" y="'+(cy+4)+'">'+rw[1]+'</text><line x1="'+X(ps[0])+'" x2="'+X(ps[2])+'" y1="'+cy+'" y2="'+cy+'" style="stroke:var(--axis);stroke-width:2"/>';
+    var close=Math.abs(ps[1]-ps[0])<24;
+    ['远','中','近'].forEach(function(nm,i){
+      var cy0=cy;cy=cy0+(close?(i===0?-5:i===1?5:0):0);
+      o+='<circle cx="'+X(ps[i])+'" cy="'+cy+'" r="9" style="fill:var(--render);stroke:var(--sheet);stroke-width:2" data-t="'+esc(rw[1]+'\n'+nm+'景：平均每帧 '+f1(ps[i])+' 秒')+'"/><text x="'+X(ps[i])+'" y="'+(cy+4)+'" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700;pointer-events:none">'+nm+'</text>';
+      cy=cy0;
+    });
+    y+=rh;
+  });
+  $('#perframe').innerHTML=svg(W,y+22,o,'每场戏三个镜头平均每帧的渲染秒数');
+})();
+
+/* ---------- the account ---------- */
+(function(){
+  var photo={'01':'36 次里 0 次','02':'30 次里 0 次','03':'18 次里 1 次','04':'18 次里 0 次','05':'30 次里 0 次','06':'30 次里 0 次'};
+  var o='<tr><th>片子</th><th>怎么做的</th><th class="r">到农场开工</th><th class="r">农场：等 + 渲</th><th class="r">合计</th><th class="r">模型会话</th><th class="r">同时最多</th><th class="r">渲染 GPU 小时</th><th class="r">看得见的部件<br>远 / 中 / 近</th><th>单张盲看判“照片”</th></tr>';
+  ORDER.forEach(function(k){
+    var m=FM[k],runs=D.films[k],sc=k==='01'?runs.slice(1):runs;
+    var tf=[],fm=[],ns=0,nc=0,nf=0,pk=[],gh=0,set=[];
+    sc.forEach(function(r){var f=r.farm;tf.push(f1(f.start-r.offset));fm.push(f1(f.first_frame)+' + '+f1(f.wall-f.first_frame));ns+=r.n_model;nc+=r.n_codex;nf+=r.n_fable;pk.push(r.peak);gh+=f.gpu_h;set.push(['S1','S2','S3'].map(function(q){return int(r.shots[q].pieces)}).join(' / '))});
+    if(k==='01'){ns+=runs[0].n_model;nc+=runs[0].n_codex;nf+=runs[0].n_fable}
+    var last=runs[0].stages[runs[0].stages.length-1],tot=last[1]+last[2];
+    o+='<tr><td class="k"><span class="num" style="color:var(--ink2);margin-right:6px">'+k+'</span>'+m.t+'<br><small style="font-weight:400">'+m.s+'</small></td><td>'+m.how+'<br><small>推理强度：'+m.eff+'</small></td><td class="r">'+tf.join('<br>')+'</td><td class="r">'+fm.join('<br>')+'</td><td class="r"><b>'+f1(tot)+'</b></td><td class="r">'+ns+'<br><small>'+nc+' + '+nf+'</small></td><td class="r">'+pk.join('<br>')+'</td><td class="r">'+f1(gh)+'</td><td class="r">'+set.join('<br>')+'</td><td>'+photo[k]+'</td></tr>';
+  });
+  $('#acct').innerHTML=o;
+})();
+})();
+</script>
+</body>
+</html>
