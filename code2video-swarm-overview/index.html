@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜头群：从一句话到 4K 成片的全记录</title>
+<meta name="description" content="用一群 agent 和很多张 H100 把一句场景描述做成 4K 成片：现在的流程怎么跑、机器怎么订、出了错怎么接上，画面上量到了什么，以及一路做过的实验。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#f0f0f0; --surface:#ffffff; --sunk:#f5f5f5; --ink:#191919; --ink2:#5d5d5d;
+  --line:#d8d8d8; --grid:#e7e7e7; --axis:#bdbdbd; --link:#1c5cab;
+  --c-render:#257de0; --c-agent:#f47230; --c-node:#00b894; --c-human:#f2a600; --c-review:#ee7fac; --c-other:#a6a6a6;
+  --tint:24%;
+  --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","PingFang SC","Noto Sans SC","Microsoft YaHei",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+    --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+    --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+    --tint:36%;
+    --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  }
+}
+:root[data-theme=dark]{
+  --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+  --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+  --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+  --tint:36%;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--link);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:64px 0 0}
+h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:.06em;margin:0;font-weight:800}
+.ruler{height:16px;margin:22px 0 0;
+  background:
+    repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 80px) left bottom/100% 16px no-repeat,
+    repeating-linear-gradient(90deg,var(--axis) 0 1px,transparent 1px 16px) left bottom/100% 8px no-repeat}
+.sub{font-size:clamp(19px,2.6vw,26px);line-height:1.4;font-weight:600;margin:22px 0 0;max-width:34em}
+.lead{max-width:41em;margin:14px 0 0}
+.meta{color:var(--ink2);font-size:14.5px;margin:14px 0 0;max-width:52em}
+section{margin:64px 0}
+h2{font-size:27px;line-height:1.3;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;line-height:1.4;margin:32px 0 6px;font-weight:700}
+p{margin:8px 0}
+.say{max-width:42em}
+.dim{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin:16px 0 0}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.panel-head b{font-size:16px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.seg button{font:inherit;font-size:14px;line-height:1.4;padding:6px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.scroll-x{overflow-x:auto}
+.cap{color:var(--ink2);font-size:14px;max-width:46em;margin:12px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;margin:0 0 12px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.sw.hatch{background:repeating-linear-gradient(135deg,var(--ink2) 0 1px,transparent 1px 4px);border:1px solid var(--axis)}
+
+/* three results */
+.three{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px;margin:28px 0 0;padding:0;list-style:none;max-width:60em}
+.three li{border-top:2px solid var(--ink);padding-top:12px}
+.three span{font-size:14px;color:var(--ink2)}
+.three b{display:block;font-size:17px;line-height:1.45;margin:2px 0 6px}
+.three p{margin:0;font-size:15px}
+
+/* tables with data bars */
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--axis);padding:8px 14px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--grid);padding:9px 14px 9px 0;vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+td.k{font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tbl{min-width:680px}
+td.bar{white-space:nowrap}
+td.bar .v{display:inline-block;min-width:3.6em;text-align:right}
+.db{display:inline-block;width:84px;height:8px;background:var(--sunk);border-radius:2px;vertical-align:middle;margin-left:10px;position:relative}
+.db i{position:absolute;left:0;top:0;bottom:0;min-width:1px;background:var(--c-render);border-radius:2px}
+td .flag{display:inline-block;font-size:12px;line-height:1.5;padding:0 6px;border:1px solid var(--axis);border-radius:4px;margin-left:8px;color:var(--ink2)}
+td .flag.bad{border-color:var(--c-agent);color:var(--ink)}
+
+/* horizontal bars */
+.chart{font-size:13.5px;min-width:560px}
+.c-row{display:grid;grid-template-columns:var(--namew,230px) 1fr;align-items:stretch}
+.c-name{padding:4px 12px 4px 0;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+.c-name small{display:block;color:var(--ink2);font-size:12px}
+.c-lane{position:relative;min-height:30px}
+.c-row.axis .c-lane{min-height:22px}
+.c-lane .g{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.c-lane .t{position:absolute;top:2px;transform:translateX(-50%);color:var(--ink2);font-size:12px;white-space:nowrap}
+.c-lane .t.first{transform:none}
+.c-bar{position:absolute;left:0;top:50%;margin-top:-8px;height:16px;background:var(--c,var(--c-render));border-radius:0 4px 4px 0;min-width:2px}
+.c-val{position:absolute;top:50%;transform:translateY(-50%);line-height:1.2;padding-left:8px;white-space:nowrap}
+
+/* stacked share bars (pairwise preference) */
+.pref{font-size:13.5px}
+.pref-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 12px;align-items:center;margin:6px 0}
+.pref-row .q{color:var(--ink2)}
+.pref-bar{display:flex;gap:2px;height:22px}
+.pref-bar span{display:flex;align-items:center;justify-content:center;min-width:2px;flex-shrink:1;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;background:var(--c)}
+.pref-bar span.tie{background:var(--sunk);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.pref-bar span:first-child{border-radius:4px 0 0 4px}
+.pref-bar span:last-child{border-radius:0 4px 4px 0}
+.pref h4{font-size:14.5px;margin:18px 0 2px}
+
+/* column charts on a shared time axis */
+.cc{font-size:12px;color:var(--ink2);margin:16px 0 0}
+.cc-title{font-size:13.5px;color:var(--ink);font-weight:600;margin:0 0 8px}
+.cc-plot{position:relative;margin-left:38px;border-bottom:1px solid var(--axis)}
+.cc-plot .gl{position:absolute;left:0;right:0;height:1px;background:var(--grid)}
+.cc-plot .gl.cap{background:none;border-top:1px dashed var(--axis)}
+.cc-plot .yl{position:absolute;left:-38px;width:32px;text-align:right;transform:translateY(50%);line-height:1}
+.cc-cols{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:flex-end;gap:2px}
+.cc-cols i{flex:1 1 0;min-width:0;background:var(--c,var(--c-render));border-radius:2px 2px 0 0}
+.cc-cols i.none{background:none}
+.cc-x{position:relative;height:20px;margin-left:38px}
+.cc-x span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.cc-x span.first{transform:none}
+
+/* paired bars: the earlier run against the replay */
+.pb-row{display:grid;grid-template-columns:var(--namew,230px) minmax(0,1fr);gap:0 12px;padding:11px 0;border-bottom:1px solid var(--grid);font-size:13.5px}
+.pb-row:last-child{border-bottom:0}
+.pb-name{font-weight:600;font-size:14.5px;line-height:1.45}
+.pb-name small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.pb-bars div{display:flex;align-items:center;gap:8px;height:22px}
+.pb-bars i{height:14px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;flex:none}
+.pb-bars span{white-space:nowrap}
+
+/* changes table */
+.chg td:first-child{font-weight:600;width:22%}
+.chg td{width:39%}
+
+/* frames */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:4px;background:var(--sunk)}
+.shots figcaption{font-size:13px;color:var(--ink2);margin-top:4px}
+.shots .gname{grid-column:1/-1;font-weight:700;font-size:14.5px;margin-top:10px;display:flex;align-items:center;gap:8px}
+
+/* supply chart */
+.svgc{display:block;width:100%;height:auto}
+.svgc text{font:12px var(--sans);fill:var(--ink2)}
+.svgc .ax{stroke:var(--axis);stroke-width:1}
+.svgc .gr{stroke:var(--grid);stroke-width:1}
+
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 40px;margin:12px 0 0;padding:0;list-style:none;max-width:60em}
+.rules li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rules b{margin-right:.4em}
+.asks{max-width:46em;padding-left:1.4em}
+.asks li{margin:8px 0}
+footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+#tip{position:fixed;z-index:20;left:0;top:0;max-width:300px;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.55;pointer-events:none;white-space:pre-line;visibility:hidden}
+
+@media (max-width:860px){
+  .three{grid-template-columns:1fr;gap:18px}
+  .rules{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  header{padding-top:40px}
+  section{margin:48px 0}
+  .panel{padding:14px}
+  .chart{--namew:150px}
+  .pb-row{--namew:118px}
+  .pref-row{grid-template-columns:92px minmax(0,1fr);gap:0 8px}
+}
+#t-sess .db{width:52px;margin-left:8px}
+#t-sess td.bar .v{min-width:3em}
+
+/* shared with the v2 page */
+.three.four li p{max-width:30em}
+.status{list-style:none;margin:20px 0 0;padding:0;max-width:62em;border-top:2px solid var(--ink)}
+.status li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.status b{font-size:15.5px}
+.status p{margin:0;font-size:15px}
+.chip{display:inline-block;font-size:12.5px;line-height:1.6;padding:0 8px;border:1px solid var(--axis);border-radius:4px;color:var(--ink2);white-space:nowrap}
+.chip.done{border-color:var(--ink);color:var(--ink);font-weight:600}
+.viewer-img{display:block;width:100%;height:auto;border-radius:6px;background:var(--sunk)}
+.votes td{vertical-align:middle}
+.votes td.k small,td.k.kw small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;white-space:normal}
+.votes .pref-bar{height:22px;min-width:120px}
+.votes .none,p.none{color:var(--ink2);font-size:13.5px;margin:0}
+.clipbox{margin:0;background:#000;border-radius:6px;overflow:hidden;line-height:0}
+.clipbox video{display:block;width:100%;height:auto;background:#000}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;margin:24px 0 0;padding:0;list-style:none;max-width:60em}
+.nums li{border-top:2px solid var(--ink);padding-top:10px;font-size:14.5px;color:var(--ink2)}
+.nums b{display:block;font-size:26px;line-height:1.2;color:var(--ink);font-weight:700}
+.rules li b{display:block;margin:0 0 2px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair figure{margin:0}
+.pair img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:6px;background:var(--sunk)}
+.pair figcaption{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+.hv{min-width:760px}
+.hv td.k{font-weight:400;white-space:nowrap}
+.hv td.k span{display:flex;align-items:center;gap:6px}
+.hv td.k span+span{margin-top:3px}
+/* this page */
+.toc{display:flex;flex-wrap:wrap;gap:6px 22px;margin:26px 0 0;padding:12px 0 0;border-top:1px solid var(--line);list-style:none;font-size:15px}
+td.k.kw{white-space:normal}
+.kv{min-width:560px}
+.kv td.k{width:26%}
+.heads{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.pending{border-style:dashed;background:none;max-width:62em}
+.pending p{margin:8px 0 0;font-size:15px;color:var(--ink2);max-width:46em}
+.panel .say:first-child{margin-top:0}
+.panel>.nums{margin-top:16px}
+.panel>.scroll-x+.scroll-x,.panel>.nums+.scroll-x,.panel>.clipbox+.scroll-x{margin-top:16px}
+.cap.line{color:var(--ink);font-size:15px}
+.gantt .c-bar{border-radius:4px}
+.gantt .c-bar.open{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 6px);box-shadow:inset 0 0 0 1px var(--c);border-radius:4px 0 0 4px}
+.gantt .c-lane{min-height:44px}
+.gantt .c-row.axis .c-lane{min-height:22px}
+.c-name small{margin-top:1px}
+.c-lane.tall{min-height:46px}
+.stack{position:absolute;left:0;top:50%;margin-top:-10px;height:20px;display:flex;gap:2px}
+.stack span{background:var(--c);min-width:2px}
+.stack span:last-child{border-radius:0 4px 4px 0}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px}
+.mini .cc-title{margin:0 0 4px}
+.mini .c-row{grid-template-columns:minmax(0,1fr)}
+.mini .c-name{padding:6px 0 0;font-size:12.5px;color:var(--ink2)}
+.mini .c-lane{min-height:24px}
+.qv{min-width:860px}
+.qv td.k{width:27%}
+.qv td.bars{width:41%}
+.qv td.now{font-size:14px;color:var(--ink2)}
+.qbar{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:0 10px;align-items:center;margin:3px 0;font-size:13px}
+.qbar .q{color:var(--ink2);line-height:1.3}
+.who{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:var(--ink2);margin:0 0 4px}
+.who span{display:inline-flex;align-items:center;gap:5px}
+.pref-one{max-width:26em;margin:8px 0}
+.arms{min-width:760px}
+.arms td.k small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.shots.arms2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shots.arms4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shots.crops{grid-template-columns:repeat(4,minmax(0,1fr))}
+.clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.clips figure{margin:0}
+.clips figcaption{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+.clips figcaption b{color:var(--ink);margin-right:.6em}
+.panel-head.inner{margin:0 0 10px}
+.votes tr.sum td{border-bottom:2px solid var(--axis)}
+.votes tr.sum td.k{font-weight:600}
+.fixes{min-width:860px}
+.fixes td:first-child{font-weight:600;width:22%}
+.fixes td{width:39%}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.1fr) 34px minmax(0,1.25fr);align-items:stretch;margin:16px 0 0}
+.map-col{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.map-col h4{font-size:16px;margin:0}
+.map-col .dim{font-size:13.5px;margin:2px 0 8px}
+.map-col ul{margin:0;padding:0;list-style:none;font-size:14.5px}
+.map-col li{padding:7px 0;border-top:1px solid var(--grid)}
+.map-col li b{display:block}
+.map-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink2);font-size:12px;text-align:center;line-height:1.3}
+.map-link i{display:block;width:100%;height:2px;background:var(--axis);position:relative}
+.map-link i::before,.map-link i::after{content:"";position:absolute;top:-4px;border:5px solid transparent}
+.map-link i::before{left:-2px;border-right-color:var(--axis);border-left:0}
+.map-link i::after{right:-2px;border-left-color:var(--axis);border-right:0}
+.map-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;max-width:60em;margin:10px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink2)}
+.map-notes li{padding:6px 0}
+.steps{min-width:820px}
+.steps td:first-child{font-weight:600;white-space:nowrap}
+.steps td:nth-child(3){white-space:nowrap}
+pre.cmd{margin:16px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto;font:13.5px/1.75 var(--mono);color:var(--ink)}
+pre.cmd .c{color:var(--ink2)}
+code{font:0.92em var(--mono);background:var(--sunk);padding:1px 5px;border-radius:4px}
+.early{list-style:none;margin:20px 0 0;padding:0;max-width:66em;border-top:2px solid var(--ink)}
+.early li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 28px;padding:14px 0;border-bottom:1px solid var(--line)}
+.early b{font-size:16px;line-height:1.45}
+.early .when{display:block;font-size:13px;color:var(--ink2);font-weight:400}
+.early p{margin:0 0 6px;font-size:15px}
+.early p:last-child{margin:0}
+.open{max-width:46em;padding-left:1.3em}
+.open li{margin:10px 0}
+.open b{margin-right:.3em}
+@media (max-width:860px){
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .status li{grid-template-columns:minmax(0,1fr) auto}
+  .status li p{grid-column:1/-1;grid-row:2}
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .minis{grid-template-columns:minmax(0,1fr)}
+  .clips{grid-template-columns:minmax(0,1fr)}
+  .shots.crops{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .map{grid-template-columns:minmax(0,1fr)}
+  .map-link{flex-direction:row;padding:8px 0}
+  .map-link i{width:2px;height:22px;flex:none}
+  .map-link i::before,.map-link i::after{display:none}
+  .map-notes{grid-template-columns:minmax(0,1fr)}
+  .early li{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>全记录</h1>
+  <div class="ruler" aria-hidden="true"></div>
+  <p class="sub">一群 agent 加很多张 H100，把一句场景描述做成 4K 成片：现在怎么做，量到了什么，还差什么。</p>
+  <p class="lead">起点是三部从零做的片子，每部从启动到交付花了 8 到 12 小时。之后有一份方案、一批小实验、一场戏的试点，和现在这套出了错能自己接上的流程。这一页把它们合在一起，写给没有跟过这件事的人。</p>
+  <p class="meta">2026 年 12 月 19 日。方法、口径和每个数字的出处在 <a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-overview/FINAL.md">FINAL.md</a>。各部分自己的页面：<a href="../code2video-swarm-harness/">镜头群（方案）</a>、<a href="../code2video-swarm-experiments/">四个小实验</a>、<a href="../code2video-swarm-pilot/">一场戏（试点）</a>、<a href="../code2video-swarm-v2/">第二版</a>。</p>
+  <ul class="toc">
+    <li><a href="#now">结论</a></li>
+    <li><a href="#films">做出来的片子</a></li>
+    <li><a href="#how">一部片现在怎么做</a></li>
+    <li><a href="#quality">画面：什么有用</a></li>
+    <li><a href="#early">前期探索</a></li>
+    <li><a href="#open">还没解决的</a></li>
+  </ul>
+</header>
+
+<main class="wrap">
+<section id="now" style="margin-top:44px">
+  <h2>结论</h2>
+  <p class="say">流程能把一句场景描述做成 15 秒的 4K 成片，中间不用人：试点 125 分钟，第二版 150 分钟。同样的时间里，第二版团队做出来的画面比单个会话更细、更像照片（盲评四对合计 163 比 5、153 比 15）。但构图和光的气氛还输给前一晚的试点，被判成照片的只有调光之后的近景。“影视级”现在说的是流程和规格，画面还差着一截。</p>
+  <ul class="three four">
+    <li><b>一句话到成片：两个半小时，没有人介入</b><p>第二版的团队流程 150 分钟：到农场开工 111.5 分钟，农场 38.2 分钟。181 个模型会话，其中 43 个制作，最多 93 个同时在线。试点是 125 分钟。之前的三部片从启动到交付是 8 到 12 小时；它们长两分钟以上，不能直接相比。</p></li>
+    <li><b>同样的时间，团队的画面更细、更真</b><p>同一句场景描述、同一个模型，团队流程对一个 110 分钟的会话：“细节更细”163 比 5，“更像照片”153 比 15，“东西更多”132 比 36。“更好的画面”99 比 69，没有分出胜负；对试点是 8 比 34。这是同样时间下的质量，不是提速。</p></li>
+    <li><b>出了错能自己接上</b><p>专门的出错测试里注入七种故障，174 个任务全部有结果，360 帧不多不少。六条流水线共用一个池子的那一晚，寄宿调度的节点到时限，11 个运行的调度一分钟内被别的节点接管，没有丢任务。那一晚还查出并修掉了五个问题。</p></li>
+    <li><b>机器按“短、随时可以走”来订</b><p>集群接近满载时，2 小时的 8 卡申请 1 到 5 分钟到位，4 小时的整机一个多小时还在排队。到期的节点一换一，约一分钟接上。那一晚手上是 32 到 40 张卡，六条流水线的农场只能一个接一个地渲；一场戏的帧本身约 9 个 GPU 小时。</p></li>
+    <li><b>画面上起作用的：分工、单独做主角物件、把光的平衡调对</b><p>搭建一侧是分工、主角物件单独做一轮、最高一档推理强度。成像一侧是光的平衡：把天光压暗、曝光提上来，“更好的画面”29 比 12。镜头与胶片层在试点的镜头上全票赢，在更密的场景上单独加却输了。技能卡和材质库两次都没有量出对 Codex 的作用。</p></li>
+    <li><b>离照片还远，但第一次有图不止一票被判成照片</b><p>渲染侧对照 400 次单张盲看只有 1 次判“照片”，云吞特写 30 次里 0 次。调光之后，近景的 6 票里有 2 到 3 票；远景和中景仍然是 0。评审指出的破绽，十条里九条说的是东西本身：重复、僵硬、材质。</p></li>
+  </ul>
+  <h3>这一轮的三项大实验</h3>
+  <ul class="status"><li><b><a href="#show">展示短片</a></b><p>用最高一档推理强度做三段更复杂的短片。</p><span class="chip">进行中</span></li><li><b><a href="#film">两场戏的短片</a></b><p>一份全片设定下两场戏同时制作，看设定、共用的代码和两场之间的衔接能不能保持一致。</p><span class="chip">进行中</span></li><li><b><a href="#control">对照：团队流程对单个会话</a></b><p>同一句场景描述、差不多的时间，一组分工的会话和一个独立会话各做一版，盲评哪边东西更多、更细、更真。</p><span class="chip done">已完成</span></li></ul>
+</section>
+
+<section id="films">
+  <h2>做出来的片子</h2>
+  <p class="say">同一句场景描述做过三种成片：1980 年代南方小镇的街角，雨刚停，黄昏，一个小吃摊；三个镜头各 5 秒，3840 × 2160，每秒 24 帧。场景、材质、动画、灯光、声音全部是会话写的代码生成的，没有用外部素材。</p>
+  <h3 id="control">对照：团队流程对单个会话</h3><p class="say">同一句场景描述、同一个模型和推理强度、差不多的时间：团队流程的画面在“细节更细”和“更像照片”上几乎全票赢了单个会话，“东西更多”赢在远景和中景。“更好的画面”没有分出胜负，对前一晚的试点还输了。</p><ul class="three four"><li><b>细节和真实感：四对合计 163 比 5、153 比 15</b><p>团队流程对单个会话比了四对（有卡、无卡各取样两次），每对每问 42 票。“细节更细”最少的一对也是 39 比 3，“更像照片”最少的一对是 35 比 7。</p></li><li><b>东西更多：赢在远景和中景，输在近景</b><p>四对合计 132 比 36。远景和中景上每一对都是 14 比 0 或 13 比 1；输的票都在近景，有两对是 0 比 14。团队的主创把近景的主体选成了一只搪瓷盆，画面里本来就没有多少东西。</p></li><li><b>更好的画面：没有赢，对试点输了</b><p>对单个会话四对合计 99 比 69，远景在四对里输了三对。对试点是 8 比 34，三个镜头都输。评审的理由很一致：团队的画面“密得多，磨损和细节更可信”，但“光打得平，东西堆得满”；试点“黄昏的气氛更浓，暖光对着蓝色的暮色，焦点更清楚”。</p></li><li><b>这是同样时间下的质量，不是提速</b><p>时间是照着相等设计的：单个会话给 110 分钟，团队到农场开工用了 111.5 分钟。所以量到的是同样的时间里谁做得更好。另外，这一次 110 分钟的单个会话，比之前实验里的单个会话强得多。</p></li><li><b>技能卡和材质库：这次也没有量出效果</b><p>有卡对无卡的单个会话比了两次取样，一次输（“更像照片”16 比 26），一次赢（33 比 9）。和云吞特写一样：对 Codex 看不出卡和库的作用。</p></li><li><b>单张盲看：18 票里 1 票判“照片”</b><p>团队流程 18 票里 1 票（近景 6 票里的 1 票），真实感平均 2.44。单个会话四次都是 0 票，2.0 到 2.06；试点 0 票，2.0。</p></li></ul><div class="panel"><div class="panel-head"><b>成片</b></div><div class="clips"><figure><div class="clipbox"><video controls playsinline preload="none" style="aspect-ratio:16/9" poster="img/ctl_team_s2.jpg" aria-label="团队流程（第二版）"><source src="ctl_team.mp4" type="video/mp4"></video></div><figcaption><b>团队流程（第二版）</b>15 秒，这里是 720p。43 个制作会话，从一句话到成片 150 分钟。</figcaption></figure><figure><div class="clipbox"><video controls playsinline preload="none" style="aspect-ratio:16/9" poster="img/ctl_solo_cards_s2.jpg" aria-label="单个会话，有卡"><source src="ctl_solo.mp4" type="video/mp4"></video></div><figcaption><b>单个会话，有卡</b>15 秒，720p。一个 110 分钟的会话独自做完三个镜头。</figcaption></figure><figure><div class="clipbox"><video controls playsinline preload="none" style="aspect-ratio:16/9" poster="../code2video-swarm-pilot/img/poster.jpg" aria-label="试点（第一版，前一晚）"><source src="../code2video-swarm-pilot/film.mp4" type="video/mp4"></video></div><figcaption><b>试点（第一版，前一晚）</b>15 秒，1080p。28 个制作会话，125 分钟。</figcaption></figure></div></div><div class="panel"><div class="panel-head"><b>同一个镜头的第 60 帧</b><div class="seg" data-group="ctl" role="group" aria-label="镜头"><button type="button" data-v="S1" aria-pressed="true">S1 远景</button><button type="button" data-v="S2" aria-pressed="false">S2 中景</button><button type="button" data-v="S3" aria-pressed="false">S3 近景</button></div></div><div class="pane " data-pane="ctl:S1"><div class="shots arms2"><figure><a href="img/ctl_team_s1.jpg"><img src="img/ctl_team_s1.jpg" alt="团队流程（第二版），远景" loading="lazy"></a><figcaption>团队流程（第二版）</figcaption></figure><figure><a href="img/ctl_solo_cards_s1.jpg"><img src="img/ctl_solo_cards_s1.jpg" alt="单个会话，有卡，远景" loading="lazy"></a><figcaption>单个会话，有卡</figcaption></figure><figure><a href="img/ctl_solo_bare_s1.jpg"><img src="img/ctl_solo_bare_s1.jpg" alt="单个会话，无卡，远景" loading="lazy"></a><figcaption>单个会话，无卡</figcaption></figure><figure><a href="img/ctl_pilot_s1.jpg"><img src="img/ctl_pilot_s1.jpg" alt="试点（第一版），远景" loading="lazy"></a><figcaption>试点（第一版）</figcaption></figure></div></div><div class="pane " data-pane="ctl:S2" hidden><div class="shots arms2"><figure><a href="img/ctl_team_s2.jpg"><img src="img/ctl_team_s2.jpg" alt="团队流程（第二版），中景" loading="lazy"></a><figcaption>团队流程（第二版）</figcaption></figure><figure><a href="img/ctl_solo_cards_s2.jpg"><img src="img/ctl_solo_cards_s2.jpg" alt="单个会话，有卡，中景" loading="lazy"></a><figcaption>单个会话，有卡</figcaption></figure><figure><a href="img/ctl_solo_bare_s2.jpg"><img src="img/ctl_solo_bare_s2.jpg" alt="单个会话，无卡，中景" loading="lazy"></a><figcaption>单个会话，无卡</figcaption></figure><figure><a href="img/ctl_pilot_s2.jpg"><img src="img/ctl_pilot_s2.jpg" alt="试点（第一版），中景" loading="lazy"></a><figcaption>试点（第一版）</figcaption></figure></div></div><div class="pane " data-pane="ctl:S3" hidden><div class="shots arms2"><figure><a href="img/ctl_team_s3.jpg"><img src="img/ctl_team_s3.jpg" alt="团队流程（第二版），近景" loading="lazy"></a><figcaption>团队流程（第二版）</figcaption></figure><figure><a href="img/ctl_solo_cards_s3.jpg"><img src="img/ctl_solo_cards_s3.jpg" alt="单个会话，有卡，近景" loading="lazy"></a><figcaption>单个会话，有卡</figcaption></figure><figure><a href="img/ctl_solo_bare_s3.jpg"><img src="img/ctl_solo_bare_s3.jpg" alt="单个会话，无卡，近景" loading="lazy"></a><figcaption>单个会话，无卡</figcaption></figure><figure><a href="img/ctl_pilot_s3.jpg"><img src="img/ctl_pilot_s3.jpg" alt="试点（第一版），近景" loading="lazy"></a><figcaption>试点（第一版）</figcaption></figure></div></div></div><div class="panel"><div class="panel-head"><b>近景，原始分辨率下 560 × 560 的一块</b></div><div class="shots crops"><figure><a href="img/crop_team_s3.jpg"><img src="img/crop_team_s3.jpg" alt="团队流程（第二版）" loading="lazy"></a><figcaption>团队流程（第二版）</figcaption></figure><figure><a href="img/crop_solo_cards_s3.jpg"><img src="img/crop_solo_cards_s3.jpg" alt="单个会话，有卡" loading="lazy"></a><figcaption>单个会话，有卡</figcaption></figure><figure><a href="img/crop_pilot_s3.jpg"><img src="img/crop_pilot_s3.jpg" alt="试点（第一版）" loading="lazy"></a><figcaption>试点（第一版）</figcaption></figure><figure><a href="img/crop_dusk_s3.jpg"><img src="img/crop_dusk_s3.jpg" alt="团队流程，调光之后" loading="lazy"></a><figcaption>团队流程，调光之后</figcaption></figure></div><p class="cap">从 4K 帧里切出来，不缩小。团队的近景拍的是地上的一只搪瓷盆，有卡的单个会话拍的是一盆鱼，无卡的单个会话和试点拍的是一碗吃的。调光见“画面”一节。</p></div><div class="panel"><div class="panel-head"><b>盲评票数</b><div class="heads"><ul class="legend" style="margin:0"><li><span class="sw" style="--c:var(--g-b)"></span>选上面一组</li><li><span class="sw" style="--c:var(--g-c)"></span>选下面一组</li><li><span class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></span>一样</li></ul><div class="seg" data-group="ctlv" role="group" aria-label="哪个镜头"><button type="button" data-v="all" aria-pressed="true">三个镜头合计</button><button type="button" data-v="S1" aria-pressed="false">远景</button><button type="button" data-v="S2" aria-pressed="false">中景</button><button type="button" data-v="S3" aria-pressed="false">近景</button></div></div></div><div class="pane " data-pane="ctlv:all"><div class="scroll-x"><table class="votes hv"><thead><tr><th>比的两组</th><th class="q">东西更多</th><th class="q">细节更细</th><th class="q">更像照片</th><th class="q">更好的画面</th><th class="q">更有动静</th></tr></thead><tbody><tr class="sum"><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，四对合计</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 132 票，选单个会话，四对合计 36 票" data-tip="东西更多
+选团队流程（第二版） 132 票
+选单个会话，四对合计 36 票"><span style="flex:132 1 0;--c:var(--g-b)">132</span><span style="flex:36 1 0;--c:var(--g-c)">36</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 163 票，选单个会话，四对合计 5 票" data-tip="细节更细
+选团队流程（第二版） 163 票
+选单个会话，四对合计 5 票"><span style="flex:163 1 0;--c:var(--g-b)">163</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 153 票，选单个会话，四对合计 15 票" data-tip="更像照片
+选团队流程（第二版） 153 票
+选单个会话，四对合计 15 票"><span style="flex:153 1 0;--c:var(--g-b)">153</span><span style="flex:15 1 0;--c:var(--g-c)">15</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 99 票，选单个会话，四对合计 69 票" data-tip="更好的画面
+选团队流程（第二版） 99 票
+选单个会话，四对合计 69 票"><span style="flex:99 1 0;--c:var(--g-b)">99</span><span style="flex:69 1 0;--c:var(--g-c)">69</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 20 票，选单个会话，四对合计 16 票" data-tip="更有动静
+选团队流程（第二版） 20 票
+选单个会话，四对合计 16 票"><span style="flex:20 1 0;--c:var(--g-b)">20</span><span style="flex:16 1 0;--c:var(--g-c)">16</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 36 票，选单个会话，有卡 6 票" data-tip="东西更多
+选团队流程（第二版） 36 票
+选单个会话，有卡 6 票"><span style="flex:36 1 0;--c:var(--g-b)">36</span><span style="flex:6 1 0;--c:var(--g-c)">6</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 39 票，选单个会话，有卡 3 票" data-tip="细节更细
+选团队流程（第二版） 39 票
+选单个会话，有卡 3 票"><span style="flex:39 1 0;--c:var(--g-b)">39</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 37 票，选单个会话，有卡 5 票" data-tip="更像照片
+选团队流程（第二版） 37 票
+选单个会话，有卡 5 票"><span style="flex:37 1 0;--c:var(--g-b)">37</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 24 票，选单个会话，有卡 18 票" data-tip="更好的画面
+选团队流程（第二版） 24 票
+选单个会话，有卡 18 票"><span style="flex:24 1 0;--c:var(--g-b)">24</span><span style="flex:18 1 0;--c:var(--g-c)">18</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 1 票，选单个会话，有卡 8 票" data-tip="更有动静
+选团队流程（第二版） 1 票
+选单个会话，有卡 8 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span style="flex:8 1 0;--c:var(--g-c)">8</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 28 票，选单个会话，有卡（第 2 次） 14 票" data-tip="东西更多
+选团队流程（第二版） 28 票
+选单个会话，有卡（第 2 次） 14 票"><span style="flex:28 1 0;--c:var(--g-b)">28</span><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 40 票，选单个会话，有卡（第 2 次） 2 票" data-tip="细节更细
+选团队流程（第二版） 40 票
+选单个会话，有卡（第 2 次） 2 票"><span style="flex:40 1 0;--c:var(--g-b)">40</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 35 票，选单个会话，有卡（第 2 次） 7 票" data-tip="更像照片
+选团队流程（第二版） 35 票
+选单个会话，有卡（第 2 次） 7 票"><span style="flex:35 1 0;--c:var(--g-b)">35</span><span style="flex:7 1 0;--c:var(--g-c)">7</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 24 票，选单个会话，有卡（第 2 次） 18 票" data-tip="更好的画面
+选团队流程（第二版） 24 票
+选单个会话，有卡（第 2 次） 18 票"><span style="flex:24 1 0;--c:var(--g-b)">24</span><span style="flex:18 1 0;--c:var(--g-c)">18</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 7 票，选单个会话，有卡（第 2 次） 2 票" data-tip="更有动静
+选团队流程（第二版） 7 票
+选单个会话，有卡（第 2 次） 2 票"><span style="flex:7 1 0;--c:var(--g-b)">7</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 28 票，选单个会话，无卡 14 票" data-tip="东西更多
+选团队流程（第二版） 28 票
+选单个会话，无卡 14 票"><span style="flex:28 1 0;--c:var(--g-b)">28</span><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 42 票，选单个会话，无卡 0 票" data-tip="细节更细
+选团队流程（第二版） 42 票
+选单个会话，无卡 0 票"><span style="flex:42 1 0;--c:var(--g-b)">42</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 41 票，选单个会话，无卡 1 票" data-tip="更像照片
+选团队流程（第二版） 41 票
+选单个会话，无卡 1 票"><span style="flex:41 1 0;--c:var(--g-b)">41</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 18 票，选单个会话，无卡 24 票" data-tip="更好的画面
+选团队流程（第二版） 18 票
+选单个会话，无卡 24 票"><span style="flex:18 1 0;--c:var(--g-b)">18</span><span style="flex:24 1 0;--c:var(--g-c)">24</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 5 票，选单个会话，无卡 4 票" data-tip="更有动静
+选团队流程（第二版） 5 票
+选单个会话，无卡 4 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 40 票，选单个会话，无卡（第 2 次） 2 票" data-tip="东西更多
+选团队流程（第二版） 40 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:40 1 0;--c:var(--g-b)">40</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 42 票，选单个会话，无卡（第 2 次） 0 票" data-tip="细节更细
+选团队流程（第二版） 42 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:42 1 0;--c:var(--g-b)">42</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 40 票，选单个会话，无卡（第 2 次） 2 票" data-tip="更像照片
+选团队流程（第二版） 40 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:40 1 0;--c:var(--g-b)">40</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 33 票，选单个会话，无卡（第 2 次） 9 票" data-tip="更好的画面
+选团队流程（第二版） 33 票
+选单个会话，无卡（第 2 次） 9 票"><span style="flex:33 1 0;--c:var(--g-b)">33</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 7 票，选单个会话，无卡（第 2 次） 2 票" data-tip="更有动静
+选团队流程（第二版） 7 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:7 1 0;--c:var(--g-b)">7</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>试点（第一版）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 28 票，选试点（第一版） 14 票" data-tip="东西更多
+选团队流程（第二版） 28 票
+选试点（第一版） 14 票"><span style="flex:28 1 0;--c:var(--g-b)">28</span><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 42 票，选试点（第一版） 0 票" data-tip="细节更细
+选团队流程（第二版） 42 票
+选试点（第一版） 0 票"><span style="flex:42 1 0;--c:var(--g-b)">42</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 33 票，选试点（第一版） 9 票" data-tip="更像照片
+选团队流程（第二版） 33 票
+选试点（第一版） 9 票"><span style="flex:33 1 0;--c:var(--g-b)">33</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 8 票，选试点（第一版） 34 票" data-tip="更好的画面
+选团队流程（第二版） 8 票
+选试点（第一版） 34 票"><span style="flex:8 1 0;--c:var(--g-b)">8</span><span style="flex:34 1 0;--c:var(--g-c)">34</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 9 票，选试点（第一版） 0 票" data-tip="更有动静
+选团队流程（第二版） 9 票
+选试点（第一版） 0 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡 20 票，选单个会话，无卡 22 票" data-tip="东西更多
+选单个会话，有卡 20 票
+选单个会话，无卡 22 票"><span style="flex:20 1 0;--c:var(--g-b)">20</span><span style="flex:22 1 0;--c:var(--g-c)">22</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡 16 票，选单个会话，无卡 26 票" data-tip="细节更细
+选单个会话，有卡 16 票
+选单个会话，无卡 26 票"><span style="flex:16 1 0;--c:var(--g-b)">16</span><span style="flex:26 1 0;--c:var(--g-c)">26</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡 16 票，选单个会话，无卡 26 票" data-tip="更像照片
+选单个会话，有卡 16 票
+选单个会话，无卡 26 票"><span style="flex:16 1 0;--c:var(--g-b)">16</span><span style="flex:26 1 0;--c:var(--g-c)">26</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡 8 票，选单个会话，无卡 34 票" data-tip="更好的画面
+选单个会话，有卡 8 票
+选单个会话，无卡 34 票"><span style="flex:8 1 0;--c:var(--g-b)">8</span><span style="flex:34 1 0;--c:var(--g-c)">34</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡 6 票，选单个会话，无卡 3 票" data-tip="更有动静
+选单个会话，有卡 6 票
+选单个会话，无卡 3 票"><span style="flex:6 1 0;--c:var(--g-b)">6</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡（第 2 次）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡（第 2 次） 39 票，选单个会话，无卡（第 2 次） 3 票" data-tip="东西更多
+选单个会话，有卡（第 2 次） 39 票
+选单个会话，无卡（第 2 次） 3 票"><span style="flex:39 1 0;--c:var(--g-b)">39</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡（第 2 次） 39 票，选单个会话，无卡（第 2 次） 3 票" data-tip="细节更细
+选单个会话，有卡（第 2 次） 39 票
+选单个会话，无卡（第 2 次） 3 票"><span style="flex:39 1 0;--c:var(--g-b)">39</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡（第 2 次） 33 票，选单个会话，无卡（第 2 次） 9 票" data-tip="更像照片
+选单个会话，有卡（第 2 次） 33 票
+选单个会话，无卡（第 2 次） 9 票"><span style="flex:33 1 0;--c:var(--g-b)">33</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡（第 2 次） 27 票，选单个会话，无卡（第 2 次） 15 票" data-tip="更好的画面
+选单个会话，有卡（第 2 次） 27 票
+选单个会话，无卡（第 2 次） 15 票"><span style="flex:27 1 0;--c:var(--g-b)">27</span><span style="flex:15 1 0;--c:var(--g-c)">15</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡（第 2 次） 4 票，选单个会话，无卡（第 2 次） 5 票" data-tip="更有动静
+选单个会话，有卡（第 2 次） 4 票
+选单个会话，无卡（第 2 次） 5 票"><span style="flex:4 1 0;--c:var(--g-b)">4</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td></tr></tbody></table></div></div><div class="pane " data-pane="ctlv:S1" hidden><div class="scroll-x"><table class="votes hv"><thead><tr><th>比的两组</th><th class="q">东西更多</th><th class="q">细节更细</th><th class="q">更像照片</th><th class="q">更好的画面</th><th class="q">更有动静</th></tr></thead><tbody><tr class="sum"><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，四对合计</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 56 票，选单个会话，四对合计 0 票" data-tip="东西更多
+选团队流程（第二版） 56 票
+选单个会话，四对合计 0 票"><span style="flex:56 1 0;--c:var(--g-b)">56</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 56 票，选单个会话，四对合计 0 票" data-tip="细节更细
+选团队流程（第二版） 56 票
+选单个会话，四对合计 0 票"><span style="flex:56 1 0;--c:var(--g-b)">56</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 48 票，选单个会话，四对合计 8 票" data-tip="更像照片
+选团队流程（第二版） 48 票
+选单个会话，四对合计 8 票"><span style="flex:48 1 0;--c:var(--g-b)">48</span><span style="flex:8 1 0;--c:var(--g-c)">8</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 22 票，选单个会话，四对合计 34 票" data-tip="更好的画面
+选团队流程（第二版） 22 票
+选单个会话，四对合计 34 票"><span style="flex:22 1 0;--c:var(--g-b)">22</span><span style="flex:34 1 0;--c:var(--g-c)">34</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 5 票，选单个会话，四对合计 7 票" data-tip="更有动静
+选团队流程（第二版） 5 票
+选单个会话，四对合计 7 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span style="flex:7 1 0;--c:var(--g-c)">7</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，有卡 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，有卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，有卡 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，有卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 10 票，选单个会话，有卡 4 票" data-tip="更像照片
+选团队流程（第二版） 10 票
+选单个会话，有卡 4 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 5 票，选单个会话，有卡 9 票" data-tip="更好的画面
+选团队流程（第二版） 5 票
+选单个会话，有卡 9 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 0 票，选单个会话，有卡 3 票" data-tip="更有动静
+选团队流程（第二版） 0 票
+选单个会话，有卡 3 票"><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，有卡（第 2 次） 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，有卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，有卡（第 2 次） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，有卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 11 票，选单个会话，有卡（第 2 次） 3 票" data-tip="更像照片
+选团队流程（第二版） 11 票
+选单个会话，有卡（第 2 次） 3 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 5 票，选单个会话，有卡（第 2 次） 9 票" data-tip="更好的画面
+选团队流程（第二版） 5 票
+选单个会话，有卡（第 2 次） 9 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选单个会话，有卡（第 2 次） 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选单个会话，有卡（第 2 次） 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="更像照片
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 2 票，选单个会话，无卡 12 票" data-tip="更好的画面
+选团队流程（第二版） 2 票
+选单个会话，无卡 12 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 0 票，选单个会话，无卡 3 票" data-tip="更有动静
+选团队流程（第二版） 0 票
+选单个会话，无卡 3 票"><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 13 票，选单个会话，无卡（第 2 次） 1 票" data-tip="更像照片
+选团队流程（第二版） 13 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 10 票，选单个会话，无卡（第 2 次） 4 票" data-tip="更好的画面
+选团队流程（第二版） 10 票
+选单个会话，无卡（第 2 次） 4 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 2 票，选单个会话，无卡（第 2 次） 1 票" data-tip="更有动静
+选团队流程（第二版） 2 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>试点（第一版）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选试点（第一版） 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选试点（第一版） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选试点（第一版） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选试点（第一版） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 11 票，选试点（第一版） 3 票" data-tip="更像照片
+选团队流程（第二版） 11 票
+选试点（第一版） 3 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 1 票，选试点（第一版） 13 票" data-tip="更好的画面
+选团队流程（第二版） 1 票
+选试点（第一版） 13 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span style="flex:13 1 0;--c:var(--g-c)">13</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选试点（第一版） 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选试点（第一版） 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡 7 票，选单个会话，无卡 7 票" data-tip="东西更多
+选单个会话，有卡 7 票
+选单个会话，无卡 7 票"><span style="flex:7 1 0;--c:var(--g-b)">7</span><span style="flex:7 1 0;--c:var(--g-c)">7</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡 6 票，选单个会话，无卡 8 票" data-tip="细节更细
+选单个会话，有卡 6 票
+选单个会话，无卡 8 票"><span style="flex:6 1 0;--c:var(--g-b)">6</span><span style="flex:8 1 0;--c:var(--g-c)">8</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡 8 票，选单个会话，无卡 6 票" data-tip="更像照片
+选单个会话，有卡 8 票
+选单个会话，无卡 6 票"><span style="flex:8 1 0;--c:var(--g-b)">8</span><span style="flex:6 1 0;--c:var(--g-c)">6</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡 2 票，选单个会话，无卡 12 票" data-tip="更好的画面
+选单个会话，有卡 2 票
+选单个会话，无卡 12 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡 0 票，选单个会话，无卡 3 票" data-tip="更有动静
+选单个会话，有卡 0 票
+选单个会话，无卡 3 票"><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡（第 2 次）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡（第 2 次） 12 票，选单个会话，无卡（第 2 次） 2 票" data-tip="东西更多
+选单个会话，有卡（第 2 次） 12 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡（第 2 次） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="细节更细
+选单个会话，有卡（第 2 次） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡（第 2 次） 11 票，选单个会话，无卡（第 2 次） 3 票" data-tip="更像照片
+选单个会话，有卡（第 2 次） 11 票
+选单个会话，无卡（第 2 次） 3 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡（第 2 次） 6 票，选单个会话，无卡（第 2 次） 8 票" data-tip="更好的画面
+选单个会话，有卡（第 2 次） 6 票
+选单个会话，无卡（第 2 次） 8 票"><span style="flex:6 1 0;--c:var(--g-b)">6</span><span style="flex:8 1 0;--c:var(--g-c)">8</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡（第 2 次） 2 票，选单个会话，无卡（第 2 次） 1 票" data-tip="更有动静
+选单个会话，有卡（第 2 次） 2 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td></tr></tbody></table></div></div><div class="pane " data-pane="ctlv:S2" hidden><div class="scroll-x"><table class="votes hv"><thead><tr><th>比的两组</th><th class="q">东西更多</th><th class="q">细节更细</th><th class="q">更像照片</th><th class="q">更好的画面</th><th class="q">更有动静</th></tr></thead><tbody><tr class="sum"><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，四对合计</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 55 票，选单个会话，四对合计 1 票" data-tip="东西更多
+选团队流程（第二版） 55 票
+选单个会话，四对合计 1 票"><span style="flex:55 1 0;--c:var(--g-b)">55</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 55 票，选单个会话，四对合计 1 票" data-tip="细节更细
+选团队流程（第二版） 55 票
+选单个会话，四对合计 1 票"><span style="flex:55 1 0;--c:var(--g-b)">55</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 53 票，选单个会话，四对合计 3 票" data-tip="更像照片
+选团队流程（第二版） 53 票
+选单个会话，四对合计 3 票"><span style="flex:53 1 0;--c:var(--g-b)">53</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 41 票，选单个会话，四对合计 15 票" data-tip="更好的画面
+选团队流程（第二版） 41 票
+选单个会话，四对合计 15 票"><span style="flex:41 1 0;--c:var(--g-b)">41</span><span style="flex:15 1 0;--c:var(--g-c)">15</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 6 票，选单个会话，四对合计 6 票" data-tip="更有动静
+选团队流程（第二版） 6 票
+选单个会话，四对合计 6 票"><span style="flex:6 1 0;--c:var(--g-b)">6</span><span style="flex:6 1 0;--c:var(--g-c)">6</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 13 票，选单个会话，有卡 1 票" data-tip="东西更多
+选团队流程（第二版） 13 票
+选单个会话，有卡 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 13 票，选单个会话，有卡 1 票" data-tip="细节更细
+选团队流程（第二版） 13 票
+选单个会话，有卡 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 13 票，选单个会话，有卡 1 票" data-tip="更像照片
+选团队流程（第二版） 13 票
+选单个会话，有卡 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 11 票，选单个会话，有卡 3 票" data-tip="更好的画面
+选团队流程（第二版） 11 票
+选单个会话，有卡 3 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 1 票，选单个会话，有卡 2 票" data-tip="更有动静
+选团队流程（第二版） 1 票
+选单个会话，有卡 2 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，有卡（第 2 次） 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，有卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，有卡（第 2 次） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，有卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 13 票，选单个会话，有卡（第 2 次） 1 票" data-tip="更像照片
+选团队流程（第二版） 13 票
+选单个会话，有卡（第 2 次） 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 9 票，选单个会话，有卡（第 2 次） 5 票" data-tip="更好的画面
+选团队流程（第二版） 9 票
+选单个会话，有卡（第 2 次） 5 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 1 票，选单个会话，有卡（第 2 次） 2 票" data-tip="更有动静
+选团队流程（第二版） 1 票
+选单个会话，有卡（第 2 次） 2 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 13 票，选单个会话，无卡 1 票" data-tip="更像照片
+选团队流程（第二版） 13 票
+选单个会话，无卡 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 9 票，选单个会话，无卡 5 票" data-tip="更好的画面
+选团队流程（第二版） 9 票
+选单个会话，无卡 5 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 2 票，选单个会话，无卡 1 票" data-tip="更有动静
+选团队流程（第二版） 2 票
+选单个会话，无卡 1 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="更像照片
+选团队流程（第二版） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 12 票，选单个会话，无卡（第 2 次） 2 票" data-tip="更好的画面
+选团队流程（第二版） 12 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 2 票，选单个会话，无卡（第 2 次） 1 票" data-tip="更有动静
+选团队流程（第二版） 2 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>试点（第一版）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 14 票，选试点（第一版） 0 票" data-tip="东西更多
+选团队流程（第二版） 14 票
+选试点（第一版） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选试点（第一版） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选试点（第一版） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 9 票，选试点（第一版） 5 票" data-tip="更像照片
+选团队流程（第二版） 9 票
+选试点（第一版） 5 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 2 票，选试点（第一版） 12 票" data-tip="更好的画面
+选团队流程（第二版） 2 票
+选试点（第一版） 12 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选试点（第一版） 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选试点（第一版） 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡 12 票，选单个会话，无卡 2 票" data-tip="东西更多
+选单个会话，有卡 12 票
+选单个会话，无卡 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡 10 票，选单个会话，无卡 4 票" data-tip="细节更细
+选单个会话，有卡 10 票
+选单个会话，无卡 4 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡 8 票，选单个会话，无卡 6 票" data-tip="更像照片
+选单个会话，有卡 8 票
+选单个会话，无卡 6 票"><span style="flex:8 1 0;--c:var(--g-b)">8</span><span style="flex:6 1 0;--c:var(--g-c)">6</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡 4 票，选单个会话，无卡 10 票" data-tip="更好的画面
+选单个会话，有卡 4 票
+选单个会话，无卡 10 票"><span style="flex:4 1 0;--c:var(--g-b)">4</span><span style="flex:10 1 0;--c:var(--g-c)">10</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡 3 票，选单个会话，无卡 0 票" data-tip="更有动静
+选单个会话，有卡 3 票
+选单个会话，无卡 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡（第 2 次）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡（第 2 次） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="东西更多
+选单个会话，有卡（第 2 次） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡（第 2 次） 12 票，选单个会话，无卡（第 2 次） 2 票" data-tip="细节更细
+选单个会话，有卡（第 2 次） 12 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡（第 2 次） 12 票，选单个会话，无卡（第 2 次） 2 票" data-tip="更像照片
+选单个会话，有卡（第 2 次） 12 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡（第 2 次） 9 票，选单个会话，无卡（第 2 次） 5 票" data-tip="更好的画面
+选单个会话，有卡（第 2 次） 9 票
+选单个会话，无卡（第 2 次） 5 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡（第 2 次） 2 票，选单个会话，无卡（第 2 次） 1 票" data-tip="更有动静
+选单个会话，有卡（第 2 次） 2 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td></tr></tbody></table></div></div><div class="pane " data-pane="ctlv:S3" hidden><div class="scroll-x"><table class="votes hv"><thead><tr><th>比的两组</th><th class="q">东西更多</th><th class="q">细节更细</th><th class="q">更像照片</th><th class="q">更好的画面</th><th class="q">更有动静</th></tr></thead><tbody><tr class="sum"><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，四对合计</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 21 票，选单个会话，四对合计 35 票" data-tip="东西更多
+选团队流程（第二版） 21 票
+选单个会话，四对合计 35 票"><span style="flex:21 1 0;--c:var(--g-b)">21</span><span style="flex:35 1 0;--c:var(--g-c)">35</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 52 票，选单个会话，四对合计 4 票" data-tip="细节更细
+选团队流程（第二版） 52 票
+选单个会话，四对合计 4 票"><span style="flex:52 1 0;--c:var(--g-b)">52</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 52 票，选单个会话，四对合计 4 票" data-tip="更像照片
+选团队流程（第二版） 52 票
+选单个会话，四对合计 4 票"><span style="flex:52 1 0;--c:var(--g-b)">52</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 36 票，选单个会话，四对合计 20 票" data-tip="更好的画面
+选团队流程（第二版） 36 票
+选单个会话，四对合计 20 票"><span style="flex:36 1 0;--c:var(--g-b)">36</span><span style="flex:20 1 0;--c:var(--g-c)">20</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 9 票，选单个会话，四对合计 3 票" data-tip="更有动静
+选团队流程（第二版） 9 票
+选单个会话，四对合计 3 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 9 票，选单个会话，有卡 5 票" data-tip="东西更多
+选团队流程（第二版） 9 票
+选单个会话，有卡 5 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 12 票，选单个会话，有卡 2 票" data-tip="细节更细
+选团队流程（第二版） 12 票
+选单个会话，有卡 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 14 票，选单个会话，有卡 0 票" data-tip="更像照片
+选团队流程（第二版） 14 票
+选单个会话，有卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 8 票，选单个会话，有卡 6 票" data-tip="更好的画面
+选团队流程（第二版） 8 票
+选单个会话，有卡 6 票"><span style="flex:8 1 0;--c:var(--g-b)">8</span><span style="flex:6 1 0;--c:var(--g-c)">6</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 0 票，选单个会话，有卡 3 票" data-tip="更有动静
+选团队流程（第二版） 0 票
+选单个会话，有卡 3 票"><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，有卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 0 票，选单个会话，有卡（第 2 次） 14 票" data-tip="东西更多
+选团队流程（第二版） 0 票
+选单个会话，有卡（第 2 次） 14 票"><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 12 票，选单个会话，有卡（第 2 次） 2 票" data-tip="细节更细
+选团队流程（第二版） 12 票
+选单个会话，有卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 11 票，选单个会话，有卡（第 2 次） 3 票" data-tip="更像照片
+选团队流程（第二版） 11 票
+选单个会话，有卡（第 2 次） 3 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 10 票，选单个会话，有卡（第 2 次） 4 票" data-tip="更好的画面
+选团队流程（第二版） 10 票
+选单个会话，有卡（第 2 次） 4 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选单个会话，有卡（第 2 次） 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选单个会话，有卡（第 2 次） 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 0 票，选单个会话，无卡 14 票" data-tip="东西更多
+选团队流程（第二版） 0 票
+选单个会话，无卡 14 票"><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 14 票，选单个会话，无卡 0 票" data-tip="更像照片
+选团队流程（第二版） 14 票
+选单个会话，无卡 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 7 票，选单个会话，无卡 7 票" data-tip="更好的画面
+选团队流程（第二版） 7 票
+选单个会话，无卡 7 票"><span style="flex:7 1 0;--c:var(--g-b)">7</span><span style="flex:7 1 0;--c:var(--g-c)">7</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选单个会话，无卡 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选单个会话，无卡 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 12 票，选单个会话，无卡（第 2 次） 2 票" data-tip="东西更多
+选团队流程（第二版） 12 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选单个会话，无卡（第 2 次） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 13 票，选单个会话，无卡（第 2 次） 1 票" data-tip="更像照片
+选团队流程（第二版） 13 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 11 票，选单个会话，无卡（第 2 次） 3 票" data-tip="更好的画面
+选团队流程（第二版） 11 票
+选单个会话，无卡（第 2 次） 3 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选单个会话，无卡（第 2 次） 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选单个会话，无卡（第 2 次） 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>团队流程（第二版）</span><span><span class="sw" style="--c:var(--g-c)"></span>试点（第一版）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队流程（第二版） 0 票，选试点（第一版） 14 票" data-tip="东西更多
+选团队流程（第二版） 0 票
+选试点（第一版） 14 票"><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队流程（第二版） 14 票，选试点（第一版） 0 票" data-tip="细节更细
+选团队流程（第二版） 14 票
+选试点（第一版） 0 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队流程（第二版） 13 票，选试点（第一版） 1 票" data-tip="更像照片
+选团队流程（第二版） 13 票
+选试点（第一版） 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队流程（第二版） 5 票，选试点（第一版） 9 票" data-tip="更好的画面
+选团队流程（第二版） 5 票
+选试点（第一版） 9 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选团队流程（第二版） 3 票，选试点（第一版） 0 票" data-tip="更有动静
+选团队流程（第二版） 3 票
+选试点（第一版） 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡 1 票，选单个会话，无卡 13 票" data-tip="东西更多
+选单个会话，有卡 1 票
+选单个会话，无卡 13 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span style="flex:13 1 0;--c:var(--g-c)">13</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡 0 票，选单个会话，无卡 14 票" data-tip="细节更细
+选单个会话，有卡 0 票
+选单个会话，无卡 14 票"><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡 0 票，选单个会话，无卡 14 票" data-tip="更像照片
+选单个会话，有卡 0 票
+选单个会话，无卡 14 票"><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡 2 票，选单个会话，无卡 12 票" data-tip="更好的画面
+选单个会话，有卡 2 票
+选单个会话，无卡 12 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡 3 票，选单个会话，无卡 0 票" data-tip="更有动静
+选单个会话，有卡 3 票
+选单个会话，无卡 0 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>单个会话，有卡（第 2 次）</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话，无卡（第 2 次）</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选单个会话，有卡（第 2 次） 13 票，选单个会话，无卡（第 2 次） 1 票" data-tip="东西更多
+选单个会话，有卡（第 2 次） 13 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选单个会话，有卡（第 2 次） 13 票，选单个会话，无卡（第 2 次） 1 票" data-tip="细节更细
+选单个会话，有卡（第 2 次） 13 票
+选单个会话，无卡（第 2 次） 1 票"><span style="flex:13 1 0;--c:var(--g-b)">13</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选单个会话，有卡（第 2 次） 10 票，选单个会话，无卡（第 2 次） 4 票" data-tip="更像照片
+选单个会话，有卡（第 2 次） 10 票
+选单个会话，无卡（第 2 次） 4 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选单个会话，有卡（第 2 次） 12 票，选单个会话，无卡（第 2 次） 2 票" data-tip="更好的画面
+选单个会话，有卡（第 2 次） 12 票
+选单个会话，无卡（第 2 次） 2 票"><span style="flex:12 1 0;--c:var(--g-b)">12</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更有动静：选单个会话，有卡（第 2 次） 0 票，选单个会话，无卡（第 2 次） 3 票" data-tip="更有动静
+选单个会话，有卡（第 2 次） 0 票
+选单个会话，无卡（第 2 次） 3 票"><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td></tr></tbody></table></div></div><p class="cap">每对每问 42 票：每个镜头 6 个视图（整帧和五处 1:1 局部），每个视图 2 位 Codex 评审，其中两个视图再加 1 位 Fable 评审。“更有动静”看的是四帧连拍，每对 9 票。左右位置对调各半。两种评审都有票的 34 个格子里，30 个多数方向一致。467 个评审会话 6.0 分钟跑完，没有缺答案。</p></div><div class="panel"><div class="panel-head"><b>各组的数字</b></div><div class="scroll-x"><table class="arms"><thead><tr><th>哪一组</th><th>会话</th><th>到农场开工</th><th>农场</th><th>每帧（远 / 中 / 近）</th><th>多边形</th><th>看得见的部件（远 / 中 / 近）</th></tr></thead><tbody><tr><td class="k kw">团队流程（第二版）</td><td>181 个：43 个制作，138 个评审和审片</td><td>111.5 分钟</td><td>360 帧，8.94 GPU 小时，38.2 分钟</td><td>62 / 73 / 133 秒</td><td>352 万</td><td>11,287 / 7,250 / 571</td></tr><tr><td class="k kw">单个会话，有卡</td><td>1 个制作会话，110 分钟</td><td>124.1 分钟</td><td>360 帧，7.16 GPU 小时</td><td>44 / 56 / 115 秒</td><td>246 万</td><td>7,844 / 3,365 / 447</td></tr><tr><td class="k kw">单个会话，有卡（第 2 次）</td><td>1 个制作会话，110 分钟</td><td>—</td><td>每个镜头只渲 5 帧</td><td>—</td><td>223 万</td><td>5,801 / 2,603 / 840</td></tr><tr><td class="k kw">单个会话，无卡</td><td>1 个制作会话，110 分钟</td><td>—</td><td>—</td><td>—</td><td>151 万</td><td>6,971 / 3,709 / 1,120</td></tr><tr><td class="k kw">单个会话，无卡（第 2 次）</td><td>1 个制作会话，110 分钟</td><td>—</td><td>—</td><td>—</td><td>126 万</td><td>6,564 / 1,883 / 337</td></tr><tr><td class="k kw">试点（第一版）</td><td>91 个：28 个制作，63 个评审</td><td>87.1 分钟</td><td>360 帧，37.8 分钟</td><td>88 / 65 / 95 秒</td><td>452 万个三角面</td><td>—</td></tr></tbody></table></div><p class="cap">物体数在各组之间不能比：团队用实例，单个会话做的是真的副本（团队成片的远景文件 3,672 个物体，单个会话 7,847 到 14,869 个），所以这里看多边形数和画面上看得见的部件。部件按编号通道数：画面上不小于 64 像素的相连部件。单个会话到农场开工的 124.1 分钟是 110 分钟的会话加锁定和评审。团队的农场和另外五条流水线共用显卡。试点的每帧耗时是它成片时的设置。</p></div><div class="panel"><div class="panel-head"><b>画面上看得见的部件（不小于 64 像素）</b><div class="seg viewtog" role="group" aria-label="显示方式"><button type="button" data-v="chart" aria-pressed="true">图</button><button type="button" data-v="table" aria-pressed="false">表</button></div></div><div class="minis" data-view="chart"><div class="mini"><p class="cc-title">远景（个）</p><div class="chart" style="--namew:170px;min-width:0"><div class="c-row"><div class="c-name">团队流程（第二版）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:78.00%;--c:var(--g-b)" data-tip="远景
+团队流程（第二版）：11,287 个"></div><div class="c-val" style="left:78.00%">11,287</div></div></div><div class="c-row"><div class="c-name">单个会话，有卡</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:54.21%;--c:var(--g-c)" data-tip="远景
+单个会话，有卡：7,844 个"></div><div class="c-val" style="left:54.21%">7,844</div></div></div><div class="c-row"><div class="c-name">单个会话，有卡（第 2 次）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:40.09%;--c:var(--g-c)" data-tip="远景
+单个会话，有卡（第 2 次）：5,801 个"></div><div class="c-val" style="left:40.09%">5,801</div></div></div><div class="c-row"><div class="c-name">单个会话，无卡</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:48.17%;--c:var(--c-node)" data-tip="远景
+单个会话，无卡：6,971 个"></div><div class="c-val" style="left:48.17%">6,971</div></div></div><div class="c-row"><div class="c-name">单个会话，无卡（第 2 次）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:45.36%;--c:var(--c-node)" data-tip="远景
+单个会话，无卡（第 2 次）：6,564 个"></div><div class="c-val" style="left:45.36%">6,564</div></div></div></div></div><div class="mini"><p class="cc-title">中景（个）</p><div class="chart" style="--namew:170px;min-width:0"><div class="c-row"><div class="c-name">团队流程（第二版）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:78.00%;--c:var(--g-b)" data-tip="中景
+团队流程（第二版）：7,250 个"></div><div class="c-val" style="left:78.00%">7,250</div></div></div><div class="c-row"><div class="c-name">单个会话，有卡</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:36.20%;--c:var(--g-c)" data-tip="中景
+单个会话，有卡：3,365 个"></div><div class="c-val" style="left:36.20%">3,365</div></div></div><div class="c-row"><div class="c-name">单个会话，有卡（第 2 次）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:28.00%;--c:var(--g-c)" data-tip="中景
+单个会话，有卡（第 2 次）：2,603 个"></div><div class="c-val" style="left:28.00%">2,603</div></div></div><div class="c-row"><div class="c-name">单个会话，无卡</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:39.90%;--c:var(--c-node)" data-tip="中景
+单个会话，无卡：3,709 个"></div><div class="c-val" style="left:39.90%">3,709</div></div></div><div class="c-row"><div class="c-name">单个会话，无卡（第 2 次）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:20.26%;--c:var(--c-node)" data-tip="中景
+单个会话，无卡（第 2 次）：1,883 个"></div><div class="c-val" style="left:20.26%">1,883</div></div></div></div></div><div class="mini"><p class="cc-title">近景（个）</p><div class="chart" style="--namew:170px;min-width:0"><div class="c-row"><div class="c-name">团队流程（第二版）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:39.77%;--c:var(--g-b)" data-tip="近景
+团队流程（第二版）：571 个"></div><div class="c-val" style="left:39.77%">571</div></div></div><div class="c-row"><div class="c-name">单个会话，有卡</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:31.13%;--c:var(--g-c)" data-tip="近景
+单个会话，有卡：447 个"></div><div class="c-val" style="left:31.13%">447</div></div></div><div class="c-row"><div class="c-name">单个会话，有卡（第 2 次）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:58.50%;--c:var(--g-c)" data-tip="近景
+单个会话，有卡（第 2 次）：840 个"></div><div class="c-val" style="left:58.50%">840</div></div></div><div class="c-row"><div class="c-name">单个会话，无卡</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:78.00%;--c:var(--c-node)" data-tip="近景
+单个会话，无卡：1,120 个"></div><div class="c-val" style="left:78.00%">1,120</div></div></div><div class="c-row"><div class="c-name">单个会话，无卡（第 2 次）</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:23.47%;--c:var(--c-node)" data-tip="近景
+单个会话，无卡（第 2 次）：337 个"></div><div class="c-val" style="left:23.47%">337</div></div></div></div></div></div><div class="scroll-x" data-view="table" hidden><table class="kv"><thead><tr><th>量的是什么</th><th class="num">团队流程（第二版）</th><th class="num">单个会话，有卡</th><th class="num">单个会话，有卡（第 2 次）</th><th class="num">单个会话，无卡</th><th class="num">单个会话，无卡（第 2 次）</th></tr></thead><tbody><tr><td class="k">远景（个）</td><td class="num">11,287</td><td class="num">7,844</td><td class="num">5,801</td><td class="num">6,971</td><td class="num">6,564</td></tr><tr><td class="k">中景（个）</td><td class="num">7,250</td><td class="num">3,365</td><td class="num">2,603</td><td class="num">3,709</td><td class="num">1,883</td></tr><tr><td class="k">近景（个）</td><td class="num">571</td><td class="num">447</td><td class="num">840</td><td class="num">1,120</td><td class="num">337</td></tr></tbody></table></div><p class="cap">三个镜头各一张小图，各有自己的刻度。远景团队是单个会话的 1.4 到 1.9 倍，中景是 2 到 3.9 倍。近景团队只有 571 个，有两次单个会话比它多：近景拍的是一只盆。</p></div><div class="panel"><div class="scroll-x"><table class="kv"><thead><tr><th>单张盲看：照片还是渲染</th><th>结果</th><th>打分</th></tr></thead><tbody><tr><td class="k kw">团队流程（第二版）</td><td>18 次里 1 次判“照片”</td><td>真实感 1 到 5 分，平均 2.44。近景 6 票里 1 票</td></tr><tr><td class="k kw">单个会话，有卡</td><td>18 次里 0 次判“照片”</td><td>真实感 1 到 5 分，平均 2.06</td></tr><tr><td class="k kw">单个会话，有卡（第 2 次）</td><td>18 次里 0 次判“照片”</td><td>真实感 1 到 5 分，平均 2.00</td></tr><tr><td class="k kw">单个会话，无卡</td><td>18 次里 0 次判“照片”</td><td>真实感 1 到 5 分，平均 2.00</td></tr><tr><td class="k kw">单个会话，无卡（第 2 次）</td><td>18 次里 0 次判“照片”</td><td>真实感 1 到 5 分，平均 2.06</td></tr><tr><td class="k kw">试点（第一版）</td><td>18 次里 0 次判“照片”</td><td>真实感 1 到 5 分，平均 2.00</td></tr></tbody></table></div></div><p class="cap">局限：一个场景；团队只跑了一次，单个会话每组两次；评审是模型，不是人；只评了第 60 帧和四帧连拍。团队和单个会话用的是同一个模型、同一档推理强度（Codex，high）。</p><h3 id="show">展示短片</h3><div class="panel pending"><span class="chip">结果待补</span><p>三段用最高一档推理强度做的短片（深夜钟表匠的工作台、日出前码头上的鱼市、风雪里山脊上的中继站），每段三个镜头：成片、静帧、各自的墙钟时间和布景统计。写这一页时第一段在搭建，另外两段刚开始立项。</p></div><h3 id="film">两场戏的短片</h3><div class="panel pending"><span class="chip">结果待补</span><p>一份全片设定下两场戏同时制作的短片：总设定、两场戏、剪辑各用了多久，剪接点两边像不像同一部片（连贯性评审），成片和静帧。写这一页时总设定已经交了（14.8 分钟：片名、两场戏的文字、全片设定和一个在 Blender 里试过的共用模块），两场戏正在搭建。</p></div>
+</section>
+
+<section id="how">
+  <h2>一部片现在怎么做</h2>
+  <p class="say">调度是一段程序，不是一个 agent。它管任务图、时钟和投票；会话一个只做一件事，做完就丢。所有状态都是共享盘上的小文件，所以任何一台机器都能接手任何一件事，机器可以随时来、随时走。</p>
+
+  <div class="panel" id="tl"><div class="panel-head"><b>一场戏的时间表</b><div class="heads"><div class="seg" data-group="tl" role="group" aria-label="哪一次运行"><button type="button" data-v="team_v2" aria-pressed="true">第二版（团队）</button><button type="button" data-v="pilot" aria-pressed="false">试点</button></div><div class="seg viewtog" role="group" aria-label="显示方式"><button type="button" data-v="chart" aria-pressed="true">图</button><button type="button" data-v="table" aria-pressed="false">表</button></div></div></div><ul class="legend"><li><span class="sw" style="--c:var(--c-agent)"></span>制作会话为主</li><li><span class="sw" style="--c:var(--c-node)"></span>评审和代码任务</li><li><span class="sw" style="--c:var(--c-render)"></span>渲染农场</li><li><span class="sw" style="--c:var(--c-other)"></span>编码</li><li><span class="sw hatch"></span>还在进行</li></ul><div class="pane " data-pane="tl:team_v2"><p class="cc-title">第二版的团队流程：12 月 19 日对照实验里的一次运行（合计 150 分钟）</p><div class="scroll-x" data-view="chart"><div class="chart gantt" style="--namew:250px"><div class="c-row axis"><div class="c-name"></div><div class="c-lane"><span class="t first" style="left:0.00%">0 分钟</span><span class="t" style="left:16.13%">30</span><span class="t" style="left:32.26%">60</span><span class="t" style="left:48.39%">90</span><span class="t" style="left:64.52%">120</span><span class="t" style="left:80.65%">150</span><span class="t" style="left:96.77%">180</span></div></div><div class="c-row"><div class="c-name">立项<small>1 个主创会话，交了 14 个区域包</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:0.00%;width:7.37%;--c:var(--c-agent)" data-tip="立项
+第 0.0 到 13.7 分钟，用时 13.7 分钟
+1 个主创会话，交了 14 个区域包"></div><div class="c-val" style="left:7.37%">13.7 分钟</div></div></div><div class="c-row"><div class="c-name">搭建、灯光、声音、整合<small>14 个搭建会话全部交付，同时 2 个灯光会话、1 个声音会话；然后 1 个整合会话</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:7.37%;width:18.28%;--c:var(--c-agent)" data-tip="搭建、灯光、声音、整合
+第 13.7 到 47.7 分钟，用时 34.0 分钟
+14 个搭建会话全部交付，同时 2 个灯光会话、1 个声音会话；然后 1 个整合会话"></div><div class="c-val" style="left:25.65%">34.0 分钟</div></div></div><div class="c-row"><div class="c-name">装景、机位图、灯光盲评<small>代码任务装景，每个机位渲 4K 图；评审 9 票，5 比 4 选了写实的一套</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:25.65%;width:1.67%;--c:var(--c-node)" data-tip="装景、机位图、灯光盲评
+第 47.7 到 50.8 分钟，用时 3.1 分钟
+代码任务装景，每个机位渲 4K 图；评审 9 票，5 比 4 选了写实的一套"></div><div class="c-val" style="left:27.31%">3.1 分钟</div></div></div><div class="c-row"><div class="c-name">第二轮、主角物件两版、镜头<small>15 个第二轮会话，评审写意见，6 个镜头会话，锁定和盲评</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:27.31%;width:20.16%;--c:var(--c-agent)" data-tip="第二轮、主角物件两版、镜头
+第 50.8 到 88.3 分钟，用时 37.5 分钟
+15 个第二轮会话，评审写意见，6 个镜头会话，锁定和盲评"></div><div class="c-val" style="left:47.47%">37.5 分钟</div></div></div><div class="c-row"><div class="c-name">修片<small>每个镜头 1 个修片会话，重新锁定，评审比前后</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:47.47%;width:12.47%;--c:var(--c-agent)" data-tip="修片
+第 88.3 到 111.5 分钟，用时 23.2 分钟
+每个镜头 1 个修片会话，重新锁定，评审比前后"></div><div class="c-val" style="left:59.95%">23.2 分钟</div></div></div><div class="c-row"><div class="c-name">农场<small>360 帧 4K，22 张卡，8.94 GPU 小时；和另外五条流水线共用显卡</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:59.95%;width:20.54%;--c:var(--c-render)" data-tip="农场
+第 111.5 到 149.7 分钟，用时 38.2 分钟
+360 帧 4K，22 张卡，8.94 GPU 小时；和另外五条流水线共用显卡"></div><div class="c-val" style="left:80.48%">38.2 分钟</div></div></div><div class="c-row"><div class="c-name">成片<small>编码 4K 和 1080p 两个文件，加声音</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:80.48%;width:0.16%;--c:var(--c-other)" data-tip="成片
+第 149.7 到 150.0 分钟，用时 0.3 分钟
+编码 4K 和 1080p 两个文件，加声音"></div><div class="c-val" style="left:80.65%">0.3 分钟</div></div></div></div></div><div class="scroll-x" data-view="table" hidden><table class="kv"><thead><tr><th>哪一段</th><th>主要是什么</th><th class="num">开始（分钟）</th><th class="num">用时（分钟）</th><th>谁在做</th></tr></thead><tbody><tr><td class="k kw">立项</td><td>制作会话为主</td><td class="num">0.0</td><td class="num">13.7</td><td>1 个主创会话，交了 14 个区域包</td></tr><tr><td class="k kw">搭建、灯光、声音、整合</td><td>制作会话为主</td><td class="num">13.7</td><td class="num">34.0</td><td>14 个搭建会话全部交付，同时 2 个灯光会话、1 个声音会话；然后 1 个整合会话</td></tr><tr><td class="k kw">装景、机位图、灯光盲评</td><td>评审和代码任务</td><td class="num">47.7</td><td class="num">3.1</td><td>代码任务装景，每个机位渲 4K 图；评审 9 票，5 比 4 选了写实的一套</td></tr><tr><td class="k kw">第二轮、主角物件两版、镜头</td><td>制作会话为主</td><td class="num">50.8</td><td class="num">37.5</td><td>15 个第二轮会话，评审写意见，6 个镜头会话，锁定和盲评</td></tr><tr><td class="k kw">修片</td><td>制作会话为主</td><td class="num">88.3</td><td class="num">23.2</td><td>每个镜头 1 个修片会话，重新锁定，评审比前后</td></tr><tr><td class="k kw">农场</td><td>渲染农场</td><td class="num">111.5</td><td class="num">38.2</td><td>360 帧 4K，22 张卡，8.94 GPU 小时；和另外五条流水线共用显卡</td></tr><tr><td class="k kw">成片</td><td>编码</td><td class="num">149.7</td><td class="num">0.3</td><td>编码 4K 和 1080p 两个文件，加声音</td></tr></tbody></table></div><p class="cap">实测。到农场开工 111.5 分钟，合计 150.0 分钟；181 个模型会话（43 个制作），最多 93 个同时在线。比试点多出来的时间在第二轮和修片上；农场和另外五条流水线共用显卡。同一晚别的流水线到农场开工的时间：短片第一场 134.1 分钟（其中约 20 分钟是一次锁定超时和重跑），第二场 108.5 分钟；三段展示短片 112.6、102.5 和约 115 分钟。</p></div><div class="pane " data-pane="tl:pilot" hidden><p class="cc-title">试点：12 月 18 日的一次运行，从一句话到成片（合计 125 分钟）</p><div class="scroll-x" data-view="chart"><div class="chart gantt" style="--namew:250px"><div class="c-row axis"><div class="c-name"></div><div class="c-lane"><span class="t first" style="left:0.00%">0 分钟</span><span class="t" style="left:16.13%">30</span><span class="t" style="left:32.26%">60</span><span class="t" style="left:48.39%">90</span><span class="t" style="left:64.52%">120</span><span class="t" style="left:80.65%">150</span><span class="t" style="left:96.77%">180</span></div></div><div class="c-row"><div class="c-name">立项<small>1 个主创会话</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:0.00%;width:7.96%;--c:var(--c-agent)" data-tip="立项
+第 0.0 到 14.8 分钟，用时 14.8 分钟
+1 个主创会话"></div><div class="c-val" style="left:7.96%">14.8 分钟</div></div></div><div class="c-row"><div class="c-name">搭建、灯光、声音、整合<small>14 个搭建会话，同时 2 个灯光会话、1 个声音会话；然后 1 个整合会话</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:7.96%;width:18.60%;--c:var(--c-agent)" data-tip="搭建、灯光、声音、整合
+第 14.8 到 49.4 分钟，用时 34.6 分钟
+14 个搭建会话，同时 2 个灯光会话、1 个声音会话；然后 1 个整合会话"></div><div class="c-val" style="left:26.56%">34.6 分钟</div></div></div><div class="c-row"><div class="c-name">灯光盲评<small>9 个评审会话，每个十几秒</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:26.56%;width:0.59%;--c:var(--c-node)" data-tip="灯光盲评
+第 49.4 到 50.5 分钟，用时 1.1 分钟
+9 个评审会话，每个十几秒"></div><div class="c-val" style="left:27.15%">1.1 分钟</div></div></div><div class="c-row"><div class="c-name">镜头、锁定、评审<small>6 个镜头会话，6 个锁定任务，36 个评审会话</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:27.15%;width:11.94%;--c:var(--c-agent)" data-tip="镜头、锁定、评审
+第 50.5 到 72.7 分钟，用时 22.2 分钟
+6 个镜头会话，6 个锁定任务，36 个评审会话"></div><div class="c-val" style="left:39.09%">22.2 分钟</div></div></div><div class="c-row"><div class="c-name">修片<small>3 个修片会话，3 个锁定任务，18 个评审会话</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:39.09%;width:7.74%;--c:var(--c-agent)" data-tip="修片
+第 72.7 到 87.1 分钟，用时 14.4 分钟
+3 个修片会话，3 个锁定任务，18 个评审会话"></div><div class="c-val" style="left:46.83%">14.4 分钟</div></div></div><div class="c-row"><div class="c-name">农场<small>360 帧 4K，16 个渲染进程，两台机器</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:46.83%;width:20.32%;--c:var(--c-render)" data-tip="农场
+第 87.1 到 124.9 分钟，用时 37.8 分钟
+360 帧 4K，16 个渲染进程，两台机器"></div><div class="c-val" style="left:67.15%">37.8 分钟</div></div></div><div class="c-row"><div class="c-name">成片<small>编码 4K 和 1080p 两个文件，加声音</small></div><div class="c-lane"><div class="g" style="left:16.13%"></div><div class="g" style="left:32.26%"></div><div class="g" style="left:48.39%"></div><div class="g" style="left:64.52%"></div><div class="g" style="left:80.65%"></div><div class="g" style="left:96.77%"></div><div class="c-bar" tabindex="0" style="left:67.15%;width:0.16%;--c:var(--c-other)" data-tip="成片
+第 124.9 到 125.2 分钟，用时 0.3 分钟
+编码 4K 和 1080p 两个文件，加声音"></div><div class="c-val" style="left:67.31%">0.3 分钟</div></div></div></div></div><div class="scroll-x" data-view="table" hidden><table class="kv"><thead><tr><th>哪一段</th><th>主要是什么</th><th class="num">开始（分钟）</th><th class="num">用时（分钟）</th><th>谁在做</th></tr></thead><tbody><tr><td class="k kw">立项</td><td>制作会话为主</td><td class="num">0.0</td><td class="num">14.8</td><td>1 个主创会话</td></tr><tr><td class="k kw">搭建、灯光、声音、整合</td><td>制作会话为主</td><td class="num">14.8</td><td class="num">34.6</td><td>14 个搭建会话，同时 2 个灯光会话、1 个声音会话；然后 1 个整合会话</td></tr><tr><td class="k kw">灯光盲评</td><td>评审和代码任务</td><td class="num">49.4</td><td class="num">1.1</td><td>9 个评审会话，每个十几秒</td></tr><tr><td class="k kw">镜头、锁定、评审</td><td>制作会话为主</td><td class="num">50.5</td><td class="num">22.2</td><td>6 个镜头会话，6 个锁定任务，36 个评审会话</td></tr><tr><td class="k kw">修片</td><td>制作会话为主</td><td class="num">72.7</td><td class="num">14.4</td><td>3 个修片会话，3 个锁定任务，18 个评审会话</td></tr><tr><td class="k kw">农场</td><td>渲染农场</td><td class="num">87.1</td><td class="num">37.8</td><td>360 帧 4K，16 个渲染进程，两台机器</td></tr><tr><td class="k kw">成片</td><td>编码</td><td class="num">124.9</td><td class="num">0.3</td><td>编码 4K 和 1080p 两个文件，加声音</td></tr></tbody></table></div><p class="cap">实测。第二台 8 卡机器排队 64 分钟后才到，农场的前一段只有一台机器在渲。制作会话都没有用完给的时间。</p></div></div>
+
+  <h3>谁在哪里跑</h3>
+  <div class="map" role="group" aria-label="登录节点、共享盘上的池子、计算节点，三处地方和它们之间的往来">
+    <div class="map-col">
+      <h4>登录节点</h4>
+      <p class="dim">只做轻的事，都是单线程</p>
+      <ul>
+        <li><b>建运行</b>写一个运行文件夹：配置、每个会话一份的登录副本、用哪个调度程序。</li>
+        <li><b>订机器</b>一个常驻的小进程，每 30 秒读一次心跳和队列，决定要订什么、撤什么。</li>
+        <li><b>重启调度</b>改了流程代码或配置以后，写一个新的任期文件。</li>
+      </ul>
+    </div>
+    <div class="map-link" aria-hidden="true"><i></i></div>
+    <div class="map-col">
+      <h4>共享盘上的池子</h4>
+      <p class="dim">一个文件夹，里面全是小文件</p>
+      <ul>
+        <li><b>运行名单</b>节点每隔几秒重读，运行可以中途加入。</li>
+        <li><b>每个运行</b>任务记录；会话和代码任务的队列；调度的租约和心跳；帧块的队列和渲好的帧。</li>
+        <li><b>全池</b>各节点的心跳、告警、订单记录、会话启动的节拍。</li>
+      </ul>
+    </div>
+    <div class="map-link" aria-hidden="true"><i></i></div>
+    <div class="map-col">
+      <h4>计算节点</h4>
+      <p class="dim">每台跑同一个节点代理，自己来领活</p>
+      <ul>
+        <li><b>会话节点（8 × H100）</b>几个会话共用一张卡；计时和锁定独占一张卡；农场开着或快要开时，会话挤到少数几张卡上，其余整张去渲帧；寄宿调度程序。</li>
+        <li><b>只渲帧的节点</b>整机或半机，可以被抢占；被收回时帧块回到队列。</li>
+        <li><b>CPU 节点</b>评审、审片、声音这些不用显卡的会话；也能寄宿调度。</li>
+      </ul>
+    </div>
+  </div>
+  <ul class="map-notes">
+    <li>领任务靠原子改名：两个节点同时去领同一个任务，只有一个成功。</li>
+    <li>订机器的进程留在登录节点，因为作业是从那里提交的；其余都在计算节点上。</li>
+  </ul>
+
+  <h3>一场戏的流程（团队模式）</h3>
+  <p class="say">一场戏是三个镜头、15 秒。下面是第二版的默认时钟；每一段到点就用当时交上来的东西往下走。</p>
+  <div class="panel"><div class="scroll-x"><table class="steps">
+    <thead><tr><th>段</th><th>谁做</th><th>给的时间</th><th>交什么，怎么取舍</th></tr></thead>
+    <tbody>
+      <tr><td>立项</td><td>1 个主创会话。交上来的规划不合格，自动换第二个。</td><td>17 分钟</td><td>方块布景和三个机位；最多 14 个区域包的边界和清单；每个镜头的合同；哪个包是主角物件。</td></tr>
+      <tr><td>搭建</td><td>每个区域包 1 个搭建会话；同时 2 个灯光会话（一套写实，一套加强）和 1 个声音会话。</td><td>28 / 34 / 20 分钟</td><td>每个包一个模块；两套灯光；环境声。一个包出错不影响别的包。</td></tr>
+      <tr><td>整合</td><td>1 个整合会话。</td><td>8 分钟</td><td>把模块装到一起，修接缝。</td></tr>
+      <tr><td>定调</td><td>代码任务装景，每个机位渲一张 4K 图；评审盲评两套灯光。</td><td>约 3 分钟</td><td>选一套灯光；每个包在每个机位里占多少画面、看得见多少部件。</td></tr>
+      <tr><td>第二轮</td><td>机位看得到的每个包再开 1 个会话，手里有机位图和评审写的意见。主角物件的包做两个版本，盲评“哪个更真”。</td><td>16 分钟</td><td>加密、加细、加会动的东西。看得见的部件数掉到原来八成以下的版本不采纳。</td></tr>
+      <tr><td>镜头</td><td>每个镜头 2 个镜头会话（一个稳，一个可以另找画面），和第二轮同时进行。</td><td>22 分钟</td><td>机位和运动、焦点、镜头内的光。</td></tr>
+      <tr><td>锁定和评审</td><td>代码任务独占一张卡：存档、计时定采样、渲样张、查合同。然后是检查表和两版之间的盲评。</td><td>16 分钟以内</td><td>“东西更多”和“细节更细”两问都拿到七成以上票的版本直接入选；否则才看“更好的画面”。</td></tr>
+      <tr><td>修片</td><td>每个镜头 1 个修片会话，评审比前后。</td><td>10 分钟</td><td>按评审意见改一轮；票数更多、东西没有变少才采纳。</td></tr>
+      <tr><td>农场</td><td>所有没有会话的卡，加上只渲帧的节点。</td><td>看帧数</td><td>360 帧 4K，逐帧校验。每帧的时间上限按景别定：远景 80 秒，中景 90 秒，近景 150 到 240 秒。</td></tr>
+      <tr><td>成片</td><td>代码。</td><td>不到 1 分钟</td><td>4K 和 1080p 两个文件，加声音。</td></tr>
+    </tbody>
+  </table></div></div>
+
+  <h3>别的走法</h3>
+  <div class="panel"><div class="scroll-x"><table class="kv">
+    <thead><tr><th>走法</th><th>做什么</th></tr></thead>
+    <tbody>
+      <tr><td class="k kw">单个会话</td><td>一个会话在同样的墙钟时间里独自做完三个镜头，之后的锁定、农场、成片相同。用来做对照，也适合次要的戏。</td></tr>
+      <tr><td class="k kw">多场戏的影片</td><td>先由一个总设定会话写三样东西：全片设定（哪些东西跨场必须一致，带尺寸和颜色）、每场戏的文字、一个共用的代码模块，模块先在 Blender 里试过。然后每场戏各有自己的调度，同时进行，互相隔离，一场失败不拖累别的场。最后按顺序剪接，由新开的会话判断剪接点两边像不像同一部片。</td></tr>
+      <tr><td class="k kw">特写实验</td><td>同一个特写镜头交给几组配置不同的会话各做一版，统一重建、渲染、切局部，再盲评。云吞特写就是这样做的。</td></tr>
+      <tr><td class="k kw">调光</td><td>在一个已经锁定的运行上，镜头文件原样不动，只改天光、曝光和成像层，每个版本每镜渲 5 帧，再交给盲评对照。整个过程 8 分钟。它现在是单独的一步，还不是一场戏流程里的一段。</td></tr>
+      <tr><td class="k kw">盲评对照</td><td>拿几次已经渲完的运行，取同一帧的整帧、五处 1:1 局部和四帧的连拍，成对盲评，再加单张的“照片还是渲染”。</td></tr>
+    </tbody>
+  </table></div></div>
+
+  <h3>会话拿到什么</h3>
+  <p class="say">每个会话在一个隔离的环境里跑：只看得见自己的工作目录和一套只读的工具，自己的配置和缓存放在共享盘上为它新建的目录里。它拿到的登录副本不带续期凭证，会话一结束就清空。</p>
+  <div class="panel"><div class="scroll-x"><table class="kv">
+    <thead><tr><th>给会话的东西</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td class="k kw">机器说明（一页）</td><td>这台机器有什么，怎么把渲染开到显卡上，一帧大概要多久，哪些做法在农场上不能用：成片是从存好的场景文件渲的，渲染时不运行 Python，所以动的东西必须写成关键帧、曲线修改器或读场景时间的节点。</td></tr>
+      <tr><td class="k kw">技能卡，六张</td><td>为什么一眼像渲染图、密度、动态、灯光、镜头、食物和液体。每张一两屏，按上一部片评审的原话和这台机器上的实测写。</td></tr>
+      <tr><td class="k kw">表面和动态的小库</td><td>表面的色差和粗糙度变化、污渍、潮湿和水洼、倒角、摆放的抖动；摆动、闪烁、漂移、蒸汽。食物和液体：面皮、汤、云吞、液面、碗、葱花、油星、水珠、勺。</td></tr>
+      <tr><td class="k kw">成像的小库</td><td>镜头与胶片层、调色、雾、运动模糊、景深、采样。有一行调用给出盲评选出来的推荐组合。</td></tr>
+      <tr><td class="k kw">检查工具</td><td>装景并渲检查图、从 4K 画面切 1:1 的局部；独占一张卡计时，定每帧采样；机位图和面数统计；每个包在画面里占多少。开显卡的那个函数会核对渲染真的跑在显卡上。</td></tr>
+    </tbody>
+  </table></div></div>
+  <p class="cap">卡和库是“可选的知识”：会话自己决定用不用。量下来它们帮了 Fable，没有帮到 Codex（见下面的<a href="#quality">画面一节</a>）。</p>
+
+  <h3>渲染农场</h3>
+  <p class="say">镜头一锁定就把它的帧切成小块放进队列，任何一张没有会话的卡都可以来领。领的是块，交的是帧。</p>
+  <ul class="rules">
+    <li><b>上岗先体检</b>每个渲染进程的第一帧先被检查。农场重放那次，最先到的 6 个进程在这一步被拦住，没有一张黑帧入库。</li>
+    <li><b>逐帧校验</b>每帧渲完先查画面，再发布；发布记录最后写，表示“这一帧完成”。</li>
+    <li><b>块会过期</b>领走的块到时间没交，回到队列被别的进程重新领。出错测试里一个进程渲了 20 帧后被杀，360 帧照样齐，0 帧重复。</li>
+    <li><b>卡来多少用多少</b>会话节点上空出来的卡、只渲帧的节点，接上就开始领。8,160 帧的重放里卡是分批到的，分配到的 GPU 小时从 89.4 降到 64.9。</li>
+  </ul>
+
+  <h3>机器怎么订</h3>
+  <p class="say">订机器的进程不反复查询集群，只读两样东西：各节点写在共享盘上的心跳，和各运行的队列与渲染预报。</p>
+  <ul class="three">
+    <li><b>会话节点：短，同时投几个队列</b><p>有会话在排队就补一台，只把剩余时间还够跑一个新会话的节点算作可用。一个队列里最多留两张在等的订单：到了队列的上限，多订只是多排。这时如果会话还缺卡，就从另一个快的队列要一台。</p></li>
+    <li><b>只渲帧的节点：按预报提前订，去时限长的队列</b><p>农场开工前十几分钟起，按“帧数 × 每帧秒数”算要多少 GPU 小时，除以目标渲染时长得到卡数。一种形状几分钟没到位就换一种补订；卡够了就撤掉没开始的订单。</p></li>
+    <li><b>CPU 节点：小而短，随时续</b><p>有运行就订一台，快到期时提前订下一台。评审、审片、声音会话优先去那里，不占显卡。</p></li>
+  </ul>
+  <div class="panel"><div class="scroll-x"><table class="kv">
+    <thead><tr><th>申请的是什么</th><th>多久到位</th></tr></thead>
+    <tbody>
+      <tr><td class="k kw">8 张卡、2 小时，同时投给几个队列</td><td>四次：0.8、1.0、1.0、5.2 分钟</td></tr>
+      <tr><td class="k kw">8 张卡、4 小时，只投时限长的队列</td><td>一个多小时后还在排队</td></tr>
+      <tr><td class="k kw">一个队列到了上限以后，从另一个快的队列要一台</td><td>0.5 分钟</td></tr>
+      <tr><td class="k kw">替换到期的会话节点</td><td>旧节点结束后约 1 分钟，一换一</td></tr>
+      <tr><td class="k kw">8 个核、90 分钟的 CPU 作业</td><td>30 秒；到期前 10 分钟自动续订，0.5 到 1 分钟到位</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">2026 年 12 月 19 日凌晨的测量，当时集群几乎没有空闲节点。只能说明当时的情况：前一天短时限的队列反而排了一个多小时，一次申请 64 张单卡等了 45 分钟一张也没开始。所以同一个需求同时投给几个队列，并且不依赖任何一台长时间的节点。那一晚受队列的限制，手上是 32 到 40 张卡；六条流水线的农场因此一个接一个地渲。一场戏的帧本身约 9 个 GPU 小时。</p></div>
+
+  <h3>出了错怎么接上</h3>
+  <ul class="nums">
+    <li><b>174 / 174</b>任务有结果</li>
+    <li><b>360 / 360</b>帧渲完，0 帧重复</li>
+    <li><b>3 任</b>调度程序，两次接管</li>
+    <li><b>23 分钟</b>整场跑完</li>
+  </ul>
+  <p class="say" style="margin-top:20px">这是一次专门的出错测试：一次运行里注入七种故障。会话是按固定脚本交作业的替身，不调用模型；帧是真的用 Blender 渲的。它检验的是调度和恢复。</p>
+  <ul class="rules">
+    <li><b>调度的租约</b>每个运行同一时刻只有一个调度程序。它每 5 秒写一次心跳；心跳停了 45 秒，任何节点都可以用更高的任期号接管，旧的发现后自己退出。</li>
+    <li><b>记录重放</b>任务先写进记录，再发出去。接管的调度从头走同一段流程：发过的任务不重发、期限不变，建过的会话目录不重建。</li>
+    <li><b>节点走了，活不丢</b>节点被收回时把手上的任务放回队列；别的节点发现某台 2 分钟没有心跳，就把它名下的任务重排。重启的会话会在工作目录里找到上一次留下的文件。</li>
+    <li><b>会话启动限速</b>每秒启动约 3 个会话时，596 个里有 314 个因为服务端报错没起来；全池限到每秒 1.6 个以内、重试时间随机错开之后，526 个没有一个失败。这个限速后来还漏过一次，见下面的第 5 条。</li>
+    <li><b>计时任务独占一张卡</b>给镜头计时和锁定的任务不和别的计时任务或渲染进程同卡，否则量出来的每帧耗时是错的。它的时限从开始执行算起，排队不计。</li>
+    <li><b>新版本先渲一张再信</b>新版 Blender 在这台机器的驱动上会悄悄退回 CPU，而且照常把显卡列为可用。所以换版本、换机器之前先渲一张小图，看显存有没有被占用。</li>
+  </ul>
+
+  <h3>六条流水线共用一个池子的一晚</h3>
+  <p class="say">对照的五个运行、两场戏的短片、三段展示短片同时在一个池子里跑。寄宿了大部分调度程序的那台节点到了时限，11 个运行的调度在一分钟内被别的节点接管，按记录重放，没有丢任务。这一晚也查出了五个只有在多条流水线同时跑时才会出现的问题，都当晚改掉了。</p>
+  <div class="panel"><div class="scroll-x"><table class="fixes">
+    <thead><tr><th>出了什么事</th><th>原因</th><th>现在怎么做</th></tr></thead>
+    <tbody>
+      <tr><td>订单越订越多，机器却没有更快到</td><td>一个队列能同时给的节点有上限，超出的订单只是排着。订机器的进程等 6 分钟就忘掉一张订单，每 3 分钟又订一张。</td><td>一个队列里最多留两张在等的订单。到了上限而会话还缺卡，就从另一个快的队列要一台（0.5 分钟到位）。只渲帧的节点去时限长的队列。到期的节点一换一，约一分钟接上。</td></tr>
+      <tr><td>农场开了，却一张卡也拿不到</td><td>农场只领没有会话的卡，而会话均匀摊在 32 张卡上。量了 10 分钟：一张放着约 3 个会话的卡，只有 9% 到 26% 的时间在忙。</td><td>农场开着或 25 分钟内要开时，新会话挤到已经有会话的卡上（每张最多 4 个），八张卡里留三张给会话，其余整张给农场。做了单元测试，在改动之后启动的节点上生效。</td></tr>
+      <tr><td>四个镜头的锁定检查超时，镜头本来会被丢掉</td><td>缩小的样张用的是整帧的时间上限。近景预算 240 秒时，四分之一大小的样张最多渲 2.5 分钟，检查超过了 16 分钟的时限。</td><td>缩小的样张按同样的每像素采样数给时间（半尺寸的样张从 3 分 13 秒降到 1 分 30 秒），锁定的时限随预算加长。四个都重跑通过。</td></tr>
+      <tr><td>一个运行的农场还在排队，就被判了失败</td><td>它排在别的运行后面等了 30 分钟，触发了自己的“没有进展”保护。</td><td>只有当有渲染进程在这个农场上时才计时。那个运行被救回，帧渲完了。</td></tr>
+      <tr><td>限速漏了：一秒最多起了 23 个会话</td><td>限速比较的是一个文件的修改时间，而共享盘只记到整秒，所以每一秒的后三分之一里所有启动都被放行。一个 465 个评审的阶段有 432 次启动被服务端拒绝。全部重试成功，这个阶段仍然 6.0 分钟跑完，没有缺答案。</td><td>每 0.7 秒是一个格子，靠“不存在才创建”一个文件来占；调度发任务和节点起会话两处都这样做。下一个 396 个评审的阶段，被拒绝的启动是 0。</td></tr>
+    </tbody>
+  </table></div></div>
+
+  <h3>home 空间</h3>
+  <p class="say">home 的空间有限，前面的实验里被写满过一次。现在会话和运行的所有文件都在共享盘上，home 只是被盯着。</p>
+  <ul class="rules">
+    <li><b>会话的配置和缓存不进 home</b>每个会话的配置目录建在共享盘上。命令行工具每次启动都要重新下载的插件缓存放进内存盘，每个会话留下的文件从 38 MB 降到 0.4 MB。</li>
+    <li><b>看图的评审不留在 home</b>评审会话会把读过的每张图存进自己的记录。几千个评审的记录都写在共享盘上。</li>
+    <li><b>绊线</b>每个节点每 5 秒看一次 home 的剩余空间，低于阈值就写告警。出错测试前后 home 的可用空间只差 6 MB。</li>
+    <li><b>不删，只归档</b>腾空间时把冷的记录移到共享盘并留下链接。</li>
+  </ul>
+
+  <h3>Fable 在流程里做什么</h3>
+  <p class="say">主力制作是 Codex。Fable（Claude 的模型）用在它不会拖慢制作的位置上：评审、写审片意见、给主角物件多做一个备选版本。它的会话不占显卡的在 CPU 节点上跑，同一个隔离环境，配置目录是干净的。</p>
+  <ul class="rules">
+    <li><b>评审</b>成对盲评里，每个视图 2 位 Codex 评审，一部分视图再加 1 位 Fable 评审。两种评审的多数方向：云吞特写 6 对全部一致，对照实验 34 个格子里 30 个一致，调光 23 个全部一致。</li>
+    <li><b>审片意见</b>第一轮装好景以后，Fable 看每个机位的 4K 图，给看得见的每个包写意见；第二轮的会话带着这些意见开工。</li>
+    <li><b>主角物件的 b 版</b>主角物件的包在第二轮做两个版本，a 版 Codex，b 版可以交给 Fable，盲评选一个。输了不耽误什么。</li>
+    <li><b>补做几轮</b>Fable 的制作会话常常提前收工：25 分钟只用了 11 到 17 分钟，说是不想冒险弄坏已经能用的版本。现在流程发现它还剩 7 分钟以上，就让它在原来的文件上再做一轮，最多两轮。</li>
+  </ul>
+  <p class="say" style="margin-top:14px">量到的边界：让 Fable 写场景，对 Codex 是 0 比 24（两档推理强度都是）。每个 Fable 制作会话 2.9 到 3.7 美元。</p>
+  <div class="panel pending"><span class="chip">结果待补</span><p>Fable 在这几次运行里的统计：主角物件的 b 版在盲评里赢了几次，审片意见有多少条被第二轮用上，和 Codex 评审方向一致的比例，提前收工以后又补做了几轮，花费。等对照、短片和展示短片跑完一起补。</p></div>
+
+  <h3>要敲的命令</h3>
+  <p class="say">都在登录节点上敲，都只写小文件。<code>POOL</code> 是池子的文件夹，<code>SCENE.md</code> 是场景文字：一句话的标题，一段描述，三个镜头各写两三行。</p>
+<pre class="cmd"><span class="c"># 1  建一个运行：一场戏，团队模式，制作会话用高一档的推理强度</span>
+python3 mkrun.py POOL corner --effort high --config '{"mode": "team", "scene": "SCENE.md"}'
+
+<span class="c"># 2  让池子自己订机器，直到所有运行结束（常驻，单线程）</span>
+python3 supply.py POOL auto --max-sess 5 --max-farm 6 --farm-minutes 15
+
+<span class="c"># 3  看订了什么、哪些节点活着；每个运行的进度在它自己的 sched.log 里</span>
+python3 supply.py POOL status
+
+<span class="c"># 4  改了流程代码或配置：让这个运行的调度重新加载，正在跑的会话不受影响</span>
+./restart.sh POOL/corner
+
+<span class="c"># 5  多场戏：先建好每场戏的运行但不登记，再建影片的运行，由它来登记</span>
+python3 mkrun.py POOL scene_a --hold --effort ultra
+python3 mkrun.py POOL scene_b --hold --effort ultra
+python3 mkrun.py POOL film --script film.py --config '{"film_text": "FILM.md", "scene_runs": ["scene_a", "scene_b"]}'
+
+<span class="c"># 6  跑完以后汇总一个运行的数字</span>
+python3 report.py POOL/corner
+
+<span class="c"># 7  调光：在锁定的运行上只改光和成像层，渲几帧；再建一个盲评对照的运行来比</span>
+python3 mkrun.py POOL relook --script relook.py --config '{"src": ..., "arms": ...}'
+python3 mkrun.py POOL cmp --script compare.py --config '{"arms": ..., "pairs": ...}'</pre>
+  <p class="cap">运行跑完，节点自己退出；只渲帧的节点空闲几分钟就退出；订机器的进程在所有运行结束后撤掉没开始的订单再退出。</p>
+
+  <h3>这一轮的总数</h3>
+  <div class="panel pending"><span class="chip">结果待补</span><p>这一轮的总数：制作会话和评审会话各多少个，同时在线最多多少个，用了多少 GPU 小时，从开始到全部跑完的墙钟时间，home 空间前后的变化。等全部运行结束后补。</p></div>
+</section>
+
+<section id="quality">
+  <h2>画面：什么有用，什么没用</h2>
+  <p class="say">量下来，让画面更密、更细、更真的做法在搭建一侧；让一帧更像电影画面的，是光的平衡。镜头与胶片层在稀的场景上全票赢，在密的场景上单独加却输了。下面每一条都是盲评量出来的，不是看着觉得。</p>
+
+  <div class="panel viewer" id="pic"><div class="panel-head"><b>同一句场景描述，一路做下来的画面</b><div class="seg" data-group="pic" role="group" aria-label="哪一张"><button type="button" data-v="p1" aria-pressed="false">试点成片：远景</button><button type="button" data-v="p2" aria-pressed="false">试点成片：中景</button><button type="button" data-v="p3" aria-pressed="false">试点成片：近景</button><button type="button" data-v="v1" aria-pressed="false">第二版成片：远景</button><button type="button" data-v="v2" aria-pressed="true">第二版成片：中景</button><button type="button" data-v="v3" aria-pressed="false">第二版成片：近景</button><button type="button" data-v="hero" aria-pressed="false">云吞特写：十个版本</button></div></div><div class="pane " data-pane="pic:p1" hidden><a href="../code2video-swarm-pilot/img/s1-final.jpg"><img class="viewer-img" src="../code2video-swarm-pilot/img/s1-final.jpg" width="1600" height="900" loading="lazy" alt="试点成片：远景"></a><p class="cap">试点（12 月 18 日）成片的远景，第 60 帧。1,240 个物体，452 万个三角面。评审说它“摆得太整齐”“像精心做的微缩模型”。</p></div><div class="pane " data-pane="pic:p2" hidden><a href="../code2video-swarm-pilot/img/s2-final.jpg"><img class="viewer-img" src="../code2video-swarm-pilot/img/s2-final.jpg" width="1600" height="900" loading="lazy" alt="试点成片：中景"></a><p class="cap">试点成片的中景，第 60 帧。</p></div><div class="pane " data-pane="pic:p3" hidden><a href="../code2video-swarm-pilot/img/s3-final.jpg"><img class="viewer-img" src="../code2video-swarm-pilot/img/s3-final.jpg" width="1600" height="900" loading="lazy" alt="试点成片：近景"></a><p class="cap">试点成片的近景，第 60 帧。凡是看得到云吞的 96 次单张判断，96 次都把云吞列为破绽。</p></div><div class="pane " data-pane="pic:v1" hidden><a href="img/ctl_team_s1.jpg"><img class="viewer-img" src="img/ctl_team_s1.jpg" width="960" height="540" loading="lazy" alt="第二版成片：远景"></a><p class="cap">第二版团队流程的成片，远景，第 60 帧（这里是 960 宽）。同一句场景描述，43 个制作会话，150 分钟。</p></div><div class="pane " data-pane="pic:v2"><a href="img/ctl_team_s2.jpg"><img class="viewer-img" src="img/ctl_team_s2.jpg" width="960" height="540" loading="lazy" alt="第二版成片：中景"></a><p class="cap">第二版团队流程的成片，中景，第 60 帧（这里是 960 宽）。同一句场景描述，43 个制作会话，150 分钟。</p></div><div class="pane " data-pane="pic:v3" hidden><a href="img/ctl_team_s3.jpg"><img class="viewer-img" src="img/ctl_team_s3.jpg" width="960" height="540" loading="lazy" alt="第二版成片：近景"></a><p class="cap">第二版团队流程的成片，近景，第 60 帧（这里是 960 宽）。同一句场景描述，43 个制作会话，150 分钟。</p></div><div class="pane " data-pane="pic:hero" hidden><a href="../code2video-swarm-v2/img/hero_sheet.jpg"><img class="viewer-img" src="../code2video-swarm-v2/img/hero_sheet.jpg" width="1600" height="640" loading="lazy" alt="云吞特写：十个版本"></a><p class="cap">云吞特写实验的十个版本，每格是 4K 帧正中 960 × 960 的一块。列从左到右：Codex high 无卡、Codex high 有卡、Codex ultra 有卡、Fable 无卡、Fable 有卡；上排是每组的第 1 个会话，下排是第 2 个。</p></div></div>
+
+  <div class="panel" id="q"><div class="panel-head"><b>每种做法量到了什么</b><div class="seg" data-group="q" role="group" aria-label="哪一侧"><button type="button" data-v="build" aria-pressed="true">搭建一侧</button><button type="button" data-v="render" aria-pressed="false">渲染一侧</button></div></div><div class="pane " data-pane="q:build"><ul class="legend"><li><span class="sw" style="--c:var(--g-b)"></span>选前一种</li><li><span class="sw" style="--c:var(--g-c)"></span>选后一种</li><li><span class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></span>一样</li></ul><div class="scroll-x"><table class="votes qv"><thead><tr><th>做法</th><th>盲评票数</th><th>现在怎么做</th></tr></thead><tbody><tr><td class="k kw">团队流程（第二版），对一个 110 分钟的会话<small>对照实验：同一句场景描述，四对合计，每对每问 42 票</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>团队</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话</span></div><div class="qbar"><span class="q">东西更多</span><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队 132 票，选单个会话 36 票" data-tip="东西更多
+选团队 132 票
+选单个会话 36 票"><span style="flex:132 1 0;--c:var(--g-b)">132</span><span style="flex:36 1 0;--c:var(--g-c)">36</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队 163 票，选单个会话 5 票" data-tip="细节更细
+选团队 163 票
+选单个会话 5 票"><span style="flex:163 1 0;--c:var(--g-b)">163</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></div><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选团队 153 票，选单个会话 15 票" data-tip="更像照片
+选团队 153 票
+选单个会话 15 票"><span style="flex:153 1 0;--c:var(--g-b)">153</span><span style="flex:15 1 0;--c:var(--g-c)">15</span></div></div><div class="qbar"><span class="q">更好的画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选团队 99 票，选单个会话 69 票" data-tip="更好的画面
+选团队 99 票
+选单个会话 69 票"><span style="flex:99 1 0;--c:var(--g-b)">99</span><span style="flex:69 1 0;--c:var(--g-c)">69</span></div></div></td><td class="now">主镜头默认按团队做。“更好的画面”没有分出胜负：光和构图要另外解决。</td></tr><tr><td class="k kw">分工的团队，对一个会话自己做<small>实验八：同一个镜头、同样 60 分钟；一个带队、七个分工、一个收尾</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>团队</span><span><span class="sw" style="--c:var(--g-c)"></span>单个会话</span></div><div class="qbar"><span class="q">东西更多</span><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选团队 53 票，选单个会话 1 票" data-tip="东西更多
+选团队 53 票
+选单个会话 1 票"><span style="flex:53 1 0;--c:var(--g-b)">53</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选团队 54 票，选单个会话 0 票" data-tip="细节更细
+选团队 54 票
+选单个会话 0 票"><span style="flex:54 1 0;--c:var(--g-b)">54</span></div></div></td><td class="now">主镜头默认按团队做。代价是约 6 倍的模型用量。光和构图没有跟着变好，所以另设灯光会话。</td></tr><tr><td class="k kw">给制作会话装技能库，对不装<small>实验四：同一个镜头做 9 份，四个为它写的 skill</small></td><td class="bars"><p class="none">盲评里带 skill 的两组没有更密，也没有更适合当成片；输入多约 45%，用时多 6 到 11 分钟。</p></td><td class="now">制作会话默认不装 skill。知识改成一两屏的技能卡加一个小库，会话自己决定用不用。</td></tr><tr><td class="k kw">最高一档推理强度，对高档<small>云吞特写：Codex ultra 对 Codex high，都有卡和库，各 25 分钟</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>ultra</span><span><span class="sw" style="--c:var(--g-c)"></span>high</span></div><div class="qbar"><span class="q">更像真实食物的照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像真实食物的照片：选ultra 21 票，选high 3 票" data-tip="更像真实食物的照片
+选ultra 21 票
+选high 3 票"><span style="flex:21 1 0;--c:var(--g-b)">21</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选ultra 19 票，选high 5 票" data-tip="细节更细
+选ultra 19 票
+选high 5 票"><span style="flex:19 1 0;--c:var(--g-b)">19</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></div></td><td class="now">展示短片用 ultra。</td></tr><tr><td class="k kw">技能卡和材质库，Codex<small>云吞特写：Codex high 有卡对无卡</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>无卡</span></div><div class="qbar"><span class="q">更像真实食物的照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像真实食物的照片：选有卡 4 票，选无卡 20 票" data-tip="更像真实食物的照片
+选有卡 4 票
+选无卡 20 票"><span style="flex:4 1 0;--c:var(--g-b)">4</span><span style="flex:20 1 0;--c:var(--g-c)">20</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选有卡 2 票，选无卡 22 票" data-tip="细节更细
+选有卡 2 票
+选无卡 22 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:22 1 0;--c:var(--g-c)">22</span></div></div></td><td class="now">卡和库留作可选的知识，不强制调用。Codex 自己写的比库里现成的好。</td></tr><tr><td class="k kw">技能卡和材质库，Codex，整场戏<small>对照实验：单个会话有卡对无卡，取样两次</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>无卡</span></div><div class="qbar"><span class="q">更像照片，第 1 次</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片，第 1 次：选有卡 16 票，选无卡 26 票" data-tip="更像照片，第 1 次
+选有卡 16 票
+选无卡 26 票"><span style="flex:16 1 0;--c:var(--g-b)">16</span><span style="flex:26 1 0;--c:var(--g-c)">26</span></div></div><div class="qbar"><span class="q">更像照片，第 2 次</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片，第 2 次：选有卡 33 票，选无卡 9 票" data-tip="更像照片，第 2 次
+选有卡 33 票
+选无卡 9 票"><span style="flex:33 1 0;--c:var(--g-b)">33</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></div><div class="qbar"><span class="q">细节更细，第 1 次</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细，第 1 次：选有卡 16 票，选无卡 26 票" data-tip="细节更细，第 1 次
+选有卡 16 票
+选无卡 26 票"><span style="flex:16 1 0;--c:var(--g-b)">16</span><span style="flex:26 1 0;--c:var(--g-c)">26</span></div></div><div class="qbar"><span class="q">细节更细，第 2 次</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细，第 2 次：选有卡 39 票，选无卡 3 票" data-tip="细节更细，第 2 次
+选有卡 39 票
+选无卡 3 票"><span style="flex:39 1 0;--c:var(--g-b)">39</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></div></td><td class="now">一次输，一次赢，看不出效果。</td></tr><tr><td class="k kw">技能卡和材质库，Fable<small>云吞特写：Fable 有卡对无卡</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>有卡</span><span><span class="sw" style="--c:var(--g-c)"></span>无卡</span></div><div class="qbar"><span class="q">更像真实食物的照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像真实食物的照片：选有卡 23 票，选无卡 1 票" data-tip="更像真实食物的照片
+选有卡 23 票
+选无卡 1 票"><span style="flex:23 1 0;--c:var(--g-b)">23</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选有卡 23 票，选无卡 1 票" data-tip="细节更细
+选有卡 23 票
+选无卡 1 票"><span style="flex:23 1 0;--c:var(--g-b)">23</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></div></td><td class="now">卡和库帮的是弱的一方。</td></tr><tr><td class="k kw">换 Fable 来写场景，对 Codex<small>云吞特写：Fable 有卡对 Codex high 有卡；对 Codex ultra 也是 0 比 24</small></td><td class="bars"><div class="who"><span><span class="sw" style="--c:var(--g-b)"></span>Fable</span><span><span class="sw" style="--c:var(--g-c)"></span>Codex</span></div><div class="qbar"><span class="q">更像真实食物的照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像真实食物的照片：选Fable 0 票，选Codex 24 票" data-tip="更像真实食物的照片
+选Fable 0 票
+选Codex 24 票"><span style="flex:24 1 0;--c:var(--g-c)">24</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选Fable 0 票，选Codex 24 票" data-tip="细节更细
+选Fable 0 票
+选Codex 24 票"><span style="flex:24 1 0;--c:var(--g-c)">24</span></div></div></td><td class="now">Fable 不做主力制作，留在评审、审片意见和主角物件的备选版本上。</td></tr></tbody></table></div><p class="cap">每一行是一次盲评：评审不知道哪张图是哪种做法，左右位置对调各半。实验八的票数是 Codex 评审的，Claude 评审是 50 比 2 和 53 比 1。云吞特写每对 24 票（16 票 Codex，8 票 Fable）。对照实验每对每问 42 票（36 票 Codex，6 票 Fable）。</p></div><div class="pane " data-pane="q:render" hidden><ul class="legend"><li><span class="sw" style="--c:var(--g-b)"></span>选这种做法</li><li><span class="sw" style="--c:var(--g-c)"></span>选原来的版本</li><li><span class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></span>一样</li></ul><div class="scroll-x"><table class="votes qv"><thead><tr><th>做法</th><th>盲评票数</th><th>现在怎么做</th></tr></thead><tbody><tr><td class="k kw">镜头与胶片层<small>试点的镜头。颗粒、光晕、色散、轻微畸变；不带柔化。每帧多花不到 1 秒</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 24 票，选交付版 0 票" data-tip="更像照片
+选这种做法 24 票
+选交付版 0 票"><span style="flex:24 1 0;--c:var(--g-b)">24</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 0 票，选交付版 23 票，一样 1 票" data-tip="细节更细
+选这种做法 0 票
+选交付版 23 票
+一样 1 票"><span class="tie" style="flex:1 1 0">1</span><span style="flex:23 1 0;--c:var(--g-c)">23</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 24 票，选交付版 0 票" data-tip="更好的电影画面
+选这种做法 24 票
+选交付版 0 票"><span style="flex:24 1 0;--c:var(--g-b)">24</span></div></div></td><td class="now">在试点的镜头上是唯一全票赢的做法。在更密的第二版场景上单独加它，成对盲评输了（下一行），所以要和调光一起用。</td></tr><tr><td class="k kw">运动模糊<small>试点的镜头。快门开半帧。每帧多花 1% 到 3%</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 7 票，选交付版 13 票，一样 4 票" data-tip="更像照片
+选这种做法 7 票
+选交付版 13 票
+一样 4 票"><span style="flex:7 1 0;--c:var(--g-b)">7</span><span class="tie" style="flex:4 1 0">4</span><span style="flex:13 1 0;--c:var(--g-c)">13</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 6 票，选交付版 17 票，一样 1 票" data-tip="细节更细
+选这种做法 6 票
+选交付版 17 票
+一样 1 票"><span style="flex:6 1 0;--c:var(--g-b)">6</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:17 1 0;--c:var(--g-c)">17</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 5 票，选交付版 4 票，一样 15 票" data-tip="更好的电影画面
+选这种做法 5 票
+选交付版 4 票
+一样 15 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span class="tie" style="flex:15 1 0">15</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></div></td><td class="now">默认开，在渲染里做。静帧上看不出好处，它的作用在运动里。</td></tr><tr><td class="k kw">雾<small>试点的镜头。渲满采样。每帧耗时 1.9 到 2.5 倍</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 14 票，选交付版 9 票，一样 1 票" data-tip="更像照片
+选这种做法 14 票
+选交付版 9 票
+一样 1 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 5 票，选交付版 18 票，一样 1 票" data-tip="细节更细
+选这种做法 5 票
+选交付版 18 票
+一样 1 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:18 1 0;--c:var(--g-c)">18</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 7 票，选交付版 11 票，一样 6 票" data-tip="更好的电影画面
+选这种做法 7 票
+选交付版 11 票
+一样 6 票"><span style="flex:7 1 0;--c:var(--g-b)">7</span><span class="tie" style="flex:6 1 0">6</span><span style="flex:11 1 0;--c:var(--g-c)">11</span></div></div></td><td class="now">不默认开。中景整帧 4 比 0 赢，放大到原始分辨率 0 比 4 输。</td></tr><tr><td class="k kw">只放开每帧的时间上限<small>试点的镜头。其他设置不变。近景每帧从 95 秒到 227 秒</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 10 票，选交付版 6 票，一样 8 票" data-tip="更像照片
+选这种做法 10 票
+选交付版 6 票
+一样 8 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span class="tie" style="flex:8 1 0">8</span><span style="flex:6 1 0;--c:var(--g-c)">6</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 10 票，选交付版 4 票，一样 10 票" data-tip="细节更细
+选这种做法 10 票
+选交付版 4 票
+一样 10 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span class="tie" style="flex:10 1 0">10</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 5 票，选交付版 1 票，一样 18 票" data-tip="更好的电影画面
+选这种做法 5 票
+选交付版 1 票
+一样 18 票"><span style="flex:5 1 0;--c:var(--g-b)">5</span><span class="tie" style="flex:18 1 0">18</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></div></td><td class="now">只给近景：远景和中景在上限内已经渲满。</td></tr><tr><td class="k kw">调色<small>试点的镜头。低对比曲线，饱和度 0.88</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 21 票，选交付版 3 票" data-tip="更像照片
+选这种做法 21 票
+选交付版 3 票"><span style="flex:21 1 0;--c:var(--g-b)">21</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 2 票，选交付版 10 票，一样 12 票" data-tip="细节更细
+选这种做法 2 票
+选交付版 10 票
+一样 12 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span class="tie" style="flex:12 1 0">12</span><span style="flex:10 1 0;--c:var(--g-c)">10</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 0 票，选交付版 24 票" data-tip="更好的电影画面
+选这种做法 0 票
+选交付版 24 票"><span style="flex:24 1 0;--c:var(--g-c)">24</span></div></div></td><td class="now">不默认开。更像照片，却全票输在“更好的电影画面”上，留给每个镜头自己决定。</td></tr><tr><td class="k kw">收小光圈<small>试点的镜头。远景 f/4，中景 f/2.8</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 2 票，选交付版 14 票" data-tip="更像照片
+选这种做法 2 票
+选交付版 14 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 14 票，选交付版 1 票，一样 1 票" data-tip="细节更细
+选这种做法 14 票
+选交付版 1 票
+一样 1 票"><span style="flex:14 1 0;--c:var(--g-b)">14</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:1 1 0;--c:var(--g-c)">1</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 0 票，选交付版 12 票，一样 4 票" data-tip="更好的电影画面
+选这种做法 0 票
+选交付版 12 票
+一样 4 票"><span class="tie" style="flex:4 1 0">4</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></div></td><td class="now">不默认开。细节更清楚，但更不像照片。</td></tr><tr><td class="k kw">推荐组合<small>试点的镜头。运动模糊加不带柔化的镜头层；近景另把时间上限放到 240 秒</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 24 票，选交付版 0 票" data-tip="更像照片
+选这种做法 24 票
+选交付版 0 票"><span style="flex:24 1 0;--c:var(--g-b)">24</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 0 票，选交付版 22 票，一样 2 票" data-tip="细节更细
+选这种做法 0 票
+选交付版 22 票
+一样 2 票"><span class="tie" style="flex:2 1 0">2</span><span style="flex:22 1 0;--c:var(--g-c)">22</span></div></div><div class="qbar"><span class="q">更好的电影画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的电影画面：选这种做法 24 票，选交付版 0 票" data-tip="更好的电影画面
+选这种做法 24 票
+选交付版 0 票"><span style="flex:24 1 0;--c:var(--g-b)">24</span></div></div></td><td class="now">写进技能库，一行调用。在第二版的场景上要和调光一起用。</td></tr><tr><td class="k kw">只加镜头层和运动模糊<small>第二版团队的三个镜头，对原样，每问 42 票</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 10 票，选原样 29 票，一样 3 票" data-tip="更像照片
+选这种做法 10 票
+选原样 29 票
+一样 3 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span class="tie" style="flex:3 1 0">3</span><span style="flex:29 1 0;--c:var(--g-c)">29</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 3 票，选原样 36 票，一样 3 票" data-tip="细节更细
+选这种做法 3 票
+选原样 36 票
+一样 3 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span><span class="tie" style="flex:3 1 0">3</span><span style="flex:36 1 0;--c:var(--g-c)">36</span></div></div><div class="qbar"><span class="q">更好的画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选这种做法 10 票，选原样 25 票，一样 7 票" data-tip="更好的画面
+选这种做法 10 票
+选原样 25 票
+一样 7 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span class="tie" style="flex:7 1 0">7</span><span style="flex:25 1 0;--c:var(--g-c)">25</span></div></div></td><td class="now">成对盲评输了；单张判“照片”的票却从 0 变成 18 票里 3 票。</td></tr><tr><td class="k kw">调光：压暗天光，提曝光，加镜头层<small>第二版团队的三个镜头，对原样，每问 42 票；天光乘 0.35，曝光加半档</small></td><td class="bars"><div class="qbar"><span class="q">更像照片</span><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选这种做法 25 票，选原样 16 票，一样 1 票" data-tip="更像照片
+选这种做法 25 票
+选原样 16 票
+一样 1 票"><span style="flex:25 1 0;--c:var(--g-b)">25</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:16 1 0;--c:var(--g-c)">16</span></div></div><div class="qbar"><span class="q">细节更细</span><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选这种做法 2 票，选原样 38 票，一样 2 票" data-tip="细节更细
+选这种做法 2 票
+选原样 38 票
+一样 2 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span class="tie" style="flex:2 1 0">2</span><span style="flex:38 1 0;--c:var(--g-c)">38</span></div></div><div class="qbar"><span class="q">更好的画面</span><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选这种做法 29 票，选原样 12 票，一样 1 票" data-tip="更好的画面
+选这种做法 29 票
+选原样 12 票
+一样 1 票"><span style="flex:29 1 0;--c:var(--g-b)">29</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></div></td><td class="now">有用，整个过程 8 分钟。现在是单独的一步，还不是流程里的一段。</td></tr></tbody></table></div><p class="cap">前七行：试点的三个成片镜头原样不动，每种做法在同一帧上渲一张 4K 图，和交付版盲评；三个镜头的票加在一起，每镜 8 票（收小光圈只测了两个镜头，16 票），分镜头的票数在第二版的页面上。后两行是第二版团队那一次的镜头，见下面的“调光”。把同一张图放在左右两边时，评审多数仍选左边而不是答“一样”，所以只有接近全票的才算明确的差别。</p></div></div>
+
+  <h3 id="look">调光：只改天光、曝光和成像层</h3>
+  <p class="say">团队那一次的镜头文件原样不动，只把天光压暗、把曝光提上来，再加镜头层，和原样成对盲评：“更好的画面”29 比 12 和 32 比 8。整个过程 8 分钟。只加镜头层、不动光，反而输了。</p><ul class="three four"><li><b>起作用的是光的平衡</b><p>把天光乘 0.35、曝光加半档（压暗天光），或者乘 0.18、加 0.9 档（压得更暗），场景自己的灯就从暮色里跳出来。对原样，“更好的画面”29 比 12、32 比 8，“更像照片”25 比 16、27 比 13。</p></li><li><b>只加镜头层，在这个场景上输了</b><p>镜头与胶片层加运动模糊，不动光：“更好的画面”10 比 25，“更像照片”10 比 29。同一层在试点的三个镜头上是 8 比 0。三个版本在“细节更细”上都输（2 比 38、4 比 37、3 比 36）：这一层会加颗粒、让画面变软。</p></li><li><b>第一次有图不止一票被判成照片</b><p>单张盲看每个版本 18 票：原样 0 票，只加镜头层 3 票，压暗天光 2 票，压得更暗 3 票，全部在近景（6 票里 2 到 3 票）。真实感平均从 2.28 升到 2.61 至 2.67。远景和中景仍然是 0 票。</p></li><li><b>对试点，画面这一问还是输</b><p>压暗天光 11 比 31，压得更暗 11 比 31，只加镜头层 9 比 33，原样 8 比 34。光的平衡补不上构图：试点的画面焦点更清楚。</p></li></ul><div class="panel viewer" id="lookv"><div class="panel-head"><b>同一帧，只改了天光、曝光和成像层</b><div class="seg" data-group="lks" role="group" aria-label="镜头"><button type="button" data-v="S1" aria-pressed="true">S1 远景</button><button type="button" data-v="S2" aria-pressed="false">S2 中景</button><button type="button" data-v="S3" aria-pressed="false">S3 近景</button></div></div><div class="pane " data-pane="lks:S1"><div class="panel-head inner"><span class="dim">远景</span><div class="seg" data-group="lkS1" data-sync="lookver" role="group" aria-label="哪一版"><button type="button" data-v="orig" aria-pressed="true">原样</button><button type="button" data-v="dusk" aria-pressed="false">压暗天光</button><button type="button" data-v="deep" aria-pressed="false">压得更暗</button></div></div><div class="pane " data-pane="lkS1:orig"><a href="img/ctl_team_s1.jpg"><img class="viewer-img" src="img/ctl_team_s1.jpg" width="960" height="540" loading="lazy" alt="远景，原样"></a></div><div class="pane " data-pane="lkS1:dusk" hidden><a href="img/look_dusk_s1.jpg"><img class="viewer-img" src="img/look_dusk_s1.jpg" width="960" height="540" loading="lazy" alt="远景，压暗天光"></a></div><div class="pane " data-pane="lkS1:deep" hidden><a href="img/look_deep_s1.jpg"><img class="viewer-img" src="img/look_deep_s1.jpg" width="960" height="540" loading="lazy" alt="远景，压得更暗"></a></div></div><div class="pane " data-pane="lks:S2" hidden><div class="panel-head inner"><span class="dim">中景</span><div class="seg" data-group="lkS2" data-sync="lookver" role="group" aria-label="哪一版"><button type="button" data-v="orig" aria-pressed="true">原样</button><button type="button" data-v="dusk" aria-pressed="false">压暗天光</button><button type="button" data-v="deep" aria-pressed="false">压得更暗</button></div></div><div class="pane " data-pane="lkS2:orig"><a href="img/ctl_team_s2.jpg"><img class="viewer-img" src="img/ctl_team_s2.jpg" width="960" height="540" loading="lazy" alt="中景，原样"></a></div><div class="pane " data-pane="lkS2:dusk" hidden><a href="img/look_dusk_s2.jpg"><img class="viewer-img" src="img/look_dusk_s2.jpg" width="960" height="540" loading="lazy" alt="中景，压暗天光"></a></div><div class="pane " data-pane="lkS2:deep" hidden><a href="img/look_deep_s2.jpg"><img class="viewer-img" src="img/look_deep_s2.jpg" width="960" height="540" loading="lazy" alt="中景，压得更暗"></a></div></div><div class="pane " data-pane="lks:S3" hidden><div class="panel-head inner"><span class="dim">近景</span><div class="seg" data-group="lkS3" data-sync="lookver" role="group" aria-label="哪一版"><button type="button" data-v="orig" aria-pressed="true">原样</button><button type="button" data-v="dusk" aria-pressed="false">压暗天光</button><button type="button" data-v="deep" aria-pressed="false">压得更暗</button></div></div><div class="pane " data-pane="lkS3:orig"><a href="img/ctl_team_s3.jpg"><img class="viewer-img" src="img/ctl_team_s3.jpg" width="960" height="540" loading="lazy" alt="近景，原样"></a></div><div class="pane " data-pane="lkS3:dusk" hidden><a href="img/look_dusk_s3.jpg"><img class="viewer-img" src="img/look_dusk_s3.jpg" width="960" height="540" loading="lazy" alt="近景，压暗天光"></a></div><div class="pane " data-pane="lkS3:deep" hidden><a href="img/look_deep_s3.jpg"><img class="viewer-img" src="img/look_deep_s3.jpg" width="960" height="540" loading="lazy" alt="近景，压得更暗"></a></div></div><p class="cap">团队流程成片的第 60 帧，和同一个镜头文件改了三样之后重渲的同一帧：天光的强度、曝光、镜头层加运动模糊。场景里的东西和灯一样没动。这里缩到 960 宽，颗粒看不清。</p></div><div class="panel"><div class="panel-head"><b>盲评票数</b><div class="heads"><ul class="legend" style="margin:0"><li><span class="sw" style="--c:var(--g-b)"></span>选上面一种</li><li><span class="sw" style="--c:var(--g-c)"></span>选下面一种</li><li><span class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></span>一样</li></ul><div class="seg" data-group="lkv" role="group" aria-label="和谁比"><button type="button" data-v="orig" aria-pressed="true">对原样</button><button type="button" data-v="pilot" aria-pressed="false">对试点</button></div></div></div><div class="pane " data-pane="lkv:orig"><div class="scroll-x"><table class="votes hv"><thead><tr><th>比的两组</th><th class="q">东西更多</th><th class="q">细节更细</th><th class="q">更像照片</th><th class="q">更好的画面</th></tr></thead><tbody><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>压暗天光</span><span><span class="sw" style="--c:var(--g-c)"></span>原样</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选压暗天光 2 票，选原样 2 票，一样 38 票" data-tip="东西更多
+选压暗天光 2 票
+选原样 2 票
+一样 38 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span class="tie" style="flex:38 1 0">38</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选压暗天光 2 票，选原样 38 票，一样 2 票" data-tip="细节更细
+选压暗天光 2 票
+选原样 38 票
+一样 2 票"><span style="flex:2 1 0;--c:var(--g-b)">2</span><span class="tie" style="flex:2 1 0">2</span><span style="flex:38 1 0;--c:var(--g-c)">38</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选压暗天光 25 票，选原样 16 票，一样 1 票" data-tip="更像照片
+选压暗天光 25 票
+选原样 16 票
+一样 1 票"><span style="flex:25 1 0;--c:var(--g-b)">25</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:16 1 0;--c:var(--g-c)">16</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选压暗天光 29 票，选原样 12 票，一样 1 票" data-tip="更好的画面
+选压暗天光 29 票
+选原样 12 票
+一样 1 票"><span style="flex:29 1 0;--c:var(--g-b)">29</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:12 1 0;--c:var(--g-c)">12</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>压得更暗</span><span><span class="sw" style="--c:var(--g-c)"></span>原样</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选压得更暗 1 票，选原样 4 票，一样 37 票" data-tip="东西更多
+选压得更暗 1 票
+选原样 4 票
+一样 37 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span class="tie" style="flex:37 1 0">37</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选压得更暗 4 票，选原样 37 票，一样 1 票" data-tip="细节更细
+选压得更暗 4 票
+选原样 37 票
+一样 1 票"><span style="flex:4 1 0;--c:var(--g-b)">4</span><span class="tie" style="flex:1 1 0">1</span><span style="flex:37 1 0;--c:var(--g-c)">37</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选压得更暗 27 票，选原样 13 票，一样 2 票" data-tip="更像照片
+选压得更暗 27 票
+选原样 13 票
+一样 2 票"><span style="flex:27 1 0;--c:var(--g-b)">27</span><span class="tie" style="flex:2 1 0">2</span><span style="flex:13 1 0;--c:var(--g-c)">13</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选压得更暗 32 票，选原样 8 票，一样 2 票" data-tip="更好的画面
+选压得更暗 32 票
+选原样 8 票
+一样 2 票"><span style="flex:32 1 0;--c:var(--g-b)">32</span><span class="tie" style="flex:2 1 0">2</span><span style="flex:8 1 0;--c:var(--g-c)">8</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>只加镜头层</span><span><span class="sw" style="--c:var(--g-c)"></span>原样</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选只加镜头层 1 票，选原样 2 票，一样 39 票" data-tip="东西更多
+选只加镜头层 1 票
+选原样 2 票
+一样 39 票"><span style="flex:1 1 0;--c:var(--g-b)">1</span><span class="tie" style="flex:39 1 0">39</span><span style="flex:2 1 0;--c:var(--g-c)">2</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选只加镜头层 3 票，选原样 36 票，一样 3 票" data-tip="细节更细
+选只加镜头层 3 票
+选原样 36 票
+一样 3 票"><span style="flex:3 1 0;--c:var(--g-b)">3</span><span class="tie" style="flex:3 1 0">3</span><span style="flex:36 1 0;--c:var(--g-c)">36</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选只加镜头层 10 票，选原样 29 票，一样 3 票" data-tip="更像照片
+选只加镜头层 10 票
+选原样 29 票
+一样 3 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span class="tie" style="flex:3 1 0">3</span><span style="flex:29 1 0;--c:var(--g-c)">29</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选只加镜头层 10 票，选原样 25 票，一样 7 票" data-tip="更好的画面
+选只加镜头层 10 票
+选原样 25 票
+一样 7 票"><span style="flex:10 1 0;--c:var(--g-b)">10</span><span class="tie" style="flex:7 1 0">7</span><span style="flex:25 1 0;--c:var(--g-c)">25</span></div></td></tr></tbody></table></div><p class="cap">每对每问 42 票，三个镜头合计。“东西更多”几乎全部答“一样”，和预期相符：场景没有动。</p></div><div class="pane " data-pane="lkv:pilot" hidden><div class="scroll-x"><table class="votes hv"><thead><tr><th>比的两组</th><th class="q">东西更多</th><th class="q">细节更细</th><th class="q">更像照片</th><th class="q">更好的画面</th></tr></thead><tbody><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>原样</span><span><span class="sw" style="--c:var(--g-c)"></span>试点</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选原样 28 票，选试点 14 票" data-tip="东西更多
+选原样 28 票
+选试点 14 票"><span style="flex:28 1 0;--c:var(--g-b)">28</span><span style="flex:14 1 0;--c:var(--g-c)">14</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选原样 42 票，选试点 0 票" data-tip="细节更细
+选原样 42 票
+选试点 0 票"><span style="flex:42 1 0;--c:var(--g-b)">42</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选原样 33 票，选试点 9 票" data-tip="更像照片
+选原样 33 票
+选试点 9 票"><span style="flex:33 1 0;--c:var(--g-b)">33</span><span style="flex:9 1 0;--c:var(--g-c)">9</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选原样 8 票，选试点 34 票" data-tip="更好的画面
+选原样 8 票
+选试点 34 票"><span style="flex:8 1 0;--c:var(--g-b)">8</span><span style="flex:34 1 0;--c:var(--g-c)">34</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>压暗天光</span><span><span class="sw" style="--c:var(--g-c)"></span>试点</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选压暗天光 29 票，选试点 13 票" data-tip="东西更多
+选压暗天光 29 票
+选试点 13 票"><span style="flex:29 1 0;--c:var(--g-b)">29</span><span style="flex:13 1 0;--c:var(--g-c)">13</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选压暗天光 39 票，选试点 3 票" data-tip="细节更细
+选压暗天光 39 票
+选试点 3 票"><span style="flex:39 1 0;--c:var(--g-b)">39</span><span style="flex:3 1 0;--c:var(--g-c)">3</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选压暗天光 37 票，选试点 5 票" data-tip="更像照片
+选压暗天光 37 票
+选试点 5 票"><span style="flex:37 1 0;--c:var(--g-b)">37</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选压暗天光 11 票，选试点 31 票" data-tip="更好的画面
+选压暗天光 11 票
+选试点 31 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:31 1 0;--c:var(--g-c)">31</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>压得更暗</span><span><span class="sw" style="--c:var(--g-c)"></span>试点</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选压得更暗 29 票，选试点 13 票" data-tip="东西更多
+选压得更暗 29 票
+选试点 13 票"><span style="flex:29 1 0;--c:var(--g-b)">29</span><span style="flex:13 1 0;--c:var(--g-c)">13</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选压得更暗 38 票，选试点 4 票" data-tip="细节更细
+选压得更暗 38 票
+选试点 4 票"><span style="flex:38 1 0;--c:var(--g-b)">38</span><span style="flex:4 1 0;--c:var(--g-c)">4</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选压得更暗 34 票，选试点 8 票" data-tip="更像照片
+选压得更暗 34 票
+选试点 8 票"><span style="flex:34 1 0;--c:var(--g-b)">34</span><span style="flex:8 1 0;--c:var(--g-c)">8</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选压得更暗 11 票，选试点 31 票" data-tip="更好的画面
+选压得更暗 11 票
+选试点 31 票"><span style="flex:11 1 0;--c:var(--g-b)">11</span><span style="flex:31 1 0;--c:var(--g-c)">31</span></div></td></tr><tr><td class="k"><span><span class="sw" style="--c:var(--g-b)"></span>只加镜头层</span><span><span class="sw" style="--c:var(--g-c)"></span>试点</span></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="东西更多：选只加镜头层 27 票，选试点 15 票" data-tip="东西更多
+选只加镜头层 27 票
+选试点 15 票"><span style="flex:27 1 0;--c:var(--g-b)">27</span><span style="flex:15 1 0;--c:var(--g-c)">15</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="细节更细：选只加镜头层 37 票，选试点 5 票" data-tip="细节更细
+选只加镜头层 37 票
+选试点 5 票"><span style="flex:37 1 0;--c:var(--g-b)">37</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更像照片：选只加镜头层 37 票，选试点 5 票" data-tip="更像照片
+选只加镜头层 37 票
+选试点 5 票"><span style="flex:37 1 0;--c:var(--g-b)">37</span><span style="flex:5 1 0;--c:var(--g-c)">5</span></div></td><td><div class="pref-bar" role="img" tabindex="0" aria-label="更好的画面：选只加镜头层 9 票，选试点 33 票" data-tip="更好的画面
+选只加镜头层 9 票
+选试点 33 票"><span style="flex:9 1 0;--c:var(--g-b)">9</span><span style="flex:33 1 0;--c:var(--g-c)">33</span></div></td></tr></tbody></table></div><p class="cap">对试点，“细节更细”和“更像照片”本来就赢。调光之后“更好的画面”从 8 比 34 到 11 比 31，仍然输。</p></div></div><div class="panel"><div class="scroll-x"><table class="kv"><thead><tr><th>单张盲看：照片还是渲染</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td class="k kw">原样</td><td>18 次里 0 次判“照片”</td><td>真实感 1 到 5 分，平均 2.28</td></tr><tr><td class="k kw">只加镜头层</td><td>18 次里 3 次</td><td>平均 2.61；3 次都在近景</td></tr><tr><td class="k kw">压暗天光</td><td>18 次里 2 次</td><td>平均 2.67；2 次都在近景</td></tr><tr><td class="k kw">压得更暗</td><td>18 次里 3 次</td><td>平均 2.61；3 次都在近景</td></tr><tr><td class="k kw">试点</td><td>18 次里 0 次</td><td>平均 2.0</td></tr></tbody></table></div><p class="cap">每张图 6 位评审单独回答“这是照片还是渲染”，每个版本三个镜头共 18 票。对照实验那一轮里，同样是原样的图得到 18 票里 1 票、平均 2.44：两轮评审是各自独立的会话，一两票的出入在这个范围之内。</p></div><p class="cap">怎么做的：在一个 CPU 节点上不到 1 分钟存出三个版本的镜头文件，农场渲 45 帧（每个版本每镜 5 帧），整个过程 8.0 分钟；然后 396 个评审会话，6.9 分钟。Codex 和 Fable 两种评审都有票的 23 个格子，多数方向全部一致。局限：一个场景；只评了静帧和四帧连拍。它现在是一个单独的驱动，还不是一场戏流程里的一段。两段室外的展示短片是用更新过的灯光卡做的，本身的气氛已经够，没有对它们用。</p>
+
+  <h3>布景里的东西多了多少</h3>
+  <div class="panel"><div class="panel-head"><b>布景里有多少东西</b><div class="seg viewtog" role="group" aria-label="显示方式"><button type="button" data-v="chart" aria-pressed="true">图</button><button type="button" data-v="table" aria-pressed="false">表</button></div></div><div class="minis" data-view="chart"><div class="mini"><p class="cc-title">物体（个） <span class="dim">2.3 倍</span></p><div class="chart" style="--namew:170px;min-width:0"><div class="c-row"><div class="c-name">试点的成片场景</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:34.31%;--c:var(--g-a)" data-tip="物体
+试点的成片场景：1,240 个"></div><div class="c-val" style="left:34.31%">1,240</div></div></div><div class="c-row"><div class="c-name">第二版团队，第一轮之后</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:78.00%;--c:var(--g-b)" data-tip="物体
+第二版团队，第一轮之后：2,819 个"></div><div class="c-val" style="left:78.00%">2,819</div></div></div></div></div><div class="mini"><p class="cc-title">三角面（百万个） <span class="dim">1.5 倍</span></p><div class="chart" style="--namew:170px;min-width:0"><div class="c-row"><div class="c-name">试点的成片场景</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:53.34%;--c:var(--g-a)" data-tip="三角面
+试点的成片场景：4.52 百万个"></div><div class="c-val" style="left:53.34%">4.52</div></div></div><div class="c-row"><div class="c-name">第二版团队，第一轮之后</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:78.00%;--c:var(--g-b)" data-tip="三角面
+第二版团队，第一轮之后：6.61 百万个"></div><div class="c-val" style="left:78.00%">6.61</div></div></div></div></div><div class="mini"><p class="cc-title">带动画的物体（个） <span class="dim">4.7 倍</span></p><div class="chart" style="--namew:170px;min-width:0"><div class="c-row"><div class="c-name">试点的成片场景</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:16.73%;--c:var(--g-a)" data-tip="带动画的物体
+试点的成片场景：180 个"></div><div class="c-val" style="left:16.73%">180</div></div></div><div class="c-row"><div class="c-name">第二版团队，第一轮之后</div><div class="c-lane"><div class="c-bar" tabindex="0" style="width:78.00%;--c:var(--g-b)" data-tip="带动画的物体
+第二版团队，第一轮之后：839 个"></div><div class="c-val" style="left:78.00%">839</div></div></div></div></div></div><div class="scroll-x" data-view="table" hidden><table class="kv"><thead><tr><th>量的是什么</th><th class="num">试点的成片场景</th><th class="num">第二版团队，第一轮之后</th></tr></thead><tbody><tr><td class="k">物体（个）</td><td class="num">1,240</td><td class="num">2,819</td></tr><tr><td class="k">三角面（百万个）</td><td class="num">4.52</td><td class="num">6.61</td></tr><tr><td class="k">带动画的物体（个）</td><td class="num">180</td><td class="num">839</td></tr></tbody></table></div><p class="cap">同一句场景描述，都是 14 个区域包。第二版的数字是第一轮搭建装到一起之后量的（另有 11,763 个实例）；第二轮和修片之后，成片的远景文件是 3,672 个物体。物体数跟着场景的组织方式走，所以三样一起看。画面上是不是更密，看对照实验的盲评：对试点“细节更细”42 比 0，“东西更多”28 比 14（远景和中景各 14 比 0，近景 0 比 14）。</p></div>
+
+  <h3>主角物件单独做一轮</h3>
+  <p class="say">试点的近景里，凡是看得到云吞的判断都把云吞列为破绽：塑料或蜡一样的高光，棱角分明的硬褶。渲染侧怎么改都没用。让一个会话用 25 分钟只做这一个特写，每改一次就看自己 4K 画面里不缩小的一块，出来的是另一回事。这一步没有和试点做盲评，下面是并排的图。</p>
+  <div class="panel">
+    <div class="pair">
+      <figure><a href="../code2video-swarm-v2/img/hero_pilot.jpg"><img src="../code2video-swarm-v2/img/hero_pilot.jpg" width="960" height="960" loading="lazy" alt="试点成片近景里的云吞，原始分辨率局部"></a><figcaption>试点的成片近景</figcaption></figure>
+      <figure><a href="../code2video-swarm-v2/img/hero_ultra_cards_1.jpg"><img src="../code2video-swarm-v2/img/hero_ultra_cards_1.jpg" width="960" height="960" loading="lazy" alt="云吞特写实验，Codex ultra，画面正中的原始分辨率局部"></a><figcaption>单独做一轮：Codex ultra，25 分钟</figcaption></figure>
+    </div>
+    <p class="cap">两边都是从 4K 帧里切出来的 960 × 960，点图看原始大小。试点的镜头离碗远一些。能对照的是评审写的理由：试点近景 96 次判断，每次都点了云吞；这一次 30 条理由里 26 条点的是葱花或菜叶，12 条点了云吞皮。两次问法不同，只能看方向。</p>
+  </div>
+
+  <h3>评审说破绽在哪</h3>
+  <p class="say">十条里九条说的是画面里的东西本身。所以功夫花在搭建上：不许排成一线，不许两件一样，边要有倒角，表面分三层，接触的地方要脏。这些写进了第一张技能卡。</p>
+  <div class="panel"><div class="panel-head"><b>评审写下的 1,200 条破绽说的是什么</b><div class="seg viewtog" role="group" aria-label="显示方式"><button type="button" data-v="chart" aria-pressed="true">图</button><button type="button" data-v="table" aria-pressed="false">表</button></div></div><div class="scroll-x" data-view="chart"><div class="chart" style="--namew:150px"><div class="c-row axis"><div class="c-name"></div><div class="c-lane"><span class="t first" style="left:0.00%">0 条</span><span class="t" style="left:28.57%">200</span><span class="t" style="left:57.14%">400</span><span class="t" style="left:85.71%">600</span></div></div><div class="c-row"><div class="c-name">重复、过于整齐</div><div class="c-lane"><div class="g" style="left:28.57%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:85.71%"></div><div class="c-bar" tabindex="0" style="width:88.86%" data-tip="重复、过于整齐
+622 条，占 52%
+例：几乎一模一样的红凳子；摞得分毫不差的碗；凳子上重复的掉漆图案"></div><div class="c-val" style="left:88.86%">622 条，52%</div></div></div><div class="c-row"><div class="c-name">形状僵硬</div><div class="c-lane"><div class="g" style="left:28.57%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:85.71%"></div><div class="c-bar" tabindex="0" style="width:67.86%" data-tip="形状僵硬
+475 条，占 40%
+例：晾的衣服像雕出来的；蒸汽像丝带、像螺旋；葱花是厚壁的硬管"></div><div class="c-val" style="left:67.86%">475 条，40%</div></div></div><div class="c-row"><div class="c-name">材质</div><div class="c-lane"><div class="g" style="left:28.57%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:85.71%"></div><div class="c-bar" tabindex="0" style="width:60.43%" data-tip="材质
+423 条，占 35%
+例：云吞皮像塑料、像蜡；凳子和台面亮得一样均匀；路面反光像油画"></div><div class="c-val" style="left:60.43%">423 条，35%</div></div></div><div class="c-row"><div class="c-name">光</div><div class="c-lane"><div class="g" style="left:28.57%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:85.71%"></div><div class="c-bar" tabindex="0" style="width:17.86%" data-tip="光
+125 条，占 10%
+例：店铺灯光周围的光晕过于均匀"></div><div class="c-val" style="left:17.86%">125 条，10%</div></div></div><div class="c-row"><div class="c-name">成像</div><div class="c-lane"><div class="g" style="left:28.57%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:85.71%"></div><div class="c-bar" tabindex="0" style="width:15.43%" data-tip="成像
+108 条，占 9%
+例：巷子里过于平滑的蓝雾；全画面均匀的颗粒"></div><div class="c-val" style="left:15.43%">108 条，9%</div></div></div></div></div><div class="scroll-x" data-view="table" hidden><table class="kv"><thead><tr><th>破绽说的是什么</th><th class="num">条数</th><th class="num">占比</th><th>评审的原话举例</th></tr></thead><tbody><tr><td class="k">重复、过于整齐</td><td class="num">622</td><td class="num">52%</td><td>几乎一模一样的红凳子；摞得分毫不差的碗；凳子上重复的掉漆图案</td></tr><tr><td class="k">形状僵硬</td><td class="num">475</td><td class="num">40%</td><td>晾的衣服像雕出来的；蒸汽像丝带、像螺旋；葱花是厚壁的硬管</td></tr><tr><td class="k">材质</td><td class="num">423</td><td class="num">35%</td><td>云吞皮像塑料、像蜡；凳子和台面亮得一样均匀；路面反光像油画</td></tr><tr><td class="k">光</td><td class="num">125</td><td class="num">10%</td><td>店铺灯光周围的光晕过于均匀</td></tr><tr><td class="k">成像</td><td class="num">108</td><td class="num">9%</td><td>巷子里过于平滑的蓝雾；全画面均匀的颗粒</td></tr></tbody></table></div><p class="cap">来自渲染侧对照里的 400 次单张判断，每次写三条。一条破绽可以同时属于几类，所以占比加起来超过 100%。</p></div>
+
+  <h3>离照片还有多远</h3>
+  <ul class="nums">
+    <li><b>1 / 400</b>渲染侧对照：单张盲看判“照片”</li>
+    <li><b>0 / 30</b>云吞特写：单张盲看判“照片”</li>
+    <li><b>1 / 18</b>对照实验：第二版团队的成片</li>
+    <li><b>8 / 54</b>调光后的三个版本，全部在近景</li>
+  </ul>
+  <p class="cap" style="margin-top:14px">真实感按 1 到 5 分打：试点的交付版 2.0 到 2.1，渲染侧最好的版本 2.4；云吞特写里最高的一组 2.3；第二版团队的成片 2.28 到 2.44，调光之后 2.61 到 2.67。评审是模型的许多次独立会话，不是人；只评了静帧。各轮看的图和评审的组成不同，分数不能直接相比。</p>
+
+  <h3>四个和速度有关的小实验</h3>
+  <p class="say">在另一部片子的一个真实镜头上测的：520 个物体、171 万个面、96 盏灯，一张 H100。</p>
+  <div class="panel"><div class="scroll-x"><table class="kv">
+    <thead><tr><th>问的是什么</th><th>量到的</th><th>怎么用</th></tr></thead>
+    <tbody>
+      <tr><td class="k kw">改一下到看见画面要多久</td><td>进程常驻、场景留在显存里时，960 × 540 的预览 2.2 到 2.4 秒，4K 画面里 960 × 960 的一块 3.0 到 3.2 秒。新开进程是 6.3 秒（从场景文件）到 14.2 秒（从代码）。</td><td>一张卡放 3 个常驻的预览进程，瓶颈是 CPU 核，不是显卡。</td></tr>
+      <tr><td class="k kw">运动模糊放在渲染里还是合成里</td><td>渲染里做，每张 4K 帧多花 2.4% 到 3.3%，对参考图 42.3 dB。合成里做更慢，36.7 dB。</td><td>留在渲染里。</td></tr>
+      <tr><td class="k kw">少渲像素再放大</td><td>1440p 渲染再放大到 4K，省一半时间，33.0 dB 对原生的 39.6 dB，细线和小亮点发虚。两种模型放大器，一种会编造窗格，一种比原生渲染还慢。</td><td>过程稿和审片可以用，成片用原生 4K。</td></tr>
+      <tr><td class="k kw">换新版 Blender</td><td>5.3.1 要求更新的显卡驱动，这台机器上不够新。它不报错，照常把显卡列为可用，然后用 CPU 渲。</td><td>留在 4.5 LTS；换版本前先渲一张小图再看显存。</td></tr>
+    </tbody>
+  </table></div></div>
+</section>
+
+<section id="early">
+  <h2>前期探索</h2>
+  <p class="say">现在的流程是从下面几步一路改过来的。每一步都有自己的页面，这里只留最要紧的数字。</p>
+  <div class="panel"><div class="panel-head"><b>三部片从启动到交付，时间去了哪（小时）</b><div class="seg viewtog" role="group" aria-label="显示方式"><button type="button" data-v="chart" aria-pressed="true">图</button><button type="button" data-v="table" aria-pressed="false">表</button></div></div><ul class="legend"><li><span class="sw" style="--c:var(--c-render)"></span>正式渲染</li><li><span class="sw" style="--c:var(--c-agent)"></span>模型推理</li><li><span class="sw" style="--c:var(--c-node)"></span>等预览、测试、查全、编码</li><li><span class="sw" style="--c:var(--c-human)"></span>等人确认或裁定</li><li><span class="sw" style="--c:var(--c-other)"></span>其他</li></ul><div class="scroll-x" data-view="chart"><div class="chart" style="--namew:170px"><div class="c-row axis"><div class="c-name"></div><div class="c-lane"><span class="t first" style="left:0.00%">0 小时</span><span class="t" style="left:14.29%">2</span><span class="t" style="left:28.57%">4</span><span class="t" style="left:42.86%">6</span><span class="t" style="left:57.14%">8</span><span class="t" style="left:71.43%">10</span><span class="t" style="left:85.71%">12</span></div></div><div class="c-row"><div class="c-name">香港 1945–2026<small>4K60，8,160 帧</small></div><div class="c-lane tall"><div class="g" style="left:14.29%"></div><div class="g" style="left:28.57%"></div><div class="g" style="left:42.86%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:71.43%"></div><div class="g" style="left:85.71%"></div><div class="stack" style="width:61.07%"><span tabindex="0" style="flex:218 1 0;--c:var(--c-render)" data-tip="香港 1945–2026
+正式渲染：3:38（42.5%）"></span><span tabindex="0" style="flex:116 1 0;--c:var(--c-agent)" data-tip="香港 1945–2026
+模型推理：1:56（22.6%）"></span><span tabindex="0" style="flex:89 1 0;--c:var(--c-node)" data-tip="香港 1945–2026
+等预览、测试、查全、编码：1:29（17.3%）"></span><span tabindex="0" style="flex:84 1 0;--c:var(--c-human)" data-tip="香港 1945–2026
+等人确认或裁定：1:24（16.4%）"></span><span tabindex="0" style="flex:6 1 0;--c:var(--c-other)" data-tip="香港 1945–2026
+其他：0:06（1.2%）"></span></div><div class="c-val" style="left:61.07%">8:33</div></div></div><div class="c-row"><div class="c-name">《潮线》<small>4K60，9,000 帧</small></div><div class="c-lane tall"><div class="g" style="left:14.29%"></div><div class="g" style="left:28.57%"></div><div class="g" style="left:42.86%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:71.43%"></div><div class="g" style="left:85.71%"></div><div class="stack" style="width:57.26%"><span tabindex="0" style="flex:292 1 0;--c:var(--c-render)" data-tip="《潮线》
+正式渲染：4:52（60.7%）"></span><span tabindex="0" style="flex:127 1 0;--c:var(--c-agent)" data-tip="《潮线》
+模型推理：2:07（26.4%）"></span><span tabindex="0" style="flex:49 1 0;--c:var(--c-node)" data-tip="《潮线》
+等预览、测试、查全、编码：0:49（10.2%）"></span><span tabindex="0" style="flex:13 1 0;--c:var(--c-other)" data-tip="《潮线》
+其他：0:13（2.7%）"></span></div><div class="c-val" style="left:57.26%">8:01</div></div></div><div class="c-row"><div class="c-name">《言って。》MV 复现<small>4K30，7,295 帧</small></div><div class="c-lane tall"><div class="g" style="left:14.29%"></div><div class="g" style="left:28.57%"></div><div class="g" style="left:42.86%"></div><div class="g" style="left:57.14%"></div><div class="g" style="left:71.43%"></div><div class="g" style="left:85.71%"></div><div class="stack" style="width:83.45%"><span tabindex="0" style="flex:356 1 0;--c:var(--c-agent)" data-tip="《言って。》MV 复现
+模型推理：5:56（50.8%）"></span><span tabindex="0" style="flex:27 1 0;--c:var(--c-node)" data-tip="《言って。》MV 复现
+等预览、测试、查全、编码：0:27（3.9%）"></span><span tabindex="0" style="flex:304 1 0;--c:var(--c-human)" data-tip="《言って。》MV 复现
+等人确认或裁定：5:04（43.4%）"></span><span tabindex="0" style="flex:14 1 0;--c:var(--c-other)" data-tip="《言って。》MV 复现
+其他：0:14（2.0%）"></span></div><div class="c-val" style="left:83.45%">11:41</div></div></div></div></div><div class="scroll-x" data-view="table" hidden><table class="kv"><thead><tr><th>影片</th><th class="num">启动到交付</th><th class="num">正式渲染</th><th class="num">模型推理</th><th class="num">等预览、测试、查全、编码</th><th class="num">等人确认或裁定</th><th class="num">其他</th></tr></thead><tbody><tr><td class="k kw">香港 1945–2026</td><td class="num">8:33</td><td class="num">3:38（42.5%）</td><td class="num">1:56（22.6%）</td><td class="num">1:29（17.3%）</td><td class="num">1:24（16.4%）</td><td class="num">0:06（1.2%）</td></tr><tr><td class="k kw">《潮线》</td><td class="num">8:01</td><td class="num">4:52（60.7%）</td><td class="num">2:07（26.4%）</td><td class="num">0:49（10.2%）</td><td class="num">—</td><td class="num">0:13（2.7%）</td></tr><tr><td class="k kw">《言って。》MV 复现</td><td class="num">11:41</td><td class="num">—</td><td class="num">5:56（50.8%）</td><td class="num">0:27（3.9%）</td><td class="num">5:04（43.4%）</td><td class="num">0:14（2.0%）</td></tr></tbody></table></div><p class="cap">拆的是三次制作的全部运行记录。两部 3D 片最大的一块是正式渲染；MV 一半在模型推理，43% 在等人裁定。</p></div>
+  <ul class="early">
+    <li><b>三部片慢在哪<span class="when">12 月 18 日，分析</span></b><div><p>拆了三次从零制作的全部运行记录：8 小时 33 分、8 小时 1 分、11 小时 41 分。主 agent 是串行瓶颈，它自己的推理覆盖了 90% 到 97% 的推理墙钟，其中约三分之一花在监视、协调和写进展上；并行只出现在前两个小时。正式渲染比算出来的下限长得多：一部预计 1 小时 55 分，实际 3 小时 36 分，其中 38 分钟是重渲黑帧；另一部最后 12% 的帧用了 25% 的时间，因为帧是按编号静态分给各张卡的。</p><p>这几条直接变成了方案里的三件事：调度交给代码，按镜头并行，农场改成来领的队列。</p></div></li>
+    <li><b><a href="../code2video-swarm-harness/">方案（v0.4）和社区调研</a><span class="when">12 月 18 日</span></b><div><p>六条原则：调度是代码；一个决定只做一次；镜头是工作单位；先查状态、再看画面、最后才让人看；随时有一版能放的片子；人是导演，不是闸门。估算同一部 136 秒的 4K60 片可以从 8.5 小时降到两三个小时，主要取决于农场拿得到多少张卡。这是估算，没有实测。</p><p>在一张 H100 上实测了几条出画路线：H100 的光栅化很弱，EEVEE 一帧约 11 秒，和 Cycles 同一个量级，所以 3D 镜头全部用 Cycles。调研了社区里的 code2video skill 和高关注的开源仓库：热门的 skill 多数在教克制；数量来自数据、循环和实例化散布，不来自一件一件地摆；几乎所有来源都说质量主要来自检查。</p></div></li>
+    <li><b><a href="../code2video-swarm-experiments/">四个小实验</a><span class="when">12 月 18 日</span></b><div><p><b>农场重放</b>：8,160 帧 4K 全部重渲，没有一张黑帧入库；分配的 GPU 小时 89.4 降到 64.9；32 张卡满载折算 2 小时 2 分（原来 2 小时 48 分），实际墙钟 2 小时 49 分，多出来的是等卡。<b>技能库对照</b>：9 个会话做同一个镜头，四个 skill 没有让画面更密更细，输入多约 45%。<b>密度探针</b>：实例化的上限是第一帧的时间和主机内存，不是显存；1,000 万个实例只用 7 GB 显存，第一帧 66 秒。<b>并行加密</b>：一个带队、七个分工、一个收尾，对一个会话自己做，“东西更多”53 比 1，“细节更细”54 比 0，模型用量约 6 倍；光和构图没有跟着变好。</p></div></li>
+    <li><b><a href="../code2video-swarm-pilot/">一场戏（试点）</a><span class="when">12 月 18 日</span></b><div><p>整条线第一次走通：一句话到 15 秒 4K 成片 125 分钟。14 个区域包全部一次装上，交出来的东西是清单的 6 倍。它暴露了三处要改的地方：近景每帧 70 秒的预算不够；“更好的画面”会选出东西更少的版本；六个候选全部被认成渲染图。第二版的取舍规则、按景别给的预算、第二轮和主角物件那一轮，都是从这里来的。</p></div></li>
+    <li><b><a href="../code2video-swarm-v2/">第二版的跟进实验</a><span class="when">12 月 19 日</span></b><div><p>渲染侧对照（400 次单张盲看）、出错测试、订机器的实测、四个和速度有关的小实验、云吞特写。分镜头的票数、并排的图和 1:1 的局部都在那一页。</p></div></li>
+  </ul>
+</section>
+
+<section id="open">
+  <h2>还没解决的</h2>
+  <ul class="open">
+    <li><b>还没有照片级。</b>单张盲看里，远景和中景没有一票判“照片”；近景在调光之后是 6 票里 2 到 3 票。评审点的是重复、僵硬和材质，要靠搭建一侧继续改。</li>
+    <li><b>构图和光的气氛不如试点。</b>第二版团队的画面更密、更细，“更好的画面”对试点却是 8 比 34。评审说它光打得平、东西堆得满。调光能补回一部分，补不上构图。流程里还没有一个真正决定“这一帧看哪里”的环节；近景的主体选了一只盆，也是同一个问题。</li>
+    <li><b>调光还不是流程里的一段。</b>现在是锁定之后手工起的一步。</li>
+    <li><b>没有量过提速。</b>对照是照着同样的时间设计的，量到的是质量。单个会话在 110 分钟里已经能做出一场完整的戏，团队的优势在细节和真实感上。</li>
+    <li><b>评审是模型，不是人。</b>所有票数都来自模型的独立会话，而且只评了静帧和四帧连拍。把同一张图放在两边时，评审多数仍会选一边，所以小的票数差不算数。</li>
+    <li><b>技能卡和材质库没有帮到 Codex。</b>云吞特写里有卡的一组输了，对照实验里一次输一次赢。怎样把“盯着 1:1 局部改”这类有用的做法变成默认行为，还没有答案。</li>
+    <li><b>Fable 写场景不如 Codex，而且提前收工。</b>补做几轮的办法已经加上，效果等这一轮的统计。</li>
+    <li><b>卡的数量决定农场的墙钟。</b>时限长的申请一个多小时没排到；那一晚手上 32 到 40 张卡，六条流水线的农场只能排队。</li>
+    <li><b>并发的上限没有测。</b>一次运行里最多 93 个会话同时在线，评审阶段一次起四百多个会话，但没有做专门的压力测试。</li>
+    <li><b>整部长片没有做。</b>做过的是一场戏和两场戏的短片。十几场戏的片子要多少卡、多少时间，仍然是估算。</li>
+    <li><b>样本小。</b>多数对照是一个场景、每组一两次。结论给的是方向，不是幅度。</li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>公开页面里去掉了：集群的分区、节点、账号、作业编号和各项上限，本机路径，登录凭证和用量上限的信息，隔离环境的实现细节。会话的原始记录和 4K 原帧没有上传。</p>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+'use strict';
+function panes(g){return document.querySelectorAll('[data-pane^="'+g+':"]')}
+function pick(seg,v){
+  var g=seg.getAttribute('data-group'), hit=false;
+  seg.querySelectorAll('button').forEach(function(b){var on=b.getAttribute('data-v')===v; if(on)hit=true});
+  if(!hit)return;
+  seg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-v')===v))});
+  panes(g).forEach(function(p){p.hidden=p.getAttribute('data-pane')!==g+':'+v});
+}
+function pickAll(seg,v){
+  var sync=seg.getAttribute('data-sync');
+  if(sync)document.querySelectorAll('.seg[data-sync="'+sync+'"]').forEach(function(s){pick(s,v)}); else pick(seg,v);
+}
+document.querySelectorAll('.seg[data-group]').forEach(function(seg){
+  seg.addEventListener('click',function(e){var b=e.target.closest('button'); if(b)pickAll(seg,b.getAttribute('data-v'))});
+});
+/* chart or table, per panel */
+document.querySelectorAll('.viewtog').forEach(function(t){
+  t.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return; var v=b.getAttribute('data-v');
+    t.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+    t.closest('.panel').querySelectorAll('[data-view]').forEach(function(x){x.hidden=x.getAttribute('data-view')!==v});
+  });
+});
+/* preselect views: #v=tl:pilot,q:render,pic:hero,lks:S3,lkS3:dusk,ctlv:S1 */
+var m=/[#&]v=([\w:,-]+)/.exec(location.hash);
+if(m)m[1].split(',').forEach(function(kv){var p=kv.split(':'), s=document.querySelector('.seg[data-group="'+p[0]+'"]'); if(s&&p[1])pickAll(s,p[1])});
+
+var tip=document.getElementById('tip');
+function show(e){
+  var t=e.target.closest?e.target.closest('[data-tip]'):null; if(!t){tip.style.visibility='hidden';return}
+  tip.textContent=t.getAttribute('data-tip'); tip.style.visibility='visible';
+  var r=t.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+  var x=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8), y=r.top-h-8; if(y<8)y=r.bottom+8;
+  tip.style.transform='translate('+x+'px,'+y+'px)';
+}
+document.addEventListener('mouseover',show); document.addEventListener('focusin',show);
+document.addEventListener('mouseout',function(){tip.style.visibility='hidden'}); document.addEventListener('focusout',function(){tip.style.visibility='hidden'});
+})();
+</script>
+</body>
+</html>
