@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜头群：一场戏的试点</title>
+<meta name="description" content="镜头群方案的试点：一句场景描述，三个镜头、每镜两个候选，从立项到 15 秒 4K 成片整条线走一遍，量出时间、并发、用量和要改的地方。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#f0f0f0; --surface:#ffffff; --sunk:#f5f5f5; --ink:#191919; --ink2:#5d5d5d;
+  --line:#d8d8d8; --grid:#e7e7e7; --axis:#bdbdbd; --link:#1c5cab;
+  --c-render:#257de0; --c-agent:#f47230; --c-node:#00b894; --c-human:#f2a600; --c-review:#ee7fac; --c-other:#a6a6a6;
+  --tint:24%;
+  --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","PingFang SC","Noto Sans SC","Microsoft YaHei",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+    --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+    --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+    --tint:36%;
+    --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  }
+}
+:root[data-theme=dark]{
+  --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+  --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+  --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+  --tint:36%;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--link);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:64px 0 0}
+h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:.06em;margin:0;font-weight:800}
+.ruler{height:16px;margin:22px 0 0;
+  background:
+    repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 80px) left bottom/100% 16px no-repeat,
+    repeating-linear-gradient(90deg,var(--axis) 0 1px,transparent 1px 16px) left bottom/100% 8px no-repeat}
+.sub{font-size:clamp(19px,2.6vw,26px);line-height:1.4;font-weight:600;margin:22px 0 0;max-width:34em}
+.lead{max-width:41em;margin:14px 0 0}
+.meta{color:var(--ink2);font-size:14.5px;margin:14px 0 0;max-width:52em}
+section{margin:64px 0}
+h2{font-size:27px;line-height:1.3;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;line-height:1.4;margin:32px 0 6px;font-weight:700}
+p{margin:8px 0}
+.say{max-width:42em}
+.dim{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin:16px 0 0}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.panel-head b{font-size:16px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.seg button{font:inherit;font-size:14px;line-height:1.4;padding:6px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.scroll-x{overflow-x:auto}
+.cap{color:var(--ink2);font-size:14px;max-width:46em;margin:12px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;margin:0 0 12px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.sw.hatch{background:repeating-linear-gradient(135deg,var(--ink2) 0 1px,transparent 1px 4px);border:1px solid var(--axis)}
+
+/* three results */
+.three{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px;margin:28px 0 0;padding:0;list-style:none;max-width:60em}
+.three li{border-top:2px solid var(--ink);padding-top:12px}
+.three span{font-size:14px;color:var(--ink2)}
+.three b{display:block;font-size:17px;line-height:1.45;margin:2px 0 6px}
+.three p{margin:0;font-size:15px}
+
+/* tables with data bars */
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--axis);padding:8px 14px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--grid);padding:9px 14px 9px 0;vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+td.k{font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tbl{min-width:680px}
+td.bar{white-space:nowrap}
+td.bar .v{display:inline-block;min-width:3.6em;text-align:right}
+.db{display:inline-block;width:84px;height:8px;background:var(--sunk);border-radius:2px;vertical-align:middle;margin-left:10px;position:relative}
+.db i{position:absolute;left:0;top:0;bottom:0;min-width:1px;background:var(--c-render);border-radius:2px}
+td .flag{display:inline-block;font-size:12px;line-height:1.5;padding:0 6px;border:1px solid var(--axis);border-radius:4px;margin-left:8px;color:var(--ink2)}
+td .flag.bad{border-color:var(--c-agent);color:var(--ink)}
+
+/* horizontal bars */
+.chart{font-size:13.5px;min-width:560px}
+.c-row{display:grid;grid-template-columns:var(--namew,230px) 1fr;align-items:stretch}
+.c-name{padding:4px 12px 4px 0;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+.c-name small{display:block;color:var(--ink2);font-size:12px}
+.c-lane{position:relative;min-height:30px}
+.c-row.axis .c-lane{min-height:22px}
+.c-lane .g{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.c-lane .t{position:absolute;top:2px;transform:translateX(-50%);color:var(--ink2);font-size:12px;white-space:nowrap}
+.c-lane .t.first{transform:none}
+.c-bar{position:absolute;left:0;top:50%;margin-top:-8px;height:16px;background:var(--c,var(--c-render));border-radius:0 4px 4px 0;min-width:2px}
+.c-val{position:absolute;top:50%;transform:translateY(-50%);line-height:1.2;padding-left:8px;white-space:nowrap}
+
+/* stacked share bars (pairwise preference) */
+.pref{font-size:13.5px}
+.pref-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 12px;align-items:center;margin:6px 0}
+.pref-row .q{color:var(--ink2)}
+.pref-bar{display:flex;gap:2px;height:22px}
+.pref-bar span{display:flex;align-items:center;justify-content:center;min-width:2px;flex-shrink:1;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;background:var(--c)}
+.pref-bar span.tie{background:var(--sunk);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.pref-bar span:first-child{border-radius:4px 0 0 4px}
+.pref-bar span:last-child{border-radius:0 4px 4px 0}
+.pref h4{font-size:14.5px;margin:18px 0 2px}
+
+/* column charts on a shared time axis */
+.cc{font-size:12px;color:var(--ink2);margin:16px 0 0}
+.cc-title{font-size:13.5px;color:var(--ink);font-weight:600;margin:0 0 8px}
+.cc-plot{position:relative;margin-left:38px;border-bottom:1px solid var(--axis)}
+.cc-plot .gl{position:absolute;left:0;right:0;height:1px;background:var(--grid)}
+.cc-plot .gl.cap{background:none;border-top:1px dashed var(--axis)}
+.cc-plot .yl{position:absolute;left:-38px;width:32px;text-align:right;transform:translateY(50%);line-height:1}
+.cc-cols{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:flex-end;gap:2px}
+.cc-cols i{flex:1 1 0;min-width:0;background:var(--c,var(--c-render));border-radius:2px 2px 0 0}
+.cc-cols i.none{background:none}
+.cc-x{position:relative;height:20px;margin-left:38px}
+.cc-x span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.cc-x span.first{transform:none}
+
+/* paired bars: the earlier run against the replay */
+.pb-row{display:grid;grid-template-columns:var(--namew,230px) minmax(0,1fr);gap:0 12px;padding:11px 0;border-bottom:1px solid var(--grid);font-size:13.5px}
+.pb-row:last-child{border-bottom:0}
+.pb-name{font-weight:600;font-size:14.5px;line-height:1.45}
+.pb-name small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.pb-bars div{display:flex;align-items:center;gap:8px;height:22px}
+.pb-bars i{height:14px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;flex:none}
+.pb-bars span{white-space:nowrap}
+
+/* changes table */
+.chg td:first-child{font-weight:600;width:22%}
+.chg td{width:39%}
+
+/* frames */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:4px;background:var(--sunk)}
+.shots figcaption{font-size:13px;color:var(--ink2);margin-top:4px}
+.shots .gname{grid-column:1/-1;font-weight:700;font-size:14.5px;margin-top:10px;display:flex;align-items:center;gap:8px}
+
+/* supply chart */
+.svgc{display:block;width:100%;height:auto}
+.svgc text{font:12px var(--sans);fill:var(--ink2)}
+.svgc .ax{stroke:var(--axis);stroke-width:1}
+.svgc .gr{stroke:var(--grid);stroke-width:1}
+
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 40px;margin:12px 0 0;padding:0;list-style:none;max-width:60em}
+.rules li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rules b{margin-right:.4em}
+.asks{max-width:46em;padding-left:1.4em}
+.asks li{margin:8px 0}
+footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+#tip{position:fixed;z-index:20;left:0;top:0;max-width:300px;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.55;pointer-events:none;white-space:pre-line;visibility:hidden}
+
+@media (max-width:860px){
+  .three{grid-template-columns:1fr;gap:18px}
+  .rules{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  header{padding-top:40px}
+  section{margin:48px 0}
+  .panel{padding:14px}
+  .chart{--namew:150px}
+  .pb-row{--namew:118px}
+  .pref-row{grid-template-columns:92px minmax(0,1fr);gap:0 8px}
+}
+#t-sess .db{width:52px;margin-left:8px}
+#t-sess td.bar .v{min-width:3em}
+
+/* this page */
+.film{margin:28px 0 0;background:#000;border-radius:10px;overflow:hidden;line-height:0}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+.three.four li p{max-width:30em}
+.gantt{font-size:13.5px;min-width:660px}
+.g-row{display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center}
+.g-name{padding:0 12px 0 0;font-weight:600;white-space:nowrap}
+.g-lane{position:relative;height:30px}
+.g-axis .g-lane{height:22px}
+.g-t{position:absolute;top:2px;transform:translateX(-50%);color:var(--ink2);font-size:12px;white-space:nowrap}
+.g-t.first{transform:none}
+.g-t.last{transform:translateX(-100%)}
+#t-res .db{width:48px;margin-left:8px}
+#t-res td.bar .v{min-width:2.8em}
+.g-g{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.g-bar{position:absolute;top:8px;height:14px;border-radius:4px;background:var(--c-other);min-width:3px}
+.g-bar.k-agent{background:var(--c-agent)}
+.g-bar.k-review{background:var(--c-review)}
+.g-bar.k-render{background:var(--c-render)}
+.g-note{position:absolute;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:12.5px;white-space:nowrap;padding:0 8px}
+.viewer-img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;background:var(--sunk)}
+.viewer-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;margin:14px 0 0;align-items:start}
+.viewer-foot .cap{margin:0}
+.viewer-foot .pref{min-height:1px}
+.seg button .ok{font-weight:400;color:var(--ink2);margin-left:4px}
+.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.todo{max-width:46em;padding-left:1.4em}
+.todo li{margin:10px 0}
+.todo b{font-weight:700}
+@media (max-width:860px){
+  .viewer-foot{grid-template-columns:1fr}
+  .twocol{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .g-row{grid-template-columns:92px minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>一场戏</h1>
+  <div class="ruler" aria-hidden="true"></div>
+  <p class="sub">镜头群的试点：一句场景描述，125 分钟后是一段 15 秒的 4K 片子。</p>
+  <p class="lead">场景只有一句话：1980 年代南方小镇的街角，雨刚停，黄昏，骑楼和一个小吃摊。三个镜头，每个镜头两个候选，从立项到成片整条线走一遍。全部画面由会话自己写的 Blender 代码生成，没有用任何外部素材。</p>
+  <p class="meta">2026 年 12 月 18 日，只跑了这一次，没有重跑也没有人工修改。完整的数字和方法在 <a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-pilot/PILOT.md">PILOT.md</a>；方案见 <a href="../code2video-swarm-harness/">镜头群</a>，之前的四个小实验见 <a href="../code2video-swarm-experiments/">实验结果</a>。</p>
+</header>
+
+<main class="wrap">
+<section id="film" style="margin-top:36px">
+  <div class="film">
+    <video controls playsinline preload="metadata" poster="img/poster.jpg">
+      <source src="film.mp4" type="video/mp4">
+    </video>
+  </div>
+  <p class="cap">成片，缩到 1080p 播放；原片是 3840 × 2160、每秒 24 帧。三个镜头各 5 秒，镜头之间是硬切。环境声由一个声音会话用代码合成。</p>
+</section>
+
+<section id="results">
+  <h2>四个结果</h2>
+  <ul class="three four">
+    <li><b>整条线一次走通</b><p>立项、搭景、灯光、镜头、评审、修片、农场、成片，125 分钟跑完，中间没有人工介入。28 个制作会话和 63 个评审会话，最多 36 个同时在线，没有遇到限速。</p></li>
+    <li><b>分工搭出来的东西远多于清单</b><p>主创给 14 个区域包列了 2,005 件东西，搭建会话自报做了 12,090 件。装进同一个场景是 1,240 个物体、452 万三角面，14 个包全部一次装载成功。</p></li>
+    <li><b>评审在筛，不是走过场</b><p>两套灯光方案 9 比 0。三个镜头的修改版，两个被采纳，一个被否掉。评审会话只看图，不知道哪张是谁做的，左右位置对调过。另用 Claude 做的小核对里，9 个决定有 7 个一致。</p></li>
+    <li><b>暴露了三处要改的地方</b><p>锁定时的计时测试没生效，采样数顶到上限，靠每帧的时间上限兜底。“更好的画面”和“东西更多更细”在两个镜头上选了相反的候选。六个候选全被认成渲染图而不是照片。</p></li>
+  </ul>
+</section>
+
+<section id="timeline">
+  <h2>125 分钟里发生了什么</h2>
+  <p class="say">调度是一段程序，不是会话：它发任务、收文件、掐时间、数票。会话和渲染任务都从同一个队列里自己领活，中途加入的第二台 8 卡机器直接接上。</p>
+  <div class="panel">
+    <ul class="legend">
+      <li><span class="sw" style="--c:var(--c-agent)"></span>制作会话</li>
+      <li><span class="sw" style="--c:var(--c-review)"></span>评审会话</li>
+      <li><span class="sw" style="--c:var(--c-render)"></span>渲染和检查（代码任务）</li>
+    </ul>
+    <div class="scroll-x">
+<div class="gantt" style="--max:150">
+<div class="g-row g-axis"><div></div><div class="g-lane">
+<span class="g-t first" style="left:0.000%">0</span>
+<span class="g-t" style="left:20.000%">30</span>
+<span class="g-t" style="left:40.000%">60</span>
+<span class="g-t" style="left:60.000%">90</span>
+<span class="g-t" style="left:80.000%">120</span>
+<span class="g-t last" style="left:100.000%">150 分钟</span>
+</div></div>
+<div class="g-row"><div class="g-name">主创</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:0.009%;width:9.779%" tabindex="0" data-tip="主创
+第 0 到第 15 分钟
+15 分钟" aria-label="主创，第 0 到第 15 分钟，15 分钟"></i><span class="g-note left" style="left:9.788%">15 分钟</span></div></div>
+<div class="g-row"><div class="g-name">搭建</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:9.900%;width:17.751%" tabindex="0" data-tip="搭建
+第 15 到第 41 分钟
+14 个会话，各 23–27 分钟" aria-label="搭建，第 15 到第 41 分钟，14 个会话，各 23–27 分钟"></i><span class="g-note left" style="left:27.651%">14 个会话，各 23–27 分钟</span></div></div>
+<div class="g-row"><div class="g-name">灯光</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:9.912%;width:22.435%" tabindex="0" data-tip="灯光
+第 15 到第 49 分钟
+2 个会话，各 33–34 分钟" aria-label="灯光，第 15 到第 49 分钟，2 个会话，各 33–34 分钟"></i><span class="g-note left" style="left:32.347%">2 个会话，各 33–34 分钟</span></div></div>
+<div class="g-row"><div class="g-name">声音</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:9.912%;width:5.977%" tabindex="0" data-tip="声音
+第 15 到第 24 分钟
+9 分钟" aria-label="声音，第 15 到第 24 分钟，9 分钟"></i><span class="g-note left" style="left:15.889%">9 分钟</span></div></div>
+<div class="g-row"><div class="g-name">整合</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:27.674%;width:4.896%" tabindex="0" data-tip="整合
+第 42 到第 49 分钟
+7 分钟" aria-label="整合，第 42 到第 49 分钟，7 分钟"></i><span class="g-note left" style="left:32.569%">7 分钟</span></div></div>
+<div class="g-row"><div class="g-name">灯光盲评</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-review" style="left:33.538%;width:0.350%" tabindex="0" data-tip="灯光盲评
+第 50 到第 50 分钟
+9 个会话" aria-label="灯光盲评，第 50 到第 50 分钟，9 个会话"></i><span class="g-note left" style="left:33.888%">9 个会话</span></div></div>
+<div class="g-row"><div class="g-name">镜头</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:33.673%;width:10.583%" tabindex="0" data-tip="镜头
+第 51 到第 66 分钟
+6 个会话，各 13–16 分钟" aria-label="镜头，第 51 到第 66 分钟，6 个会话，各 13–16 分钟"></i><span class="g-note left" style="left:44.256%">6 个会话，各 13–16 分钟</span></div></div>
+<div class="g-row"><div class="g-name">锁定和规则检查</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-render" style="left:44.267%;width:13.598%" tabindex="0" data-tip="锁定和规则检查
+第 66 到第 87 分钟
+9 个代码任务：存档、计时、样张、规则" aria-label="锁定和规则检查，第 66 到第 87 分钟，9 个代码任务：存档、计时、样张、规则"></i><span class="g-note left" style="left:57.865%">9 个代码任务：存档、计时、样张、规则</span></div></div>
+<div class="g-row"><div class="g-name">镜头评审</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-review" style="left:48.029%;width:0.445%" tabindex="0" data-tip="镜头评审
+第 72 到第 73 分钟
+36 个会话" aria-label="镜头评审，第 72 到第 73 分钟，36 个会话"></i><span class="g-note left" style="left:48.474%">36 个会话</span></div></div>
+<div class="g-row"><div class="g-name">修片</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-agent" style="left:48.497%;width:5.899%" tabindex="0" data-tip="修片
+第 73 到第 82 分钟
+3 个会话，各 8–9 分钟" aria-label="修片，第 73 到第 82 分钟，3 个会话，各 8–9 分钟"></i><span class="g-note left" style="left:54.395%">3 个会话，各 8–9 分钟</span></div></div>
+<div class="g-row"><div class="g-name">修片盲评</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-review" style="left:57.888%;width:0.350%" tabindex="0" data-tip="修片盲评
+第 87 到第 87 分钟
+18 个会话" aria-label="修片盲评，第 87 到第 87 分钟，18 个会话"></i><span class="g-note left" style="left:58.238%">18 个会话</span></div></div>
+<div class="g-row"><div class="g-name">农场</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-render" style="left:58.070%;width:25.178%" tabindex="0" data-tip="农场
+第 87 到第 125 分钟
+360 帧，16 张卡，38 分钟" aria-label="农场，第 87 到第 125 分钟，360 帧，16 张卡，38 分钟"></i><span class="g-note right" style="right:41.930%">360 帧，16 张卡，38 分钟</span></div></div>
+<div class="g-row"><div class="g-name">成片</div><div class="g-lane"><i class="g-g" style="left:0.000%"></i><i class="g-g" style="left:20.000%"></i><i class="g-g" style="left:40.000%"></i><i class="g-g" style="left:60.000%"></i><i class="g-g" style="left:80.000%"></i><i class="g-g" style="left:100.000%"></i><i class="g-bar k-other" style="left:83.248%;width:0.350%" tabindex="0" data-tip="成片
+第 125 到第 125 分钟
+编码两个版本" aria-label="成片，第 125 到第 125 分钟，编码两个版本"></i><span class="g-note right" style="right:16.752%">编码两个版本</span></div></div>
+</div>
+    </div>
+    <p class="cap">每条是这类任务从第一个开始到最后一个结束。制作会话都没用完给的时间：搭建给 30 分钟，镜头给 24 分钟。用量合计：输入 281 百万 token（99% 命中缓存），输出 1.0 百万 token。</p>
+  </div>
+</section>
+
+<section id="versions">
+  <h2>一个镜头的八个版本</h2>
+  <p class="say">同一个镜头的第 60 帧，从主创的方块到农场渲出的成片。带勾的是被选中往下走的版本。</p>
+  <div class="panel" id="viewer">
+    <div class="panel-head">
+      <div class="seg" id="v-shot" role="group" aria-label="镜头"></div>
+      <div class="seg" id="v-ver" role="group" aria-label="版本"></div>
+    </div>
+    <img class="viewer-img" id="v-img" alt="" width="1280" height="720">
+    <div class="viewer-foot">
+      <p class="cap" id="v-cap"></p>
+      <div class="pref" id="v-votes"></div>
+    </div>
+  </div>
+</section>
+
+<section id="calibration">
+  <h2>量出来的数</h2>
+  <p class="say">试点的另一半任务是给方案里的配额和阈值找到实际的量级。</p>
+
+  <h3>清单要多少，会话交多少</h3>
+  <div class="panel"><div class="scroll-x"><table class="tbl">
+    <thead><tr><th>区域包</th><th>内容</th><th class="num">清单要求（件）</th><th class="num">会话自报（件）</th><th class="num">物体</th><th>三角面</th><th class="num">材质</th></tr></thead>
+    <tbody><tr><td class="k">GROUND</td><td>路面、积水、排水</td><td class="num">414</td><td class="num">4,022</td><td class="num">25</td><td class="bar"><span class="v">29 万</span><span class="db"><i style="width:43.1%"></i></span></td><td class="num">26</td></tr><tr><td class="k">WEST</td><td>左侧一排店铺</td><td class="num">160</td><td class="num">580</td><td class="num">499</td><td class="bar"><span class="v">36 万</span><span class="db"><i style="width:53.0%"></i></span></td><td class="num">110</td></tr><tr><td class="k">HOUSE</td><td>摊位所在的转角楼</td><td class="num">108</td><td class="num">2,386</td><td class="num">38</td><td class="bar"><span class="v">27 万</span><span class="db"><i style="width:39.4%"></i></span></td><td class="num">78</td></tr><tr><td class="k">EAST</td><td>右侧一排店铺</td><td class="num">142</td><td class="num">246</td><td class="num">38</td><td class="bar"><span class="v">32 万</span><span class="db"><i style="width:46.8%"></i></span></td><td class="num">46</td></tr><tr><td class="k">LANE</td><td>两楼之间的巷子</td><td class="num">181</td><td class="num">386</td><td class="num">56</td><td class="bar"><span class="v">35 万</span><span class="db"><i style="width:52.1%"></i></span></td><td class="num">51</td></tr><tr><td class="k">FAR</td><td>对面一排和远处屋顶</td><td class="num">127</td><td class="num">342</td><td class="num">82</td><td class="bar"><span class="v">22 万</span><span class="db"><i style="width:32.7%"></i></span></td><td class="num">36</td></tr><tr><td class="k">WIRES</td><td>电线杆、电线、路灯</td><td class="num">138</td><td class="num">474</td><td class="num">12</td><td class="bar"><span class="v">15 万</span><span class="db"><i style="width:21.6%"></i></span></td><td class="num">28</td></tr><tr><td class="k">WHEELS</td><td>自行车、手推车、三轮车</td><td class="num">128</td><td class="num">546</td><td class="num">6</td><td class="bar"><span class="v">39 万</span><span class="db"><i style="width:57.5%"></i></span></td><td class="num">40</td></tr><tr><td class="k">STALL</td><td>摊位的棚、柜台、灯笼</td><td class="num">107</td><td class="num">690</td><td class="num">157</td><td class="bar"><span class="v">37 万</span><span class="db"><i style="width:54.6%"></i></span></td><td class="num">46</td></tr><tr><td class="k">COOK</td><td>汤锅和蒸笼</td><td class="num">91</td><td class="num">539</td><td class="num">26</td><td class="bar"><span class="v">38 万</span><span class="db"><i style="width:56.7%"></i></span></td><td class="num">56</td></tr><tr><td class="k">PANTRY</td><td>货架上的瓶罐餐具</td><td class="num">128</td><td class="num">507</td><td class="num">62</td><td class="bar"><span class="v">42 万</span><span class="db"><i style="width:61.6%"></i></span></td><td class="num">39</td></tr><tr><td class="k">DINE</td><td>凳子和小桌</td><td class="num">106</td><td class="num">499</td><td class="num">17</td><td class="bar"><span class="v">21 万</span><span class="db"><i style="width:31.5%"></i></span></td><td class="num">47</td></tr><tr><td class="k">BOWL</td><td>那一碗云吞</td><td class="num">123</td><td class="num">672</td><td class="num">46</td><td class="bar"><span class="v">67 万</span><span class="db"><i style="width:100.0%"></i></span></td><td class="num">44</td></tr><tr><td class="k">LIFE</td><td>蒸汽、滴水、涟漪</td><td class="num">52</td><td class="num">201</td><td class="num">173</td><td class="bar"><span class="v">14 万</span><span class="db"><i style="width:20.1%"></i></span></td><td class="num">10</td></tr></tbody>
+  </table></div>
+  <p class="cap">“件”是画面里能数出来的东西，不是物体数：一个物体里可以有很多件。自报合计是清单的 6 倍，说明主创列的清单是下限而不是上限，下一步应该把清单数量直接提高。</p></div>
+
+  <div class="twocol">
+    <div>
+      <h3>镜头里看得见多少</h3>
+      <div class="panel"><div class="scroll-x"><table>
+        <thead><tr><th>镜头</th><th class="num">≥64 像素的块</th><th class="num">3 米内</th><th class="num">3–10 米</th><th class="num">10 米外</th><th class="num">空白占比</th></tr></thead>
+        <tbody><tr><td class="k">S1</td><td class="num">7,266</td><td class="num">102</td><td class="num">295</td><td class="num">6,869</td><td class="num">1%</td></tr><tr><td class="k">S2</td><td class="num">3,535</td><td class="num">0</td><td class="num">2,409</td><td class="num">1,126</td><td class="num">0%</td></tr><tr><td class="k">S3</td><td class="num">351</td><td class="num">351</td><td class="num">0</td><td class="num">0</td><td class="num">0%</td></tr></tbody>
+      </table></div>
+      <p class="cap">在 4K 中间帧上按“物体 × 连通块”数出来的块，只算面积不小于 64 像素的。全景的块几乎都在 10 米外，近景只有三百多块：远近三层的配额要分开定。</p></div>
+    </div>
+    <div>
+      <h3>审片模型看得多细</h3>
+      <div class="panel"><div class="scroll-x"><table id="t-res">
+        <thead><tr><th>图片尺寸</th><th class="num">≥7 像素</th><th>6 像素</th><th class="num">5 像素</th><th class="num">每张 token</th></tr></thead>
+        <tbody><tr><td class="k">3840 × 2160</td><td class="num">100%</td><td class="bar"><span class="v">75%</span><span class="db"><i style="width:75.0%"></i></span></td><td class="num">0%</td><td class="num">9,800</td></tr><tr><td class="k">2560 × 1440</td><td class="num">100%</td><td class="bar"><span class="v">9%</span><span class="db"><i style="width:9.4%"></i></span></td><td class="num">0%</td><td class="num">4,300</td></tr><tr><td class="k">1920 × 1080</td><td class="num">100%</td><td class="bar"><span class="v">66%</span><span class="db"><i style="width:65.6%"></i></span></td><td class="num">0%</td><td class="num">2,400</td></tr><tr><td class="k">1280 × 720</td><td class="num">100%</td><td class="bar"><span class="v">17%</span><span class="db"><i style="width:17.2%"></i></span></td><td class="num">0%</td><td class="num">1,100</td></tr><tr><td class="k">960 × 960</td><td class="num">100%</td><td class="bar"><span class="v">38%</span><span class="db"><i style="width:37.5%"></i></span></td><td class="num">0%</td><td class="num">1,100</td></tr><tr><td class="k">960 × 540</td><td class="num">100%</td><td class="bar"><span class="v">69%</span><span class="db"><i style="width:68.8%"></i></span></td><td class="num">0%</td><td class="num">600</td></tr></tbody>
+      </table></div>
+      <p class="cap">24 张随机数字测试卡，评审会话只许看图、不许运行命令。表里是不同字高的数字读对的比例，和每张图大约用多少 token。4K 整帧没有被缩小：7 像素高的数字在每种尺寸上都全对，用量和像素数成正比。评审可以直接看 4K 帧。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <h2>没做好的和下一步</h2>
+  <ol class="todo" id="todo"></ol>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>公开页面里去掉了：集群的分区、节点、账号和作业编号，本机路径，账号的用量上限信息。会话的原始记录和 4K 原片没有上传。</p>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+'use strict';
+var DATA={"shots": {"S1": {"previs": "img/s1-previs.jpg", "set": "img/s1-set.jpg", "L1": "img/s1-L1.jpg", "L2": "img/s1-L2.jpg", "a": "img/s1-a.jpg", "b": "img/s1-b.jpg", "fix": "img/s1-fix.jpg", "final": "img/s1-final.jpg", "look": "img/s1-look.jpg", "shot": "img/s1-shot.jpg"}, "S2": {"previs": "img/s2-previs.jpg", "set": "img/s2-set.jpg", "L1": "img/s2-L1.jpg", "L2": "img/s2-L2.jpg", "a": "img/s2-a.jpg", "b": "img/s2-b.jpg", "fix": "img/s2-fix.jpg", "final": "img/s2-final.jpg", "look": "img/s2-look.jpg", "shot": "img/s2-shot.jpg"}, "S3": {"previs": "img/s3-previs.jpg", "set": "img/s3-set.jpg", "L1": "img/s3-L1.jpg", "L2": "img/s3-L2.jpg", "a": "img/s3-a.jpg", "b": "img/s3-b.jpg", "fix": "img/s3-fix.jpg", "final": "img/s3-final.jpg", "look": "img/s3-look.jpg", "shot": "img/s3-shot.jpg"}}, "winners": {"S1": {"win": "S1b", "final": "S1fix", "fix": "accepted"}, "S2": {"win": "S2b", "final": "S2fix", "fix": "accepted"}, "S3": {"win": "S3a", "final": "S3a", "fix": "not better: kept the version before the fix"}}}, VOTES={"S1": "<div class=\"pref-row\"><div class=\"q\">更好的画面（整帧）</div><div class=\"pref-bar\" role=\"img\" aria-label=\"更好的画面（整帧）：a 2 票，b 4 票，平 0 票\"><span style=\"flex:2 1 0;--c:var(--g-b)\">a 2</span><span style=\"flex:4 1 0;--c:var(--g-c)\">b 4</span></div></div><div class=\"pref-row\"><div class=\"q\">更好的画面（含局部）</div><div class=\"pref-bar\" role=\"img\" aria-label=\"更好的画面（含局部）：a 5 票，b 5 票，平 0 票\"><span style=\"flex:5 1 0;--c:var(--g-b)\">a 5</span><span style=\"flex:5 1 0;--c:var(--g-c)\">b 5</span></div></div><div class=\"pref-row\"><div class=\"q\">东西更多</div><div class=\"pref-bar\" role=\"img\" aria-label=\"东西更多：a 10 票，b 0 票，平 0 票\"><span style=\"flex:10 1 0;--c:var(--g-b)\">a 10</span></div></div><div class=\"pref-row\"><div class=\"q\">细节更细</div><div class=\"pref-bar\" role=\"img\" aria-label=\"细节更细：a 9 票，b 1 票，平 0 票\"><span style=\"flex:9 1 0;--c:var(--g-b)\">a 9</span><span style=\"flex:1 1 0;--c:var(--g-c)\">b 1</span></div></div><div class=\"pref-row\"><div class=\"q\">修改前后</div><div class=\"pref-bar\" role=\"img\" aria-label=\"修改前后：修改前 1 票，修改后 5 票，平 0 票\"><span style=\"flex:1 1 0;--c:var(--g-b)\">修改前 1</span><span style=\"flex:5 1 0;--c:var(--g-c)\">修改后 5</span></div></div>", "S2": "<div class=\"pref-row\"><div class=\"q\">更好的画面（整帧）</div><div class=\"pref-bar\" role=\"img\" aria-label=\"更好的画面（整帧）：a 1 票，b 5 票，平 0 票\"><span style=\"flex:1 1 0;--c:var(--g-b)\">a 1</span><span style=\"flex:5 1 0;--c:var(--g-c)\">b 5</span></div></div><div class=\"pref-row\"><div class=\"q\">更好的画面（含局部）</div><div class=\"pref-bar\" role=\"img\" aria-label=\"更好的画面（含局部）：a 3 票，b 7 票，平 0 票\"><span style=\"flex:3 1 0;--c:var(--g-b)\">a 3</span><span style=\"flex:7 1 0;--c:var(--g-c)\">b 7</span></div></div><div class=\"pref-row\"><div class=\"q\">东西更多</div><div class=\"pref-bar\" role=\"img\" aria-label=\"东西更多：a 10 票，b 0 票，平 0 票\"><span style=\"flex:10 1 0;--c:var(--g-b)\">a 10</span></div></div><div class=\"pref-row\"><div class=\"q\">细节更细</div><div class=\"pref-bar\" role=\"img\" aria-label=\"细节更细：a 10 票，b 0 票，平 0 票\"><span style=\"flex:10 1 0;--c:var(--g-b)\">a 10</span></div></div><div class=\"pref-row\"><div class=\"q\">修改前后</div><div class=\"pref-bar\" role=\"img\" aria-label=\"修改前后：修改前 0 票，修改后 6 票，平 0 票\"><span style=\"flex:6 1 0;--c:var(--g-c)\">修改后 6</span></div></div>", "S3": "<div class=\"pref-row\"><div class=\"q\">更好的画面（整帧）</div><div class=\"pref-bar\" role=\"img\" aria-label=\"更好的画面（整帧）：a 6 票，b 0 票，平 0 票\"><span style=\"flex:6 1 0;--c:var(--g-b)\">a 6</span></div></div><div class=\"pref-row\"><div class=\"q\">更好的画面（含局部）</div><div class=\"pref-bar\" role=\"img\" aria-label=\"更好的画面（含局部）：a 10 票，b 0 票，平 0 票\"><span style=\"flex:10 1 0;--c:var(--g-b)\">a 10</span></div></div><div class=\"pref-row\"><div class=\"q\">东西更多</div><div class=\"pref-bar\" role=\"img\" aria-label=\"东西更多：a 4 票，b 6 票，平 0 票\"><span style=\"flex:4 1 0;--c:var(--g-b)\">a 4</span><span style=\"flex:6 1 0;--c:var(--g-c)\">b 6</span></div></div><div class=\"pref-row\"><div class=\"q\">细节更细</div><div class=\"pref-bar\" role=\"img\" aria-label=\"细节更细：a 10 票，b 0 票，平 0 票\"><span style=\"flex:10 1 0;--c:var(--g-b)\">a 10</span></div></div><div class=\"pref-row\"><div class=\"q\">修改前后</div><div class=\"pref-bar\" role=\"img\" aria-label=\"修改前后：修改前 5 票，修改后 1 票，平 0 票\"><span style=\"flex:5 1 0;--c:var(--g-b)\">修改前 5</span><span style=\"flex:1 1 0;--c:var(--g-c)\">修改后 1</span></div></div>"}, TEXT={"look_winner": "L2", "shots": {"S1": {"name": "雨停了", "intent": "全景：镜头缓缓右移，隔着湿路面看见棚下亮着的云吞摊。"}, "S2": {"name": "七记云吞", "intent": "中景：沿着一排凳子靠近柜台，蒸汽从汤锅里升起来。"}, "S3": {"name": "七号单", "intent": "特写：柜台上那一碗云吞、瓷勺，和写着 7 的红纸条。"}}, "caps": {"previs": "主创会话 15 分钟交出的方块布景：定下空间、三个机位，以及 14 个区域包各自的边界和清单。", "set": "14 个搭建会话各做一个区域包，整合会话把它们装到一起。这时用的还是主创的占位灯。", "L1": "灯光方案 L1，自然的一套：光都来自现场有的东西。两个灯光会话在搭建进行的同时就开工，随时能看到别人已交的模块。9 个评审会话盲评，0 比 9 落选。", "L2": "灯光方案 L2，强化的一套：冷暖分得更开，湿地反光用得更重。9 个评审会话盲评，9 比 0 选中。", "a": "候选 a 按合同把构图做稳。", "b": "候选 b 可以在合同允许的机位范围内另找更强的画面。", "fix": "评审意见交给一个修片会话改一轮，再把前后两版交给 6 个评审会话盲评，票数更多才采纳。", "final": "农场渲出的成片第 60 帧，3840 × 2160，这里缩到 1600 宽。"}, "cands": {"S1": "这个镜头整帧票数 4 比 2 选了 b；但在“东西更多”和“细节更细”上，a 是 10 比 0 和 9 比 1。", "S2": "这个镜头整帧票数 5 比 1 选了 b；但在“东西更多”和“细节更细”上，a 都是 10 比 0。b 把光圈开到了 f/1，背景更虚。", "S3": "这个镜头整帧票数 6 比 0 选了 a。"}, "fix": {"S1": "这个镜头的修改版 5 比 1 被采纳：提了暗部，前景的三轮车不再抢眼。", "S2": "这个镜头的修改版 6 比 0 被采纳：景别放宽，摊位四周留出了空间。", "S3": "这个镜头的修改版 1 比 5 被否掉，成片用的是修改前的候选 a：评审认为原版云吞上的高光和蒸汽更好。"}, "final": {"S1": "农场每帧平均渲 86 秒。", "S2": "农场每帧平均渲 63 秒。", "S3": "农场每帧平均渲 94 秒，每一帧都渲到了时间上限。"}, "todo": [["计时测试没生效，预算靠时间上限兜住。", "锁定时用不同的采样数各渲一次来量每个采样的成本，但渲染会话保留着的时候，只改采样数不会生效，三次都按 4 个采样跑了。结果采样数顶到上限 2048，每帧靠 91 秒的时间上限收住。已经改了：每次计时用新的渲染会话，时间上限直接等于预算；改完在一个成片的场景文件上复测通过。"], ["70 秒的预算对特写不够。", "事后量的真实成本：4K 每个采样 0.41 到 0.53 秒，70 秒只够 120 到 155 个采样。按灯光会话设的降噪阈值跑完，S2 要 65 秒，S1 要 91 秒，S3 要 228 秒。下一步按景别给预算，特写给到 120 秒以上。"], ["“更好的画面”和“东西更多更细”选出了相反的候选。", "S1、S2 选中的 b 画面更集中，但光圈开得大，能辨认的东西少了。目标是元素多、精细度高，所以选片规则要改：“东西更多”“细节更细”大比分落后的候选不能直接当选，由修片会话把另一个候选的内容和清晰度并进来。"], ["所有候选都被认成渲染图。", "理由集中在摆得太整齐、配色太统一、边缘太干净，像微缩模型。下一步在清单里加“乱”的配额（歪的、旧的、不成套的），并给镜头会话一轮专门处理镜头瑕疵和曝光。"], ["清单被当成了下限。", "会话自报的件数是清单的 6 倍。清单的数量可以直接提高，并按远、中、近三层分开给。"], ["制作会话都提前交了。", "搭建用了 23 到 27 分钟（给 30），镜头用了 13 到 16 分钟（给 24）。要么把时间收紧，要么加第二轮：看过合成画面以后再加密。"], ["农场收尾慢。", "因为计时错了，任务块按每块 8 帧切，最后 10 分钟空下来的工人去复制没交的块，50 帧被渲了两次。计时修好以后是每块 3 帧。"], ["评审可以直接看 4K。", "这次评审看的是半幅样张和 1:1 局部。测试表明 4K 整帧不会被缩小，每张约 1 万 token，下一步直接给整帧。"], ["声音没有人听过。", "声音会话只做了数值检查，模型评审也听不了。成片里的环境声需要人听一遍。"], ["一个小毛病。", "7 个搭建会话各有一两次猜错了局部图的文件名。给它们的搭建脚本应该把写出的文件名打印出来。"]]};
+var LOOKPREF='<div class="pref-row"><div class="q">更好的画面</div><div class="pref-bar" role="img" aria-label="更好的画面：L1 自然 0 票，L2 强化 9 票，平 0 票"><span style="flex:9 1 0;--c:var(--g-c)">L2 强化 9</span></div></div>';
+var $=function(s){return document.querySelector(s)};
+var VERS=[['previs','粗模'],['set','搭景'],['L1','灯光 L1'],['L2','灯光 L2'],['a','候选 a'],['b','候选 b'],['fix','修改后'],['final','成片']];
+var state={shot:'S2',ver:'final'};
+var hm=/[#&]v=(S\d)-(\w+)/.exec(location.hash);
+if(hm&&DATA.shots[hm[1]]){state.shot=hm[1];state.ver=hm[2]}
+function chosen(sid,k){
+  var w=DATA.winners[sid];
+  if(k==='L1'||k==='L2')return k===TEXT.look_winner;
+  if(k==='a'||k==='b')return w.win===sid+k;
+  if(k==='fix')return w.final===sid+'fix';
+  return false;
+}
+function seg(host,items,cur,on){
+  host.textContent='';
+  items.forEach(function(it){
+    var b=document.createElement('button'); b.type='button'; b.textContent=it[1];
+    if(it[2]){var s=document.createElement('span'); s.className='ok'; s.textContent='✓'; s.setAttribute('aria-label','被选中'); b.appendChild(s)}
+    b.setAttribute('aria-pressed',String(it[0]===cur));
+    b.addEventListener('click',function(){on(it[0])});
+    host.appendChild(b);
+  });
+}
+function draw(){
+  var sid=state.shot, pics=DATA.shots[sid];
+  if(!pics[state.ver])state.ver='final';
+  seg($('#v-shot'),Object.keys(DATA.shots).map(function(s){return [s,s+' '+TEXT.shots[s].name]}),sid,function(s){state.shot=s;draw()});
+  seg($('#v-ver'),VERS.filter(function(v){return pics[v[0]]}).map(function(v){return [v[0],v[1],chosen(sid,v[0])]}),state.ver,function(v){state.ver=v;draw()});
+  var img=$('#v-img'); img.src=pics[state.ver];
+  img.alt=sid+' 第 60 帧，'+VERS.filter(function(v){return v[0]===state.ver})[0][1];
+  var cap=TEXT.caps[state.ver];
+  if(state.ver==='fix')cap+=TEXT.fix[sid];
+  if(state.ver==='a'||state.ver==='b')cap+=TEXT.cands[sid];
+  if(state.ver==='final')cap+=TEXT.final[sid];
+  $('#v-cap').textContent=TEXT.shots[sid].intent+' '+cap;
+  var v=$('#v-votes');
+  if(state.ver==='L1'||state.ver==='L2')v.innerHTML=LOOKPREF;
+  else if(state.ver==='a'||state.ver==='b'||state.ver==='fix')v.innerHTML=VOTES[sid];
+  else v.textContent='';
+}
+draw();
+TEXT.todo.forEach(function(t){
+  var li=document.createElement('li'), b=document.createElement('b'); b.textContent=t[0]; li.appendChild(b); li.appendChild(document.createTextNode(t[1])); $('#todo').appendChild(li);
+});
+var tip=$('#tip');
+function show(e){
+  var t=e.target.closest?e.target.closest('[data-tip]'):null; if(!t){tip.style.visibility='hidden';return}
+  tip.textContent=t.getAttribute('data-tip'); tip.style.visibility='visible';
+  var r=t.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+  var x=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8), y=r.top-h-8; if(y<8)y=r.bottom+8;
+  tip.style.transform='translate('+x+'px,'+y+'px)';
+}
+document.addEventListener('mouseover',show); document.addEventListener('focusin',show);
+document.addEventListener('mouseout',function(){tip.style.visibility='hidden'}); document.addEventListener('focusout',function(){tip.style.visibility='hidden'});
+})();
+</script>
+</body>
+</html>

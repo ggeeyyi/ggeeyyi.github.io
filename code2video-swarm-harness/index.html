@@ -259,7 +259,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <div class="ruler" aria-hidden="true"></div>
   <p class="sub">用 agent 群和很多张单卡 H100 做影视级 code2video 的 harness 方案</p>
   <p class="lead">现在的做法是一个主 agent 带几个子 agent，全片做完再整片渲染。方案把它换成三件事：调度交给代码；每个镜头有自己的一组 agent 和一个预览工位；镜头锁一个就渲一个。</p>
-  <p class="meta">提案 v0.4，2026-12-18。整套 harness 还没有开始实现；做完了四个小实验（农场、技能库、密度、并行加密），<a href="../code2video-swarm-experiments/">结果在这一页</a>，方案<a href="#v04">按结果改了七处</a>。这一页只放核心的图和表，细节在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里，开源社区的做法在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/COMMUNITY-SKILLS.md">摘录</a>里。</p>
+  <p class="meta">提案 v0.4，2026-12-18。整套 harness 还没有开始实现；做完了四个小实验（农场、技能库、密度、并行加密），<a href="../code2video-swarm-experiments/">结果在这一页</a>；一场戏的试点也做完了，<a href="../code2video-swarm-pilot/">成片和数字在这一页</a>；方案<a href="#v04">按结果改了七处</a>。这一页只放核心的图和表，细节在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/PLAN.md">实施方案全文</a>里，开源社区的做法在<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-harness/COMMUNITY-SKILLS.md">摘录</a>里。</p>
 </header>
 
 <main>
@@ -318,7 +318,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <ol class="three">
     <li><b>H100 是计算卡，光栅化很弱</b><p>EEVEE 在 H100 上 4K 一帧约 11 秒，和 Cycles 是同一个量级，当不了快速成片引擎。3D 镜头继续用 Cycles；three.js 和 WebGL 只做片头、字幕、数据图这类镜头。</p></li>
     <li><b>单卡好排，只在小规模上成立</b><p>十几张卡以内，30–50 秒到位。一次申请 64 张单卡，等了 45 分钟一张也没有开始。农场要按“来多少用多少”设计，立项时就开始排。v0.4 重放时也是这样：第 14 分钟才有第一批卡，第 54 分钟到齐 32 张，中途有 38 分钟只有 12–28 张。</p></li>
-    <li><b>六七十个并发会话，上限还没测</b><p>制作会话走现有的 Codex 额度，按用量计，之前的运行记录里没有时间窗限制。这么多并发会不会被限速，放在三镜头试点里量。v0.4 的小实验里最多 24 个会话同时在跑，没有遇到限速。按公开价估一部片约 2,000–5,000 美元，快速模式再翻倍。</p></li>
+    <li><b>六七十个并发会话，上限还没测</b><p>制作会话走现有的 Codex 额度，按用量计，之前的运行记录里没有时间窗限制。这么多并发会不会被限速，放在三镜头试点里量。v0.4 的小实验里最多 24 个会话同时在跑，试点里最多 36 个，都没有遇到限速。按公开价估一部片约 2,000–5,000 美元，快速模式再翻倍。</p></li>
   </ol>
 </section>
 
@@ -592,7 +592,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     </ol>
     <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>同一块局部的连续 8 帧：看闪烁、抖动、降噪的涌动</span></div>
   </div>
-  <p class="cap">看图的模型会先把整帧缩小，4K 里的细节缩小后看不见。所以局部由代码切好再给审片模型。审片模型实际的输入分辨率要在试点里确认。</p>
+  <p class="cap">看图的模型会先把整帧缩小，4K 里的细节缩小后看不见。所以局部由代码切好再给审片模型。试点里量了：现在用的审片模型不缩小 4K 整帧，7 像素高的数字都能读对，所以也可以直接给整帧。</p>
 
   <h3>精细度指标：代码算，不靠看</h3>
   <div class="scroll-x"><table class="tbl">
