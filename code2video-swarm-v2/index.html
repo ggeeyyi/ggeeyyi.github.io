@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>镜头群：第二版的跟进实验</title>
-<meta name="description" content="一场戏的试点之后的跟进：渲染侧对照、流程第二版的出错测试、订机器的实测，以及正在进行的云吞特写、对照实验、两场戏短片和展示短片。">
+<meta name="description" content="一场戏的试点之后的跟进：渲染侧对照、流程第二版的出错测试、订机器的实测，云吞特写实验，以及正在进行的对照实验、两场戏短片和展示短片。">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -206,7 +206,20 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
 .nums b{display:block;font-size:26px;line-height:1.2;color:var(--ink);font-weight:700}
 .supply td:first-child{font-weight:600}
 .supply{min-width:520px}
+.sheet{min-width:820px}
+.sheet-head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 8px;font-size:13.5px;color:var(--ink2);text-align:center;line-height:1.35}
+.sheet-head b{display:block;color:var(--ink);font-size:14.5px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair figure{margin:0}
+.pair img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:6px;background:var(--sunk)}
+.pair figcaption{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+.hv{min-width:760px}
+.hv td.k{font-weight:400;white-space:nowrap}
+.hv td.k span{display:flex;align-items:center;gap:6px}
+.hv td.k span+span{margin-top:3px}
+.hv td.what{font-size:14px;color:var(--ink2);max-width:15em}
 @media (max-width:860px){
+  .pair{grid-template-columns:minmax(0,1fr)}
   .status li{grid-template-columns:minmax(0,1fr) auto}
   .status li p{grid-column:1/-1;grid-row:2}
   .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -231,7 +244,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     <li><b><a href="#robust">流程第二版的出错测试</a></b><p>一次运行里注入七种故障，看它能不能自己接上、跑完。</p><span class="chip done">已完成</span></li>
     <li><b><a href="#supply">订机器的办法</a></b><p>集群接近满载时，哪种申请到位最快。</p><span class="chip done">有第一批数字</span></li>
     <li><b><a href="#small">四个小实验</a></b><p>改一下到看见画面要多久；运动模糊放在渲染里还是合成里；1440p 放大对原生 4K；换新版 Blender。</p><span class="chip done">已完成</span></li>
-    <li><b>云吞特写实验</b><p>同一个特写镜头，比有没有技能卡和材质库、两档推理强度、换 Claude 来写，哪一版更像照片。</p><span class="chip">进行中</span></li>
+    <li><b><a href="#hero">云吞特写实验</a></b><p>同一个特写镜头，比有没有技能卡和材质库、两档推理强度、换 Claude 来写，哪一版更像照片。</p><span class="chip done">已完成</span></li>
     <li><b>对照：团队流程对单个会话</b><p>同一句场景描述、差不多的时间，一组分工的会话和一个独立会话各做一版，盲评哪边东西更多、更细、更真。</p><span class="chip">进行中</span></li>
     <li><b>两场戏的短片</b><p>一份全片设定下两场戏同时制作，看设定、共用的代码和两场之间的衔接能不能保持一致。</p><span class="chip">进行中</span></li>
     <li><b>展示短片</b><p>用最高一档推理强度做几段更复杂的短片。</p><span class="chip">进行中</span></li>
@@ -292,7 +305,7 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
     </table></div>
     <p class="cap">一条破绽可以同时属于几类，所以占比加起来超过 100%。近景里凡是看得到云吞的 96 次判断，96 次都把云吞列为破绽：塑料或蜡一样的高光、棱角分明的硬褶。把采样渲满、把反弹次数加高、加镜头层，这个比例都没有变。</p>
   </div>
-  <p class="say" style="margin-top:16px">所以接下来的功夫花在搭建一侧：食物和液体的材质库、技能卡、主角物件单独再做一轮。进度里的云吞特写实验量的就是这个。</p>
+  <p class="say" style="margin-top:16px">所以接下来的功夫花在搭建一侧：食物和液体的材质库、技能卡、主角物件单独再做一轮。下面的<a href="#hero">云吞特写实验</a>量的就是这个。</p>
 
   <h3>动起来看</h3>
   <div class="panel">
@@ -391,17 +404,67 @@ footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid 
   <p class="cap">同一帧，影片自己的渲染设置。PSNR 是和 1,024 采样的 4K 参考图相比，越高越接近。1440p 放大省一半时间，损失集中在细线和小亮点上，所以过程稿和审片可以用，成片用原生 4K。Real-ESRGAN 看上去更锐，但窗格是它编的；SwinIR 只比 Lanczos 高 0.4 到 0.5 dB，一帧却要 50 多秒。</p></div>
   <p class="cap">局限：只测了一个镜头的两帧，快速运动的东西不多；画质只用了 PSNR 和 SSIM，没有做盲评；新版 Blender 在显卡上的速度没法测。</p>
 </section>
+<section id="hero">
+  <h2>云吞特写：功夫花在哪一步</h2>
+  <p class="say">让一个会话用 25 分钟只做云吞这一个特写，每改一次就看自己 4K 画面里不缩小的一块：这样做出来的云吞，和试点里硬褶发亮的那一碗明显不同（对比图在下面，这一步没有做盲评）。起作用的是“单独做一轮特写”这一步，不是技能卡和材质库。最高一档推理强度有用。但 30 次单张盲看，仍然没有一次被当成照片。</p>
+  <ul class="three four">
+    <li><b>单独做一轮特写，本身就是有用的那一步</b><p>不给卡和库的 Codex 会话，对给了的赢 20 比 4（更像照片）、22 比 2（细节更细）：它自己写的比库里现成的好。所以和试点相比的变化不是库带来的，是这一轮本身：一个会话只做主角物件，盯着评审会看的那一块。</p></li>
+    <li><b>最高一档推理强度有用</b><p>同样 25 分钟、同样有卡和库，Codex ultra 对 Codex high 是 21 比 3、19 比 5。不过 ultra 有卡对 high 无卡是 14 比 10、10 比 14，分不出高下。</p></li>
+    <li><b>卡和库帮的是弱的一方</b><p>Fable 有卡对无卡：23 比 1、23 比 1。Codex high 有卡对无卡：4 比 20、2 比 22。</p></li>
+    <li><b>Fable 写场景输给 Codex，留下来做评审</b><p>Fable 有卡对 Codex 有卡，high 和 ultra 两档都是 0 比 24。Fable 的会话只用了 25 分钟里的 11 到 17 分钟就收工，说是不想冒险弄坏已经能用的版本（每个会话 2.9 到 3.7 美元）。流程现在会让这样的会话再做几轮，直到时间用完。做评审时，Fable 和 Codex 在每一对上的方向都一致。</p></li>
+  </ul>
+
+  <h3>十个版本，同一块画面</h3>
+  <div class="panel">
+    <div class="scroll-x"><div class="sheet">
+      <div class="sheet-head" aria-hidden="true">
+        <span><b>Codex high</b>无卡</span><span><b>Codex high</b>有卡</span><span><b>Codex ultra</b>有卡</span><span><b>Fable</b>无卡</span><span><b>Fable</b>有卡</span>
+      </div>
+      <a href="img/hero_sheet.jpg"><img class="viewer-img" src="img/hero_sheet.jpg" width="1600" height="640" loading="lazy" alt="十个版本的画面中心局部。列从左到右：Codex high 无卡、Codex high 有卡、Codex ultra 有卡、Fable 无卡、Fable 有卡；上排是每组的第 1 个会话，下排是第 2 个。"></a>
+    </div></div>
+    <p class="cap">五种配置各跑两个会话，十个都交出了能用的文件；上排是每组的第 1 个会话，下排是第 2 个。每格是 4K 帧正中 960 × 960 的一块，这里缩小显示。“有卡”是会话拿到了技能卡和材质库，“无卡”是没有。high 和 ultra 是 Codex 的两档推理强度，ultra 最高；Fable 是 Claude 的模型。交上来以后由流程统一重建场景、存盘、渲第 60 帧的 4K 图，再切出局部交给评审。</p>
+  </div>
+
+  <h3>和试点的云吞放在一起</h3>
+  <div class="panel">
+    <div class="panel-head">
+      <b>原始分辨率下 960 × 960 的一块</b>
+      <div class="seg" id="h-new" role="group" aria-label="右边显示哪个版本"></div>
+    </div>
+    <div class="pair">
+      <figure><a href="img/hero_pilot.jpg"><img src="img/hero_pilot.jpg" width="960" height="960" loading="lazy" alt="试点成片近景里的云吞，原始分辨率局部"></a><figcaption>试点的成片近景（交付版）</figcaption></figure>
+      <figure><a id="h-link" href="#hero"><img id="h-img" width="960" height="960" alt=""></a><figcaption id="h-cap"></figcaption></figure>
+    </div>
+    <p class="cap">两边都是从 4K 帧里切出来的 960 × 960，在这里缩到半栏宽，点图看原始大小。试点的镜头离碗远一些，所以云吞在画面里小一些。这一组没有做盲评，能对照的是评审单张判断时写的理由：试点近景的 96 次判断，每次都把云吞列为破绽；这一次 30 条理由里，26 条点的是葱花或菜叶，12 条点了云吞皮（说它像蜡、像捏出来的泥）。两次的问法不同（试点每次写三条，这次只写一条），只能看方向。</p>
+  </div>
+
+  <h3>盲评票数</h3>
+  <div class="panel">
+    <div class="panel-head">
+      <ul class="legend" style="margin:0">
+        <li><span class="sw" style="--c:var(--g-b)"></span>选上面一组</li>
+        <li><span class="sw" style="--c:var(--g-c)"></span>选下面一组</li>
+      </ul>
+    </div>
+    <div class="scroll-x"><table class="votes hv">
+      <thead><tr><th>比的两组</th><th>这一对回答什么</th><th class="q">更像真实食物的照片</th><th class="q">细节更细</th></tr></thead>
+      <tbody id="h-rows"></tbody>
+    </table></div>
+    <p class="cap">每对 24 票，没有人答“一样”：两组各两个会话配成 4 对图，每对图看两处 960 × 960 的原始分辨率局部（画面正中，和偏左下的一处），每处由 2 位 Codex 评审和 1 位 Fable 评审各投一票，左右位置对调各半。两种评审在每一对上方向一致，分开的票数在 V2-RESULTS.md。单张盲看“照片还是渲染”：十张图各 3 票，30 票全部判“渲染”。真实感 1 到 5 分：Codex high 有卡 2.3，Codex ultra 有卡 2.2，Codex high 无卡 2.0，Fable 有卡 2.0，Fable 无卡 1.5。试点近景的交付版在渲染侧对照那一轮是 2.1；两轮看的图和评审的组成不同，不能直接相比。</p>
+  </div>
+  <p class="cap">局限：每组只有两个会话；评审是模型，不是人；只做了云吞这一个题材，只评了一帧静帧。流程渲那张 4K 帧时，150 秒的时间上限实际是按渲染分块各算一次（一帧四块），所以每帧用了 215 到 360 秒；十个版本条件相同，工具已经改过来。</p>
+</section>
 </main>
 
 <footer class="wrap">
-  <p>公开页面里去掉了：集群的分区、节点、账号、作业编号和各项上限，本机路径，账号和用量信息。会话的原始记录和 4K 原帧没有上传。</p>
+  <p>公开页面里去掉了：集群的分区、节点、账号、作业编号和各项上限，本机路径，账号和用量上限的信息。会话的原始记录和 4K 原帧没有上传。</p>
 </footer>
 <div id="tip" role="tooltip"></div>
 
 <script>
 (function(){
 'use strict';
-var SHOTS={"S1": {"name": "远景", "views": [{"k": "v0", "label": "交付版", "src": "img/s1_v0b.jpg", "w": 1600, "h": 900, "cap": "街口全景的第 60 帧，交付时的设置：每帧 88 秒，没有运动模糊，没有镜头层。"}, {"k": "rec", "label": "推荐组合", "src": "img/s1_v5b_rec.jpg", "w": 1600, "h": 900, "cap": "同一帧加上运动模糊和不带柔化的镜头层：每帧 90 秒。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0，“细节更细”0 比 8。缩到这个尺寸两张差别很小，差别在原始分辨率下才看得清。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s1_cc_v0b_v5b_rec_v5p.jpg", "w": 1599, "h": 533, "cap": "巷子一带，不缩小。从左到右：交付版、推荐组合、四项全开（带雾）。带雾的一版在远景上没有赢：整帧 2 比 2，放大看 0 比 4。"}]}, "S2": {"name": "中景", "views": [{"k": "v0", "label": "交付版", "src": "img/s2_v0b.jpg", "w": 1600, "h": 900, "cap": "云吞摊的第 60 帧，交付时的设置：每帧 65 秒。"}, {"k": "rec", "label": "推荐组合", "src": "img/s2_v5b_rec.jpg", "w": 1600, "h": 900, "cap": "同一帧加上运动模糊和不带柔化的镜头层：每帧 65 秒，和交付版一样。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0。"}, {"k": "haze", "label": "带雾", "src": "img/s2_v5p.jpg", "w": 1600, "h": 900, "cap": "四项全开（采样表、雾、运动模糊、镜头层）：每帧 154 秒。整帧看，带雾的版本 4 比 0 赢；放大到原始分辨率看，0 比 4 输，评审说雾里有斑驳的噪点。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s2_cs_v0b_v5b_rec_v5p.jpg", "w": 1599, "h": 533, "cap": "台面一带，不缩小。从左到右：交付版、推荐组合、四项全开（带雾）。"}]}, "S3": {"name": "近景", "views": [{"k": "v0", "label": "交付版", "src": "img/s3_v0b.jpg", "w": 1600, "h": 900, "cap": "一碗云吞的第 60 帧，交付时的设置：每帧 95 秒，被时间上限截在 2,048 个采样里的 299 个。"}, {"k": "rec", "label": "推荐组合", "src": "img/s3_v5p_rec.jpg", "w": 1600, "h": 900, "cap": "运动模糊、不带柔化的镜头层，加近景的采样设置，时间上限 240 秒：每帧 245 秒，865 个采样。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s3_cc_v0b_v7c_v5p_rec.jpg", "w": 1599, "h": 533, "cap": "碗中间的云吞，不缩小。从左到右：交付版（95 秒）、把采样渲满并加高反弹次数（371 秒）、推荐组合（245 秒）。三张里云吞皮的质感没有变：这要回到建模和材质去改，渲染侧改不了。"}]}}, VOTES={"base": {"S1": 88, "S2": 65, "S3": 95}, "rows": [{"name": "镜头与胶片层", "sub": "颗粒、光晕、色散、轻微畸变；不带柔化", "shots": {"S1": {"s": 89, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S2": {"s": 65, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S3": {"s": 95, "v": [[8, 0, 0], [0, 7, 1], [8, 0, 0]]}}}, {"name": "运动模糊", "sub": "快门开半帧，时间上限不变", "shots": {"S1": {"s": 90, "v": [[5, 2, 1], [1, 6, 1], [4, 0, 4]]}, "S2": {"s": 65, "v": [[1, 7, 0], [1, 7, 0], [0, 3, 5]]}, "S3": {"s": 95, "v": [[1, 4, 3], [4, 4, 0], [1, 1, 6]]}}}, {"name": "雾", "sub": "不设时间上限，渲满采样", "shots": {"S1": {"s": 174, "v": [[5, 3, 0], [0, 8, 0], [3, 5, 0]]}, "S2": {"s": 162, "v": [[5, 3, 0], [0, 7, 1], [2, 6, 0]]}, "S3": {"s": 421, "v": [[4, 3, 1], [5, 3, 0], [2, 0, 6]]}}}, {"name": "只放开时间上限", "sub": "其他设置不变", "shots": {"S1": {"s": 88, "v": [[3, 2, 3], [2, 1, 5], [3, 1, 4]]}, "S2": {"s": 65, "v": [[3, 4, 1], [3, 1, 4], [0, 0, 8]]}, "S3": {"s": 227, "v": [[4, 0, 4], [5, 2, 1], [2, 0, 6]]}}}, {"name": "调色", "sub": "低对比曲线，饱和度 0.88", "shots": {"S1": {"s": 89, "v": [[6, 2, 0], [0, 2, 6], [0, 8, 0]]}, "S2": {"s": 64, "v": [[8, 0, 0], [1, 3, 4], [0, 8, 0]]}, "S3": {"s": 97, "v": [[7, 1, 0], [1, 5, 2], [0, 8, 0]]}}}, {"name": "收小光圈", "sub": "远景 f/4，中景 f/2.8", "shots": {"S1": {"s": 87, "v": [[2, 6, 0], [6, 1, 1], [0, 4, 4]]}, "S2": {"s": 64, "v": [[0, 8, 0], [8, 0, 0], [0, 8, 0]]}, "S3": null}}, {"name": "推荐组合", "sub": "运动模糊 + 不带柔化的镜头层；近景加采样设置", "shots": {"S1": {"s": 90, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S2": {"s": 65, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S3": {"s": 245, "v": [[8, 0, 0], [0, 6, 2], [8, 0, 0]]}}}]}, TELLS=[{"n": "重复、过于整齐", "v": 622, "p": 52, "eg": "几乎一模一样的红凳子；摞得分毫不差的碗；凳子上重复的掉漆图案"}, {"n": "形状僵硬", "v": 475, "p": 40, "eg": "晾的衣服像雕出来的；蒸汽像丝带、像螺旋；葱花是厚壁的硬管"}, {"n": "材质", "v": 423, "p": 35, "eg": "云吞皮像塑料、像蜡；凳子和台面亮得一样均匀；路面反光像油画"}, {"n": "光", "v": 125, "p": 10, "eg": "店铺灯光周围的光晕过于均匀"}, {"n": "成像", "v": 108, "p": 9, "eg": "巷子里过于平滑的蓝雾；全画面均匀的颗粒"}], SMALL=[{"k": "res", "label": "降分辨率再放大", "src": "img/c_skyline.jpg", "w": 1578, "h": 390, "cap": "楼群的一块，不缩小。从左到右：参考图（1,024 采样）、原生 4K、1440p 放大、1080p 放大。放大的两张窗格发虚。"}, {"k": "scalers", "label": "三种放大器", "src": "img/c_scalers_skyline.jpg", "w": 1578, "h": 390, "cap": "同一块，都从 1440p 放大到 4K。从左到右：参考图、Lanczos、Real-ESRGAN、SwinIR。Real-ESRGAN 更锐，但窗格和参考图对不上。"}, {"k": "blur", "label": "运动模糊", "src": "img/b_ferry.jpg", "w": 1578, "h": 390, "cap": "渡轮的一块，不缩小。从左到右：参考图、渲染时做运动模糊、合成里的 Vector Blur、不做模糊。Vector Blur 只补回一部分模糊。"}];
+var SHOTS={"S1": {"name": "远景", "views": [{"k": "v0", "label": "交付版", "src": "img/s1_v0b.jpg", "w": 1600, "h": 900, "cap": "街口全景的第 60 帧，交付时的设置：每帧 88 秒，没有运动模糊，没有镜头层。"}, {"k": "rec", "label": "推荐组合", "src": "img/s1_v5b_rec.jpg", "w": 1600, "h": 900, "cap": "同一帧加上运动模糊和不带柔化的镜头层：每帧 90 秒。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0，“细节更细”0 比 8。缩到这个尺寸两张差别很小，差别在原始分辨率下才看得清。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s1_cc_v0b_v5b_rec_v5p.jpg", "w": 1599, "h": 533, "cap": "巷子一带，不缩小。从左到右：交付版、推荐组合、四项全开（带雾）。带雾的一版在远景上没有赢：整帧 2 比 2，放大看 0 比 4。"}]}, "S2": {"name": "中景", "views": [{"k": "v0", "label": "交付版", "src": "img/s2_v0b.jpg", "w": 1600, "h": 900, "cap": "云吞摊的第 60 帧，交付时的设置：每帧 65 秒。"}, {"k": "rec", "label": "推荐组合", "src": "img/s2_v5b_rec.jpg", "w": 1600, "h": 900, "cap": "同一帧加上运动模糊和不带柔化的镜头层：每帧 65 秒，和交付版一样。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0。"}, {"k": "haze", "label": "带雾", "src": "img/s2_v5p.jpg", "w": 1600, "h": 900, "cap": "四项全开（采样表、雾、运动模糊、镜头层）：每帧 154 秒。整帧看，带雾的版本 4 比 0 赢；放大到原始分辨率看，0 比 4 输，评审说雾里有斑驳的噪点。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s2_cs_v0b_v5b_rec_v5p.jpg", "w": 1599, "h": 533, "cap": "台面一带，不缩小。从左到右：交付版、推荐组合、四项全开（带雾）。"}]}, "S3": {"name": "近景", "views": [{"k": "v0", "label": "交付版", "src": "img/s3_v0b.jpg", "w": 1600, "h": 900, "cap": "一碗云吞的第 60 帧，交付时的设置：每帧 95 秒，被时间上限截在 2,048 个采样里的 299 个。"}, {"k": "rec", "label": "推荐组合", "src": "img/s3_v5p_rec.jpg", "w": 1600, "h": 900, "cap": "运动模糊、不带柔化的镜头层，加近景的采样设置，时间上限 240 秒：每帧 245 秒，865 个采样。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s3_cc_v0b_v7c_v5p_rec.jpg", "w": 1599, "h": 533, "cap": "碗中间的云吞，不缩小。从左到右：交付版（95 秒）、把采样渲满并加高反弹次数（371 秒）、推荐组合（245 秒）。三张里云吞皮的质感没有变：这要回到建模和材质去改，渲染侧改不了。"}]}}, VOTES={"base": {"S1": 88, "S2": 65, "S3": 95}, "rows": [{"name": "镜头与胶片层", "sub": "颗粒、光晕、色散、轻微畸变；不带柔化", "shots": {"S1": {"s": 89, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S2": {"s": 65, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S3": {"s": 95, "v": [[8, 0, 0], [0, 7, 1], [8, 0, 0]]}}}, {"name": "运动模糊", "sub": "快门开半帧，时间上限不变", "shots": {"S1": {"s": 90, "v": [[5, 2, 1], [1, 6, 1], [4, 0, 4]]}, "S2": {"s": 65, "v": [[1, 7, 0], [1, 7, 0], [0, 3, 5]]}, "S3": {"s": 95, "v": [[1, 4, 3], [4, 4, 0], [1, 1, 6]]}}}, {"name": "雾", "sub": "不设时间上限，渲满采样", "shots": {"S1": {"s": 174, "v": [[5, 3, 0], [0, 8, 0], [3, 5, 0]]}, "S2": {"s": 162, "v": [[5, 3, 0], [0, 7, 1], [2, 6, 0]]}, "S3": {"s": 421, "v": [[4, 3, 1], [5, 3, 0], [2, 0, 6]]}}}, {"name": "只放开时间上限", "sub": "其他设置不变", "shots": {"S1": {"s": 88, "v": [[3, 2, 3], [2, 1, 5], [3, 1, 4]]}, "S2": {"s": 65, "v": [[3, 4, 1], [3, 1, 4], [0, 0, 8]]}, "S3": {"s": 227, "v": [[4, 0, 4], [5, 2, 1], [2, 0, 6]]}}}, {"name": "调色", "sub": "低对比曲线，饱和度 0.88", "shots": {"S1": {"s": 89, "v": [[6, 2, 0], [0, 2, 6], [0, 8, 0]]}, "S2": {"s": 64, "v": [[8, 0, 0], [1, 3, 4], [0, 8, 0]]}, "S3": {"s": 97, "v": [[7, 1, 0], [1, 5, 2], [0, 8, 0]]}}}, {"name": "收小光圈", "sub": "远景 f/4，中景 f/2.8", "shots": {"S1": {"s": 87, "v": [[2, 6, 0], [6, 1, 1], [0, 4, 4]]}, "S2": {"s": 64, "v": [[0, 8, 0], [8, 0, 0], [0, 8, 0]]}, "S3": null}}, {"name": "推荐组合", "sub": "运动模糊 + 不带柔化的镜头层；近景加采样设置", "shots": {"S1": {"s": 90, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S2": {"s": 65, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S3": {"s": 245, "v": [[8, 0, 0], [0, 6, 2], [8, 0, 0]]}}}]}, TELLS=[{"n": "重复、过于整齐", "v": 622, "p": 52, "eg": "几乎一模一样的红凳子；摞得分毫不差的碗；凳子上重复的掉漆图案"}, {"n": "形状僵硬", "v": 475, "p": 40, "eg": "晾的衣服像雕出来的；蒸汽像丝带、像螺旋；葱花是厚壁的硬管"}, {"n": "材质", "v": 423, "p": 35, "eg": "云吞皮像塑料、像蜡；凳子和台面亮得一样均匀；路面反光像油画"}, {"n": "光", "v": 125, "p": 10, "eg": "店铺灯光周围的光晕过于均匀"}, {"n": "成像", "v": 108, "p": 9, "eg": "巷子里过于平滑的蓝雾；全画面均匀的颗粒"}], SMALL=[{"k": "res", "label": "降分辨率再放大", "src": "img/c_skyline.jpg", "w": 1578, "h": 390, "cap": "楼群的一块，不缩小。从左到右：参考图（1,024 采样）、原生 4K、1440p 放大、1080p 放大。放大的两张窗格发虚。"}, {"k": "scalers", "label": "三种放大器", "src": "img/c_scalers_skyline.jpg", "w": 1578, "h": 390, "cap": "同一块，都从 1440p 放大到 4K。从左到右：参考图、Lanczos、Real-ESRGAN、SwinIR。Real-ESRGAN 更锐，但窗格和参考图对不上。"}, {"k": "blur", "label": "运动模糊", "src": "img/b_ferry.jpg", "w": 1578, "h": 390, "cap": "渡轮的一块，不缩小。从左到右：参考图、渲染时做运动模糊、合成里的 Vector Blur、不做模糊。Vector Blur 只补回一部分模糊。"}], HERO={"after": [{"k": "ultra", "label": "Codex ultra，有卡", "src": "img/hero_ultra_cards_1.jpg", "alt": "Codex ultra 有卡，第 1 个会话，画面正中的原始分辨率局部", "cap": "这一轮：Codex ultra，有技能卡和材质库，第 1 个会话"}, {"k": "bare", "label": "Codex high，无卡", "src": "img/hero_high_bare_1.jpg", "alt": "Codex high 无卡，第 1 个会话，画面正中的原始分辨率局部", "cap": "这一轮：Codex high，没有技能卡和材质库，第 1 个会话"}], "pairs": [{"a": "Codex high，有卡", "b": "Codex high，无卡", "what": "卡和库对 Codex 有没有用", "v": [[4, 20], [2, 22]]}, {"a": "Fable，有卡", "b": "Fable，无卡", "what": "卡和库对 Fable 有没有用", "v": [[23, 1], [23, 1]]}, {"a": "Codex ultra，有卡", "b": "Codex high，有卡", "what": "推理强度调到最高有没有用", "v": [[21, 3], [19, 5]]}, {"a": "Codex ultra，有卡", "b": "Codex high，无卡", "what": "最高档加卡和库，对什么都不加（补做的一对）", "v": [[14, 10], [10, 14]]}, {"a": "Fable，有卡", "b": "Codex high，有卡", "what": "换 Fable 来写", "v": [[0, 24], [0, 24]]}, {"a": "Fable，有卡", "b": "Codex ultra，有卡", "what": "换 Fable 来写，对最高一档", "v": [[0, 24], [0, 24]]}]};
 var $=function(s){return document.querySelector(s)};
 function el(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e}
 function seg(host,items,cur,on){
@@ -444,11 +507,12 @@ drawSmall();
 
 /* votes against the delivered frame */
 var pshot='S1';
-function bar(q,v){
-  var names=['这种做法','交付版','一样'], cls=[null,null,'tie'], col=['var(--g-b)','var(--g-c)',null], order=[0,2,1];
+function bar(q,v,nm){
+  var names=nm||['这种做法','交付版'], cls=[null,null,'tie'], col=['var(--g-b)','var(--g-c)',null], order=[0,2,1];
+  var lines=['选'+names[0]+' '+v[0]+' 票','选'+names[1]+' '+v[1]+' 票']; if(!nm||v[2])lines.push('一样 '+v[2]+' 票');
   var wrap=el('div','pref-bar'); wrap.setAttribute('role','img');
-  wrap.setAttribute('aria-label',q+'：选这种做法 '+v[0]+' 票，选交付版 '+v[1]+' 票，一样 '+v[2]+' 票');
-  wrap.setAttribute('data-tip',q+'\n选这种做法 '+v[0]+' 票\n选交付版 '+v[1]+' 票\n一样 '+v[2]+' 票');
+  wrap.setAttribute('aria-label',q+'：'+lines.join('，'));
+  wrap.setAttribute('data-tip',q+'\n'+lines.join('\n'));
   order.forEach(function(i){
     if(!v[i])return;
     var s=el('span',cls[i],String(v[i])); s.style.flex=v[i]+' 1 0'; if(col[i])s.style.setProperty('--c',col[i]);
@@ -476,6 +540,27 @@ function drawVotes(){
   var c2=el('td','none','对照的基准'); c2.colSpan=3; base.appendChild(c2); tb.appendChild(base);
 }
 drawVotes();
+
+/* the wonton close shot: before/after and votes */
+var hnew=HERO.after[0].k;
+var hh=/[#&]h=(\w+)/.exec(location.hash);
+if(hh&&HERO.after.some(function(v){return v.k===hh[1]}))hnew=hh[1];
+function drawHero(){
+  var cur=HERO.after.filter(function(v){return v.k===hnew})[0];
+  seg($('#h-new'),HERO.after.map(function(v){return [v.k,v.label]}),hnew,function(k){hnew=k;drawHero()});
+  var img=$('#h-img'); img.src=cur.src; img.alt=cur.alt; $('#h-link').href=cur.src;
+  $('#h-cap').textContent=cur.cap;
+}
+drawHero();
+HERO.pairs.forEach(function(r){
+  var tr=el('tr'), k=el('td','k');
+  [[r.a,'var(--g-b)'],[r.b,'var(--g-c)']].forEach(function(x){
+    var s=el('span'), sw=el('span','sw'); sw.style.setProperty('--c',x[1]); s.appendChild(sw); s.appendChild(document.createTextNode(x[0])); k.appendChild(s);
+  });
+  tr.appendChild(k); tr.appendChild(el('td','what',r.what));
+  ['更像真实食物的照片','细节更细'].forEach(function(q,i){var td=el('td'); td.appendChild(bar(q,[r.v[i][0],r.v[i][1],0],[r.a,r.b])); tr.appendChild(td)});
+  $('#h-rows').appendChild(tr);
+});
 
 /* what the giveaways are about */
 (function(){
