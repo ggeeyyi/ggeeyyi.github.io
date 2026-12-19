@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>镜头群：第二版的跟进实验</title>
+<meta name="description" content="一场戏的试点之后的跟进：渲染侧对照、流程第二版的出错测试、订机器的实测，以及正在进行的云吞特写、对照实验、两场戏短片和展示短片。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --page:#f0f0f0; --surface:#ffffff; --sunk:#f5f5f5; --ink:#191919; --ink2:#5d5d5d;
+  --line:#d8d8d8; --grid:#e7e7e7; --axis:#bdbdbd; --link:#1c5cab;
+  --c-render:#257de0; --c-agent:#f47230; --c-node:#00b894; --c-human:#f2a600; --c-review:#ee7fac; --c-other:#a6a6a6;
+  --tint:24%;
+  --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","PingFang SC","Noto Sans SC","Microsoft YaHei",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+    --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+    --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+    --tint:36%;
+    --g-a:#767676; --g-b:#2272d2; --g-c:#c9571b;
+  }
+}
+:root[data-theme=dark]{
+  --page:#1a1a1a; --surface:#242424; --sunk:#2c2c2c; --ink:#ececec; --ink2:#a8a8a8;
+  --line:#3c3c3c; --grid:#343434; --axis:#5c5c5c; --link:#8ab8f0;
+  --c-render:#338ced; --c-agent:#e76624; --c-node:#00a888; --c-human:#d28e05; --c-review:#e24d8b; --c-other:#7c7c7c;
+  --tint:36%;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 var(--sans);font-variant-numeric:tabular-nums}
+a{color:var(--link);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:64px 0 0}
+h1{font-size:clamp(44px,8vw,84px);line-height:1;letter-spacing:.06em;margin:0;font-weight:800}
+.ruler{height:16px;margin:22px 0 0;
+  background:
+    repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 80px) left bottom/100% 16px no-repeat,
+    repeating-linear-gradient(90deg,var(--axis) 0 1px,transparent 1px 16px) left bottom/100% 8px no-repeat}
+.sub{font-size:clamp(19px,2.6vw,26px);line-height:1.4;font-weight:600;margin:22px 0 0;max-width:34em}
+.lead{max-width:41em;margin:14px 0 0}
+.meta{color:var(--ink2);font-size:14.5px;margin:14px 0 0;max-width:52em}
+section{margin:64px 0}
+h2{font-size:27px;line-height:1.3;margin:0 0 6px;font-weight:700}
+h3{font-size:18px;line-height:1.4;margin:32px 0 6px;font-weight:700}
+p{margin:8px 0}
+.say{max-width:42em}
+.dim{color:var(--ink2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin:16px 0 0}
+.panel-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.panel-head b{font-size:16px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.seg button{font:inherit;font-size:14px;line-height:1.4;padding:6px 12px;border:0;border-radius:6px;background:none;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+button:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.scroll-x{overflow-x:auto}
+.cap{color:var(--ink2);font-size:14px;max-width:46em;margin:12px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;margin:0 0 12px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.sw.hatch{background:repeating-linear-gradient(135deg,var(--ink2) 0 1px,transparent 1px 4px);border:1px solid var(--axis)}
+
+/* three results */
+.three{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 40px;margin:28px 0 0;padding:0;list-style:none;max-width:60em}
+.three li{border-top:2px solid var(--ink);padding-top:12px}
+.three span{font-size:14px;color:var(--ink2)}
+.three b{display:block;font-size:17px;line-height:1.45;margin:2px 0 6px}
+.three p{margin:0;font-size:15px}
+
+/* tables with data bars */
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}
+th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--axis);padding:8px 14px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--grid);padding:9px 14px 9px 0;vertical-align:top}
+td:last-child,th:last-child{padding-right:0}
+td.k{font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tbl{min-width:680px}
+td.bar{white-space:nowrap}
+td.bar .v{display:inline-block;min-width:3.6em;text-align:right}
+.db{display:inline-block;width:84px;height:8px;background:var(--sunk);border-radius:2px;vertical-align:middle;margin-left:10px;position:relative}
+.db i{position:absolute;left:0;top:0;bottom:0;min-width:1px;background:var(--c-render);border-radius:2px}
+td .flag{display:inline-block;font-size:12px;line-height:1.5;padding:0 6px;border:1px solid var(--axis);border-radius:4px;margin-left:8px;color:var(--ink2)}
+td .flag.bad{border-color:var(--c-agent);color:var(--ink)}
+
+/* horizontal bars */
+.chart{font-size:13.5px;min-width:560px}
+.c-row{display:grid;grid-template-columns:var(--namew,230px) 1fr;align-items:stretch}
+.c-name{padding:4px 12px 4px 0;line-height:1.35;display:flex;flex-direction:column;justify-content:center}
+.c-name small{display:block;color:var(--ink2);font-size:12px}
+.c-lane{position:relative;min-height:30px}
+.c-row.axis .c-lane{min-height:22px}
+.c-lane .g{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.c-lane .t{position:absolute;top:2px;transform:translateX(-50%);color:var(--ink2);font-size:12px;white-space:nowrap}
+.c-lane .t.first{transform:none}
+.c-bar{position:absolute;left:0;top:50%;margin-top:-8px;height:16px;background:var(--c,var(--c-render));border-radius:0 4px 4px 0;min-width:2px}
+.c-val{position:absolute;top:50%;transform:translateY(-50%);line-height:1.2;padding-left:8px;white-space:nowrap}
+
+/* stacked share bars (pairwise preference) */
+.pref{font-size:13.5px}
+.pref-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 12px;align-items:center;margin:6px 0}
+.pref-row .q{color:var(--ink2)}
+.pref-bar{display:flex;gap:2px;height:22px}
+.pref-bar span{display:flex;align-items:center;justify-content:center;min-width:2px;flex-shrink:1;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;background:var(--c)}
+.pref-bar span.tie{background:var(--sunk);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.pref-bar span:first-child{border-radius:4px 0 0 4px}
+.pref-bar span:last-child{border-radius:0 4px 4px 0}
+.pref h4{font-size:14.5px;margin:18px 0 2px}
+
+/* column charts on a shared time axis */
+.cc{font-size:12px;color:var(--ink2);margin:16px 0 0}
+.cc-title{font-size:13.5px;color:var(--ink);font-weight:600;margin:0 0 8px}
+.cc-plot{position:relative;margin-left:38px;border-bottom:1px solid var(--axis)}
+.cc-plot .gl{position:absolute;left:0;right:0;height:1px;background:var(--grid)}
+.cc-plot .gl.cap{background:none;border-top:1px dashed var(--axis)}
+.cc-plot .yl{position:absolute;left:-38px;width:32px;text-align:right;transform:translateY(50%);line-height:1}
+.cc-cols{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:flex-end;gap:2px}
+.cc-cols i{flex:1 1 0;min-width:0;background:var(--c,var(--c-render));border-radius:2px 2px 0 0}
+.cc-cols i.none{background:none}
+.cc-x{position:relative;height:20px;margin-left:38px}
+.cc-x span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.cc-x span.first{transform:none}
+
+/* paired bars: the earlier run against the replay */
+.pb-row{display:grid;grid-template-columns:var(--namew,230px) minmax(0,1fr);gap:0 12px;padding:11px 0;border-bottom:1px solid var(--grid);font-size:13.5px}
+.pb-row:last-child{border-bottom:0}
+.pb-name{font-weight:600;font-size:14.5px;line-height:1.45}
+.pb-name small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}
+.pb-bars div{display:flex;align-items:center;gap:8px;height:22px}
+.pb-bars i{height:14px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;flex:none}
+.pb-bars span{white-space:nowrap}
+
+/* changes table */
+.chg td:first-child{font-weight:600;width:22%}
+.chg td{width:39%}
+
+/* frames */
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:4px;background:var(--sunk)}
+.shots figcaption{font-size:13px;color:var(--ink2);margin-top:4px}
+.shots .gname{grid-column:1/-1;font-weight:700;font-size:14.5px;margin-top:10px;display:flex;align-items:center;gap:8px}
+
+/* supply chart */
+.svgc{display:block;width:100%;height:auto}
+.svgc text{font:12px var(--sans);fill:var(--ink2)}
+.svgc .ax{stroke:var(--axis);stroke-width:1}
+.svgc .gr{stroke:var(--grid);stroke-width:1}
+
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 40px;margin:12px 0 0;padding:0;list-style:none;max-width:60em}
+.rules li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rules b{margin-right:.4em}
+.asks{max-width:46em;padding-left:1.4em}
+.asks li{margin:8px 0}
+footer{margin:72px 0 56px;color:var(--ink2);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+#tip{position:fixed;z-index:20;left:0;top:0;max-width:300px;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.55;pointer-events:none;white-space:pre-line;visibility:hidden}
+
+@media (max-width:860px){
+  .three{grid-template-columns:1fr;gap:18px}
+  .rules{grid-template-columns:1fr}
+  .shots{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  header{padding-top:40px}
+  section{margin:48px 0}
+  .panel{padding:14px}
+  .chart{--namew:150px}
+  .pb-row{--namew:118px}
+  .pref-row{grid-template-columns:92px minmax(0,1fr);gap:0 8px}
+}
+#t-sess .db{width:52px;margin-left:8px}
+#t-sess td.bar .v{min-width:3em}
+
+/* this page */
+.three.four li p{max-width:30em}
+.status{list-style:none;margin:20px 0 0;padding:0;max-width:62em;border-top:2px solid var(--ink)}
+.status li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.status b{font-size:15.5px}
+.status p{margin:0;font-size:15px}
+.chip{display:inline-block;font-size:12.5px;line-height:1.6;padding:0 8px;border:1px solid var(--axis);border-radius:4px;color:var(--ink2);white-space:nowrap}
+.chip.done{border-color:var(--ink);color:var(--ink);font-weight:600}
+.viewer-img{display:block;width:100%;height:auto;border-radius:6px;background:var(--sunk)}
+.viewer .cap{min-height:3.2em}
+.seg button .ok{font-weight:400;color:var(--ink2);margin-left:4px}
+.votes{min-width:700px}
+.votes th.q{width:24%}
+.votes td{vertical-align:middle}
+.votes td.k small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;white-space:normal}
+.votes .pref-bar{height:22px;min-width:120px}
+.votes .none{color:var(--ink2);font-size:13px}
+.clipbox{margin:0;background:#000;border-radius:6px;overflow:hidden;line-height:0}
+.clipbox video{display:block;width:100%;height:auto;aspect-ratio:32/9;background:#000}
+.faults td:first-child{width:36%;font-weight:600}
+.faults{min-width:640px}
+.rules li b{display:block;margin:0 0 2px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 32px;margin:24px 0 0;padding:0;list-style:none;max-width:60em}
+.nums li{border-top:2px solid var(--ink);padding-top:10px;font-size:14.5px;color:var(--ink2)}
+.nums b{display:block;font-size:26px;line-height:1.2;color:var(--ink);font-weight:700}
+.supply td:first-child{font-weight:600}
+.supply{min-width:520px}
+@media (max-width:860px){
+  .status li{grid-template-columns:minmax(0,1fr) auto}
+  .status li p{grid-column:1/-1;grid-row:2}
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>第二版</h1>
+  <div class="ruler" aria-hidden="true"></div>
+  <p class="sub">一场戏的试点之后：画面能不能更真，流程出了错能不能自己接上，机器多快订得到。</p>
+  <p class="lead">试点把整条线走通了，也留下几件事：六个候选全被认成渲染图，细节和会动的东西不够多，流程和机器调度没有经过出错的考验。这一页按做完的先后记结果，没做完的列在下面的进度里。</p>
+  <p class="meta">2026 年 12 月 19 日。完整的票数表、测试记录和方法在 <a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/main/code2video-swarm-v2/V2-RESULTS.md">V2-RESULTS.md</a>。前情：<a href="../code2video-swarm-pilot/">一场戏（试点）</a>、<a href="../code2video-swarm-experiments/">四个小实验</a>、<a href="../code2video-swarm-harness/">镜头群（方案）</a>。</p>
+</header>
+
+<main class="wrap">
+<section id="progress" style="margin-top:44px">
+  <h2>做到哪了</h2>
+  <ul class="status">
+    <!-- one <li> per item; a finished item links to its section and gets class="chip done" -->
+    <li><b><a href="#render">渲染侧对照</a></b><p>场景原样不动，只改渲染和成像，画面能离“渲染图”多远。</p><span class="chip done">已完成</span></li>
+    <li><b><a href="#robust">流程第二版的出错测试</a></b><p>一次运行里注入七种故障，看它能不能自己接上、跑完。</p><span class="chip done">已完成</span></li>
+    <li><b><a href="#supply">订机器的办法</a></b><p>集群接近满载时，哪种申请到位最快。</p><span class="chip done">有第一批数字</span></li>
+    <li><b><a href="#small">四个小实验</a></b><p>改一下到看见画面要多久；运动模糊放在渲染里还是合成里；1440p 放大对原生 4K；换新版 Blender。</p><span class="chip done">已完成</span></li>
+    <li><b>云吞特写实验</b><p>同一个特写镜头，比有没有技能卡和材质库、两档推理强度、换 Claude 来写，哪一版更像照片。</p><span class="chip">进行中</span></li>
+    <li><b>对照：团队流程对单个会话</b><p>同一句场景描述、差不多的时间，一组分工的会话和一个独立会话各做一版，盲评哪边东西更多、更细、更真。</p><span class="chip">进行中</span></li>
+    <li><b>两场戏的短片</b><p>一份全片设定下两场戏同时制作，看设定、共用的代码和两场之间的衔接能不能保持一致。</p><span class="chip">进行中</span></li>
+    <li><b>展示短片</b><p>用最高一档推理强度做几段更复杂的短片。</p><span class="chip">进行中</span></li>
+  </ul>
+</section>
+
+<section id="render">
+  <h2>渲染侧能改多少</h2>
+  <p class="say">没有哪一种渲染或成像上的做法能让画面被当成照片。值得默认打开的只有两样，都几乎不花时间。试点的三个成片镜头原样不动，每种做法在同一帧上渲一张 4K 图，交给不知情的评审盲评。</p>
+  <ul class="three four">
+    <li><b>400 次单张盲看，判“照片”的只有 1 次</b><p>50 张图，每张 8 位评审单独回答“这是照片还是渲染”。真实感按 1 到 5 打分：交付版 2.0 到 2.1，最好的版本 2.4。</p></li>
+    <li><b>镜头与胶片层是唯一全票赢的做法</b><p>颗粒、灯周围的光晕、边角色散、很轻的畸变。对交付版，三个镜头都是“更像照片”8 比 0、“更好的电影画面”8 比 0，每帧多花不到 1 秒。代价是“细节更细”0 比 8：颗粒盖住了像素级的细节。</p></li>
+    <li><b>雾不能默认开</b><p>中景整帧看，带雾的 4 比 0 赢；同一镜头放大到原始分辨率看，0 比 4 输，评审说雾里有斑驳的噪点。远景没有好处。渲到同样的采样数，每帧耗时是 1.9 到 2.5 倍。</p></li>
+    <li><b>多给采样只对近景有用，运动模糊几乎免费</b><p>远景和中景在时间上限内已经渲满。近景被截在 2,048 个采样里的 299 个，放开后每帧 227 秒，“细节更细”5 比 2。运动模糊多花 1% 到 2%，静帧上看不出好处，它的作用在运动里。</p></li>
+  </ul>
+
+  <h3>同一帧，交付版和推荐组合</h3>
+  <div class="panel viewer" id="viewer">
+    <div class="panel-head">
+      <div class="seg" id="v-shot" role="group" aria-label="镜头"></div>
+      <div class="seg" id="v-ver" role="group" aria-label="版本"></div>
+    </div>
+    <img class="viewer-img" id="v-img" alt="" width="1600" height="900">
+    <p class="cap" id="v-cap"></p>
+  </div>
+  <p class="say" style="margin-top:16px"><b>推荐组合</b>是运动模糊加不带柔化的镜头层，近景另外把每帧的时间上限放到 240 秒。每帧耗时：远景 90 秒（交付版 88 秒），中景 65 秒（65 秒），近景 245 秒（95 秒）。它已经写进技能库，一行调用；雾、调色和收小光圈留给每个镜头自己决定。</p>
+
+  <h3>每种做法对交付版的票数</h3>
+  <div class="panel">
+    <div class="panel-head">
+      <ul class="legend" style="margin:0">
+        <li><span class="sw" style="--c:var(--g-b)"></span>选这种做法</li>
+        <li><span class="sw" style="--c:var(--g-c)"></span>选交付版</li>
+        <li><span class="sw" style="--c:var(--sunk);box-shadow:inset 0 0 0 1px var(--axis)"></span>一样</li>
+      </ul>
+      <div class="seg" id="p-shot" role="group" aria-label="镜头"></div>
+    </div>
+    <div class="scroll-x"><table class="votes">
+      <thead><tr><th>做法</th><th class="num">每帧耗时</th><th class="q">更像照片</th><th class="q">细节更细</th><th class="q">更好的电影画面</th></tr></thead>
+      <tbody id="p-rows"></tbody>
+    </table></div>
+    <p class="cap">每对 8 票：4 票看整帧，4 票看原始分辨率下的局部，左右位置对调各半。把同一张图放在左右两边时，评审多数仍选左边而不是答“一样”，所以这里只把 7 比 1 和 8 比 0 当作明确的差别。耗时是一块 H100 渲一帧 3840 × 2160 的秒数。</p>
+  </div>
+
+  <h3>渲染侧改不了的</h3>
+  <p class="say">评审在单张判断里一共写了 1,200 条“破绽”。十条里九条说的是画面里的东西本身：重复、僵硬、材质。渲染和成像改不到它们。</p>
+  <div class="panel">
+    <div class="panel-head">
+      <b>1,200 条破绽说的是什么</b>
+      <div class="seg" id="t-view" role="group" aria-label="显示方式">
+        <button type="button" aria-pressed="true" data-v="chart">图</button><button type="button" aria-pressed="false" data-v="table">表</button>
+      </div>
+    </div>
+    <div class="scroll-x" id="t-chart"></div>
+    <div class="scroll-x" id="t-table" hidden><table>
+      <thead><tr><th>破绽说的是什么</th><th class="num">条数</th><th class="num">占比</th><th>评审的原话举例</th></tr></thead>
+      <tbody id="t-rows"></tbody>
+    </table></div>
+    <p class="cap">一条破绽可以同时属于几类，所以占比加起来超过 100%。近景里凡是看得到云吞的 96 次判断，96 次都把云吞列为破绽：塑料或蜡一样的高光、棱角分明的硬褶。把采样渲满、把反弹次数加高、加镜头层，这个比例都没有变。</p>
+  </div>
+  <p class="say" style="margin-top:16px">所以接下来的功夫花在搭建一侧：食物和液体的材质库、技能卡、主角物件单独再做一轮。进度里的云吞特写实验量的就是这个。</p>
+
+  <h3>动起来看</h3>
+  <div class="panel">
+    <div class="clipbox">
+      <video controls playsinline loop muted preload="metadata">
+        <source src="img/s2_100pct_delivered_vs_recommended.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="cap">中景镜头的 2 秒（48 帧），不缩小，各取台面附近 960 × 540 的一块并排：左边是交付版，右边是推荐组合。颗粒和运动模糊要在这个尺寸下才看得出来；整帧缩小以后两边差别很小。视频压缩会抹掉一部分颗粒。</p>
+  </div>
+  <p class="cap">局限：评审是同一个模型的许多次独立会话，不是人；只评了静帧；一个场景、三个镜头、每个镜头一帧；每对只有 8 票。</p>
+</section>
+
+<section id="robust">
+  <h2>出了错能不能自己接上</h2>
+  <p class="say">一次运行里注入七种故障，运行照样跑完，任务一个不少，帧一帧不少，也没有重复渲染。</p>
+  <ul class="nums">
+    <li><b>174 / 174</b>任务完成</li>
+    <li><b>360 / 360</b>帧渲完，0 帧重复</li>
+    <li><b>3 任</b>调度程序，两次接管</li>
+    <li><b>23 分钟</b>整场跑完</li>
+  </ul>
+  <p class="say" style="margin-top:20px">这次测试用的是替身会话：按固定脚本交作业的假会话，不调用模型。帧是真的用 Blender 渲的，尺寸 960 × 540。一台机器上起三个节点代理来模拟三台机器。它检验的是调度和恢复，不是画面质量。</p>
+  <div class="panel"><div class="scroll-x"><table class="faults">
+    <thead><tr><th>注入的故障</th><th>发生了什么</th></tr></thead>
+    <tbody>
+      <tr><td>主创交了一份不合格的规划</td><td>自动换第二个主创会话重做，用它的结果往下走。</td></tr>
+      <tr><td>一个搭建会话刚启动就死掉一次</td><td>在原节点上重新启动，第二次交付。</td></tr>
+      <tr><td>调度程序被强行杀掉（第 54 秒，两个搭建会话正在跑）</td><td>另一个节点接管，按记录重放，当前阶段接着走。没有哪个会话被发出第二次。</td></tr>
+      <tr><td>一个节点收到终止信号（手上有 5 个任务）</td><td>它把任务放回队列再退出，两个镜头会话在别的节点重跑。三个审片任务剩的时间太少，按设计不重排，记为丢失，由调度重新发问。</td></tr>
+      <tr><td>一个节点被强行杀掉（正在跑修片会话）</td><td>约两分钟后别的节点发现它没有心跳，把它手上的任务重排并跑完。</td></tr>
+      <tr><td>农场里一个渲染进程被强行杀掉（渲了 20 帧之后）</td><td>同一张卡上重新起一个，没渲完的帧块被重新认领。360 帧齐，没有重复，没有废帧。</td></tr>
+      <tr><td>home 剩余空间低于阈值（把阈值调高来触发）</td><td>节点写下告警。</td></tr>
+    </tbody>
+  </table></div></div>
+
+  <h3>这一版加的保护</h3>
+  <ul class="rules">
+    <li><b>调度的租约</b>每个运行同一时刻只有一个调度程序。它每 5 秒写一次心跳；心跳停了 45 秒，任何节点都可以用更高的任期号接管，旧的发现后自己退出。</li>
+    <li><b>记录重放</b>任务先写进记录，再发出去。接管的调度按记录重放：发过的任务不重发、期限不变，建过的会话目录不重建。</li>
+    <li><b>会话启动限速</b>实测每秒启动约 3 个会话时，596 个里有 314 个因为服务端报错没起来；限到每秒 1.6 个以内，之后的 526 个没有失败。现在全池统一限速，重试的时间随机错开。</li>
+    <li><b>独占一张卡的任务</b>给镜头计时和锁定的任务独占一张卡，不和别的计时任务或渲染进程同卡。它的时限从开始执行算起，排队不计。</li>
+    <li><b>home 空间绊线</b>每个节点每 5 秒看一次 home 的剩余空间，低于阈值就告警。会话和运行的文件都不写 home；这场测试前后 home 的可用空间只差 6 MB。</li>
+    <li><b>登录副本</b>每个会话拿到的登录副本不带续期凭证，会话一结束就清空。</li>
+  </ul>
+</section>
+
+<section id="supply">
+  <h2>机器怎么订</h2>
+  <p class="say">集群接近满载时，时限短、同时投给几个队列的申请几分钟内到位；4 小时的整机申请过了 25 分钟还在排队。所以节点都按“短、随时可以走”来设计，时间长的活靠新节点接力。</p>
+  <ul class="three">
+    <li><b>会话节点</b><p>少量 GPU，每张卡上放几个会话；调度程序也寄宿在上面。时限短，快到期时不再接新会话，由新到的节点接手。</p></li>
+    <li><b>只渲帧的节点</b><p>集群有什么形状就要什么形状，整机或半机都行，可以被抢占。被抢走时手上的帧块回到队列。</p></li>
+    <li><b>小而短的 CPU 节点</b><p>评审、审片、声音这些不用 GPU 的会话。申请得越小越短，越容易被插空安排。</p></li>
+  </ul>
+  <p class="say" style="margin-top:20px">订机器的是登录机上的一个轻进程。它不查询集群，只读各节点写在共享盘上的心跳和各运行的任务队列，每 30 秒决定一次：有会话在排队，就补会话节点，只把剩余时间还够跑一个新会话的节点算作可用；农场快开了，就按预报的 GPU 小时数提前订渲帧的节点；活着的卡已经够用，就把还没开始的订单撤掉。</p>
+  <div class="panel"><div class="scroll-x"><table class="supply">
+    <thead><tr><th>申请的是什么</th><th>多久到位</th></tr></thead>
+    <tbody>
+      <tr><td>8 张卡、2 小时，同时投给几个队列</td><td>0.8 分钟；另一次 5.2 分钟</td></tr>
+      <tr><td>8 张卡、4 小时的整机</td><td>25 分钟后还在排队</td></tr>
+      <tr><td>8 个核、90 分钟的 CPU 作业</td><td>30 秒</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">2026 年 12 月 19 日凌晨的一次测量，当时集群几乎没有空闲节点。只能说明当时的情况。</p></div>
+</section>
+<section id="small">
+  <h2>四个小实验</h2>
+  <p class="say">工位做得到每看一眼 2 到 3 秒；运动模糊留在渲染里做；降分辨率再放大只适合过程稿；新版 Blender 在这台机器上会悄悄退回 CPU。四项都在另一部片子（香港那部片）的一个真实镜头上测：520 个物体、171 万个面、96 盏灯，相机在移动，一张 H100。</p>
+  <ul class="three four">
+    <li><b>改一下到看见画面：2 到 3 秒</b><p>进程常驻、场景留在显存里时，960 × 540 的预览 2.2 到 2.4 秒落盘，4K 画面里 960 × 960 的一块 3.0 到 3.2 秒。改灯、改材质、挪物体、挪相机、换网格都一样：渲染器每出一张图都把整个场景的求交结构和灯光树重建一遍（1.3 秒加 0.3 秒，在 CPU 上），采样本身只要 0.4 秒。</p></li>
+    <li><b>一张卡放 3 个工位，瓶颈是 CPU 核</b><p>一个工位占 5.2 GB 显存。每个工位给 5 个线程时，单独跑预览 3.0 秒，三个一起 3.6 到 4.0 秒；给 16 个线程是 2.2 秒。</p></li>
+    <li><b>运动模糊留在渲染里</b><p>每张 4K 帧只多花 0.9 到 1.3 秒（2.4% 到 3.3%）。放到合成里做（Vector Blur）反而更慢，画质也差：渡轮那一块对参考图是 36.7 dB，渲染里做是 42.3 dB。</p></li>
+    <li><b>新版 Blender 悄悄退回了 CPU</b><p>5.3.1 要求更新的显卡驱动，这台机器上的不够新。它不报错，照常把显卡列为可用，然后用 CPU 渲。所以换版本、换机器之前，流程要先渲一张小图再看显存占用（这里是 5.0 GB 对 3 MiB），不能只看设备列表。</p></li>
+  </ul>
+
+  <h3>降分辨率再放大，和运动模糊的两种做法</h3>
+  <div class="panel viewer">
+    <div class="panel-head">
+      <b>原始分辨率下的同一块画面</b>
+      <div class="seg" id="s-view" role="group" aria-label="对比"></div>
+    </div>
+    <img class="viewer-img" id="s-img" alt="" width="1578" height="390">
+    <p class="cap" id="s-cap"></p>
+  </div>
+  <div class="panel"><div class="scroll-x"><table class="supply">
+    <thead><tr><th>做法</th><th class="num">每帧</th><th class="num">省时</th><th class="num">整帧 PSNR</th><th class="num">楼群那一块</th></tr></thead>
+    <tbody>
+      <tr><td>原生 4K</td><td class="num">36.3 秒</td><td class="num">—</td><td class="num">39.6 dB</td><td class="num">37.6 dB</td></tr>
+      <tr><td>1440p 渲染，Lanczos 放大</td><td class="num">18.1 秒</td><td class="num">50%</td><td class="num">33.0 dB</td><td class="num">29.7 dB</td></tr>
+      <tr><td>1080p 渲染，Lanczos 放大</td><td class="num">11.6 秒</td><td class="num">68%</td><td class="num">30.3 dB</td><td class="num">26.6 dB</td></tr>
+      <tr><td>1440p 渲染，Real-ESRGAN 放大</td><td class="num">18.1 + 0.8 秒</td><td class="num">约 44%</td><td class="num">31.0 dB</td><td class="num">27.1 dB</td></tr>
+      <tr><td>1440p 渲染，SwinIR 放大</td><td class="num">18.1 + 52.8 秒</td><td class="num">慢一倍</td><td class="num">33.5 dB</td><td class="num">30.0 dB</td></tr>
+    </tbody>
+  </table></div>
+  <p class="cap">同一帧，影片自己的渲染设置。PSNR 是和 1,024 采样的 4K 参考图相比，越高越接近。1440p 放大省一半时间，损失集中在细线和小亮点上，所以过程稿和审片可以用，成片用原生 4K。Real-ESRGAN 看上去更锐，但窗格是它编的；SwinIR 只比 Lanczos 高 0.4 到 0.5 dB，一帧却要 50 多秒。</p></div>
+  <p class="cap">局限：只测了一个镜头的两帧，快速运动的东西不多；画质只用了 PSNR 和 SSIM，没有做盲评；新版 Blender 在显卡上的速度没法测。</p>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>公开页面里去掉了：集群的分区、节点、账号、作业编号和各项上限，本机路径，账号和用量信息。会话的原始记录和 4K 原帧没有上传。</p>
+</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+'use strict';
+var SHOTS={"S1": {"name": "远景", "views": [{"k": "v0", "label": "交付版", "src": "img/s1_v0b.jpg", "w": 1600, "h": 900, "cap": "街口全景的第 60 帧，交付时的设置：每帧 88 秒，没有运动模糊，没有镜头层。"}, {"k": "rec", "label": "推荐组合", "src": "img/s1_v5b_rec.jpg", "w": 1600, "h": 900, "cap": "同一帧加上运动模糊和不带柔化的镜头层：每帧 90 秒。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0，“细节更细”0 比 8。缩到这个尺寸两张差别很小，差别在原始分辨率下才看得清。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s1_cc_v0b_v5b_rec_v5p.jpg", "w": 1599, "h": 533, "cap": "巷子一带，不缩小。从左到右：交付版、推荐组合、四项全开（带雾）。带雾的一版在远景上没有赢：整帧 2 比 2，放大看 0 比 4。"}]}, "S2": {"name": "中景", "views": [{"k": "v0", "label": "交付版", "src": "img/s2_v0b.jpg", "w": 1600, "h": 900, "cap": "云吞摊的第 60 帧，交付时的设置：每帧 65 秒。"}, {"k": "rec", "label": "推荐组合", "src": "img/s2_v5b_rec.jpg", "w": 1600, "h": 900, "cap": "同一帧加上运动模糊和不带柔化的镜头层：每帧 65 秒，和交付版一样。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0。"}, {"k": "haze", "label": "带雾", "src": "img/s2_v5p.jpg", "w": 1600, "h": 900, "cap": "四项全开（采样表、雾、运动模糊、镜头层）：每帧 154 秒。整帧看，带雾的版本 4 比 0 赢；放大到原始分辨率看，0 比 4 输，评审说雾里有斑驳的噪点。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s2_cs_v0b_v5b_rec_v5p.jpg", "w": 1599, "h": 533, "cap": "台面一带，不缩小。从左到右：交付版、推荐组合、四项全开（带雾）。"}]}, "S3": {"name": "近景", "views": [{"k": "v0", "label": "交付版", "src": "img/s3_v0b.jpg", "w": 1600, "h": 900, "cap": "一碗云吞的第 60 帧，交付时的设置：每帧 95 秒，被时间上限截在 2,048 个采样里的 299 个。"}, {"k": "rec", "label": "推荐组合", "src": "img/s3_v5p_rec.jpg", "w": 1600, "h": 900, "cap": "运动模糊、不带柔化的镜头层，加近景的采样设置，时间上限 240 秒：每帧 245 秒，865 个采样。对交付版“更像照片”8 比 0，“更好的电影画面”8 比 0。"}, {"k": "crop", "label": "原始分辨率局部", "src": "img/s3_cc_v0b_v7c_v5p_rec.jpg", "w": 1599, "h": 533, "cap": "碗中间的云吞，不缩小。从左到右：交付版（95 秒）、把采样渲满并加高反弹次数（371 秒）、推荐组合（245 秒）。三张里云吞皮的质感没有变：这要回到建模和材质去改，渲染侧改不了。"}]}}, VOTES={"base": {"S1": 88, "S2": 65, "S3": 95}, "rows": [{"name": "镜头与胶片层", "sub": "颗粒、光晕、色散、轻微畸变；不带柔化", "shots": {"S1": {"s": 89, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S2": {"s": 65, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S3": {"s": 95, "v": [[8, 0, 0], [0, 7, 1], [8, 0, 0]]}}}, {"name": "运动模糊", "sub": "快门开半帧，时间上限不变", "shots": {"S1": {"s": 90, "v": [[5, 2, 1], [1, 6, 1], [4, 0, 4]]}, "S2": {"s": 65, "v": [[1, 7, 0], [1, 7, 0], [0, 3, 5]]}, "S3": {"s": 95, "v": [[1, 4, 3], [4, 4, 0], [1, 1, 6]]}}}, {"name": "雾", "sub": "不设时间上限，渲满采样", "shots": {"S1": {"s": 174, "v": [[5, 3, 0], [0, 8, 0], [3, 5, 0]]}, "S2": {"s": 162, "v": [[5, 3, 0], [0, 7, 1], [2, 6, 0]]}, "S3": {"s": 421, "v": [[4, 3, 1], [5, 3, 0], [2, 0, 6]]}}}, {"name": "只放开时间上限", "sub": "其他设置不变", "shots": {"S1": {"s": 88, "v": [[3, 2, 3], [2, 1, 5], [3, 1, 4]]}, "S2": {"s": 65, "v": [[3, 4, 1], [3, 1, 4], [0, 0, 8]]}, "S3": {"s": 227, "v": [[4, 0, 4], [5, 2, 1], [2, 0, 6]]}}}, {"name": "调色", "sub": "低对比曲线，饱和度 0.88", "shots": {"S1": {"s": 89, "v": [[6, 2, 0], [0, 2, 6], [0, 8, 0]]}, "S2": {"s": 64, "v": [[8, 0, 0], [1, 3, 4], [0, 8, 0]]}, "S3": {"s": 97, "v": [[7, 1, 0], [1, 5, 2], [0, 8, 0]]}}}, {"name": "收小光圈", "sub": "远景 f/4，中景 f/2.8", "shots": {"S1": {"s": 87, "v": [[2, 6, 0], [6, 1, 1], [0, 4, 4]]}, "S2": {"s": 64, "v": [[0, 8, 0], [8, 0, 0], [0, 8, 0]]}, "S3": null}}, {"name": "推荐组合", "sub": "运动模糊 + 不带柔化的镜头层；近景加采样设置", "shots": {"S1": {"s": 90, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S2": {"s": 65, "v": [[8, 0, 0], [0, 8, 0], [8, 0, 0]]}, "S3": {"s": 245, "v": [[8, 0, 0], [0, 6, 2], [8, 0, 0]]}}}]}, TELLS=[{"n": "重复、过于整齐", "v": 622, "p": 52, "eg": "几乎一模一样的红凳子；摞得分毫不差的碗；凳子上重复的掉漆图案"}, {"n": "形状僵硬", "v": 475, "p": 40, "eg": "晾的衣服像雕出来的；蒸汽像丝带、像螺旋；葱花是厚壁的硬管"}, {"n": "材质", "v": 423, "p": 35, "eg": "云吞皮像塑料、像蜡；凳子和台面亮得一样均匀；路面反光像油画"}, {"n": "光", "v": 125, "p": 10, "eg": "店铺灯光周围的光晕过于均匀"}, {"n": "成像", "v": 108, "p": 9, "eg": "巷子里过于平滑的蓝雾；全画面均匀的颗粒"}], SMALL=[{"k": "res", "label": "降分辨率再放大", "src": "img/c_skyline.jpg", "w": 1578, "h": 390, "cap": "楼群的一块，不缩小。从左到右：参考图（1,024 采样）、原生 4K、1440p 放大、1080p 放大。放大的两张窗格发虚。"}, {"k": "scalers", "label": "三种放大器", "src": "img/c_scalers_skyline.jpg", "w": 1578, "h": 390, "cap": "同一块，都从 1440p 放大到 4K。从左到右：参考图、Lanczos、Real-ESRGAN、SwinIR。Real-ESRGAN 更锐，但窗格和参考图对不上。"}, {"k": "blur", "label": "运动模糊", "src": "img/b_ferry.jpg", "w": 1578, "h": 390, "cap": "渡轮的一块，不缩小。从左到右：参考图、渲染时做运动模糊、合成里的 Vector Blur、不做模糊。Vector Blur 只补回一部分模糊。"}];
+var $=function(s){return document.querySelector(s)};
+function el(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e}
+function seg(host,items,cur,on){
+  host.textContent='';
+  items.forEach(function(it){
+    var b=el('button',null,it[1]); b.type='button';
+    b.setAttribute('aria-pressed',String(it[0]===cur));
+    b.addEventListener('click',function(){on(it[0])});
+    host.appendChild(b);
+  });
+}
+
+/* picture viewer */
+var state={shot:'S3',ver:'crop'};
+var hm=/[#&]v=(S\d)-(\w+)/.exec(location.hash);
+if(hm&&SHOTS[hm[1]]){state.shot=hm[1];state.ver=hm[2]}
+function drawViewer(){
+  var s=SHOTS[state.shot];
+  if(!s.views.some(function(v){return v.k===state.ver}))state.ver=s.views[0].k;
+  var cur=s.views.filter(function(v){return v.k===state.ver})[0];
+  seg($('#v-shot'),Object.keys(SHOTS).map(function(k){return [k,k+' '+SHOTS[k].name]}),state.shot,function(k){state.shot=k;drawViewer()});
+  seg($('#v-ver'),s.views.map(function(v){return [v.k,v.label]}),state.ver,function(k){state.ver=k;drawViewer()});
+  var img=$('#v-img'); img.width=cur.w; img.height=cur.h; img.style.aspectRatio=cur.w+'/'+cur.h; img.src=cur.src;
+  img.alt=state.shot+' '+s.name+'，'+cur.label;
+  $('#v-cap').textContent=cur.cap;
+}
+drawViewer();
+
+/* small experiments: 1:1 comparisons */
+var sview=SMALL[0].k;
+var hs=/[#&]s=(\w+)/.exec(location.hash);
+if(hs&&SMALL.some(function(v){return v.k===hs[1]}))sview=hs[1];
+function drawSmall(){
+  var cur=SMALL.filter(function(v){return v.k===sview})[0];
+  seg($('#s-view'),SMALL.map(function(v){return [v.k,v.label]}),sview,function(k){sview=k;drawSmall()});
+  var img=$('#s-img'); img.width=cur.w; img.height=cur.h; img.style.aspectRatio=cur.w+'/'+cur.h; img.src=cur.src; img.alt=cur.label;
+  $('#s-cap').textContent=cur.cap;
+}
+drawSmall();
+
+/* votes against the delivered frame */
+var pshot='S1';
+function bar(q,v){
+  var names=['这种做法','交付版','一样'], cls=[null,null,'tie'], col=['var(--g-b)','var(--g-c)',null], order=[0,2,1];
+  var wrap=el('div','pref-bar'); wrap.setAttribute('role','img');
+  wrap.setAttribute('aria-label',q+'：选这种做法 '+v[0]+' 票，选交付版 '+v[1]+' 票，一样 '+v[2]+' 票');
+  wrap.setAttribute('data-tip',q+'\n选这种做法 '+v[0]+' 票\n选交付版 '+v[1]+' 票\n一样 '+v[2]+' 票');
+  order.forEach(function(i){
+    if(!v[i])return;
+    var s=el('span',cls[i],String(v[i])); s.style.flex=v[i]+' 1 0'; if(col[i])s.style.setProperty('--c',col[i]);
+    wrap.appendChild(s);
+  });
+  return wrap;
+}
+function drawVotes(){
+  seg($('#p-shot'),Object.keys(SHOTS).map(function(k){return [k,k+' '+SHOTS[k].name]}),pshot,function(k){pshot=k;drawVotes()});
+  var tb=$('#p-rows'); tb.textContent='';
+  VOTES.rows.forEach(function(r){
+    var d=r.shots[pshot], tr=el('tr'), k=el('td','k',r.name);
+    if(r.sub)k.appendChild(el('small',null,r.sub));
+    tr.appendChild(k);
+    if(!d){
+      tr.appendChild(el('td','num','—'));
+      var c=el('td','none','这个镜头没有测'); c.colSpan=3; tr.appendChild(c);
+    }else{
+      tr.appendChild(el('td','num',d.s+' 秒'));
+      ['更像照片','细节更细','更好的电影画面'].forEach(function(q,i){var td=el('td'); td.appendChild(bar(q,d.v[i])); tr.appendChild(td)});
+    }
+    tb.appendChild(tr);
+  });
+  var base=el('tr'); base.appendChild(el('td','k','交付版（原样）')); base.appendChild(el('td','num',VOTES.base[pshot]+' 秒'));
+  var c2=el('td','none','对照的基准'); c2.colSpan=3; base.appendChild(c2); tb.appendChild(base);
+}
+drawVotes();
+
+/* what the giveaways are about */
+(function(){
+  var max=700, host=$('#t-chart'), chart=el('div','chart'); chart.style.setProperty('--namew','150px');
+  function pos(v){return v/max*100}
+  var ax=el('div','c-row axis'); ax.appendChild(el('div','c-name')); var lane=el('div','c-lane');
+  [0,200,400,600].forEach(function(t,i){var s=el('span','t'+(i?'':' first'),t+(i?'':' 条')); s.style.left=pos(t)+'%'; lane.appendChild(s)});
+  ax.appendChild(lane); chart.appendChild(ax);
+  TELLS.forEach(function(d){
+    var row=el('div','c-row'); row.appendChild(el('div','c-name',d.n));
+    var ln=el('div','c-lane');
+    [200,400,600].forEach(function(t){var g=el('div','g'); g.style.left=pos(t)+'%'; ln.appendChild(g)});
+    var b=el('div','c-bar'); b.style.width=pos(d.v)+'%'; b.setAttribute('data-tip',d.n+'\n'+d.v+' 条，占 '+d.p+'%\n例：'+d.eg); b.tabIndex=0;
+    var v=el('div','c-val',d.v+' 条，'+d.p+'%'); v.style.left=pos(d.v)+'%';
+    ln.appendChild(b); ln.appendChild(v); row.appendChild(ln); chart.appendChild(row);
+    var tr=el('tr'); tr.appendChild(el('td','k',d.n)); tr.appendChild(el('td','num',String(d.v))); tr.appendChild(el('td','num',d.p+'%')); tr.appendChild(el('td',null,d.eg));
+    $('#t-rows').appendChild(tr);
+  });
+  host.appendChild(chart);
+  var btns=document.querySelectorAll('#t-view button');
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    var t=b.getAttribute('data-v')==='table';
+    $('#t-chart').hidden=t; $('#t-table').hidden=!t;
+    btns.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+  })});
+})();
+
+var tip=$('#tip');
+function show(e){
+  var t=e.target.closest?e.target.closest('[data-tip]'):null; if(!t){tip.style.visibility='hidden';return}
+  tip.textContent=t.getAttribute('data-tip'); tip.style.visibility='visible';
+  var r=t.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+  var x=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8), y=r.top-h-8; if(y<8)y=r.bottom+8;
+  tip.style.transform='translate('+x+'px,'+y+'px)';
+}
+document.addEventListener('mouseover',show); document.addEventListener('focusin',show);
+document.addEventListener('mouseout',function(){tip.style.visibility='hidden'}); document.addEventListener('focusout',function(){tip.style.visibility='hidden'});
+})();
+</script>
+</body>
+</html>
