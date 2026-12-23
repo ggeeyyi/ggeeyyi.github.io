@@ -1,47 +1,4 @@
 'use strict';
-// Schwarzschild 光线,Rs=1,u=1/r。光从 +x 远处沿 y=b 入射,黑洞在原点。
-function traceRay(b, opts = {}) {
-  const h = opts.h ?? 0.005;                 // φ 步长(弧度)
-  const phiMax = opts.phiMax ?? 8 * Math.PI; // 最多绕 4 圈
-  const rView = opts.rView ?? 30;            // 只记录视野内的点
-  const acc = u => -u + 1.5 * u * u;
-  let u = 0, v = 1 / b, phi = 0;             // 无穷远处:u=0,du/dφ=1/b
-  let uMax = 0, phiTurn = null, drift = 0, state = 'unresolved';
-  const points = [];
-  const push = () => { if (u >= 1 / rView)
-    points.push(Math.cos(phi) / u, Math.sin(phi) / u); };
-  while (phi < phiMax) {
-    const k1u = v,                k1v = acc(u);
-    const k2u = v + 0.5*h*k1v,    k2v = acc(u + 0.5*h*k1u);
-    const k3u = v + 0.5*h*k2v,    k3v = acc(u + 0.5*h*k2u);
-    const k4u = v + h*k3v,        k4v = acc(u + h*k3u);
-    const un = u + h/6 * (k1u + 2*k2u + 2*k3u + k4u);
-    const vn = v + h/6 * (k1v + 2*k2v + 2*k3v + k4v);
-    if (un >= 1) {                           // 线性插值到视界
-      phi += h * (1 - u) / (un - u); u = 1; uMax = 1;
-      state = 'capture'; push(); break;
-    }
-    if (un <= 0) {                           // 线性插值回无穷远
-      phi += h * u / (u - un); u = 0;
-      state = 'escape'; break;
-    }
-    if (v > 0 && vn <= 0) phiTurn = phi + h * v / (v - vn); // 近心点
-    u = un; v = vn; phi += h;
-    if (u > uMax) uMax = u;
-    drift = Math.max(drift, Math.abs((v*v + u*u - u*u*u) * b*b - 1));
-    push();
-  }
-  return {
-    state,                                   // 'escape' | 'capture' | 'unresolved'
-    points,                                  // [x0,y0,x1,y1,...],单位 Rs
-    turns: phi / (2 * Math.PI),              // ≥1 时页面标注"绕行"
-    deflection: state === 'escape' ? phi - Math.PI : null,
-    halfExtra: phiTurn !== null ? phiTurn - Math.PI / 2 : null,
-    rMin: 1 / uMax,
-    drift                                    // 守恒量相对漂移
-  };
-}
-
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const strings=$$('[data-en]').map(el=>[el,el.textContent]);
 let en=new URLSearchParams(location.search).get('lang')==='en';
@@ -132,134 +89,6 @@ $$('[data-mode]').forEach((btn,i)=>btn.onclick=()=>{
   mode=i;press('[data-mode]',i);schedule();
 });
 
-// Integrate a single ray independently from the shader tables.
-const ray=$('#ray'),ctx=ray.getContext('2d'),impact=$('#impact');
-const plot=document.createElement('canvas');plot.width=ray.width;plot.height=ray.height;
-const pen=plot.getContext('2d');
-let path=[],dist=[],visible=false,request=0,startTime=0;
-function orbit(){
-  track(impact);
-  const s=Number(impact.value),bc=1.5*Math.sqrt(3);
-  const b=bc+(s<0?-.55:1)*(10**(Math.abs(s)*.0056)-1)*1e-5;
-  const result=traceRay(b,{phiMax:s===0?13:8*Math.PI,rView:24});
-  const captured=result.state==='capture', critical=s===0;
-  put('#b-val',b.toFixed(6));
-  impact.setAttribute('aria-valuetext',b.toFixed(7)+' Rₛ');
-  put('#ray-status',critical?tr('临界轨道','Critical orbit'):captured?tr('落入视界','Captured'):
-      tr('偏折 ','Bend ')+(result.deflection*180/Math.PI).toFixed(1)+'°');
-  press('[data-b]',critical?-1:captured?0:result.turns>=1?1:2);
-  const w=plot.width,h=plot.height,unit=Math.min(46,202/b),cx=w/2,cy=h/2;
-  pen.clearRect(0,0,w,h);pen.lineWidth=1;pen.strokeStyle='#ffffff0e';
-  pen.beginPath();
-  for(let i=-12;i<=12;i++){
-    pen.moveTo(cx+i*unit,0);pen.lineTo(cx+i*unit,h);
-    pen.moveTo(0,cy+i*unit);pen.lineTo(w,cy+i*unit);
-  }
-  pen.stroke();
-  const circle=(r,color,fill)=>{
-    pen.beginPath();pen.arc(cx,cy,r*unit,0,2*Math.PI);
-    if(fill){pen.fillStyle=fill;pen.fill()}
-    pen.strokeStyle=color;pen.stroke();
-  };
-  pen.lineWidth=2;
-  circle(1,'#edb07e','#000');
-  pen.setLineDash([6,7]);
-  circle(1.5,'#c094706e');
-  pen.strokeStyle='#9099a686';pen.beginPath();
-  pen.moveTo(0,cy-b*unit);pen.lineTo(w,cy-b*unit);pen.stroke();
-  pen.setLineDash([]);
-  pen.fillStyle='#b5bfca';pen.font='22px "Geist Mono", monospace';
-  pen.fillText('b',w-98,cy-b*unit/2+7);
-  pen.strokeStyle='#737d89';pen.lineWidth=1.6;pen.beginPath();
-  pen.moveTo(w-67,cy);pen.lineTo(w-67,cy-b*unit);
-  for(const y of [cy,cy-b*unit]){pen.moveTo(w-76,y);pen.lineTo(w-58,y)}
-  pen.stroke();pen.beginPath();
-  path=[];dist=[];
-  const p=result.points;
-  for(let i=0;i<p.length;i+=2){
-    const x=cx+unit*p[i],y=cy-unit*p[i+1];
-    pen.lineTo(x,y);
-    if(x < -60 || x>w+60 || y < -60 || y>h+60)continue;
-    const prev=path.at(-1);
-    dist.push(prev?dist.at(-1)+Math.hypot(x-prev[0],y-prev[1]):0);path.push([x,y]);
-  }
-  pen.lineWidth=3;pen.strokeStyle='#b9e769';pen.stroke();
-  startTime=performance.now();drawRay(startTime);
-}
-function drawRay(t){
-  cancelAnimationFrame(request);
-  ctx.clearRect(0,0,ray.width,ray.height);ctx.drawImage(plot,0,0);
-  const d=dist.at(-1)*(prefersStill.matches ? .33 : ((t-startTime)%4400)/4400);
-  let i=1;while(i<dist.length-1&&dist[i]<d)i++;
-  const f=(d-dist[i-1])/(dist[i]-dist[i-1]||1);
-  const [x,y]=path[i-1].map((v,j)=>v+(path[i][j]-v)*f);
-  ctx.save();ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI);
-  ctx.shadowColor='#e5ff88';ctx.shadowBlur=23;ctx.fillStyle='#f2ffbe';ctx.fill();ctx.restore();
-  if(visible&&!prefersStill.matches)request=requestAnimationFrame(drawRay);
-}
-new IntersectionObserver(([e])=>{visible=e.isIntersecting;drawRay(performance.now())}).observe(ray);
-impact.oninput=orbit;
-$$('[data-b]').forEach(btn=>btn.onclick=()=>{impact.value=btn.dataset.b;orbit()});
-
-
-// The lensing tool was built and bench-tested before the film run.
-const lensSource='https://github.com/NVlabs/nanolize/blob/code2video-black-hole/kit/lensing.py';
-const dev=[
-  ['18:54',['把黑洞放进天空','Put the hole in the sky'],
-    ['目标是让任意机位都能看见弯曲的星空。Fable 把相机位置和每个像素的方向送进 Cycles 世界着色器，前景模型仍可照常投影和反射。',
-     'Every camera needs a consistent lensed sky. Fable passed the camera position and each pixel’s direction into a Cycles world shader, leaving foreground modeling and reflections intact.'],
-    'beauty_f097.jpg',['工具开发时的动态测试，第 97 帧。','Frame 97 from the moving-disk test.'],'303-L337'],
-  ['19:06',['把积分移到渲染前','Move integration out of the render'],
-    ['光线经过最近点时，积分式的分母趋于零。Fable 令 u = u<sub>t</sub>(1 − w²) 消去奇点，分别制作逃逸和捕获光线的表，再在临界值两侧加密采样。渲染时只需插值。',
-     'The integrand diverges at closest approach. Fable used u = u<sub>t</sub>(1 − w²) to remove the singularity, tabulated escaping and captured rays separately, and concentrated samples near the critical orbit. Rendering only needs interpolation.'],
-    '<pre><strong>def</strong> make_tables(nx=NX, npsi=NPSI, nu=NU, na=NA):\n    ue, g, _, _ = _escape(nx, npsi)\n    uc, _ = _capture(nx, npsi)\n    <strong>return</strong> dict(\n        D=_camera(nu, na).astype(np.float32),\n        U=np.concatenate([uc, ue], axis=1)\n            .astype(np.float32),\n        G=g.astype(np.float32))</pre>',
-    ['NumPy 预计算。U 表左半存捕获光线，右半存逃逸光线。','NumPy precomputation. The two halves of U hold captured and escaping rays.'],'44-L106'],
-  ['19:07',['另写一个逐光线追迹器','Build a second tracer'],
-    ['Fable 另写 reference.py，从相机位置直接积分光路，不读光路表。先用简单的白色盘面排除纹理干扰，再逐像素和 GPU 输出相减。',
-     'Fable wrote reference.py to integrate from the camera without the tables. A white disk isolates geometry from texture. A pixelwise subtraction then reveals where the GPU render differs.'],
-    '<pre><strong>u</strong>       = 1 / r\n<strong>u″</strong>      = −u + 1.5 u²\n\n480 × 270 × 4  =  <strong>518,400</strong> rays\n\n465,240  escaped\n 53,160  captured\n      0  unfinished</pre>',
-    ['机位 A 的直接积分结果。每像素独立采四条光线。','Direct integration for A, with four independent samples per pixel.']],
-  ['19:13',['重开文件，三张表全黑','The tables came back black'],
-    ['首次 H100 测试先暴露了重复传入的温度参数。修好后又发现，内存里生成的图像直接打包，重开场景后像素全为零。改用 32 位 EXR 中转，再禁用脚本重开验证，三张表的读回误差均为零。',
-     'The first H100 job caught a duplicate temperature argument. Then all three generated images reopened as zeros. Fable saved 32-bit EXRs, loaded and packed them, then reopened the file with scripts disabled. Every table came back unchanged.'],
-    '<pre>gen.filepath_raw, gen.file_format = path, <em>\'OPEN_EXR\'</em>\ngen.save()\nbpy.data.images.remove(gen)\nimg = bpy.data.images.load(path)\nimg.name = name\nimg.colorspace_settings.name = <em>\'Non-Color\'</em>\nimg.use_half_precision = <strong>False</strong>\n<strong>img.pack()</strong></pre>',
-    ['重新读回的最大绝对误差为 D = G = U = 0。','Maximum absolute readback error, D = G = U = 0.'],'212-L241'],
-  ['19:20',['让气体流动，让星空保持稳定','Move the gas, keep the sky still'],
-    ['对照第 1 帧和第 97 帧，盘面平均变化为 7.7/255，星空只变化 0.9/255。试光后，Fable 把默认发光强度从 20 降到 8，保留亮侧的层次。',
-     'Between frames 1 and 97, the average change was 7.7/255 on the disk and 0.9/255 in the sky. After the light test, Fable lowered the default emission strength from 20 to 8 to keep detail on the bright side.'],
-    'light_world_64.jpg',['同一机位，64 次采样，曝光 +2。切换光源，观察船身的反光。','Same camera, 64 samples, +2 exposure. Switch lights to compare reflections on the hull.'],'415-L458'],
-  ['19:23',['在 H100 上计时','Time a 4K render on H100'],
-    ['H100 80 GB 上，这个 4K 测试场景每像素采样 128 次，关闭降噪用时 6.2 秒，开启降噪用时 18.2 秒。19:25 交付工具。成片还有舱体、玻璃和复杂灯光，耗时另计。',
-    'At 128 samples per pixel on an H100 80 GB, this 4K test took 6.2 seconds without denoising and 18.2 seconds with it. Handoff was at 19:25. The final shots include extra geometry, glass and lighting and were timed separately.'],
-    'cost_256_crop.jpg',['4K 压力测试的局部，256 次采样，用时 18.7 秒。','Crop from the 256-sample 4K stress test, rendered in 18.7 s.']],
-  ['19:25',['把工具交给制片组','Hand off the tool'],
-    ['原计划是把黑洞贴在球壳上。最终，Fable 交付了含 391 个节点的世界着色器。机位改变时，着色器按新视线查表。渲染节点只需打开场景，禁用 Python 脚本也能播放吸积盘动画。',
-    'The initial brief proposed a shell around the scene. Fable delivered a 391-node world shader that uses the current camera for each lookup. A render worker can open the scene and animate the disk with Python scripts disabled.'],
-    '<pre><strong>CLAUDE FABLE 5.2</strong>   /   19:25 UTC\n\n“The shader takes the camera position from a Vector Transform node (camera to world, point), so nothing has to be baked.”\n\n<strong>black_hole()</strong>      1.5 s\n<strong>world</strong>             391 nodes\n<strong>packed tables</strong>     ~3 MB</pre>',
-    ['交付记录摘录。1.5 秒是创建着色器的时间。','Handoff excerpt. The 1.5 seconds measure shader construction.'],'303-L345']
-];
-let devIndex=3;
-function developerSteps(){
-  const box=$('#dev-entries');
-  box.innerHTML=dev.map(([time,title,body],i)=>'<button aria-expanded="'+(i===devIndex)+'" aria-controls="dev-media"><span class="mono">'+time+'</span><b>'+tr(...title)+'</b><span>'+tr(...body)+'</span></button>').join('');
-  $$('#dev-entries button').forEach((b,i)=>b.onclick=()=>{
-    devIndex=i;$$('#dev-entries button').forEach((el,k)=>el.setAttribute('aria-expanded',k===i));
-    devMedia();
-  });
-  devMedia();
-}
-function devMedia(){
-  const [time,title,body,source,description,lines]=dev[devIndex];
-  const visual=source.startsWith('<')?source:'<img src="assets/'+source+'" alt="'+tr(...title)+'" loading="lazy">';
-  const link=lines?'<a target="_blank" rel="noopener" class="under" href="'+lensSource+'#L'+lines+'">lensing.py ↗</a>':'';
-  const lights=devIndex===4?'<div class="segments" id="lights"><button aria-pressed="true">'+tr('盘面照明','Disk light')+'</button><button aria-pressed="false">'+tr('独立主光','Key light')+'</button></div>':'';
-  $('#dev-media').innerHTML=visual+'<figcaption>'+tr(...description)+link+lights+'</figcaption>';
-  $$('#lights button').forEach((b,i)=>b.onclick=()=>{
-    press('#lights button',i);
-    $('#dev-media img').src='assets/'+(i?'light_key_64.jpg':'light_world_64.jpg');
-    $('#dev-media img').alt=b.textContent;
-  });
-}
 let tests,view='A';
 const cases=Array.from('ABCDE');
 $('#case-tabs').innerHTML=cases.map(v=>'<button>'+v+'</button>').join('');
@@ -270,7 +99,7 @@ function showTest(){
   if(!tests)return;
   const row=tests[view],c=row.case;
   const direction={hole:tr('朝向黑洞','Toward the hole'),side:tr('侧向','Sideways'),away:tr('背向黑洞','Away from the hole')};
-  $('#case-name').innerHTML=direction[c.looks]+'  ·  '+c.r+' R<sub>s</sub>  ·  '+c.inclination_deg+'°  ·  FOV '+c.fov_deg+'°';
+  $('#case-name').innerHTML=direction[c.looks]+'  ·  '+2*c.r+' M  ·  '+c.inclination_deg+'°  ·  FOV '+c.fov_deg+'°';
   put('#case-mean',(100*row.mean_abs_error_rel).toFixed(4)+'%');
   put('#case-p99',(100*row.p99_abs_error_rel).toFixed(3)+'%');
 }
@@ -297,13 +126,13 @@ const steps=[
     'LIGHT  L2   /   CAMERA  lead · c2 · c2 · c1 · c2'],
   [['选片','Takes'],'S1 A / B / C · 68–90 MIN','candidate-c.webp',
     ['同一镜头，三种拍法','Three takes of the opening'],
-    ['每个镜头都有三个版本。切换 A、B、C，观察第 108 帧里飞船的位置。开场两两对比，C 赢下两场，成为返修的起点。',
-    'Each shot had three versions. Switch between A, B and C to locate the ship at frame 108. Take C won both head-to-head comparisons and went forward for revision.'],
+    ['每个镜头都有三个版本。切换 A、B、C，观察第 108 帧里飞船的位置。开场两两对比，C 赢下两场，进入精修。',
+    'Each shot had three versions. Switch between A, B and C to locate the ship at frame 108. Take C won both head-to-head comparisons and went forward for refinement.'],
     'A  0/2    ·    B  1/2    ·    C  2/2'],
-  [['返修','Revise'],'S1FIX · 105–114 MIN','s1.webp',
+  [['精修','Refine'],'S1FIX · 105–114 MIN','s1.webp',
     ['让观众看见那艘船','Make the ship readable'],
-    ['飞船距离从 8.3 km 缩到 3.4 km，4K 画面里的船长从 125 像素增到 310 像素，闪光也延长到约 8 帧。评审以 9 比 0 选中新版，自动检查仍提示运动与可见性风险。',
-    'The ship came closer, from 8.3 to 3.4 km. Its span grew from 125 to 310 pixels at 4K and its flash lasted about eight frames. Judges chose the revision 9–0, while automated motion and visibility checks still raised flags.'],
+    ['飞船距离从 8.3 km 缩到 3.4 km，4K 画面里的船长从 125 像素增到 310 像素，闪光也延长到约 8 帧。评审以 9 比 0 选中新版。',
+    'The ship came closer, from 8.3 to 3.4 km. Its span grew from 125 to 310 pixels at 4K and its flash lasted about eight frames. Judges chose the revision 9–0.'],
     'S1c → S1fix   /   125 → 310 px   /   3.52 → 8.4 f'],
   [['渲染','Render'],'FARM · 124–138 MIN','s5.webp',
     ['720 帧合成 30 秒','Assemble 720 frames'],
@@ -445,14 +274,13 @@ function translate(){
   document.title=tr('Sounding · 黑洞与吸积盘 — nanolize','Sounding · The making of a black hole — nanolize');
   for(const [el,zh] of strings){
     const text=tr(zh,el.dataset.en);
-    if(text.includes('Rₛ'))el.innerHTML=text.replaceAll('Rₛ','R<sub>s</sub>');
-    else el.textContent=text;
+    el.textContent=text;
   }
   put('#language',tr('EN','中文'));$('#language').setAttribute('aria-label',tr('English','中文'));
   if(!en)$('#light h2').innerHTML='一张吸积盘，<span class="phrase">为什么有两道弧？</span>';
   $$('.pin').forEach(b=>b.setAttribute('aria-label',b.textContent.trim()));
   $$('#filmstrip button').forEach((b,i)=>b.setAttribute('aria-label','S'+(i+1)+' · '+tr(...shots[i][4])));
-  developerSteps();showTest();production();chart();selectShot(shot);orbit();
+  showTest();production();chart();selectShot(shot);
 }
 $('#language').onclick=()=>{
   en=!en;const url=new URL(location.href);
@@ -460,3 +288,28 @@ $('#language').onclick=()=>{
   history.replaceState(null,'',url);translate();
 };
 translate();
+
+// Matched S1 renders. The two close-ups use the exact same crop in both panes.
+(() => {
+  const study = document.getElementById('shift-study');
+  if (!study) return;
+  const buttons = [...study.querySelectorAll('#ss-focus button')];
+  const crops = [[1, 50, 50], [2.7, 21.5, 63.5], [2.7, 78.5, 36.5]];
+  function focus(index) {
+    const [scale, x, y] = crops[index];
+    study.style.setProperty('--mag', scale);
+    study.style.setProperty('--fx', x + '%');
+    study.style.setProperty('--fy', y + '%');
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === index ? 'true' : 'false'));
+  }
+  buttons.forEach((button, i) => {
+    button.addEventListener('click', () => focus(i));
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const j = (i + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[j].focus();
+      focus(j);
+    });
+  });
+})();

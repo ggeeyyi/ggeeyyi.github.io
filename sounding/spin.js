@@ -3,8 +3,8 @@
 (()=>{
   const root=$('#spin');
   const steps=[
-    ['0', '0', '6.00', '黑洞没有自转，盘里的气体依旧在公转。亮侧朝向相机运动，这个明暗差在零自转时就存在。','The hole has no spin, but the gas still orbits. The approaching side of the disk is brighter even at zero spin.'],
-    ['0.6', '060', '3.83', '这一档与《星际穿越》银幕上的黑洞自转参数相同。这里沿用我们的盘面和频移模型。','This matches the spin used for the screen version of Interstellar. We keep our own disk and frequency shifts.'],
+    ['0', '0', '6.00', '成片选的就是这一档：暗影居中，构图均衡。黑洞不转，气体依旧在公转，朝相机运动的一侧更亮。','This is the setting chosen for the film. The shadow sits in the middle and the frame is balanced. The hole does not spin, but the gas still orbits, so its approaching side is brighter.'],
+    ['0.6', '060', '3.83', '黑洞开始自转，盘的内缘从 6 M 收到 3.83 M。暗影略微偏向一侧，内侧亮弧向它靠拢。','The hole starts to spin and the inner disk edge moves in from 6 M to 3.83 M. The shadow shifts slightly to one side and the inner arc closes in on it.'],
     ['0.9', '090', '2.32', '顺着自转方向运行的气体可以更靠近黑洞。开启零自转对比，拖动分界线观察内侧亮弧。','Gas orbiting with the spin can travel closer to the hole. Compare with zero spin and drag the divider across the inner arc.'],
     ['0.998', '0998', '1.24', '接近极限自转时，顺行与逆行光路的差异最明显。在 4K 视图中切换档位，比较暗影两侧的轮廓。','Here the difference between prograde and retrograde light paths is strongest. Switch between 4K views to compare the edges of the shadow.']
   ];
@@ -143,6 +143,11 @@
     updateWipe();
   });
   $('#language').addEventListener('click',()=>{sync();updateWipe()});
+  // Links elsewhere on the page can open a given spin.
+  $$('[data-spin-go]').forEach(b=>b.onclick=()=>{
+    setIndex(+b.dataset.spinGo);updateWipe();
+    root.scrollIntoView({behavior:prefersStill.matches?'auto':'smooth'});
+  });
   // Preload just the small comparison frames, never the 4K downloads.
   const warm=[];
   const prefetch=()=>{
