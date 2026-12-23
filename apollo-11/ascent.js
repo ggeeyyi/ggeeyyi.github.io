@@ -25,8 +25,8 @@ host.innerHTML=`<div class="av-scene">
  <div class="av-modes">${button('close','Follow the rocket','Rocket')+button('wide','Fit the camera and flight path to scale','Wide view')}</div>
  <div class="av-tools">${button('pan','Pan view')+button('out','Zoom out')+button('in','Zoom in')+button('reset','Reset view')}</div>
  </div><div class="av-deck"><div class="av-controls"><div class="av-arrows">${transport}</div>
- <div class="av-range"><div class="av-track"></div><input type="range" min="0" max="1826" step="1" value="902" aria-label="Launch film frame"></div>
- <div class="av-time"></div></div><div class="av-chapters"></div></div>`;
+ <div class="av-range"><div class="av-track" style="--read:0%"></div><input type="range" min="0" max="1826" step="1" value="0" aria-label="Launch film frame"></div>
+ <div class="av-time">00:00<span> / 01:16</span></div></div><div class="av-chapters"></div></div>`;
 const get=k=>host.querySelector('.av-'+k), canvas=get('plot'), ctx=canvas.getContext('2d',{alpha:false});
 const preview=get('inset').querySelector('canvas').getContext('2d'),readouts=get('data').querySelectorAll('b'), slider=host.querySelector('input');
 const pi=Math.PI,tau=2*pi,{cos,sin,hypot,atan2,abs,min,max,round}=Math;
@@ -36,7 +36,9 @@ const pad=n=>String(n).padStart(2,'0'),clock=f=>pad(Math.floor(f/1440))+':'+pad(
 const distance=d=>abs(d)>=1000?(d/1000).toFixed(2)+' km':d.toFixed(1)+' m';
 const sceneT=t=>'T'+(t<0?'\u2212':'+')+abs(t).toFixed(2)+' s';
 const chapters=[[0,'Pad'],[2,'Ignition'],[9,'Liftoff'],[15,'Ascent'],[21,'Separation']];
-let cuts,trajectory,frames=[],frame=902,shot=-1,S,p,eye,F,R,U,w,h,mobile,cx,cy,scale,az,el,zoom,dx,dy,wide=false,pan=false,playing=false,visible=false,last=0,raf=0,dirty=true;
+let cuts,trajectory,frames=[],frame=0,shot=-1,S,p,eye,F,R,U,w,h,mobile,cx,cy,scale,az,el,zoom,dx,dy,wide=false,pan=false,playing=false,visible=false,last=0,raf=0,dirty=true;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let wantsPlay=!reducedMotion.matches, inView=false;
 const images=new Map();
 function filmTile(id){
  if(images.has(id))return images.get(id);
@@ -67,7 +69,10 @@ function sync(){
  get('prev').disabled=shot===0; get('next').disabled=shot===cuts.length-1;
  showFilm();redraw();
 }
-function play(on){
+// Scrolling away suspends playback. Pausing, seeking or finishing cancels it.
+function play(on){wantsPlay=on;setPlaying(on)}
+function setPlaying(on){
+ if(playing===on)return;
  playing=on; last=0;
  const b=get('play');b.title=on?'Pause ascent':'Play ascent';b.setAttribute('aria-label',b.title);b.innerHTML=svg(on?'pause':'play');
  if(on&&frame===1826){frame=0;sync()}redraw();
@@ -126,15 +131,30 @@ canvas.onkeydown=e=>{
  if(op){e.preventDefault();op();redraw()}
 };
 new ResizeObserver(redraw).observe(canvas);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
-let started=false;
-new IntersectionObserver(([e])=>{
+// Warm the first film tile before arrival, without advancing the clock.
+const warmup=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting)){
+  warmup.disconnect();
+  if(!frames.length)load();
+ }
+},{rootMargin:'360px 0px'});
+warmup.observe(host);
+function updatePlayback(){
+ if(!visible||document.hidden||document.querySelector('dialog[open]'))setPlaying(false);
+ else if(inView&&wantsPlay&&frames.length)setPlaying(true);
+}
+new IntersectionObserver(entries=>{
+ const e=entries[entries.length-1];
  visible=e.isIntersecting;
- if(visible&&!started){started=true;load()}
- if(!visible&&playing)play(false);redraw();
-},{rootMargin:'180px'}).observe(host);
+ inView=e.intersectionRatio>=.35;
+ if(visible&&!frames.length)load();
+ updatePlayback();redraw();
+},{threshold:[0,.35]}).observe(host);
+document.addEventListener('visibilitychange',updatePlayback);
+document.querySelectorAll('dialog').forEach(dialog=>new MutationObserver(updatePlayback).observe(dialog,{attributes:true,attributeFilter:['open']}));
+reducedMotion.addEventListener('change',e=>{if(e.matches)play(false)});
 window.addEventListener('apollo:camera',e=>{
- if(!started){started=true;load()}
+ if(!frames.length)load();
  if(frames.length){reset(false);seek(Math.round(e.detail.frame)-1)}
 });
 function load(){
