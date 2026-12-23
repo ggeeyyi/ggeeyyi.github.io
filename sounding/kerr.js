@@ -34,7 +34,10 @@
   // the screen angle v in radians, 0 = above the hole, negative = the prograde (left) side.
   function trace(o) {
     const a = o.a, a2 = a * a, quick = !!o.quick;
-    const r0 = o.r ?? CAMERA_R, inc = (o.inclination ?? CAMERA_INCLINATION) * PI / 180;
+    // The disk's physical size is fixed during the mass study. Integrate in
+    // the current GM/c², then draw in the opening shot's reference units.
+    const mass = o.mass ?? 1, diskOut = DISK_OUT / mass;
+    const r0 = o.r ?? (CAMERA_R / mass), inc = (o.inclination ?? CAMERA_INCLINATION) * PI / 180;
     const mu0 = sin(inc), s2 = 1 - mu0 * mu0, st = sqrt(s2);
     const Sig = r0 * r0 + a2 * mu0 * mu0, Del = r0 * r0 - 2 * r0 + a2, gtt = 1 - 2 * r0 / Sig, sg = sqrt(gtt);
     const sp = min(.999, o.b * sqrt(1 - 2 / r0) / r0), cp = sqrt(1 - sp * sp);
@@ -69,8 +72,8 @@
       for (let i = 0; i < N; i++) err[i] = h * (71 / 57600 * k1[i] - 71 / 16695 * k3[i] + 71 / 1920 * k4[i] - 17253 / 339200 * k5[i] + 22 / 525 * k6[i] - k7[i] / 40);
     }
     const u0 = 1 / r0, tol = quick ? 1e-9 : 1e-10;
-    const rH = horizon(a), uStop = 1 / (rH + min(.04, .5 * (photonOrbit(a) - rH))), uOut = 1 / (DISK_OUT + 3);
-    const rIn = isco(a), gcam = 1 / sg;
+    const rH = horizon(a), uStop = 1 / (rH + min(.04, .5 * (photonOrbit(a) - rH))), uOut = 1 / (diskOut + 3);
+    const rIn = isco(a) / mass, gcam = 1 / sg;
     let y = [u0, -u0 * u0 * sqrt(Sig * Del) * dr / sg, mu0, -st * sqrt(Sig) * dt / sg, 0];
     let k1 = rhs(y, []), yn = [], k7 = [];
     let h = .02 / (abs(y[1]) / u0 + sqrt(abs(A2) + 1));
@@ -111,7 +114,7 @@
             if (y[2] * at(mid)[1] > 0) lo = mid; else hi = mid;
           }
           const [uc, , pc] = at((lo + hi) / 2), rc = 1 / uc;
-          const cross = {r: rc, phi: pc, pos: [rc * cos(pc), rc * sin(pc), 0], lit: rc >= rIn && rc <= DISK_OUT};
+          const cross = {r: rc, phi: pc, pos: [rc * cos(pc), rc * sin(pc), 0], lit: rc >= rIn && rc <= diskOut};
           if (cross.lit) Object.assign(cross, gasShift(a, rc, xi, gcam));
           crossings.push(cross);
           pts.push([cross.pos[0], cross.pos[1], 0, rc]);
@@ -131,7 +134,7 @@
       a, b: o.b, v: o.v, isco: rIn, horizon: horizon(a)};
     if (quick) return result;
     // Hand over the part inside the scene, extended when the lit crossing lies further out.
-    const R = max(VIEW_R, hit ? min(hit.r + 1.2, DISK_OUT + 2.5) : 0);
+    const R = max(VIEW_R / mass, hit ? min(hit.r + 1.2, diskOut + 2.5) : 0);
     const cut = (p, q) => {
       const f = (R - p[3]) / (q[3] - p[3]);
       return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
@@ -148,11 +151,11 @@
   }
 
   // Aim offset that separates capture from escape for this spin and screen angle.
-  function criticalAim(a, v) {
+  function criticalAim(a, v, inclination = CAMERA_INCLINATION) {
     let lo = .05, hi = 14;
     for (let i = 0; i < 46; i++) {
       const mid = (lo + hi) / 2;
-      if (trace({a, b: mid, v, quick: true}).fate === 'capture') lo = mid; else hi = mid;
+      if (trace({a, b: mid, v, inclination, quick: true}).fate === 'capture') lo = mid; else hi = mid;
     }
     return (lo + hi) / 2;
   }

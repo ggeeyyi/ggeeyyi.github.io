@@ -113,7 +113,7 @@
     const u=rand(),arc=rand();
     return [u*u,rand()*TAU,.04+arc*arc*1.95,.13+rand()*.87,rand(),rand()];
   });
-  const horizon=()=>1+Math.sqrt(Math.max(0,1-model.spin**2));
+  const horizon=()=>(model.mass||1)*(1+Math.sqrt(Math.max(0,1-model.spin**2)));
   function backdrop(){
     const c=bg,q=preview?Math.min(1,ratio):ratio;
     layer.width=Math.round(w*q);layer.height=Math.round(h*q);c.setTransform(q,0,0,q,0,0);
@@ -161,8 +161,8 @@
         if(!i)c.moveTo(p[0],p[1]);else c.lineTo(p[0],p[1]);
       }
       const amp=(.08+.45*gain*gain)*(.35+Math.min(1,12*u))*(1-u)**1.3;
-      const approach=Math.sin(-t-span*.5); // The physical camera stays near +X as the diagram turns.
-      const color=tint&&approach>.05?'146,199,255':weight>.58?'255,205,134':'234,141,72';
+      const approach=Math.sin(-t-span*.5)*Math.cos((model.inclination||0)*Math.PI/180); // The physical camera stays near +X as the diagram turns.
+      const color=tint&&model.gain>0&&approach>.05?'146,199,255':weight>.58?'255,205,134':'234,141,72';
       line(c,'rgba('+color+','+amp+')',.36+weight*.88);
     }
     c.restore();

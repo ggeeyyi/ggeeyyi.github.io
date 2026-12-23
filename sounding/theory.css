@@ -159,3 +159,127 @@
   #ss-focus button{font-size:.74rem;padding-inline:7px}
   .stages small{font-size:.68rem}
 }
+/* Camera samples and the matching geodesic share a single tab stop. */
+.experiments{--nav-height:63px;--tabs-height:88px;position:relative}
+.experiments .stages{background:rgba(5,6,7,.97);backdrop-filter:blur(18px);position:sticky;top:var(--nav-height);z-index:9;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.experiments .stages button{position:relative;min-width:0;min-height:var(--tabs-height);grid-template-columns:auto 1fr auto;align-content:center;align-items:center;column-gap:12px;padding:10px 22px 10px 12px}
+.experiments .stages .mono{grid-area:1/1/2/2}
+.experiments .stages b{grid-area:1/2/2/3;font-weight:540;line-height:1.16;font-size:clamp(1.03rem,1.65vw,1.36rem)}
+.experiments .stages small{grid-area:2/2/3/3;margin-top:5px;font:400 .86rem/1.34 var(--sans)}
+.stages img{grid-area:1/3/3/4;width:clamp(70px,6.7vw,100px);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;opacity:.64;transition:opacity .2s}
+.stages button:is(:hover,[aria-selected=true]) img{opacity:1}
+.stages button[aria-selected=true] small{color:#c9cfd6}
+.experiment-body,#ray-workspace{scroll-margin-top:calc(var(--tabs-height) + 12px)}
+#theory .experiment-intro{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.65fr);align-items:center;gap:5%;margin:30px 0 26px}
+#theory .experiment-intro h3{font:540 clamp(1.5rem,2.1vw,2rem)/1.2 var(--serif);letter-spacing:-.034em;text-wrap:balance;margin:0}
+#theory .experiment-intro p{font:400 1.005rem/1.65 var(--sans);color:#bac0c9}
+#theory #spin{padding:0}
+.experiments .spin-panel{padding:clamp(17px,2vw,27px);min-width:0}
+.render-spec,.ray-bridge,.ray-label,.shift-gain{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.render-spec{font:450 .74rem/1.3 var(--mono);letter-spacing:.045em;color:#99a3b0;margin-bottom:22px}
+.render-spec span{color:var(--gray);letter-spacing:.01em}
+.experiments .spin-scale{margin:10px 5px 15px}
+.study-frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 18px}
+.study-frames button{border:1px solid #ffffff26;border-radius:7px;overflow:hidden;background:#000;transition:border-color .18s}
+.study-frames img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;opacity:.76;transition:opacity .15s}
+.study-frames button:hover img,.study-frames button[aria-pressed=true] img{opacity:1}
+.study-frames button[aria-pressed=true]{border-color:var(--green);outline:1px solid var(--green);outline-offset:1px}
+.shift-gain{margin-bottom:16px;flex-wrap:wrap;gap:8px 10px}
+.gain-title{font:480 .92rem var(--sans);color:#d8dbe2}
+#gains button{font:480 .78rem/1.4 var(--mono);padding:5px 9px}
+.experiments .spin-radius{padding:12px 0}
+.experiments #spin-description{min-height:0;font-size:.96rem;line-height:1.6;margin:16px 0 9px}
+.experiments .spin-fine{font-size:.844rem;line-height:1.53}
+.experiments .spin-cmd{justify-content:flex-start;column-gap:26px}
+.experiments #spin-full{margin-left:auto}
+#spin-wait{z-index:3}
+#spin-caption{text-align:center}
+.ray-bridge{padding:18px 0 28px;border-bottom:1px solid var(--line);margin-bottom:34px;flex-wrap:wrap}
+.ray-bridge .mono{font:420 .82rem/1.55 var(--mono);color:var(--gray);white-space:pre-wrap}
+.ray-bridge .under,.ray-label .under{color:var(--green);text-decoration:none;line-height:1.4}
+.ray-bridge .under:hover,.ray-label .under:hover{text-decoration:underline}
+.experiments .theory{grid-template-areas:"math scene";grid-template-rows:auto;align-items:start}
+.experiments .ray-label{margin:3px 0 23px;flex-wrap:wrap}
+.ray-label .eyebrow{margin:0}
+.experiment-body .spin-science{margin-top:37px}
+.experiments #spin-wipe{cursor:ew-resize}
+@media(min-width:941px) and (max-width:1120px){
+  .experiments .spin-lab{grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr)}
+  .experiments .spin-panel{padding:16px 19px}
+  .experiments .render-spec{margin-bottom:14px}
+  .experiments .spin-radius{padding-block:8px}
+  .experiments .spin-fine{font-size:.81rem}
+  .experiments .spin-cmd{gap:12px;padding:12px 15px}
+}
+@media(max-width:1000px){
+  .experiments .stages button{column-gap:8px;padding-inline:8px 15px}
+  .experiments .stages small{font-size:.775rem}
+}
+@media(min-width:721px) and (max-width:940px){
+  .experiments .spin-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 38px;padding:25px}
+  .render-spec{grid-area:1/1;margin:0}
+  .experiments .spin-head{grid-area:2/1}
+  .experiments .spin-scale{grid-area:3/1;margin-block:0}
+  .study-frames{grid-area:4/1;margin:0}
+  .shift-gain{grid-area:5/1;margin:4px 0 0}
+  .experiments .spin-radius{grid-area:1/2/3/3;align-self:start}
+  .experiments #spin-description{grid-area:3/2;margin:0}
+  .experiments .spin-fine{grid-area:4/2/6/3}
+}
+@media(max-width:850px){.stages img{display:none}}
+@media(max-width:790px){
+  .experiments{--nav-height:56px;--tabs-height:76px}
+  .experiments .theory{grid-template-areas:"scene" "math"}
+  #theory .experiment-intro{display:block;margin:23px 0}
+  #theory .experiment-intro p{margin-top:10px;font-size:.98rem}
+  .experiments .ray-panel{margin-top:0}
+  .experiments .ray-label{margin:5px 0 20px}
+  .ray-bridge{padding:12px 0 20px;margin-bottom:23px}
+}
+@media(max-width:720px){
+  .experiments .spin-panel{padding:18px 20px}
+  .experiments .stages small{display:none}
+  .experiments .stages button{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:4px;padding-inline:2px}
+  .experiments .stages .mono,.experiments .stages b{grid-area:auto;text-align:center}
+  .experiments .stages b{font-size:clamp(.91rem,3.7vw,1.1rem)}
+  .experiments .stages .mono{font-size:.69rem}
+  .experiments .spin-cmd{column-gap:14px}
+  .experiments .spin-scale{margin-block:6px 12px}
+  .render-spec{margin-bottom:12px}
+  .study-frames{gap:9px;margin-bottom:16px}
+  .ray-bridge .mono{font-size:.72rem;letter-spacing:0;white-space:normal}
+  .ray-bridge .under,.ray-label .under{font-size:.86rem}
+  .experiments #spin-description{margin:13px 0 7px;font-size:.93rem}
+}
+@media(max-width:480px){
+  .experiments .stages b{font-size:clamp(.81rem,3.55vw,.99rem);letter-spacing:-.025em}
+  .experiments .stages{grid-template-columns:1fr .78fr 1.28fr}
+  .experiments .spin-cmd{justify-content:space-between;column-gap:6px}
+  .experiments .spin-cmd button{font-size:clamp(.74rem,3.2vw,.85rem)}
+  .experiments #spin-full{margin-left:0}
+  #theory .experiment-intro h3{font-size:1.44rem}
+  .experiments .spin-panel{padding-inline:16px}
+  .study-frames{gap:6px}
+  .ray-bridge{row-gap:6px}
+  .ray-bridge .mono{font-size:.69rem}
+  .experiments .spin-stamp{font-size:.7rem}
+}
+@media(max-width:360px){
+  .experiments .spin-cmd{padding-inline:7px}
+  .experiments .spin-cmd button{font-size:.69rem}
+  .experiments .spin-radius{font-size:.81rem}
+  .experiments .spin-radius span{font-size:.8rem}
+  .experiments .spin-panel{padding-inline:14px}
+  #spin-zoom-steps button{padding:7px 9px}
+}
+
+#ray-samples{position:absolute;inset:0;pointer-events:none}
+.sample-ray{appearance:none;position:absolute;display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink);pointer-events:auto;transform:translate(-9px,-50%);padding:6px 9px 6px 22px;font:500 .78rem/1.35 var(--mono);background:#040509db;border:1px solid #fff5;border-radius:99px;box-shadow:0 2px 14px #0005}
+.sample-ray::before{content:"";width:8px;height:8px;position:absolute;left:5px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.sample-ray.approaching{--ink:#bbecff;transform:translate(calc(-100% + 9px),-50%);padding:6px 22px 6px 9px}
+.sample-ray.approaching::before{left:auto;right:5px}
+.sample-ray.receding{--ink:#ffcb99}
+.sample-ray:hover{color:#fff;border-color:var(--ink)}
+@media(max-width:540px){.sample-ray,.sample-ray.approaching{font-size:.66rem}}
+#theory .experiment-intro{padding-top:6px}
+.experiments .spin-radius span+span{font-size:.8rem}

@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const strings=$$('[data-en]').map(el=>[el,el.textContent]);
-let en=new URLSearchParams(location.search).get('lang')==='en';
+const strings=$$('[data-zh]').map(el=>[el,el.textContent]);
+let en=!/^zh(?:-|$)/i.test(new URLSearchParams(location.search).get('lang')||'');
 const tr=(cn,eng)=>en?eng:cn;
 const put=(id,value)=>$(id).textContent=value;
 const press=(buttons,current)=>$$(buttons).forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
@@ -200,8 +200,8 @@ $$('dialog').forEach(d=>{
 function translate(){
   document.documentElement.lang=en?'en':'zh-CN';
   document.title=tr('Sounding · 黑洞与吸积盘 — nanolize','Sounding · The making of a black hole — nanolize');
-  for(const [el,zh] of strings){
-    const text=tr(zh,el.dataset.en);
+  for(const [el,english] of strings){
+    const text=tr(el.dataset.zh,english);
     el.textContent=text;
   }
   put('#language',tr('EN','中文'));$('#language').setAttribute('aria-label',tr('English','中文'));
@@ -212,7 +212,7 @@ function translate(){
 }
 $('#language').onclick=()=>{
   en=!en;const url=new URL(location.href);
-  if(en)url.searchParams.set('lang','en');else url.searchParams.delete('lang');
+  if(en)url.searchParams.delete('lang');else url.searchParams.set('lang','zh');
   history.replaceState(null,'',url);translate();
 };
 translate();

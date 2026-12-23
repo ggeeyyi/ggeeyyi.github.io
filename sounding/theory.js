@@ -3,6 +3,9 @@
 // the 3D drawing is ray-scene.js, which only receives the solved path.
 (()=>{
   const RAD=Math.PI/180, SPAN=10**5.6-1;
+  // Opposite-side sightlines from the S1 camera. For each tilt, solve for
+  // an emitting radius of 8 M. x and y are pre-composite sensor percentages.
+  const ringSamples=[[{"b":7.7454375616956685,"g":1.2088698286262298,"x":36.8740280219,"y":52.5220864481,"side":-1},{"b":8.671289831211745,"g":0.5970976354813247,"x":64.3423791744,"y":40.6760577794,"side":1}],[{"b":8.988019431769144,"g":1.2446249641036025,"x":34.6655475484,"y":52.7314967382,"side":-1},{"b":9.398177920527601,"g":0.5989086282890351,"x":65.5395532311,"y":39.7702959132,"side":1}],[{"b":9.14794152308032,"g":1.0860112034616767,"x":34.3799644041,"y":52.7585760128,"side":-1},{"b":9.361794447171551,"g":0.6496439205220784,"x":65.4794788453,"y":39.8157471886,"side":1}],[{"b":9.173578437191251,"g":0.8746921479788415,"x":34.3341525554,"y":52.7629199373,"side":-1},{"b":9.221831345328146,"g":0.7637580113705238,"x":65.2485314759,"y":39.9904781053,"side":1}]];
   const stages=['bend','spin','shift'];
   const offset=x=>Math.round(Math.log10(x/2e-5+1)/.0056);     // slider units for b − b_c = x
   const presets={
@@ -14,12 +17,12 @@
   const state={stage:'bend',s:255,v:-52,a:.9,d:1};
   const aim=$('#aim'),side=$('#side'),spin=$('#ray-spin'),doppler=$('#doppler');
   const cache=new Map();
-  function critical(a,v){
+  function critical(a,v,inc){
     if(a===0)return 3*Math.sqrt(3);
-    const key=a+'|'+v;
+    const key=a+'|'+v+'|'+inc;
     if(!cache.has(key)){
       if(cache.size>400)cache.clear();
-      cache.set(key,Kerr.criticalAim(a,v*RAD));
+      cache.set(key,Kerr.criticalAim(a,v*RAD,inc));
     }
     return cache.get(key);
   }
@@ -33,11 +36,12 @@
   }
   function render(){
     const {stage,s}=state, d=stage==='shift'?state.d:1;
-    const a=stage==='bend'?0:state.a, v=state.v===0&&a===0?.01:state.v;
-    const bc=critical(a,v);
+    const a=stage==='bend'?0:state.a, v=(state.v===0 && a===0) ? .01 : state.v;
+    const {mass,inclination}=frame;
+    const bc=critical(a,v,inclination);
     const inward=Math.min(1.1e-5,(bc-.3)/SPAN);
-    const b=bc+(s<0?-inward:2e-5)*(10**(Math.abs(s)*.0056)-1);
-    const ray=Kerr.trace({a,b,v:v*RAD,atLimit:s===0});
+    const b=state.ring!=null&&stage==='shift'&&a===.6?ringSamples[frame.angleIndex][state.ring].b:bc+(s<0?-inward:2e-5)*(10**(Math.abs(s)*.0056)-1);
+    const ray=Kerr.trace({a,b,mass,inclination,v:v*RAD,atLimit:s===0});
     const fate=s===0?'critical':ray.fate, hit=ray.hit;
     const shifted=hit?1+(hit.g-1)*d:null;
 
@@ -60,6 +64,8 @@
     put('#doppler-out',num(d,2));
     $('#knob-spin').hidden=stage==='bend';
     $('#knob-doppler').hidden=stage!=='shift';
+    $('#use-frame').hidden=Math.abs(a-frame.a)<1e-5 && Math.abs(d-frame.d)<1e-5;
+    $('#ray-workspace').dataset.stage=stage;
 
     const turns=num(ray.turns,2)+tr(' 圈',' turns');
     const where=hit?tr(' · 穿盘半径 ',' · disk crossing at ')+num(hit.r,2)+' M':'';
@@ -91,40 +97,52 @@
     $$('#ray-presets button').forEach((button,i)=>{
       const [label,p]=list[i];
       button.textContent=tr(...label);
-      button.setAttribute('aria-pressed',p.s===s&&(p.v===undefined||p.v===state.v));
+      button.setAttribute('aria-pressed',stage==='shift'&&state.ring!=null?i===state.ring:p.s===s&&(p.v===undefined||p.v===state.v));
     });
-    window.rayScene?.update({points:ray.points,spin:a,isco:ray.isco,mode:stage,
-      hit:hit?hit.pos:null,fate,en,g:shifted,mixed:d!==1});
+    const toReference=p=>p.map(x=>x*mass);
+    window.rayScene?.update({points:mass===1?ray.points:ray.points.map(toReference),spin:a,isco:ray.isco*mass,
+      mass,inclination,gain:d,mode:stage,
+      hit:hit?toReference(hit.pos):null,fate,en,g:shifted,mixed:d!==1});
   }
   function apply(p){
     Object.assign(state,p);
     aim.value=state.s;side.value=state.v;
     render();
   }
-  function setStage(name,focus){
-    state.stage=name;
-    stages.forEach(key=>{
-      const tab=$('#tab-'+key),on=key===name;
-      tab.setAttribute('aria-selected',on);tab.tabIndex=on?0:-1;
-      $('#panel-'+key).hidden=!on;
-      if(on&&focus)tab.focus();
-    });
-    apply(presets[name][first[name]][1]);
+  // Discrete film samples initialize the continuous single-ray controls.
+  let frame;
+  const saved={};
+  function follow(next){
+    const stage=next.stage, changed=!frame||stage!==frame.stage;
+    if(changed&&frame)saved[frame.stage]={s:state.s,v:state.v,ring:state.ring};
+    frame=next;
+    if(changed){
+      state.stage=stage;
+      const initial=presets[stage][first[stage]][1];
+      Object.assign(state,saved[stage]||{v:-52,...initial,ring:stage==='shift'?0:null});
+      stages.forEach(key=>$('#math-'+key).hidden=key!==stage);
+    }
+    state.a=next.a;state.d=next.d;
+    spin.value=state.a;doppler.value=state.d;
+    if(stage==='shift'&&state.ring!=null)pickRing(state.ring);else apply({});
   }
-  stages.forEach((key,i)=>{
-    const tab=$('#tab-'+key);
-    tab.onclick=()=>setStage(key);
-    tab.onkeydown=e=>{
-      const move={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
-      if(!move)return;
-      e.preventDefault();setStage(stages[(i+move+3)%3],true);
-    };
-  });
-  aim.oninput=()=>{state.s=+aim.value;render()};
-  side.oninput=()=>{state.v=+side.value;render()};
-  spin.oninput=()=>{state.a=+spin.value;render()};
+  function pickRing(i,fromImage=false){
+    if(fromImage){state.d=frame.d;doppler.value=frame.d}
+    const sample=ringSamples[frame.angleIndex][i],v=sample.side*80;
+    state.a=.6;spin.value=state.a;
+    const bc=critical(.6,v,frame.inclination);
+    apply({v,s:offset(sample.b-bc),ring:i});
+  }
+  window.rayStudy={follow,pickRing,ringSamples};
+  $('#use-frame').onclick=()=>follow(frame);
+  aim.oninput=()=>{state.ring=null;state.s=+aim.value;render()};
+  side.oninput=()=>{state.ring=null;state.v=+side.value;render()};
+  spin.oninput=()=>{state.ring=null;state.a=+spin.value;render()};
   doppler.oninput=()=>{state.d=+doppler.value;render()};
-  $$('#ray-presets button').forEach((button,i)=>button.onclick=()=>apply(presets[state.stage][i][1]));
+  $$('#ray-presets button').forEach((button,i)=>button.onclick=()=>{
+    if(state.stage==='shift'&&i<2&&state.a===.6)pickRing(i);
+    else apply({...presets[state.stage][i][1],ring:null});
+  });
   $('#language').addEventListener('click',render);
-  setStage('bend');
+
 })();
