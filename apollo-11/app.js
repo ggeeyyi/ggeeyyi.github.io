@@ -34,28 +34,13 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target))showNav(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')showNav(false)});
 const links=all('#nav a').map(a=>[a,$(a.hash)]);
 function position(){
- let here=links.filter(([,el])=>el.getBoundingClientRect().top<120).pop();
+ let here=links.filter(([,el])=>el.getBoundingClientRect().top<Math.min(225,innerHeight*.38)).pop();
  for(const [a] of links)if(a===here?.[0])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
  $('#top').classList.toggle('scrolled',scrollY>250);
 }
-addEventListener('scroll',position,{passive:true});position();
-const hero=[
- ['pad','Pad 39A',0,60,'Saturn V on the launch pad across the water'],
- ['lift','Liftoff',37,919,'Saturn V rising between two clouds of exhaust'],
- ['staging','Separation',66.58,1634,'The first stage falling away'],
- ['eagle','Lunar orbit',128.79,3127,'Eagle above the lunar surface'],
- ['land','Tranquility Base',213.67,5223,'The lunar module at rest under a black sky']
-];
-const reel=$('#hero-shots'),heroImage=$('#hero-still');
-function chooseHero(i){
- const [key,title,t,frame,alt]=hero[i];
- mark('#hero-shots button',i);heroImage.alt=alt;heroImage.src=path('key',key);
- $('.stage').dataset.scene=key;$('#hero-play').dataset.time=t;
- set('#hero-play span',time(t));set('#hero-play b',title);
- $('#hero-play').setAttribute('aria-label','Watch '+title+' in the film');
-}
-reel.innerHTML=hero.map(([img,name,t],i)=>'<button aria-label="Show '+name+'"><img src="'+path('thumb',img)+'" width="96" height="54" alt=""><span><small>'+time(t)+'</small>'+name+'</span></button>').join('');
-[...reel.children].forEach((b,i)=>b.onclick=()=>chooseHero(i));chooseHero(3);
+let scrollTick=0;
+addEventListener('scroll',()=>{if(!scrollTick)scrollTick=requestAnimationFrame(()=>{scrollTick=0;position()})},{passive:true});
+position();
 const theater=$('#theater'),movie=$('#theater video'),zoom=$('#zoom');
 const playAt=t=>{
  t=Number(t)||0;
@@ -64,9 +49,13 @@ const playAt=t=>{
  movie.currentTime=t;
  movie.play().catch(()=>{});
 };
-const movieChapters=[['Launch',0],['Staging',58.54],['Docking',76.125],['Eagle',114.17],['Guidance',137.58],['Houston',146.375],['Landing',190.25]];
+const movieChapters=[['Launch',0],['Staging',58.54],['Docking',76.125],['Eagle',114.17],['Guidance',137.58],['Houston',146.375],['Window',166.125],['Landing',190.25],['Contact',200.5]];
 $('#seeks').innerHTML=movieChapters.map(([name,t])=>'<button data-time="'+t+'">'+name+'</button>').join('');
-movie.ontimeupdate=()=>mark('#seeks button',movieChapters.filter(([,t])=>t<=movie.currentTime+.001).length-1);
+let playingChapter=-1;
+movie.ontimeupdate=()=>{
+ const i=movieChapters.filter(([,t])=>t<=movie.currentTime+.001).length-1;
+ if(playingChapter!==i){playingChapter=i;mark('#seeks button',i);if(i>=0&&theater.open)slideIntoView($('#seeks').children[i])}
+};
 window.addEventListener('apollo:play',e=>playAt(e.detail.time));
 document.addEventListener('click',e=>{const trigger=e.target.closest('[data-time]');if(trigger)playAt(trigger.dataset.time)});
 all('dialog').forEach(d=>{
@@ -76,7 +65,45 @@ all('dialog').forEach(d=>{
  });
 });
 theater.addEventListener('close',()=>movie.pause());
-const viewer=$('.zoomspace'),viewImg=$('#zoom-img');
+const viewer=$('.zoomspace'),viewImg=$('#zoom-img'),finder=$('#locate');
+const centers={
+ 3988:[.51,.25],4005:[.7065,.4801],4022:[.68,.48],
+ 4337:[.662,.248],4338:[.57,.15],4347:[.756,.351],4813:[.37,.54],
+ 4883:[.385,.715],4885:[.737,.48],4919:[.6,.66],4975:[.646,.662],
+ 4983:[.594,.723],4991:[.583,.706],2759:[.5,.5],2804:[.5,.49],
+ 3654:[.525,.535],3658:[.525,.535]
+};
+const details={
+ 3988:['Two sets of numerals','The red 30 sits above the green 30. The two panes line up as the eye moves.'],
+ 4005:['West Crater','Look halfway between 30 and 40. The fine line crosses a rock on the near rim.'],
+ 4022:['The view moves on','The rock has cleared the etched mark as the lunar surface moves through the field of view.'],
+ 4337:['Before the warning','The DES QTY tile is dark. Both propellant displays on the right still read 06.'],
+ 4338:['A separate switch','The level sensor lights DES QTY while the lower green counter still reads 06.'],
+ 4347:['Two readings','The lower FUEL display now reads 05. The upper OXIDIZER display remains at 06.'],
+ 4813:['Contact light','A probe under the lander has reached the ground. The feet are still above it.'],
+ 4883:['The near pad','The gold rim meets the ground. Look for the probe folding back across the soil.'],
+ 4885:['The second pad','The far pad takes weight two frames after the nearer one.'],
+ 4919:['Engine cutoff','Thin streaks continue across the rock as the last grains travel outward.'],
+ 4975:['Across the dark gap','Follow the bright flake traveling down and left between the two halves of the rock.'],
+ 4983:['A second bounce','The flake reaches the soil. Its next hop will be shorter.'],
+ 4991:['At rest','The flake has settled in the shadow between the two halves.'],
+ 2759:['The joint opens','The metal collar stops conducting vibration from one spacecraft to the other.'],
+ 2804:['Two separate cabins','The camera sees both ships, but we hear the scene from Columbia.'],
+ 3654:['The switch seats','The key reaches the end of its 4.2 mm travel. The filament is still warming.'],
+ 3658:['Four frames later','The AIR GND lamp has reached full brightness.']
+};
+const zoomCaption=document.createElement('div');zoomCaption.className='inspect-caption';zoomCaption.hidden=true;zoom.append(zoomCaption);
+let center=null,request=0;
+function centerOn([x,y]){
+ const box=viewer.getBoundingClientRect();
+ sizeImage(true,true);
+ viewer.scrollTo({left:viewImg.naturalWidth*x-box.width/2,top:viewImg.naturalHeight*y-box.height/2,behavior:'instant'});
+}
+finder.onclick=()=>{if(center)centerOn(center)};
+window.addEventListener('apollo:inspect',e=>{
+ const {src,label}=e.detail;
+ if(/^assets\/detail\/[0-9]{4}\.webp$/.test(src))inspect(src,label);
+});
 let native=false, drag=null, frameView=false;
 function sizeImage(on,reuse){
  const x=viewer.scrollLeft,y=viewer.scrollTop;
@@ -84,7 +111,14 @@ function sizeImage(on,reuse){
  if(on)viewer.scrollTo(reuse?x:(viewer.scrollWidth-viewer.clientWidth)/2,reuse?y:(viewer.scrollHeight-viewer.clientHeight)/2);
 }
 function inspect(img,label,viewFrames=false,keep=false){
- const reuse=keep&&native;
+ const reuse=keep&&native, current=++request;
+ center=centers[Number(img.split('/').pop().split('.')[0])]||null;
+ finder.hidden=!center;finder.disabled=true;
+ const caption=details[Number(img.split('/').pop().split('.')[0])];
+ zoomCaption.hidden=!caption;
+ if(caption)zoomCaption.innerHTML='<strong>'+caption[0]+'</strong> '+caption[1];
+ zoom.classList.toggle('has-caption',Boolean(caption));
+ viewImg.style.visibility='hidden';
  frameView=viewFrames;$('#zoom-reel').hidden=!viewFrames;
  if(!zoom.open)zoom.showModal();
  set('#zoom-label',label);viewImg.alt=label;
@@ -92,10 +126,19 @@ function inspect(img,label,viewFrames=false,keep=false){
  viewImg.src=img;$('#save').href=img;
  $('#save').download='Apollo-11-'+img.split('/').at(-1);
  if(!reuse)sizeImage(false);
- viewImg.decode().then(()=>{if(reuse){sizeImage(true,true);viewer.scrollTo(x,y)}}).catch(()=>{});
+ viewImg.decode().then(()=>{
+   if(current!==request)return;
+   viewImg.style.visibility='visible';finder.disabled=false;
+   if(reuse){sizeImage(true,true);viewer.scrollTo(x,y)}
+ }).catch(()=>{if(current===request)viewImg.style.visibility='visible'});
 }
 $('#actual').onclick=()=>sizeImage(!native);
-viewer.ondblclick=()=>sizeImage(!native);
+viewer.ondblclick=e=>{
+ if(native){sizeImage(false);return}
+ const box=viewImg.getBoundingClientRect(),factor=Math.min(box.width/viewImg.naturalWidth,box.height/viewImg.naturalHeight);
+ if(!factor)return;
+ centerOn([.5+(e.clientX-box.left-box.width*.5)/(viewImg.naturalWidth*factor),.5+(e.clientY-box.top-box.height*.5)/(viewImg.naturalHeight*factor)]);
+};
 viewImg.ondragstart=e=>e.preventDefault();
 viewer.onpointerdown=e=>{
  if(!native||e.pointerType==='touch')return;
@@ -147,6 +190,25 @@ function selectScene(i){
  set('#archive-count',pad(si+1)+' / '+pad(scenes.length));
  set('#archive-play span',time(sec(s.frame))+' · Play scene');
  $('#archive-play').dataset.time=sec(s.frame);set('#archive-frame','F'+String(s.frame).padStart(4,'0'));
+ const study=$('#detail-study');
+ const visit={
+   dock:['Listen as the collar releases','#sound-study',0],
+   orbit:['Trace the three probes','#sound-study',1],
+   dsky:['Look through the commander’s window','#sight-study'],
+   houston:['Press the AIR GND key','#sound-study',2],
+   foot:['Follow the first footpad','#landing-study',4883]
+ }[s.img];
+ study.hidden=!visit;
+ if(visit){
+   study.innerHTML=visit[0]+icon('down');
+   study.onclick=()=>{
+     const dest=$(visit[1]);
+     if(visit[1]==='#sound-study')dest.querySelectorAll('.snd-tabs button')[visit[2]].click();
+     if(visit[1]==='#landing-study')window.dispatchEvent(new CustomEvent('apollo:landing',{detail:{frame:visit[2]}}));
+     dest.scrollIntoView({block:innerHeight>dest.offsetHeight+130?'center':'start'});
+     dest.querySelector('button[aria-pressed=true],button[aria-selected=true],.sx-play')?.focus({preventScroll:true});
+   };
+ }
  const extra=$('#archive-more');
  const flight=s.frame<=1827;
  const keypad=s.img==='dsky';

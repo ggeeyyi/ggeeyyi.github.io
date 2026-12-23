@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Apollo 11 · The Eagle Has Landed — nanolize</title>
-<meta name="description" content="A 3-minute, 52-second film of Apollo 11. Compare the scenes with NASA records, follow the Saturn V in 3D and read Eagle’s guidance computer.">
+<meta name="description" content="A 3-minute, 52-second film of Apollo 11. Compare the scenes with NASA records, follow the Saturn V in 3D and read Eagle’s guidance computer, then hear the separate sounds of touchdown.">
 <meta property="og:title" content="Apollo 11 · The Eagle Has Landed">
 <meta property="og:description" content="From Pad 39A to Tranquility Base. An interactive companion to the film.">
 <link rel="canonical" href="https://ggeeyyi.github.io/apollo-11/">
@@ -13,14 +13,24 @@
 <meta property="og:image" content="https://ggeeyyi.github.io/apollo-11/assets/key/eagle.webp">
 <link rel="icon" href="assets/mark.png">
 <link rel="preload" as="image" href="assets/key/eagle.webp">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <link rel="stylesheet" href="ascent.css">
 <link rel="stylesheet" href="dsky.css">
+<link rel="stylesheet" href="hero.css">
+<link rel="stylesheet" href="sight.css">
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="sound.css">
 <script defer src="archive.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=2"></script>
 <script defer src="assets/ascent/poses.js"></script>
 <script defer src="ascent.js"></script>
 <script defer src="dsky.js"></script>
+<script defer src="hero.js"></script>
+<script defer src="study.js"></script>
+<script defer src="sight.js"></script>
+<script defer src="landing.js"></script>
+<script defer src="peaks.js"></script>
+<script defer src="sound.js"></script>
 </head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -35,7 +45,7 @@
 <header id="top"><div class="wrap bar">
  <a class="brand" href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener"><img src="assets/mark.png" width="25" height="25" alt="">nanolize</a>
  <nav id="nav" aria-label="Chapters">
- <a href="#film">Film</a><a href="#archive">Archive</a><a href="#ascent">Ascent</a><a href="#cockpit">Cockpit</a><a href="#frames">Frames</a>
+ <a href="#film">Film</a><a href="#archive">Archive</a><a href="#ascent">Ascent</a><a href="#cockpit">Cockpit</a><a href="#window">Window</a><a href="#landing">Landing</a><a href="#sound">Sound</a><a href="#frames">Frames</a>
  </nav>
  <button class="watch pill" data-time="0"><svg><use href="#i-play"/></svg> Watch film</button>
  <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
@@ -76,7 +86,7 @@
     <figcaption><a id="archive-source" class="text-action" target="_blank" rel="noopener"><span></span><svg><use href="#i-go"/></svg></a><span class="mono muted" id="source-type"></span></figcaption>
    </figure>
  </div>
- <div class="reading"><div class="detail-list" id="details" role="group" aria-label="Choose an archival detail"></div><div class="reading-text" aria-live="polite"><h4 id="detail-title"></h4><p id="detail-copy"></p></div></div>
+ <div class="reading"><div class="detail-list" id="details" role="group" aria-label="Choose an archival detail"></div><div class="reading-text" aria-live="polite"><h4 id="detail-title"></h4><p id="detail-copy"></p><button class="text-action" id="detail-study" hidden></button></div></div>
 </section>
 <section id="ascent" class="wrap chapter">
  <div class="intro"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Launch in 3D</div>
@@ -102,8 +112,26 @@
  <p>When the yellow PROG light comes on, the astronauts need an error code. Follow the five keystrokes shown on Eagle’s display and keyboard, or DSKY.</p></div>
  <div id="dsky"></div>
 </section>
+<section id="window" class="wrap chapter" aria-labelledby="sight-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Landing point designator</div>
+ <h2 id="sight-heading">Through Armstrong’s window</h2>
+ <p>Two scales are etched into the commander’s window. Move the viewpoint until they line up.</p></div>
+ <div id="sight-study"></div>
+</section>
+<section id="landing" class="wrap chapter" aria-labelledby="landing-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 05 &nbsp; / &nbsp; Touchdown</div>
+ <h2 id="landing-heading">The final seconds</h2>
+ <p>Follow a warning light, two footpads and a single chip of lunar rock through the last moments of descent.</p></div>
+ <div id="landing-study"></div>
+</section>
+<section id="sound" class="wrap chapter" aria-labelledby="sound-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 06 &nbsp; / &nbsp; Sound design</div>
+ <h2 id="sound-heading">Sound in space</h2>
+ <p>The camera can go outside. Listen from inside the spacecraft, then follow a switch all the way back to Houston.</p></div>
+ <div id="sound-study"></div>
+</section>
 <section id="frames" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Frame studies</div>
+ <div class="intro"><div class="eyebrow"><i></i> 07 &nbsp; / &nbsp; Frame studies</div>
  <h2>From wireframe to light</h2>
  <p>Drag across each shot to uncover the 3D geometry behind it. The linework and the final frame share the same camera and instant.</p></div>
  <div class="frame-bar"><h3 id="frame-title"></h3><div class="cycle"><span class="mono" id="frame-count"></span><button id="frame-prev" class="circle prev" aria-label="Previous wireframe"><svg><use href="#i-next"/></svg></button><button id="frame-next" class="circle" aria-label="Next wireframe"><svg><use href="#i-next"/></svg></button></div></div>
@@ -124,7 +152,7 @@
 </section>
 <section class="wrap endnotes" aria-label="Viewing and archive notes">
  <details><summary>Film &amp; archive notes <b>+</b></summary>
- <div class="notes-grid"><p><strong>The film</strong> <em>Apollo 11 · The Eagle Has Landed</em> is a reconstruction. The 4K master contains 5,578 frames at 24 fps. This web edition preserves the cut with effects and ambience, without the score. Times refer to the film unless marked otherwise.</p>
+ <div class="notes-grid"><p><strong>The film</strong> <em>Apollo 11 · The Eagle Has Landed</em> is a reconstruction. The 4K master contains 5,578 frames at 24 fps. This web edition preserves the cut with effects and ambience, without the score. Times refer to the film unless marked otherwise. The instruments and timing reflect the reconstruction. The isolated sound effects are synthesized and level-adjusted for listening.</p>
  <p><strong>Historical material</strong> The images and films in the archive come from the production reference collection. The pairings highlight shared details and viewpoints. Open each source credit to see its original record. Later missions and post-landing views are identified where used for comparison.</p>
  <p><strong>Frame studies</strong> The wireframes use visible edges of the original meshes at 1920 × 1080. They omit light, gas volumes, titles and selected clear covers. The full-color stills open at 3840 × 2160.</p></div>
  </details>
@@ -132,6 +160,6 @@
 </main>
 <footer class="wrap"><a class="brand" href="#film"><img width="23" height="23" src="assets/mark.png" alt="">nanolize</a><div><a href="https://www.nasa.gov/mission/apollo-11/" target="_blank" rel="noopener">NASA mission overview ↗</a><a href="https://apollojournals.org/alsj/a11/a11.landing.html" target="_blank" rel="noopener">Flight transcript ↗</a><a href="#film">Back to top ↑</a></div></footer>
 <dialog id="theater" aria-label="Play Apollo 11"><div class="modalbar"><span>Apollo 11 <i>/</i> The Eagle Has Landed</span><button class="circle close" aria-label="Close film"><svg><use href="#i-close"/></svg></button></div><video controls preload="none" playsinline src="assets/film.mp4" poster="assets/key/lift.webp"></video><div class="theater-links" id="seeks"></div></dialog>
-<dialog id="zoom" aria-label="Image viewer"><div class="modalbar"><span id="zoom-label"></span><button class="pill" id="actual">1:1</button><a class="pill" id="save" download>Save</a><button class="circle close" aria-label="Close image"><svg><use href="#i-close"/></svg></button></div><div class="zoomspace"><img id="zoom-img" alt=""></div><div id="zoom-reel"></div></dialog>
+<dialog id="zoom" aria-label="Image viewer"><div class="modalbar"><span id="zoom-label"></span><button class="pill" id="locate" hidden>Find detail</button><button class="pill" id="actual">1:1</button><a class="pill" id="save" download>Save</a><button class="circle close" aria-label="Close image"><svg><use href="#i-close"/></svg></button></div><div class="zoomspace"><img id="zoom-img" alt=""></div><div id="zoom-reel"></div></dialog>
 </body>
 </html>

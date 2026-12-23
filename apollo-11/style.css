@@ -160,3 +160,46 @@ h1{font-size:clamp(4.8rem,14vw,6.8rem);margin-top:12px}.subtitle{font-size:clamp
  #dsky .dk-ctl{gap:6px}
  #archive-more{font-size:.78rem;gap:4px}
 }
+
+/* Chapter navigation and the inspection lens */
+#nav{gap:clamp(17px,1.85vw,28px)}
+#nav a{white-space:nowrap}
+#nav.open{max-height:calc(100dvh - var(--head));overflow-y:auto}
+#zoom .modalbar .pill{flex-shrink:0}
+#zoom .modalbar span{min-width:0}
+#zoom-img{font-size:0}
+#zoom .modalbar button:disabled{opacity:.6}
+#sight-study,#landing-study,#sound-study{scroll-margin-top:24px}
+#seeks{justify-content:safe center}
+#seeks button{white-space:nowrap;flex-shrink:0}
+@media(min-width:921px) and (max-width:1090px){
+ .bar{gap:21px}#nav{gap:15px}#nav a{font-size:.86rem}
+}
+@media(min-width:761px) and (max-width:920px){
+ #menu{display:flex;width:32px;height:38px;justify-content:center;align-items:center;flex-direction:column;gap:6px}
+ #menu i{width:19px;background:var(--text);height:1.5px}
+ #menu[aria-expanded=true] i:first-child{transform:translateY(3.75px) rotate(45deg)}
+ #menu[aria-expanded=true] i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
+ .watch{margin-left:auto}.bar nav{display:none;position:absolute;top:100%;inset-inline:0;border-bottom:1px solid var(--line);background:#07080afa;padding:11px 4%}
+ .bar nav.open{display:grid;grid-template-columns:1fr 1fr;gap:0 30px!important}.bar nav a{padding:11px;font-size:1rem}
+}
+@media(max-width:519px){
+ #zoom .modalbar .pill{font-size:12px;padding:0 9px}
+ #zoom .modalbar{padding:0 9px}
+ #zoom .circle{flex-shrink:0}
+}
+
+.inspect-caption{max-width:100%;padding:13px 20px;color:#b4bbc4;font-size:.93rem;line-height:1.45;background:#0c0e11;border-top:1px solid var(--line)}
+.inspect-caption strong{color:#e6e8eb;font-weight:580;margin-right:8px}
+#zoom.has-caption .zoomspace{height:calc(94dvh - 143px)}
+#zoom.has-caption .zoomspace.native img{height:auto;width:auto;max-width:none}
+#zoom #locate{color:var(--lime)}
+@media(max-width:760px){
+ .inspect-caption{padding:10px 13px;font-size:.83rem}
+ #zoom.has-caption .zoomspace{height:calc(94dvh - 167px)}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #zoom.has-caption .zoomspace{height:calc(95dvh - 115px)}
+ .inspect-caption{font-size:12px;padding:6px 12px}
+}
+#detail-study{margin-top:12px;color:var(--lime);min-height:34px}
