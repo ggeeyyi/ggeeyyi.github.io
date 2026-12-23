@@ -25,3 +25,98 @@
 .edge-jumps button:is([aria-pressed=true],:hover){color:white;text-decoration:underline;text-decoration-color:#ffb65b;text-underline-offset:6px}
 .edge-note p:last-child button{font:500 .9rem var(--mono);color:#ffbf79}
 @media(max-width:880px){.edge-study{grid-template-columns:1fr;gap:10px}.edge-study .cf-chart-bar{display:flex}.edge-study .cf-chart-bar input{width:0;min-width:0;order:0;flex:1 1 70px}.edge-note .edge-jumps{gap:5px 11px}}
+
+@font-face{font-family:"Caveat";font-weight:400 700;font-display:swap;src:url(assets/caveat.woff2) format("woff2")}
+/* Flight chart, 30 June 1973. Load after route.css and finish.css. The site supplies the Caveat @font-face.
+   Inside the SVGs 1px = 1 map unit; the sheet is 1000 x 510 units. */
+.fm{padding-top:clamp(26px,3.4vw,48px)}
+.fm>h3{font:400 clamp(27px,3vw,40px)/1.1 var(--serif);letter-spacing:-.03em;margin:0 0 clamp(16px,1.8vw,26px)}
+.fm-map{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1000/510;background:#e6d5ae;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none;
+ clip-path:polygon(.1% .5%,9% 0,22% .35%,41% .05%,63% .4%,82% 0,99.9% .3%,100% 18%,99.8% 47%,100% 71%,99.85% 99.6%,78% 100%,57% 99.7%,33% 100%,14% 99.65%,0 100%,.15% 66%,0 31%)}
+/* The lamp stays over the table while the paper moves. */
+.fm-map::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #6b401a3d;
+ background:linear-gradient(103deg,#fff7df00 16%,#fff7df38 24% 37%,#fff7df00 45% 58%,#fff7df24 64% 70%,#fff7df00 78%),radial-gradient(115% 140% at 34% 26%,#fff2cf30,#fff2cf00 42%,#3b1f084a 100%)}
+.fm-sheet{position:absolute;top:0;left:0;width:100%;aspect-ratio:1000/510;transform-origin:0 0}
+.fm-sheet svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fm-base{background:#ecdfbf}
+.fm-live{transform:translateZ(0)}
+
+/* Print */
+.fm-shoal{fill:none;stroke:#e9f0dc;stroke-opacity:.24;stroke-linejoin:round}
+.fm-shore{fill:none;stroke:#c98a3e;stroke-opacity:.17}
+.fm-coast{fill:none;stroke:#5d5a40;stroke-width:2.3;stroke-linejoin:round}
+.fm-isles{fill:#f0e3c3;stroke:#5d5a40;stroke-width:1.8;stroke-linejoin:round}
+.fm-lake{fill:#a9c5b8}
+.fm-halo{fill:none;stroke:#c4853c;stroke-width:15;stroke-opacity:.17;stroke-linejoin:round}
+.fm-border{fill:none;stroke:#75502a;stroke-width:2.7;stroke-opacity:.85;stroke-linejoin:round}
+.fm-river{fill:none;stroke:#6f9995;stroke-width:2.6;stroke-linejoin:round}
+.fm-grat{fill:none;stroke:#33403f;stroke-opacity:.3;stroke-width:.6}
+.fm-neat{fill:none;stroke:#43331f;stroke-width:.8}
+.fm-base text{font:500 14px/1 var(--serif);fill:#584327;stroke:none;text-anchor:middle}
+.fm-neat text{font:400 7.6px/1 var(--sans)}
+.fm-names text{letter-spacing:.32em;paint-order:stroke;stroke:#f0e3c3;stroke-opacity:.7;stroke-width:3px}
+.fm-base .fm-desert{font-size:16px;font-style:italic;letter-spacing:1.7em;fill-opacity:.5}
+.fm-minor text{font-size:9.8px;letter-spacing:.17em;fill-opacity:.85}
+.fm-ocean text{font-size:13.5px;font-style:italic;letter-spacing:.36em;text-anchor:start;fill:#35514f;fill-opacity:.8}
+.fm-towns path{fill:none;stroke:#43331f;stroke-width:3.5;stroke-linecap:round}
+.fm-towns text{font:400 9.4px/1 var(--sans);fill:#4c3b26;text-anchor:start}
+.fm-towns .e{text-anchor:end}.fm-towns .m{text-anchor:middle}
+.fm-rose{fill:none;stroke:#33484a;stroke-width:.6}
+.fm-rose text{font:500 8.4px/1 var(--sans);fill:#33484a}
+.fm-ports text{font:600 12.5px/1 var(--sans);letter-spacing:.08em;fill:#33271a;paint-order:stroke;stroke:#f0e3c3;stroke-opacity:.75;stroke-width:3px}
+.fm-ports #fm-lp{text-anchor:end;stroke:#bdd1bf}
+.fm-belt polygon{fill:#53667a;fill-opacity:.31}
+.fm-belt polyline{fill:none;stroke:#2b3b49;stroke-width:1.1;stroke-opacity:.85}
+.fm-belt .axis{stroke-width:.6;stroke-opacity:.6}
+.fm-belt circle{fill:#efe3c5;stroke:#2b3b49;stroke-width:.7}
+.fm-belt text{font:500 9.4px/1 var(--sans);fill:#35434f}
+#fm-cartouche{stroke:#4d3b25;stroke-width:1.2}
+#fm-cartouche text{font:600 20px/1 var(--sans);fill:#2f261b;text-anchor:start}
+#fm-cartouche .fm-date{font:600 13px/1 var(--sans);fill:#c23a1e}
+.fm-corona{fill:none;stroke:#d6431f;stroke-width:6;stroke-dasharray:1.15 2.17}
+
+/* Pencil */
+.fm-pencil,.fm-done,.fm-glint{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fm-pencil{stroke:#cc371b;stroke-width:2}
+#cf-heads{stroke-width:2.6}
+.fm-note path{stroke-width:1.8}
+.fm-note text{font:500 29px/1 Caveat,"Segoe Print","Bradley Hand",cursive;fill:#b7321a;stroke:#b7321a;stroke-width:.4px;text-anchor:start}
+.fm-mid text{text-anchor:middle}
+.fm-note .fm-lead{font-size:19px;fill:#4b3e31;stroke:#4b3e31;stroke-width:.25px}
+.fm-done{stroke:#dd3a1e;stroke-width:4.6}
+.fm-glint{stroke:#ffd9b8;stroke-width:1.1;stroke-dasharray:2.5 1.4 .8 2.2 4 1.7;opacity:.5}
+#cf-chart-jet{fill:#fffaf0;stroke:#2a1f14;stroke-width:.8;stroke-linejoin:round}
+#cf-jet-shade{fill:#2b190a;opacity:.36}
+
+/* The slider is a pencil line with a pin in it. */
+.fm{--pin:radial-gradient(circle at 35% 29%,#fff4ee,#ff9c85 9%,#e8372b 30%,#b3151b 66%,#6c090f)}
+.fm .fm-bar{padding-block:14px 18px}
+.fm .fm-bar output{min-width:12ch}
+.fm .fm-bar input{-webkit-appearance:none;appearance:none;background:none;height:44px;margin:0}
+.fm .fm-bar input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(#e0452a,#e0452a) 0/var(--p,49.3%) 100% no-repeat,#ffffff3d}
+.fm .fm-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border:0;border-radius:50%;background:var(--pin);box-shadow:4px 6px 8px #000b}
+.fm .fm-bar input::-moz-range-track{height:3px;border-radius:2px;background:#ffffff3d}
+.fm .fm-bar input::-moz-range-progress{height:3px;border-radius:2px;background:#e0452a}
+.fm .fm-bar input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--pin);box-shadow:4px 6px 8px #000b}
+
+/* Small screens: edge to edge, cropped to the flight, fewer and larger names. Notes grow from the point they mark. */
+@media(max-width:720px){
+ .fm-map{margin-inline:-20px;aspect-ratio:795/510}
+ .fm-sheet{width:125.8%;left:-15.7%}
+ .fm-lo,.fm-belt text{display:none}
+ .fm-names text{font-size:21px;letter-spacing:.2em}
+ .fm-names text:first-child{transform:translate(-60px,19px)}
+ .fm-names text:last-child{transform:translate(-10px,11px)}
+ .fm-ports text{font-size:19px;stroke-width:4px}
+ .fm-ports #fm-lp{transform:translate(238px,67px);text-anchor:start;stroke:#f0e3c3}
+ .fm-ports #fm-fl{transform:translate(812px,479px)}
+ #fm-cartouche{transform:translate(588px,30px) scale(1.24)}
+ .fm-border{stroke-width:4.4}.fm-coast{stroke-width:3.6}.fm-river{stroke-width:4}.fm-grat{stroke-width:1.1}.fm-belt polyline{stroke-width:1.8}.fm-belt .axis{stroke-width:1}
+ .fm-pencil{filter:none;stroke-width:3.2}#cf-heads{stroke-width:3.6}.fm-note path{stroke-width:2}.fm-done{stroke-width:7}
+ #cf-rings use{transform:scale(1.4)}#cf-pins use{transform:scale(1.45)}.fm-jet{transform:scale(1.5)}
+ #fm-n1{transform:translate(281px,199px) scale(1.4)}
+ #fm-n2{transform:translate(588px,194px) scale(1.35)}
+ #fm-n3{transform:translate(643px,229px) scale(1.35)}
+ #fm-n4{transform:translate(874px,273px) scale(1.35)}
+ .fm .fm-bar{padding-top:16px}
+}

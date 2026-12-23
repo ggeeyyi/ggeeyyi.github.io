@@ -55,12 +55,18 @@ section h2{font:400 clamp(36px,5vw,64px)/1.04 var(--serif);letter-spacing:-.025e
 /* Hero. The artwork keeps its full 16:9 frame and hangs past the right edge, where the sky is empty. */
 .stage{--art:clamp(82vw,(100svh - 190px)*16/9,88vw);position:relative;isolation:isolate;display:grid;align-items:center;min-height:max(560px,var(--art)*9/16);overflow:hidden}
 .art{position:absolute;z-index:-1;top:0;left:calc(100% - var(--art)*.86);width:var(--art);aspect-ratio:16/9;overflow:hidden}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,40%) 50%;opacity:0;visibility:hidden;transition:opacity 0s 1.1s,visibility 0s 1.1s}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,40%) 50%;opacity:0;visibility:hidden;transition:opacity .5s .8s,visibility 0s 1.3s}
 .art img.on{z-index:1;opacity:1;visibility:visible;transition:opacity 1.1s var(--ease)}
 .art::before,.art::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
 .art::after{background:linear-gradient(90deg,var(--ink),rgb(6 9 14/.92) 4%,rgb(6 9 14/.62) 9%,rgb(6 9 14/.2) 14%,transparent 18%),linear-gradient(0deg,var(--ink),transparent 9%)}
 .art::before{background:linear-gradient(90deg,var(--ink) 6%,rgb(6 9 14/.78) 15%,rgb(6 9 14/.35) 27%,transparent 42%);opacity:0;transition:opacity 1.1s var(--ease)}
 .art.shade::before{opacity:1}
+/* The parked aircraft nearly fills these two frames. Gando shifts right so the nose clears the title, Fort-Lamy shifts left to keep the fin. */
+@media (min-width:1000px){
+  .art img{-webkit-mask-image:var(--veil,none);mask-image:var(--veil,none)}
+  .art img[src*="gando"]{translate:9%;--veil:linear-gradient(90deg,transparent,#000 14%)}
+  .art img[src*="fort-lamy"]{translate:-8%;--veil:linear-gradient(90deg,transparent 8%,#000 30%)}
+}
 
 .copy{padding-block:40px}
 .livery{display:flex;align-items:center;gap:14px;color:var(--paper)}
@@ -81,9 +87,9 @@ h1 span:last-child{margin-left:.68em}
 .fly::before{content:"";position:absolute;right:100%;top:10px;width:100%;height:1px;background:var(--amber)}
 .fly svg{position:absolute;left:-1px;top:2px;width:36px;height:17px;fill:var(--paper)}
 .reel{position:relative;padding-bottom:30px}
-.reel ol{display:grid;grid-template-columns:repeat(6,1fr);padding:10px 0 0;list-style:none}
-.reel button{display:flex;align-items:center;gap:12px;width:calc(100% - 12px);text-align:left;color:var(--muted);transition:color .2s}
-.reel button img{width:84px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px;opacity:.62;transition:opacity .3s}
+.reel ol{display:grid;grid-template-columns:repeat(7,1fr);padding:10px 0 0;list-style:none}
+.reel button{display:flex;align-items:flex-start;gap:10px;width:calc(100% - 12px);text-align:left;color:var(--muted);transition:color .2s}
+.reel button img{flex:none;width:min(84px,100% - 86px);height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px;opacity:.62;transition:opacity .3s}
 .reel button:hover,.reel [aria-current]{color:var(--paper)}
 .reel button:hover img,.reel [aria-current] img{opacity:1}
 .reel time{display:block;font:400 12px/1.500 var(--mono)}
@@ -113,7 +119,7 @@ dialog::backdrop{background:var(--ink)}
   .nav,.hero{--page:min(76vw,1720px)}
   h1{font-size:6.400vw}
 }
-@media (max-width:1179px){
+@media (max-width:1219px){
   .reel button{display:block}
   .reel button img{width:100%;margin-bottom:8px}
 }
@@ -128,9 +134,10 @@ dialog::backdrop{background:var(--ink)}
   h1 span+span,h1 span:last-child{display:inline;margin-left:0}
   .premise{max-width:26em;min-height:3.200em;margin-bottom:20px;font-size:17px}
   .cue{position:static;flex-direction:row;width:calc(100% - 40px);margin:16px auto 18px}
-  .reel{width:100%;padding-inline:20px;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:20px}
+  .reel{width:100%;padding-inline:20px;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:20px;scroll-snap-type:x proximity}
   .reel::-webkit-scrollbar{display:none}
-  .reel-in{min-width:816px}
+  .reel li{scroll-snap-align:start}
+  .reel-in{min-width:952px}
 }
 @media (max-width:819px){
   :root{--nav:94px}

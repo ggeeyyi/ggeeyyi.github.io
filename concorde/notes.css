@@ -1,0 +1,52 @@
+/* Look closer. 1973 stills set into the archive list, beside the words about them.
+   Load after details.css. Type comes from the existing .dt-arch rules. */
+
+#details .dt-print {
+  display: grid;
+  grid-template: auto 1fr / min(40%, 148px) minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+/* Always the whole frame. The softer corner follows the old film gate. */
+#details .dt-print img {
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: start;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: #0d131c;
+  box-shadow: 0 0 0 1px rgba(245, 244, 239, .18);
+}
+
+/* Capitals line up with the top edge of the still */
+#details .dt-print > b { margin-top: -5px; }
+
+/* Down the page to the larger pair. External links keep their diagonal arrow. */
+#details .dt-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: -6px 0 -14px;
+  color: var(--dt-mute);
+  font: 500 14px/1.2 var(--dt-sans);
+  text-decoration: none;
+  transition: color .2s linear;
+}
+
+#details .dt-pair svg {
+  width: 13px;
+  height: 10px;
+  transform: rotate(90deg);
+  transition: transform .3s var(--dt-ease);
+}
+
+#details .dt-pair:hover { color: var(--dt-paper); }
+#details .dt-pair:hover svg { transform: translateY(2px) rotate(90deg); }
+
+#details .dt-foot cite {
+  color: var(--dt-paper);
+  font: italic 400 16px/1 var(--dt-serif);
+}

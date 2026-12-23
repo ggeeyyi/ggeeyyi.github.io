@@ -15,17 +15,51 @@
 .flight-head h2 { margin: 0; font: 400 clamp(38px, 5.400vw, 70px)/1.02 var(--serif, "Source Serif 4", Georgia, serif); letter-spacing: -.025em; text-wrap: balance; }
 .flight-head p { margin: 0; color: var(--mute); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
 
-.flight-stage { position: relative; height: clamp(460px, 74vh, 800px); height: clamp(460px, 74svh, 800px); overflow: hidden; isolation: isolate; background: var(--ink); }
-.flight-still, .flight-canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .7s; }
-.flight-still { object-fit: cover; }
-.flight-canvas { opacity: 0; touch-action: pan-y; }
-.flight-stage.is-live .flight-still { opacity: 0; }
-.flight-stage.is-live .flight-canvas { opacity: 1; }
+/* As tall as a full 16:9 picture allows while the 86px seek bar stays on screen. */
+.flight-stage { --h: clamp(460px, min(56.25vw, 100svh - var(--nav, 64px) - 86px), 960px); position: relative; height: var(--h); overflow: hidden; isolation: isolate; background: var(--ink); }
+
+/* The film is never cropped to fill a wide window. Its edges fade into the page instead. */
+.flight-picture { position: absolute; top: 0; left: 50%; width: min(100%, var(--h) * 16 / 9); height: 100%; translate: -50% 0; }
+.flight-clip, .flight-still, .flight-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flight-clip, .flight-still { object-fit: cover; }
+.flight-clip { cursor: pointer; }
+.flight-still { pointer-events: none; transition: opacity .5s, visibility 0s .5s; }
+.flight-stage.has-clip .flight-still { opacity: 0; visibility: hidden; }
+.flight-picture::after {
+  --edge: clamp(0px, (100vw - var(--h) * 16 / 9) / 2, 72px);
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--ink), transparent var(--edge) calc(100% - var(--edge)), var(--ink)),
+    linear-gradient(var(--ink), transparent 7%, transparent 90%, var(--ink)),
+    radial-gradient(60% 64% at 0 100%, rgb(6 9 14 / .84), rgb(6 9 14 / .46) 46%, transparent),
+    radial-gradient(44% 46% at 100% 0, rgb(6 9 14 / .6), transparent);
+}
+
+/* The 3D view fades in over the film and out again, so neither passes through black. */
+.flight-canvas { opacity: 0; visibility: hidden; transition: opacity .7s, visibility 0s .7s; touch-action: pan-y; }
+.flight-stage.is-live .flight-canvas { opacity: 1; visibility: visible; transition: opacity .7s; }
+.flight-stage.is-live .flight-picture { visibility: hidden; transition: visibility 0s .7s; }
 .flight-stage.is-live.is-cut .flight-canvas { opacity: 0; transition-duration: .2s; }
 .flight-stage.is-orbit .flight-canvas { cursor: grab; }
 .flight-stage.is-orbit .flight-canvas:active { cursor: grabbing; }
 .flight-stage.is-orbit .flight-canvas:focus-visible { outline-offset: -4px; }
-.flight-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--ink), transparent 13%, transparent 58%, rgb(6 9 14 / .72) 88%, var(--ink)); }
+.flight-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s; background: linear-gradient(var(--ink), transparent 13%, transparent 58%, rgb(6 9 14 / .72) 88%, var(--ink)); }
+.flight-stage.is-live::after { opacity: 1; }
+
+/* Film or 3D model */
+.flight-top { position: absolute; z-index: 3; top: 32px; left: max(20px, calc(50% - 590px)); right: 20px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.flight-top > * { pointer-events: auto; }
+.flight-view { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid rgb(255 255 255 / .42); border-radius: 99px; background: rgb(6 9 14 / .66); backdrop-filter: blur(10px); }
+.flight-view::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 99px; background: var(--paper); transition: transform .36s cubic-bezier(.2, .7, .2, 1); }
+.flight[data-view="model"] .flight-view::before { transform: translateX(100%); }
+.flight .flight-view button { position: relative; min-height: 44px; padding: 0 22px; border-radius: 99px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: color .2s; }
+.flight .flight-view button[aria-pressed="true"] { color: var(--ink); }
+.flight-stage.is-loading .flight-view::before { animation: flight-wait .8s ease-in-out infinite alternate; }
+@keyframes flight-wait { to { opacity: .55; } }
+.flight-status { min-width: 0; font-size: 14px; line-height: 1.3; color: #e4e9ef; text-shadow: 0 1px 8px rgb(6 9 14 / .8); }
+.flight[data-view="film"] .on-model, .flight[data-view="model"] .on-film { display: none; }
+/* The cameras and the camera marker on the map belong to the 3D view. */
+.flight-stage:not(.is-live) :is(.flight-cams, [data-eye]) { display: none; }
 
 .flight-map { position: absolute; z-index: 1; top: 44px; right: max(20px, calc(50% - 590px)); width: clamp(136px, 17vw, 216px); overflow: visible; pointer-events: none; }
 .flight-map path, .flight-map circle { fill: none; vector-effect: non-scaling-stroke; }
@@ -79,12 +113,27 @@
 .flight-phases span { display: flex; flex-direction: column; gap: 3px; margin-top: 12px; }
 .flight-phases b { font-size: 15px; font-weight: 500; }
 .flight-phases button[aria-current] time { color: var(--amber); }
-.flight-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin: 10px 0 0; color: var(--mute); font-size: 13px; line-height: 1.5; }
+.flight-foot { margin: 10px 0 0; color: var(--mute); font-size: 13px; line-height: 1.5; text-wrap: pretty; }
 
+/* A phone on its side: the picture fills the screen below the nav. */
+@media (max-height: 520px) {
+  .flight-stage { --h: max(300px, 100svh - var(--nav, 64px)); }
+  .flight-stage.reading { min-height: 460px; }
+}
+/* Upright phones stack the film: switch, picture, then caption beside the map. The stage keeps one height in both views. */
+@media (max-width: 760px) and (min-height: 521px) {
+  .flight-stage { --h: clamp(500px, 78svh, 680px); }
+  .flight-picture { top: 84px; left: 0; width: 100%; height: calc(100% - 262px); translate: none; }
+  .flight-picture::after { background: linear-gradient(0deg, var(--ink), transparent 12%); }
+  .flight-stage:not(.is-live) .flight-map { top: auto; bottom: 82px; }
+  .flight-stage:not(.is-live) .flight-caption p { width: calc(100% - 144px); min-height: 2.9em; text-wrap: balance; }
+}
 @media (max-width: 760px) {
   .flight-head { grid-template-columns: 1fr; }
-  .flight-stage { height: clamp(500px, 78svh, 680px); }
-  .flight-map { top: 34px; right: 20px; }
+  .flight-top { top: 16px; gap: 10px; }
+  .flight .flight-view button { padding: 0 16px; }
+  .flight-map { top: 84px; right: 20px; width: 128px; }
+  .flight-map text { font-size: 15px; }
   .flight-over { flex-direction: column; align-items: stretch; gap: 14px; padding-bottom: 12px; }
   .flight-cams button { flex: 1; }
   .flight-hint { right: auto; left: 0; bottom: calc(100% + 2px); display: none; }
@@ -93,10 +142,10 @@
   .flight-phases li { flex: 0 0 124px; scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flight *, .flight *::before { transition: none !important; }
+  .flight *, .flight *::before, .flight *::after { transition: none !important; animation: none !important; }
 }
 
-.flight-stage .ac-switch{display:none;position:absolute;top:32px;left:max(20px,calc(50% - 590px));z-index:3}
+.flight-stage .ac-switch{display:none}
 .flight-stage.is-live .ac-switch{display:block}
 .flight-stage #open-airframe{border:1px solid #ffffff66;background:#06090e99;backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:50px;min-height:42px;font:500 14px var(--sans);color:white}
 #open-airframe svg{width:28px}
@@ -108,7 +157,7 @@
 #airframe{position:absolute;inset:0;pointer-events:none;z-index:2;max-width:1220px;width:100%;margin:auto;color:#f4f4ef}
 #airframe[hidden],#airframe [hidden]{display:none!important}
 #airframe button{pointer-events:auto}
-.ac-parts{display:flex;position:absolute;right:20px;top:32px;gap:clamp(15px,2.8vw,36px);border-bottom:1px solid #ffffff40}
+.ac-parts{display:flex;position:absolute;right:20px;top:36px;gap:clamp(15px,2.8vw,36px);border-bottom:1px solid #ffffff40}
 #airframe .ac-parts button{color:#c5cfda;font:500 15px var(--sans);height:42px;border-bottom:2px solid transparent}
 #airframe .ac-parts button:is(:hover,[aria-pressed=true]){color:#fff;border-color:#ffb65b}
 .ac-facts{position:absolute;bottom:28px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
@@ -119,12 +168,19 @@
 #airframe .ac-angles b{font:500 .9em var(--mono);margin-left:3px;color:#ffc383}
 #airframe :is(.ac-angles button,.ac-shot):is(:hover,[aria-pressed=true]){background:#f5f4ef;color:#0b1625}
 #airframe .ac-angles button:is(:hover,[aria-pressed=true]) b{color:#994800}
-@media(max-width:930px){.ac-facts{display:grid;justify-content:start;align-items:start;gap:14px;bottom:19px}.ac-facts h3{font-size:31px}.ac-facts p{max-width:64ch;min-height:2.85em;font-size:15px}.ac-facts .ac-shot{justify-self:start}.flight-stage .ac-switch,.ac-parts{top:22px}}
-@media(max-width:675px){.ac-parts{top:71px;left:20px;right:20px;gap:0;justify-content:space-between}.flight-stage .ac-switch{top:16px}.ac-facts h3{font-size:29px}.ac-facts p{font-size:14px;min-height:4.35em}.ac-facts{bottom:20px;width:calc(100% - 40px)}.ac-angles{gap:5px}.flight-stage #airframe :is(.ac-angles button,.ac-shot){font-size:clamp(11px,3.3vw,14px);padding:8px clamp(7px,2.3vw,13px);min-height:44px}.ac-angles button b{display:inline-block}.flight-stage.reading{min-height:544px}}
+@media(max-width:930px){.ac-facts{display:grid;justify-content:start;align-items:start;gap:14px;bottom:19px}.ac-facts h3{font-size:31px}.ac-facts p{max-width:64ch;min-height:2.85em;font-size:15px}.ac-facts .ac-shot{justify-self:start}}
+@media(min-width:761px) and (max-width:930px){.flight-top{top:22px}.ac-parts{top:26px}}
+@media(max-width:760px){.ac-parts{top:78px;left:20px;right:20px;gap:0;justify-content:space-between}}
+@media(max-width:419px){#open-airframe svg{display:none}}
+@media(max-width:374px){.flight .flight-view button{padding:0 12px}.flight-top{gap:8px}.flight-stage #open-airframe{padding:0 10px;font-size:13px}}
+@media(max-width:675px){.ac-facts h3{font-size:29px}.ac-facts p{font-size:14px;min-height:4.35em}.ac-facts{bottom:20px;width:calc(100% - 40px)}.ac-angles{gap:5px}.flight-stage #airframe :is(.ac-angles button,.ac-shot){font-size:clamp(11px,3.3vw,14px);padding:8px clamp(7px,2.3vw,13px);min-height:44px}.ac-angles button b{display:inline-block}.flight-stage.reading{min-height:544px}}
 @media(max-width:368px){.flight-stage #airframe .ac-angles button b{display:block;margin:0}.ac-angles{width:100%}.ac-facts{display:flex;flex-direction:column;align-items:start}.ac-angles button{flex:auto}.flight-stage #airframe .ac-parts button{font-size:13px}}
 .flight-stage.reading::after{background:linear-gradient(0deg,#040813ed 0%,#04081385 22%,transparent 39%,transparent 69%,#060b14a6 87%,#040813de 100%)}
 @media(max-width:675px){.flight-stage.reading::after{background:linear-gradient(0deg,#040813e0 0%,#060c1794 21%,transparent 39%,transparent 66%,#060c17ba 81%,#040813ec 100%)}} 
 .ac-parts button,.ac-facts{text-shadow:0 1px 6px #000b}
 .ac-facts button{text-shadow:none}
 
-#airframe .ac-clue{position:absolute;left:178px;top:43px;letter-spacing:.01em;font:450 14px var(--sans);color:#c4d3df;text-shadow:0 1px 4px #001a35}@media(max-width:930px){#airframe .ac-clue{display:none}}@media(max-width:675px){#airframe .ac-clue{display:block;left:auto;right:20px;top:29px;font-size:13px}}
+.flight-top .ac-clue{display:none;margin:0;letter-spacing:.01em;font:450 14px var(--sans);color:#c4d3df;text-shadow:0 1px 4px #001a35;white-space:nowrap;pointer-events:none}
+.flight-stage.reading .ac-clue{display:block}
+@media(max-width:930px){.flight-stage.reading .ac-clue{display:none}}
+@media(max-width:760px){.flight-stage.reading .ac-clue{display:block;position:absolute;top:114px;right:0;font-size:13px}}

@@ -8,7 +8,9 @@ function linkVisor(root){
  lowered.traverse(part=>{
   if(!part.isMesh)return;
   const {position,normal}=part.geometry.attributes,ids=[];
-  for(let i=0;i<position.count;i++)if(position.getX(i)<5.501)ids.push(i);
+  // The rolled seal straddles the station but moves as one piece.
+  const edge=part.material.name==='gasket'?5.514:5.501;
+  for(let i=0;i<position.count;i++)if(position.getX(i)<edge)ids.push(i);
   if(!ids.length)return;
   groups.push({position,normal,p:position.array.slice(),n:normal.array.slice(),ids});
  });
@@ -175,6 +177,127 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
+// Paint and optical finishes for the original 001 mesh. Coordinates below are
+// aircraft stations in metres, before the scene moves or banks the aeroplane.
+function finishAirframe(THREE, plane, gear) {
+  const lighting={value:new THREE.Vector2()};
+  const finishes={
+    white:[0xf1f0e9,.32,.055], red:[0xb22334,.31,.045], navy:[0x183560,.315,.055],
+    glass:[0x152e3c,.16,.25], alloy:[0xbcc4c8,.29,.76], steel:[0x77808a,.355,.72],
+    chrome:[0xd8dfe5,.17,.89], scorch:[0x65564c,.45,.66], dark:[0x1c2026,.56,.32],
+    seam:[0x898e90,.45,.18], gasket:[0x37363a,.58,.08], rubber:[0x28292b,.78,.015]
+  };
+  const done=new Set();
+  function coat(o) {
+    if(!o.isMesh || done.has(o.material))return;
+    const mat=o.material, kind=mat.name, finish=finishes[kind];
+    done.add(mat);
+    if(kind.endsWith('light')){mat.emissiveIntensity=kind==='whitelight'?3.1:4.3;return}
+    if(!finish)return;
+    mat.color.set(finish[0]);mat.roughness=finish[1];mat.metalness=finish[2];
+    // An analytic horizon supplies broad reflections even on the lightweight
+    // renderer. The flight camera's full sky probe still supplies local detail.
+    const type=kind==='glass'?'GLAZING':kind==='white'?'ENAMEL':
+      ['red','navy'].includes(kind)?'LIVERY':
+      ['alloy','steel','chrome','scorch'].includes(kind)?'METAL_SKIN':'';
+    if(!type)return;
+    mat.customProgramCacheKey=()=> '001-'+type;
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.airLight=lighting;
+      shader.vertexShader='varying vec3 station;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\n station=position;');
+      shader.fragmentShader=`#define ${type}
+        varying vec3 station;
+        uniform vec2 airLight;
+        float joint(float d,float width) {
+          float pixel=max(fwidth(d),.001);
+          return (1.-smoothstep(width-pixel*.55,width+pixel*.55,abs(d)))*min(1.,2.*width/pixel);
+        }
+        `+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+        #include <roughnessmap_fragment>
+        float x=station.x,y=station.y,z=abs(station.z);
+        float occlusion=1.;
+        #ifdef ENAMEL
+          // The wing root and the diverter plates receive much less skylight.
+          float rootBlend=smoothstep(17.,22.,x)*(1.-smoothstep(44.,48.,x));
+          float rootShade=exp(-3.6*abs(z-1.36)-2.2*abs(y+.44))*rootBlend;
+          float podShade=smoothstep(34.75,36.7,x)*(1.-smoothstep(46.,47.,x))
+            *exp(-3.*max(0.,abs(z-5.6)-1.39))*(1.-smoothstep(-1.3,-.66,y));
+          occlusion=1.-.34*rootShade-.26*podShade;
+          if(z>1.46 && x>17. && y> -1.53){
+            // Broad differences in the sheen of adjoining machined panels.
+            float chord=abs(fract((x-27.5)/4.06+.5)-.5)*4.06;
+            float span=min(min(abs(z-2.48),abs(z-3.95)),min(abs(z-7.95),abs(z-10.75)));
+            float section=sin(floor((x-27.5)/4.06)*2.49+floor(z*.71)*1.37);
+            float score=max(joint(span,.012),joint(chord,.009)*smoothstep(26.5,27.4,x));
+            diffuseColor.rgb*=1.-.018*section-.23*score;
+            roughnessFactor+=.022*section+.09*score;
+          }else if(z<1.46 && x>8. && x<44.4 && y<1.48){
+            float frame=abs(fract((x-15.58)/3.2+.5)-.5)*3.2;
+            float seam=joint(frame,.004);
+            diffuseColor.rgb*=1.-.18*seam;
+            roughnessFactor+=.027*sin(x*1.9635)+.035*seam;
+          }
+        #endif
+      `).replace('#include <opaque_fragment>',`
+        // The orthographic inspection camera has parallel incident rays.
+        vec3 eyeDir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+        vec3 skyRay=inverseTransformDirection(reflect(-eyeDir,normal),viewMatrix);
+        float horizon=skyRay.y;
+        float studio=airLight.x, eclipse=airLight.y;
+        float grazing=pow(1.-clamp(dot(normal,eyeDir),0.,1.),4.);
+        float line=exp(-abs(horizon-.08)*9.);
+        vec3 skyTint=mix(vec3(.19,.37,.64),vec3(.59,.73,.86),studio);
+        vec3 reflected=mix(vec3(.115,.135,.155),skyTint,smoothstep(-.18,.3,horizon));
+        reflected+=vec3(.84,.87,.89)*line*.8;
+        reflected+=studio*vec3(1.,.95,.84)*1.6*smoothstep(.76,.86,horizon);
+        reflected*=1.-.77*eclipse;
+        #ifdef GLAZING
+          // Laminated windows are dark inside, with a pale reflected skyline.
+          float flightDeck=1.-step(8.05,x);
+          float roll=smoothstep(.145,.72,y+.05*sin(4.*x))*flightDeck;
+          vec3 tint=mix(vec3(.11,.19,.25),vec3(.29,.49,.57),roll);
+          outgoingLight=outgoingLight*.56+reflected*tint*(.08+.13*roll+.30*grazing);
+          outgoingLight+=line*vec3(.018,.031,.038)*(1.-eclipse);
+        #elif defined(METAL_SKIN)
+          float pipeR=length(vec2(y+1.494+.032*(z>5.6?1.4:0.),z-(z>5.6?6.3:4.9)));
+          float aperture=1.-.86*smoothstep(45.1,45.49,x)*(1.-smoothstep(.52,.62,pipeR));
+          outgoingLight=(outgoingLight+reflected*diffuseColor.rgb*(.49+.38*grazing))*aperture;
+        #else
+          outgoingLight=(outgoingLight+reflected*(.021+.084*grazing))*occlusion;
+        #endif
+        #include <opaque_fragment>
+      `);
+    };
+  }
+  plane.scene.traverse(coat);gear?.scene.traverse(coat);
+  return (studio,eclipse)=>lighting.value.set(studio,eclipse);
+}
+
+// Each axle, door and trunnion is exported at its own Blender pivot. Retraction
+// draws the main oleos into their barrels as the two bogies fold inboard.
+function linkUndercarriage(root) {
+  if(!root)return ()=>{};
+  const find=name=>root.getObjectByName(name);
+  const nose=find('NoseStrut'), shoe=find('TailSkid');
+  const mains=['P','S'].map(side=>{
+    const leg=find('Main'+side), piston=find('Piston'+side);
+    return {leg,piston,door:find('NoseDoor'+side),side:side==='P'?1:-1,rest:piston?.position.y};
+  });
+  if(!nose||!shoe||mains.some(m=>!m.leg||!m.piston||!m.door))return ()=>{};
+  return extension=>{
+    const stow=1-extension;
+    nose.rotation.z=-1.575*smooth(.02,.91,stow);
+    shoe.rotation.z=.91*smooth(0,.78,stow);
+    for(const {leg,piston,door,side,rest} of mains){
+      const swing=smooth(0,1,stow);
+      piston.position.y=rest+.59*smooth(.03,.87,stow);
+      leg.rotation.x=side*1.58*swing;
+      door.rotation.x=side*1.35*smooth(.52,1,stow);
+    }
+  };
+}
+
 async function createScene() {
   const [THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
     import('./vendor/three.module.js'), import('./vendor/GLTFLoader.js'), import('./vendor/OrbitControls.js')]);
@@ -185,8 +308,9 @@ async function createScene() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = !lightMode;
   const loader = new GLTFLoader();
-  const [plane, gear] = await Promise.all([loader.loadAsync('assets/flight/plane.glb'), loader.loadAsync('assets/flight/gear.glb').catch(() => null)]);
+  const [plane, gear] = await Promise.all([loader.loadAsync('assets/flight/plane.glb?v=dd8f1e6b25'), loader.loadAsync('assets/flight/gear.glb?v=6aff14a067').catch(() => null)]);
 
+  const finish = finishAirframe(THREE,plane,gear);
   const scene = new THREE.Scene(), envScene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .5, 1200);
   const u = {};
   for (const k of ['uZen', 'uMid', 'uHor', 'uGnd', 'uSunC', 'uSun']) u[k] = { value: new THREE.Vector3() };
@@ -208,40 +332,44 @@ async function createScene() {
   craft.rotation.order = 'ZYX';
   const shift = -31 - new THREE.Box3().setFromObject(plane.scene).min.x;
   plane.scene.position.x += shift; craft.add(plane.scene, legs); scene.add(craft);
-  let hip = 0;
-  if (gear) { gear.scene.position.x += shift; legs.add(gear.scene); hip = new THREE.Box3().setFromObject(gear.scene).max.y; }
+  const undercarriage=linkUndercarriage(gear?.scene);
+  if (gear) { gear.scene.position.x += shift; legs.add(gear.scene); }
   craft.updateMatrixWorld(true);
 
-  // The lowest vertex per half metre gives true ground clearance at any pitch. Nozzle meshes place the reheat.
-  const low = new Map(), nozzles = [], p = new THREE.Vector3();
+  // The lowest vertex per half metre gives true ground clearance at any pitch. The gear is exported at static compression.
+  const low = new Map(), p = new THREE.Vector3();
   craft.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = o.receiveShadow = !lightMode;
-    const mats = [].concat(o.material), pos = o.geometry.attributes.position;
-    const hot = /nozzle|exhaust|reheat|afterburn/i.test(o.name + mats.map((m) => m.name));
+    const pos = o.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
       const b = Math.round(p.x * 2);
       if (!low.has(b) || low.get(b)[1] > p.y) low.set(b, [p.x, p.y]);
-      if (hot) nozzles.push(p.toArray());
     }
   });
   const feet = [...low.values()]; if (!gear) feet.push([4, -5]);
   const standing = (a) => feet.reduce((h, [x, y]) => Math.max(h, x * Math.sin(a) - y * Math.cos(a)), 0);
-  const flame = new THREE.ShaderMaterial({ uniforms: { uP: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: 'varying float h,f;void main(){h=uv.y;vec4 q=modelViewMatrix*vec4(position,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-q.xyz)));gl_Position=projectionMatrix*q;}',
-    fragmentShader: 'varying float h,f;uniform float uP;void main(){gl_FragColor=vec4(mix(vec3(.22,.2,1.),vec3(1.,.6,.3),h*h)*pow(h,2.2)*f*uP*1.7,1.);}' });
-  const cone = new THREE.CylinderGeometry(.46, .12, 9, 18, 1, true).rotateZ(Math.PI / 2).translate(4.5, 0, 0);
-  for (const side of [-1, 1]) {
-    const own = nozzles.filter((v) => v[2] * side > 1), zs = own.map((v) => Math.abs(v[2]));
-    const split = (zs.reduce((a, b) => Math.min(a, b), 99) + zs.reduce((a, b) => Math.max(a, b), 0)) / 2;
-    for (const half of [own.filter((v) => Math.abs(v[2]) < split), own.filter((v) => Math.abs(v[2]) >= split)]) {
-      if (!half.length) continue;
-      const tail = half.reduce((m, v) => Math.max(m, v[0]), -99), rim = half.filter((v) => v[0] > tail - .4);
-      const jet = new THREE.Mesh(cone, flame);
-      jet.position.set(tail - .3, rim.reduce((s, v) => s + v[1], 0) / rim.length, rim.reduce((s, v) => s + v[2], 0) / rim.length);
-      craft.add(jet);
-    }
+  // The web mesh batches metal by finish. Use the four physical pipe axes
+  // from the Blender model rather than relying on discarded object names.
+  const flame = new THREE.ShaderMaterial({
+    uniforms:{uP:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    side:THREE.DoubleSide,
+    vertexShader:'varying vec2 st;void main(){st=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 st;uniform float uP;
+      void main(){
+        float r=length(st), ring=exp(-pow(abs(r-.69)*5.5,2.));
+        vec3 light=vec3(.92,.27,.088)*ring+vec3(.065,.045,.085)*(1.-r);
+        gl_FragColor=vec4(light*uP,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
+  const reheat = new THREE.CircleGeometry(.566,40).rotateY(Math.PI/2);
+  for(const side of [-1,1])for(const axis of [4.90,6.30]){
+    const disc=new THREE.Mesh(reheat,flame);
+    disc.position.set(46.17+shift,-1.494-.032*(axis-4.90),side*axis);
+    craft.add(disc);
   }
   const visor = linkVisor(plane.scene);
   const inspection=inspectionCamera(THREE,renderer,plane,gear);
@@ -284,22 +412,23 @@ async function createScene() {
     },
     draw(dt) {
       if(software){
-        const density=inspecting?Math.min(1.55,Math.max(1,devicePixelRatio)):.68;
+        const density=inspecting?Math.min(1.55,Math.max(1.18,devicePixelRatio)):(playing ? .68 : 1);
         if(Math.abs(scale-density)>.05){scale=density;size()}
       }
-      if(inspecting)return inspection(dt);
+      if(inspecting){finish(1,0);return inspection(dt);}
       if (dt > .024) slow++; else slow = Math.max(0, slow - .5);
       if (!software && slow > 40 && scale > .7) { scale = Math.max(.7, scale * .82); slow = 0; size(); }
       const pitch = tr.pitch(T) * RAD, air = standing(pitch) + tr.climb(T), um = tr.umbra(T), dark = 1 - smooth(52e3, 84e3, Math.abs(um));
+      finish(0,dark);
       const overhead=smooth(31,38,T)*(1-smooth(54,61,T));
       const az = (tr.az(T)+overhead*38*narrow) * RAD, el = tr.el(T) * RAD, off = tr.sunAz(T), sa = az + (off - Math.min(off,16)*narrow - overhead*Math.max(0,off*.87-16)*narrow) * RAD, se = tr.sunEl(T) * RAD;
       const g = tr.gear(T), S = travel(T);
       craft.rotation.set(tr.bank(T) * RAD, 0, -pitch);
-      legs.visible = g > .03; legs.scale.y = Math.max(g, .03); legs.position.y = hip * (1 - legs.scale.y);
-      visor?.(tr.nose(T)); flame.uniforms.uP.value = tr.heat(T);
+      legs.visible = g > .03; if(legs.visible)undercarriage(g);
+      visor?.(tr.nose(T)); flame.uniforms.uP.value = tr.heat(T)*(1-smooth(24,32,T));
 
       if (mode !== 'orbit') {
-        key.set(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(tr.dist(T) * fit * wide * (1-.39*narrow*overhead));
+        key.set(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(tr.dist(T) * fit * wide * (1-.39*narrow*overhead) * (1 + .12*(1 - smooth(0,11,T) + smooth(64,76,T))));
         const b = smooth(0, 1, blend), r = from.length() * (1 - b) + key.length() * b;
         camera.position.copy(b < 1 ? from.clone().lerp(key, b).setLength(r) : key);
         camera.position.y = Math.max(camera.position.y, 1.7 - air); camera.lookAt(target);
@@ -335,12 +464,43 @@ async function createScene() {
 
 // Page controls. These work with the 3D view or with the film stills.
 let inspecting=false;
-let T = 0, goal = 0, playing = false, started = false, ready = false, visible = false, dirty = true, gl = null, raf = 0, last = 0, phase = -1, mode = 'track';
+let T = 0, goal = 0, playing = false, started = false, visible = false, dirty = true, gl = null, loading = null, raf = 0, last = 0, phase = -1, mode = 'track';
 const phases = [...root.querySelectorAll('[data-phases] button')];
-const cams = [...root.querySelectorAll('[data-cam]')], play = $('[data-play]');
+const cams = [...root.querySelectorAll('[data-cam]')], views = [...root.querySelectorAll('[data-view]')], play = $('[data-play]');
 const route = $('[data-route]'), routeLen = route.getTotalLength(), nameOf = (b) => b.querySelector('b').textContent;
-const filmAt = () => { const b = phases[phase].dataset, end = +(phases[phase + 1]?.dataset.t ?? END); return +b.f + (b.e - b.f) * clamp((T - b.t) / (end - b.t), 0, 1); };
 const clock = (s) => `${String(s / 60 | 0).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// The clip runs the six chapters back to back. CUTS is cuts.json: film frames [first, end) at 24 fps. Totality joins two ranges.
+const FPS = 24, CUTS = [[[443, 720]], [[720, 1108]], [[1413, 1772]], [[2603, 2936], [3434, 3628]], [[3628, 3780]], [[3988, 4348]]];
+// Chapter starts on the 80-unit bar, and in clip frames: 0 277 665 1024 1551 1703 2063. Time runs evenly between them.
+const onBar = [...phases.map((b) => +b.dataset.t), END];
+const onClip = CUTS.reduce((at, cuts) => [...at, cuts.reduce((n, [a, b]) => n + b - a, at.at(-1))], [0]);
+const convert = (v, from, to) => {
+  const i = clamp(from.findLastIndex((a) => v >= a), 0, from.length - 2);
+  return to[i] + (to[i + 1] - to[i]) * clamp((v - from[i]) / (from[i + 1] - from[i]), 0, 1);
+};
+const barAt = (frame) => convert(frame, onClip, onBar);
+const frameAt = (t) => Math.min(onClip.at(-1) - 1, Math.floor(convert(t, onBar, onClip) + 1e-6));
+const filmAt = () => { // seconds into the full film, mid-frame
+  let n = frameAt(T);
+  for (const [a, b] of CUTS.flat()) { if (n < b - a) return (a + n + .5) / FPS; n -= b - a; }
+};
+
+// view is what is on screen. In the film view the clip keeps the time and T follows it.
+const clip = $('[data-clip]'), saveData = navigator.connection?.saveData;
+let view = 'film', want = -1, broken = false, resume = false;
+const covered = () => document.hidden || document.querySelector('dialog[open]');
+const say = (text) => { $('[data-status]').textContent = text; };
+function aim(frame) { // one seek at a time, the latest wins, always to the middle of a frame
+  want = frame;
+  if (clip.readyState && !clip.seeking) { want = -1; clip.currentTime = (frame + .5) / FPS; }
+}
+function roll() { // the clip runs only while it is playing, on screen and uncovered
+  const on = playing && visible && view === 'film' && !broken && !clip.ended && !covered();
+  if (on !== clip.paused) return;
+  if (!on) return clip.pause();
+  clip.play().catch((e) => { if (e.name === 'NotAllowedError') setPlay(false); });
+}
 
 function paint() {
   const i = Math.max(0, phases.findLastIndex((b) => T >= b.dataset.t - .02));
@@ -352,7 +512,7 @@ function paint() {
     const strip = $('[data-phases]'); if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: b.parentElement.offsetLeft - strip.offsetLeft - 20, behavior: calm.matches ? 'auto' : 'smooth' });
   }
   const src = `assets/stills/${phases[i].dataset.key}.webp`;
-  if (!gl && still.getAttribute('src') !== src) { still.src = src; still.alt = `${nameOf(phases[i])}, film still`; }
+  if (view === 'film' && !stage.classList.contains('has-clip') && still.getAttribute('src') !== src) { still.src = src; still.alt = `${nameOf(phases[i])}, film still`; }
   seek.value = goal; seek.style.setProperty('--p', `${goal / END * 100}%`); $('[data-time]').textContent = clock(filmAt());
   const at = tr.route(T), pt = (f) => route.getPointAtLength(clamp(f, 0, 1) * routeLen), a = pt(at), b0 = pt(at - .01), b1 = pt(at + .01);
   const dir = Math.atan2(b1.y - b0.y, b1.x - b0.x) / RAD, um = tr.umbra(T), m = pt(at + um / 900e3);
@@ -362,40 +522,91 @@ function paint() {
 }
 function frame(now) {
   raf = requestAnimationFrame(frame);
-  if(gl?.software && now-last < 55) return;
+  if (view === 'model' && gl.software && now - last < 55) return;
   const dt = clamp((now - last) / 1000, .001, .19);
   last=now;
-  if(document.hidden || document.querySelector('dialog[open]'))return;
-  if (playing && (goal = Math.min(END, goal + dt)) >= END) setPlay(false);
-  if (goal !== T) { T = calm.matches || Math.abs(goal - T) < .004 ? goal : T + (goal - T) * (1 - Math.exp(-dt * 10)); dirty = true; }
-  if (gl?.busy(dt)) dirty = true;
+  roll();
+  if (covered()) return;
+  if (view === 'film' && !broken) {
+    if (playing && want < 0 && !clip.seeking) {
+      const t = clip.ended ? END : barAt(clip.currentTime * FPS);
+      if (t !== T) { goal = T = t; dirty = true; }
+      if (clip.ended) setPlay(false);
+    }
+  } else { // the 3D view, or stills if the clip cannot load
+    if (playing && !stage.classList.contains('is-cut') && (goal = Math.min(END, goal + dt)) >= END) setPlay(false);
+    if (goal !== T) { T = calm.matches || Math.abs(goal - T) < .004 ? goal : T + (goal - T) * (1 - Math.exp(-dt * 10)); dirty = true; }
+    if (view === 'model' && gl.busy(dt)) dirty = true;
+  }
   if (!dirty) return;
-  dirty = false; if (gl?.draw(dt)) dirty = true;
+  dirty = false; if (view === 'model' && gl.draw(dt)) dirty = true;
   paint();
 }
 function setPlay(on) {
   if (on && goal >= END) jump(0);
   playing = on; if (on) started = true;
+  if(gl?.software)dirty=true;
   play.classList.toggle('is-on', on); play.setAttribute('aria-label', on ? 'Pause the flight' : 'Play the flight');
+  roll();
 }
 function jump(t) {
-  started = true; const cut = () => { goal = T = t; dirty = true; stage.classList.remove('is-cut'); };
-  if (!gl || calm.matches) return cut();
-  goal = T; stage.classList.add('is-cut'); clearTimeout(jump.timer); jump.timer = setTimeout(cut, 210);
+  started = true; clearTimeout(jump.timer);
+  const cut = () => { goal = T = t; dirty = true; stage.classList.remove('is-cut'); if (view === 'film') aim(frameAt(t)); };
+  if (view === 'film' || calm.matches) return cut();
+  goal = T; stage.classList.add('is-cut'); jump.timer = setTimeout(cut, 210);
 }
 function setMode(next) {
   mode = next; gl?.setMode(next); dirty = true; stage.classList.toggle('is-orbit', next === 'orbit');
   cams.forEach((b) => b.setAttribute('aria-pressed', b.dataset.cam === next));
   $('[data-hint]').hidden = next !== 'orbit'; next === 'orbit' ? canvas.setAttribute('tabindex', '0') : canvas.removeAttribute('tabindex');
 }
-function fallback() {
-  gl = null; ready = dirty = true; stage.classList.remove('is-live', 'is-cut', 'is-orbit');
-  $('[data-cams]').hidden = true; $('[data-status]').textContent = 'Showing film stills. 3D is unavailable in this browser.'; begin();
+function press(next) {
+  root.dataset.view = next; stage.classList.remove('is-loading'); say('');
+  views.forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === next));
 }
-function begin() { if (visible && ready && !started && !calm.matches) setPlay(true); }
+async function toModel() { // loaded on first use, while the film plays on
+  if (root.dataset.view === 'model') return;
+  press('model');
+  if (!gl) {
+    stage.classList.add('is-loading'); say('Loading Blender model');
+    try { gl = await (loading ??= createScene()); } catch (err) { console.warn('The 3D model did not load.', err); return fallback(); }
+    if (root.dataset.view !== 'model') return; // back to the film in the meantime
+    stage.classList.remove('is-loading'); say('');
+  }
+  view = 'model'; dirty = true; gl.setMode(mode); gl.busy(0); gl.draw(.016); roll(); paint();
+  stage.classList.add('is-live');
+}
+function toFilm() {
+  press('film');
+  if (view === 'film') return;
+  view = 'film'; T = goal; dirty = true; aim(frameAt(T)); roll();
+  const lift = () => { if (view === 'film') stage.classList.remove('is-live', 'is-cut'); }; // hold the last 3D frame until the clip finds its place
+  if (!clip.seeking) return lift();
+  clip.addEventListener('seeked', lift, { once: true }); setTimeout(lift, 700);
+}
+function fallback() { // the film needs no WebGL
+  if (inspecting) $('#open-airframe').click();
+  toFilm(); gl = loading = null; stage.classList.remove('is-live', 'is-cut');
+  say('3D is unavailable in this browser.');
+}
+function begin() { if (!started && !calm.matches && !saveData) setPlay(true); }
+
+views.forEach((b) => b.addEventListener('click', b.dataset.view === 'film' ? toFilm : toModel));
+clip.addEventListener('click', () => setPlay(!playing));
+clip.addEventListener('playing', () => stage.classList.add('has-clip'));
+clip.addEventListener('loadedmetadata', () => { if (want >= 0) aim(want); });
+clip.addEventListener('seeked', () => { stage.classList.add('has-clip'); if (want >= 0) aim(want); });
+clip.addEventListener('error', () => { broken = dirty = true; stage.classList.remove('has-clip'); });
+document.addEventListener('visibilitychange', roll);
 
 play.addEventListener('click', () => setPlay(!playing));
-seek.addEventListener('input', () => { setPlay(false); clearTimeout(jump.timer); stage.classList.remove('is-cut'); started = true; goal = +seek.value; dirty = true; });
+seek.addEventListener('pointerdown', () => { resume = false; });
+seek.addEventListener('input', () => {
+  resume ||= playing && view === 'film'; // scrubbing holds the film, letting go carries on
+  setPlay(false); clearTimeout(jump.timer); stage.classList.remove('is-cut'); started = true; goal = +seek.value; dirty = true;
+  if (view === 'film') { T = goal; aim(frameAt(T)); }
+});
+seek.addEventListener('change', () => { if (resume && goal < END) setPlay(true); resume = false; });
 phases.forEach((b) => b.addEventListener('click', () => jump(+b.dataset.t)));
 cams.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.cam)));
 $('[data-film]').addEventListener('click', () => { setPlay(false); window.playFilm?.(filmAt()); });
@@ -406,19 +617,19 @@ canvas.addEventListener('keydown', (e) => {
   if (step && gl && mode === 'orbit') { e.preventDefault(); gl.turn(...step); dirty = true; }
 });
 
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting && e.intersectionRatio >= .24; cancelAnimationFrame(raf);
-  if (visible) { last = performance.now(); raf = requestAnimationFrame(frame); begin(); }
-}, { threshold: .25 }).observe(stage);
-const near = new IntersectionObserver(async ([e]) => {
-  if (!e.isIntersecting) return;
-  near.disconnect(); $('[data-status]').textContent = 'Loading the aircraft';
-  try {
-    gl = await createScene(); gl.setMode(mode); gl.busy(0); gl.draw(.016); paint();
-    ready = true; stage.classList.add('is-live'); $('[data-status]').textContent = ''; begin();
-  } catch (err) { console.warn('Flight view fell back to stills.', err); fallback(); }
-}, { rootMargin: '360px' });
+// The clip starts to load just before the section arrives, and starts to play once half the picture is in view.
+const near = new IntersectionObserver((list) => {
+  if (!list.at(-1).isIntersecting) return;
+  near.disconnect(); clip.preload = calm.matches || saveData ? 'metadata' : 'auto'; clip.load();
+}, { rootMargin: '600px' });
 near.observe(stage);
+new IntersectionObserver((list) => {
+  const e = list.at(-1);
+  visible = e.isIntersecting && e.intersectionRatio >= .24; cancelAnimationFrame(raf);
+  if (visible) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  if (e.intersectionRatio >= .49) begin();
+  roll();
+}, { threshold: [.25, .5] }).observe(stage);
 paint();
 
 
@@ -447,9 +658,9 @@ function inspectionCamera(THREE,renderer,plane,gear) {
   g.fillStyle=sky;g.fillRect(0,0,1800,950);
   for(let i=0;i<1800;i+=45){g.fillStyle=i%225?'#afdcff09':'#afdcff17';g.fillRect(i,0,1,950);g.fillRect(0,i,1800,1)}
   const tex=new THREE.CanvasTexture(card);tex.colorSpace=THREE.SRGBColorSpace;scene.background=tex;
-  const sun=new THREE.DirectionalLight(0xfff0ce,2.75), rim=new THREE.DirectionalLight(0xaccfff,2.5);
-  sun.position.set(-.74,1,.64);rim.position.set(1,.35,-.78);
-  scene.add(frame,new THREE.HemisphereLight(0xf1f6ff,0x7d99c0,1.44),sun,rim);
+  const sun=new THREE.DirectionalLight(0xfff1d9,2.46), rim=new THREE.DirectionalLight(0xb4d6ff,1.9);
+  sun.position.set(-.72,1,.54);rim.position.set(.94,.18,-.94);
+  scene.add(frame,new THREE.HemisphereLight(0xe6f3ff,0x8aa0b5,1.32),sun,rim);
   const base=new THREE.Vector3(), eye=new THREE.Vector3();
   let part=0,setting=1,angle=5,turn=0,tilt=0,down=null,wasPlaying=false;
   const refresh=()=>{
@@ -457,7 +668,7 @@ function inspectionCamera(THREE,renderer,plane,gear) {
     angles.forEach((el,i)=>el.setAttribute('aria-pressed',String(setting===i)));
     shell.querySelector('.ac-angles').hidden=part!==0;shot.hidden=part===0;
     shell.querySelector('h3').textContent=features[part][0];
-    shell.querySelector('p').textContent=part===0?angleText[setting]:features[part][1];
+    shell.querySelector('.ac-facts p').textContent=part===0?angleText[setting]:features[part][1];
     canvas.setAttribute('aria-label', features[part][0]+'. Drag to turn the aircraft.');
     dirty=true;
   };
@@ -496,6 +707,7 @@ function inspectionCamera(THREE,renderer,plane,gear) {
   for(const ev of ['lostpointercapture','pointerup','pointercancel'])canvas.addEventListener(ev,()=>down=null);
   play.addEventListener('click',()=>show(false),true);seek.addEventListener('input',()=>show(false),true);
   phases.forEach(el=>el.addEventListener('click',()=>show(false),true));
+  views[0].addEventListener('click',()=>show(false,true),true);
   return dt=>{
     const conf=features[part],to=part===0?[0,5,17.5][setting]:0;
     angle=calm.matches||Math.abs(angle-to)<.015?to:angle+(to-angle)*(1-Math.exp(-dt*5.5));
