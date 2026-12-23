@@ -107,78 +107,6 @@ fetch('assets/validation.json').then(r=>r.json()).then(d=>{tests=d.compare;showT
 $('.case-display').onclick=()=>{$('.case-display').classList.toggle('expanded')};
 
 
-// Curated production events, relative to the start of the film run.
-const steps=[
-  [['分镜','Previs'],'LEAD · 12–27 MIN','draft3.webp',
-    ['先拍一遍五镜预演','Block all five shots'],
-    ['四路调研收集了 70 条参考。主创把故事定为一次放缆测深，先用简单模型跑通五个镜头，交接机位、尺寸和每件道具的运动范围。图中是第三镜的探针与绞盘。',
-     'Four research tasks collected 70 references. The director built a five-shot previs of a tethered sounding, then handed off cameras, dimensions and motion limits. This is the probe and winch in the third shot.'],
-    'The full five-shot preview passed.'],
-  [['建模','Build'],'W04 · 27–53 MIN','radiator.webp',
-    ['把散热环拆成 128 块板','Build a ring of 128 panels'],
-    ['14 个建模任务同时推进。负责散热环的 w04 按主创留出的空间装入 16 组散热翼，逐一接好铰链和软管，再让其中七组独立偏转。画面来自它提交的部件测试。',
-     'Fourteen builders worked in parallel. Within the allocated volume, w04 fitted 16 radiator banks with hinges and hoses. Seven banks can pivot independently. This is the builder’s own test render.'],
-    'Completed the RING package with all 16 radiator banks, 128 hinged slabs, animated hoses, and seven independently feathering banks.'],
-  [['选机位','Assemble'],'INTEG · 53–61 MIN','s4.webp',
-    ['给每一镜选机位','Choose cameras shot by shot'],
-    ['调度器汇合模型、两套灯光和三套运镜。最终沿用主创的开场，第二、三、五镜采用 c2，第四镜采用 c1。这里能同时看到第四镜中的舱内实物与玻璃上的黑洞倒影。',
-     'The harness brought the models, two lighting passes and three camera passes together. The director’s opening stayed. Camera c2 supplied shots 2, 3 and 5, and c1 supplied shot 4, shown here with the hole reflected in the glass.'],
-    'LIGHT  L2   /   CAMERA  lead · c2 · c2 · c1 · c2'],
-  [['选片','Takes'],'S1 A / B / C · 68–90 MIN','candidate-c.webp',
-    ['同一镜头，三种拍法','Three takes of the opening'],
-    ['每个镜头都有三个版本。切换 A、B、C，观察第 108 帧里飞船的位置。开场两两对比，C 赢下两场，进入精修。',
-    'Each shot had three versions. Switch between A, B and C to locate the ship at frame 108. Take C won both head-to-head comparisons and went forward for refinement.'],
-    'A  0/2    ·    B  1/2    ·    C  2/2'],
-  [['精修','Refine'],'S1FIX · 105–114 MIN','s1.webp',
-    ['让观众看见那艘船','Make the ship readable'],
-    ['飞船距离从 8.3 km 缩到 3.4 km，4K 画面里的船长从 125 像素增到 310 像素，闪光也延长到约 8 帧。评审以 9 比 0 选中新版。',
-    'The ship came closer, from 8.3 to 3.4 km. Its span grew from 125 to 310 pixels at 4K and its flash lasted about eight frames. Judges chose the revision 9–0.'],
-    'S1c → S1fix   /   125 → 310 px   /   3.52 → 8.4 f'],
-  [['渲染','Render'],'FARM · 124–138 MIN','s5.webp',
-    ['720 帧合成 30 秒','Assemble 720 frames'],
-    ['渲染调度器把五个镜头分成 324 个任务块，交给 19 个节点上的 63 个渲染进程。每像素采样设为 2,048 次，共使用 8.41 GPU 小时。最后按每秒 24 帧合并画面和声音。',
-    'The scheduler split five shots into 324 chunks for 63 workers on 19 nodes. With a 2,048-sample setting, the renders consumed 8.41 GPU-hours. The frames were then joined with sound at 24 fps.'],
-    '3840 × 2160   /   24 FPS   /   00:30']
-];
-let chosen=3,take=2;
-function setStep(i){
-  chosen=i;
-  press('#task-line button',i);
-  const [,tag,img,name,desc,quote]=steps[i];
-  const options=i===3?'<div class="segments">'+['A','B','C'].map(a=>'<button>'+a+'</button>').join('')+'</div>':'';
-  $('#crew-image').innerHTML='<img loading="lazy" width="960" height="540" alt="'+tr(...name)+'" src="assets/'+img+'">'+options;
-  $('#crew-copy').innerHTML='<div class="trace-tag">'+tag+'</div><h3>'+tr(...name)+'</h3><p>'+tr(...desc)+'</p><blockquote>'+quote+'</blockquote>';
-  if(i===3){
-    $$('#crew-image button').forEach((b,k)=>b.onclick=()=>selectTake(k));
-    selectTake(take);
-  }
-}
-function selectTake(k){
-  take=k;press('#crew-image button',k);
-  $('#crew-image img').src='assets/candidate-'+'abc'[k]+'.webp';
-  $('#crew-image img').alt='S1'+'abc'[k]+' · F108';
-}
-function production(){
-  $('#task-line').innerHTML=steps.map(([label])=>'<button>'+tr(...label)+'</button>').join('');
-  $$('#task-line button').forEach((b,i)=>b.onclick=()=>{
-    setStep(i);
-    $('#task-line').scrollLeft=b.offsetLeft-$('#task-line').offsetLeft-($('#task-line').clientWidth-b.offsetWidth)/2;
-  });
-  setStep(chosen);
-}
-let tasks;
-function chart(){
-  if(!tasks)return;
-  $('#gantt').innerHTML='<div class="lane key"><span>'+tr('任务','Task')+'</span><span>0 — 137.9 min</span><span>'+tr('起止时间 / 分','Start–end / min')+'</span></div>'+
-    tasks.map(([key,role,kind,start,end])=>'<div class="lane '+kind+'" title="'+role+'"><span>'+key+'</span><div><i style="margin-left:'+start/1.379+'%;width:'+(end-start)/1.379+'%"></i></div><span>'+start.toFixed(1)+'–'+end.toFixed(1)+'</span></div>').join('');
-}
-$('#timeline').ontoggle=async()=>{
-  if(!tasks&&$('#timeline').open){
-    try{tasks=await fetch('assets/crew.json').then(r=>r.json());chart()}
-    catch(e){put('#gantt',tr('请重新展开时间线','Reopen to load the timeline'))}
-  }
-};
-
 // Draft / wireframe wipe and full-resolution frame viewer.
 const shots=[
   [0,9,108,'S1c',['消失的星空','The missing sky'],['主创预演稿与最终画面。飞船移到亮带前方，借逆光交代黑洞的尺度。','The director’s previs and the final opening. The ship crosses the bright band in silhouette, giving the hole a sense of scale.']],
@@ -280,7 +208,7 @@ function translate(){
   if(!en)$('#light h2').innerHTML='一张吸积盘，<span class="phrase">为什么有两道弧？</span>';
   $$('.pin').forEach(b=>b.setAttribute('aria-label',b.textContent.trim()));
   $$('#filmstrip button').forEach((b,i)=>b.setAttribute('aria-label','S'+(i+1)+' · '+tr(...shots[i][4])));
-  showTest();production();chart();selectShot(shot);
+  showTest();selectShot(shot);
 }
 $('#language').onclick=()=>{
   en=!en;const url=new URL(location.href);
