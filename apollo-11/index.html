@@ -25,12 +25,18 @@
 <script defer src="assets/ascent/poses.js"></script>
 <script defer src="ascent.js"></script>
 <script defer src="dsky.js"></script>
-<script defer src="hero.js?v=2"></script>
+<script defer src="hero.js?v=3"></script>
 <script defer src="study.js"></script>
 <script defer src="sight.js"></script>
 <script defer src="landing.js"></script>
 <script defer src="peaks.js"></script>
 <script defer src="sound.js"></script>
+<script>
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./cover-worker.js', {scope: './', updateViaCache: 'none'})
+    .catch(function () { /* The static cover also works without a worker. */ });
+}
+</script>
 </head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">

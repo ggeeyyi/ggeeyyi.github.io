@@ -27,7 +27,7 @@ toggle.type='button';toggle.className='hx-toggle';
 play.parentNode.insertBefore(toggle,play);
 
 var cur=-1,shown=-1,token=0,cache={};
-var paused=reduce.matches,inView=true,touching=false,elapsed=0,last=0,raf=0;
+var paused=reduce.matches,inView=true,touching=false,elapsed=0,last=0,raf=0,ready=false;
 
 function warm(i){
  var key=hero[(i+hero.length)%hero.length][0],im=cache[key];
@@ -85,7 +85,7 @@ function select(i,manual){
  play.setAttribute('aria-label','Watch '+h[1]+' in the film');
  swap(i);
 }
-function active(){return !paused&&inView&&!touching&&!document.hidden&&!document.querySelector('dialog[open]')}
+function active(){return ready&&!paused&&inView&&!touching&&!document.hidden&&!document.querySelector('dialog[open]')}
 function tick(now){
  raf=0;if(!active())return;
  if(last)elapsed+=Math.min(now-last,120);
@@ -138,5 +138,18 @@ document.addEventListener('visibilitychange',sync);
 });
 
 if(reduce.addEventListener)reduce.addEventListener('change',function(e){if(e.matches){paused=true;sync()}});
-select(0,true);sync();
+function openCover(){
+ ready=false;
+ select(0,true);sync();
+ // Give Pad 39A its full display time even on a slow connection.
+ settle(img).then(function(){ready=true;sync()});
+}
+window.addEventListener('pageshow',function(e){
+ if(e.persisted&&window.scrollY===0){
+  token++;cur=shown=-1;
+  stage.querySelectorAll('.hx-ghost').forEach(function(g){g.remove()});
+  openCover();
+ }
+});
+openCover();
 })();
