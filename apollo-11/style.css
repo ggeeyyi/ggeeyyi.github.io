@@ -75,6 +75,8 @@ summary{cursor:pointer;display:flex;justify-content:space-between;align-items:ce
 .notes-grid strong{display:block;color:#e1e4eb;margin-bottom:7px;font-weight:580}footer{justify-content:space-between;gap:20px;padding:8px 0 65px}footer>div{gap:25px}footer>div a{font-size:.85rem}
 dialog{padding:0;border:1px solid #ffffff30;color:var(--text);border-radius:13px;background:#08090b;overflow:hidden;max-width:97vw;max-height:97dvh}
 dialog::backdrop{background:#010203ed;backdrop-filter:blur(10px)}
+/* Keep the film on an opaque background so 4K playback needs no backdrop blur. */
+#theater::backdrop{background:var(--paper);backdrop-filter:none}
 #theater{width:min(95vw,calc((96dvh - 115px)*16 / 9),1600px)}
 #theater video{width:100%;aspect-ratio:16/9;background:black;object-fit:contain}.modalbar{height:53px;padding:0 14px 0 20px;gap:12px;font-size:.82rem}
 .modalbar span{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.modalbar i{font-style:normal;color:#88909b;padding:0 8px}.theater-links,#zoom-reel{padding:9px 12px;justify-content:center;gap:6px;overflow:auto;scrollbar-width:none}
