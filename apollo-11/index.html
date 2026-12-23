@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Apollo 11 · The Eagle Has Landed — nanolize</title>
-<meta name="description" content="A 3-minute, 52-second film of Apollo 11. Compare the scenes with NASA records, follow the Saturn V in 3D and read Eagle’s guidance computer, then hear the separate sounds of touchdown.">
+<meta name="description" content="A 3-minute, 52-second 4K reconstruction of Apollo 11. Compare the scenes with NASA records, follow the Saturn V in 3D and read Eagle’s guidance computer, then hear the separate sounds of touchdown.">
 <meta property="og:title" content="Apollo 11 · The Eagle Has Landed">
 <meta property="og:description" content="From Pad 39A to Tranquility Base. An interactive companion to the film.">
 <link rel="canonical" href="https://ggeeyyi.github.io/apollo-11/">
@@ -13,30 +13,37 @@
 <meta property="og:image" content="https://ggeeyyi.github.io/apollo-11/assets/key/pad.webp">
 <link rel="icon" href="assets/mark.png">
 <link rel="preload" as="image" href="assets/key/pad.webp">
-<link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="ascent.css">
+<link rel="stylesheet" href="style.css?v=5e8bde16e1">
+<link rel="stylesheet" href="ascent.css?v=10a211eb4b">
 <link rel="stylesheet" href="dsky.css">
 <link rel="stylesheet" href="hero.css">
 <link rel="stylesheet" href="sight.css">
-<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="landing.css?v=96d855f3cb">
 <link rel="stylesheet" href="sound.css">
-<script defer src="archive.js"></script>
-<script defer src="app.js?v=2"></script>
+<link rel="stylesheet" href="matches.css?v=f76ecfade6">
+<link rel="stylesheet" href="flightbook.css?v=d5d2829b2e">
+<script defer src="archive.js?v=a62e56357f"></script>
+<script defer src="matches.js?v=e6f51f52fe"></script>
+<script defer src="app.js?v=66b2d23227"></script>
 <script defer src="assets/ascent/poses.js"></script>
-<script defer src="ascent.js?v=3"></script>
-<script defer src="dsky.js"></script>
+<script defer src="ascent.js?v=994bdc8406"></script>
+<script defer src="dsky.js?v=9dfa13e4b2"></script>
 <script defer src="hero.js?v=3"></script>
-<script defer src="study.js"></script>
-<script defer src="sight.js"></script>
-<script defer src="landing.js"></script>
+<script defer src="study.js?v=241d4cf47a"></script>
+<script defer src="sight.js?v=5c3458e7be"></script>
+<script defer src="landing.js?v=355579bd42"></script>
 <script defer src="peaks.js"></script>
-<script defer src="sound.js"></script>
+<script defer src="sound.js?v=4348dfcf01"></script>
+<script defer src="theater.js?v=692e719f2c"></script>
+<script defer src="flightbook.js?v=32d6a1b331"></script>
 <script>
 if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./cover-worker.js', {scope: './', updateViaCache: 'none'})
     .catch(function () { /* The static cover also works without a worker. */ });
 }
 </script>
+<link rel="stylesheet" href="flightnav.css?v=d83b654cfc">
+<script defer src="flightnav.js?v=a1ebf9c18c"></script>
 </head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -51,21 +58,28 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
 <header id="top"><div class="wrap bar">
  <a class="brand" href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener"><img src="assets/mark.png" width="25" height="25" alt="">nanolize</a>
  <nav id="nav" aria-label="Chapters">
- <a href="#film">Film</a><a href="#archive">Archive</a><a href="#ascent">Ascent</a><a href="#cockpit">Cockpit</a><a href="#window">Window</a><a href="#landing">Landing</a><a href="#sound">Sound</a><a href="#frames">Frames</a>
+ <a href="#film">Film</a><a href="#archive">Archive</a><a href="#ascent">Ascent</a><a href="#sound">Sound</a><a href="#frames">Frames</a><a href="#cockpit">Cockpit</a><a href="#window">Window</a><a href="#landing">Landing</a>
  </nav>
  <button class="watch pill" data-time="0"><svg><use href="#i-play"/></svg> Watch film</button>
  <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
 </div></header>
 <main>
 <section id="film" class="hero" aria-labelledby="title">
+ <dl class="wrap fb-record">
+  <div><dt>Flight</dt><dd>AS-506</dd></div>
+  <div><dt>Command module</dt><dd>Columbia <span>CSM-107</span></dd></div>
+  <div><dt>Lunar module</dt><dd>Eagle <span>LM-5</span></dd></div>
+  <div><dt>Liftoff, GMT</dt><dd>July 16, 13:32</dd></div>
+  <div><dt>Landing, GMT</dt><dd>July 20, 20:17</dd></div>
+ </dl>
  <div class="stage" data-scene="pad">
   <div class="stage-picture"><img id="hero-still" width="1600" height="900" alt="Saturn V on the launch pad across the water" src="assets/key/pad.webp" fetchpriority="high"></div>
   <div class="wrap hero-body">
     <div class="hero-copy">
-     <div class="eyebrow"><i></i> July 16–20, 1969</div>
+     <div class="eyebrow"><i></i> July 16–20, 1969 <span class="film-format">4K</span></div>
      <h1 id="title">Apollo 11</h1>
      <p class="subtitle">The Eagle Has Landed</p>
-     <p class="dek">Four days in flight, from the last connections on Pad 39A to the first touch of lunar soil.</p>
+     <p class="dek">A reconstruction of four days in flight, from the last connections on Pad 39A to the first touch of lunar soil.</p>
      <div class="actions"><button class="pill primary" data-time="0"><svg><use href="#i-play"/></svg> Play film <span>03:52</span></button><a class="subtle" href="#archive">Explore the archive <svg><use href="#i-down"/></svg></a></div>
     </div>
   </div>
@@ -74,11 +88,60 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   </div>
  </div>
  <div class="wrap reel" id="hero-shots" role="group" aria-label="Change the featured still"></div>
+ <figure id="flight-path" class="wrap fb-sheet" aria-labelledby="fb-route-title">
+  <div class="fb-head"><span>Sheet 1 of 3</span><span>Reconstruction notes</span></div>
+  <div class="fb-body">
+   <div class="fb-plate">
+    <svg class="fb-svg" viewBox="0 0 460 320" role="img" aria-label="Hand-drawn flight path. It climbs from Earth into a low orbit, crosses to the Moon, passes behind it and drops to the landing site. Six numbered points match the list.">
+     <g class="fb-ink">
+      <path class="fb-axis" d="M14 236H48M112 236H148M80 170V200M80 246V303M314 92H350M402 92H438M376 30V72M376 106V154M121 216L344 107.6"/>
+      <path class="fb-heavy" d="M81 191.6C105 191.8 124.3 211.6 124 236.4C123.8 260.6 104.4 280.2 79.6 280C55.2 279.8 35.8 260 36 235.6C36.2 211 56 191.2 84 192.2"/>
+      <path class="fb-thin" d="M62 203c6-3 12 0 15 4c4 5 12 1 15 5c3 4-3 6-9 5c-7-1-14 3-20-1c-6-4-7-10-1-13Z"/>
+      <path class="fb-thin" d="M36.7 243.6l14-9M38 249.5l16-11M40.1 254.6l19-13M42.8 259.7l21-14.6M46.3 264.3l22-15.4M50.3 268.4l21-14.6M54.8 272l19-13M59.8 275l16-10.6M65 277.3l13-8.4"/>
+      <path class="fb-heavy" d="M377 57.8C396 58 410.2 73.4 410 92.3C409.8 111 394.6 126.2 375.8 126C357 125.8 341.8 110.6 342 91.8C342.2 73 357.4 57.6 379.4 58.3"/>
+      <path class="fb-thin" d="M361 75c4-4 11-3 12 1c0 5-9 6-12 3zM390 79c3-2 7-1 7 2s-6 4-8 1zM384 113c3-2 8-1 8 2s-7 4-9 1zM364 111c2-2 6-1 6 1s-5 3-6 1z"/>
+      <path class="fb-thin" d="M409.6 86l-9 7M409.8 92l-12 9.4M409 98.4l-14 11M406.6 105.4l-14 11M402 113l-12 9.4"/>
+      <path class="fb-dash" d="M334.4 68A48 48 0 0 0 336.7 119.5"/>
+      <path class="fb-route fb-heavy" d="M121.3 221C127 208 121 197 107 189.2A54 54 0 0 0 41.8 274.2C62 294 100 302 142 290C222 267 304.4 120 334.4 68A48 48 0 1 1 400 133.6C380 145 356 137 348.1 111.5"/>
+      <path class="fb-heavy" d="M86 177.6L79 182L86.5 186.6M249.1 194.3L257 190L255.2 198.8M419.4 85L424 92.6L428.6 85"/>
+      <path class="fb-pencil" d="M184 113C208 122 233 147 243 183M237.3 176L243.2 183.6L244.7 174.2"/>
+     </g>
+     <text class="fb-mid" x="80" y="235">EARTH</text><text class="fb-mid" x="376" y="99">MOON</text>
+     <text class="fb-hand" x="98" y="84">96 h 48 min</text><text class="fb-hand" x="98" y="106">becomes 38 s</text>
+     <g class="fb-pin" data-pin="1" data-x="121.3" data-y="221"><path class="fb-spot" d="M121.3 221h.01"/><path class="fb-lead" d="M143.5 235.6L125 223.4"/><path class="fb-ring" d="M154 227c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="154" y="242.4">1</text></g>
+     <g class="fb-pin" data-pin="2" data-x="121.6" data-y="203"><path class="fb-spot" d="M121.6 203h.01"/><path class="fb-lead" d="M143.2 198L126 202"/><path class="fb-ring" d="M154 185c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="154" y="200.4">2</text></g>
+     <g class="fb-pin" data-pin="3" data-x="201.6" data-y="252.9"><path class="fb-spot" d="M201.6 252.9h.01"/><path class="fb-lead" d="M211.5 279.4L203.4 257.4"/><path class="fb-ring" d="M215 279c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="215" y="294.4">3</text></g>
+     <g class="fb-pin" data-pin="4" data-x="400" data-y="50.4"><path class="fb-spot" d="M400 50.4h.01"/><path class="fb-lead" d="M423.6 36.4L404 48"/><path class="fb-ring" d="M433 19c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="433" y="34.4">4</text></g>
+     <g class="fb-pin" data-pin="5" data-x="369.5" data-y="136.4"><path class="fb-spot" d="M369.5 136.4h.01"/><path class="fb-lead" d="M382.4 166L371.4 140.6"/><path class="fb-ring" d="M387 165c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="387" y="180.4">5</text></g>
+     <g class="fb-pin" data-pin="6" data-x="348.1" data-y="111.5"><path class="fb-spot" d="M348.1 111.5h.01"/><path class="fb-lead" d="M321 154.4L345.6 115.6"/><path class="fb-ring" d="M315 153c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="315" y="168.4">6</text></g>
+    </svg>
+   </div>
+   <div>
+    <h2 class="fb-title" id="fb-route-title">Two clocks, one flight</h2>
+    <p class="fb-lede">When Aldrin calls “Contact light,” the mission clock reads 102 hours, 45 minutes and 40 seconds. The film gets there in 3 minutes 20 seconds. Choose an event to watch it.</p>
+    <div class="fb-cols" aria-hidden="true"><span>Event</span><span>Mission</span><span>Film</span></div>
+    <ol class="fb-log">
+     <li><button type="button" data-key="1" data-time="25.625" aria-label="Release, mission time 000:00:00. Play the film from 00:25"><i>1</i><strong>Release</strong><b>000:00:00</b><b>00:25</b><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>
+     <li><button type="button" data-key="2" data-time="66.58" aria-label="First stage away, mission time 000:02:42. Play the film from 01:06"><i>2</i><strong>First stage away</strong><b>000:02:42</b><b>01:06</b><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>
+     <li><button type="button" data-key="3" data-time="76.125" aria-label="Docking, mission time 003:24:04. Play the film from 01:16"><i>3</i><strong>Docking</strong><b>003:24:04</b><b>01:16</b><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>
+     <li><button type="button" data-key="4" data-time="114.17" aria-label="Undocking, mission time 100:12:00. Play the film from 01:54"><i>4</i><strong>Undocking</strong><b>100:12:00</b><b>01:54</b><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>
+     <li><button type="button" data-key="5" data-time="138.38" aria-label="First 1202 alarm, mission time 102:38:22. Play the film from 02:18"><i>5</i><strong>First 1202 alarm</strong><b>102:38:22</b><b>02:18</b><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>
+     <li><button type="button" data-key="6" data-time="200.5" aria-label="Contact light, mission time 102:45:40. Play the film from 03:20"><i>6</i><strong>Contact light</strong><b>102:45:40</b><b>03:20</b><svg aria-hidden="true"><use href="#i-play"/></svg></button></li>
+    </ol>
+   </div>
+  </div>
+  <dl class="fb-block">
+   <div><dt>Drawing</dt><dd>Flight path seen from the north</dd></div>
+   <div><dt>Schematic</dt><dd>Earth and Moon are about 30 Earth diameters apart</dd></div>
+   <div><dt>Mission times</dt><dd><a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm" target="_blank" rel="noopener">NASA timeline ↗</a> · <a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html#1024540" target="_blank" rel="noopener">Landing transcript ↗</a></dd></div>
+   <div><dt>Drawn by</dt><dd>nanolize · Film studies</dd></div>
+  </dl>
+ </figure>
 </section>
 <section id="archive" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 01 &nbsp; / &nbsp; The archive</div>
+ <div class="intro"><div class="eyebrow"><i></i> 01 &nbsp; / &nbsp; The archive<span class="fb-ref">10 scenes, 28 references</span></div>
  <h2>From the record to the frame</h2>
- <p>Look for the same detail in a film frame and in the photographs, engineering drawings and camera rolls that informed it.</p></div>
+ <p>Compare a film frame with the photographs, engineering drawings and camera rolls that informed it. Choose a detail to circle it in both.</p></div>
  <div class="chooser" id="archive-rail" role="group" aria-label="Choose a scene"></div>
  <div class="chapter-line"><h3 id="archive-title"></h3><div class="cycle"><span id="archive-count" class="mono"></span><button class="circle prev" id="archive-prev" aria-label="Previous scene"><svg><use href="#i-next"/></svg></button><button class="circle" id="archive-next" aria-label="Next scene"><svg><use href="#i-next"/></svg></button></div></div>
  <div class="pair">
@@ -92,15 +155,94 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     <figcaption><a id="archive-source" class="text-action" target="_blank" rel="noopener"><span></span><svg><use href="#i-go"/></svg></a><span class="mono muted" id="source-type"></span></figcaption>
    </figure>
  </div>
+ <div class="matches" id="matches"></div>
  <div class="reading"><div class="detail-list" id="details" role="group" aria-label="Choose an archival detail"></div><div class="reading-text" aria-live="polite"><h4 id="detail-title"></h4><p id="detail-copy"></p><button class="text-action" id="detail-study" hidden></button></div></div>
 </section>
 <section id="ascent" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Launch in 3D</div>
+ <div class="intro"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Launch in 3D<span class="fb-ref">Film 00:00–01:16</span></div>
  <h2>One rocket, many cameras</h2>
  <p>The first 76 seconds cut between the launch deck, distant tracking cameras and the separating stages. Orbit the scene or scrub the film to see where each shot comes from.</p></div>
  <div id="launch-viewer"></div>
- <p class="figure-note">The camera positions and lenses come from the film. The simplified rocket follows a curve fitted to height and speed marks. Cuts can revisit an instant from another angle. Choose Wide view for true camera spacing.</p>
+ <p class="figure-note">The film slows down, skips ahead and once steps back. <span class="av-wide-note">The lower line follows scene time in the reconstruction. One second is the same width on both lines, and the numbers under the gaps count the seconds left out. </span>Camera positions and lenses come from the film. The simplified rocket follows a curve fitted to height and speed marks. Choose Wide view for true camera spacing.</p>
  <div class="subhead"><h3>The physics of liftoff</h3><p>The rocket follows a prescribed path. Slow the film down to see how simulated gas, water and ice move around it.</p></div>
+ <figure id="pad-drawing" class="fb-sheet" aria-labelledby="fb-pad-title">
+  <div class="fb-head"><span>Sheet 2 of 3</span><span>Reconstruction notes</span></div>
+  <div class="fb-body fb-tall">
+   <div class="fb-plate">
+    <svg class="fb-svg" viewBox="0 0 440 616" role="img" aria-label="Scale elevation of the Saturn V beside the launch tower. The rocket stands 110.6 metres tall. Nine swing arms reach it at different heights. A dashed outline above shows the engines level with the crane roof at 124.1 metres. Five numbers match the list.">
+     <g class="fb-ink">
+      <path d="M58 579.4C120 578.4 210 580 344 578.8"/>
+      <path class="fb-thin" d="M66 580l-8 9M76 580l-8 9M86 580l-8 9M306 580l-8 9M316 580l-8 9M326 580l-8 9M336 580l-8 9"/>
+      <path d="M128 557V579M144 557V579M196 557V579M212 557V579M260.5 557V579M277 557V579"/>
+      <path class="fb-heavy" d="M117 530.5H149M120.4 527V560M117.4 556.4H149.4M146.7 528V559M190.6 530.5H290M193.3 528V559M190 556.4H289.4M286.3 527V560"/>
+      <path class="fb-thin" d="M123 551l12-18M128 555l16-23M137 555l8-12M197 550l11-17M203 555l15-22M213 555l15-22M223 555l15-22M233 555l15-22M243 555l15-22M253 555l15-22M263 555l15-22M273 555l11-16"/>
+      <path class="fb-heavy" d="M232.2 535V132M273.7 535V132"/>
+      <path class="fb-thin" d="M249.5 530V137M263.9 530V137"/>
+      <path d="M232.2 530.5L273.7 499.4L232.2 468.3L273.7 447.6L232.2 426.9L273.7 406.1L232.2 385.4L273.7 364.7L232.2 343.9L273.7 323.2L232.2 302.5L273.7 281.7L232.2 261L273.7 240.3L232.2 219.6L273.7 198.8L232.2 178.1L273.7 157.4L232.2 136.6"/>
+      <path d="M273.7 530.5L232.2 499.4L273.7 468.3L232.2 447.6L273.7 426.9L232.2 406.1L273.7 385.4L232.2 364.7L273.7 343.9L232.2 323.2L273.7 302.5L232.2 281.7L273.7 261L232.2 240.3L273.7 219.6L232.2 198.8L273.7 178.1L232.2 157.4L273.7 136.6"/>
+      <path d="M230 499.4H276M230 468.3H276M230 447.6H276M230 426.9H276M230 406.1H276M230 385.4H276M230 364.7H276M230 343.9H276M230 323.2H276M230 302.5H276M230 281.7H276M230 261H276M230 240.3H276M230 219.6H276M230 198.8H276M230 178.1H276M230 157.4H276"/>
+      <path class="fb-heavy" d="M226 140.2H280M227 136.3H279M243.8 136.3V120.3H262.1V136.3"/>
+      <path class="fb-solid" d="M267.6 130.6V117.9H290V130.6Z"/>
+      <path d="M222 130.4H292M222 119.4H267.6M262 119.4L252 130.4L242 119.4L232 130.4L222 119.4M224 110l-4 9l6 3l-5 14M253 120V77M253 98L223 119M253 98L288.6 117.6"/>
+      <path class="fb-solid fb-heavy" d="M152.9 526.1V312.5L155.9 302.5L158.8 292.9V241.6L163.4 219.6V205.6L168.4 193.8H171.6L176.6 205.6V219.6L181.2 241.6V292.9L184.1 302.5L187.1 312.5V526.1Z"/>
+      <path class="fb-fill" d="M153.6 476.4H161.4V522H153.6ZM170 476.4H178.6V522H170ZM161.4 378.4H170V406.8H161.4ZM178.6 378.4H186.4V406.8H178.6ZM163 303H170V312H163ZM177.6 303H183.4L186 312H177.6Z"/>
+      <path d="M151 476.2H189M151 407H189M151 395H189M151 378H189M151 373H189M151 312.5H189M157 292.9H183M157 256.4H183M157 248.6H183M157 241.6H183M162 219.6H178M162 205.6H178"/>
+      <path d="M152.9 501.6C151 512 148.6 520 147 526.1M187.1 501.6C189 512 191.4 520 193 526.1M151.6 509L138.7 521.8L137.3 527.4L147 526.6M188.4 509L201.3 521.8L202.7 527.4L193 526.6M145 526.4H195"/>
+      <path d="M156.5 527C156 533 153.5 537 152.8 540H165.2C164.5 537 162 533 161.5 527M178.5 527C178 533 175.5 537 174.8 540H187.2C186.5 537 184 533 183.5 527M167.5 527C167 533 164.8 537 164.4 540H175.6C175.2 537 173 533 172.5 527"/>
+      <path d="M166.7 197L168 186.6L172 186.6L173.3 197M167.2 193L172.4 189.6M172.8 193L167.7 189.6M167.3 186.6L168.9 184.4V166L170 163.8L171.1 166V184.4L172.7 186.6"/>
+      <path class="fb-thin" d="M164 239l3-9h6l3 9M163 239h14M167 230v-3h6v3"/>
+      <path d="M188 458.4H232M188 451.9H232M188 458.4l9-6.5l9 6.5l9-6.5l9 6.5l8-6.5"/>
+      <path d="M188 400.3H232M188 393.8H232M188 400.3l9-6.5l9 6.5l9-6.5l9 6.5l8-6.5"/>
+      <path d="M188 383.6H232M188 377.1H232M188 383.6l9-6.5l9 6.5l9-6.5l9 6.5l8-6.5"/>
+      <path d="M188 359.8H232M188 353.3H232M188 359.8l9-6.5l9 6.5l9-6.5l9 6.5l8-6.5"/>
+      <path d="M188 315.6H232M188 309.1H232M188 315.6l9-6.5l9 6.5l9-6.5l9 6.5l8-6.5"/>
+      <path d="M183 291.8H232M183 285.3H232M183 291.8l10-6.5l10 6.5l10-6.5l10 6.5l9-6.5"/>
+      <path d="M183 254.4H232M183 247.9H232M183 254.4l10-6.5l10 6.5l10-6.5l10 6.5l9-6.5"/>
+      <path d="M178 213.6H232M178 207.1H232M178 213.6l11-6.5l11 6.5l11-6.5l11 6.5l10-6.5"/>
+      <path d="M184 198.9H232M184 192.4H232M184 198.9l10-6.5l10 6.5l10-6.5l10 6.5l8-6.5"/>
+      <path class="fb-solid" d="M174.4 190H185V201.4H174.4Z"/>
+      <path d="M124.6 530L127.4 508H133.6L138.4 530M133 510L146 515M126 519H136"/>
+      <path class="fb-thin" d="M164 163.8H36M114 540H36M44 164V540M296 118.1H382M293 540H382M372 118.4V540"/>
+      <path d="M40.6 173L44 164L47.4 173M40.6 531L44 540L47.4 531M368.6 127L372 118.2L375.4 127M368.6 531L372 540L375.4 531"/>
+      <g class="fb-part" data-pin="1"><path class="fb-pencil" d="M147 523C142 500 130 497 128 508C118 503 111 517 120.6 529.6M193 523C198 500 210 497 212 508C222 503 229 517 219.6 529.6"/><path class="fb-pencil" d="M119 586V607M221 586V607M119 600H221M127 596.6L119 600L127 603.4M213 596.6L221 600L213 603.4"/></g>
+      <g class="fb-part" data-pin="5"><path class="fb-pencil fb-dash" d="M152.9 104.2V41M187.1 104.2V41M152.9 104.2H187.1M156.5 105C156 111 153.5 115 152.8 118.1H187.2C186.5 115 184 111 183.5 105M165.4 118L167 105M174.6 118L173 105M151.6 87L138.7 99.9L137.3 105.5L147 104.7M188.4 87L201.3 99.9L202.7 105.5L193 104.7"/><path class="fb-pencil" d="M147 41c8-6 14 5 23 0s15-6 23 0M170 157C169 148 171 140 170 126M164.8 134L170 125L175.6 133.6M123 61C133 61 138.4 72 139 88M132 82.4L139 89.4L142.6 80.4"/></g>
+     </g>
+     <text class="fb-hand" x="12" y="68">Engines level</text><text class="fb-hand" x="12" y="89">with the roof</text><text x="12" y="109">00:41.000</text>
+     <text class="fb-mid fb-halo" transform="translate(48 352) rotate(-90)">110.6 m</text>
+     <text class="fb-mid fb-halo" transform="translate(376 330) rotate(-90)">124.1 m</text>
+     <text class="fb-mid fb-halo" x="170" y="604.5">30 m</text>
+     <text class="fb-end" x="142" y="429">S-IC</text><text class="fb-end" x="142" y="334">S-II</text><text class="fb-end" x="142" y="278">S-IVB</text>
+     <text class="fb-end" x="142" y="240">EAGLE</text><text class="fb-end" x="142" y="216">COLUMBIA</text>
+     <path class="fb-thin" d="M146 235.4H161M146 211.4H162"/>
+     <text x="280" y="202">9</text><text x="280" y="217">8</text><text x="280" y="256">7</text><text x="280" y="293">6</text><text x="280" y="317">5</text><text x="280" y="361">4</text><text x="280" y="384">3</text><text x="280" y="402">2</text><text x="280" y="460">1</text>
+     <text class="fb-mid fb-quiet" transform="translate(318 312) rotate(-90)">SWING ARMS</text>
+     <g class="fb-pin" data-pin="1"><path class="fb-lead" d="M99.2 503L115 513"/><path class="fb-ring" d="M89 487c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="89" y="502.4">1</text></g>
+     <g class="fb-pin" data-pin="2"><path class="fb-lead" d="M97 467.6L127 505"/><path class="fb-ring" d="M89 448c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="89" y="463.4">2</text></g>
+     <g class="fb-pin" data-pin="3"><path class="fb-lead" d="M311.6 508L288.6 528"/><path class="fb-ring" d="M320 489c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="320" y="504.4">3</text></g>
+     <g class="fb-pin" data-pin="4"><path class="fb-lead" d="M100 352.4L151 351.6"/><path class="fb-ring" d="M89 341c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="89" y="356.4">4</text></g>
+     <g class="fb-pin" data-pin="5"><path class="fb-lead" d="M321.4 91.6L292 115.4"/><path class="fb-ring" d="M330 73c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="330" y="88.4">5</text></g>
+    </svg>
+   </div>
+   <div class="fb-short">
+    <h4 class="fb-title" id="fb-pad-title">Pad 39A, to scale</h4>
+    <p class="fb-lede">Five moments, five places on the pad. Choose a number to open its film excerpt below.</p>
+    <ol class="fb-log">
+     <li><button type="button" data-key="1" data-lab="0"><i>1</i><span><strong>Ignition</strong><small>Fire rolls out over the deck</small></span><b>00:17.58</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="2" data-lab="1"><i>2</i><span><strong>Release</strong><small>Tail service masts swing back</small></span><b>00:25</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="3" data-lab="2"><i>3</i><span><strong>Water</strong><small>Jets sweep the launcher deck</small></span><b>00:29</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="4" data-lab="3"><i>4</i><span><strong>Ice</strong><small>Frost sheds from the cold tanks</small></span><b>00:34</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="5" data-lab="4"><i>5</i><span><strong>Clearance</strong><small>Engine exits pass the crane roof</small></span><b>00:41.000</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    </ol>
+    <p class="fb-aside">The rocket climbs 1.12 times its own length to clear the crane. At this scale, the first 19 mm of travel would fit inside a pencil line.</p>
+   </div>
+  </div>
+  <dl class="fb-block">
+   <div><dt>Drawing</dt><dd>Side view with the crane arm cut away</dd></div>
+   <div><dt>Scale</dt><dd>Heights measured from the engine exits at liftoff</dd></div>
+   <div><dt>Basis</dt><dd>The pad and rocket in the 3D view above</dd></div>
+   <div><dt>Drawn by</dt><dd>nanolize · Film studies</dd></div>
+  </dl>
+ </figure>
  <div class="lab">
   <div class="lab-left">
    <div class="lab-screen"><video playsinline muted loop preload="none" poster="assets/key/flare.webp" id="sim-video" aria-label="Launch detail, silent excerpt"></video>
@@ -112,32 +254,14 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   <div class="lab-right"><div class="lab-tabs" id="lab-tabs" role="group" aria-label="Launch effects"></div><div aria-live="polite"><div class="stat" id="lab-stat"></div><h4 id="lab-title"></h4><p id="lab-copy"></p></div></div>
  </div>
 </section>
-<section id="cockpit" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 03 &nbsp; / &nbsp; Lunar descent</div>
- <h2>The computer in Eagle</h2>
- <p>When the yellow PROG light comes on, the astronauts need an error code. Follow the five keystrokes shown on Eagle’s display and keyboard, or DSKY.</p></div>
- <div id="dsky"></div>
-</section>
-<section id="window" class="wrap chapter" aria-labelledby="sight-heading">
- <div class="intro"><div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Landing point designator</div>
- <h2 id="sight-heading">Through Armstrong’s window</h2>
- <p>Two scales are etched into the commander’s window. Move the viewpoint until they line up.</p></div>
- <div id="sight-study"></div>
-</section>
-<section id="landing" class="wrap chapter" aria-labelledby="landing-heading">
- <div class="intro"><div class="eyebrow"><i></i> 05 &nbsp; / &nbsp; Touchdown</div>
- <h2 id="landing-heading">The final seconds</h2>
- <p>Follow a warning light, two footpads and a single chip of lunar rock through the last moments of descent.</p></div>
- <div id="landing-study"></div>
-</section>
 <section id="sound" class="wrap chapter" aria-labelledby="sound-heading">
- <div class="intro"><div class="eyebrow"><i></i> 06 &nbsp; / &nbsp; Sound design</div>
+ <div class="intro"><div class="eyebrow"><i></i> 03 &nbsp; / &nbsp; Sound design<span class="fb-ref">Film 01:54, 02:31, 03:19</span></div>
  <h2 id="sound-heading">Sound in space</h2>
- <p>The camera can go outside. Listen from inside the spacecraft, then follow a switch all the way back to Houston.</p></div>
+ <p>The camera can go outside. Listen from inside the spacecraft, follow a switch back to Houston, then hear Eagle touch down.</p></div>
  <div id="sound-study"></div>
 </section>
 <section id="frames" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 07 &nbsp; / &nbsp; Frame studies</div>
+ <div class="intro"><div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Frame studies<span class="fb-ref">7 of 5,578 frames</span></div>
  <h2>From wireframe to light</h2>
  <p>Drag across each shot to uncover the 3D geometry behind it. The linework and the final frame share the same camera and instant.</p></div>
  <div class="frame-bar"><h3 id="frame-title"></h3><div class="cycle"><span class="mono" id="frame-count"></span><button id="frame-prev" class="circle prev" aria-label="Previous wireframe"><svg><use href="#i-next"/></svg></button><button id="frame-next" class="circle" aria-label="Next wireframe"><svg><use href="#i-next"/></svg></button></div></div>
@@ -151,16 +275,150 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
  <div class="chooser" id="frame-rail" role="group" aria-label="Compare a frame"></div>
  <p id="frame-note" class="figure-note"></p>
 </section>
+<section id="cockpit" class="wrap chapter">
+ <div class="intro"><div class="eyebrow"><i></i> 05 &nbsp; / &nbsp; Lunar descent<span class="fb-ref">Film 02:17–02:43</span></div>
+ <h2>The computer in Eagle</h2>
+ <p>When the yellow PROG light comes on, the astronauts need an error code. Follow the five keystrokes shown on Eagle’s display and keyboard, or DSKY.</p></div>
+ <div id="dsky"></div>
+</section>
+<section id="window" class="wrap chapter" aria-labelledby="sight-heading">
+ <div class="intro fb-noted"><div class="eyebrow"><i></i> 06 &nbsp; / &nbsp; Landing point designator<span class="fb-ref">Film 02:46–02:48</span></div>
+ <h2 id="sight-heading">Through Armstrong’s window</h2>
+ <p>Two scales are etched into the commander’s window. Move the viewpoint until they line up.</p>
+ <figure class="fb-chalk">
+  <svg class="fb-svg" viewBox="0 0 300 192" role="img" aria-label="Side view of the sight line. It drops 35 degrees below level from the eye, through one mark on each window pane, to a rock on the ground.">
+   <g class="fb-ink">
+    <path class="fb-dash fb-thin" d="M48 38H272"/>
+    <path d="M8 158.4C70 157.4 150 159.2 206 158M231 158.2C252 157.6 274 158.6 294 157.8M252 158l-7 8M262 158l-7 8M272 158l-7 8"/>
+    <path d="M83.6 16C84.4 48 83.8 82 84.2 112M96.4 16C95.8 50 96.6 84 96 112M80 16H100M80.4 112H100"/>
+    <path d="M31 41C37 32 46 31 54 38C47 46 38 47 31 41ZM45.5 38.4a3 3 0 1 0-.1 1"/>
+    <path class="fb-sight" d="M52 43.6L213 156.4"/>
+    <path class="fb-sight" d="M140 38A96 96 0 0 1 122.6 93.1M118 86.6L122.4 93.6L128.6 88.2"/>
+    <path d="M205 158.4C206 153 207 148 210 146.4C214 144.4 219 143 223 146C228 149.4 231 153 231.6 158.4M212 151l6-2"/>
+    <path class="fb-thin" d="M8 38H28M18 38V158M14.6 46L18 38L21.4 46M14.6 150L18 158L21.4 150M44 164V184M215 164V184M44 178H215M52 174.6L44 178L52 181.4M207 174.6L215 178L207 181.4"/>
+   </g>
+   <path class="fb-spot fb-dr" d="M84 66h.01"/><path class="fb-spot fb-dg" d="M96 74.4h.01"/>
+   <text class="fb-hand" x="142" y="78">35°</text>
+   <text class="fb-mid fb-halo" x="18" y="103">h</text><text class="fb-mid fb-halo" x="130" y="182">1.43 h</text>
+   <text class="fb-end fb-quiet" x="292" y="30">level</text>
+  </svg>
+  <figcaption>With Eagle upright, the 35° mark meets level ground 1.43 heights ahead.</figcaption>
+ </figure></div>
+ <div id="sight-study"></div>
+</section>
+<section id="landing" class="wrap chapter" aria-labelledby="landing-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 07 &nbsp; / &nbsp; Touchdown<span class="fb-ref">Film 03:00–03:28</span></div>
+ <h2 id="landing-heading">The final seconds</h2>
+ <p>Follow a warning light, two footpads and a single chip of lunar rock through the last moments of descent.</p></div>
+ <div id="landing-study"></div>
+ <figure id="contact-drawing" class="fb-sheet" aria-labelledby="fb-contact-title">
+  <div class="fb-head"><span>Sheet 3 of 3</span><span>Reconstruction notes</span></div>
+  <div class="fb-body fb-pair">
+   <div class="fb-plate">
+    <svg class="fb-svg" viewBox="0 0 440 310" role="img" aria-label="Sketch of Eagle from its right side, just above the ground. Thin probes hang 1.7 metres below the footpads and touch first. The forward leg carries the ladder and has no probe. Letters A to D match the list.">
+     <g class="fb-ink">
+      <path class="fb-heavy" d="M12 286.4C90 285 160 287.4 226 286C300 284.6 360 287.2 430 285.8"/>
+      <path class="fb-thin" d="M262 286c3-5 11-5 13 0M392 285.6c2-4 8-4 10 0M28 294h26M112 295h38M236 294h30M346 295h44M168 301h20M300 302h22M20 291l3 1M330 291l4 1M214 299l3 1"/>
+      <path class="fb-solid" d="M150.4 160H259.6V205.6H150.4Z"/>
+      <path class="fb-heavy" d="M146 160C180 159.4 230 160.6 264 160M146.5 205.6C190 206.2 224 205 263.5 205.6M150.4 156V209.5M259.6 156V209.5"/>
+      <path class="fb-thin" d="M182.4 160V205.6M227.6 160V205.6M153 172H180M230 172H257M153 190H180M230 190H257M156 164l6 5l7-4l6 4M234 177l7 8l6-5l7 6M157 196l7 5l8-5l5 5M236 164l5 4l8-4l6 5M155 177l7 6l6-4l8 7"/>
+      <path d="M195 205.6C193.5 213 188 222 186 230.3H224C222 222 216.5 213 215 205.6M190.6 218H219.4M186 230.3C196 233.4 214 233.4 224 230.3"/>
+      <path class="fb-heavy" d="M133 159L83.6 234M138.5 162.5L88.5 236.5M131 160.4L151 160.4"/>
+      <path d="M150.4 204L108.5 202.5M150.4 184L108.5 202.5"/>
+      <path class="fb-solid" d="M69.4 234.5H96.6C94 245 72 245 69.4 234.5ZM79 234.5C79 228 88 228 88 234.5"/>
+      <path class="fb-heavy" d="M277 159L326.4 234M271.5 162.5L321.5 236.5M259 160.4H279"/>
+      <path d="M259.6 204L301.5 202.5M259.6 184L301.5 202.5"/>
+      <path class="fb-solid" d="M313.4 234.5H340.6C338 245 316 245 313.4 234.5ZM323 234.5C323 228 332 228 332 234.5"/>
+      <path d="M282.8 155.1L321.8 214.1M279 162l5.8-3.9M283.7 169.1l5.8-3.9M288.4 176.2l5.8-3.9M293 183.3l5.8-3.9M297.7 190.4l5.8-3.9M302.4 197.5l5.8-3.9M307.1 204.6l5.8-3.9M311.8 211.7l5.8-3.9M258 153H285M284 153V141M262 153V143M260 142H286"/>
+      <path class="fb-solid" d="M198.5 163L200.5 233H209.5L211.5 163Z"/>
+      <path d="M182.4 204L200 199M227.6 204L210 199M182.4 180L199.6 199M227.6 180L210.4 199"/>
+      <path class="fb-solid" d="M189.6 234.5H220.4C218 246 192 246 189.6 234.5ZM200 234.5C200 228 210 228 210 234.5"/>
+      <path class="fb-solid" d="M160 157V103L178 101V157Z"/>
+      <path class="fb-solid fb-heavy" d="M178 157V92L214 91V86L236 84L252 108L250 140L246 157Z"/>
+      <path d="M214 91V157M214 120H251.5M232 120V157M239 97L247.4 108.6L238 111ZM163 117L176 116M163 134L176 133.6"/>
+      <path class="fb-thin" d="M196 117.6C206 117.6 213 125 212.6 134.4C212.2 143.6 205 150.6 195.6 150.2C186.4 149.8 179.6 142.6 180 133.6C180.4 124.6 187.4 117.4 198 118M183 104H210M218 128l7 5l5-4M236 126l5 5l7-5M218 148l6-4l6 5M236 148l5-5l5 4"/>
+      <path d="M188 92V84.4H206V91.4M185.6 84.4H208.4M196 84V63M181 93L175 71M222 85V69M211 63C216 75 231 72 234 58ZM222.6 60.6L226 50M239 84L244 77M238.6 70.6C238 79.6 248 84 254.4 78.2Z"/>
+      <path d="M160 112H152.6M152.6 103V121M149 103H156.2M149 121H156.2M146 112H152.6M146 108.6V115.4M226 96V112M222.6 96H229.4M222.6 112H229.4M218 104H234M218 100.6V107.4M234 100.6V107.4"/>
+      <path class="fb-lamp" d="M83 243.4C82.4 256 83.6 271 83 285.4M79.6 285.4H86.4M205 244C205.6 258 204.6 272 205 285.4M201.6 285.4H208.4"/>
+      <path class="fb-thin" d="M66 242H46M76 286H46M54 242V286M51 249L54 242L57 249M51 279L54 286L57 279"/>
+      <path class="fb-pencil" d="M352 251C346 250.6 340 248.6 335.6 246M343.6 244.8L335 245.6L340.2 252.6"/>
+     </g>
+     <text class="fb-end" x="51" y="268">1.7 m</text>
+     <text class="fb-hand" x="357" y="255">No probe</text><text class="fb-hand" x="357" y="275">on this leg</text>
+     <text x="340" y="128">FORWARD</text><path d="M340 137H404M396 133L404.6 137L396 141"/>
+     <g class="fb-pin" data-pin="A"><path class="fb-lead" d="M131.8 266.6L88 284M154.2 266.6L200 284"/><path class="fb-ring" d="M143 251c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="143" y="266.4">A</text></g>
+     <g class="fb-pin" data-pin="B"><path class="fb-lead" d="M247 256.4L221 241.4"/><path class="fb-ring" d="M257 251c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="257" y="266.4">B</text></g>
+     <g class="fb-pin" data-pin="C"><path class="fb-lead" d="M363.6 210.6L341 231.6"/><path class="fb-ring" d="M372 192c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="372" y="207.4">C</text></g>
+     <g class="fb-pin" data-pin="D"><path class="fb-lead" d="M154 226.6L185 226"/><path class="fb-ring" d="M143 216c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="143" y="231.4">D</text></g>
+    </svg>
+   </div>
+   <div class="fb-plate">
+    <svg class="fb-svg" viewBox="0 0 440 310" role="img" aria-label="Pad height against film frames. At frame 4813 the probe touches with the right pad 1.7 metres up. At frame 4883 the pad is on the ground, 70 frames or 2.917 seconds later. The forward pad follows at 4885 and the engine stops at 4919.">
+     <g class="fb-ink">
+      <path class="fb-heavy" d="M26 250.4C110 249.4 190 251 290 250C340 249.6 390 250.8 432 250.2"/>
+      <path class="fb-thin" d="M56 250v7M89 250v5M122 250v5M155 250v5M188 250v5M221 250v5M254 250v5M287 250v7M320 250v5M353 250v5M386 250v5M405.8 250v7"/>
+      <path class="fb-dash fb-pencil" d="M56 170L287 250"/>
+      <path d="M51 162L48 122M61 162L64 122"/>
+      <path class="fb-solid" d="M33 160.6H79C75 174 37 174 33 160.6ZM48.6 160.6C48.6 152 63.4 152 63.4 160.6"/>
+      <path class="fb-lamp" d="M56 171.6C55.4 196 56.6 224 56 249.4M52 249.6H60"/>
+      <path d="M166.5 202L163.5 162M176.5 202L179.5 162"/>
+      <path class="fb-solid" d="M148.5 200.6H194.5C190.5 214 152.5 214 148.5 200.6ZM164.1 200.6C164.1 192 178.9 192 178.9 200.6"/>
+      <path class="fb-lamp" d="M171.5 211.6C184 215 214 236 240.5 249.6"/>
+      <path d="M282 242L279 202M292 242L295 202"/>
+      <path class="fb-solid" d="M264 238.6H310C306 252 268 252 264 238.6ZM279.6 238.6C279.6 230 294.4 230 294.4 238.6"/>
+      <path class="fb-lamp" d="M292 248.8C314 245 342 249.6 364 248.6"/>
+      <path class="fb-lamp" d="M56.4 47C63.6 47 69.2 52.8 69 60.2C68.8 67.4 63 73 55.8 72.8C48.6 72.6 43 67 43.2 59.8C43.4 52.6 49 46.8 58 47.4M56 41V34M69.6 46.4L74.6 41.4M42.4 46.4L37.4 41.4M47 51L65 69M65 51L47 69"/>
+      <path class="fb-dash fb-thin" d="M56 78V118M405.8 224V250"/>
+      <path d="M399.6 184C398.6 193 393.6 202 391.6 211H420C418 202 413 193 412 184M395.8 198H415.8M391.6 211C399 213.6 412.6 213.6 420 211M396 184H415.6"/>
+      <path class="fb-pencil" d="M398 217l15 12M413 217l-15 12"/>
+      <path class="fb-thin" d="M30 170H8M24 250H8M14 170V250M11 177L14 170L17 177M11 243L14 250L17 243"/>
+      <path class="fb-thin" d="M56 282V294M287 282V294M56 288H287M64 285L56 288L64 291M279 285L287 288L279 291M405.8 282V294M287 288H405.8M295 285L287 288L295 291M398 285L405.8 288L398 291"/>
+      <path class="fb-pencil" d="M212 142C196 152 134 158 121 184M119.6 174.6L120.4 185.4L129.6 179.6"/>
+     </g>
+     <text x="82" y="65">LUNAR CONTACT</text>
+     <text class="fb-hand" x="216" y="146">0.58 m/s</text>
+     <text class="fb-mid fb-halo" transform="translate(18 210) rotate(-90)">1.7 m</text>
+     <text class="fb-mid" x="56" y="272">4813</text><text class="fb-mid" x="284" y="272">4883</text><text class="fb-mid" x="406" y="272">4919</text>
+     <text class="fb-mid fb-halo" x="171" y="292.5">2.917 s</text><text class="fb-mid fb-halo" x="346.4" y="292.5">1.500 s</text>
+     <g class="fb-pin" data-pin="A"><path class="fb-lead" d="M33 60H40"/><path class="fb-ring" d="M22 49c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="22" y="64.4">A</text></g>
+     <g class="fb-pin" data-pin="B"><path class="fb-lead" d="M262 199.6L271 235"/><path class="fb-ring" d="M259 178c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="259" y="193.4">B</text></g>
+     <g class="fb-pin" data-pin="C"><path class="fb-spot" d="M293.6 250.2h.01"/><path class="fb-lead" d="M329.4 213.2L296.6 247.4"/><path class="fb-ring" d="M337 194c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="337" y="209.4">C</text></g>
+     <g class="fb-pin" data-pin="D"><path class="fb-lead" d="M406 168V181"/><path class="fb-ring" d="M406 146c6.2-.2 11.2 4.8 11 11s-5 11-11.2 10.9s-10.9-5-10.8-11.2s5.4-11 12.6-10.5"/><text x="406" y="161.4">D</text></g>
+    </svg>
+   </div>
+   <div>
+    <h3 class="fb-title" id="fb-contact-title">A warning 1.7 metres long</h3>
+    <p class="fb-lede">In the film, the right pad touches down 70 frames after the contact light comes on. With a 1.7 m probe and level ground, we can estimate the average descent speed over those frames.</p>
+    <p class="fb-sum"><span>70 f ÷ 24 fps</span><span>= 2.917 s</span><span>1.7 m ÷ 2.917 s</span><span>≈ <mark>0.58 m/s</mark></span></p>
+   </div>
+   <div class="fb-short">
+    <ol class="fb-log">
+     <li><button type="button" data-key="A" data-landing="4813"><i>A</i><span><strong>Contact lamp</strong><small>First probe on the ground, f4813</small></span><b>03:20.500</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="B" data-landing="4883"><i>B</i><span><strong>Right pad</strong><small>First weight, f4883</small></span><b>03:23.417</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="C" data-landing="4885"><i>C</i><span><strong>Forward pad</strong><small>Under the ladder, f4885</small></span><b>03:23.500</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+     <li><button type="button" data-key="D" data-landing="4919" data-study="dust"><i>D</i><span><strong>Engine stops</strong><small>1.5 seconds after the right pad, f4919</small></span><b>03:24.917</b><svg aria-hidden="true"><use href="#i-down"/></svg></button></li>
+    </ol>
+   </div>
+  </div>
+  <dl class="fb-block">
+   <div><dt>Drawing</dt><dd>Eagle from its right side, and pad height by frame</dd></div>
+   <div><dt>Scale</dt><dd>Approximate. The dashed line assumes a steady descent</dd></div>
+   <div><dt>Basis</dt><dd>Film frames and the nominal probe length</dd></div>
+   <div><dt>Drawn by</dt><dd>nanolize · Film studies</dd></div>
+  </dl>
+ </figure>
+</section>
 <section class="wrap end" id="notes">
  <div><div class="eyebrow"><i></i> Tranquility Base &nbsp; / &nbsp; July 20</div>
  <h2>“The Eagle has landed.”</h2>
- <button class="pill" data-time="213.6667"><svg><use href="#i-play"/></svg> Watch the landing</button></div>
+ <button class="pill" data-time="190.25"><svg><use href="#i-play"/></svg> Watch the last 42 seconds</button></div>
 </section>
 <section class="wrap endnotes" aria-label="Viewing and archive notes">
  <details><summary>Film &amp; archive notes <b>+</b></summary>
- <div class="notes-grid"><p><strong>The film</strong> <em>Apollo 11 · The Eagle Has Landed</em> is a reconstruction. The 4K master contains 5,578 frames at 24 fps. This web edition preserves the cut with effects and ambience, without the score. Times refer to the film unless marked otherwise. The instruments and timing reflect the reconstruction. The isolated sound effects are synthesized and level-adjusted for listening.</p>
+ <div class="notes-grid"><p><strong>The film</strong> <em>Apollo 11 · The Eagle Has Landed</em> is a reconstruction. This 4K web edition runs at 24 fps for 5,578 frames, with stereo effects and ambience and no musical score. Times refer to the film unless marked otherwise. The instruments and timing reflect the reconstruction. The isolated sound effects are synthesized and level-adjusted for listening.</p>
  <p><strong>Historical material</strong> The images and films in the archive come from the production reference collection. The pairings highlight shared details and viewpoints. Open each source credit to see its original record. Later missions and post-landing views are identified where used for comparison.</p>
- <p><strong>Frame studies</strong> The wireframes use visible edges of the original meshes at 1920 × 1080. They omit light, gas volumes, titles and selected clear covers. The full-color stills open at 3840 × 2160.</p></div>
+ <p><strong>Frame studies</strong> The wireframes use visible edges of the original meshes at 1920 × 1080. They omit light, gas volumes, titles and selected clear covers. The full-color stills open at 3840 × 2160.</p>
+ <p><strong>Drawing sheets</strong> We drew the three sheets and the window sketch for this reconstruction. Mission times follow NASA’s published record, rounded to the nearest second. The descent speed is an estimate based on the timing in the film.</p></div>
  </details>
 </section>
 <section class="wrap acknowledgments" id="acknowledgments" aria-labelledby="thanks-title">
@@ -171,8 +429,8 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
  </div>
 </section>
 </main>
-<footer class="wrap"><a class="brand" href="#film"><img width="23" height="23" src="assets/mark.png" alt="">nanolize</a><div><a href="https://www.nasa.gov/mission/apollo-11/" target="_blank" rel="noopener">NASA mission overview ↗</a><a href="https://apollojournals.org/alsj/a11/a11.landing.html" target="_blank" rel="noopener">Flight transcript ↗</a><a href="#film">Back to top ↑</a></div></footer>
-<dialog id="theater" aria-label="Play Apollo 11"><div class="modalbar"><span>Apollo 11 <i>/</i> The Eagle Has Landed</span><button class="circle close" aria-label="Close film"><svg><use href="#i-close"/></svg></button></div><video controls preload="none" playsinline src="assets/film.mp4" poster="assets/key/lift.webp"></video><div class="theater-links" id="seeks"></div></dialog>
+<footer class="wrap"><a class="brand" href="#film"><img width="23" height="23" src="assets/mark.png" alt="">nanolize</a><div><a href="https://www.nasa.gov/missions/apollo/apollo-11/apollo-11-mission-overview/" target="_blank" rel="noopener">NASA mission overview ↗</a><a href="https://apollojournals.org/alsj/a11/a11.landing.html" target="_blank" rel="noopener">Flight transcript ↗</a><a href="#film">Back to top ↑</a></div></footer>
+<dialog id="theater" aria-label="Play Apollo 11 in 4K"><div class="modalbar"><span>Apollo 11 <i>/</i> The Eagle Has Landed</span><small class="film-spec">4K</small><div id="theater-context" aria-live="polite"><button type="button" id="theater-link" hidden><time></time><b></b><svg aria-hidden="true"><use href="#i-down"/></svg></button></div><button class="circle close" aria-label="Close film"><svg><use href="#i-close"/></svg></button></div><video controls aria-label="Apollo 11 · 4K · stereo" preload="none" playsinline src="assets/film.mp4?v=1c0b8c1dec" poster="assets/key/lift.webp"></video><div class="theater-links" id="seeks"></div></dialog>
 <dialog id="zoom" aria-label="Image viewer"><div class="modalbar"><span id="zoom-label"></span><button class="pill" id="locate" hidden>Find detail</button><button class="pill" id="actual">1:1</button><a class="pill" id="save" download>Save</a><button class="circle close" aria-label="Close image"><svg><use href="#i-close"/></svg></button></div><div class="zoomspace"><img id="zoom-img" alt=""></div><div id="zoom-reel"></div></dialog>
 </body>
 </html>

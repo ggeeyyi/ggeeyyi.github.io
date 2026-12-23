@@ -52,6 +52,12 @@
 .ls-mark b{position:absolute;left:0;bottom:calc(100% + 5px);font:480 .66rem/1.2 var(--ls-mono);letter-spacing:.03em;white-space:nowrap;color:inherit;background:#05070ad0;padding:3px 6px;border-radius:4px}
 .ls-mark.ls-below b{bottom:auto;top:calc(100% + 5px)}
 .ls-mark.ls-sidelab b{left:auto;right:calc(100% + 7px);bottom:auto;top:50%;transform:translateY(-50%)}
+.ls-mark b:empty{display:none}
+/* 4K crop inset for the last chip. It opens over empty ground, then holds. */
+.ls-lens{position:absolute;z-index:1;top:5%;right:2.4%;width:31%;aspect-ratio:16/9;border:1px solid #c5ed7e70;border-radius:7px;overflow:hidden;background:#000;box-shadow:0 8px 26px #0009;pointer-events:none;opacity:0;visibility:hidden}
+.ls-lens.ls-on{opacity:1;visibility:visible;transition:opacity .4s ease}
+.ls-lens canvas{width:100%;height:100%}
+.ls-lens b{position:absolute;left:6px;bottom:5px;font:460 .64rem/1.3 var(--ls-mono);color:#dfe3e8;background:#05070ac4;padding:2px 5px;border-radius:4px}
 @keyframes ls-in{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 
 /* transport */
@@ -163,6 +169,8 @@
  .ls-chip{font-size:.68rem;padding:0 9px}
  .ls-mark{--s:6px}
  .ls-mark b{font-size:.58rem;padding:2px 4px}
+ .ls-lens{width:39%;border-radius:5px}
+ .ls-lens b{font-size:.56rem;left:4px;bottom:4px}
  .ls-hint{bottom:8px;font-size:.64rem}
  .ls-foot{padding:6px 11px}
  .ls-status{font-size:.69rem;flex:1 0 100%}
@@ -178,7 +186,7 @@
  .ls-stats dd{font-size:1.12rem}
 }
 @media(prefers-reduced-motion:reduce){
- .ls-zoom,.ls-hint,.ls-tab:before{transition:none}
+ .ls-zoom,.ls-hint,.ls-tab:before,.ls-lens.ls-on{transition:none}
  .ls-mark{animation:none}
 }
 
@@ -210,3 +218,19 @@
  .ls-head .ls-seg button,.ls-head .ls-chip{padding-inline:6px;font-size:.63rem}
 }
 @media(max-width:375px){#ls-panel[aria-labelledby="ls-tab-land"] .ls-mark.ls-below b{top:calc(100% + 2px);font-size:.54rem}}
+
+/* A 4K still is available only at selected frames. Reserve its place so
+   playback never moves the adjacent film link or flashes a one-frame action. */
+.ls-view{container-type:inline-size}
+.ls-root .ls-inspect[hidden],.ls-root.ls-playing .ls-inspect{
+ display:inline-flex!important;visibility:hidden;pointer-events:none
+}
+@container (max-width:585px){
+ .ls-foot{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .ls-acts{margin:0;justify-content:space-between}
+ .ls-status{min-width:0}
+}
+
+.ls-last .ls-views button:last-child{min-width:calc(7ch + 20px)}
+@media(max-width:640px){.ls-last .ls-views button:last-child{min-width:calc(7ch + 16px)}}
+@media(max-width:375px){.ls-last .ls-views button:last-child{min-width:calc(7ch + 12px)}}

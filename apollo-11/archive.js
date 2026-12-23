@@ -22,8 +22,8 @@ window.apolloArchive = (() => {
    still('Engine layout','KSC-69PC-419','look_05',image('KSC69PC419'),'Five bells below a single tank','Four outboard F-1 engines ring a fifth fixed engine. The fins and the letter markings identify which side of the stage the camera sees.')
   ]),
   scene('Liftoff','The two clouds at liftoff','lift',919,[
-   transfer('Launch camera',42,'Two outlets, two distinct clouds','Exhaust turned sideways beneath the launcher and poured from opposite ends of the flame trench. Watch the pale cloud swell on the left and the warmer one open on the right. Scrub through the first minute of the 70 mm transfer.'),
    still('Frost and smoke','GPN-2000-000630','look_03',commons+'Apollo_11_Launch_-_GPN-2000-000630.jpg','Ice falls while the rocket rises','The bright flecks near the stage are ice breaking loose. Compare their short paths with the large rolling edge of the cloud below.'),
+   transfer('Launch camera',42,'Two outlets, two distinct clouds','Exhaust turned sideways beneath the launcher and poured from opposite ends of the flame trench. Watch the pale cloud swell on the left and the warmer one open on the right. Scrub through the first minute of the 70 mm transfer.'),
    still('Swing-arm release','S69-39963','look_04',commons+'Apollo_11_Launch_-_GPN-2000-000629.jpg','An arm moves clear','From high on the tower, arm 8 swings away beside the upper stack. The wide film view compresses the distance between that arm and the rocket.')
   ]),
   scene('Saturn V','A plume wider than the rocket','climb',1459,[

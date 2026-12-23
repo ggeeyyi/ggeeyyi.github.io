@@ -26,21 +26,58 @@
 #launch-viewer .av-data{position:absolute;top:95px;left:24px;display:grid;grid-template-columns:auto auto;gap:6px 16px;font-size:13px;color:#a2abb5;text-shadow:0 1px 4px black;pointer-events:none}
 #launch-viewer .av-data b{font:400 12px/1.5 var(--av-mono);color:#e4e9ee}
 #launch-viewer .av-deck{border-top:1px solid var(--av-line);padding:17px 23px 16px;background:#0d0f12}
-#launch-viewer .av-controls,#launch-viewer .av-arrows,#launch-viewer .av-chapters{display:flex;align-items:center;gap:10px}
-#launch-viewer .av-arrows{gap:5px}
+#launch-viewer .av-arrows,#launch-viewer .av-chapters{display:flex;align-items:center;gap:10px}
+/* The film track and the scene map share the middle column, so a film second
+   sits directly above its place on the ribbons. */
+#launch-viewer .av-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 14px}
+#launch-viewer .av-arrows{grid-area:1/1;gap:5px}
 #launch-viewer .av-arrows button{height:36px;width:32px;border-radius:50%}
 #launch-viewer .av-arrows .av-play{background:var(--av-green);color:#121711;width:38px;height:38px}
 #launch-viewer .av-arrows .av-play:hover{background:#d6fa91;color:#111}
 #launch-viewer .av-play svg{fill:currentColor;stroke-width:1}
-#launch-viewer .av-time{font:400 12px/1.3 var(--av-mono);color:#e6eaee;white-space:nowrap}
+#launch-viewer .av-time{grid-area:1/3;min-width:94px;font:400 12px/16px var(--av-mono);color:#e6eaee;white-space:nowrap}
 #launch-viewer .av-time span{color:#919ba6}
-#launch-viewer .av-range{flex:auto;position:relative;height:34px;margin:0 4px;display:flex;align-items:center}
+#launch-viewer .av-time:before{content:"Film";display:block;font:400 11px/14px "DM Sans",sans-serif;color:#98a2ae}
+#launch-viewer .av-range{grid-area:1/2;min-width:0;position:relative;height:34px;margin:0 4px;display:flex;align-items:center}
 #launch-viewer .av-range input{-webkit-appearance:none;appearance:none;position:relative;width:100%;height:34px;padding:0;margin:0;background:none;border:0;cursor:pointer;z-index:2;touch-action:none}
 #launch-viewer .av-range input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;background:var(--av-green);width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 3px #12161a}
 #launch-viewer .av-range input::-moz-range-thumb{background:var(--av-green);width:13px;height:13px;border-radius:50%;border:none;box-shadow:0 0 0 3px #12161a}
-#launch-viewer .av-track{position:absolute;left:6px;right:6px;height:5px;display:flex;gap:0;border-radius:4px;overflow:hidden;background:linear-gradient(to right,var(--av-green) 0 var(--read),#3e444c var(--read) 100%)}
+#launch-viewer .av-track{position:absolute;left:6.5px;right:6.5px;height:5px;display:flex;gap:0;border-radius:4px;overflow:hidden;background:#3e444c}
+#launch-viewer .av-track b{position:absolute;inset:0;background:var(--av-green);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+#launch-viewer .av-track i{position:relative;flex:none}
 #launch-viewer .av-track i+i{border-left:2px solid #0d0f12}
-#launch-viewer .av-chapters{justify-content:space-between;gap:0;margin-top:13px;border-top:1px solid var(--av-line);padding-top:10px}
+#launch-viewer .av-ruler{position:absolute;inset:-7px 0 auto;height:12px;pointer-events:none}
+#launch-viewer .av-ruler span{position:absolute;top:0;transform:translateX(-50%);font:400 10px/12px var(--av-mono);color:#7f8996;white-space:nowrap}
+
+/* Scene map. The 44 px drop, the 4 px rail and the label line match drawMap(). */
+#launch-viewer .av-map{grid-area:2/2;position:relative;height:70px;margin:-16px 10.5px 0;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#launch-viewer .av-map svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;overflow:visible}
+#launch-viewer .av-ribbon{fill:#ffffff0a;stroke:#ffffff17;stroke-width:.75;transition:fill .25s,stroke .25s}
+#launch-viewer .av-ribbon.is-on{fill:#c7ee782e;stroke:#c7ee7873}
+#launch-viewer .av-seconds{stroke:#ffffff42;stroke-width:1;stroke-linecap:butt}
+#launch-viewer .av-bar{fill:#5a626d;transition:fill .25s}
+#launch-viewer .av-bar.is-past{fill:#8a9b69}
+#launch-viewer .av-bar.is-on{fill:var(--av-green)}
+#launch-viewer text.av-flag{font:400 10px var(--av-mono);fill:#98a2ae;transition:fill .25s}
+#launch-viewer text.av-flag.is-on{fill:var(--av-green)}
+#launch-viewer path.av-flag{stroke:#98a2ae;stroke-width:1.1;transition:stroke .25s}
+#launch-viewer path.av-flag.is-on{stroke:var(--av-green)}
+#launch-viewer .av-thread,#launch-viewer .av-bead{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+#launch-viewer .av-thread{width:1px;height:46px;background:#e8ffc1d9;transform-origin:0 0}
+#launch-viewer .av-bead{width:9px;height:9px;left:-4.5px;top:41.5px;border-radius:50%;background:#f1ffd8;box-shadow:0 0 0 2.5px #12161a}
+#launch-viewer .av-rate,#launch-viewer .av-when{align-self:start;padding-top:4px;white-space:nowrap}
+#launch-viewer .av-rate{grid-area:2/1}
+#launch-viewer .av-when{grid-area:2/3}
+#launch-viewer .av-rate span,#launch-viewer .av-when span{display:block;font-size:11px;line-height:14px;color:#98a2ae}
+#launch-viewer .av-rate b{display:block;font:490 21px/24px "Source Serif",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.025em;color:#f3f5f7}
+#launch-viewer .av-when b{display:block;font:400 12px/24px var(--av-mono);color:#e6eaee}
+#launch-viewer .av-note{grid-area:3/2;min-width:0;min-height:20px;margin:3px 10.5px 0;font-size:13px;line-height:20px;color:#adb5bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#launch-viewer .av-note b{font-weight:500;color:#edf0f4;margin-right:9px}
+/* The deck keeps scene time beside film time here, so the overlay drops it. */
+@container launch (min-width:611px){
+ #launch-viewer .av-data :nth-child(-n+2){display:none}
+}
+#launch-viewer .av-chapters{justify-content:space-between;gap:0;margin-top:11px;border-top:1px solid var(--av-line);padding-top:10px}
 #launch-viewer .av-chapters button{padding:6px 0;color:#a6aeb7;font-size:14px;background:none}
 #launch-viewer .av-chapters button[aria-pressed=true]{color:var(--av-green)}
 #launch-viewer .av-chapters small{font:400 11px var(--av-mono);opacity:.76}
@@ -48,6 +85,19 @@
  #launch-viewer .av-data{top:104px}
  #launch-viewer .av-chapters button{font-size:13px}
  #launch-viewer .av-chapters small{display:none}
+}
+/* Narrow: both lines take the full width and the controls move below them. */
+@container launch (max-width:760px){
+ #launch-viewer .av-controls{grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 22px}
+ #launch-viewer .av-range{grid-area:1/1/2/-1;margin:0}
+ #launch-viewer .av-map{grid-area:2/1/3/-1;margin:-14px 6.5px 0}
+ #launch-viewer .av-note{grid-area:3/1/4/-1;margin:3px 6.5px 11px}
+ #launch-viewer .av-note b{display:none}
+ #launch-viewer .av-arrows{grid-area:4/1}
+ #launch-viewer .av-rate{grid-area:4/2;min-width:60px}
+ #launch-viewer .av-when{grid-area:4/3}
+ #launch-viewer .av-time{grid-area:4/4}
+ #launch-viewer .av-rate,#launch-viewer .av-when{align-self:center;padding-top:0}
 }
 @container launch (max-width:610px){
  #launch-viewer .av-scene{height:493px}
@@ -65,9 +115,16 @@
  #launch-viewer .av-modes button{padding:0 9px}
  #launch-viewer .av-guide{font-size:11px;left:14px;bottom:89px}
  #launch-viewer .av-deck{padding:13px 12px 10px}
- #launch-viewer .av-controls{display:grid;grid-template-columns:1fr auto;gap:3px}
- #launch-viewer .av-range{grid-row:1;grid-column:1/3;margin:0}
- #launch-viewer .av-time{font-size:12px}
+ /* Phones keep the film line and read the scene as speed plus one short note.
+    The note holds two lines at all times, so a cut never moves the page. */
+ #launch-viewer .av-map,#launch-viewer .av-when,#launch-viewer .av-ruler,#launch-viewer .av-time:before{display:none}
+ #launch-viewer .av-controls{grid-template-columns:auto minmax(0,1fr) auto;gap:3px 12px}
+ #launch-viewer .av-range{grid-area:1/1/2/-1}
+ #launch-viewer .av-arrows{grid-area:2/1/3/3}
+ #launch-viewer .av-time{grid-area:2/3;min-width:0}
+ #launch-viewer .av-rate{grid-area:3/1;min-width:60px;margin-top:7px}
+ #launch-viewer .av-rate b{font-size:19px;line-height:21px}
+ #launch-viewer .av-note{grid-area:3/2/4/-1;display:flex;align-items:flex-start;min-height:36px;margin:7px 0 0;padding-left:12px;border-left:1px solid var(--av-line);font-size:12px;line-height:18px;white-space:normal}
  #launch-viewer .av-chapters{margin-top:10px;padding-top:7px}
  #launch-viewer .av-chapters button{font-size:clamp(10px,3.5cqw,13px)}
 }
@@ -82,4 +139,12 @@
  #launch-viewer .av-data :nth-child(5),#launch-viewer .av-data :nth-child(6){text-align:right}
  #launch-viewer .av-modes,#launch-viewer .av-tools{bottom:51px}
  #launch-viewer .av-guide{bottom:95px}
+}
+/* The caption explains the lower line only where that line is drawn. This is
+   the page width at which the viewer itself drops below 610 px. */
+@media(max-width:668px){.av-wide-note{display:none}}
+/* Reduced motion: a still chart. Cuts change it at once and nothing eases. */
+@media(prefers-reduced-motion:reduce){
+ #launch-viewer .av-ribbon,#launch-viewer .av-bar,#launch-viewer .av-flag,#launch-viewer button{transition:none}
+ #launch-viewer .av-thread,#launch-viewer .av-bead,#launch-viewer .av-track b{will-change:auto}
 }

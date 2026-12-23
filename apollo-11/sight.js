@@ -200,6 +200,10 @@ function boot(){
  helper.preload(HIT);
 }
 set(A);ui();
+window.addEventListener('apollo:sight',function(e){
+ var f=+(e.detail||{}).frame;if(!f)return;
+ stop();used();boot();set(f);ui();
+});
 if('IntersectionObserver' in window){
  new IntersectionObserver(function(en){if(en[en.length-1].isIntersecting)boot()},{rootMargin:'700px 0px'}).observe(root);
  new IntersectionObserver(function(en){inView=en[en.length-1].isIntersecting;if(!inView)stop()},{threshold:.1}).observe(film);

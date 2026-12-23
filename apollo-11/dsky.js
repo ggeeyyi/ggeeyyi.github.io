@@ -348,5 +348,18 @@
     window.dispatchEvent(new CustomEvent('apollo:play', { detail: { time: sc.time } }))
   })
 
+  // Arriving from the paused film: show the panel as it stood at that second.
+  window.addEventListener('apollo:dsky', function (e) {
+    var d = e.detail || {}, t = +d.time
+    load(SCENES[d.scene] ? +d.scene : 0)
+    while (pos < sc.steps.length && sc.steps[pos].t <= t + .001) {
+      for (var k in sc.steps[pos].set) cur[k] = sc.steps[pos].set[k]
+      pos++
+    }
+    render()
+    var next = sc.steps[pos]
+    if (pos > 0 && next && next.auto) { el.screen.classList.add('dk-busy'); later(advance, next.auto) }
+  })
+
   load(0)
 })()

@@ -25,9 +25,16 @@ host.innerHTML=`<div class="av-scene">
  <div class="av-modes">${button('close','Follow the rocket','Rocket')+button('wide','Fit the camera and flight path to scale','Wide view')}</div>
  <div class="av-tools">${button('pan','Pan view')+button('out','Zoom out')+button('in','Zoom in')+button('reset','Reset view')}</div>
  </div><div class="av-deck"><div class="av-controls"><div class="av-arrows">${transport}</div>
- <div class="av-range"><div class="av-track" style="--read:0%"></div><input type="range" min="0" max="1826" step="1" value="0" aria-label="Launch film frame"></div>
- <div class="av-time">00:00<span> / 01:16</span></div></div><div class="av-chapters"></div></div>`;
+ <div class="av-range"><div class="av-ruler" aria-hidden="true"></div><div class="av-track"><b></b></div><input type="range" min="0" max="1826" step="1" value="0" aria-label="Launch film frame"></div>
+ <div class="av-time">00:00<span> / 01:16</span></div>
+ <div class="av-rate"><span>Real time</span><b>1×</b></div>
+ <div class="av-map" aria-hidden="true"><svg></svg><i class="av-thread"></i><i class="av-bead"></i></div>
+ <div class="av-when" aria-hidden="true"><span>Scene</span><b></b></div>
+ <p class="av-note"><b></b><span></span></p></div><div class="av-chapters"></div></div>`;
 const get=k=>host.querySelector('.av-'+k), canvas=get('plot'), ctx=canvas.getContext('2d',{alpha:false});
+const map=get('map'),chart=map.querySelector('svg'),thread=get('thread'),bead=get('bead'),fill=get('track').firstChild,clockText=get('time').firstChild;
+const [rateWord,rateText]=get('rate').children,whenText=get('when').lastChild,[noteName,noteText]=get('note').children;
+const write=(el,s)=>{if(el.textContent!==s)el.textContent=s};
 const preview=get('inset').querySelector('canvas').getContext('2d'),readouts=get('data').querySelectorAll('b'), slider=host.querySelector('input');
 const pi=Math.PI,tau=2*pi,{cos,sin,hypot,atan2,abs,min,max,round}=Math;
 const clamp=(x,a,b)=>max(a,min(b,x)),add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -39,6 +46,7 @@ const chapters=[[0,'Pad'],[2,'Ignition'],[9,'Liftoff'],[15,'Ascent'],[21,'Separa
 let cuts,trajectory,frames=[],frame=0,shot=-1,S,p,eye,F,R,U,w,h,mobile,cx,cy,scale,az,el,zoom,dx,dy,wide=false,pan=false,playing=false,visible=false,last=0,raf=0,dirty=true;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let wantsPlay=!reducedMotion.matches, inView=false;
+let crossed=false; // Playback itself passed the latest cut, so the view may ease across it.
 const images=new Map();
 function filmTile(id){
  if(images.has(id))return images.get(id);
@@ -61,28 +69,145 @@ function sync(){
   get('label').textContent='Shot '+pad(shot+1)+' / '+cuts.length;
   get('title').textContent=cuts[shot].title;
   [...get('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',shot>=chapters[i][0]&&shot<(chapters[i+1]?.[0]??24)));
+  get('prev').disabled=shot===0; get('next').disabled=shot===cuts.length-1;
+  noteName.textContent=cuts[shot].title;noteText.textContent=cuts[shot].note;
+  lightMap();
  }
- readouts[0].textContent=sceneT(S[0]); readouts[1].textContent=distance(p[2]);readouts[2].textContent=+S[16].toFixed(1)+' mm';
- slider.value=frame;slider.setAttribute('aria-valuetext',clock(frame)+', '+cuts[shot].title+', frame '+(frame+1));
- get('track').style.setProperty('--read',(frame/1826*100)+'%');
- get('time').innerHTML=clock(frame)+'<span> / 01:16</span>';
- get('prev').disabled=shot===0; get('next').disabled=shot===cuts.length-1;
- showFilm();redraw();
+ const when=sceneT(S[0]),now=clock(frame),speed=pace(row.rate);
+ write(readouts[0],when);write(whenText,when);write(readouts[1],distance(p[2]));write(readouts[2],+S[16].toFixed(1)+' mm');
+ write(rateText,speed);write(rateWord,speed==='1×'?'Real time':'Slowed');
+ slider.value=frame;slider.setAttribute('aria-valuetext',now+', '+cuts[shot].title+', frame '+(frame+1)+', scene time '+when+', speed '+speed);
+ fill.style.transform='scaleX('+(frame/1826).toFixed(5)+')';
+ if(clockText.data!==now)clockText.data=now;
+ moveMap();showFilm();redraw();
 }
+/* Film time and scene time, drawn to one scale. A second is equally wide on
+   both lines, so a slowed shot narrows on its way down from FILM to SCENE.
+   Scene time the film never shows is folded into a short gap that grows with
+   the square root of its length, and the seconds are printed underneath. */
+const SPAN=1826/24,DROP=44;
+const pace=r=>r>=.995?'1×':(r+.00001).toFixed(2)+'×';
+let kept=[],unit=0,ribbons=[],bars=[],flags=[],scrub=null;
+function measure(){
+ const amount=s=>s.toFixed(s<1?2:1);
+ cuts.forEach((c,k)=>{
+  const T=f=>frames[f].sample[0],film=(c.end-c.start)/24;
+  c.from=T(c.start);c.to=T(c.end);
+  c.jump=k?c.from-T(c.start-1):0;
+  const mean=(c.to-c.from)/film;
+  for(let f=c.start;f<=c.end;f++){
+   const g=min(f,c.end-1),r=(T(g+1)-T(g))*24;
+   frames[f].rate=abs(r-mean)<.01?mean:r;
+  }
+  const lead=c.jump>1?'Skips '+amount(c.jump)+' s. ':c.jump<-.1?'Steps back '+(-c.jump).toFixed(2)+' s. ':'';
+  c.note=lead+(abs(film-c.to+c.from)<.02?film.toFixed(1)+' s in real time.'
+   :film.toFixed(1)+' s on screen. '+amount(c.to-c.from)+' s in the scene.');
+  // The film cuts back and forth between two stations here. Keep both in sight.
+  c.intercut=k>0&&(cuts[k+1]?.title===cuts[k-1].title||cuts[k-2]?.title===c.title);
+ });
+ kept=[];
+ [...cuts].sort((a,b)=>a.from-b.from).forEach(c=>{
+  const z=kept[kept.length-1];
+  if(z&&c.from-z.to<.5)z.to=max(z.to,c.to);else kept.push({from:c.from,to:c.to,x:0});
+ });
+ const folds=kept.slice(1).map((z,i)=>Math.sqrt(z.from-kept[i].to));
+ const room=SPAN-kept.reduce((n,z)=>n+z.to-z.from,0),total=folds.reduce((n,v)=>n+v,0)||1;
+ let x=0;
+ kept.forEach((z,i)=>{z.x=x;x+=z.to-z.from+(i<folds.length?room*folds[i]/total:0)});
+ get('ruler').innerHTML=[10,20,30,40,50,60,70].map(s=>'<span style="left:calc(6.5px + '+(s/SPAN).toFixed(5)+' * (100% - 13px))">'+s+' s</span>').join('');
+}
+function place(t){let z=kept[0];for(const k of kept)if(t>=k.from-.0001)z=k;return z.x+clamp(t-z.from,0,z.to-z.from)}
+function drawMap(){
+ const W=map.clientWidth;
+ unit=kept.length?W/SPAN:0;
+ if(!unit)return;
+ const n=v=>(v*unit).toFixed(1);let shapes='',rails='',ticks='',words='';
+ cuts.forEach(c=>{
+  const A=place(c.from),B=place(c.to);
+  shapes+='<path class="av-ribbon" d="M'+n(c.start/24)+' 0H'+n(c.end/24)+'L'+n(B)+' '+DROP+'H'+n(A)+'Z"/>';
+  rails+='<rect class="av-bar" x="'+n(A)+'" y="'+DROP+'" width="'+max(1.5,(B-A)*unit).toFixed(1)+'" height="4"/>';
+ });
+ for(let s=0;s<=SPAN;s++)ticks+='M'+n(s)+' 0v3';
+ for(const z of kept)for(let s=Math.ceil(z.from);s<=z.to;s++)ticks+='M'+n(place(s))+' '+(DROP-3)+'v3';
+ // Labels, most important first. One that would collide is left out.
+ const taken=[],say=(k,x,anchor,text)=>{
+  const wide=text.length*6,left=anchor==='middle'?x-wide/2:anchor==='end'?x-wide:x;
+  if(left<-1||left+wide>W+1||taken.some(([a,b])=>left<b+5&&left+wide>a-5))return;
+  taken.push([left,left+wide]);
+  words+='<text class="av-flag" data-cut="'+k+'" text-anchor="'+anchor+'" x="'+x.toFixed(1)+'" y="'+(DROP+22)+'">'+text+'</text>';
+ };
+ cuts.forEach((c,k)=>{
+  if(c.jump>=-.1)return;
+  const a=place(cuts[k-1].to)*unit,b=place(c.from)*unit,y=DROP+7;
+  words+='<path class="av-flag" data-cut="'+k+'" d="M'+a.toFixed(1)+' '+y+'v4H'+b.toFixed(1)+'v-4m-2.5 2.5 2.5-2.5 2.5 2.5"/>';
+  say(k,(a+b)/2,'middle','back '+(-c.jump).toFixed(2)+' s');
+ });
+ const zero=place(0)*unit;
+ ticks+='M'+zero.toFixed(1)+' '+(DROP+4)+'v6';
+ say(-1,zero-3,'start','T0 liftoff');
+ say(-1,0,'start',sceneT(kept[0].from).replace('.00',''));
+ kept.slice(1).map((z,i)=>({z,last:kept[i],skip:z.from-kept[i].to})).sort((a,b)=>b.skip-a.skip).forEach(({z,last,skip})=>
+  say(cuts.findIndex(c=>c.from===z.from),(last.x+last.to-last.from+z.x)/2*unit,'middle','+'+round(skip)+' s'));
+ chart.setAttribute('viewBox','0 0 '+W+' '+map.clientHeight);
+ chart.innerHTML=shapes+'<path class="av-seconds" d="'+ticks+'"/>'+rails+words;
+ ribbons=[...chart.querySelectorAll('.av-ribbon')];bars=[...chart.querySelectorAll('.av-bar')];flags=[...chart.querySelectorAll('.av-flag')];
+}
+function lightMap(){
+ ribbons.forEach((r,i)=>r.classList.toggle('is-on',i===shot));
+ bars.forEach((b,i)=>{b.classList.toggle('is-on',i===shot);b.classList.toggle('is-past',i<shot)});
+ flags.forEach(f=>f.classList.toggle('is-on',+f.dataset.cut===shot));
+}
+// Two transforms per film frame. The thread is sheared to join both playheads.
+function moveMap(){
+ if(!unit||!S)return;
+ const x=frame/24*unit,X=place(S[0])*unit,lean=(X-x)/(DROP+2);
+ thread.style.transform='matrix('+hypot(1,lean).toFixed(3)+',0,'+lean.toFixed(4)+',1,'+x.toFixed(2)+',0)';
+ bead.style.transform='translateX('+X.toFixed(2)+'px)';
+}
+new ResizeObserver(()=>{drawMap();if(shot>=0)lightMap();moveMap()}).observe(map);
+// Any point between the lines belongs to a ribbon, so it names a film frame.
+function frameAt(e){
+ const r=map.getBoundingClientRect(),k=clamp((e.clientY-r.top)/DROP,0,1),x=(e.clientX-r.left)/unit;
+ let best=frame,miss=Infinity;
+ cuts.forEach((c,i)=>{
+  const a=c.start/24,b=c.end/24,L=a+(place(c.from)-a)*k,M=b+(place(c.to)-b)*k,d=max(L-x,x-M,0);
+  if(d<miss||(d===miss&&i===shot)){miss=d;best=round(c.start+(c.end-c.start)*clamp((x-L)/max(M-L,.000001),0,1))}
+ });
+ return best;
+}
+map.onpointerdown=e=>{
+ if(e.button||!unit)return;
+ map.setPointerCapture(e.pointerId);
+ scrub={x:e.clientX,live:e.pointerType!=='touch'};
+ if(scrub.live)seek(frameAt(e));
+};
+map.onpointermove=e=>{
+ if(!scrub)return;
+ // A finger may be scrolling the page. Wait for a sideways drag.
+ if(!scrub.live&&abs(e.clientX-scrub.x)<7)return;
+ scrub.live=true;seek(frameAt(e));
+};
+map.onpointerup=e=>{if(scrub&&!scrub.live)seek(frameAt(e));scrub=null};
+map.onlostpointercapture=map.onpointercancel=()=>{scrub=null};
 // Scrolling away suspends playback. Pausing, seeking or finishing cancels it.
 function play(on){wantsPlay=on;setPlaying(on)}
 function setPlaying(on){
  if(playing===on)return;
  playing=on; last=0;
  const b=get('play');b.title=on?'Pause ascent':'Play ascent';b.setAttribute('aria-label',b.title);b.innerHTML=svg(on?'pause':'play');
- if(on&&frame===1826){frame=0;sync()}redraw();
+ if(on&&frame===1826){frame=0;crossed=false;sync()}redraw();
 }
-function seek(f){play(false);frame=clamp(f,0,1826);sync()}
+function seek(f){play(false);crossed=false;frame=clamp(f,0,1826);sync()}
 function tick(now){
  if(playing&&visible){
   if(!last)last=now;
   const n=Math.floor((now-last)*.024);
-  if(n>0){last+=n/.024;frame=min(1826,frame+n);sync();if(frame===1826)play(false)}
+  if(n>0){
+   const before=shot;
+   last+=n/.024;frame=min(1826,frame+n);sync();
+   if(shot!==before)crossed=!reducedMotion.matches;
+   if(frame===1826)play(false);
+  }
  }
  if(dirty&&visible&&S){dirty=false;draw()}
  raf=playing&&visible?requestAnimationFrame(tick):0;
@@ -139,17 +264,20 @@ const warmup=new IntersectionObserver(entries=>{
  }
 },{rootMargin:'360px 0px'});
 warmup.observe(host);
+// Below about a third in view the clock stops, and it resumes from the same
+// frame. The two limits differ so that resting on the edge cannot flicker.
+// wantsPlay stays false after a deliberate pause or seek, whatever scrolls by.
 function updatePlayback(){
- if(!visible||document.hidden||document.querySelector('dialog[open]'))setPlaying(false);
- else if(inView&&wantsPlay&&frames.length)setPlaying(true);
+ if(!inView||document.hidden||document.querySelector('dialog[open]'))setPlaying(false);
+ else if(wantsPlay&&frames.length)setPlaying(true);
 }
 new IntersectionObserver(entries=>{
  const e=entries[entries.length-1];
  visible=e.isIntersecting;
- inView=e.intersectionRatio>=.35;
+ inView=e.intersectionRatio>=(inView?.34:.4);
  if(visible&&!frames.length)load();
  updatePlayback();redraw();
-},{threshold:[0,.35]}).observe(host);
+},{threshold:[0,.34,.4]}).observe(host);
 document.addEventListener('visibilitychange',updatePlayback);
 document.querySelectorAll('dialog').forEach(dialog=>new MutationObserver(updatePlayback).observe(dialog,{attributes:true,attributeFilter:['open']}));
 reducedMotion.addEventListener('change',e=>{if(e.matches)play(false)});
@@ -163,8 +291,10 @@ function load(){
   cuts=data.cuts;trajectory=data.trajectory;
   cuts.forEach((c,shot)=>{
    c.start=frames.length;for(const sample of c.samples)frames.push({sample,shot});
+   c.end=frames.length-1;
    const mark=document.createElement('i');mark.style.width=c.samples.length/1827*100+'%';get('track').append(mark);
   });
+  measure();drawMap();
   chapters.forEach(([index,name])=>{
    const b=document.createElement('button');b.type='button';b.innerHTML='<small>'+clock(cuts[index].start)+'</small>'+name;
    b.onclick=()=>seek(cuts[index].start);get('chapters').append(b);
@@ -199,27 +329,41 @@ function grid(origin,step,extent){
  ctx.globalAlpha=1;
  for(const k of [2.5,5,7.5])line(Array.from({length:97},(_,i)=>project(on(k*cos(i*tau/96),k*sin(i*tau/96)))),'#849cb039',1,[3,5]);
 }
+const settle=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const CUT_EASE=14,GHOST=1.2; // Film frames to reframe, film seconds to fade. The shortest shot is 17 frames.
+// How one shot is framed at one sample. Centre and scale are in the rocket's
+// own frame, so the view can ease between two shots while the rocket holds still.
+function framing(index,s){
+ const at=s.slice(1,4),axis=basis(...s.slice(4,7))[2],padMode=index<15,yaw=az+(!wide&&!padMode?-1.61:0);
+ if(wide){
+  const f=[cos(yaw)*cos(el),sin(yaw)*cos(el),sin(el)],r=[-sin(yaw),cos(yaw),0],u=cross(f,r),start=mul(at,-1);
+  const pts=[start,s.slice(9,12),mul(axis,111),[0,0,0],add(start,[0,24,136]),add(start,[0,0,-16])];
+  const bounds=v=>{const z=pts.map(a=>dot(v,a));return [(min(...z)+max(...z))/2,max(...z)-min(...z)]};
+  const [mx,sx]=bounds(r),[my,sy]=bounds(u);
+  return {yaw,center:add(mul(r,mx),mul(u,my)),scale:min((mobile?.74:.61)*w/max(60,sx),(mobile?.49:.69)*h/max(120,sy))};
+ }
+ const span=padMode?max(165,141+at[2]):index===23?115:index===16?286:index===18?212:166+s[7];
+ const center=padMode?[0,0,58-.54*at[2]]:mul(axis,index===23?72-.44*s[8]:index===16?-18:index===18?24:46-.45*s[7]);
+ const scale=(mobile?.56:.81)*h/span;
+ return {yaw,center,scale:padMode?scale:min(scale,w*.72/span)};
+}
 function draw(){
  w=canvas.clientWidth;h=canvas.clientHeight;mobile=w<=610;
  const ratio=min(2.4,max(1.5,devicePixelRatio||1));
  const W=round(w*ratio),H=round(h*ratio);
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineJoin='round';ctx.lineCap='round';
- const yaw=az+(!wide&&shot>=15?-1.61:0);
- F=[cos(yaw)*cos(el),sin(yaw)*cos(el),sin(el)];R=[-sin(yaw),cos(yaw),0];U=cross(F,R);
- const t=S[0],padMode=shot<15,start=mul(p,-1),B=basis(...S.slice(4,7)),axis=B[2];
- let center,span;
- if(wide){
-  const pts=[start,eye,mul(axis,111),[0,0,0],add(start,[0,24,136]),add(start,[0,0,-16])];
-  const bounds=v=>{const z=pts.map(a=>dot(v,a));return [(min(...z)+max(...z))/2,max(...z)-min(...z)]};
-  const [mx,sx]=bounds(R),[my,sy]=bounds(U);
-  center=add(mul(R,mx),mul(U,my));scale=zoom*min((mobile?.74:.61)*w/max(60,sx),(mobile?.49:.69)*h/max(120,sy));
- }else{
-  span=padMode?max(165,141+p[2]):shot===23?115:shot===16?286:shot===18?212:166+S[7];
-  center=padMode?[0,0,58-.54*p[2]]:mul(axis,shot===23?72-.44*S[8]:shot===16?-18:shot===18?24:46-.45*S[7]);
-  scale=(mobile?.56:.81)*h/span*zoom;
-  if(!padMode)scale=min(scale,w*.72/span*zoom);
+ let view=framing(shot,S);
+ // Counted in film frames, not wall-clock time: a paused film never animates.
+ const ease=crossed&&shot?settle((frame-cuts[shot].start+1)/CUT_EASE):1;
+ if(ease<1){
+  const old=framing(shot-1,frames[cuts[shot].start-1].sample),mix=(a,b)=>a+(b-a)*ease;
+  view={yaw:mix(old.yaw,view.yaw),center:old.center.map((v,i)=>mix(v,view.center[i])),scale:old.scale*Math.pow(view.scale/old.scale,ease)};
  }
+ const {yaw,center}=view;
+ scale=view.scale*zoom;
+ F=[cos(yaw)*cos(el),sin(yaw)*cos(el),sin(el)];R=[-sin(yaw),cos(yaw),0];U=cross(F,R);
+ const t=S[0],padMode=shot<15,start=mul(p,-1),B=basis(...S.slice(4,7));
  cx=w*(wide?(mobile?.5:.452):(mobile?.535:.5))+dx-dot(center,R)*scale;
  cy=h*(mobile?.505:.495)+dy+dot(center,U)*scale;
  const wash=ctx.createRadialGradient(w*.5,h*.55,0,w*.5,h*.55,max(w*.64,h*.85));
@@ -259,25 +403,50 @@ function draw(){
  label([x-d*scale/2,y-8],(d>=1000?d/1000+' km':+d.toPrecision(2)+' m'),'#b6bfca');
  get('guide').textContent=(pan?'Drag to pan':'Drag to orbit')+(cam.short?' \u00b7 Camera distance shortened':wide?' \u00b7 True scale':'');
 }
-function frustum(){
- const q=S.slice(13,16),rw=S[12],rot=v=>add(v,mul(cross(q,add(cross(q,v),mul(v,rw))),2));
- const lens=S[16],gate=S[17],power=shot===17?19.9:shot===19?5.74:1;
+// Station, aim point and frame corners for one sample of one shot. The offset
+// moves a past station from its own rocket position to the current one.
+function station(s,index,offset){
+ const eye=s.slice(9,12),q=s.slice(13,16),rw=s[12],rot=v=>add(v,mul(cross(q,add(cross(q,v),mul(v,rw))),2));
+ const lens=s[16],gate=s[17],power=index===17?19.9:index===19?5.74:1;
  function ray(x,y){
-  const a=(x+S[18])*gate/lens,b=(y+S[19])*gate/lens,r=hypot(a,b);
+  const a=(x+s[18])*gate/lens,b=(y+s[19])*gate/lens,r=hypot(a,b);
   const factor=power===1?1:Math.tan((r-r*r*r/3)/power)/(r||1);
   return norm(rot([a*factor,b*factor,-1]));
  }
  const axis=ray(0,0),distance=hypot(...eye),short=!wide&&distance>270;
- const aimDepth=shot===23?max(6,2+S[8]):max(2,-dot(eye,axis));
- const aim=add(eye,mul(axis,aimDepth));
+ const aimDepth=index===23?max(6,2+s[8]):max(2,-dot(eye,axis));
+ const aim=add(eye,mul(axis,aimDepth)),show=v=>project(offset?add(v,offset):v);
  // In the close view, move a distant station down its own central ray.
  // The four corner directions and the lens shift stay unchanged.
  const reach=short?min(aimDepth,(mobile?.39:.317)*w*zoom/scale,156,
   max(12,((mobile?.765:.81)*h-project(aim)[1]+dy)/max(.00001,dot(axis,U)*scale))):aimDepth;
  const start=short?sub(aim,mul(axis,reach)):eye;
- const a=project(start),b=project(aim),z=short?min(reach*.83,83):wide&&distance>150?reach*.49:reach;
+ const a=show(start),b=show(aim),z=short?min(reach*.83,83):wide&&distance>150?reach*.49:reach;
  const rays=[[-.5,-9/32],[.5,-9/32],[.5,9/32],[-.5,9/32]].map(v=>ray(...v));
- const corners=rays.map(d=>project(add(start,mul(d,z/dot(d,axis)))));
+ const corners=rays.map(d=>show(add(start,mul(d,z/dot(d,axis)))));
+ return {a,b,start,corners,distance,short};
+}
+// The camera we just cut away from, thinning out over the first second of the
+// new shot. Like the camera trail, it keeps its world position in Wide view
+// and its place beside the rocket in the close view.
+function ghost(){
+ const cut=cuts[shot];
+ if(!shot)return;
+ const fade=max(cut.intercut?.3:0,.6*(1-settle((frame-cut.start)/24/GHOST)));
+ if(fade<.02)return;
+ const s=frames[cut.start-1].sample,{a,b,corners}=station(s,shot-1,wide?sub(s.slice(1,4),p):null);
+ ctx.save();ctx.globalAlpha=fade;
+ for(const c of corners)line([a,c],'#d5dfc6',.8);
+ line(corners,'#d5dfc6',.9,[],null,true);
+ line([a,b],'#d5dfc6',.8,[2,5]);
+ ctx.translate(...a);ctx.rotate(atan2(b[1]-a[1],b[0]-a[0]));
+ ctx.setLineDash([]);ctx.strokeStyle='#d5dfc6';ctx.lineWidth=1.1;ctx.fillStyle='#10171f';
+ ctx.beginPath();ctx.roundRect(-8,-5,11,10,2);ctx.moveTo(4,-2.5);ctx.lineTo(9,-5);ctx.lineTo(9,5);ctx.lineTo(4,2.5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+function frustum(){
+ ghost();
+ const {a,b,start,corners,distance,short}=station(S,shot,null);
  const glow=ctx.createLinearGradient(...a,...b);glow.addColorStop(0,'#c6ee7821');glow.addColorStop(1,'#c6ee7802');
  for(let i=0;i<4;i++){
   line([a,corners[i],corners[(i+1)%4]],null,0,[],glow,true);

@@ -24,6 +24,10 @@
   var IC_PREV = ic('<path d="M11 4L6 9l5 5"/>');
   var IC_NEXT = ic('<path d="M7 4l5 5-5 5"/>');
 
+  /* In the full view of the last grain, the existing 4K crop opens as an inset
+     just before the chip enters it at f4971. The film frame itself never moves. */
+  var LENS_FROM = 4965, LENS_SRC = 'dust-z';
+
   /* ---------- content ---------- */
   var TABS = [
     {
@@ -53,14 +57,16 @@
       graphic: lightChart
     },
     {
-      key: 'land', name: 'First contact', a: 4798, b: 4946, start: 4806,
+      // Playback runs past f4946 into the next tab, so the landing stays one shot.
+      key: 'land', name: 'First contact', a: 4798, b: 4946, start: 4798, next: 2,
       views: [{ src: 'land', label: 'Full' }, { src: 'land', label: 'Close', zoom: 1.45, ox: 52, oy: 64 }],
       title: 'Light before weight',
-      text: 'A probe touches the Moon and the blue light comes on. In the film, Eagle settles onto its right foot 70 frames later. The forward pad follows just two frames after that.',
+      text: 'A probe lights the blue lamp 70 frames before the right pad takes weight. The forward pad follows two frames later. Play through to the last grain.',
       moments: [
         { f: 4813, view: 0, name: 'Contact light', note: 'First probe touches, two more by 4821', still: 'Lunar contact · 4K' },
         { f: 4883, view: 1, name: 'Right pad loads', note: 'First weight on the surface', still: 'Right pad · 4K' },
-        { f: 4885, view: 1, name: 'Forward pad loads', note: 'Two frames after the right pad', still: 'Forward pad · 4K' }
+        { f: 4885, view: 1, name: 'Forward pad loads', note: 'Two frames after the right pad', still: 'Forward pad · 4K' },
+        { f: 4919, view: 0, name: 'Engine cut', note: 'Dust begins to clear', still: 'Engine cut · 4K' }
       ],
       marks: {
         0: landMarks(), 1: landMarks()
@@ -69,7 +75,7 @@
         if (f < 4813) return 'Contact light dark';
         if (f < 4883) return 'Contact light on · probe ' + (f >= 4821 ? 3 : f >= 4819 ? 2 : 1) + ' of 3 touching';
         if (f < 4885) return 'Right pad loaded';
-        return 'Right and forward pads loaded';
+        return f < 4919 ? 'Right and forward pads loaded' : 'Engine cut · dust settling';
       },
       graphic: landChart
     },
@@ -77,7 +83,7 @@
       key: 'dust', name: 'Last grain', a: 4901, b: 4996, start: 4912,
       views: [{ src: 'dust', label: 'Full' }, { src: 'dust-z', label: '4K crop' }],
       title: 'A last bounce in the dark',
-      text: 'Follow the bright chip between the rocks. It lands, bounces and comes to rest three seconds after engine cutoff.',
+      text: 'Follow the bright chip between the rocks. It strikes the ground, hops once and comes to rest three seconds after the engine cuts out.',
       moments: [
         { f: 4919, view: 0, name: 'Engine cut', note: 'The stream begins to thin', still: 'Engine cut · 4K' },
         { f: 4975, view: 1, name: 'Chip in flight', note: 'Eight frames before the strike', still: 'Chip in flight · 4K' },
@@ -85,7 +91,9 @@
         { f: 4991, view: 1, name: 'At rest', note: 'Eight frames after the strike', still: 'Chip at rest · 4K' }
       ],
       marks: {
-        0: [],
+        0: [
+          { x: 53.7, y: 61.1, w: 14.17, h: 14.17, from: LENS_FROM, below: true, label: function (f) { return f < 4971 ? '' : f < 4983 ? 'In flight' : f < 4991 ? 'Impact' : 'At rest'; }, tone: function () { return 'lime'; } }
+        ],
         1: [
           { x: 71.6, y: 23, w: 13.4, h: 25, from: 4975, to: 4975, label: function () { return 'In flight · f4975'; }, tone: function () { return 'lime'; } },
           { x: 33.6, y: 64, w: 12.6, h: 30, from: 4983, to: 4983, label: function () { return 'Impact · f4983'; }, tone: function () { return 'lime'; } },
@@ -126,6 +134,7 @@
     '<button type="button" class="ls-chip ls-marktoggle" aria-pressed="true">Marks</button></div>' +
     '</div><div class="ls-stage">' +
     '<div class="ls-zoom"><div class="ls-marks" aria-hidden="true"></div></div>' +
+    '<div class="ls-lens" aria-hidden="true"><canvas></canvas><b>4K crop</b></div>' +
     '<div class="ls-surface" tabindex="0" role="group" aria-label="Film frames. Drag or use arrow keys to step, space to play"></div>' +
     '<span class="ls-hint">Drag to scrub</span>' +
     '</div>' +
@@ -150,7 +159,7 @@
 
   var el = {
     tabs: [].slice.call(root.querySelectorAll('.ls-tab')),
-    stage: $('.ls-stage'), zoom: $('.ls-zoom'), marks: $('.ls-marks'), surface: $('.ls-surface'),
+    stage: $('.ls-stage'), zoom: $('.ls-zoom'), marks: $('.ls-marks'), surface: $('.ls-surface'), lens: $('.ls-lens'),
     tag: $('.ls-tag'), views: $('.ls-views'), markToggle: $('.ls-marktoggle'), hint: $('.ls-hint'),
     play: $('.ls-play'), prev: $('.ls-prev'), next: $('.ls-next'), range: $('.ls-range'), ticks: $('.ls-ticks'),
     speed: $('.ls-speed'), status: $('.ls-status'), inspect: $('.ls-inspect'), film: $('.ls-film'),
@@ -161,7 +170,8 @@
   var tabIdx = -1, tab = null, viewIdx = 0, frame = 0;
   var playing = false, speed = 1, busy = false, lastTick = 0, raf = 0;
   var warm = false, inView = false, showMarks = true;
-  var players = {}, activeCanvas = null, markEls = [], chartApi = null;
+  var players = {}, activeCanvas = null, markEls = [], chartApi = null, lensApi = null;
+  var turn = 0, cameFrom = -1, primed = false;
 
   function player(src) {
     if (players[src]) return players[src];
@@ -184,7 +194,8 @@
     if (!p) return Promise.resolve(false);
     var out;
     try { out = p.api.show(frame); } catch (e) { return Promise.resolve(false); }
-    return Promise.resolve(out).then(function (ok) {
+    // The outgoing canvas stays visible until the incoming one has painted.
+    var main = Promise.resolve(out).then(function (ok) {
       if (p !== players[view().src]) return false;
       if (ok && activeCanvas !== p.canvas) {
         if (activeCanvas) activeCanvas.classList.remove('ls-on');
@@ -193,6 +204,21 @@
       }
       return ok;
     }, function () { return false; });
+    return Promise.all([main, drawLens()]).then(function (r) { return r[0]; });
+  }
+  function lensPlayer() {
+    if (!lensApi && window.ApolloFrames) {
+      try { lensApi = window.ApolloFrames.create(LENS_SRC, $('canvas', el.lens)); } catch (e) { }
+    }
+    return lensApi;
+  }
+  function lensWanted() { return tab.key === 'dust' && viewIdx === 0 && showMarks && frame >= LENS_FROM; }
+  function drawLens() {
+    var api = lensWanted() && lensPlayer();
+    if (!api) { el.lens.classList.remove('ls-on'); return null; }
+    return api.show(frame).then(function (ok) {
+      if (ok && lensWanted()) el.lens.classList.add('ls-on');
+    }, function () { });
   }
   function preload(f) {
     if (!warm) return;
@@ -200,8 +226,17 @@
     if (p) { try { p.api.preload(clamp(f, tab.a, tab.b)); } catch (e) { } }
   }
 
+  // The two camera sheets overlap. Their playhead always refers to the
+  // same film frame, even while the explanatory panel changes underneath.
+  function timeSpan() {
+    return tab.key === 'light' ? tab : { a: TABS[1].a, b: TABS[2].b };
+  }
   function seek(f) {
-    frame = clamp(Math.round(f), tab.a, tab.b);
+    cameFrom = -1;
+    var span = timeSpan();
+    f = clamp(Math.round(f), span.a, span.b);
+    if (f > tab.b || f < tab.a) mount(f > tab.b ? 2 : 1, f, 0, true);
+    frame = f;
     return draw();
   }
 
@@ -209,18 +244,49 @@
   function setPlaying(on) {
     if (on === playing) return;
     playing = on;
+    var run = turn += 1;
     el.play.innerHTML = on ? IC_PAUSE : IC_PLAY;
-    el.play.setAttribute('aria-label', on ? 'Pause' : 'Play');
     root.classList.toggle('ls-playing', on);
     cancelAnimationFrame(raf);
-    if (on) {
-      ensureWarm();
-      el.hint.classList.add('ls-gone');
-      if (frame >= tab.b) frame = tab.a;
-      busy = true;
-      draw().then(function () { busy = false; lastTick = performance.now(); });
-      raf = requestAnimationFrame(tick);
+    if (!on) { updateUI(); return; }
+    ensureWarm();
+    el.hint.classList.add('ls-gone');
+    if (frame >= tab.b && tab.next == null) {
+      // A run that began at first contact replays from there.
+      if (cameFrom >= 0) mount(cameFrom, TABS[cameFrom].a, 0);
+      else frame = tab.a;
+      cameFrom = -1;
     }
+    primeNext();
+    busy = true;
+    draw().then(function () { if (run === turn) { busy = false; lastTick = performance.now(); } });
+    raf = requestAnimationFrame(tick);
+  }
+  /* The following tab's sheets start downloading as soon as play is pressed. */
+  function primeNext() {
+    if (primed || tab.next == null) return;
+    primed = true;
+    var to = TABS[tab.next], p = player(to.views[0].src), lens = lensPlayer();
+    if (p && p.api.prime) p.api.prime(tab.b + 1, to.b);
+    if (lens && lens.prime) lens.prime(LENS_FROM, to.b);
+  }
+  /* Paint the next frame out of sight, then change canvas and annotations together. */
+  function relay() {
+    var run = turn, from = tabIdx, to = tab.next, f = frame + 1, p = player(TABS[to].views[0].src);
+    if (!p) { setPlaying(false); return; }
+    busy = true;
+    p.api.show(f).then(function (ok) {
+      if (run !== turn) return;
+      if (!ok) { setPlaying(false); return; }
+      mount(to, f, 0, true);
+      cameFrom = from;
+      if (!mq.matches) {
+        [el.title.parentElement, el.moments].forEach(function (node) {
+          node.animate?.([{opacity: .4}, {opacity: 1}], {duration: 280, easing: 'ease-out'});
+        });
+      }
+      draw().then(function () { if (run === turn) busy = false; });
+    });
   }
   function tick(now) {
     if (!playing) return;
@@ -229,11 +295,20 @@
     var step = 1000 / FPS / speed;
     if (now - lastTick < step) return;
     lastTick = now - lastTick > step * 2 ? now : lastTick + step;
-    if (frame >= tab.b) { setPlaying(false); return; }
+    if (frame >= tab.b) {
+      if (tab.next == null) setPlaying(false); else relay();
+      return;
+    }
+    var run = turn;
     busy = true;
     frame += 1;
-    if (frame % 6 === 0) preload(frame + 12);
-    draw().then(function () { busy = false; });
+    if (frame % 6 === 0) {
+      preload(frame + 12);
+      // Keep the sheet across the seam decoded while the last second plays.
+      if (tab.next != null && frame > tab.b - 30) player(TABS[tab.next].views[0].src)?.api.preload(tab.b + 1);
+      if (tab.key === 'dust' && viewIdx === 0 && frame > LENS_FROM - 24 && frame < LENS_FROM) lensPlayer()?.preload(LENS_FROM);
+    }
+    draw().then(function () { if (run === turn) busy = false; });
   }
   function stepBy(d) { setPlaying(false); ensureWarm(); el.hint.classList.add('ls-gone'); seek(frame + d); }
 
@@ -241,12 +316,15 @@
   function updateUI() {
     el.tag.textContent = clock(frame) + ' · f' + frame;
     el.range.value = frame;
-    el.range.style.setProperty('--p', ((frame - tab.a) / (tab.b - tab.a) * 100) + '%');
+    var span = timeSpan();
+    el.range.style.setProperty('--p', ((frame - span.a) / (span.b - span.a) * 100) + '%');
     el.range.setAttribute('aria-valuetext', 'Frame ' + frame + ' at ' + clock(frame));
     el.status.textContent = tab.status(frame);
     el.film.dataset.time = secs(frame).toFixed(3);
     el.film.setAttribute('aria-label', 'Play the film from ' + clock(frame));
-    el.inspect.hidden = STILLS.indexOf(frame) < 0;
+    el.inspect.hidden = playing || STILLS.indexOf(frame) < 0;
+    var action = playing ? 'Pause' : frame >= tab.b && tab.next == null ? 'Replay' : 'Play';
+    if (el.play.getAttribute('aria-label') !== action) el.play.setAttribute('aria-label', action);
     for (var i = 0; i < markEls.length; i++) {
       var m = markEls[i], d = m.def;
       var on = showMarks && frame >= (d.from || tab.a) && frame <= (d.to || tab.b);
@@ -293,8 +371,9 @@
     buildMarks();
   }
 
-  function select(i, f, vi) {
-    setPlaying(false);
+  /* Swap in a tab's text, marks, ticks and chart. Drawing is left to the caller,
+     so playback can cross from one tab to the next without stopping. */
+  function mount(i, f, vi, quiet) {
     if (i !== tabIdx) {
       if (chartApi && chartApi.destroy) chartApi.destroy();
       chartApi = null;
@@ -304,7 +383,8 @@
         b.tabIndex = k === i ? 0 : -1;
       });
       $('#ls-panel').setAttribute('aria-labelledby', 'ls-tab-' + tab.key);
-      el.range.min = tab.a; el.range.max = tab.b;
+      var span = timeSpan();
+      el.range.min = span.a; el.range.max = span.b;
       el.title.textContent = tab.title;
       el.text.textContent = tab.text;
       el.views.innerHTML = tab.views.map(function (v, k) {
@@ -315,21 +395,30 @@
           '<i>' + clock(m.f) + '<br>f' + m.f + '</i><span><strong>' + m.name + '</strong><em>' + m.note + '</em></span></button>';
       }).join('');
       el.ticks.innerHTML = tab.moments.map(function (m, k) {
-        var p = (m.f - tab.a) / (tab.b - tab.a);
+        var p = (m.f - span.a) / (span.b - span.a);
         return '<button type="button" tabindex="-1" data-ls-moment="' + k + '" style="left:calc(7px + ' + p.toFixed(4) + ' * (100% - 14px))" aria-label="' + m.name + ', frame ' + m.f + '" title="' + m.name + ' · f' + m.f + '"></button>';
       }).join('');
-      el.graphic.innerHTML = '';
+      // Each figure is a different drawing, with its own controls and scale.
+      var drawing = el.graphic.cloneNode(false);
+      el.graphic.replaceWith(drawing);
+      el.graphic = drawing;
       var panel = $('#ls-panel');
-      panel.classList.toggle('ls-last', tab.key === 'dust');
-      if (tab.key === 'dust') el.stage.closest('.ls-view').after(el.moments);
+      panel.classList.toggle('ls-last', tab.key !== 'light');
+      if (tab.key !== 'light') el.stage.closest('.ls-view').after(el.moments);
       else el.graphic.after(el.moments);
-      chartApi = tab.graphic(el.graphic);
+      chartApi = tab.graphic(el.graphic, quiet);
       frame = tab.start;
       viewIdx = -1;
     }
     if (vi == null) vi = viewIdx < 0 ? 0 : viewIdx;
     setView(vi);
     if (f != null) frame = clamp(Math.round(f), tab.a, tab.b);
+  }
+
+  function select(i, f, vi) {
+    setPlaying(false);
+    cameFrom = -1;
+    mount(i, f, vi);
     draw();
     if (warm) {
       preload(frame + 12);
@@ -411,7 +500,7 @@
     }, 'Timeline. Probes touch from frame 4813 to 4821 and the contact lamp lights at 4813. Right pad loads at 4883 and forward pad at 4885.');
   }
 
-  function ballistic(host) {
+  function ballistic(host, quiet) {
     var VH = 0.295, T = 15.9 / FPS, GM = 1.62, GE = 9.81, VZ = GM * T / 2;
     var X0 = 22, Y0 = 138, S = 1400, SLOW = 4;
     function body(g) { var tf = 2 * VZ / g; return { g: g, t: tf, r: VH * tf, h: VZ * VZ / (2 * g) }; }
@@ -449,7 +538,7 @@
       arc.style.strokeDashoffset = String(1 - p);
       tread.textContent = 't ' + (t + 1e-10).toFixed(3) + ' s';
     }
-    function run() {
+    function run(still) {
       cancelAnimationFrame(anim);
       var b = B[which], e = pt(b.g, b.t);
       arc.setAttribute('d', path(b));
@@ -460,7 +549,7 @@
       host.querySelector('[data-s=t]').textContent = (b.t + 1e-10).toFixed(3) + ' s';
       host.querySelector('[data-s=r]').textContent = (b.r * 100).toFixed(1) + ' cm';
       host.querySelector('[data-s=h]').textContent = (b.h * 100).toFixed(1) + ' cm';
-      if (mq.matches) { put(1); return; }
+      if (still || mq.matches) { put(1); return; }
       var t0 = performance.now(), dur = b.t * SLOW * 1000;
       (function loop(now) {
         if (!alive) return;
@@ -475,7 +564,8 @@
       if (g) { which = g.dataset.lsG; run(); }
       else if (e.target.closest('.ls-ballistic')) run();
     }
-    run();
+    // While the film carries on beside it, the diagram arrives already drawn.
+    run(quiet);
     return {
       destroy: function () { alive = false; cancelAnimationFrame(anim); host.removeEventListener('click', onClick); }
     };
@@ -498,7 +588,7 @@
     else if (b === el.markToggle) {
       showMarks = !showMarks;
       b.setAttribute('aria-pressed', showMarks ? 'true' : 'false');
-      updateUI();
+      if (playing) updateUI(); else draw();
     }
     else if (b === el.inspect) {
       setPlaying(false);
@@ -526,8 +616,8 @@
     var k = e.key;
     if (k === 'ArrowLeft') stepBy(e.shiftKey ? -10 : -1);
     else if (k === 'ArrowRight') stepBy(e.shiftKey ? 10 : 1);
-    else if (k === 'Home') stepBy(tab.a - frame);
-    else if (k === 'End') stepBy(tab.b - frame);
+    else if (k === 'Home') stepBy(timeSpan().a - frame);
+    else if (k === 'End') stepBy(timeSpan().b - frame);
     else if (k === ' ' || k === 'Enter') setPlaying(!playing);
     else return;
     e.preventDefault();
@@ -550,8 +640,8 @@
       el.hint.classList.add('ls-gone');
       root.classList.add('ls-dragging');
     }
-    var ppf = Math.max(6, el.surface.clientWidth / (tab.b - tab.a + 1));
-    var f = clamp(drag.f + Math.round(dx / ppf), tab.a, tab.b);
+    var span = timeSpan(), ppf = Math.max(2, el.surface.clientWidth / (span.b - span.a + 1));
+    var f = clamp(drag.f + Math.round(dx / ppf), span.a, span.b);
     if (f !== frame) seek(f);
   });
   function endDrag(e) {

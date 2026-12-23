@@ -10,14 +10,14 @@ var scenes=[
   title:'Listen for the missing fan',
   text:'Eagle\u2019s cabin fan reaches Columbia as vibration through the docking collar. At release, the gap breaks that connection. Columbia’s own fan keeps running.',
   events:[{f:2759,label:'Collar releases',k4:1},{f:2804,label:'Collars apart',k4:1,quiet:1}]},
- {key:'land',name:'Touchdown',first:4798,last:4946,solo:'Probes and pads',
-  title:'Five contacts and a silent lamp',
-  text:'Three probe hinges click as they fold. The blue contact lamp lights without a sound. Two pads take the load and the engine stops.',
-  events:[{f:4813,label:'Probe hinge 1',k4:1},{f:4819,label:'Probe hinge 2'},{f:4821,label:'Probe hinge 3'},{f:4883,label:'Right pad',k4:1},{f:4885,label:'Front pad'},{f:4919,label:'Engine stops'}]},
  {key:'press',name:'Houston',first:3637,last:3674,solo:'Switch mechanism',
   title:'The click before the glow',
   text:'The AIR GND key travels 4.2 mm to its stop. Four frames later the filament reaches full glow. The solo layer carries the moving mechanism alone.',
-  events:[{f:3654,label:'Key reaches the stop',k4:1},{f:3658,label:'Full brightness',k4:1}]}
+  events:[{f:3654,label:'Key reaches the stop',k4:1},{f:3658,label:'Full brightness',k4:1}]},
+ {key:'land',name:'Touchdown',first:4798,last:4946,solo:'Probes and pads',
+  title:'Five contacts and a silent lamp',
+  text:'Three probe hinges click as they fold. The blue contact lamp lights without a sound. Two pads take the load and the engine stops.',
+  events:[{f:4813,label:'Probe hinge 1',k4:1},{f:4819,label:'Probe hinge 2'},{f:4821,label:'Probe hinge 3'},{f:4883,label:'Right pad',k4:1},{f:4885,label:'Front pad'},{f:4919,label:'Engine stops'}]}
 ];
 var PRESS_START=3649;
 
@@ -387,7 +387,22 @@ function setScene(i){
  ui();render();
 }
 
-tabs.forEach(function(b){b.addEventListener('click',function(){if(scenes[+b.dataset.scene]!==sc)setScene(+b.dataset.scene);arm()})});
+tabs.forEach(function(b,i){
+ b.addEventListener('click',function(){if(scenes[i]!==sc)setScene(i);arm()});
+ b.addEventListener('keydown',function(e){
+  var n=tabs.length,j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
+  if(j==null||e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();tabs[j].focus({preventScroll:true});tabs[j].click();
+ });
+});
+// Other chapters ask for a scene by name and may add a film frame. Nothing plays.
+window.addEventListener('apollo:sound',function(e){
+ var d=e.detail||{},i=scenes.findIndex(function(s){return s.key===d.key});
+ if(i<0)return;
+ if(scenes[i]!==sc)setScene(i);else pause();
+ arm();
+ if(d.frame!=null)seek(tOf(clamp(+d.frame,sc.first,sc.last))+.004);
+});
 segs.forEach(function(b){b.addEventListener('click',function(){setLayer(b.dataset.layer)})});
 big.addEventListener('click',function(e){e.stopPropagation();play()});
 q('.snd-stage').addEventListener('click',toggle);

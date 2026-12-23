@@ -28,14 +28,19 @@ function makeRail(parent,list,select) {
  });
 }
 const menu=$('#menu'),nav=$('#nav');
-function showNav(on){menu.setAttribute('aria-expanded',String(on));nav.classList.toggle('open',on)}
+function showNav(on){if(nav.classList.contains('open')===on)return;menu.setAttribute('aria-expanded',String(on));nav.classList.toggle('open',on)}
 menu.onclick=()=>showNav(!nav.classList.contains('open'));
 document.addEventListener('click',e=>{if(!menu.contains(e.target))showNav(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')showNav(false)});
 const links=all('#nav a').map(a=>[a,$(a.hash)]);
+let currentChapter;
 function position(){
  let here=links.filter(([,el])=>el.getBoundingClientRect().top<Math.min(225,innerHeight*.38)).pop();
- for(const [a] of links)if(a===here?.[0])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+ if(currentChapter!==here?.[0]){
+  currentChapter?.removeAttribute('aria-current');
+  currentChapter=here?.[0];
+  currentChapter?.setAttribute('aria-current','location');
+ }
  $('#top').classList.toggle('scrolled',scrollY>250);
 }
 let scrollTick=0;
@@ -45,7 +50,7 @@ const theater=$('#theater'),movie=$('#theater video'),zoom=$('#zoom');
 const playAt=t=>{
  t=Number(t)||0;
  if(zoom.open)zoom.close();
- if(!theater.open)theater.showModal();
+ if(!theater.open){theater.showModal();movie.focus({preventScroll:true})}
  movie.currentTime=t;
  movie.play().catch(()=>{});
 };
@@ -181,6 +186,7 @@ function selectRef(j){
  set('#archive-source span',cur.id);$('#archive-source').href=cur.url;
  set('#detail-title',cur.title);set('#detail-copy',cur.copy);
  $('#record-picture').setAttribute('aria-label',isRoll?'Open this set of six archival exposures':'Enlarge '+cur.id);
+ window.apolloMarks?.pair(scenes[si].img,cur.src);
 }
 function selectScene(i){
  si=cycle(i,scenes.length);const s=scenes[si];
@@ -192,10 +198,10 @@ function selectScene(i){
  $('#archive-play').dataset.time=sec(s.frame);set('#archive-frame','F'+String(s.frame).padStart(4,'0'));
  const study=$('#detail-study');
  const visit={
-   dock:['Listen as the collar releases','#sound-study',0],
-   orbit:['Trace the three probes','#sound-study',1],
+   dock:['Listen as the collar releases','#sound-study','part'],
+   orbit:['Trace the three probes','#sound-study','land'],
    dsky:['Look through the commander’s window','#sight-study'],
-   houston:['Press the AIR GND key','#sound-study',2],
+   houston:['Press the AIR GND key','#sound-study','press'],
    foot:['Follow the first footpad','#landing-study',4883]
  }[s.img];
  study.hidden=!visit;
@@ -203,7 +209,7 @@ function selectScene(i){
    study.innerHTML=visit[0]+icon('down');
    study.onclick=()=>{
      const dest=$(visit[1]);
-     if(visit[1]==='#sound-study')dest.querySelectorAll('.snd-tabs button')[visit[2]].click();
+     if(visit[1]==='#sound-study')window.dispatchEvent(new CustomEvent('apollo:sound',{detail:{key:visit[2]}}));
      if(visit[1]==='#landing-study')window.dispatchEvent(new CustomEvent('apollo:landing',{detail:{frame:visit[2]}}));
      dest.scrollIntoView({block:innerHeight>dest.offsetHeight+130?'center':'start'});
      dest.querySelector('button[aria-pressed=true],button[aria-selected=true],.sx-play')?.focus({preventScroll:true});
@@ -228,6 +234,9 @@ function selectScene(i){
 }
 makeRail('#archive-rail',scenes,selectScene);selectScene(si);
 $('#archive-prev').onclick=()=>selectScene(si-1);$('#archive-next').onclick=()=>selectScene(si+1);
+window.addEventListener('apollo:archive',e=>{
+ const i=scenes.findIndex(s=>s.img===e.detail.img);if(i>=0)selectScene(i);
+});
 $('#film-picture').onclick=()=>inspect(stillPath,scenes[si].name+'  /  4K');
 $('#record-picture').onclick=()=>{
  stopRoll();const t=Math.floor(+roll.value/6);
@@ -307,5 +316,8 @@ all('#zoom-reel button').forEach((b,i)=>b.onclick=()=>moveFrame(i));
 makeRail('#frame-rail',frames,moveFrame);moveFrame(fi);
 $('#frame-zoom').onclick=()=>showFull();
 $('#frame-prev').onclick=()=>moveFrame(fi-1);$('#frame-next').onclick=()=>moveFrame(fi+1);
+window.addEventListener('apollo:frame',e=>{
+ const i=frames.findIndex(f=>f.img===e.detail.img);if(i>=0)moveFrame(i);
+});
 zoom.addEventListener('keydown',e=>{if(frameView&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();moveFrame(fi+(e.key==='ArrowRight'?1:-1))}});
 })();

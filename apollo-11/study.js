@@ -71,6 +71,11 @@ window.ApolloFrames = (() => {
    if(!targets.has(canvas))fit();
    function preload(n){return get(src(id(n))).then(Boolean)}
    function ready(n){return !!cache.get(src(id(n)))?.img}
+   // Bring sheets into the browser's own cache without keeping decoded pixels.
+   function prime(a,b){
+     if(navigator.connection?.saveData)return;
+     for(let i=id(a);i<=id(b);i++){const im=new Image();im.fetchPriority='low';im.src=src(i)}
+   }
    async function show(n){
      const f=clamp(n),chunk=id(f),addr=src(chunk),ticket={f,key};
      if(prev>=0&&f!==prev)dir=Math.sign(f-prev);
@@ -90,7 +95,7 @@ window.ApolloFrames = (() => {
      }
      return true;
    }
-   return {show,preload,ready};
+   return {show,preload,ready,prime};
  }
  return {create};
 })();

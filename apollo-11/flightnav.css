@@ -1,0 +1,59 @@
+/* Flight-plan cursor. The header's hairline is the time line, each chapter a station on it.
+   One lime rule and needle mark the station in hand. flightnav.js places them; nothing runs at rest. */
+#top{--fn-ease:cubic-bezier(.2,.7,.15,1);--fn-tick:#ffffff3d}
+#nav a{position:relative}
+.fn-cursor{display:none}
+
+@media(min-width:921px){
+ #nav,#nav.open{--fn-reach:clamp(8.5px,.925vw,14px);position:relative;align-self:stretch;overflow:visible}
+ /* The pointer area fills the bar and meets its neighbours; the text and its focus ring stay as they were. */
+ #nav a::before{content:"";position:absolute;inset-inline:calc(-1*var(--fn-reach));top:calc(50% - (var(--head) - 1px)/2);height:calc(var(--head) - 1px)}
+ #nav a::after{content:"";position:absolute;left:50%;top:calc(50% + (var(--head) - 1px)/2 - 4px);width:1px;height:4px;background:var(--fn-tick);pointer-events:none}
+ /* The needle stands in for its station's tick. While it is away, the current chapter keeps a lime one. */
+ #nav a[aria-current]::after{background:var(--lime)}
+ #nav a[data-fn-at]::after{opacity:0}
+
+ .fn-cursor{display:block;position:absolute;left:0;bottom:-1px;width:1px;height:1px;pointer-events:none;transform:translateX(var(--fn-x,0px))}
+ .fn-cursor::before,.fn-cursor::after{content:"";position:absolute;left:0;bottom:0;width:1px;background:var(--lime)}
+ .fn-cursor::before{height:1px;transform:scaleX(var(--fn-w,1))}
+ .fn-cursor::after{height:8px;transform-origin:50% 100%}
+ .fn-cursor[data-explore]::after{transform:scaleY(.5)}
+}
+@media(min-width:921px) and (max-width:1090px){
+ #nav,#nav.open{--fn-reach:7.5px}
+}
+@media(min-width:921px) and (prefers-reduced-motion:no-preference){
+ #nav a::after{transition:opacity .2s ease}
+ .fn-cursor[data-glide],.fn-cursor[data-glide]::before{transition:transform .5s var(--fn-ease)}
+ .fn-cursor[data-glide][data-explore],.fn-cursor[data-glide][data-explore]::before{transition-duration:.34s}
+ /* The needle rises to full height as it settles on the current chapter. */
+ .fn-cursor[data-glide]::after{transition:transform .24s ease .14s}
+ .fn-cursor[data-glide][data-explore]::after{transition-delay:0s}
+}
+
+/* The dropdown reads down the page, as a flight plan does: the same stations, turned upright. */
+@media(max-width:920px){
+ #nav{--fn-pad:32px;--fn-edge:14px;padding-inline:var(--fn-pad);grid-template-columns:1fr 1fr;gap:0 30px;max-height:calc(100dvh - var(--head));overflow-y:auto;overscroll-behavior:contain}
+ #nav a{padding-inline:0}
+ #nav a::before{content:"";position:absolute;left:calc(-1*var(--fn-edge));top:50%;width:5px;height:1px;background:var(--fn-tick)}
+ #nav a[aria-current]::before{width:9px;background:var(--lime)}
+ #nav a[aria-current]::after{content:"";position:absolute;left:calc(-1*var(--fn-edge));top:calc(50% - 11px);width:1px;height:23px;background:var(--lime)}
+ /* A 44px touch area around the unchanged icon */
+ #menu{position:relative}
+ #menu::after{content:"";position:absolute;inset:-5px -10px -5px -9px}
+}
+@media(max-width:760px){#nav{--fn-pad:20px;--fn-edge:var(--fn-pad)}}
+@media(max-width:519px){#nav{--fn-pad:18px}}
+@media(max-width:375px){#nav{--fn-pad:14px}}
+@media(max-width:920px) and (prefers-reduced-motion:no-preference){
+ #menu i{transition:transform .26s var(--fn-ease)}
+ #nav.open{transition:opacity .2s ease}
+ #nav.open a{transition:color .18s,transform .3s var(--fn-ease)}
+ #nav[data-fn-closing]{opacity:0;pointer-events:none;transition:opacity .15s ease,display .15s allow-discrete}
+ @starting-style{
+  #nav.open{opacity:0}
+  #nav.open a{transform:translateY(-6px)}
+ }
+}
+/* A tapped link does not stay lit after the finger lifts. */
+@media(hover:none){#nav a:not([aria-current]):not(:active):hover{color:var(--gray)}}
