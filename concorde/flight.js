@@ -122,7 +122,11 @@ vec3 star(vec3 c,vec3 d){
   float r=length(q),open=smoothstep(1.05-w,1.05+w,length(q-vec2(uEcl.z,uEcl.z*.35))),s=n(u*2.6+4.)*.6+n(u*8.+9.)*.4;
   c*=mix(1.,open,k);
   c+=uSunC*(1.-uEcl.y)*(exp(-r*.16)*.9+exp(-r*.045)*.16);
-  c+=vec3(.86,.93,1.)*k*open*(exp(-max(r-1.,0.)*1.5)*1.7+s*s*exp(-max(r-1.,0.)*mix(1.2,.22,s))*1.5+exp(-r*.11)*.05);
+  float h=max(r-1.,0.),lobe=smoothstep(.22,.86,n(u*1.4+q*.16+4.37)*.64+n(u*2.9-q*.11+8.6)*.36);
+  float glow=exp(-h*1.8)*(1.3+.4*s)+lobe*exp(-h*mix(1.05,.46,lobe))*.95+exp(-r*.11)*.05;
+  float rim=exp(-max(r-1.04,0.)/(.03+w))*(.7+.3*n(u*4.+2.3));
+  c+=vec3(.86,.93,1.)*k*open*glow*(1.-.7*rim);
+  c+=vec3(1.,.24,.38)*k*open*rim*1.6;
   return c+uSunC*24.*uEcl.w*open*(1.-smoothstep(1.-w,1.+w,r));
 }
 float plan(vec2 q,float s){
@@ -138,6 +142,10 @@ vec3 ground(vec3 d,float t){
   if(uAir.w<900.){
     float rw=bar(x.y,22.5,fz)*step(-90.,s)*step(s,3200.);
     vec3 a=vec3(.05,.052,.058)*(.65+.5*mid+.4*fine);
+    {vec2 p=fz*vec2(.9,3.8)+fs*vec2(.02,.11),h=exp(-p*p)*(vec2(n(vec2(s*.02+x.y*.2,x.y*.7)),n(vec2(s*.11+x.y*.8,x.y*3.)+9.))-.5);
+    float k=h.x+h.y,w=length(vec2(.5,fz)),e=(z-3.86)/w;
+    float tyre=.5/w*exp(-e*e)*(.8+.7*k)*smoothstep(-90.,-20.,s)*(1.-smoothstep(2400.,3200.,s));
+    a*=(1.+.32*k)*(1.-.4*tyre);} // Fine tyre marks fade into the broader rubber deposits.
     a*=1.-.4*bar(z-4.,1.6,fz+1.)*(.4+.6*n(vec2(s*.02,x.y))); a*=1.-.3*bar(mod(s,7.5)-3.75,.04,fs);
     float p=bar(x.y,.45,fz)*bar(mod(s,50.)-25.,15.,fs)+bar(z-21.,.45,fz)+bar(s-420.,22.,fs)*bar(z-9.,3.,fz);
     p+=bar(s-25.,15.,fs)*bar(mod(z,3.6)-1.8,.9,fz)*step(z,18.);
@@ -428,7 +436,7 @@ async function createScene() {
       visor?.(tr.nose(T)); flame.uniforms.uP.value = tr.heat(T)*(1-smooth(24,32,T));
 
       if (mode !== 'orbit') {
-        key.set(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(tr.dist(T) * fit * wide * (1-.39*narrow*overhead) * (1 + .12*(1 - smooth(0,11,T) + smooth(64,76,T))));
+        key.set(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(tr.dist(T) * fit * wide * (1-.39*narrow*overhead) * (1+.12*(1-smooth(0,11,T)+smooth(64,76,T))));
         const b = smooth(0, 1, blend), r = from.length() * (1 - b) + key.length() * b;
         camera.position.copy(b < 1 ? from.clone().lerp(key, b).setLength(r) : key);
         camera.position.y = Math.max(camera.position.y, 1.7 - air); camera.lookAt(target);
