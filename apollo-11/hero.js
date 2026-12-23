@@ -138,5 +138,5 @@ document.addEventListener('visibilitychange',sync);
 });
 
 if(reduce.addEventListener)reduce.addEventListener('change',function(e){if(e.matches){paused=true;sync()}});
-select(3,true);sync();
+select(0,true);sync();
 })();
