@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050607">
+  <title>Sounding · 黑洞与吸积盘 — nanolize</title>
+  <meta name="description" content="跟随一次真实的多智能体制片实验，追踪黑洞附近的一条光线，在分镜、三维线框和 4K 成片之间切换。">
+  <meta property="og:title" content="Sounding · The making of a black hole">
+  <meta property="og:description" content="A 30-second film made in code. Trace a photon, replay the production and compare five Blender shots with their 4K frames.">
+  <meta property="og:image" content="https://ggeeyyi.github.io/sounding/assets/share.jpg">
+  <link rel="icon" href="assets/mark.png">
+  <link rel="preload" href="assets/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="https://nvlabs.github.io/nanolize/"><img src="assets/mark.png" alt="" width="25" height="25">nanolize</a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#film" data-en="Film">短片</a>
+      <a href="#light" data-en="Lensing">引力透镜</a>
+      <a href="#tests" data-en="Validation">误差验证</a>
+      <a href="#crew" data-en="Harness">制作轨迹</a>
+      <a href="#shots" data-en="Shots">镜头拆解</a>
+    </nav>
+    <div class="tools">
+      <button id="language" aria-label="English">EN</button>
+      <a class="pill code" href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.14c-3.21.7-3.89-1.35-3.89-1.35-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.37.96.1-.75.4-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05a4.44 4.44 0 0 1 1.19 3.09c0 4.43-2.7 5.4-5.27 5.69.42.36.79 1.06.79 2.15v3.14c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .75Z"/></svg> GitHub</a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero" id="film">
+    <div class="intro">
+      <div class="eyebrow"><i></i> CODE2VIDEO &nbsp; / &nbsp; MAKING OF</div>
+      <h1>Sounding</h1>
+      <p data-en="How the Code2Video harness made a 30-second film about a black hole.">多智能体如何用代码拍出《黑洞与吸积盘》</p>
+    </div>
+    <div class="sky">
+      <img class="sky-frame" src="assets/s1.webp" srcset="assets/s1.webp 1600w, assets/s1-4k.webp 3840w" sizes="(min-width: 1380px) 1260px, 100vw" alt="Sounding · S1" width="1600" height="900" fetchpriority="high">
+      <button class="pin upper" aria-expanded="false"><span class="target"></span><span class="pin-label" data-en="Far side of the disk">吸积盘远侧</span></button>
+      <button class="pin ship" aria-expanded="false"><span class="target"></span><span class="pin-label" data-en="Survey ship">勘测船</span></button>
+      <button class="pin ring" aria-expanded="false"><span class="target"></span><span class="pin-label" data-en="Photon ring">光子环</span></button>
+      <div id="annotation" class="annotation" hidden role="status"></div>
+      <div class="hero-actions">
+        <button class="pill play" data-play="0"><span class="triangle"></span><span data-en="Watch the film">观看短片</span><small>00:30</small></button>
+        <a class="pill" href="#shots" data-en="Compare shots">对比镜头</a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap chapter" id="light">
+    <div class="section-head">
+      <div class="eyebrow"><i></i> lensing.py</div>
+      <h2 data-en="One disk. Two arcs.">一张吸积盘，为什么有两道弧？</h2>
+      <p data-en="Light from the far side bends around the hole and reaches the camera from above and below. Change the viewing angle, then switch off gravity to see where the arcs came from.">远侧的光绕过黑洞，从上下两个方向抵达镜头。拖动仰角，再切回直线传播，看看两道弧怎样合成一张薄盘。</p>
+    </div>
+    <div class="lab frame">
+      <div class="lab-stage">
+        <canvas id="disk" width="960" height="540" aria-label="Interactive accretion disk"></canvas>
+        <div id="lab-load" class="mono" data-en="Loading the three light-path tables…">正在加载三张光路表…</div>
+        <span class="lab-tag mono">r = 30 R<sub>s</sub></span>
+        <span class="lab-bottom mono" data-en="Interactive study · simplified shading">实时演示 · 简化着色</span>
+      </div>
+      <div class="lab-ui">
+        <div class="mode-list" id="physics-modes">
+          <button data-mode="0" aria-pressed="false"><b data-en="Straight rays">直线传播</b><span data-en="Look at a flat disk without gravity.">关闭引力，看一张薄盘原本的形状。</span></button>
+          <button data-mode="1" aria-pressed="false"><b data-en="Bend the light">引力弯光</b><span data-en="The back of the disk comes into view twice.">光路绕过黑洞，远侧盘面映到阴影上下。</span></button>
+          <button data-mode="2" aria-pressed="true"><b data-en="Add frequency shifts">加入频移</b><span data-en="Approaching gas looks hotter and brighter.">气体迎面而来的一侧更亮，色温也更高。</span></button>
+        </div>
+        <label class="range-label" for="angle"><span data-en="Angle above the disk">相机仰角</span><output id="angle-out">7°</output></label>
+        <input id="angle" type="range" min="1" max="89" step="1" value="7">
+        <div class="limits"><span data-en="Edge-on">侧视</span><span data-en="Face-on">俯视</span></div>
+      </div>
+    </div>
+    <div class="ray-section">
+      <div class="explain">
+        <h3 data-en="Follow a single ray">跟着一条光线走</h3>
+        <p data-en="Aim a ray from far away. Its impact parameter b is how far a straight path would miss the center. Near the critical value, a tiny change decides whether the ray escapes or falls in.">从远处射入一条光线。假如它沿直线传播，到中心的最短距离就是碰撞参数 b。靠近临界值时，一点偏差就能改变光线的去向。</p>
+        <div class="formula">(du/dφ)² = 1/b² − u² + <em>u³</em></div>
+        <p class="fine" data-en="Distances are in Schwarzschild radii Rₛ. With u = 1/r, the cubic term bends the ray. At b = 3√3/2 ≈ 2.598, it approaches the unstable photon orbit at r = 1.5.">以史瓦西半径 Rₛ 为单位，令 u = 1/r。三次项让光路弯曲。当 b = 3√3/2 ≈ 2.598 时，光线趋向半径为 1.5 的不稳定光子轨道。</p>
+      </div>
+      <div class="ray-panel frame">
+        <canvas id="ray" width="920" height="510" aria-label="Schwarzschild light path"></canvas>
+        <div class="ray-foot">
+          <div class="range-label"><label for="impact">b / R<sub>s</sub> &nbsp;<output id="b-val"></output></label><span id="ray-status"></span></div>
+          <input type="range" min="-1000" max="1000" value="342" step="1" id="impact">
+          <div class="segments" id="ray-presets">
+            <button data-b="-730" data-en="Capture">被捕获</button><button data-b="255" data-en="Loop around">绕行</button><button data-b="964" data-en="Escape">逃逸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <details class="more">
+      <summary data-en="How lensing.py turns the equation into a Blender shader">从这条方程到 Blender 着色器</summary>
+      <p data-en="The diagram integrates u″ = −u + 1.5u² with fourth-order Runge–Kutta from infinity. For the film, Claude Fable 5.2 exploited spherical symmetry. Each ray stays in a plane, so NumPy can solve representative paths once and save three tables. The disk demo above reads those very tables.">光路图用四阶 Runge–Kutta 法，从无穷远逐步积分 u″ = −u + 1.5u²。制片时，Claude Fable 5.2 利用球对称性，把每条光路约束在一个平面内。NumPy 预先解出代表性光路，存入三张表。上方的吸积盘演示直接读取了本片的表值。</p>
+      <p data-en="For each pixel, take α as the angle between the viewing ray and the direction to the hole. At a camera radius r, the impact parameter is b = r sin α / √(1 − 1/r). Our opening puts the camera about 30 Schwarzschild radii away. The disk spans radii 3 to 11.6.">对每个像素，先求视线与黑洞中心方向的夹角 α。相机距中心 r 时，碰撞参数 b = r sin α / √(1 − 1/r)。开场机位离中心约 30 个史瓦西半径，盘面从 3 个史瓦西半径延伸到 11.6 个。</p>
+      <dl>
+        <dt>D · 192 × 384</dt><dd data-en="Correct the starting angle for a camera at a finite distance. The shader derives b from the camera radius and the ray direction.">用相机距离和入射角修正光线的起始方位。相机处在有限距离，光线抵达相机前已经发生偏折。</dd>
+        <dt>G · 1,024</dt><dd data-en="Look up the extra half-turn angle of an escaping ray. Its total sweep is π + 2G. The shader samples the star map in the outgoing direction.">查出逃逸光线单程多转的角度。总扫角是 π + 2G，着色器据此找到远处星图的采样方向。</dd>
+        <dt>U · 768 × 2,048</dt><dd data-en="The orbital plane and disk meet along a line. Every half-turn gives the ray another chance to cross it. Look up inverse radius by b and angle, reject crossings outside the disk and composite up to three layers back to front.">光路平面和盘面交成一条直线。光线每多转半圈，就有一次穿盘机会。用 b 和扫角查出逆半径，丢掉落在盘外的交点，最多保留三层，从远到近合成。</dd>
+      </dl>
+      <p data-en="For an orbiting gas parcel, gravitational redshift and Doppler shift change the received frequency by a factor g. The shader scales blackbody temperature by the effective g and radiance by its fourth power. The web study simplifies the gas texture and color response.">引力红移和气体运动共同决定接收频率与发射频率之比 g。着色器用调整后的 g 修正黑体温度，用它的四次方缩放亮度。网页演示简化了气体纹理与颜色响应。</p>
+      <a class="under" href="https://github.com/NVlabs/nanolize/blob/code2video-black-hole/kit/lensing.py#L347-L458" target="_blank" rel="noopener">lensing.py · black_hole()</a>
+    </details>
+    <div class="cinema">
+      <div>
+        <div class="eyebrow">INTERSTELLAR &nbsp; / &nbsp; SOUNDING</div>
+        <h3 data-en="Why the two disks look different">与《星际穿越》有什么不同？</h3>
+      </div>
+      <div>
+        <p data-en="For Christopher Nolan’s Interstellar, Double Negative and Kip Thorne developed DNGR. It follows elliptical light beams through rotating Kerr spacetime to keep moving stars smooth on IMAX. The filmmakers used a/M = 0.6 for the visual model and omitted the disk’s frequency-driven color and brightness changes.">Double Negative 团队与 Kip Thorne 为诺兰的《星际穿越》开发了 DNGR。在旋转的 Kerr 时空里，他们追踪椭圆光束，抑制 IMAX 画面里星点的闪烁。影片以 a/M = 0.6 表现黑洞自转，并省略了频移导致的盘面色差和明暗差。</p>
+        <p data-en="Sounding uses a non-spinning Schwarzschild black hole. The gas still orbits, so we kept its bright approaching side. The world shader bends light from the disk and stars. The foreground ship stays in ordinary Cycles geometry. This works for a small set far from the hole and excludes frame dragging and fast-camera aberration.">《Sounding》的黑洞采用无自转的 Schwarzschild 模型。气体仍在公转，我们保留了迎面一侧的增亮。世界着色器弯折盘面和星光，前景飞船仍按普通几何体渲染。这适合远离黑洞的小尺度布景，省去了参考系拖曳和高速相机光行差。</p>
+        <a class="under" href="https://arxiv.org/pdf/1502.03808#page=26" target="_blank" rel="noopener">James et al. (2015) · § 4.1, Fig. 15–16</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap chapter" id="tests">
+    <div class="section-head">
+      <div class="eyebrow"><i></i> CLAUDE FABLE 5.2 &nbsp; / &nbsp; H100</div>
+      <h2 data-en="What broke on the first renders">第一轮渲染出了什么问题？</h2>
+      <p data-en="From the first implementation to a scene that could render on another machine, in 31 minutes. Select an entry to see the tests and code. Times are UTC.">Claude Fable 5.2 用约 31 分钟交付了可跨机器渲染的工具。点开开发记录（UTC），查看代码和测试图。</p>
+    </div>
+    <div class="dev-grid">
+      <div class="entries" id="dev-entries"></div>
+      <figure class="dev-media frame" id="dev-media"></figure>
+    </div>
+    <div class="verification">
+      <div class="verify-head">
+        <h3 data-en="Check the light paths pixel by pixel">逐像素核对光路</h3>
+        <div class="segments" id="case-tabs" aria-label="Test view"></div>
+      </div>
+      <p data-en="Five camera positions. For each, a separate NumPy tracer integrated 518,400 rays for a 480 × 270 frame. The two renderers share the emission and Doppler formulas, so the comparison tests the light paths and lookup, not those formulas independently.">五个机位，每个机位用独立的 NumPy 追迹器直接积分 518,400 条光路，得到 480 × 270 的参考图。两边共用发光和多普勒公式，这项测试检验的是光路与查表精度。</p>
+      <figure class="case-display frame">
+        <div class="case-captions"><span data-en="Direct integration">直接积分</span><span data-en="Cycles lookup">Cycles 查表</span><span data-en="Absolute difference ×4">绝对差值 ×4</span></div>
+        <img id="case-img" loading="lazy" width="1440" height="270" src="assets/compare_A.jpg" alt="Reference, Cycles, four times the absolute difference">
+        <div class="case-stats"><span id="case-name"></span><span><span data-en="Mean error">平均误差</span> <b id="case-mean"></b></span><span>P99 <b id="case-p99"></b></span></div>
+      </figure>
+      <div class="fine verify-notes"><span data-en="Absolute error divided by the mean reference brightness. Large differences cluster on the disk edges and thin photon ring.">误差以参考图的平均亮度归一化。偏差主要集中在盘缘和细窄的光子环。</span><a class="under" href="assets/validation.json" download data-en="Test data · JSON">测试数据 · JSON</a></div>
+    </div>
+  </section>
+  <section class="wrap chapter" id="crew">
+    <div class="section-head">
+      <div class="eyebrow"><i></i> AGENT TRAJECTORIES</div>
+      <h2 data-en="How the harness ran the shoot">系统怎样调度一场拍摄？</h2>
+      <p data-en="Code2Video passed the director’s camera positions and dimensions to 14 builders working in parallel. The harness assembled their work, compared takes and sent specific frames back for revisions.">Code2Video 让主创先锁定机位和尺寸，再并行启动 14 个建模任务。系统把部件装进同一场景，安排评审逐镜选片，把具体问题交给智能体返修。</p>
+    </div>
+    <div class="production frame">
+      <div class="task-line" id="task-line"></div>
+      <div class="production-grid">
+        <div id="crew-image"></div>
+        <div class="trace-copy" id="crew-copy" aria-live="polite"></div>
+      </div>
+    </div>
+    <details class="more" id="timeline">
+      <summary data-en="Explore all 68 creative tasks over 137.9 minutes">展开 137.9 分钟内的 68 个创作任务</summary>
+      <p class="fine" data-en="Every bar shows one task's actual start and end time. The 693 judging tasks and 49 scripted jobs are counted separately. Peak model concurrency was 37.">每根横条对应一个任务的实际起止时间。另有 693 个评审任务和 49 个脚本任务，模型会话峰值并发为 37。</p>
+      <div class="chart-info"><span>GPT-6.3 Astra</span><span>Claude Fable 5.2</span></div>
+      <div class="chart-scroll"><div id="gantt"></div></div>
+    </details>
+  </section>
+  <section class="wrap chapter" id="shots">
+    <div class="section-head">
+      <div class="eyebrow"><i></i> BLENDER &nbsp; / &nbsp; CYCLES</div>
+      <h2 data-en="From the first draft to 4K">从分镜到 4K 成片</h2>
+      <p data-en="Pick a shot and drag the divider. The wireframes use the final Blender cameras. The opening sky lives in a shader, so its comparison starts with the director’s draft.">选择镜头，拖动分界线。线框由最终 Blender 场景按原机位重新渲染。开场的天空来自着色器，这一镜用主创预演稿作对照。</p>
+    </div>
+    <div id="filmstrip" aria-label="Shots"></div>
+    <div class="compare-tools">
+      <div class="segments" id="view-modes"><button data-view="draft" data-en="Draft">分镜稿</button><button data-view="wire" data-en="Wireframe">线框</button></div>
+      <button class="text-btn" id="full-frame"><span data-en="View 4K still">查看 4K 大图</span> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button>
+    </div>
+    <div id="wipe" class="frame">
+      <img id="after" src="assets/s2.webp" width="1600" height="900" alt="4K render" loading="lazy">
+      <img id="before" src="assets/wire2.webp" width="1920" height="1080" alt="Blender" loading="lazy">
+      <span class="side-label left mono" id="before-name"></span><span class="side-label right mono">4K</span>
+      <div id="divider"><span>‹ ›</span></div>
+      <input type="range" id="split" min="0" max="100" value="46" aria-label="Compare draft and final">
+    </div>
+    <div class="shot-details"><div><h3 id="shot-title"></h3><div id="shot-meta" class="mono"></div></div><p id="shot-change"></p><button class="pill" id="play-shot"><span class="triangle"></span><span data-en="Play shot">播放此镜</span></button></div>
+  </section>
+</main>
+<footer class="wrap">
+  <div><strong>Sounding</strong><span>Code2Video · Blender 4.5.17 · 24 fps</span></div>
+  <div class="links"><a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole" data-en="Reproduce the film">复现影片</a><a href="https://arxiv.org/abs/1502.03808" data-en="DNGR paper">DNGR 论文</a><a href="#top" data-en="Back to top">回到顶部</a></div>
+  <p><span data-en="Star field">星图</span> · <a href="https://science.nasa.gov/svs/deep-star-maps-2020/">NASA/Goddard Space Flight Center Scientific Visualization Studio</a> · ESA/Gaia/DPAC · <a href="assets/font-licenses.txt" data-en="Font licenses">字体许可</a></p>
+</footer>
+<dialog id="theater" aria-label="Sounding">
+  <div class="dialog-tools"><span class="mono" id="film-title">SOUNDING</span><button class="close" aria-label="Close">×</button></div>
+  <video controls playsinline preload="none" poster="assets/s1.webp" src="assets/sounding.mp4"></video>
+  <a id="film-fallback" hidden class="under" href="assets/sounding.mp4" download data-en="Download film · MP4">下载短片 · MP4</a>
+</dialog>
+<dialog id="zoom" aria-label="4K">
+  <div class="dialog-tools"><span class="mono" id="zoom-title"></span><button class="pill" id="zoom-toggle">1:1</button><a class="under" id="download" download data-en="Download">下载</a><button class="close" aria-label="Close">×</button></div>
+  <div class="zoom-scroll"><img id="zoom-img" alt="Sounding · 4K"></div>
+</dialog>
+</body>
+</html>
