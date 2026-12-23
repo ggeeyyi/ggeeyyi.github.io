@@ -1,5 +1,11 @@
 /* Hero carousel. Everything is scoped to #film or prefixed hx- */
 #film .stage{touch-action:pan-y}
+#film .actions{flex-wrap:wrap;gap:12px 16px}
+#film .actions .subtle{white-space:nowrap}
+#film .view-code{height:48px;font-size:.95rem;background-color:#05060780}
+#film .view-code:hover{background-color:#1b1e22cc}
+#film .view-code svg{width:16px;height:16px;transition:transform .18s,color .18s}
+#film .view-code:is(:hover,:focus-visible) svg{transform:translate(1px,-1px);color:var(--lime)}
 #film .stage-picture img{animation:none}
 #film .hx-ghost{position:absolute;z-index:-1;overflow:hidden;pointer-events:none;background:#000;opacity:1;transition:opacity .95s cubic-bezier(.45,0,.2,1);will-change:opacity;contain:strict}
 #film .hx-ghost img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;animation:none}
@@ -15,6 +21,13 @@
 #hero-shots.hx-auto button[aria-pressed=true]:before{background:#c3eb7633}
 #hero-shots.hx-auto button[aria-pressed=true]:after{transform:scaleX(var(--hx-p,0))}
 @media(max-width:760px){
+#film .actions{gap:10px 12px}
+#film .view-code{height:43px;font-size:.9rem;padding:0 14px}
 #film .hx-toggle{width:32px;height:32px}
 #film .hx-toggle:before{inset:-6px}
+}
+@media(max-width:519px){
+#film .stage{height:auto}
+#film .hero-body{order:-1}
+#film .stage-picture{position:relative;width:100%}
 }
