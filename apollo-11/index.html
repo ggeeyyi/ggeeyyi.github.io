@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Apollo 11 · The Eagle Has Landed — nanolize</title>
-<meta name="description" content="A 3-minute, 52-second 4K reconstruction of Apollo 11. Compare the scenes with NASA records, follow the Saturn V in 3D and read Eagle’s guidance computer, then hear the separate sounds of touchdown.">
+<meta name="description" content="Apollo 11 in five scenes. Follow the crew from Pad 39A to the blue contact light in Eagle, then look back at Earth from the Moon. A 3-minute, 52-second 4K film.">
 <meta property="og:title" content="Apollo 11 · The Eagle Has Landed">
 <meta property="og:description" content="From Pad 39A to Tranquility Base. An interactive companion to the film.">
 <link rel="canonical" href="https://ggeeyyi.github.io/apollo-11/">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="flightbook.css?v=f9da320f66">
 <script defer src="archive.js?v=a62e56357f"></script>
 <script defer src="matches.js?v=e6f51f52fe"></script>
-<script defer src="app.js?v=66b2d23227"></script>
+<script defer src="app.js?v=6ca500dc68"></script>
 <script defer src="assets/ascent/poses.js"></script>
 <script defer src="ascent.js?v=994bdc8406"></script>
 <script defer src="dsky.js?v=9dfa13e4b2"></script>
@@ -34,8 +34,8 @@
 <script defer src="landing.js?v=355579bd42"></script>
 <script defer src="peaks.js"></script>
 <script defer src="sound.js?v=4348dfcf01"></script>
-<script defer src="theater.js?v=692e719f2c"></script>
-<script defer src="flightbook.js?v=32d6a1b331"></script>
+<script defer src="theater.js?v=8dd7bbb8db"></script>
+<script defer src="flightbook.js?v=9b05ca59fe"></script>
 <script>
 if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./cover-worker.js', {scope: './', updateViaCache: 'none'})
@@ -44,6 +44,10 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
 </script>
 <link rel="stylesheet" href="flightnav.css?v=d83b654cfc">
 <script defer src="flightnav.js?v=a1ebf9c18c"></script>
+<link rel="stylesheet" href="story.css?v=d7a91bce55">
+<link rel="stylesheet" href="scenes.css?v=bf2d6c72b1">
+<script defer src="story.js?v=8eaa63c5e0"></script>
+<script defer src="scenes.js?v=fb248718c2"></script>
 </head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg">
@@ -58,7 +62,7 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
 <header id="top"><div class="wrap bar">
  <a class="brand" href="https://nvlabs.github.io/nanolize/" target="_blank" rel="noopener"><img src="assets/mark.png" width="25" height="25" alt="">nanolize</a>
  <nav id="nav" aria-label="Chapters">
- <a href="#film">Film</a><a href="#archive">Archive</a><a href="#ascent">Ascent</a><a href="#sound">Sound</a><a href="#frames">Frames</a><a href="#cockpit">Cockpit</a><a href="#window">Window</a><a href="#landing">Landing</a>
+<a href="#film">Film</a><a href="#launch">Launch</a><a href="#orbit">Orbit</a><a href="#cockpit">Alarms</a><a href="#window">Approach</a><a href="#landing">Landing</a><a href="#archive">Archive</a><a href="#frames">Frames</a>
  </nav>
  <button class="watch pill" data-time="0"><svg><use href="#i-play"/></svg> Watch film</button>
  <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
@@ -79,8 +83,8 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
      <div class="eyebrow"><i></i> July 16–20, 1969 <span class="film-format">4K</span></div>
      <h1 id="title">Apollo 11</h1>
      <p class="subtitle">The Eagle Has Landed</p>
-     <p class="dek">A reconstruction of four days in flight, from the last connections on Pad 39A to the first touch of lunar soil.</p>
-     <div class="actions"><button class="pill primary" data-time="0"><svg><use href="#i-play"/></svg> Play film <span>03:52</span></button><a class="subtle" href="#archive">Explore the archive <svg><use href="#i-down"/></svg></a></div>
+     <p class="dek">Three astronauts leave Earth together. Four days later, two of them have to find a place to land on the Moon before the fuel runs out.</p>
+     <div class="actions"><button class="pill primary" data-time="0"><svg><use href="#i-play"/></svg> Play film <span>03:52</span></button><a class="subtle" href="#launch">Follow the flight <svg><use href="#i-down"/></svg></a></div>
     </div>
   </div>
   <div class="wrap reel-box">
@@ -88,7 +92,9 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   </div>
  </div>
  <div class="wrap reel" id="hero-shots" role="group" aria-label="Change the featured still"></div>
- <figure id="flight-path" class="wrap fb-sheet" aria-labelledby="fb-route-title">
+ <details class="replay wrap route-notes"><summary><span>Flight path and mission times</span><small>Earth to Moon</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<figure id="flight-path" class="fb-sheet" aria-labelledby="fb-route-title">
   <div class="fb-head"><span>Sheet 01 / 03</span><span>Flight notes</span></div>
   <div class="fb-body">
    <div class="fb-plate">
@@ -137,35 +143,24 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
    <div><dt>Series</dt><dd>nanolize · Film studies</dd></div>
   </dl>
  </figure>
+ </div></details>
 </section>
-<section id="archive" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 01 &nbsp; / &nbsp; The archive<span class="fb-ref">10 scenes, 28 references</span></div>
- <h2>From the record to the frame</h2>
- <p>Compare a film frame with the photographs, engineering drawings and camera rolls that informed it. Choose a detail to circle it in both.</p></div>
- <div class="chooser" id="archive-rail" role="group" aria-label="Choose a scene"></div>
- <div class="chapter-line"><h3 id="archive-title"></h3><div class="cycle"><span id="archive-count" class="mono"></span><button class="circle prev" id="archive-prev" aria-label="Previous scene"><svg><use href="#i-next"/></svg></button><button class="circle" id="archive-next" aria-label="Next scene"><svg><use href="#i-next"/></svg></button></div></div>
- <div class="pair">
-   <figure class="record film-side">
-    <button id="film-picture" class="photo" aria-label="Enlarge the film still"><img id="still" alt=""><span class="tag">Film frame</span><span class="expand"><svg><use href="#i-expand"/></svg></span></button>
-    <figcaption><button id="archive-play" class="text-action" data-time="0"><svg><use href="#i-play"/></svg><span></span></button><button id="archive-more" class="text-action"></button><span class="muted mono" id="archive-frame"></span></figcaption>
-   </figure>
-   <figure class="record record-side">
-    <button class="photo" id="record-picture" aria-label="Enlarge the archival reference"><img id="ref-image" alt=""><div id="transfer" hidden></div><span class="tag" id="record-kind"></span><span class="expand"><svg><use href="#i-expand"/></svg></span></button>
-    <div id="transfer-controls" hidden><button class="bare" id="roll-play" aria-label="Play sampled NASA film"><svg><use href="#i-play"/></svg></button><input id="roll" type="range" min="0" max="59" aria-label="Seconds in the NASA 70 mm film transfer"><span class="mono" id="roll-time"></span></div>
-    <figcaption><a id="archive-source" class="text-action" target="_blank" rel="noopener"><span></span><svg><use href="#i-go"/></svg></a><span class="mono muted" id="source-type"></span></figcaption>
-   </figure>
+<section id="launch" class="wrap chapter film-chapter" aria-labelledby="launch-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 01 &nbsp; / &nbsp; Pad 39A<span class="fb-ref">Film 00:00–01:16</span></div>
+ <h2 id="launch-heading">Fire before flight</h2></div>
+ <div class="story-sequence" aria-label="Pad 39A">
+  <article data-shot="shot-bells" data-at="14.66667" data-alt="Five F-1 engine bells glowing orange, seen from below the launch platform"><h3>Five engines light</h3><p>Flame fills all five engine bells. The view cuts back across the pad, where two clouds are already rolling out of the trench. The rocket hasn’t moved.</p><button class="text-action" data-time="14.66667">Play from 00:14</button></article>
+  <article data-shot="lift" data-at="38.25" data-alt="Saturn V lifting clear of the launch deck between two clouds of exhaust"><h3>The tower lets go</h3><p>The service masts swing back. Flecks of ice break loose from the cold tanks, rising with the rocket for a moment before falling past the tower.</p><button class="text-action" data-time="38.25">Play from 00:38</button></article>
+  <article data-shot="ring" data-at="72.79167" data-alt="An empty interstage ring falling toward Earth’s curved horizon"><h3>The falling ring</h3><p>The first stage drops away. A few seconds later the ring that joined the two stages tumbles free, briefly framing Earth.</p><button class="text-action" data-time="72.79167">Play from 01:12</button></article>
  </div>
- <div class="matches" id="matches"></div>
- <div class="reading"><div class="detail-list" id="details" role="group" aria-label="Choose an archival detail"></div><div class="reading-text" aria-live="polite"><h4 id="detail-title"></h4><p id="detail-copy"></p><button class="text-action" id="detail-study" hidden></button></div></div>
-</section>
-<section id="ascent" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Launch in 3D<span class="fb-ref">Film 00:00–01:16</span></div>
- <h2>One rocket, many cameras</h2>
- <p>The first 76 seconds cut between the launch deck, distant tracking cameras and the separating stages. Orbit the scene or scrub the film to see where each shot comes from.</p></div>
- <div id="launch-viewer"></div>
- <p class="figure-note">The film slows down, skips ahead and once steps back. <span class="av-wide-note">The lower line follows scene time in the reconstruction. One second is the same width on both lines, and the numbers under the gaps count the seconds left out. </span>Camera positions and lenses come from the film. The simplified rocket follows a curve fitted to height and speed marks. Choose Wide view for true camera spacing.</p>
- <div class="subhead"><h3>The physics of liftoff</h3><p>The rocket follows a prescribed path. Slow the film down to see how simulated gas, water and ice move around it.</p></div>
- <figure id="pad-drawing" class="fb-sheet" aria-labelledby="fb-pad-title">
+ <details id="ascent" class="replay cameras" open><summary><span>One rocket, many cameras</span><small>24 shots in 3D</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<div id="launch-viewer"></div>
+ <p class="figure-note">The last hold before release lasts 2.9 seconds on screen. On the pad, just 0.38 seconds pass. <span class="av-wide-note">Film time follows the cut. Scene time follows the rocket, even when a new angle takes us back.</span> The 3D view approximates the flight path. Wide view shows the camera spacing.</p>
+ </div></details>
+ <details class="replay pad-notes"><summary><span>What falls away at liftoff</span><small>Pad drawing and slow motion</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<figure id="pad-drawing" class="fb-sheet" aria-labelledby="fb-pad-title">
   <div class="fb-head"><span>Sheet 02 / 03</span><span>Flight notes</span></div>
   <div class="fb-body fb-tall">
    <div class="fb-plate">
@@ -253,39 +248,48 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   </div>
   <div class="lab-right"><div class="lab-tabs" id="lab-tabs" role="group" aria-label="Launch effects"></div><div aria-live="polite"><div class="stat" id="lab-stat"></div><h4 id="lab-title"></h4><p id="lab-copy"></p></div></div>
  </div>
+ </div></details>
+<a href="#archive" class="replay-source" data-record="lift"><span>Liftoff in the NASA archive</span><svg aria-hidden="true"><use href="#i-down"/></svg></a>
 </section>
-<section id="sound" class="wrap chapter" aria-labelledby="sound-heading">
- <div class="intro"><div class="eyebrow"><i></i> 03 &nbsp; / &nbsp; Sound design<span class="fb-ref">Film 01:54, 02:31, 03:19</span></div>
- <h2 id="sound-heading">Sound in space</h2>
- <p>The camera can go outside. Listen from inside the spacecraft, follow a switch back to Houston, then hear Eagle touch down.</p></div>
- <div id="sound-study"></div>
-</section>
-<section id="frames" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Frame studies<span class="fb-ref">7 of 5,578 frames</span></div>
- <h2>From wireframe to light</h2>
- <p>Drag across each shot to uncover the 3D geometry behind it. The linework and the final frame share the same camera and instant.</p></div>
- <div class="frame-bar"><h3 id="frame-title"></h3><div class="cycle"><span class="mono" id="frame-count"></span><button id="frame-prev" class="circle prev" aria-label="Previous wireframe"><svg><use href="#i-next"/></svg></button><button id="frame-next" class="circle" aria-label="Next wireframe"><svg><use href="#i-next"/></svg></button></div></div>
- <div class="wipe" id="wipe">
-  <img id="beauty" alt=""><img id="wire" alt="">
-  <span class="tag left-tag">Wireframe</span><span class="tag right-tag">Final render</span>
-  <div class="handle"><span><svg><use href="#i-next"/></svg><svg><use href="#i-next"/></svg></span></div>
-  <input type="range" id="split" min="0" max="100" value="43" aria-label="Wireframe coverage">
+<section id="orbit" class="wrap chapter film-chapter" aria-labelledby="sound-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Earth to Moon<span class="fb-ref">Film 01:16–02:17</span></div>
+ <h2 id="sound-heading">Columbia turns back for Eagle</h2></div>
+ <div class="story-sequence" aria-label="Earth to Moon">
+  <article data-shot="shot-turn" data-at="86.125" data-alt="Columbia turning nose-first toward the lunar module with Earth off to the right"><h3>The turn</h3><p>The lunar module, Eagle, is still tucked inside the rocket. Michael Collins turns the command module Columbia around, docks nose to nose with Eagle and pulls it free.</p><button class="text-action" data-time="86.125">Play from 01:26</button></article>
+  <article data-shot="shot-porthole" data-at="101.125" data-alt="Earth framed by the circular rim of the spacecraft window"><h3>A shrinking Earth</h3><p>The rim of the round window stays in view. Earth shrinks to a blue dot, and the dark edge of the Moon takes its place. Days pass in seconds.</p><button class="text-action" data-time="101.125">Play from 01:41</button></article>
+  <article data-shot="shot-apart" data-at="120" data-alt="The lunar module and command module drifting apart above the gray Moon"><h3>Two spacecraft</h3><p>The docking collars part over the Moon. Collins stays in orbit aboard Columbia. Neil Armstrong and Buzz Aldrin take Eagle down toward the surface.</p><button class="text-action" data-time="120">Play from 02:00</button></article>
  </div>
- <div class="frame-tools"><button class="text-action" data-time="0" id="frame-play"><svg><use href="#i-play"/></svg><span></span></button><span id="frame-id" class="mono muted"></span><button id="frame-zoom" class="text-action">Inspect in 4K <svg><use href="#i-expand"/></svg></button></div>
- <div class="chooser" id="frame-rail" role="group" aria-label="Compare a frame"></div>
- <p id="frame-note" class="figure-note"></p>
+ <details id="sound" class="replay sound-notes"><summary><span>The sound of separation</span><small>Sound and picture</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<div id="sound-study"></div>
+ </div></details>
+<a href="#archive" class="replay-source" data-record="dock"><span>The docking hardware in close-up</span><svg aria-hidden="true"><use href="#i-down"/></svg></a>
 </section>
-<section id="cockpit" class="wrap chapter">
- <div class="intro"><div class="eyebrow"><i></i> 05 &nbsp; / &nbsp; Lunar descent<span class="fb-ref">Film 02:17–02:43</span></div>
- <h2>The computer in Eagle</h2>
- <p>When the yellow PROG light comes on, the astronauts need an error code. Follow the five keystrokes shown on Eagle’s display and keyboard, or DSKY.</p></div>
- <div id="dsky"></div>
+<section id="cockpit" class="wrap chapter film-chapter" aria-labelledby="alarm-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 03 &nbsp; / &nbsp; Lunar descent<span class="fb-ref">Film 02:17–02:46</span></div>
+ <h2 id="alarm-heading">An alarm in Eagle</h2></div>
+ <div class="story-sequence" aria-label="Lunar descent">
+  <article data-shot="shot-code" data-at="144.25" data-alt="The yellow PROG light beside the guidance computer display reading 01202"><h3>Program alarm 1202</h3><p>The yellow PROG light flares during the descent burn. Five keystrokes bring up 01202. The computer is overloaded. Can Armstrong and Aldrin keep descending?</p><button class="text-action" data-time="144.25">Play from 02:24</button></article>
+  <article data-shot="houston" data-at="147.79167" data-alt="Rows of flight controllers at their consoles in Houston"><h3>The cut to Houston</h3><p>In Houston, a trace curves down a screen. A controller presses the AIR GND key. A few frames later it glows. The crew gets the go to continue.</p><button class="text-action" data-time="147.79167">Play from 02:27</button></article>
+  <article data-shot="shot-repeat" data-at="163" data-alt="Program 64 and alarm code 01201 on Eagle’s guidance display"><h3>1202 becomes 1201</h3><p>Back in Eagle, the display now reads 01201. Both alarms signal an overloaded computer. It keeps guiding the spacecraft, and the descent continues.</p><button class="text-action" data-time="163">Play from 02:43</button></article>
+ </div>
+ <details class="replay alarm-notes"><summary><span>How the crew reads the alarm</span><small>Eagle’s keypad</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<div id="dsky"></div>
+ </div></details>
+<a href="#archive" class="replay-source" data-record="houston"><span>Inside Mission Control</span><svg aria-hidden="true"><use href="#i-down"/></svg></a>
 </section>
-<section id="window" class="wrap chapter" aria-labelledby="sight-heading">
- <div class="intro fb-noted"><div class="eyebrow"><i></i> 06 &nbsp; / &nbsp; Landing point designator<span class="fb-ref">Film 02:46–02:48</span></div>
- <h2 id="sight-heading">Through Armstrong’s window</h2>
- <p>Two scales are etched into the commander’s window. Move the viewpoint until they line up.</p>
- <figure class="fb-chalk">
+<section id="window" class="wrap chapter film-chapter" aria-labelledby="sight-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Final approach<span class="fb-ref">Film 02:46–03:19</span></div>
+ <h2 id="sight-heading">Through Armstrong’s window</h2></div>
+ <div class="story-sequence" aria-label="Final approach">
+  <article data-shot="shot-sight" data-at="166.875" data-alt="Etched numbers 30 and 40 beside a crater and a field of boulders"><h3>A rock on the scale</h3><p>Two sets of numbers on the window line up. Halfway between 30 and 40, a boulder near West Crater sits on the mark. Eagle flies on past it.</p><button class="text-action" data-time="166.875">Play from 02:46</button></article>
+  <article data-shot="shot-warning" data-at="181.41667" data-alt="A red DES QTY warning beside the two propellant gauges"><h3>Fuel at five percent</h3><p>A red warning lights up while both gauges still read 06. Nine frames later, the fuel counter drops to 05. Outside, the ground is still moving sideways.</p><button class="text-action" data-time="181.41667">Play from 03:01</button></article>
+  <article data-shot="shot-shadow" data-at="194.25" data-alt="Eagle’s shadow spreading across the lunar surface through a veil of dust"><h3>The shadow grows</h3><p>A dark speck on the ground grows into a silhouette. Four legs come into focus just as dust starts streaking past the window.</p><button class="text-action" data-time="194.25">Play from 03:14</button></article>
+ </div>
+ <details class="replay window-notes"><summary><span>How the window marks line up</span><small>The 35° mark</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<div class="window-lesson"><div><h3>The landing point</h3><p>One scale sits on each pane. When the two overlap, the angle on the glass points to a spot on the ground.</p></div> <figure class="fb-chalk">
   <svg class="fb-svg" viewBox="0 0 300 192" role="img" aria-label="Side view of the sight line. It drops 35 degrees below level from the eye, through one mark on each window pane, to a rock on the ground.">
    <g class="fb-ink">
     <path class="fb-dash fb-thin" d="M48 38H272"/>
@@ -303,15 +307,25 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
    <text class="fb-end fb-quiet" x="292" y="30">level</text>
   </svg>
   <figcaption>With Eagle upright, the 35° mark meets level ground 1.43 heights ahead.</figcaption>
- </figure></div>
- <div id="sight-study"></div>
+ </figure></div><div id="sight-study"></div>
+ </div></details>
+<a href="#archive" class="replay-source" data-record="orbit"><span>Eagle above the Moon</span><svg aria-hidden="true"><use href="#i-down"/></svg></a>
 </section>
-<section id="landing" class="wrap chapter" aria-labelledby="landing-heading">
- <div class="intro"><div class="eyebrow"><i></i> 07 &nbsp; / &nbsp; Touchdown<span class="fb-ref">Film 03:00–03:28</span></div>
- <h2 id="landing-heading">The final seconds</h2>
- <p>Follow a warning light, two footpads and a single chip of lunar rock through the last moments of descent.</p></div>
- <div id="landing-study"></div>
- <figure id="contact-drawing" class="fb-sheet" aria-labelledby="fb-contact-title">
+<section id="landing" class="wrap chapter film-chapter" aria-labelledby="landing-heading">
+ <div class="intro"><div class="eyebrow"><i></i> 05 &nbsp; / &nbsp; Touchdown<span class="fb-ref">Film 03:19–03:52</span></div>
+ <h2 id="landing-heading">Light before weight</h2></div>
+ <div class="story-sequence" aria-label="Touchdown">
+  <article data-shot="shot-contact" data-at="200.5" data-alt="A blue light glowing under the words Lunar Contact"><h3>The blue light</h3><p>A thin probe under one of Eagle’s feet brushes the Moon. The blue LUNAR CONTACT lamp comes on inside the cabin while the footpads are still in the air.</p><button class="text-action" data-time="200.5">Play from 03:20</button></article>
+  <article data-shot="shot-probe" data-at="202.5" data-alt="A slender contact probe folding underneath a gold footpad"><h3>The first footpad</h3><p>The probe bends under the descending leg. In the film, the right footpad takes the weight nearly three seconds after the light. The forward pad follows two frames later.</p><button class="text-action" data-time="202.5">Play from 03:22</button></article>
+  <article data-shot="shot-grain" data-at="206.5" data-alt="Grains of lunar soil in flight beside a split rock"><h3>One last grain</h3><p>The engine stops. The camera stays beside a split rock as the spray of dust thins. One last grain bounces in the shadow and comes to rest.</p><button class="text-action" data-time="206.5">Play from 03:26</button></article>
+ </div>
+ <details class="replay touch-notes"><summary><span>From the fuel warning to first contact</span><small>Frame by frame</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<div id="landing-study"></div>
+ </div></details>
+ <details class="replay gear-notes"><summary><span>Why the light comes first</span><small>Landing gear drawing</small><b aria-hidden="true">+</b></summary>
+ <div class="replay-body">
+<figure id="contact-drawing" class="fb-sheet" aria-labelledby="fb-contact-title">
   <div class="fb-head"><span>Sheet 03 / 03</span><span>Flight notes</span></div>
   <div class="fb-body fb-pair">
    <div class="fb-plate">
@@ -407,11 +421,49 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
    <div><dt>Series</dt><dd>nanolize · Film studies</dd></div>
   </dl>
  </figure>
+ </div></details>
+<a href="#archive" class="replay-source" data-record="foot"><span>A closer look at the probes</span><svg aria-hidden="true"><use href="#i-down"/></svg></a>
 </section>
 <section class="wrap end" id="notes">
  <div><div class="eyebrow"><i></i> Tranquility Base &nbsp; / &nbsp; July 20</div>
  <h2>“The Eagle has landed.”</h2>
+ <p>Four days ago, Earth filled the window. Now it’s a blue dot above Eagle.</p>
  <button class="pill" data-time="190.25"><svg><use href="#i-play"/></svg> Watch the last 42 seconds</button></div>
+</section>
+<section id="archive" class="wrap chapter">
+ <div class="intro"><div class="eyebrow"><i></i> The archive<span class="fb-ref">10 scenes, 28 references</span></div>
+ <h2>The scenes and their sources</h2>
+ <p>The tower’s swing arms, the docking latch, the probes under Eagle. Each detail appears twice, once in the film and once in the historical record.</p></div>
+ <div class="chooser" id="archive-rail" role="group" aria-label="Choose a scene"></div>
+ <div class="chapter-line"><h3 id="archive-title"></h3><div class="cycle"><span id="archive-count" class="mono"></span><button class="circle prev" id="archive-prev" aria-label="Previous scene"><svg><use href="#i-next"/></svg></button><button class="circle" id="archive-next" aria-label="Next scene"><svg><use href="#i-next"/></svg></button></div></div>
+ <div class="pair">
+   <figure class="record film-side">
+    <button id="film-picture" class="photo" aria-label="Enlarge the film still"><img id="still" alt=""><span class="tag">Film frame</span><span class="expand"><svg><use href="#i-expand"/></svg></span></button>
+    <figcaption><button id="archive-play" class="text-action" data-time="0"><svg><use href="#i-play"/></svg><span></span></button><button id="archive-more" class="text-action"></button><span class="muted mono" id="archive-frame"></span></figcaption>
+   </figure>
+   <figure class="record record-side">
+    <button class="photo" id="record-picture" aria-label="Enlarge the archival reference"><img id="ref-image" alt=""><div id="transfer" hidden></div><span class="tag" id="record-kind"></span><span class="expand"><svg><use href="#i-expand"/></svg></span></button>
+    <div id="transfer-controls" hidden><button class="bare" id="roll-play" aria-label="Play sampled NASA film"><svg><use href="#i-play"/></svg></button><input id="roll" type="range" min="0" max="59" aria-label="Seconds in the NASA 70 mm film transfer"><span class="mono" id="roll-time"></span></div>
+    <figcaption><a id="archive-source" class="text-action" target="_blank" rel="noopener"><span></span><svg><use href="#i-go"/></svg></a><span class="mono muted" id="source-type"></span></figcaption>
+   </figure>
+ </div>
+ <div class="matches" id="matches"></div>
+ <div class="reading"><div class="detail-list" id="details" role="group" aria-label="Choose an archival detail"></div><div class="reading-text" aria-live="polite"><h4 id="detail-title"></h4><p id="detail-copy"></p><button class="text-action" id="detail-study" hidden></button></div></div>
+</section>
+<section id="frames" class="wrap chapter">
+ <div class="intro"><div class="eyebrow"><i></i> Frame studies<span class="fb-ref">7 of 5,578 frames</span></div>
+ <h2>Seven frames, layer by layer</h2>
+ <p>Slide between the wireframe and the film to pick out small details, from the ribs of an engine bell to the probes beneath Eagle.</p></div>
+ <div class="frame-bar"><h3 id="frame-title"></h3><div class="cycle"><span class="mono" id="frame-count"></span><button id="frame-prev" class="circle prev" aria-label="Previous wireframe"><svg><use href="#i-next"/></svg></button><button id="frame-next" class="circle" aria-label="Next wireframe"><svg><use href="#i-next"/></svg></button></div></div>
+ <div class="wipe" id="wipe">
+  <img id="beauty" alt=""><img id="wire" alt="">
+  <span class="tag left-tag">Wireframe</span><span class="tag right-tag">Final render</span>
+  <div class="handle"><span><svg><use href="#i-next"/></svg><svg><use href="#i-next"/></svg></span></div>
+  <input type="range" id="split" min="0" max="100" value="43" aria-label="Wireframe coverage">
+ </div>
+ <div class="frame-tools"><button class="text-action" data-time="0" id="frame-play"><svg><use href="#i-play"/></svg><span></span></button><span id="frame-id" class="mono muted"></span><button id="frame-zoom" class="text-action">Inspect in 4K <svg><use href="#i-expand"/></svg></button></div>
+ <div class="chooser" id="frame-rail" role="group" aria-label="Compare a frame"></div>
+ <p id="frame-note" class="figure-note"></p>
 </section>
 <section class="wrap endnotes" aria-label="Viewing and archive notes">
  <details><summary>Film &amp; archive notes <b>+</b></summary>

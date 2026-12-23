@@ -144,7 +144,7 @@ var pen=new IntersectionObserver(function(entries){
   setTimeout(function(){finish(a)},2350);
  });
 },{rootMargin:'0px 0px -10% 0px',threshold:.22});
-all('.fb-svg').forEach(function(svg){if(svg.getBoundingClientRect().top>innerHeight)arm(svg)});
+all('.fb-svg').forEach(function(svg){if(svg.closest("details:not([open])")||svg.getBoundingClientRect().top>innerHeight)arm(svg)});
 if(calm.addEventListener)calm.addEventListener('change',function(e){if(e.matches)armed.forEach(finish)});
 addEventListener('beforeprint',function(){armed.forEach(finish)});
 })();

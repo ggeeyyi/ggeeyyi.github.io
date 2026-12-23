@@ -209,6 +209,7 @@ function selectScene(i){
    study.innerHTML=visit[0]+icon('down');
    study.onclick=()=>{
      const dest=$(visit[1]);
+     const box=dest.closest("details.replay");if(box)box.open=true;
      if(visit[1]==='#sound-study')window.dispatchEvent(new CustomEvent('apollo:sound',{detail:{key:visit[2]}}));
      if(visit[1]==='#landing-study')window.dispatchEvent(new CustomEvent('apollo:landing',{detail:{frame:visit[2]}}));
      dest.scrollIntoView({block:innerHeight>dest.offsetHeight+130?'center':'start'});
@@ -224,7 +225,10 @@ function selectScene(i){
  extra.onclick=()=>{
    if(flight)window.dispatchEvent(new CustomEvent('apollo:camera',{detail:{frame:s.frame}}));
    if(!flight&&!keypad)moveFrame(match);
-   if(keypad)$('#dsky .dk-tabs button').click();
+   if(keypad){
+     const box=$('#dsky').closest('details.replay');if(box)box.open=true;
+     $('#dsky .dk-tabs button').click();
+   }
    const end=flight?'#launch-viewer':keypad?'#dsky':'#wipe';
    $(end).scrollIntoView({block:innerHeight>$(end).offsetHeight+120?'center':'start'});
  };

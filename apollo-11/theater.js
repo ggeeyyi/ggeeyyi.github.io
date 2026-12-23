@@ -70,8 +70,10 @@ link.addEventListener('click',() => {
  theater.close();
  // Closing hands focus back to whatever opened the film. Move on after that.
  requestAnimationFrame(() => {
-  study.go(frame);
   const place = document.querySelector(study.at);
+  const studyPanel = place.closest("details.replay");
+  if (studyPanel) studyPanel.open = true;
+  study.go(frame);
   place.scrollIntoView({block:!study.top && innerHeight>place.offsetHeight+130?'center':'start',behavior:'instant'});
   const target = place.querySelector(study.focus) || document.querySelector(study.focus);
   target?.focus({preventScroll:true});
