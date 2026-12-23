@@ -1,0 +1,985 @@
+{
+  "frame": "Sounding S1 / frame 108",
+  "resolution": [
+    3840,
+    2160
+  ],
+  "camera": {
+    "lens_mm": 38.7,
+    "sensor_width_mm": 36,
+    "distance_GM_c2": 61.01106,
+    "latitude_deg": 6.72332
+  },
+  "solver": "Double-precision CUDA Kerr geodesics, separated equations in Mino time, adaptive Dormand–Prince 5(4).",
+  "reference": "Independent Hamiltonian integration of the full metric with Gragg–Bulirsch–Stoer extrapolation. Spot checks, including critical rays, not an image-wide error bound.",
+  "timing": "GPU ray-tracing passes only. Excludes foreground, compositing, file I/O and queue time.",
+  "critical_curve": "Distance in 3840 x 2160 camera pixels from a numerical capture/escape transition to the projected analytic critical curve before compositing. The analytic curve is discretized.",
+  "production_tolerance": 1e-10,
+  "definitions": {
+    "fate": "escape to infinity vs capture",
+    "escape_direction_error_rad": "angle on the celestial sphere between GPU and reference asymptotic directions of escaping rays",
+    "crossing_radius_rel_error": "|r_GPU - r_ref|/r_ref of each equatorial-plane crossing outside the GPU capture radius, in order along the ray",
+    "crossing_phi_error_rad": "|phi_GPU - phi_ref| (unwrapped Boyer-Lindquist azimuth) at those crossings",
+    "redshift_g_rel_error": "relative error of g = nu_obs/nu_emit for the prograde circular emitter at the crossing",
+    "constants_of_motion_rel_error": "|xi_GPU - xi_ref|/(1+|xi|), same for eta: tests the finite-camera tetrad initial data"
+  },
+  "data": [
+    {
+      "spin": 0.0,
+      "ISCO_GM_c2": 6.0,
+      "render": {
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "gpu_seconds": 18.4828,
+        "rays": 1113775104,
+        "mean_spp": 134.28,
+        "rk_steps": 112736171762
+      },
+      "samples": {
+        "frame_uniform": 96,
+        "inner_700px": 128,
+        "ring_band": 48,
+        "near_critical": 80
+      },
+      "reference": {
+        "dps": 34,
+        "tol": 1e-20,
+        "integrator": "Gragg-Bulirsch-Stoer order 16",
+        "failures": 0
+      },
+      "outcomes": {
+        "agree": 352,
+        "total": 352,
+        "crossing_count_mismatches": 0
+      },
+      "boundary_samples": 720,
+      "boundary_distance_px": {
+        "n": 720,
+        "median": 1.2702438771304606e-07,
+        "p90": 1.6810667791392664e-07,
+        "p99": 1.6982036591790297e-07,
+        "max": 1.7000882673531918e-07
+      },
+      "analytic_polyline_discretization_scale_px": 1.7154689161774269e-07,
+      "near_critical": [
+        {
+          "delta": 0.01,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 9.745405630759485e-10,
+          "crossing_radius_rel_error_max": 9.057771068912774e-10,
+          "crossings_compared": 32,
+          "gpu_steps_mean": 215.4375,
+          "reference_crossings_max": 3
+        },
+        {
+          "delta": 0.001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 7.159162926839366e-09,
+          "crossing_radius_rel_error_max": 1.8822454245154187e-07,
+          "crossings_compared": 46,
+          "gpu_steps_mean": 288.8125,
+          "reference_crossings_max": 4
+        },
+        {
+          "delta": 0.0001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 6.972599047020602e-08,
+          "crossing_radius_rel_error_max": 1.412309162049316e-08,
+          "crossings_compared": 55,
+          "gpu_steps_mean": 370.625,
+          "reference_crossings_max": 4
+        },
+        {
+          "delta": 1e-05,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 6.944153376082966e-07,
+          "crossing_radius_rel_error_max": 3.6854394656780765e-07,
+          "crossings_compared": 64,
+          "gpu_steps_mean": 445.0,
+          "reference_crossings_max": 5
+        },
+        {
+          "delta": 1e-06,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 6.940251758533972e-06,
+          "crossing_radius_rel_error_max": 1.4200749146909928e-05,
+          "crossings_compared": 80,
+          "gpu_steps_mean": 517.75,
+          "reference_crossings_max": 6
+        }
+      ],
+      "webp_sha256": "92300c9ddba0555257868e7fb68f31c3e8b5cdaf294d663aaabd2ce6178c7bea",
+      "decoded_rgb24_sha256": "7e90cd4ba7d4898a6ece4b0b1337a48c1ce146e5a862640a0b98a35c0249a596",
+      "escape_direction_error_rad": {
+        "n": 265,
+        "median": 1.3273331255582682e-10,
+        "p90": 2.2414744844418048e-08,
+        "p99": 4.393594791298925e-06,
+        "max": 6.940251758533972e-06
+      },
+      "crossing_radius_rel_error": {
+        "n": 618,
+        "median": 1.5132661082578706e-11,
+        "p90": 4.74247753418154e-09,
+        "p99": 2.8874014377710686e-06,
+        "max": 1.4200749146909928e-05
+      },
+      "crossing_phi_error_rad": {
+        "n": 618,
+        "median": 5.5153215328118677e-11,
+        "p90": 1.77704855275352e-09,
+        "p99": 8.607488211076492e-09,
+        "max": 7.11811164677556e-07
+      },
+      "redshift_g_rel_error": {
+        "n": 308,
+        "median": 4.493132097086878e-13,
+        "p90": 1.757889672004604e-11,
+        "p99": 8.261195051411315e-07,
+        "max": 4.764009871569207e-06
+      },
+      "earlier_frequency_ratio_error": {
+        "samples": 308,
+        "median": 4.4930725806580085e-13,
+        "p99": 8.261195051950679e-07,
+        "max": 4.764009871482955e-06
+      },
+      "direction_error_by_tolerance": [
+        {
+          "tolerance": 1e-08,
+          "median_rad": 1.6448516458858204e-08,
+          "p99_rad": 0.0006242625566719691,
+          "max_rad": 0.000878341010890605
+        },
+        {
+          "tolerance": 1e-09,
+          "median_rad": 1.449932757436755e-09,
+          "p99_rad": 5.2180405425282523e-05,
+          "max_rad": 7.742433737891636e-05
+        },
+        {
+          "tolerance": 1e-10,
+          "median_rad": 1.3273331852168147e-10,
+          "p99_rad": 4.393594791282644e-06,
+          "max_rad": 6.940251758524075e-06
+        },
+        {
+          "tolerance": 1e-11,
+          "median_rad": 1.2221460155889047e-11,
+          "p99_rad": 3.890517486558965e-07,
+          "max_rad": 6.397647180614412e-07
+        },
+        {
+          "tolerance": 1e-12,
+          "median_rad": 1.1623176191402e-12,
+          "p99_rad": 3.640441233030992e-08,
+          "max_rad": 6.037664821491951e-08
+        }
+      ],
+      "image_convergence": {
+        "seedB": {
+          "what": "same settings, independent sample set (noise of one render ~ diff/sqrt(2))",
+          "display8_abs_diff": {
+            "mean": 0.07222680002450943,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 21.0,
+            "pixels_over_2_levels": 2712,
+            "pixels_over_8_levels": 114
+          },
+          "linear_rel_rms": 0.010349934920668602,
+          "linear_mean_ratio": 0.9999973773956299,
+          "render": {
+            "tol": 1e-10,
+            "rays": 1113052416,
+            "gpu_seconds": 18.4987,
+            "rays_per_s": 60169300.0,
+            "mean_spp": 134.193
+          }
+        },
+        "uniform1024": {
+          "what": "non-adaptive 32x32 = 1024 spp on every pixel, independent samples (adaptive-sampling bias check)",
+          "display8_abs_diff": {
+            "mean": 0.055015914142131805,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 21.0,
+            "pixels_over_2_levels": 1913,
+            "pixels_over_8_levels": 99
+          },
+          "linear_rel_rms": 0.007425896357744932,
+          "linear_mean_ratio": 0.9999983906745911,
+          "render": {
+            "tol": 1e-10,
+            "rays": 8493465600,
+            "gpu_seconds": 101.1427,
+            "rays_per_s": 83975100.0,
+            "mean_spp": 1024.0
+          }
+        },
+        "tol1e-8": {
+          "what": "identical samples, integrator tolerance 1e-8 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.007211853750050068,
+            "p99": 0.0,
+            "p999": 1.0,
+            "max": 94.0,
+            "pixels_over_2_levels": 4663,
+            "pixels_over_8_levels": 883
+          },
+          "linear_rel_rms": 0.008322672918438911,
+          "linear_mean_ratio": 1.000003457069397,
+          "render": {
+            "tol": 1e-08,
+            "rays": 1114663680,
+            "gpu_seconds": 10.0153,
+            "rays_per_s": 111296000.0,
+            "mean_spp": 134.387
+          }
+        },
+        "tol1e-12": {
+          "what": "identical samples, integrator tolerance 1e-12 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.0006571903941221535,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 49.0,
+            "pixels_over_2_levels": 415,
+            "pixels_over_8_levels": 58
+          },
+          "linear_rel_rms": 0.0011891458416357636,
+          "linear_mean_ratio": 0.9999973177909851,
+          "render": {
+            "tol": 1e-12,
+            "rays": 1113745920,
+            "gpu_seconds": 120.1016,
+            "rays_per_s": 9273360.0,
+            "mean_spp": 134.277
+          }
+        }
+      }
+    },
+    {
+      "spin": 0.6,
+      "ISCO_GM_c2": 3.829069418813151,
+      "render": {
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "gpu_seconds": 14.818,
+        "rays": 1237464320,
+        "mean_spp": 149.193,
+        "rk_steps": 123914767838
+      },
+      "samples": {
+        "frame_uniform": 96,
+        "inner_700px": 128,
+        "ring_band": 48,
+        "near_critical": 80
+      },
+      "reference": {
+        "dps": 34,
+        "tol": 1e-20,
+        "integrator": "Gragg-Bulirsch-Stoer order 16",
+        "failures": 0
+      },
+      "outcomes": {
+        "agree": 352,
+        "total": 352,
+        "crossing_count_mismatches": 0
+      },
+      "boundary_samples": 720,
+      "boundary_distance_px": {
+        "n": 720,
+        "median": 2.89085397917076e-08,
+        "p90": 4.499870788252637e-08,
+        "p99": 5.1338731319518984e-08,
+        "max": 5.255750001912937e-08
+      },
+      "analytic_polyline_discretization_scale_px": 7.353457602176936e-08,
+      "near_critical": [
+        {
+          "delta": 0.01,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 1.3642722298524776e-09,
+          "crossing_radius_rel_error_max": 1.0358186425995784e-09,
+          "crossings_compared": 33,
+          "gpu_steps_mean": 231.4375,
+          "reference_crossings_max": 3
+        },
+        {
+          "delta": 0.001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 1.258212328151603e-08,
+          "crossing_radius_rel_error_max": 3.022439083284573e-08,
+          "crossings_compared": 47,
+          "gpu_steps_mean": 308.9375,
+          "reference_crossings_max": 4
+        },
+        {
+          "delta": 0.0001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 1.2359160380340104e-07,
+          "crossing_radius_rel_error_max": 8.774426279040246e-07,
+          "crossings_compared": 57,
+          "gpu_steps_mean": 390.3125,
+          "reference_crossings_max": 4
+        },
+        {
+          "delta": 1e-05,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 1.2272537462483124e-06,
+          "crossing_radius_rel_error_max": 3.652290916133522e-07,
+          "crossings_compared": 70,
+          "gpu_steps_mean": 467.8125,
+          "reference_crossings_max": 5
+        },
+        {
+          "delta": 1e-06,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 1.2285837658199426e-05,
+          "crossing_radius_rel_error_max": 1.6315272163866882e-05,
+          "crossings_compared": 82,
+          "gpu_steps_mean": 545.25,
+          "reference_crossings_max": 6
+        }
+      ],
+      "webp_sha256": "b00e16a9b8ad25304d8b2bf97395fd1579943dba3c45a0fb98210ef01058ee91",
+      "decoded_rgb24_sha256": "ebf0f18bd0b6beb22eaeb9b57490cb5dfa815c7839dbc180964384017847147e",
+      "escape_direction_error_rad": {
+        "n": 265,
+        "median": 1.1869718168866408e-10,
+        "p90": 2.5021634778756245e-08,
+        "p99": 4.8251380176372796e-06,
+        "max": 1.2285837658199426e-05
+      },
+      "crossing_radius_rel_error": {
+        "n": 633,
+        "median": 1.4132797119869358e-11,
+        "p90": 4.669601224086953e-09,
+        "p99": 1.5800943588459926e-06,
+        "max": 1.6315272163866882e-05
+      },
+      "crossing_phi_error_rad": {
+        "n": 633,
+        "median": 6.285416631612861e-11,
+        "p90": 6.768274118940101e-09,
+        "p99": 5.242873009336768e-07,
+        "max": 6.449819368370413e-06
+      },
+      "redshift_g_rel_error": {
+        "n": 371,
+        "median": 1.4515057668696922e-12,
+        "p90": 5.5732037073288827e-11,
+        "p99": 1.1073162352907569e-06,
+        "max": 3.200735370325636e-06
+      },
+      "earlier_frequency_ratio_error": {
+        "samples": 371,
+        "median": 0.007961185181736274,
+        "p99": 0.07861974430282466,
+        "max": 0.07895163635806446
+      },
+      "direction_error_by_tolerance": [
+        {
+          "tolerance": 1e-08,
+          "median_rad": 1.553985802231964e-08,
+          "p99_rad": 0.0006296593603315214,
+          "max_rad": 0.0016265607214948497
+        },
+        {
+          "tolerance": 1e-09,
+          "median_rad": 1.3632242843744386e-09,
+          "p99_rad": 5.411149410170926e-05,
+          "max_rad": 0.00013888223880934174
+        },
+        {
+          "tolerance": 1e-10,
+          "median_rad": 1.186971807143378e-10,
+          "p99_rad": 4.82513801763793e-06,
+          "max_rad": 1.2285837658208805e-05
+        },
+        {
+          "tolerance": 1e-11,
+          "median_rad": 1.1136153189740714e-11,
+          "p99_rad": 4.437130605338482e-07,
+          "max_rad": 1.1262016267217499e-06
+        },
+        {
+          "tolerance": 1e-12,
+          "median_rad": 1.069948500353613e-12,
+          "p99_rad": 4.2029915478589883e-08,
+          "max_rad": 1.0510928585720468e-07
+        }
+      ],
+      "image_convergence": {
+        "seedB": {
+          "what": "same settings, independent sample set (noise of one render ~ diff/sqrt(2))",
+          "display8_abs_diff": {
+            "mean": 0.07077763229608536,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 21.0,
+            "pixels_over_2_levels": 1407,
+            "pixels_over_8_levels": 106
+          },
+          "linear_rel_rms": 0.0180799700319767,
+          "linear_mean_ratio": 1.0000017881393433,
+          "render": {
+            "tol": 1e-10,
+            "rays": 1237535744,
+            "gpu_seconds": 14.8387,
+            "rays_per_s": 83399300.0,
+            "mean_spp": 149.201
+          }
+        },
+        "uniform1024": {
+          "what": "non-adaptive 32x32 = 1024 spp on every pixel, independent samples (adaptive-sampling bias check)",
+          "display8_abs_diff": {
+            "mean": 0.05442045256495476,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 23.0,
+            "pixels_over_2_levels": 1144,
+            "pixels_over_8_levels": 87
+          },
+          "linear_rel_rms": 0.01286863349378109,
+          "linear_mean_ratio": 1.000002384185791,
+          "render": {
+            "tol": 1e-10,
+            "rays": 8493465600,
+            "gpu_seconds": 72.8742,
+            "rays_per_s": 116550000.0,
+            "mean_spp": 1024.0
+          }
+        },
+        "tol1e-8": {
+          "what": "identical samples, integrator tolerance 1e-8 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.007467447780072689,
+            "p99": 0.0,
+            "p999": 1.0,
+            "max": 141.0,
+            "pixels_over_2_levels": 4716,
+            "pixels_over_8_levels": 974
+          },
+          "linear_rel_rms": 0.007848351262509823,
+          "linear_mean_ratio": 0.9999986290931702,
+          "render": {
+            "tol": 1e-08,
+            "rays": 1238555136,
+            "gpu_seconds": 8.5906,
+            "rays_per_s": 144176000.0,
+            "mean_spp": 149.324
+          }
+        },
+        "tol1e-12": {
+          "what": "identical samples, integrator tolerance 1e-12 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.000679856282658875,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 45.0,
+            "pixels_over_2_levels": 423,
+            "pixels_over_8_levels": 71
+          },
+          "linear_rel_rms": 0.0009799397084861994,
+          "linear_mean_ratio": 0.9999985098838806,
+          "render": {
+            "tol": 1e-12,
+            "rays": 1237622528,
+            "gpu_seconds": 88.7738,
+            "rays_per_s": 13941300.0,
+            "mean_spp": 149.212
+          }
+        }
+      }
+    },
+    {
+      "spin": 0.9,
+      "ISCO_GM_c2": 2.320883041761887,
+      "render": {
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "gpu_seconds": 14.8726,
+        "rays": 1299279360,
+        "mean_spp": 156.645,
+        "rk_steps": 128219349542
+      },
+      "samples": {
+        "frame_uniform": 96,
+        "inner_700px": 128,
+        "ring_band": 48,
+        "near_critical": 80
+      },
+      "reference": {
+        "dps": 34,
+        "tol": 1e-20,
+        "integrator": "Gragg-Bulirsch-Stoer order 16",
+        "failures": 0
+      },
+      "outcomes": {
+        "agree": 352,
+        "total": 352,
+        "crossing_count_mismatches": 0
+      },
+      "boundary_samples": 720,
+      "boundary_distance_px": {
+        "n": 720,
+        "median": 2.2946426768935778e-08,
+        "p90": 5.2084325419089184e-08,
+        "p99": 6.070796805744774e-08,
+        "max": 6.203286042448502e-08
+      },
+      "analytic_polyline_discretization_scale_px": 1.1695013272960242e-07,
+      "near_critical": [
+        {
+          "delta": 0.01,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 2.6602280042674614e-09,
+          "crossing_radius_rel_error_max": 1.0753111943879343e-09,
+          "crossings_compared": 38,
+          "gpu_steps_mean": 257.75,
+          "reference_crossings_max": 3
+        },
+        {
+          "delta": 0.001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 2.6344917355895218e-08,
+          "crossing_radius_rel_error_max": 1.3685977798409129e-08,
+          "crossings_compared": 50,
+          "gpu_steps_mean": 343.0625,
+          "reference_crossings_max": 4
+        },
+        {
+          "delta": 0.0001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 2.6872367377395706e-07,
+          "crossing_radius_rel_error_max": 1.9837167611842562e-07,
+          "crossings_compared": 62,
+          "gpu_steps_mean": 430.75,
+          "reference_crossings_max": 5
+        },
+        {
+          "delta": 1e-05,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 2.709485328555919e-06,
+          "crossing_radius_rel_error_max": 2.2849369698545517e-06,
+          "crossings_compared": 74,
+          "gpu_steps_mean": 515.1875,
+          "reference_crossings_max": 6
+        },
+        {
+          "delta": 1e-06,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 2.6724253078017236e-05,
+          "crossing_radius_rel_error_max": 1.5279521710875588e-05,
+          "crossings_compared": 87,
+          "gpu_steps_mean": 598.75,
+          "reference_crossings_max": 7
+        }
+      ],
+      "webp_sha256": "5beeb927cd706ad52a67fafd5b171c1ba9f89dda008fd04178f94daf1ca488c2",
+      "decoded_rgb24_sha256": "3ef4a5eef798a3d269d0d78051303f4ceb4d3bc26278ec3304d4d21194d6fd65",
+      "escape_direction_error_rad": {
+        "n": 265,
+        "median": 1.3131980691500493e-10,
+        "p90": 2.605015482205486e-08,
+        "p99": 4.735825570792587e-06,
+        "max": 2.6724253078017236e-05
+      },
+      "crossing_radius_rel_error": {
+        "n": 662,
+        "median": 1.5647947837360734e-11,
+        "p90": 5.4541590910398496e-09,
+        "p99": 1.240768870723575e-06,
+        "max": 1.5279521710875588e-05
+      },
+      "crossing_phi_error_rad": {
+        "n": 662,
+        "median": 8.824496688930594e-11,
+        "p90": 2.1552371798350115e-08,
+        "p99": 1.1219153860686494e-06,
+        "max": 7.916445099453995e-06
+      },
+      "redshift_g_rel_error": {
+        "n": 522,
+        "median": 4.3448115986498636e-12,
+        "p90": 2.204532305034825e-09,
+        "p99": 7.674009294682016e-07,
+        "max": 2.784894777262215e-06
+      },
+      "earlier_frequency_ratio_error": {
+        "samples": 522,
+        "median": 0.0355542018925642,
+        "p99": 0.2537809146416806,
+        "max": 0.25416574600230657
+      },
+      "direction_error_by_tolerance": [
+        {
+          "tolerance": 1e-08,
+          "median_rad": 1.5885998189813595e-08,
+          "p99_rad": 0.000615876036316983,
+          "max_rad": 0.0036179031069746535
+        },
+        {
+          "tolerance": 1e-09,
+          "median_rad": 1.4119313495495209e-09,
+          "p99_rad": 5.323336655907908e-05,
+          "max_rad": 0.00030325222593160025
+        },
+        {
+          "tolerance": 1e-10,
+          "median_rad": 1.3131980504290865e-10,
+          "p99_rad": 4.735825570803552e-06,
+          "max_rad": 2.672425307804424e-05
+        },
+        {
+          "tolerance": 1e-11,
+          "median_rad": 1.2487007764285661e-11,
+          "p99_rad": 4.34071954110548e-07,
+          "max_rad": 2.431827216055896e-06
+        },
+        {
+          "tolerance": 1e-12,
+          "median_rad": 1.2035205304640627e-12,
+          "p99_rad": 4.0799316906551373e-08,
+          "max_rad": 2.250746439667551e-07
+        }
+      ],
+      "image_convergence": {
+        "seedB": {
+          "what": "same settings, independent sample set (noise of one render ~ diff/sqrt(2))",
+          "display8_abs_diff": {
+            "mean": 0.07242175191640854,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 16.0,
+            "pixels_over_2_levels": 444,
+            "pixels_over_8_levels": 36
+          },
+          "linear_rel_rms": 0.02165967971086502,
+          "linear_mean_ratio": 1.000003457069397,
+          "render": {
+            "tol": 1e-10,
+            "rays": 1299018496,
+            "gpu_seconds": 14.8379,
+            "rays_per_s": 87547500.0,
+            "mean_spp": 156.614
+          }
+        },
+        "uniform1024": {
+          "what": "non-adaptive 32x32 = 1024 spp on every pixel, independent samples (adaptive-sampling bias check)",
+          "display8_abs_diff": {
+            "mean": 0.05550142377614975,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 24.0,
+            "pixels_over_2_levels": 307,
+            "pixels_over_8_levels": 24
+          },
+          "linear_rel_rms": 0.015451171435415745,
+          "linear_mean_ratio": 1.0000019073486328,
+          "render": {
+            "tol": 1e-10,
+            "rays": 8493465600,
+            "gpu_seconds": 72.4442,
+            "rays_per_s": 117241000.0,
+            "mean_spp": 1024.0
+          }
+        },
+        "tol1e-8": {
+          "what": "identical samples, integrator tolerance 1e-8 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.0070195551961660385,
+            "p99": 0.0,
+            "p999": 1.0,
+            "max": 99.0,
+            "pixels_over_2_levels": 4568,
+            "pixels_over_8_levels": 927
+          },
+          "linear_rel_rms": 0.00789835024625063,
+          "linear_mean_ratio": 1.000002384185791,
+          "render": {
+            "tol": 1e-08,
+            "rays": 1300359680,
+            "gpu_seconds": 8.6795,
+            "rays_per_s": 149820000.0,
+            "mean_spp": 156.776
+          }
+        },
+        "tol1e-12": {
+          "what": "identical samples, integrator tolerance 1e-12 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.0006628568517044187,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 42.0,
+            "pixels_over_2_levels": 422,
+            "pixels_over_8_levels": 63
+          },
+          "linear_rel_rms": 0.0009625176899135113,
+          "linear_mean_ratio": 0.9999986290931702,
+          "render": {
+            "tol": 1e-12,
+            "rays": 1299453952,
+            "gpu_seconds": 82.096,
+            "rays_per_s": 15828500.0,
+            "mean_spp": 156.666
+          }
+        }
+      }
+    },
+    {
+      "spin": 0.998,
+      "ISCO_GM_c2": 1.2369706551751847,
+      "render": {
+        "gpu": "NVIDIA H100 80GB HBM3",
+        "gpu_seconds": 15.2985,
+        "rays": 1321938944,
+        "mean_spp": 159.377,
+        "rk_steps": 130785029100
+      },
+      "samples": {
+        "frame_uniform": 96,
+        "inner_700px": 128,
+        "ring_band": 48,
+        "near_critical": 80
+      },
+      "reference": {
+        "dps": 34,
+        "tol": 1e-20,
+        "integrator": "Gragg-Bulirsch-Stoer order 16",
+        "failures": 0
+      },
+      "outcomes": {
+        "agree": 352,
+        "total": 352,
+        "crossing_count_mismatches": 0
+      },
+      "boundary_samples": 720,
+      "boundary_distance_px": {
+        "n": 720,
+        "median": 1.9962672105149253e-08,
+        "p90": 5.7754273598881477e-08,
+        "p99": 6.974796625020545e-08,
+        "max": 7.152406079170888e-08
+      },
+      "analytic_polyline_discretization_scale_px": 2.650678036841192e-07,
+      "near_critical": [
+        {
+          "delta": 0.01,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 2.0871805846561746e-08,
+          "crossing_radius_rel_error_max": 1.6759925162224603e-09,
+          "crossings_compared": 41,
+          "gpu_steps_mean": 326.3125,
+          "reference_crossings_max": 4
+        },
+        {
+          "delta": 0.001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 3.259092412406305e-07,
+          "crossing_radius_rel_error_max": 1.7685649699451278e-08,
+          "crossings_compared": 57,
+          "gpu_steps_mean": 421.125,
+          "reference_crossings_max": 5
+        },
+        {
+          "delta": 0.0001,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 3.7143711063931893e-06,
+          "crossing_radius_rel_error_max": 3.843934656018441e-07,
+          "crossings_compared": 71,
+          "gpu_steps_mean": 517.625,
+          "reference_crossings_max": 6
+        },
+        {
+          "delta": 1e-05,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 3.8535101478863455e-05,
+          "crossing_radius_rel_error_max": 2.608068849050012e-06,
+          "crossings_compared": 84,
+          "gpu_steps_mean": 613.875,
+          "reference_crossings_max": 7
+        },
+        {
+          "delta": 1e-06,
+          "rays": 16,
+          "fate_agree": 16,
+          "escape_direction_error_rad_max": 0.00039270126660566183,
+          "crossing_radius_rel_error_max": 3.465754524326449e-05,
+          "crossings_compared": 100,
+          "gpu_steps_mean": 711.0,
+          "reference_crossings_max": 8
+        }
+      ],
+      "webp_sha256": "c8e94d882a43fe69d646410e109ab0ddac361f62716f355edf6a13de091b8d24",
+      "decoded_rgb24_sha256": "0fc694dcec7e78898d01529a852c661b3773e1e5e7b7ff86fc1f608e676c32be",
+      "escape_direction_error_rad": {
+        "n": 266,
+        "median": 1.325176515589248e-10,
+        "p90": 2.8024166607545942e-08,
+        "p99": 3.821881388036704e-05,
+        "max": 0.00039270126660566183
+      },
+      "crossing_radius_rel_error": {
+        "n": 722,
+        "median": 1.8919150021291808e-11,
+        "p90": 1.1792165527816514e-08,
+        "p99": 1.7582369892456518e-06,
+        "max": 3.465754524326449e-05
+      },
+      "crossing_phi_error_rad": {
+        "n": 722,
+        "median": 1.3946399590736291e-10,
+        "p90": 7.239896557820166e-08,
+        "p99": 4.3682182852773036e-05,
+        "max": 0.00036282794704334265
+      },
+      "redshift_g_rel_error": {
+        "n": 650,
+        "median": 6.665303086804459e-12,
+        "p90": 4.886181971585927e-09,
+        "p99": 1.1964394744817916e-06,
+        "max": 1.738801860387084e-05
+      },
+      "earlier_frequency_ratio_error": {
+        "samples": 650,
+        "median": 0.09744634120715956,
+        "p99": 0.7175047041764974,
+        "max": 0.7200428887577084
+      },
+      "direction_error_by_tolerance": [
+        {
+          "tolerance": 1e-08,
+          "median_rad": 1.587624170166063e-08,
+          "p99_rad": 0.005251883170503875,
+          "max_rad": 0.05407148285028842
+        },
+        {
+          "tolerance": 1e-09,
+          "median_rad": 1.430121137237257e-09,
+          "p99_rad": 0.0004456492160809705,
+          "max_rad": 0.004571263892680372
+        },
+        {
+          "tolerance": 1e-10,
+          "median_rad": 1.3251766414852423e-10,
+          "p99_rad": 3.8218813880366665e-05,
+          "max_rad": 0.00039270126660564605
+        },
+        {
+          "tolerance": 1e-11,
+          "median_rad": 1.2546265366644304e-11,
+          "p99_rad": 3.458635615527985e-06,
+          "max_rad": 3.568440133296015e-05
+        },
+        {
+          "tolerance": 1e-12,
+          "median_rad": 1.210962072237728e-12,
+          "p99_rad": 3.169611312208661e-07,
+          "max_rad": 3.2075481286696095e-06
+        }
+      ],
+      "image_convergence": {
+        "seedB": {
+          "what": "same settings, independent sample set (noise of one render ~ diff/sqrt(2))",
+          "display8_abs_diff": {
+            "mean": 0.0741628110408783,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 11.0,
+            "pixels_over_2_levels": 233,
+            "pixels_over_8_levels": 1
+          },
+          "linear_rel_rms": 0.021717509254813194,
+          "linear_mean_ratio": 1.000005841255188,
+          "render": {
+            "tol": 1e-10,
+            "rays": 1322067968,
+            "gpu_seconds": 15.2403,
+            "rays_per_s": 86747900.0,
+            "mean_spp": 159.393
+          }
+        },
+        "uniform1024": {
+          "what": "non-adaptive 32x32 = 1024 spp on every pixel, independent samples (adaptive-sampling bias check)",
+          "display8_abs_diff": {
+            "mean": 0.05699978396296501,
+            "p99": 1.0,
+            "p999": 1.0,
+            "max": 9.0,
+            "pixels_over_2_levels": 82,
+            "pixels_over_8_levels": 1
+          },
+          "linear_rel_rms": 0.015468500554561615,
+          "linear_mean_ratio": 1.0000039339065552,
+          "render": {
+            "tol": 1e-10,
+            "rays": 8493465600,
+            "gpu_seconds": 73.138,
+            "rays_per_s": 116129000.0,
+            "mean_spp": 1024.0
+          }
+        },
+        "tol1e-8": {
+          "what": "identical samples, integrator tolerance 1e-8 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.007200762163847685,
+            "p99": 0.0,
+            "p999": 1.0,
+            "max": 111.0,
+            "pixels_over_2_levels": 4564,
+            "pixels_over_8_levels": 976
+          },
+          "linear_rel_rms": 0.008137653581798077,
+          "linear_mean_ratio": 1.0000016689300537,
+          "render": {
+            "tol": 1e-08,
+            "rays": 1323016704,
+            "gpu_seconds": 9.0731,
+            "rays_per_s": 145818000.0,
+            "mean_spp": 159.507
+          }
+        },
+        "tol1e-12": {
+          "what": "identical samples, integrator tolerance 1e-12 instead of 1e-10",
+          "display8_abs_diff": {
+            "mean": 0.0006712963222526014,
+            "p99": 0.0,
+            "p999": 0.0,
+            "max": 45.0,
+            "pixels_over_2_levels": 427,
+            "pixels_over_8_levels": 66
+          },
+          "linear_rel_rms": 0.0010044308146461844,
+          "linear_mean_ratio": 0.9999988675117493,
+          "render": {
+            "tol": 1e-12,
+            "rays": 1322081536,
+            "gpu_seconds": 98.0343,
+            "rays_per_s": 13485900.0,
+            "mean_spp": 159.394
+          }
+        }
+      }
+    }
+  ],
+  "image_comparison": "Before film compositing, apply one diagnostic tone map to each 4K background, round RGB to 8 bits, then take the greatest absolute channel difference at each pixel. Results describe numerical convergence, not physical fidelity or final film color."
+}

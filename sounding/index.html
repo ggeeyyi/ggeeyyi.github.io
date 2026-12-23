@@ -12,7 +12,9 @@
   <link rel="icon" href="assets/mark.png">
   <link rel="preload" href="assets/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="spin.css">
   <script defer src="app.js"></script>
+  <script defer src="spin.js"></script>
 </head>
 <body id="top">
 <header>
@@ -21,6 +23,7 @@
     <nav id="nav" aria-label="Sections">
       <a href="#film" data-en="Film">短片</a>
       <a href="#light" data-en="Lensing">引力透镜</a>
+      <a href="#spin" data-en="Spin">自转</a>
       <a href="#tests" data-en="Validation">误差验证</a>
       <a href="#crew" data-en="Harness">制作轨迹</a>
       <a href="#shots" data-en="Shots">镜头拆解</a>
@@ -118,11 +121,90 @@
     </div>
   </section>
 
+  <section class="wrap chapter" id="spin" aria-labelledby="spin-heading">
+    <div class="section-head">
+      <div class="eyebrow"><i></i> KERR &nbsp; / &nbsp; S1 · F108</div>
+      <h2 id="spin-heading" lang="en">Black Hole Spin</h2>
+      <p data-en="What if the black hole in Sounding spun? We kept the opening camera fixed and rendered four spins. Watch the dark silhouette shift against the bright inner disk.">如果《Sounding》里的黑洞也在自转呢？固定开场第 108 帧的机位，拖动滑块，观察暗影和内侧亮弧的相对位置。</p>
+    </div>
+    <div class="spin-lab frame">
+      <div class="spin-screen">
+        <div class="spin-image" id="spin-image">
+          <img id="spin-current" width="1600" height="900" loading="lazy" src="assets/spin/090.webp" alt="Kerr · a* = 0.9">
+          <span class="spin-stamp mono" id="spin-mark">a* = 0.9</span>
+          <div id="spin-pair" hidden>
+            <img id="spin-base" width="1600" height="900" loading="lazy" src="assets/spin/0.webp" alt="Schwarzschild · a* = 0">
+            <span class="spin-stamp mono">a* = 0</span>
+            <span class="spin-edge"><span>‹ ›</span></span>
+            <input type="range" min="0" max="100" step="1" value="50" id="spin-wipe" aria-label="对比零自转与所选自转">
+          </div>
+          <div id="spin-curve-current" class="spin-curve" hidden aria-hidden="true"><svg viewBox="0 0 3840 2160"><path vector-effect="non-scaling-stroke"/></svg></div>
+          <div id="spin-curve-zero" class="spin-curve" hidden aria-hidden="true"><svg viewBox="0 0 3840 2160"><path vector-effect="non-scaling-stroke"/></svg></div>
+          <button id="spin-wait" type="button" class="mono" hidden></button>
+        </div>
+        <div class="spin-cmd">
+          <button type="button" id="spin-compare" aria-pressed="false" aria-controls="spin-pair">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M8 5H3v14h5m8-14h5v14h-5"/></svg>
+            <span data-en="Compare to 0">与零自转对比</span>
+          </button>
+          <button type="button" id="spin-contour" aria-pressed="false" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.8"/></svg>
+            <span data-en="Boundary">捕获边界</span>
+          </button>
+          <button type="button" class="text-btn" id="spin-full">
+            <span data-en="Inspect in 4K">查看 4K 大图</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="spin-panel">
+        <div class="spin-head"><label for="spin-step" data-en="Dimensionless spin">无量纲自转参数</label><output id="spin-val" for="spin-step">0.9</output></div>
+        <div class="spin-scale">
+          <input id="spin-step" type="range" min="0" max="3" step="1" value="2" aria-label="Black Hole Spin">
+          <div id="spin-stops" class="spin-stops" role="group" aria-label="Spin presets">
+            <button type="button">0</button><button type="button">0.6</button><button type="button">0.9</button><button type="button">0.998</button>
+          </div>
+        </div>
+        <div class="spin-radius">
+          <span data-en="Inner disk edge · ISCO">吸积盘内缘 · ISCO</span>
+          <span><strong id="spin-isco">2.32</strong> GM/c²</span>
+        </div>
+        <p id="spin-description" aria-live="polite"></p>
+        <p class="fine spin-fine" data-en="All four images share one camera. The film uses a non-spinning hole. We also re-rendered that case with the new model.">四档均为同机位独立渲染。原片使用无自转黑洞，零自转档也用新模型重新计算。</p>
+      </div>
+    </div>
+    <p hidden class="fine" id="spin-caption" role="status"></p>
+    <details class="more spin-science">
+      <summary data-en="How Claude Fable 5.2 built and tested the Kerr model on H100">Claude Fable 5.2 如何开发 Kerr 模型并在 H100 上验证</summary>
+      <div class="spin-method">
+        <div>
+          <h3 data-en="A fixed camera">固定机位</h3>
+          <p data-en="The camera comes from the final Blender scene for shot 1, frame 108. Its 38.7 mm lens looks across the disk from about 6.7° above the plane. Every render uses this pose, so a shift of the shadow stays visible.">四张图沿用第一镜第 108 帧的 Blender 相机，焦距 38.7 mm，相机在盘面上方约 6.7°。每张图都保留原构图，因此可以直接比较暗影的偏移。</p>
+        </div>
+        <div>
+          <h3 data-en="A moving inner edge">盘的内缘为什么会变？</h3>
+          <p data-en="The gas orbits in the direction of the spin. We put the inner edge at the innermost stable circular orbit (ISCO). The radius is in units of GM/c², half the Schwarzschild radius. The images include changes to both the light paths and the disk.">气体沿黑洞自转方向公转。模型把盘的内缘设在最内稳定圆轨道（ISCO），以 GM/c² 为单位，等于半个史瓦西半径。画面同时反映光路和盘面内缘的变化。</p>
+          <a class="under" href="https://arxiv.org/pdf/1307.3246#page=3" target="_blank" rel="noopener">Reynolds · ISCO, Eq. 2–4 ↗</a>
+        </div>
+      </div>
+      <div id="spin-evidence" class="spin-results">
+        <h3 data-en="How accurate are the rays?">光线算得有多准？</h3>
+        <p data-en="Fable 5.2 traced each ray in double precision on an H100. It solved the radial and polar Kerr equations, recording disk crossings and frequency shifts. All four frames use a Page–Thorne thin disk at a fixed accretion rate and exposure. To retain detail, the same curve compresses temperatures above the zero-spin peak.">Fable 5.2 在 H100 上用双精度追踪光线。它把 Kerr 方程分成径向和极角两部分，沿途计算光线穿过盘面的位置和频移。四档采用同一吸积率和 Page–Thorne 薄盘模型。为了保留亮弧细节，只对高于零自转峰值的温度做平滑压缩，四档曝光相同。</p>
+        <p data-en="An independent CPU program starts from the spacetime metric and traces 1,408 rays at 34-digit precision. Each sample of 352 includes 80 rays close to the capture boundary. P99 is the 99th percentile of direction error for escaping rays. The last column gives the maximum distance from 720 boundary samples to the analytic curve in pre-composite 4K pixels. These distances approach the discretization limit of the analytic polyline.">另一个 CPU 程序直接从时空度规出发，以 34 位十进制精度重算 1,408 条光线。每档抽查 352 条，其中 80 条紧贴捕获边界。表中 P99 是逃逸光线方向误差的第 99 百分位。边界误差取 720 个测点到解析曲线的最大距离，按合成前的 4K 像素计。这个差值已接近把解析曲线画成折线时产生的误差。</p>
+        <div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col" data-en="a*">a*</th><th scope="col" data-en="Rays (billions)">光线数（十亿）</th><th scope="col" data-en="H100">H100</th><th scope="col" data-en="Fates matched">捕获或逃逸一致</th><th scope="col" data-en="P99 angle (rad)">方向 P99（rad）</th><th scope="col" data-en="Max relative g error">频移最大相对误差</th><th scope="col" data-en="Max boundary error (px)">最大边界误差（px）</th></tr></thead><tbody><tr><td>0</td><td>1.11</td><td>18.48 s</td><td>352/352</td><td>4.39 × 10<sup>−6</sup></td><td>4.76 × 10<sup>−6</sup></td><td>1.70 × 10<sup>−7</sup></td></tr><tr><td>0.6</td><td>1.24</td><td>14.82 s</td><td>352/352</td><td>4.83 × 10<sup>−6</sup></td><td>3.20 × 10<sup>−6</sup></td><td>5.26 × 10<sup>−8</sup></td></tr><tr><td>0.9</td><td>1.30</td><td>14.87 s</td><td>352/352</td><td>4.74 × 10<sup>−6</sup></td><td>2.78 × 10<sup>−6</sup></td><td>6.20 × 10<sup>−8</sup></td></tr><tr><td>0.998</td><td>1.32</td><td>15.30 s</td><td>352/352</td><td>3.82 × 10<sup>−5</sup></td><td>1.74 × 10<sup>−5</sup></td><td>7.15 × 10<sup>−8</sup></td></tr></tbody></table></div>
+        <p class="fine" data-en="At spin 0.998, the median direction error was about 0.133 nanoradians. The largest error, 0.000393 radians, came from a ray just one millionth of a local radius outside the capture boundary. These tests cover light paths. They do not establish an image-wide brightness or color error. Timings cover GPU ray tracing only.">0.998 档的方向误差中位数约为 0.133 纳弧度。误差最大的一条光线离捕获边界仅百万分之一个局部半径，偏差达到 0.000393 弧度。抽查检验的是光路，无法据此给整张图的亮度或颜色标定误差。耗时只计 GPU 光线追踪。</p>
+        <p class="fine" data-en="For each spin, Fable also rendered a reference with 1,024 samples per pixel. We applied the same 8-bit RGB display transform to the backgrounds before compositing and took the largest channel difference per pixel. At least 99.9% of pixels in each image differed by at most one level. The largest difference across all four images was 24 levels.">整图对照时，Fable 又为每档渲染了每像素固定采样 1,024 次的参考图。在合成前用同一曲线将背景转为 8 位 RGB，逐像素比较差异最大的通道。每档至少 99.9% 的像素相差不超过 1 个色阶，四档中最大的差异为 24 个色阶。</p>
+        <p class="fine" data-en="Why check frequency separately? An early build matched ray fates but omitted a spin term in the orbiting gas’s time dilation. At spin 0.998 the frequency ratio g was off by up to 72%. Fable corrected the formula, traced the rays again and rendered the frames anew. The table reports corrected errors on the emitting disk.">为什么还要单测频移？早期版本已经能判断光线去向，却在计算气体的时间膨胀时漏掉了自转项。0.998 档的频移因子 g 最大相对误差一度达到 72%。Fable 修正公式后重新追踪和渲染，表中列出修正后发光盘面上的误差。</p>
+        <a class="under" href="assets/spin/validation.json" download="Sounding-Kerr-validation.json" data-en="Download validation data ↓">下载验证数据 ↓</a>
+      </div>
+    </details>
+  </section>
+
   <section class="wrap chapter" id="tests">
     <div class="section-head">
       <div class="eyebrow"><i></i> CLAUDE FABLE 5.2 &nbsp; / &nbsp; H100</div>
-      <h2 data-en="What broke on the first renders">第一轮渲染出了什么问题？</h2>
-      <p data-en="From the first implementation to a scene that could render on another machine, in 31 minutes. Select an entry to see the tests and code. Times are UTC.">Claude Fable 5.2 用约 31 分钟交付了可跨机器渲染的工具。点开开发记录（UTC），查看代码和测试图。</p>
+      <h2 data-en="The film’s first lensing tests">原片的第一轮渲染出了什么问题？</h2>
+      <p data-en="Claude Fable 5.2 built the film’s Schwarzschild lensing tool and made the scene portable in about 31 minutes. Select an entry to see the tests and code. Times are UTC.">Claude Fable 5.2 用约 31 分钟开发了原片的史瓦西透镜工具，并让场景能跨机器渲染。点开开发记录（UTC），查看代码和测试图。</p>
     </div>
     <div class="dev-grid">
       <div class="entries" id="dev-entries"></div>
@@ -194,7 +276,7 @@
   <a id="film-fallback" hidden class="under" href="assets/sounding.mp4" download data-en="Download film · MP4">下载短片 · MP4</a>
 </dialog>
 <dialog id="zoom" aria-label="4K">
-  <div class="dialog-tools"><span class="mono" id="zoom-title"></span><button class="pill" id="zoom-toggle">1:1</button><a class="under" id="download" download data-en="Download">下载</a><button class="close" aria-label="Close">×</button></div>
+  <div class="dialog-tools"><span class="mono" id="zoom-title"></span><div class="segments" id="spin-zoom-steps" role="group" aria-label="Black Hole Spin" hidden></div><button class="pill" id="zoom-toggle">1:1</button><a class="under" id="download" download data-en="Download">下载</a><button class="close" aria-label="Close">×</button></div>
   <div class="zoom-scroll"><img id="zoom-img" alt="Sounding · 4K"></div>
 </dialog>
 </body>
