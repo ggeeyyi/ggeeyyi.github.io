@@ -7,6 +7,8 @@
   const art = $('#art'), line = $('#line'), cue = $('#cue'), toggle = $('#toggle'), reel = $('#reel'), fly = $('#fly');
   const stops = [...reel.querySelectorAll('button')];
   const stills = [art.querySelector('img')];
+  const firstAlt = stills[0].alt;
+  let releaseTimer;
   const holds = new Set();
   let flight, now = 0, ticket = 0, captionDelay;
 
@@ -22,18 +24,21 @@
     toggle.querySelector('use').setAttribute('href', on ? '#i-play' : '#i-pause');
     hold('user', on);
   }
-  function load(i) {
+  function load(i, ahead = false) {
     if (!stills[i]) {
       const { key, alt, pos } = stops[i].dataset;
-      const img = stills[i] = new Image();
-      img.alt = alt;
-      img.style.setProperty('--pos', pos);
-      img.src = `assets/stills/${key}.webp`;
+      const img = stills[i] = new Image(3840, 2160);
+      img.decoding = 'async';
+      img.fetchPriority = ahead ? 'low' : 'high';
+      img.alt = alt || firstAlt;
+      if (pos) img.style.setProperty('--pos', pos);
+      img.src = `assets/covers-4k/${key}.webp`;
       art.append(img);
     }
     return stills[i].decode().catch(() => {});
   }
   async function go(i) {
+    clearTimeout(releaseTimer);
     const mine = ++ticket;
     await load(i);
     if (mine !== ticket) return;
@@ -64,7 +69,16 @@
     flight = fly.animate([leg(i), leg(i + 1)], { duration: i ? 7000 : 12000, fill: 'both' });
     flight.onfinish = () => go((i + 1) % stops.length);
     sync();
-    if (!holds.has('user') && !navigator.connection?.saveData) load((i + 1) % stops.length);
+    const next = (i + 1) % stops.length;
+    if (!holds.has('user') && !navigator.connection?.saveData) load(next, true);
+    // Let the crossfade finish, then release the previous 4K surfaces.
+    releaseTimer = setTimeout(() => {
+      stills.forEach((img, n) => {
+        if (n === now || n === next) return;
+        img.remove();
+        delete stills[n];
+      });
+    }, 1400);
   }
 
   stops.forEach((b, i) => b.addEventListener('click', () => { setPaused(true); go(i); }));
