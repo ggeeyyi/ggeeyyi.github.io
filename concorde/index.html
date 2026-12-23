@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concorde Chases the Sun</title>
+<meta name="description" content="On 30 June 1973, Concorde 001 stayed inside the Moon's shadow for 74 minutes.">
+<meta name="theme-color" content="#06090e">
+<link rel="icon" href="assets/mark.png">
+<link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/source-serif-4-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+
+
+  <link rel="stylesheet" href="flight.css">
+  <link rel="stylesheet" href="route.css">
+  <link rel="stylesheet" href="contact.css">
+  <link rel="stylesheet" href="details.css">
+  <link rel="stylesheet" href="stations.css">
+  <link rel="stylesheet" href="eclipse.css">
+  <link rel="stylesheet" href="frames.css">
+  <link rel="stylesheet" href="records.css">
+  <link rel="stylesheet" href="finish.css">
+  <script defer src="vendor/hls.js"></script>
+  <script defer src="projection.js"></script>
+  <script defer src="app.js"></script>
+  <script type="module" src="flight.js"></script>
+  <script defer src="route.js"></script>
+  <script defer src="contact.js"></script>
+  <script defer src="details.js"></script>
+  <script defer src="stations.js"></script>
+  <script defer src="eclipse.js"></script>
+  <script defer src="frames.js"></script>
+  <script defer src="finish.js"></script>
+</head>
+<body>
+<svg width="0" height="0" hidden>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.500 13.500h-4v-4M13.500 2.500 9 7M2.500 13.500 7 9" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="https://nvlabs.github.io/nanolize/"><img src="assets/mark.png" alt="" width="22" height="22">nanolize</a>
+    <nav aria-label="Main">
+      <a href="#film" aria-current="true">Film</a>
+      <a href="#flight">Flight</a>
+      <a href="#details">Details</a>
+      <a href="#eclipse">Eclipse</a>
+      <a href="#frames">Frames</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <button class="pill watch" type="button" data-time="0"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch film</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" id="film" aria-labelledby="title">
+    <div class="stage">
+      <div class="art" id="art">
+        <img class="on" src="assets/hero.webp" width="1600" height="900" fetchpriority="high" alt="Concorde seen from below, climbing past a total solar eclipse">
+      </div>
+      <div class="wrap copy">
+        <p class="kicker livery"><time datetime="1973-06-30">30 June 1973</time></p>
+        <h1 id="title"><span>Concorde</span> <span>Chases</span> <span>the Sun</span></h1>
+        <p class="premise" id="line">At Mach 2 above Africa, Concorde 001 stays in the Moon’s shadow for 74 minutes.</p>
+        <button class="pill primary" type="button" data-time="0"><svg aria-hidden="true"><use href="#i-play"/></svg>Play film<span class="tc">4K · 03:07</span></button>
+      </div>
+      <div class="cue">
+        <button class="round" id="toggle" type="button" aria-label="Pause slides"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button class="pill" id="cue" type="button" data-time="0" hidden><svg aria-hidden="true"><use href="#i-play"/></svg><span class="tc"></span><span class="name"></span></button>
+      </div>
+    </div>
+
+    <div class="reel wrap" id="reel">
+      <div class="reel-in">
+        <div class="track" aria-hidden="true"><div class="fly" id="fly"><svg viewBox="0 0 44 20"><path d="M44 10c-6-1-11-1.200-16-1.400C22 7.600 17 5 12 1H7l1 7.800-7 .8v.8l7 .8L7 19h5c5-4 10-6.600 16-7.600 5-.2 10-.4 16-1.400z"/></svg></div></div>
+        <ol aria-label="Moments in the film">
+          <li><button type="button" aria-current="true" data-at="0" data-line="At Mach 2 above Africa, Concorde 001 stays in the Moon’s shadow for 74 minutes."><img src="assets/hero.webp" alt="" width="96" height="54"><span><time>00:00</time><b>Full film</b></span></button></li>
+          <li><button type="button" data-key="b-s1" data-at="18.46" data-pos="80%" data-alt="Fire rings the inside of an engine nozzle" data-line="Four Olympus engines light up. At 10:08 UT, Concorde leaves Gran Canaria."><img src="assets/thumb/b-s1.webp" alt="" width="96" height="54"><span><time>00:18</time><b>Ignition</b></span></button></li>
+          <li><button type="button" data-key="d-s1" data-at="46.17" data-pos="50%" data-shade data-alt="Two pilots in red at the Concorde controls" data-line="A pencil mark on the flight plan reads +4 s. The Mach needle edges towards 2.05."><img src="assets/thumb/d-s1.webp" alt="" width="96" height="54"><span><time>00:46</time><b>Cockpit</b></span></button></li>
+          <li><button type="button" data-key="f-s1" data-at="80.75" data-pos="45%" data-shade data-alt="Scientific instruments in the Concorde cabin" data-line="At 17 km, four windows in the roof turn the cabin into a flying observatory."><img src="assets/thumb/f-s1.webp" alt="" width="96" height="54"><span><time>01:20</time><b>Instruments</b></span></button></li>
+          <li><button type="button" data-key="h-s4" data-at="151.17" data-pos="40%" data-alt="A bead of sunlight at the Moon's edge beside Concorde" data-line="One valley on the Moon lets the first point of sunlight through."><img src="assets/thumb/h-s4.webp" alt="" width="96" height="54"><span><time>02:31</time><b>Diamond ring</b></span></button></li>
+          <li><button type="button" data-key="i-s1" data-at="166.17" data-pos="30%" data-shade data-alt="Main landing gear just above the runway" data-line="The rear tyres meet the runway first as Concorde lands at Fort-Lamy, Chad."><img src="assets/thumb/i-s1.webp" alt="" width="96" height="54"><span><time>02:46</time><b>Touchdown</b></span></button></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+<section id="flight" class="flight" aria-labelledby="flight-title">
+  <div class="wrap flight-head">
+    <div>
+      <span class="flight-stripe" aria-hidden="true"></span>
+      <h2 id="flight-title">Follow 001 into the shadow</h2>
+    </div>
+    <p>Totality lasted 74 minutes aboard Concorde. The longest view from the ground that day was 7 min 04 s.</p>
+  </div>
+
+  <div class="flight-stage" data-stage>
+    <img class="flight-still" data-still src="assets/stills/b-s1.webp" alt="Concorde 001 on takeoff from Gando" width="1920" height="1080" loading="lazy" decoding="async">
+    <canvas class="flight-canvas" data-canvas role="img" aria-label="3D view of Concorde 001 in flight"></canvas>
+
+    <div class="ac-switch">
+ <button type="button" id="open-airframe" aria-expanded="false" aria-controls="airframe">
+  <svg aria-hidden="true" viewBox="0 0 72 32"><path fill="currentColor" d="M70 16 56 14.2 43 14Q33 13 19 3L11 1 9 3 13 13 5 14 0 16 5 18 13 19 9 29 11 31 19 29Q33 19 43 18L56 17.8Z"/></svg><span>Inspect 001</span>
+ </button>
+</div>
+<div id="airframe" hidden>
+ <p class="ac-clue">↔ &nbsp;Drag to turn</p>
+ <div class="ac-parts" role="group" aria-label="Aircraft detail">
+  <button type="button" aria-pressed="true">Nose</button><button type="button" aria-pressed="false">Delta wing</button><button type="button" aria-pressed="false">Engines</button><button type="button" aria-pressed="false">Wheels</button>
+ </div>
+ <div class="ac-facts">
+   <div aria-live="polite"><h3></h3><p></p></div>
+   <div class="ac-angles" role="group" aria-label="Droop nose settings">
+     <button type="button" aria-pressed="false">Cruise <b>0°</b></button><button type="button" aria-pressed="true">Takeoff <b>5°</b></button><button type="button" aria-pressed="false">Approach <b>17.5°</b></button>
+   </div>
+   <button class="ac-shot" type="button">See film frame ↗</button>
+ </div>
+</div>
+
+    <svg class="flight-map" viewBox="0 0 224 128" role="img" aria-label="Schematic route from Gando to Fort-Lamy, with the Moon’s shadow and the camera direction">
+      <path class="map-band" d="M-14 44C30 52 96 60 150 78S214 108 240 124"/>
+      <path class="map-route" data-route d="M16 14C20 38 34 54 62 60S128 68 156 80S186 98 198 108"/>
+      <path class="map-done" data-done d="M16 14C20 38 34 54 62 60S128 68 156 80S186 98 198 108" pathLength="1"/>
+      <circle class="map-umbra" data-umbra r="13"/>
+      <circle class="map-stop" cx="16" cy="14" r="2"/><circle class="map-stop" cx="198" cy="108" r="2"/>
+      <text x="24" y="15">Gando</text><text x="190" y="122" text-anchor="end">Fort-Lamy</text>
+      <g data-eye><path class="map-eye" d="M22 0L4 -6V6Z"/><circle class="map-lens" cx="22" r="1.8"/></g>
+      <path class="map-plane" data-plane d="M8 0L-6 5L-4 0L-6 -5Z"/>
+    </svg>
+
+    <div class="wrap flight-over">
+      <div class="flight-caption">
+        <h3 data-name>Takeoff</h3>
+        <p data-note>Gando, Gran Canaria. 10:08 UT.</p>
+        <div class="flight-links">
+          <button type="button" class="flight-film" data-film>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.500z"/></svg>
+            <span>Watch in film</span><time data-time>00:18</time>
+          </button>
+          <button type="button" class="flight-icon" data-open aria-label="Open the film still">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="flight-cams" data-cams role="group" aria-label="Camera">
+        <button type="button" data-cam="track" aria-pressed="true">Track</button>
+        <button type="button" data-cam="wide" aria-pressed="false">Wide</button>
+        <button type="button" data-cam="orbit" aria-pressed="false">Orbit</button>
+        <span class="flight-hint" data-hint hidden>Drag or use the arrow keys</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="flight-bar">
+      <button type="button" class="flight-play" data-play aria-label="Play the flight">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 3.500v13l10.500-6.500z"/><path class="i-pause" d="M5 4h3.500v12H5zM11.500 4H15v12h-3.500z"/></svg>
+      </button>
+      <input type="range" data-seek min="0" max="80" step="0.25" value="0" aria-label="Flight position" aria-valuetext="Takeoff">
+    </div>
+
+    <ol class="flight-phases" data-phases>
+      <li><button type="button" data-t="0" data-f="18.4584" data-e="30" data-key="b-s1" data-text="Gando, Gran Canaria. 10:08 UT." aria-current="step"><img src="assets/thumb/b-s1.webp" alt="" width="96" height="54" loading="lazy"><span><time>00:18</time><b>Takeoff</b></span></button></li>
+      <li><button type="button" data-t="14" data-f="30" data-e="46" data-key="c-s1" data-text="Through the clouds, over the Atlantic."><img src="assets/thumb/c-s1.webp" alt="" width="96" height="54" loading="lazy"><span><time>00:30</time><b>Climb</b></span></button></li>
+      <li><button type="button" data-t="25" data-f="55.375" data-e="108" data-key="e-s2" data-text="The Moon’s shadow comes up from behind."><img src="assets/thumb/e-s2.webp" alt="" width="96" height="54" loading="lazy"><span><time>00:55</time><b>Intercept</b></span></button></li>
+      <li><button type="button" data-t="38.500" data-f="108.500" data-e="150" data-key="g-s1" data-text="Mach 2, about 17 km above the Sahara."><img src="assets/thumb/g-s1.webp" alt="" width="96" height="54" loading="lazy"><span><time>01:48</time><b>Totality</b></span></button></li>
+      <li><button type="button" data-t="54" data-f="151" data-e="166" data-key="h-s4" data-text="The shadow moves on. Sunlight returns."><img src="assets/thumb/h-s4.webp" alt="" width="96" height="54" loading="lazy"><span><time>02:31</time><b>Emergence</b></span></button></li>
+      <li><button type="button" data-t="64" data-f="166.200" data-e="177" data-key="i-s2" data-text="Fort-Lamy, Chad. About 12:55 UT."><img src="assets/thumb/i-s2.webp" alt="" width="96" height="54" loading="lazy"><span><time>02:46</time><b>Touchdown</b></span></button></li>
+    </ol>
+    <p class="flight-foot"><span>Time and distance are compressed. The diagram follows Concorde, the camera and the Moon’s shadow. The Sun is enlarged for visibility.</span> <span data-status role="status"></span></p>
+  </div>
+</section>
+<details class="cf-chart wrap" id="chart">
+ <summary><span><img src="assets/thumb/k-s1.webp" alt="" width="110" height="62" loading="lazy">Trace the eclipse on the film’s map</span><small>10:53:30 – 12:07:30 UT</small></summary>
+ <div class="cf-chart-body">
+  <div class="cf-chart-paper">
+   <img alt="The film’s 1972 paper map of northwest Africa. Concorde turns south from Gran Canaria, then follows the eclipse eastward to Chad." width="2800" height="1428" src="assets/refs/africa.webp" loading="lazy">
+   <svg viewBox="0 0 1000 510" id="cf-chart-draw" role="img" aria-label="Aircraft track and path of totality across the Sahara">
+    <defs><radialGradient id="cf-penumbra"><stop stop-color="#031027" stop-opacity=".93"/><stop offset=".53" stop-color="#031027" stop-opacity=".86"/><stop offset=".6" stop-color="#031027" stop-opacity=".62"/><stop offset="1" stop-color="#031027" stop-opacity="0"/></radialGradient></defs>
+    <g id="cf-chart-track"></g>
+    <g id="cf-chart-shadow"><ellipse rx="61" ry="55" fill="url(#cf-penumbra)"/><circle r="31" fill="#05142890" stroke="#dae9ff" stroke-dasharray="2 4" stroke-width="1.5"/></g>
+    <path id="cf-chart-progress" fill="none" stroke="#ffca70" stroke-width="4"/>
+    <g id="cf-chart-jet"><path fill="#fffcf4" stroke="#091c35" stroke-width="1.6" stroke-linejoin="round" d="M25 0 Q20-2.4 8-2.6 C-10-5-9-13-18-13 L-15-2.2 L-22 0 L-15 2.2 L-18 13 C-9 13-10 5 8 2.6 Q20 2.4 25 0Z"/></g>
+   </svg>
+  </div>
+  <div class="cf-chart-bar">
+   <button type="button" id="cf-chart-play">Play</button><output id="cf-map-time" for="cf-time">11:30 UT</output>
+   <input id="cf-time" type="range" aria-label="Time inside the eclipse" min="0" max="4440" step="1" value="2190">
+   <button type="button" id="cf-fix" aria-pressed="false">Follow aircraft</button>
+  </div>
+  <p>The dashed lines mark the limits of totality on the ground. Even the best ground site had only 7 minutes and 4 seconds. Concorde flew east at about 2,040 km/h, staying inside the faster shadow for 74 minutes.</p>
+  <p>Aircraft positions are reconstructed. The shadow follows <a href="https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html" target="_blank" rel="noopener noreferrer">NASA’s one-minute predictions</a> over the <a href="https://lccn.loc.gov/gm72000353" target="_blank" rel="noopener noreferrer">1972 map of Africa</a> seen at <button data-time="73.84" type="button">01:14</button>.</p>
+  <div class="edge-study">
+    <div>
+     <div class="edge-stage">
+      <img src="assets/motion/edge-5.webp" alt="Concorde viewed from the left quarter as the last spots of sunlight disappear" loading="lazy" width="1280" height="720">
+      <svg viewBox="0 0 3840 2160" aria-hidden="true" fill="none" stroke-width="6"></svg>
+     </div>
+     <div class="cf-chart-bar">
+      <button type="button" id="cf-edge-play">Replay</button>
+      <input id="cf-edge-range" type="range" min="0" max="15" value="5" step="1" aria-label="Moon’s shadow crossing the airframe">
+      <output id="cf-edge-time" for="cf-edge-range">+0.125 s</output>
+     </div>
+    </div>
+    <div class="edge-note">
+     <h3>Eleven frames of sunlight</h3>
+     <p>The edge of the shadow sweeps along the aircraft at 124 metres per second in the film. Watch five tiny reflections wink out, from the tail to the tip of the nose. The wing still reflects the sky.</p>
+     <div class="edge-jumps" role="group" aria-label="Jump to the frame each reflection disappears"></div>
+     <p><button type="button" data-time="70.625">Watch at full speed · 01:11</button></p>
+    </div>
+  </div>
+
+ </div>
+</details>
+
+<section id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact-grid">
+    <header class="contact-head">
+      <h2 id="contact-title">A second on the runway</h2>
+      <p>Drag through lift-off at Gando or touchdown at Fort-Lamy. Watch how the tyres and struts respond.</p>
+    </header>
+
+    <div class="contact-modes" role="group" aria-label="Choose a moment" data-modes hidden>
+      <button type="button" data-mode="b" aria-pressed="true">Lift-off</button>
+      <button type="button" data-mode="i" aria-pressed="false">Touchdown</button>
+    </div>
+
+    <img class="contact-still" data-still src="assets/motion/b-17.webp" width="960" height="540" loading="lazy" decoding="sync" draggable="false" alt="Concorde’s main wheels 71 mm above the runway">
+
+    <div class="contact-state">
+      <p class="contact-phase" data-phase>The wheels hang at full stretch and keep spinning as the gap opens.</p>
+      <dl class="contact-read">
+        <div class="is-gap"><dt data-gap-name>Tyre gap</dt><dd><span data-gap>71</span> <small>mm</small></dd></div>
+        <div class="is-leg"><dt>Leg extension</dt><dd><span data-leg>210</span> <small>mm</small></dd></div>
+        <div><dt>Ground speed</dt><dd><span data-speed>318</span> <small>km/h</small></dd></div>
+      </dl>
+    </div>
+
+    <div class="contact-time" data-striptime hidden>
+      <div class="contact-events">
+        <span aria-hidden="true">−0.5 s</span>
+        <div data-events></div>
+        <span aria-hidden="true">+0.5 s</span>
+      </div>
+      <div class="contact-track" data-track>
+        <div class="contact-plot" aria-hidden="true">
+          <span class="contact-full">210 mm<b> full stroke</b></span>
+          <svg viewBox="0 0 25 100" preserveAspectRatio="none" focusable="false">
+            <path class="contact-air" data-air />
+            <path class="contact-leg" data-leg-line />
+            <path class="contact-gap" data-gap-line />
+            <path class="contact-ticks" data-ticks />
+          </svg>
+          <i class="contact-dot is-leg"></i>
+          <i class="contact-dot is-gap"></i>
+        </div>
+        <div class="contact-strip" data-strip="b" aria-hidden="true"></div>
+        <div class="contact-strip" data-strip="i" aria-hidden="true" hidden></div>
+        <input class="contact-range" data-range type="range" min="0" max="24" step="1" value="17" aria-label="Film frame. Page Up and Page Down jump between contacts">
+        <i class="contact-cursor" aria-hidden="true"></i>
+        <span class="contact-flag" aria-hidden="true">
+          <svg viewBox="0 0 6 10"><path d="M5 1 1 5l4 4" /></svg>
+          <span data-offset>+0.208 s</span>
+          <svg viewBox="0 0 6 10"><path d="m1 1 4 4-4 4" /></svg>
+        </span>
+      </div>
+    </div>
+
+    <footer class="contact-foot">
+      <div class="contact-actions" data-actions hidden>
+        <button type="button" data-play>
+          <svg class="contact-icon-replay" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v3.6h3.6M3.3 6.4A5.3 5.3 0 1 1 2.7 9" /></svg>
+          <svg class="contact-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" /></svg>
+          <span data-play-label>Replay at ¼ speed</span>
+        </button>
+        <button type="button" data-film>
+          <svg class="contact-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" /></svg>
+          <span>Play film</span>
+          <span class="contact-code" data-film-time>00:26</span>
+        </button>
+      </div>
+      <p>The film calculates tyre clearance and strut travel from a modelled flight path. These are simulated values. The model uses no recorded telemetry or airflow solver.</p>
+    </footer>
+  </div>
+</section>
+
+<section id="details" aria-labelledby="dt-title">
+  <svg class="dt-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="dt-i-play" viewBox="0 0 16 16"><path d="M4 2.4v11.2L13.2 8z" fill="currentColor"/></symbol>
+    <symbol id="dt-i-full" viewBox="0 0 16 16"><path d="M9.6 2.2h4.2v4.2M13.6 2.4 9.2 6.8M6.4 13.8H2.2V9.6M2.4 13.6l4.4-4.4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="dt-i-zoom" viewBox="0 0 16 16"><path d="M7 2.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6M10.6 10.6l3.4 3.4M7 4.9v4.2M4.9 7h4.2" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="dt-i-out" viewBox="0 0 12 12"><path d="M2 10 9.6 2.4M3.6 2h6.4v6.4" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+    <symbol id="dt-i-step" viewBox="0 0 20 16"><path d="M1.5 8h16M11.8 2.3 17.5 8l-5.7 5.7" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  </svg>
+
+  <div class="dt-wrap">
+    <div class="dt-head">
+      <h2 class="dt-title" id="dt-title">Look closer</h2>
+      <p class="dt-intro">Explore nine scenes through the photographs, footage and scientific papers behind them. Select a detail to magnify it.</p>
+    </div>
+
+    <div class="dt-band" role="tablist" aria-label="Choose a detail">
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-nose" aria-controls="dt-nose" aria-selected="true"><span class="dt-win" style="--at:58%"><img src="assets/thumb/a-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Nose</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-roof" aria-controls="dt-roof" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:36%"><img src="assets/thumb/l-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Roof</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-reheat" aria-controls="dt-reheat" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:86%"><img src="assets/thumb/b-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Reheat</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-cockpit" aria-controls="dt-cockpit" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:47%"><img src="assets/thumb/d-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Cockpit</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-map" aria-controls="dt-map" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:60%"><img src="assets/thumb/k-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Map</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-cabin" aria-controls="dt-cabin" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:88%"><img src="assets/thumb/f-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Cabin</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-corona" aria-controls="dt-corona" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:25%"><img src="assets/thumb/g-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Corona</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-wing" aria-controls="dt-wing" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:32%"><img src="assets/thumb/g-s4.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Wing</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-touchdown" aria-controls="dt-touchdown" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:65%"><img src="assets/thumb/i-s2.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Touchdown</span></button>
+    </div>
+
+    <p class="dt-sr" id="dt-keys">Click or tap the picture to zoom and drag to move. On a keyboard use plus, minus, the arrow keys and Escape.</p>
+
+    <div class="dt-looks">
+
+      <!-- Nose -->
+      <div class="dt-look" id="dt-nose" role="tabpanel" aria-labelledby="dt-tab-nose">
+        <h3 class="dt-name">Nose</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="a-s1" data-t="0" data-title="The streamer">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/a-s1.webp" alt="Concorde 001 in profile before dawn at Gando, its nose lowered and red ribbons hanging beneath it." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>The streamer</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".371 .763" data-cam=".405 .745 3.3">
+              <h4>Streamers</h4>
+              <p>Red ribbons mark the covers on the pitot probes, which measure airspeed. They come off before flight.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/laspalmas/Concorde.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Gando photographs, June 1973</span></a>
+                  <p>Look for the same ribbons, with red covers over the engine inlets.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".503 .415" data-cam=".5 .42 3.8" hidden>
+              <h4>Windscreen</h4>
+              <p>The visor is stowed for takeoff, so the pilots look through clear glass. In flight it rises and leaves them two small panes.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.belles-photos.net/concorde/f-wtss/" target="_blank" rel="noopener"><b>Belles Photos</b> <span>F-WTSS, seen from above</span></a>
+                  <p>Look for the raised white visor and its two small panes.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".704 .32" data-cam=".705 .33 3" hidden>
+              <h4>Name</h4>
+              <p>The lettering sits just behind the cockpit. The museum repainted 001 in 1994 and 1995, so the film follows photographs from 1973.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://en.wikipedia.org/wiki/1973_Concorde_eclipse_flight" target="_blank" rel="noopener"><b>Wikipedia</b> <span>1973 Concorde eclipse flight</span></a>
+                  <p>Look for the museum photograph. A round eclipse emblem sits under the name today, and the 1973 pictures show none.</p></li>
+                <li><a href="https://www.museeairespace.fr/aller-plus-haut/collections/bac-sud-aviation-concorde-prototype-001-f-wtss/" target="_blank" rel="noopener"><b>Musée de l’Air et de l’Espace</b> <span>Concorde 001, F-WTSS</span></a>
+                  <p>Look for the repaint in the restoration notes.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roof -->
+      <div class="dt-look" id="dt-roof" role="tabpanel" aria-labelledby="dt-tab-roof" hidden>
+        <h3 class="dt-name">Roof</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="l-s1" data-t="6.958333333333333" data-title="Through the roof">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/l-s1.webp" alt="A creased drawing of four instruments below four roof windows, with a steel rule and a pencil." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>Through the roof</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".408 .679" data-cam=".43 .665 4.2">
+              <h4>Clover</h4>
+              <p>The Sun stood too high for the side windows, so four instruments looked out through the roof. One opening is a clover of four 10 cm discs.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener"><b>Paris Observatory</b> <span>Soleils éclipsés, figure 4.2</span></a>
+                  <p>Look for the clover second from the nose. The camera faces forward from the tail.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".781 .679" data-cam=".735 .665 4.2" hidden>
+              <h4>12 cm</h4>
+              <p>The last opening is marked 12 cm. It served the Los Alamos telescope, with a steering mirror just below the glass.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.osti.gov/servlets/purl/4400559" target="_blank" rel="noopener"><b>Los Alamos, via OSTI</b> <span>Report LA-UR-73-1304, August 1973</span></a>
+                  <p>Look for the 12 cm silica window and the folded light path beneath it.</p></li>
+                <li><a href="https://www.concordereference.fr/mesmerize/geopolitique/historique-3-mars-1969-au-26-septembre-1973/" target="_blank" rel="noopener"><b>APCOS</b> <span>Test flight chronology, 30 June 1973</span></a>
+                  <p>Look for a simpler version, with all four windows at 12 cm.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="f-s2" data-t="85.375" data-title="What the polishing bought" data-alt="Four bright discs in a round window, seen from below among brass and steel instruments." data-at=".622 .329" data-cam=".622 .34 2.4" hidden>
+              <h4>From below</h4>
+              <p>The clover again, seen from inside during totality. Its discs are pressed zinc sulfide, which lets infrared through.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener"><b>Paris Observatory</b> <span>Soleils éclipsés, figure 4.3</span></a>
+                  <p>Look for eight bright fasteners and a small hole between the four discs.</p></li>
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/concorde/ChaseTheSun.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Chase the Sun</span></a>
+                  <p>Look for the men lying on the roof to wipe the windows before the flight.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-ref="assets/refs/plan.webp" data-kind="Film artwork" data-title="The drawing, flat" data-alt="The roof window drawing laid flat, with four instruments, four openings and a small Concorde in profile." hidden>
+              <h4>Flat sheet</h4>
+              <p>The film’s own drawing before it was folded and lit. The small aircraft has its nose 5° down, as on takeoff.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/EclipseDocs/1-Meeting-060373/Page03.jpeg" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Planning paper, March 1973, page 3</span></a>
+                  <p>Look for the cabin floor in flight, tilted 1° to 2° nose up.</p></li>
+                <li><a href="https://www.heritageconcorde.com/nose-and-visor-general" target="_blank" rel="noopener"><b>Heritage Concorde</b> <span>Nose and visor</span></a>
+                  <p>Look for 5° on takeoff and a level nose in cruise.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reheat -->
+      <div class="dt-look" id="dt-reheat" role="tabpanel" aria-labelledby="dt-tab-reheat" hidden>
+        <h3 class="dt-name">Reheat</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="b-s1" data-t="18.458333333333332" data-title="The borrowed light">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/b-s1.webp" alt="Looking into an Olympus engine outlet, where a ring of flame burns behind the turbine." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>The borrowed light</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".575 .44" data-cam=".735 .5 2.1">
+              <h4>Flame ring</h4>
+              <p>Reheat burns extra fuel behind the turbine. The early Olympus held that flame on a single ring.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://aams.museum/wp-content/uploads/revues/AAMS-Revue-Prendre-lair-n-1-Hors-Serie-n-1-Janvier-2020.pdf" target="_blank" rel="noopener"><b>Friends of the Safran Museum</b> <span>Prendre l’air, special issue, 2020</span></a>
+                  <p>Look for the single flameholder ring of the 593-3B and the 9% it added to thrust.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".3375 .17" data-cam=".36 .25 3" hidden>
+              <h4>Petals</h4>
+              <p>Twenty linked petals form each round outlet on 001. Later Concordes changed to pairs of hinged buckets.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.heritageconcorde.com/variable-exhaust-nozzles" target="_blank" rel="noopener"><b>Heritage Concorde</b> <span>Variable exhaust nozzles</span></a>
+                  <p>Look for the prototype’s round outlet beside the later design.</p></li>
+                <li><a href="https://www.belles-photos.net/concorde/f-wtss/" target="_blank" rel="noopener"><b>Belles Photos</b> <span>F-WTSS, seen from the tail</span></a>
+                  <p>Look for the dark grilles just ahead of the four round outlets.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".05 .556" data-cam=".16 .53 2.6" hidden>
+              <h4>Next engine</h4>
+              <p>All four engines were in full reheat at 10:08 UT. From outside, in daylight, only dark smoke showed.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=42" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT42S">0:42</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the takeoff seen head-on through grey haze.</p></li>
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/laspalmas/Concorde.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Gando photographs, 30 June 1973</span></a>
+                  <p>Look for the dark trail behind the engines at liftoff.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cockpit -->
+      <div class="dt-look" id="dt-cockpit" role="tabpanel" aria-labelledby="dt-tab-cockpit" hidden>
+        <h3 class="dt-name">Cockpit</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="d-s1" data-t="46.166666666666664" data-title="Between shoulders">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/d-s1.webp" alt="The flight deck seen between two crew members in red suits, with an amber radar scope and a pale round map screen." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>Between shoulders</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".433 .474" data-cam=".49 .5 3.6">
+              <h4>Two screens</h4>
+              <p>The small amber scope is the weather radar. The pale disc beside it is a moving map, with land drawn from NASA elevation data for the film.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=245" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT4M5S">4:05</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the round amber scope and its range arcs.</p></li>
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/toulouse/Concorde.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Toulouse photographs, 1973</span></a>
+                  <p>Look for both round screens in the centre of the real panel.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".485 .77" data-cam=".485 .78 2.9" hidden>
+              <h4>Levers</h4>
+              <p>The crew left 20 seconds early on purpose. The climb cost eight, and the airbrakes lost the other twelve with engine power held constant.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.aix-planetarium.fr/ficimages/Peiresc17.pdf#page=24" target="_blank" rel="noopener"><b>Planétarium Peiresc, Aix</b> <span>Journal 17, account by pilot André Turcat</span></a>
+                  <p>Look for the timing of the climb on pages 24 and 25.</p></li>
+                <li><a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener"><b>Paris Observatory</b> <span>Soleils éclipsés, figure 5.2</span></a>
+                  <p>Look for the crew in red suits and headsets, with the amber scope lit.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="d-s3" data-t="51.916666666666664" data-title="A fraction of a division" data-alt="A Machmeter reading 2.05, with a hand and a red sleeve reflected in its glass." data-at=".363 .151" data-cam=".45 .42 1.4" hidden>
+              <h4>Mach 2.05</h4>
+              <p>The counter reads 2.05, the speed in the science team’s 1973 paper. The pilot’s own account gives 2.04 at the rendezvous.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.museeairespace.fr/wp-content/uploads/sites/2/2015/06/machmetre-concorde-f-wtss.jpg" target="_blank" rel="noopener"><b>Musée de l’Air et de l’Espace</b> <span>Machmeter of F-WTSS in flight</span></a>
+                  <p>Look for the needle near seven o’clock and the digits at the left.</p></li>
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=86" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT1M26S">1:26</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the same black dial in its grey bezel.</p></li>
+                <li><a href="https://www.nature.com/articles/246072a0" target="_blank" rel="noopener"><b>Nature</b> <span>Eclipse Flight of Concorde 001, 1973</span></a>
+                  <p>Look for Mach 2.05 and 74 minutes in the abstract.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="dt-look" id="dt-map" role="tabpanel" aria-labelledby="dt-tab-map" hidden>
+        <h3 class="dt-name">Map</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="k-s1" data-t="73.83333333333333" data-title="The band, the track, the two speeds">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/k-s1.webp" alt="A map of the Sahara in a pool of lamplight, with dividers, a stopwatch and two speeds written along the route." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>The band, the track, the two speeds</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".604 .43" data-cam=".6 .435 3.5">
+              <h4>Two speeds</h4>
+              <p>In this reconstruction the shadow travelled at 2,165–2,550 km/h and Concorde at 2,041 km/h. It passed so slowly that totality aboard lasted 74 minutes.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/en/site_pages/solar_eclipses/TSE_19730630_Concorde001.html" target="_blank" rel="noopener"><b>Xavier Jubier</b> <span>Concorde 001 and the 1973 eclipse</span></a>
+                  <p>Look for the speed curve. The shadow is slowest near 11:35 UT.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".41 .52" data-cam=".41 .51 2.8" hidden>
+              <h4>Shadow path</h4>
+              <p>The band is plotted from NASA’s table for this eclipse. It reached 001 over Mauritania at about 10:53:30 UT.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=105" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT1M45S">1:45</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the black disc meeting the arrow at TU 10.53.30.</p></li>
+                <li><a href="https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html" target="_blank" rel="noopener"><b>NASA Goddard</b> <span>Path table, 30 June 1973</span></a>
+                  <p>Look for the rows around 11:36 UT, where totality on the ground peaks near 7 min 4 s.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".55 .72" data-cam=".55 .72 2.5" hidden>
+              <h4>Stopwatch</h4>
+              <p>The meeting with the shadow allowed 15 seconds of error. The crew made it within about one.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.aix-planetarium.fr/ficimages/Peiresc17.pdf#page=24" target="_blank" rel="noopener"><b>Planétarium Peiresc, Aix</b> <span>Journal 17, account by pilot André Turcat</span></a>
+                  <p>Look for the last three minutes, when the crew was four seconds late.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-ref="assets/refs/africa.webp" data-kind="Archive" data-title="Africa, CIA, 1972" data-alt="Part of the printed 1972 CIA map of Africa, centred on the Sahara." hidden>
+              <h4>Printed map</h4>
+              <p>This is the 1972 sheet that lies on the film’s table. Find Algeria, Libya and Chad on both.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://lccn.loc.gov/gm72000353" target="_blank" rel="noopener"><b>Library of Congress</b> <span>Africa, 2-72, 500192, Geography and Map Division</span></a>
+                  <p>Look for Fort-Lamy near Lake Chad, the city now called N’Djamena.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cabin -->
+      <div class="dt-look" id="dt-cabin" role="tabpanel" aria-labelledby="dt-tab-cabin" hidden>
+        <h3 class="dt-name">Cabin</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="f-s1" data-t="80.75" data-title="A slit in every window">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/f-s1.webp" alt="A researcher seen from behind in the dark cabin, beside a glass fronted instrument, an amber meter and a digital clock." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>A slit in every window</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".275 .77" data-cam=".27 .68 2.3">
+              <h4>Striped shirt</h4>
+              <p>This is the London team’s rack. One hand turned a handle while the other tilted the mirror to hold the Sun.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/concorde/ChaseTheSun.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Chase the Sun</span></a>
+                  <p>Look for the man in a striped shirt, photographed from behind at the same rack.</p></li>
+                <li><a href="https://www.vice.com/en/article/the-concorde-and-the-longest-solar-eclipse/" target="_blank" rel="noopener"><b>VICE</b> <span>Interview with John Beckman</span></a>
+                  <p>Look for the audio recorder he taped to his chest.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".804 .546" data-cam=".8 .5 2.7" hidden>
+              <h4>Clock</h4>
+              <p>The clock has just passed 10:53:30 UT, when the shadow reached the aircraft. Totality ran until about 12:07:30.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=249" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT4M9S">4:09</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the real cabin clock in the dark, reading 11 30 03.</p></li>
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=212" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT3M32S">3:32</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the row of side windows, thin slits of light in a dark cabin.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="f-s4" data-t="94.91666666666667" data-title="Seven and a half inches" data-alt="Two open tape reels, two amber meters and a row of grey keys with one red key." data-at=".645 .39" data-cam=".62 .57 1.8" hidden>
+              <h4>Tape</h4>
+              <p>The tape ran at 19.05 cm a second, marked 7½ inches on the deck. All 74 minutes would have used about 846 m.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/EclipseDocs/6-RossConcordeHandbook/Page2.jpeg" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>London team’s handbook, page 2</span></a>
+                  <p>Look for the 7½ inch setting. The instructions run on to <a class="dt-in" href="https://jcgl.orpheusweb.co.uk/history/EclipseDocs/6-RossConcordeHandbook/Page3front.jpeg" target="_blank" rel="noopener">page 3</a>.</p></li>
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/EclipseAnalysis/EclipseData.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Data from the recovered tape</span></a>
+                  <p>Look for the recorder lying flat near the cabin floor.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Corona -->
+      <div class="dt-look" id="dt-corona" role="tabpanel" aria-labelledby="dt-tab-corona" hidden>
+        <h3 class="dt-name">Corona</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="g-s1" data-t="108.45833333333333" data-title="The curve of the wing">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/g-s1.webp" alt="The eclipsed Sun above Concorde, seen from below with the full delta wing in view." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>The curve of the wing</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".297 .262" data-cam=".336 .194 2.9">
+              <h4>Streamers</h4>
+              <p>With the Sun covered, its outer atmosphere shows as streamers. Their uneven shape follows photographs from the same day.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener"><b>Paris Observatory</b> <span>Soleils éclipsés, figure 0.1</span></a>
+                  <p>Look for one broad fan at the left and two tapering streamers at the right.</p></li>
+                <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3485804/" target="_blank" rel="noopener"><b>PubMed Central</b> <span>R. Woo, figure 2, same eclipse</span></a>
+                  <p>Look for the rounder corona in the plain view, above the filtered one.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".369 .802" data-cam=".365 .81 4" hidden>
+              <h4>Left wing</h4>
+              <p>The registration is painted under the left wing too. The small light at the tip is on, as the pilot later confirmed.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.museeairespace.fr/wp-content/uploads/sites/2/2015/06/concorde-f-wtss-decollage-dessous_04.jpg" target="_blank" rel="noopener"><b>Musée de l’Air et de l’Espace</b> <span>F-WTSS photographed from below</span></a>
+                  <p>Look for F beside the engines and SS near the tip.</p></li>
+                <li><a href="https://www.eclipse-chasers.com/article/history/pics/Making-Painting.pdf" target="_blank" rel="noopener"><b>Eclipse Chasers</b> <span>Morris and Connolly on their painting</span></a>
+                  <p>Look for the pilot’s answer about the navigation lights.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".2225 .597" data-cam=".265 .58 3.8" hidden>
+              <h4>Plumes</h4>
+              <p>The film shows reheat burning in totality. The pilot wrote of full power, and no source settles whether reheat was lit.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.concordereference.fr/vol-122-stupeur-et-tremblements/" target="_blank" rel="noopener"><b>APCOS</b> <span>Flight 122 of Concorde 001</span></a>
+                  <p>Look for reheat on engines 1 and 3 at Mach 2, on an earlier flight.</p></li>
+                <li><a href="https://www.aix-planetarium.fr/ficimages/Peiresc17.pdf#page=24" target="_blank" rel="noopener"><b>Planétarium Peiresc, Aix</b> <span>Journal 17, account by pilot André Turcat</span></a>
+                  <p>Look for full power during the eclipse on page 26.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wing -->
+      <div class="dt-look" id="dt-wing" role="tabpanel" aria-labelledby="dt-tab-wing" hidden>
+        <h3 class="dt-name">Wing</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="g-s4" data-t="125.79166666666667" data-title="Two kilometres">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/g-s4.webp" alt="The registration F-WTSS along the right wing, above a brown desert with a dark ring of rock." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>Two kilometres</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".327 .589" data-cam=".33 .59 2.7">
+              <h4>F-WTSS</h4>
+              <p>The registration runs out along the right wing, with SS at the tip. The wingspan is 25.56 m.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=187" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT3M7S">3:07</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for black letters on a pale wing, under a thin band of light.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".66 .29" data-cam=".665 .3 2.7" hidden>
+              <h4>Desert</h4>
+              <p>This desert is simulated on a 25 m relief grid. The real route crossed the Aïr Mountains of Niger at about 11:47 UT.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://science.nasa.gov/earth-science/programs/research-analysis/the-tallest-point-in-niger/" target="_blank" rel="noopener"><b>NASA</b> <span>The tallest point in Niger</span></a>
+                  <p>Look for dark rings of granite with deep valleys between them.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="g-s3" data-t="122.33333333333333" data-title="Eight screws" data-alt="An oval metal panel held by screws, with blue and copper light across it." data-at=".567 .454" data-cam=".58 .5 1.45" hidden>
+              <h4>Eight screws</h4>
+              <p>An access panel held by eight screws. The metal picks up the bright band that stayed on the horizon through totality.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener"><b>Paris Observatory</b> <span>Soleils éclipsés, figure 5.4</span></a>
+                  <p>Look for the thin glint along the real wing and the strip of colour behind it.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touchdown -->
+      <div class="dt-look" id="dt-touchdown" role="tabpanel" aria-labelledby="dt-tab-touchdown" hidden>
+        <h3 class="dt-name">Touchdown</h3>
+        <figure class="dt-figure">
+          <div class="dt-stage" data-shot="i-s2" data-t="169.625" data-title="Zero clearance">
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/i-s2.webp" alt="Concorde’s main wheels meeting the runway, seen from close to the ground." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+          </div>
+          <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>Zero clearance</i></span></figcaption>
+        </figure>
+        <div class="dt-notes">
+          <div class="dt-text" aria-live="polite">
+            <div class="dt-note" data-at=".607 .8" data-cam=".55 .74 2.3">
+              <h4>Contact</h4>
+              <p>The wheels meet the runway at Fort-Lamy. Accounts put the landing between 12:51 and 12:56 UT.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=324" target="_blank" rel="noopener"><b>1973 flight film <time datetime="PT5M24S">5:24</time></b> <span>Hosted by Xavier Jubier</span></a>
+                  <p>Look for the main wheels seen from under the fuselage, with hard shadows on a pale runway.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-at=".455 .26" data-cam=".47 .31 2.2" hidden>
+              <h4>Bogie</h4>
+              <p>Each main leg carries four wheels on one beam. The beam can rock 18° either way.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://cnum.cnam.fr/pgi/redir.php?ident=INDNAT.84&amp;onglet=c" target="_blank" rel="noopener"><b>Cnum, Arts et Métiers</b> <span>L’Industrie nationale, 1968, pages 2 and 9</span></a>
+                  <p>Look for the drawings of the main bogie and the twin nosewheel.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="j-s1" data-t="177.70833333333334" data-title="The curl" data-alt="Broken pavement in low sun, with Concorde parked beyond it." data-at=".6 .5" data-cam=".52 .62 1.8" hidden>
+              <h4>Pavement</h4>
+              <p>The cracked ground follows a photograph of 001 at Fort-Lamy after the flight. The low evening sun is the film’s.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://images.cnrs.fr/photo/19930001_0643" target="_blank" rel="noopener"><b>CNRS Images</b> <span>Photograph 19930001_0643</span></a>
+                  <p>Look for the cracks, the flat line of trees and the pale shirts.</p></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="dt-foot">The pictures are frames from the film, a reconstruction of the flight. Archive links open the original collections in a new tab. Times for the 1973 film follow the 5 min 44 s copy hosted by Xavier Jubier.</p>
+  </div>
+</section>
+
+<details id="windows" class="cf-chart wrap">
+ <summary><span><img src="assets/thumb/l-s1.webp" loading="lazy" width="110" height="62" alt="">Unfold the cabin drawing</span><small>Four views through the roof</small></summary>
+ <div class="port-spread">
+  <div>
+    <div class="port-sheet">
+     <img src="assets/refs/plan.webp" loading="lazy" width="3100" height="2046" alt="Foldout drawing from the film, with a side view of Concorde above a cabin section and matching roof plan">
+     <div role="group" aria-label="Roof windows, from nose to tail">
+      <button type="button" style="--x:22.34%" aria-label="Queen Mary College" aria-pressed="false">1</button>
+      <button type="button" style="--x:38.93%" aria-label="Paris Observatory and Kitt Peak" aria-pressed="true">2</button>
+      <button type="button" style="--x:53.87%" aria-label="Institut d’astrophysique de Paris" aria-pressed="false">3</button>
+      <button type="button" style="--x:77.66%" aria-label="Los Alamos" aria-pressed="false">4</button>
+     </div>
+    </div>
+    <div class="port-foot"><button type="button" id="show-plan">Enlarge drawing ↗</button><button type="button" data-time="6.9584">▶  00:07 · In the film</button></div>
+  </div>
+  <div class="port-legend">
+    <p>From the side windows the scientists could see the horizon. For the Sun, almost overhead, they needed a new view. Choose an opening on the film’s foldout to follow the light into the cabin.</p>
+    <div class="port-reading" aria-live="polite">
+     <p></p><h3></h3><p></p><a target="_blank" rel="noopener noreferrer"></a>
+    </div>
+    <p>The film places the windows by matching <a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener noreferrer">photographs of the roof</a>. Positions are approximate.</p>
+  </div>
+ </div>
+</details>
+
+<section id="eclipse" class="bb" aria-labelledby="bb-title">
+  <div class="bb-scene">
+    <canvas class="bb-canvas" role="img" aria-label="A total eclipse above a magnified strip of the Moon’s rough edge. Sunlight passes through the valleys and shows as bright dots on the rim."></canvas>
+
+    <div class="wrap bb-wrap bb-top">
+      <header class="bb-head">
+        <p class="bb-when"><i class="bb-stripe" aria-hidden="true"></i><time datetime="1973-06-30T12:07:30Z">12:07:30 UT</time></p>
+        <h2 class="bb-title" id="bb-title">One valley on the Moon</h2>
+        <p class="bb-lede">The Moon’s edge is rough. When the Sun comes back, its light gets through the lowest valley first. Each open valley makes one bright dot. Together they are called Baily’s beads.</p>
+      </header>
+      <div class="bb-moon" aria-hidden="true"></div>
+    </div>
+
+    <div class="bb-strip">
+      <p class="wrap bb-wrap bb-key"><span>The Moon’s edge, magnified</span><span class="bb-key-sun">The Sun’s edge</span></p>
+    </div>
+  </div>
+
+  <div class="wrap bb-wrap">
+    <div class="bb-controls" role="group" aria-label="Watch the light return">
+      <button class="bb-play" type="button" aria-label="Play">
+        <svg class="bb-i-play" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M6.4 3.9v12.2L16.2 10z" fill="currentColor"/></svg>
+        <svg class="bb-i-pause" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5.7 4h3v12h-3zM11.3 4h3v12h-3z" fill="currentColor"/></svg>
+      </button>
+
+      <div class="bb-scrub">
+        <input class="bb-input" type="range" min="-2" max="13.9" step="0.1" value="5.8" aria-label="Seconds from first light" aria-valuetext="5.8 seconds after first light, 3 beads">
+        <div class="bb-ticks" aria-hidden="true"></div>
+        <span class="bb-zero" aria-hidden="true">First light</span>
+      </div>
+
+      <span class="bb-clock" aria-hidden="true">+5.8 s</span>
+
+      <fieldset class="bb-edge">
+        <legend class="bb-sr">Shape of the Moon’s edge</legend>
+        <label>
+          <input type="radio" name="bb-edge" value="rough" checked>
+          <span><svg viewBox="0 0 22 14" width="22" height="14" aria-hidden="true"><path d="M1 11.5 4.6 5l2.2 2.6L9 3.4l2.4 7 2.2.1L16.4 2l2 4.4L21 11.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>Mountains</span>
+        </label>
+        <label>
+          <input type="radio" name="bb-edge" value="smooth">
+          <span><svg viewBox="0 0 22 14" width="22" height="14" aria-hidden="true"><path d="M1 11C6 5.2 16 5.2 21 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Smooth</span>
+        </label>
+      </fieldset>
+    </div>
+
+    <div class="bb-foot">
+      <div class="bb-read">
+        <p class="bb-status" aria-live="polite">Three valleys are open. Three dots show on the rim.</p>
+        <p class="bb-note">The timing follows the film. The lunar profile is illustrative, with height and spacing exaggerated for clarity.</p>
+      </div>
+
+      <div class="bb-film">
+        <a class="bb-still" href="assets/plates/h-s4.webp" data-caption="Concorde 001 as the Sun returns" aria-label="Open the film still of Concorde 001 as the Sun returns">
+          <img src="assets/thumb/h-s4.webp" width="320" height="180" loading="lazy" decoding="async" alt="">
+        </a>
+        <div class="bb-film-text">
+          <p>In the film, Concorde flies past as the light returns.</p>
+          <button class="bb-go" type="button" data-film="151.17" aria-label="Play the film from 2 minutes 31 seconds">
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 2.6v14.8L17 10z" fill="currentColor"/></svg>
+            <span>Play this shot</span><span class="bb-go-time">02:31</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><style>#eclipse .bb-controls,#eclipse .bb-key,#eclipse .bb-status{display:none}#eclipse .bb-scene{background:url(assets/stills/h-s4.webp) 70% 30%/cover}</style></noscript>
+<div class="wrap bb-proof">
+  <div class="bb-context">
+   <h3>One frame apart</h3>
+   <p>Compare the first two frames. A pinprick appears in just 1/24 of a second. The film models how a 100 mm lens spreads that point of light across seven wavelengths.</p>
+   <button type="button" data-time="144.5">▶ &nbsp;Watch the first bead · 02:24</button>
+  </div>
+  <button type="button" data-bead="3490"><img src="assets/refs/3490.webp" alt="Pink rim just before the first bead" loading="lazy" width="1200" height="675"><span>−1 frame</span></button>
+  <button type="button" data-bead="3491"><img src="assets/refs/3491.webp" alt="The first white bead between the mountains" loading="lazy" width="1200" height="675"><span>First light</span></button>
+  <button type="button" data-bead="3555"><img src="assets/refs/3555.webp" alt="A line of bright beads along the limb" loading="lazy" width="1200" height="675"><span>+2.67 s</span></button>
+</div>
+
+</section>
+
+<section id="frames" aria-labelledby="frames-title">
+  <div class="wrap fr-head">
+    <h2 id="frames-title">Before the light</h2>
+    <p>Drag across each shot to reveal the 3D mesh beneath the 4K frame. Both views use the same camera.</p>
+  </div>
+
+  <figure class="fr-figure">
+    <div class="fr-stage" role="group" aria-label="Finished frame and wireframe of the same view">
+      <div class="fr-pair" data-id="eclipse">
+        <img class="fr-final" src="assets/wire/eclipse-final.webp" width="3840" height="2160" alt="Concorde 001 from below in a deep blue sky, with the black disc of the Moon and the white corona beyond the wing." loading="lazy" decoding="async" draggable="false">
+        <img class="fr-wire" src="assets/wire/eclipse-wire.webp" width="3840" height="2160" alt="The same view as a 3D wireframe." loading="lazy" decoding="async" draggable="false">
+      </div>
+      <input class="fr-range" type="range" min="0" max="100" step="1" value="48" autocomplete="off" aria-label="Wipe from wireframe to finished frame" aria-valuetext="48% finished, 52% wireframe">
+      <span class="fr-line" aria-hidden="true"></span>
+      <span class="fr-grip" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 6-4 4 4 4M12.5 6l4 4-4 4"/></svg>
+      </span>
+    </div>
+
+    <div class="wrap fr-ends" role="group" aria-label="Show one side">
+      <button type="button" data-to="100" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M10 1.6c.5 5.2 2.2 9.3 7.4 14.1l-4.9.7-2.5 2-2.5-2-4.9-.7C7.8 10.9 9.5 6.8 10 1.6Z"/></svg>
+        Finished frame
+      </button>
+      <button type="button" data-to="0" aria-pressed="false">
+        Wireframe
+        <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width=".9" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.6c.5 5.2 2.2 9.3 7.4 14.1l-4.9.7-2.5 2-2.5-2-4.9-.7C7.8 10.9 9.5 6.8 10 1.6ZM10 1.6v16.8M8.1 8.8h3.8M5.9 12.2h8.2M10 8.8l-4 7.4M10 8.8l4 7.4"/></svg>
+      </button>
+    </div>
+
+    <figcaption class="wrap fr-note">
+      <div class="fr-notes" aria-live="polite">
+        <div class="fr-words is-on" data-note="eclipse">
+          <h3>The curve of the wing</h3>
+          <p>The front of the wing is one unbroken curve. The corona turns it into a thin line of light.</p>
+        </div>
+        <div class="fr-words" data-note="cockpit">
+          <h3>Between shoulders</h3>
+          <p>A red sleeve leads down to the throttles. Just above the hand, one round scope glows orange.</p>
+        </div>
+        <div class="fr-words" data-note="recorder">
+          <h3>Seven and a half inches</h3>
+          <p>That much tape passes every second, carrying the observations. In wireframe the reels are circles inside circles.</p>
+        </div>
+        <div class="fr-words" data-note="gear">
+          <h3>Zero clearance</h3>
+          <p>The tyres are sharp and the runway is already a blur. The shadow on the right arrives with the light.</p>
+        </div>
+      </div>
+
+      <div class="fr-acts">
+        <a class="fr-open" href="assets/wire/eclipse-final.webp" target="_blank" rel="noopener">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg>
+          Open in 4K<span class="fr-vh">, finished frame</span>
+        </a>
+        <button class="fr-play" type="button">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 3.2v13.6L16.4 10z"/></svg>
+          Play from <span class="fr-clock">01:52</span>
+        </button>
+      </div>
+    </figcaption>
+  </figure>
+
+  <div class="wrap fr-picks" role="radiogroup" aria-label="Choose a frame">
+    <label class="fr-pick">
+      <input type="radio" name="fr-frame" value="eclipse" data-at="112.5" data-rest="48" autocomplete="off" checked>
+      <span class="fr-bar" aria-hidden="true"></span>
+      <img src="assets/thumb/g-s1.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
+      <span class="fr-tag"><span class="fr-name">Eclipse</span> <span class="fr-time">01:52</span></span>
+    </label>
+    <label class="fr-pick">
+      <input type="radio" name="fr-frame" value="cockpit" data-at="47.5833" data-rest="50" data-alt="The cockpit from behind two pilots in dark red jackets, a hand on the throttles and an orange scope on the panel." autocomplete="off">
+      <span class="fr-bar" aria-hidden="true"></span>
+      <img src="assets/thumb/d-s1.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
+      <span class="fr-tag"><span class="fr-name">Cockpit</span> <span class="fr-time">00:47</span></span>
+    </label>
+    <label class="fr-pick">
+      <input type="radio" name="fr-frame" value="recorder" data-at="97.7917" data-rest="50" data-alt="Reels of magnetic tape on the recorder." autocomplete="off">
+      <span class="fr-bar" aria-hidden="true"></span>
+      <img src="assets/thumb/f-s4.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
+      <span class="fr-tag"><span class="fr-name">Recorder</span> <span class="fr-time">01:37</span></span>
+    </label>
+    <label class="fr-pick">
+      <input type="radio" name="fr-frame" value="gear" data-at="171.3333" data-rest="39" data-alt="Landing gear over a blurred runway, with the shadow of the aircraft at lower right." autocomplete="off">
+      <span class="fr-bar" aria-hidden="true"></span>
+      <img src="assets/thumb/i-s2.webp" width="320" height="180" alt="" loading="lazy" decoding="async">
+      <span class="fr-tag"><span class="fr-name">Landing gear</span> <span class="fr-time">02:51</span></span>
+    </label>
+  </div>
+
+  <p class="wrap fr-status" role="status"></p>
+</section>
+
+<section id="sources" class="wrap cf-records" aria-labelledby="record-title">
+ <div class="cr-top">
+  <div><p class="kicker">Flight records</p><h2 id="record-title">The view from 1973</h2></div>
+  <p class="cr-dek">A round amber scope, a band of light along the wing, a clock ticking in a dark cabin. Look for the same details in the surviving film of the flight.</p>
+ </div>
+ <div class="cr-reel">
+  <div class="cr-row cr-head"><span>Look for</span><span>In this film</span><span>1973 footage</span></div>
+  <div class="cr-row"><div><img loading="lazy" alt="" src="assets/thumb/d-s1.webp" width="128" height="72"><span>The pilot’s instruments</span></div><button type="button" data-time="46.17" aria-label="Play the flight deck in this film at 46 seconds">00:46</button><a target="_blank" rel="noopener noreferrer" href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=54" aria-label="The cockpit in the 1973 footage at 54 seconds">00:54</a></div>
+  <div class="cr-row"><div><img loading="lazy" alt="" src="assets/thumb/e-s2.webp" width="128" height="72"><span>Daylight beyond the wing</span></div><button type="button" data-time="58.88" aria-label="Play the wing in this film at 59 seconds">00:59</button><a target="_blank" rel="noopener noreferrer" href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=174" aria-label="The wing in the 1973 footage at 2 minutes 54 seconds">02:54</a></div>
+  <div class="cr-row"><div><img loading="lazy" alt="" src="assets/thumb/f-s6.webp" width="128" height="72"><span>The red digital clock</span></div><button type="button" data-time="105.75" aria-label="Play the clock in this film at 1 minute 46 seconds">01:46</button><a target="_blank" rel="noopener noreferrer" href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=246" aria-label="The clock in the 1973 footage at 4 minutes 6 seconds">04:06</a></div>
+  <div class="cr-row"><div><img loading="lazy" alt="" src="assets/thumb/h-s3.webp" width="128" height="72"><span>The first returning light</span></div><button type="button" data-time="145.4" aria-label="Play returning light in this film at 2 minutes 25 seconds">02:25</button><a target="_blank" rel="noopener noreferrer" href="https://xjubier.pages-perso.free.fr/site_movies/TSE_1973_Concorde_001.mp4#t=288" aria-label="Returning light in the 1973 footage at 4 minutes 48 seconds">04:48</a></div>
+ </div>
+ <p class="cr-credit">The archive times refer to the 5:44 excerpt <cite>1973 Mauritanie · Vol du Concorde</cite> hosted by <a href="https://xjubier.pages-perso.free.fr/en/site_pages/solar_eclipses/TSE_19730630_Concorde001.html" target="_blank" rel="noopener noreferrer">Xavier Jubier</a>. The cameras and the timing of the two films differ.</p>
+ <details class="cr-more"><summary>Sources &amp; acknowledgments</summary>
+  <div>
+   <article><h3>Aircraft and crew</h3><p>The <a href="https://www.museeairespace.fr/aller-plus-haut/collections/bac-sud-aviation-concorde-prototype-001-f-wtss/">Musée de l’Air et de l’Espace</a> preserves F-WTSS, the first French prototype. Jim Lesurf’s photographs show <a href="https://jcgl.orpheusweb.co.uk/history/laspalmas/Concorde.html">Gando before departure</a> and <a href="https://jcgl.orpheusweb.co.uk/history/toulouse/Concorde.html">the flight deck</a>. The <a href="https://images.cnrs.fr/photo/19930001_0643">CNRS photograph</a> shows 001 at Fort-Lamy after landing.</p></article>
+   <article><h3>Instruments and observations</h3><p>Compare the <a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/">Paris Observatory plates</a> with the scientists’ <a href="https://www.nature.com/articles/246072a0">1973 paper in Nature</a> and the <a href="https://www.osti.gov/servlets/purl/4400559#page=3">Los Alamos observers’ report</a>. Lesurf describes <a href="https://jcgl.orpheusweb.co.uk/history/EclipseAnalysis/EclipseData.html">reading the original tapes</a>.</p></article>
+   <article><h3>The map and the shadow</h3><p><cite>Africa</cite>, February 1972, sheet 500192, U.S. Central Intelligence Agency. <a href="https://lccn.loc.gov/gm72000353">Library of Congress, Geography and Map Division</a>. Eclipse predictions by <a href="https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html">Fred Espenak, NASA’s GSFC</a>. The aircraft’s path is reconstructed. <a href="https://www.nasa.gov/image-article/baileys-beads-evident-during-2017-solar-eclipse/">NASA’s 2017 photograph</a> shows how the lunar valleys split the light.</p></article>
+   <article><h3>Film and sound</h3><p>Concorde Chases the Sun is a cinematic reconstruction. This edition pairs the 4K picture with the aircraft and cabin sound effects. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p></article>
+  </div>
+ </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Concorde Chases the Sun</p>
+    <a href="https://nvlabs.github.io/nanolize/">nanolize</a>
+    <a href="#film">Back to top</a>
+  </div>
+</footer>
+
+<dialog class="theater" id="theater" aria-label="Concorde Chases the Sun, film">
+  <div class="bar"><p>Concorde Chases the Sun</p><button class="round" type="button" data-close aria-label="Close film"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <video id="video" controls playsinline preload="none" poster="assets/hero.webp"></video>
+</dialog>
+
+<dialog class="viewer" id="viewer" aria-label="Film still">
+  <div class="bar"><p id="caption"></p><button class="round" id="zoom" type="button" aria-label="Zoom in" aria-pressed="false"><svg aria-hidden="true"><use href="#i-zoom"/></svg></button><button class="round" type="button" data-close aria-label="Close still"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="pane" id="pane"><img id="still" alt="" draggable="false"></div>
+</dialog>
+</body>
+</html>

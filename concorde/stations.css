@@ -1,0 +1,18 @@
+.port-spread{display:grid;grid-template-columns:1.7fr 1fr;align-items:center;gap:clamp(24px,4vw,56px);padding:4px 0 26px}
+.port-sheet{position:relative;aspect-ratio:3100/2046;background:#efefed}
+.port-sheet img{display:block;width:100%;height:100%;filter:sepia(.12) contrast(.97)}
+.port-sheet button{position:absolute;top:59.4%;left:var(--x);transform:translate(-50%,-50%);width:clamp(25px,3.1vw,40px);aspect-ratio:1;display:grid;place-items:center;cursor:pointer;background:#102445ed;border-radius:50%;color:white;font:500 1rem var(--mono);padding:0;border:1px solid white;box-shadow:0 1px 0 2px #1024458a;transition:background .2s,color .2s}
+.port-sheet button::after{content:'';position:absolute;inset:-8px;border-radius:50%}
+.port-sheet button:is(:hover,[aria-pressed=true]){background:#ffbd6a;color:#17283d;box-shadow:0 0 0 2px #1a2333,0 0 0 6px #ffbc5c85}
+.port-sheet button[aria-pressed=true]::before{content:'';position:absolute;bottom:105%;height:min(11vw,145px);width:1.2px;background:#bb4024bd;pointer-events:none}
+.port-foot{padding:16px 0 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.port-foot button,.port-reading a{font:500 clamp(.8rem,1.15vw,.95rem) var(--sans);border:none;cursor:pointer;color:#ffc37d;background:none;padding:0}
+.port-legend>p,.port-reading p{color:#b8c4d3;font:400 1rem/1.55 var(--sans);margin:0}
+.port-legend>p:last-child{font-size:.9rem}
+.port-reading{border-block:1px solid #ffffff2a;margin:20px 0;padding:18px 0}
+.port-reading p:first-child{color:#ffc37d;font:450 .8rem/1.45 var(--mono)}
+.port-reading h3{font:420 clamp(1.5rem,2.4vw,2.15rem)/1.09 var(--serif);letter-spacing:-.03em;margin:10px 0 12px}
+.port-reading a{display:inline-block;margin-top:14px}
+.port-legend a,.port-foot button:hover{color:inherit;text-decoration:underline;text-underline-offset:.24em}
+@media(max-width:900px){.port-spread{grid-template-columns:1fr}.port-spread .port-sheet button[aria-pressed=true]::before{height:15vw}.port-legend{display:flex;flex-direction:column}.port-reading{order:-1;margin-top:0}.port-legend>p:last-child{margin-top:8px}}
+

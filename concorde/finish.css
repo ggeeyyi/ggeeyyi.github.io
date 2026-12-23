@@ -1,0 +1,51 @@
+html{scroll-padding-top:var(--nav,64px)}
+main section[id],.cf-chart{scroll-margin-top:0}
+#frames{padding-block:clamp(70px,7vw,108px) clamp(74px,8vw,120px)}
+#frames h2{font-size:clamp(44px,5vw,70px)}
+#contact{padding-block:clamp(54px,6.5vw,92px)}
+#contact .contact-grid{row-gap:0}
+#contact .contact-time{margin-top:22px}
+#contact .contact-foot{margin-top:20px}
+@media(max-width:999px){
+ .hero .stage{padding-bottom:22px}
+ .stage .cue{position:absolute;top:calc(clamp(56.25vw,44svh,80vw) - 62px);right:16px;bottom:auto;margin:0;flex-direction:row-reverse;gap:8px;width:auto}
+ .stage .cue .round{border:1px solid #ffffff50;background:rgb(6 9 14 / .72)}
+ .stage .cue .pill{background:rgb(6 9 14 / .84);backdrop-filter:blur(10px)}
+ .hero .premise{min-height:3.2em;max-width:42ch}
+}
+@media(max-width:530px){.hero .premise{min-height:4.5em;line-height:1.5}.hero .art{height:clamp(56.25vw,40svh,76vw)}.stage .cue{top:calc(clamp(56.25vw,40svh,76vw) - 60px)}.hero h1{font-size:13.1vw}.hero .copy{padding-top:9px}}
+@media(max-width:359px){.hero .premise{font-size:15px}.cf-chart-bar{gap:6px}.cf-chart-bar button{padding:7px 9px}}
+
+/* One aircraft, one livery. Load after finish.css. No layout boxes change except the seek thumb. */
+
+/* Reel: 001 draws its red and blue behind it. Amber stays reserved for the current chapter. */
+.fly::before{top:9px;height:3px;background:linear-gradient(var(--red) 0 1px,transparent 1px 2px,var(--blue) 2px)}
+
+/* Flight heading: red above blue, matching the hero and the Details band. */
+.flight-stripe{background:linear-gradient(var(--red) 0 2px,transparent 2px 3px,var(--blue) 3px)}
+
+/* Flight seek bar: the aircraft is the handle. Same outline as OGEE in contribution.js. */
+.flight{--jet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cpath fill='%23f5f4ef' d='M44 10C41 9.6 38.6 9 35 8.95L30.5 8.9C27.5 8.5 24.2 7.5 20 5.8C16.4 4.35 13.4 2.6 9.9 .55C9.2 .15 8.4 0 7.6 0L7.4 8.9C5 9.1 2.4 9.6 0 10C2.4 10.4 5 10.9 7.4 11.1L7.6 20C8.4 20 9.2 19.85 9.9 19.45C13.4 17.4 16.4 15.65 20 14.2C24.2 12.5 27.5 11.5 30.5 11.1L35 11.05C38.6 11 41 10.4 44 10Z'/%3E%3C/svg%3E")}
+
+/* In totality the paint cools and the wingtip lights come on: red to port, green to starboard. */
+.flight.in-shadow{--jet:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cpath fill='%23c3cfe0' d='M44 10C41 9.6 38.6 9 35 8.95L30.5 8.9C27.5 8.5 24.2 7.5 20 5.8C16.4 4.35 13.4 2.6 9.9 .55C9.2 .15 8.4 0 7.6 0L7.4 8.9C5 9.1 2.4 9.6 0 10C2.4 10.4 5 10.9 7.4 11.1L7.6 20C8.4 20 9.2 19.85 9.9 19.45C13.4 17.4 16.4 15.65 20 14.2C24.2 12.5 27.5 11.5 30.5 11.1L35 11.05C38.6 11 41 10.4 44 10Z'/%3E%3Ccircle cx='8.8' cy='1.7' r='1.7' fill='%23ff3f47'/%3E%3Ccircle cx='8.8' cy='18.3' r='1.7' fill='%2335d07f'/%3E%3C/svg%3E")}
+
+/* Kept as two rules: a browser drops a whole rule if it does not know one of the selectors. */
+.flight input::-webkit-slider-thumb{width:44px;height:20px;margin-top:-9px;border-radius:0;background:var(--jet) center/100% 100% no-repeat}
+.flight input::-moz-range-thumb{width:44px;height:20px;border-radius:0;background:var(--jet) center/100% 100% no-repeat}
+#details{padding-block:clamp(70px,7.2vw,108px) clamp(56px,6vw,88px)}
+.flight{padding-block:clamp(58px,6vw,98px) clamp(38px,4vw,60px)}
+#frames .fr-head{margin-bottom:clamp(28px,3vw,40px)}
+#details .dt-title,.flight-head h2,#frames h2,#sources h2{font-size:clamp(41px,5.1vw,70px);line-height:1.03;letter-spacing:-.042em;font-weight:400}
+#eclipse{padding-bottom:clamp(44px,5vw,80px)}
+#eclipse .bb-proof{padding-top:32px;border-top:1px solid #ffffff2b;margin-top:34px;display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:clamp(8px,1.4vw,20px);align-items:center}
+#eclipse .bb-proof h3{font:400 clamp(28px,2.4vw,38px)/1.1 var(--serif);letter-spacing:-.035em}
+#eclipse .bb-proof p{font:400 .95rem/1.52 var(--sans);color:#b6c3d4;margin:10px 0 12px;max-width:62ch}
+#eclipse .bb-proof button{padding:0;margin:0;border:0;text-align:left;background:none;color:var(--amber);font:500 .87rem/1.5 var(--sans)}
+#eclipse .bb-proof [data-bead]{color:var(--paper);font:450 clamp(.73rem,1vw,.88rem)/1.45 var(--mono);display:block;overflow:hidden;cursor:zoom-in}
+#eclipse .bb-proof [data-bead] span{display:block;margin-top:.7em;color:#c0cede}
+#eclipse .bb-proof [data-bead]:hover span{color:var(--amber)}
+#eclipse .bb-proof img{width:100%;height:auto;display:block;transition:filter .24s}
+#eclipse .bb-proof button:hover img{filter:brightness(1.24)}
+@media(max-width:930px){#eclipse .bb-proof{grid-template-columns:repeat(3,1fr)}.bb-context{grid-column:1/-1;margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

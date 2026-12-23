@@ -1,0 +1,507 @@
+/* Baily's beads. Everything is scoped to #eclipse. */
+
+#eclipse {
+  --bb-ink: #06090e;
+  --bb-paper: #f5f4ef;
+  --bb-soft: #acb8c8;
+  --bb-line: rgba(255, 255, 255, .18);
+  --bb-amber: #ffb65b;
+  --bb-h: clamp(620px, calc(100vh - 150px), 840px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 0 clamp(84px, 10vw, 140px);
+  background: var(--bb-ink);
+  color: var(--bb-paper);
+  font-family: var(--sans, "DM Sans", system-ui, sans-serif);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@supports (height: 1svh) {
+  #eclipse { --bb-h: clamp(620px, calc(100svh - 150px), 840px); }
+}
+
+#eclipse *,
+#eclipse *::before,
+#eclipse *::after { box-sizing: border-box; }
+
+#eclipse p,
+#eclipse h2,
+#eclipse fieldset { margin: 0; padding: 0; }
+
+#eclipse .bb-wrap {
+  width: calc(100% - 40px);
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+#eclipse .bb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Scene ------------------------------------------------------------------ */
+
+#eclipse .bb-scene { position: relative; }
+
+#eclipse .bb-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#eclipse .bb-top {
+  position: relative;
+  z-index: 1;
+  padding-top: 76px;
+  pointer-events: none;
+}
+
+#eclipse .bb-head {
+  max-width: 440px;
+  pointer-events: auto;
+}
+
+#eclipse .bb-when {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--bb-soft);
+  font-family: var(--mono, "Geist Mono", ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: .05em;
+}
+
+#eclipse .bb-stripe {
+  display: block;
+  width: 28px;
+  height: 5px;
+  background: linear-gradient(#d9444d 0 1.5px, transparent 1.5px 3.5px, #4a7bdb 3.5px 5px);
+}
+
+#eclipse .bb-title {
+  margin: 20px 0 18px;
+  color: var(--bb-paper);
+  font-family: var(--serif, "Source Serif 4", "Source Serif Pro", Georgia, serif);
+  font-size: clamp(38px, 4.5vw, 60px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+
+#eclipse .bb-lede {
+  max-width: 35ch;
+  color: #c3ccd8;
+  text-wrap: pretty;
+}
+
+/* Two empty boxes tell the canvas where the Moon and the strip belong. */
+
+#eclipse .bb-moon {
+  width: min(72vw, 400px);
+  aspect-ratio: 1;
+  margin: clamp(74px, 19vw, 128px) auto 0;
+}
+
+#eclipse .bb-strip {
+  position: relative;
+  z-index: 1;
+  height: clamp(164px, 45vw, 216px);
+  margin-top: clamp(30px, 7vw, 56px);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#eclipse .bb-key {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--bb-soft);
+  font-family: var(--mono, "Geist Mono", ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: -.005em;
+}
+
+#eclipse .bb-key-sun {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bb-amber);
+  white-space: nowrap;
+}
+
+#eclipse .bb-key-sun::before {
+  content: "";
+  width: 20px;
+  border-top: 1.5px dashed currentColor;
+}
+
+/* Controls --------------------------------------------------------------- */
+
+#eclipse .bb-controls {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 16px;
+  padding-top: 20px;
+}
+
+#eclipse .bb-play {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bb-paper);
+  color: var(--bb-ink);
+  cursor: pointer;
+  transition: background-color .2s;
+}
+
+#eclipse .bb-play:hover { background: #fff; }
+#eclipse .bb-play svg { display: block; }
+#eclipse .bb-i-pause,
+#eclipse .bb-play.is-on .bb-i-play { display: none; }
+#eclipse .bb-play.is-on .bb-i-pause { display: block; }
+
+#eclipse .bb-scrub {
+  position: relative;
+  min-width: 0;
+  height: 48px;
+}
+
+#eclipse .bb-input {
+  --z: 12.6%;
+  --e: 49%;
+  --rail: rgba(255, 255, 255, .26);
+  --bar: linear-gradient(90deg, var(--rail) var(--z), var(--bb-amber) var(--z) var(--e), var(--rail) var(--e));
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+#eclipse .bb-input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bar);
+}
+
+#eclipse .bb-input::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bar);
+}
+
+#eclipse .bb-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bb-paper);
+  box-shadow: 0 0 0 5px rgba(255, 182, 91, .24);
+  transition: box-shadow .2s;
+}
+
+#eclipse .bb-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bb-paper);
+  box-shadow: 0 0 0 5px rgba(255, 182, 91, .24);
+  transition: box-shadow .2s;
+}
+
+#eclipse .bb-input:hover::-webkit-slider-thumb,
+#eclipse .bb-input:active::-webkit-slider-thumb { box-shadow: 0 0 0 8px rgba(255, 182, 91, .28); }
+#eclipse .bb-input:hover::-moz-range-thumb,
+#eclipse .bb-input:active::-moz-range-thumb { box-shadow: 0 0 0 8px rgba(255, 182, 91, .28); }
+
+/* One mark for every valley, placed at the moment it opens. */
+#eclipse .bb-ticks i {
+  position: absolute;
+  top: 30px;
+  width: 1px;
+  height: 6px;
+  background: rgba(255, 255, 255, .42);
+  transition: background-color .2s;
+}
+
+#eclipse .bb-ticks i.is-lit { background: var(--bb-amber); }
+
+#eclipse .bb-zero {
+  position: absolute;
+  top: 38px;
+  color: var(--bb-soft);
+  font-family: var(--mono, "Geist Mono", ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+#eclipse .bb-clock {
+  min-width: 7ch;
+  color: var(--bb-paper);
+  font-family: var(--mono, "Geist Mono", ui-monospace, monospace);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#eclipse .bb-edge {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  border: 1px solid var(--bb-line);
+  border-radius: 24px;
+}
+
+#eclipse .bb-edge label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+#eclipse .bb-edge input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#eclipse .bb-edge span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 23px;
+  color: var(--bb-soft);
+  font-size: 15px;
+  line-height: 1;
+  transition: background-color .2s, color .2s;
+}
+
+#eclipse .bb-edge label:hover span { color: var(--bb-paper); }
+
+#eclipse .bb-edge input:checked + span {
+  background: rgba(255, 255, 255, .1);
+  color: var(--bb-paper);
+}
+
+#eclipse .bb-edge input:checked + span svg { color: var(--bb-amber); }
+
+/* Reading line and film -------------------------------------------------- */
+
+#eclipse .bb-foot {
+  display: grid;
+  gap: 40px;
+  margin-top: 40px;
+}
+
+#eclipse .bb-status {
+  min-height: 2.6em;
+  max-width: 25em;
+  font-family: var(--serif, "Source Serif 4", "Source Serif Pro", Georgia, serif);
+  font-size: clamp(22px, 2.1vw, 27px);
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+#eclipse .bb-note {
+  max-width: 56ch;
+  margin-top: 16px;
+  color: var(--bb-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+#eclipse .bb-film {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+#eclipse .bb-still {
+  flex: 0 0 auto;
+  display: block;
+  width: 42%;
+  max-width: 192px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0b1020;
+}
+
+#eclipse .bb-still img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+#eclipse .bb-still:hover img { transform: scale(1.035); }
+
+#eclipse .bb-film-text {
+  min-width: 0;
+  color: var(--bb-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#eclipse .bb-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 12px 0 0;
+  padding: 0 18px 0 16px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--bb-paper);
+  font: 500 15px/1 var(--sans, "DM Sans", system-ui, sans-serif);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+
+#eclipse .bb-go:hover {
+  border-color: rgba(255, 255, 255, .6);
+  background: rgba(255, 255, 255, .06);
+}
+
+#eclipse .bb-go-time {
+  color: var(--bb-soft);
+  font-family: var(--mono, "Geist Mono", ui-monospace, monospace);
+  font-size: 13px;
+}
+
+/* Focus ------------------------------------------------------------------ */
+
+#eclipse .bb-play:focus-visible,
+#eclipse .bb-go:focus-visible,
+#eclipse .bb-still:focus-visible,
+#eclipse .bb-input:focus-visible,
+#eclipse .bb-edge input:focus-visible + span {
+  outline: 2px solid var(--bb-amber);
+  outline-offset: 3px;
+}
+
+#eclipse .bb-play:focus:not(:focus-visible),
+#eclipse .bb-input:focus:not(:focus-visible) { outline: none; }
+
+/* Wider ------------------------------------------------------------------ */
+
+@media (min-width: 720px) {
+  #eclipse .bb-controls {
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    gap: 22px;
+  }
+
+  #eclipse .bb-edge { grid-column: auto; }
+
+  #eclipse .bb-foot {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: start;
+    gap: 64px;
+    margin-top: 52px;
+  }
+}
+
+@media (min-width: 900px) {
+  #eclipse .bb-scene { height: var(--bb-h); }
+
+  #eclipse .bb-top {
+    height: 100%;
+    padding-top: 0;
+  }
+
+  #eclipse .bb-head {
+    position: absolute;
+    top: calc(var(--bb-h) * .13);
+    left: 0;
+    width: min(384px, 36%);
+  }
+
+  #eclipse .bb-moon {
+    position: absolute;
+    top: calc(var(--bb-h) * .11);
+    left: 66.5%;
+    width: calc(var(--bb-h) * .57);
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  #eclipse .bb-strip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: clamp(176px, calc(var(--bb-h) * .272), 226px);
+    margin: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  #eclipse .bb-key { font-size: 10px; }
+  #eclipse .bb-controls { column-gap: 12px; }
+  #eclipse .bb-film { gap: 16px; }
+  #eclipse .bb-go { padding: 0 14px 0 12px; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #eclipse *,
+  #eclipse *::before,
+  #eclipse *::after { transition: none !important; }
+}
+
+#eclipse .bb-ticks{transition:opacity .4s}#eclipse.is-smooth .bb-ticks{opacity:0}
+@media(prefers-reduced-motion:reduce){#eclipse .bb-ticks{transition:none}}
