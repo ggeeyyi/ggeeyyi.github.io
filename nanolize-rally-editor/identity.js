@@ -22,7 +22,8 @@ window.drawRallyBrand = function (ctx, frame, assets, telemetry) {
 
   // Type: words are placed by their ink edges, figures sit in equal-width cells.
   const font = (weight, size) => {
-    ctx.font = weight + ' ' + size + 'px RallySans, Arial, sans-serif';
+    ctx.font = Math.min(700, Math.round(weight / 100) * 100) + ' ' + size +
+      'px "OpenAI Sans", RallySans, Arial, sans-serif';
     ctx.letterSpacing = (size > 28 ? -0.01 * size : 0) + 'px';
   };
   const ink = (s) => {
@@ -112,7 +113,7 @@ window.drawRallyBrand = function (ctx, frame, assets, telemetry) {
   let px = 38, span;
   do {
     px -= 1;
-    font(600, px);
+    font(500, px);
     span = 30;
     for (const s of ['GPT-6.3 Astra', '+', 'nano-code2video']) {
       const b = ink(s);
@@ -120,29 +121,34 @@ window.drawRallyBrand = function (ctx, frame, assets, telemetry) {
     }
   } while (px > 32 && M + span + 104 > nvLeft - 24);
 
-  const cap = capOf(600, px, 'H'), hy = Math.round(45 + cap / 2);
+  const cap = capOf(500, px, 'H'), hy = Math.round(45 + cap / 2);
   const slash = (x) => { // cap-height separator; returns where the next word starts
     slab(x + 16, hy - cap, 2.2, cap, 0.5, '#b4bdc6');
     return x + 32.2 + cap * LEAN;
   };
 
-  let x = say('GPT-6.3 Astra', M, hy, 600, px, BLACK);
+  let x = say('GPT-6.3 Astra', M, hy, 500, px, BLACK);
   x = say('+', x + 15, hy, 400, px, BLACK);
   const brandEnd = say('nano-code2video', x + 15, hy, 600, px, GREEN);
   logo(art.nvidia, 960 - M, hy - cap / 2 - 14, 28);
 
   if (f < 480) {
-    say('GPT Ada', 960 + M, hy, 600, px, BLACK);
+    say('GPT-Ada', 960 + M, hy, 500, px, BLACK);
     const h = cap / 0.77; // wordmark capitals match the type; its baseline sits ~78% down the crop
-    logo(art.openai, 1920 - M, hy - h * 0.78, h);
+    const wordRight = 1920 - M;
+    const wordLeft = wordRight - h * ratio(art.openai, 3.62);
+    // The official SVG has a half-width square of ink and equal margins.
+    const d = Math.round(cap * 1.34), gap = Math.round(cap * 0.54);
+    logo(art.blossom, wordLeft - gap + d / 2, 45 - d, 2 * d);
+    logo(art.openai, wordRight, hy - h * 0.78, h);
   } else {
     const p = enter(480);
     ctx.globalAlpha = p;
-    say('nano-code2video', 1920 - M - (1 - p) * 20, hy, 600, 22, GREEN, 1);
+    logo(art.nvidia, 1920 - M, hy - cap / 2 - 14, 28);
 
     if (f < 1408) {
       const shot = SHOTS.filter((s) => s[0] <= f).pop(), q = enter(shot[0]);
-      const lx = slash(say('Blender', 960 + M - (1 - p) * 20, hy, 600, px, BLACK));
+      const lx = slash(say('Blender', 960 + M - (1 - p) * 20, hy, 500, px, BLACK));
       ctx.globalAlpha = q;
       say(shot[1], lx - (1 - q) * 14, hy, 400, px, SLATE);
       if (shot[1] === 'Suspension') {
@@ -161,7 +167,7 @@ window.drawRallyBrand = function (ctx, frame, assets, telemetry) {
       ctx.globalAlpha = w;
       say('Rainy', slash(brandEnd) - (1 - w) * 14, hy, 500, 24, SLATE);
 
-      const tx = say('Weather', 960 + M - (1 - w) * 20, hy, 600, px, BLACK) + 28;
+      const tx = say('Weather', 960 + M - (1 - w) * 20, hy, 500, px, BLACK) + 28;
       const ty = Math.round(45 + capOf(600, 20, 'H') / 2);
       slab(tx, 26, 196, 38, 5, MIST);
       slab(tx + 3.75 + 95 * t, 29, 95, 32, 4, mix([195, 204, 213], [118, 185, 0], t));

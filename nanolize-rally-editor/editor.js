@@ -61,6 +61,8 @@
     preview = $('preview'),
     ctx = preview.getContext('2d');
   const storageKey = 'nanolize.rally.cut.v1',
+    defaultsKey = storageKey + '.defaults',
+    defaultsVersion = 'B-soft-1',
     names = ['拉开', '展开', '回拉', '收起'];
   const defaults = {
     opacity: 100,
@@ -87,13 +89,13 @@
         frame: t * 24,
         value: [0, 100, 100, 0][i],
       })),
-      ease: 'hand',
       look: { ...defaults },
+      ease: s === 5 ? 'soft' : 'hand',
     };
   }
   const blank = () => ({
     version: 1,
-    active: 'A',
+    active: 'B',
     A: preset(3),
     B: preset(5),
     titles: [],
@@ -101,7 +103,7 @@
     right: [],
   });
   let doc = blank(),
-    frame = 108,
+    frame,
     selected = 'p0',
     titleId = '',
     tab = 'motion',
@@ -198,9 +200,22 @@
   }
   try {
     const old = localStorage.getItem(storageKey);
-    if (old) doc = readProject(old);
+    if (old) {
+      const saved = readProject(old);
+      // Both old presets used the hand curve. Switching tabs used to autosave
+      // even an otherwise untouched project. Migrate only that exact state.
+      const original = blank();
+      original.active = saved.active;
+      original.B.ease = 'hand';
+      if (localStorage.getItem(defaultsKey) === defaultsVersion ||
+          JSON.stringify(saved) !== JSON.stringify(original)) {
+        doc = saved;
+      } else {
+        save();
+      }
+    }
   } catch {}
-  if (doc.active === 'B') frame = 180;
+  frame = doc.active === 'A' ? 108 : 180;
   function notify(msg) {
     clearTimeout(noticeTimer);
     $('notice').textContent = msg;
@@ -210,6 +225,8 @@
   function save() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(doc));
+      // Explicitly importing the previous defaults is also a valid edit.
+      localStorage.setItem(defaultsKey, defaultsVersion);
       $('save').innerHTML = icon('check') + '本地已保存';
     } catch {
       $('save').textContent = '请导出工程保存';
@@ -437,7 +454,7 @@
       keys: channel === 'mesh' ? keys() : doc[side],
       selected: channel === 'mesh' ? selected : onLight()?.id || lightId,
       light: channel !== 'mesh',
-      thumb: scope === 'intro' ? 'media/timeline.jpg' : 'media/fullstrip.jpg?v=white2',
+      thumb: scope === 'intro' ? 'media/rain-fine-timeline.jpg?v=rain-fine2' : 'media/rain-fine-fullstrip.jpg?v=rain-fine2',
       titles: doc.titles,
     });
   }
@@ -722,10 +739,10 @@
     const look = cur().look,
       K = keys(),
       p = sample(f, true) / 100;
-    const opening = f < OPEN && planes;
+    const opening = f < OPEN;
+    if (!planes) throw new Error('Missing Rainy source frame ' + f);
     c.save();
     c.imageSmoothingEnabled = true;
-    c.drawImage(base, 0, 0, 1920, 720);
     if (opening) {
       const w = 960 - look.gap / 2,
         h = Math.min(540, Math.round((w * 9) / 16 / 2) * 2),
@@ -803,6 +820,23 @@
         }
         c.restore();
       }
+    } else if (f < 2440) {
+      // The top half of the atlas carries the corrected, retimed Rainy view.
+      // Where the two views interact, the atlas also has a synchronized
+      // replacement for the other side. The 16-frame wipe spans both sides.
+      if (f >= 1408 && f < 1424) {
+        c.drawImage(planes, 0, 0, 1920, 540, 0, 90, 1920, 540);
+      } else {
+        c.drawImage(planes, 0, 0, 960, 540, 0, 92, 952, 536);
+        const paired = (f >= 510 && f < 567) || (f >= 1278 && f < 1480);
+        if (paired) c.drawImage(planes, 960, 0, 960, 540, 968, 92, 952, 536);
+        else {
+          // The main proxy is 1536 × 576. Normalize the video element or
+          // decoded canvas to the original panel coordinates before cropping.
+          const half = (base.videoWidth || base.width) / 2;
+          c.drawImage(base, half, 0, half, base.videoHeight || base.height, 960, 0, 960, 720);
+        }
+      }
     }
     if (f < 2440) {
       for (const s of ['left', 'right']) {
@@ -825,7 +859,7 @@
         c.restore();
       }
     }
-    window.rallyBrand.paint(c, f, base, opening);
+    window.rallyBrand.paint(c, f, base, opening, planes);
     if (c === ctx) boxes = [];
     for (const t of doc.titles) {
       if (f < t.tin || f >= t.tout || !t.copy) continue;
@@ -859,12 +893,9 @@
   for (const n of [108, 180]) {
     const img = new Image();
     img.onload = draw;
-    img.src = 'media/atlas-' + n + '.jpg';
+    img.src = 'media/rain-fine-' + n + '.jpg';
     stills[n] = img;
   }
-  const poster = new Image();
-  poster.onload = draw;
-  poster.src = 'media/white-cover.jpg';
   window.rallyBrand.ready.then(draw).catch(() => {
     failed = true;
     $('loading').hidden=false;
@@ -874,17 +905,17 @@
     return v.readyState >= 2 && !v.seeking;
   }
   function current(v) {
-    return ready(v) && (playing || Math.abs(v.currentTime * 24 - frame) < 0.99);
+    return ready(v) && (playing || Math.floor(v.currentTime * fps + 0.00001) === frame);
   }
   function draw() {
     if (pendingDraw) return;
     pendingDraw = requestAnimationFrame(() => {
       pendingDraw = 0;
       const a = current(atlas) ? atlas : stills[frame]?.naturalWidth ? stills[frame] : null;
-      const b = current(film) ? film : frame === 108 && poster.naturalWidth ? poster : null;
-      if (!window.rallyLoaded || !b || (frame < 384 && !a)) return;
-      compose(ctx, frame, b, a);
-      if (!failed && ready(film) && (frame >= 384 || ready(atlas))) $('loading').hidden = true;
+      if (!window.rallyLoaded || !a || (frame >= OPEN && !current(film))) return;
+      if (playing && Math.abs(atlas.currentTime - film.currentTime) > 1.5 / fps) return;
+      compose(ctx, frame, film, a);
+      if (!failed && current(film) && current(atlas)) $('loading').hidden = true;
     });
   }
   function syncFrame() {
@@ -918,7 +949,7 @@
   }
   function align() {
     queuedSeek = 0;
-    for (const v of frame < 384 ? [film, atlas] : [film]) {
+    for (const v of [film, atlas]) {
       if (v.readyState > 0 && Math.abs(v.currentTime * 24 - frame - 0.25) > 0.15)
         v.currentTime = (frame + 0.25) / 24;
     }
@@ -937,6 +968,7 @@
     cancelAnimationFrame(clock);
     film.pause();
     atlas.pause();
+    atlas.playbackRate = film.playbackRate;
     $('play').innerHTML = icon('play');
   }
   function tick() {
@@ -950,10 +982,20 @@
       } else seek(scope === 'intro' ? 384 : last);
       return;
     }
-    if (f < 384) {
-      if (!atlas.seeking && Math.abs(atlas.currentTime - film.currentTime) > 0.068 && atlas.readyState >= 2)
+    // The film is the clock. A small decode delay on the muted layer must
+    // not start a loop of seeks, each one taking longer than a frame.
+    if (ready(atlas) && ready(film)) {
+      const lag = film.currentTime - atlas.currentTime;
+      const clockRate = film.playbackRate;
+      const correction = Math.abs(lag) < 0.25 / fps ? 0 : Math.max(-0.09, Math.min(0.09, lag * 2.5));
+      const target = Math.max(0.25, clockRate + Math.round(correction * 100) / 100);
+      if (Math.abs(lag) > 2.5 / fps) {
+        atlas.playbackRate = clockRate;
         atlas.currentTime = film.currentTime;
-    } else if (!atlas.paused) atlas.pause();
+      } else if (Math.abs(atlas.playbackRate - target) > 0.005) {
+        atlas.playbackRate = target;
+      }
+    }
     if (f !== frame) {
       frame = f;
       syncFrame();
@@ -973,7 +1015,7 @@
     $('play').innerHTML = icon('pause');
     playing = true;
     try {
-      await Promise.all([film.play(), frame < 384 ? atlas.play() : Promise.resolve()]);
+      await Promise.all([film.play(), atlas.play()]);
       if (id !== attempt) return;
       tick();
     } catch (e) {
@@ -1174,11 +1216,11 @@
     }
     if(!window.rallyLoaded){$('exportInfo').textContent='正在读取品牌素材，请稍后重试。';return;}
     if (action === 'still') {
-      if (!current(film) || (frame < 384 && !current(atlas))) {
+      if (!current(film) || !current(atlas)) {
         $('exportInfo').textContent = '正在定位画面，请稍后重试。';
         return;
       }
-      compose(ctx, frame, film, frame < 384 ? atlas : null);
+      compose(ctx, frame, film, atlas);
       preview.toBlob((b) => {
         if (b) download(b, file + '_F' + frame + '.png');
       });
@@ -1193,7 +1235,7 @@
     $('exportMsg').textContent = '准备视频…';
     progress.value = 0;
     try {
-      const { exportMovie } = await import('./movie.js');
+      const { exportMovie } = await import('./rainy-movie.js');
       const result = await exportMovie({
         filmURL: film.src,
         atlasURL: atlas.src,

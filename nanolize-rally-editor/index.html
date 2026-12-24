@@ -6,14 +6,17 @@
     <title>拉力赛宣传片 · nano-code2video</title>
     <meta
       name="description"
-      content="逐帧对比 nano-code2video 与 GPT Ada 的拉力赛镜头，微调线稿动画、画面样式与字幕。"
+      content="逐帧对比 nano-code2video 与 GPT-Ada 的拉力赛镜头，微调线稿动画、画面样式与字幕。"
     />
     <meta name="theme-color" content="#ffffff" />
     <meta name="referrer" content="no-referrer" />
+    <link rel="preconnect" href="https://cdn.openai.com" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.openai.com/common/fonts/openai-sans/v4/OpenAISans-Medium.woff2" />
     <link rel="icon" href="media/rally.svg" />
     <link rel="preload" href="media/DMSans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="studio.css?v=white2" />
-    <link rel="preload" href="media/white-cover.jpg" as="image" />
+    <link rel="preload" href="media/rain-fine-cover.jpg?v=rain-fine2" as="image" />
+    <style>#preview { background-image: url('media/rain-fine-cover.jpg?v=rain-fine2'); }</style>
   </head>
   <body>
     <header>
@@ -40,13 +43,13 @@
             id="preview"
             width="1920"
             height="720"
-            aria-label="nano-code2video 与 GPT Ada 同步预览"
+            aria-label="nano-code2video 与 GPT-Ada 同步预览"
           ></canvas>
           <span id="loading" role="status">载入预览…</span>
         </div>
         <div class="transport">
           <div class="readout">
-            <button id="tc" title="跳到指定时间">00:04:12</button><span>/</span
+            <button id="tc" title="跳到指定时间">00:07:12</button><span>/</span
             ><span id="duration">00:16:00</span>
           </div>
           <div class="buttons">
@@ -109,8 +112,8 @@
                 </button>
               </div>
               <div class="presets">
-                <button data-preset="A" aria-pressed="true"><b>A</b> 3 秒滑动</button
-                ><button data-preset="B"><b>B</b> 5 秒滑动</button>
+                <button data-preset="A" aria-pressed="false"><b>A</b> 3 秒滑动</button
+                ><button data-preset="B" aria-pressed="true"><b>B</b> 5 秒滑动</button>
               </div>
             </section>
             <section>
@@ -131,10 +134,10 @@
             <section>
               <div class="heading"><h2>运动曲线</h2></div>
               <div class="ease">
-                <button data-ease="hand" aria-pressed="true">
+                <button data-ease="hand" aria-pressed="false">
                   <svg viewBox="0 0 40 20"><path d="M2 18 C18 15 17 2 38 2" /></svg>自然
                 </button>
-                <button data-ease="soft">
+                <button data-ease="soft" aria-pressed="true">
                   <svg viewBox="0 0 40 20"><path d="M2 18 C30 18 10 2 38 2" /></svg>缓入缓出
                 </button>
                 <button data-ease="linear">
@@ -265,11 +268,11 @@
     </dialog>
     <div id="notice" role="status" hidden></div>
     <video id="film" playsinline preload="auto" src="media/film.mp4" hidden></video>
-    <video id="atlas" playsinline preload="auto" muted src="media/atlas.mp4" hidden></video>
+    <video id="atlas" playsinline preload="auto" muted src="media/rain-fine.mp4" hidden></video>
     <script src="timeline.js"></script>
     <script src="telemetry.js"></script>
-    <script src="identity.js"></script>
-    <script src="branding.js"></script>
-    <script src="editor.js?v=white2"></script>
+    <script src="identity.js?v=rain-fine2"></script>
+    <script src="branding.js?v=rain-fine2"></script>
+    <script src="editor.js?v=rain-fine2"></script>
   </body>
 </html>
