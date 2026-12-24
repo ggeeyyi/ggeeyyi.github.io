@@ -310,25 +310,18 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .model{white-space:nowrap;position:relative}
-/* The mark follows each unbroken name even when the paragraph reflows. */
-.pencil-mark{position:absolute;inset:auto -.06em -.105em;height:.3em;color:#434744;pointer-events:none;user-select:none}
-.trace{width:100%;height:100%}
-.nib{position:absolute;left:0;bottom:50%;width:1.74em;height:1.74em;opacity:0;transform-origin:0 100%}
+/* Keep each stroke anchored to the name as the paragraph reflows. */
+.model-line{
+  position:absolute;inset:auto -.035em 0;height:1px;
+  border-radius:1px;background:#363b38;pointer-events:none;
+}
 @media(prefers-reduced-motion:no-preference){
-  .pencil-mark.astra{--draw:.92s .65s}
-  .pencil-mark.ada{--draw:.74s 1.73s}
-  .pencil-mark .trace,.pencil-mark .nib{animation:underline var(--draw) cubic-bezier(.35,.07,.32,.94) backwards}
-  .pencil-mark .nib{animation-name:pencil-tip;z-index:1}
+  .model-line{animation:underline .69s cubic-bezier(.35,.07,.32,.94) .76s backwards}
+  .model-line.ada{animation-duration:.555s;animation-delay:1.82s}
 }
 @keyframes underline{
-  0%,12%{clip-path:inset(0 100% 0 0)}
-  87%,100%{clip-path:inset(0)}
-}
-@keyframes pencil-tip{
-  0%{left:0;opacity:0;transform:translate(-.14em,-.35em) rotate(-9deg)}
-  12%{left:0;opacity:1;transform:translateY(.04em) rotate(-5deg)}
-  87%{left:100%;opacity:1;transform:translateY(-.02em) rotate(2deg)}
-  100%{left:100%;opacity:0;transform:translate(.1em,-.35em) rotate(-3deg)}
+  from{clip-path:inset(0 100% 0 0)}
+  to{clip-path:inset(0)}
 }
 @container (max-width:304px){
   .instruments{font-size:10px}.controls button{width:28px}
