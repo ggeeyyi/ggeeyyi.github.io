@@ -12,11 +12,12 @@
   <meta property="og:image" content="https://ggeeyyi.github.io/nanolize-rally/media/share.jpg">
   <link rel="icon" href="media/nanolize.png">
   <link rel="preload" href="media/DMSans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="media/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/02-mesh.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=stack2">
+  <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=stack3">
   <script defer src="instruments.js"></script>
-  <script defer src="rally.js?v=stack2"></script>
+  <script defer src="rally.js?v=stack3"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +35,7 @@
       <a class="brand" href="https://nvlabs.github.io/nanolize/" aria-label="nanolize"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</a>
     </header>
     <section class="intro">
-      <h1>A rally <em>in the rain</em></h1>
+      <h1>A rally <span>in the <em>rain</em><i aria-hidden="true">.</i></span></h1>
       <p><span class="context">We recreated OpenAI’s <span class="model">GPT-Ada</span> rally demo in Blender with nano-code2video. </span>Drag either divider to reveal the 3D mesh.</p>
       <div class="links">
         <label><input id="sync" type="checkbox" role="switch" checked>Sync playback</label>
@@ -79,19 +80,21 @@
         </div>
         <span class="active-ada">GPT-Ada</span>
         <div class="track">
-          <div class="asphalt"></div>
-          <svg class="racer" viewBox="0 0 68 32" aria-hidden="true">
-            <path d="M3 4h11v3H3zM20 6l3-4h8l2 4" fill="currentColor"/>
-            <path d="M3 24L5 12l5-5q4-2 20-1l14 8 14 2q7 1 7 9H3Z" fill="#a6db19" stroke="#568609"/>
-            <path d="M8 13l5-5h7l-1 5Zm14-5h7l12 6H21Zm6 7h5l-3 9h-5Zm8 0h2l-3 8h-2ZM17 23h27v2H17Z" fill="#121810"/>
-            <path d="M55 17l6 2-5 1Z" fill="white"/>
-            <g fill="#161916" stroke-width="1.1" stroke="#fff"><circle cx="15" cy="24" r="6.5"/><circle cx="52" cy="24" r="6.5"/></g>
-            <g fill="#cbcecb"><circle cx="15" cy="24" r="2.8"/><circle cx="52" cy="24" r="2.8"/></g>
-          </svg>
+          <div class="asphalt"><span class="distance"></span></div>
+          <div class="car-travel" aria-hidden="true">
+            <svg class="racer" viewBox="0 0 68 32" aria-hidden="true">
+              <path d="M3 4h11v3H3zM20 6l3-4h8l2 4" fill="currentColor"/>
+              <path d="M3 24L5 12l5-5q4-2 20-1l14 8 14 2q7 1 7 9H3Z" fill="#a6db19" stroke="#568609"/>
+              <path d="M8 13l5-5h7l-1 5Zm14-5h7l12 6H21Zm6 7h5l-3 9h-5Zm8 0h2l-3 8h-2ZM17 23h27v2H17Z" fill="#121810"/>
+              <path d="M55 17l6 2-5 1Z" fill="white"/>
+              <g fill="#161916" stroke-width="1.1" stroke="#fff"><circle cx="15" cy="24" r="6.5"/><circle cx="52" cy="24" r="6.5"/></g>
+              <g fill="#cbcecb"><circle cx="15" cy="24" r="2.8"/><circle cx="52" cy="24" r="2.8"/></g>
+            </svg>
+          </div>
           <svg class="finish" aria-hidden="true" viewBox="0 0 22 25"><path d="M1 24V2h19v12H2" stroke="#111" stroke-width="1.6" fill="#fff"/><path d="M1 2h5v4H1zm5 4h5v4H6zm5-4h5v4h-5zm5 4h4v4h-4zM1 10h5v4H1zm10 0h5v4h-5z" fill="#111"/></svg>
           <input id="seek" type="range" min="0" max="311" step="1" value="0">
         </div>
-        <output id="clock" aria-live="off">03.00 <small>s</small></output>
+        <output id="clock" aria-live="off"><span id="seconds">03.00</span> <small>s</small></output>
         <button id="rate" type="button">1.00×</button>
       </div>
     </section>

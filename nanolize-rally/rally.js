@@ -51,18 +51,55 @@
     speed=active.rate;
     rate.textContent=speed.toFixed(2)+'×';
     instruments(frameAt(active.video.currentTime));
+    resetRail();
+  }
+  const travel=pair.querySelector('.car-travel'), distance=pair.querySelector('.distance');
+  const gearValue=id('gear'), speedValue=id('speed'), rpmValue=id('rpm'), secondsValue=id('seconds');
+  const tach=pair.querySelector('.tach');
+  const finishTime=(FRAMES-1)/FPS;
+  let railRequest=0, railTime=0, railStamp=0;
+
+  function paintRail(seconds) {
+    railTime=Math.min(finishTime,Math.max(0,seconds));
+    const fraction=railTime/finishTime;
+    travel.style.transform='translate3d('+(100*fraction)+'%,0,0)';
+    distance.style.transform='scaleX('+fraction+')';
+  }
+  function running() {
+    const video=active.video;
+    return !scrubbing && !document.hidden && !video.paused && !video.ended &&
+      !video.seeking && !active.waiting && video.readyState>=2;
+  }
+  // Video frames carry the instrument samples. Move the car at display cadence
+  // and absorb the small jumps of the browser's audio clock between frames.
+  function animateRail(stamp) {
+    railRequest=0;
+    if (!running()) return;
+    const v=active.video, clock=v.currentTime;
+    const predicted=railTime+Math.max(0,stamp-railStamp)*.001*v.playbackRate;
+    const error=clock-predicted;
+    const t=Math.abs(error)>.08 ? clock : predicted+error*.14;
+    paintRail(Math.max(railTime, Math.min(t,clock+.032)));
+    railStamp=stamp;
+    railRequest=requestAnimationFrame(animateRail);
+  }
+  function resetRail() {
+    cancelAnimationFrame(railRequest);
+    railRequest=0;
+    paintRail(scrubbing ? seek.valueAsNumber/FPS : active.video.currentTime);
+    railStamp=performance.now();
+    if (running()) railRequest=requestAnimationFrame(animateRail);
   }
   function instruments(f){
     if(f===lastFrame)return;
     lastFrame=f;
     const [gear,kmh,rpm]=window.stageTelemetry[f];
-    id('gear').textContent=gear;
-    id('speed').textContent=kmh;
-    id('rpm').textContent=rpm;
-    document.querySelector('.tach').style.setProperty('--rpm',Math.min(100,rpm/76)+'%');
-    document.querySelector('.track').style.setProperty('--pos',(f/(FRAMES-1)*100)+'%');
+    if (gearValue.textContent!==String(gear)) gearValue.textContent=gear;
+    if (speedValue.textContent!==String(kmh)) speedValue.textContent=kmh;
+    rpmValue.textContent=rpm;
+    tach.style.setProperty('--rpm',Math.min(100,rpm/76)+'%');
     const seconds=(3+f/FPS).toFixed(2);
-    id('clock').innerHTML=seconds.padStart(5,'0')+' <small>s</small>';
+    secondsValue.textContent=seconds.padStart(5,'0');
     seek.value=String(f);
     seek.setAttribute('aria-valuetext',seconds+' seconds');
   }
@@ -281,6 +318,9 @@
       if(e.key.toLowerCase()==='f')expand.click();
     });
     video.addEventListener('loadeddata',draw);
+    for (const event of ['playing','pause','seeking','seeked','ended','emptied']) {
+      video.addEventListener(event,()=>{if(view===active)resetRail()});
+    }
     video.addEventListener('canplay',()=>{
       view.loaded=true;view.waiting=false;retry.hidden=true;
       draw();refresh();
@@ -342,6 +382,7 @@
   function seekFrame(f) {
     for(const v of targets(active)){v.load();go(v,(f+.1)/FPS);}
     instruments(f);
+    paintRail(f/FPS);
   }
   seek.addEventListener('pointerdown',e=>{
     if (e.button!==0 || !e.isPrimary)return;

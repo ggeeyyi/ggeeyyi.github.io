@@ -1,5 +1,6 @@
 @font-face{font-family:"DM Sans";src:url("media/DMSans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
-@font-face{font-family:"Source Serif 4";src:url("media/SourceSerif4.woff2") format("woff2");font-style:italic;font-weight:200 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("media/SourceSerif4-Roman.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url("media/SourceSerif4-Italic.woff2") format("woff2");font-style:italic;font-weight:200 900;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url("media/GeistMono.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"OpenAI Sans";src:url("https://cdn.openai.com/common/fonts/openai-sans/v4/OpenAISans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"OpenAI Sans";src:url("https://cdn.openai.com/common/fonts/openai-sans/v4/OpenAISans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
@@ -35,9 +36,10 @@ svg{display:block}
 .brand{font:700 clamp(23px,1.85vw,31px)/1 "DM Sans",sans-serif;letter-spacing:-.055em;gap:6px}
 .brand img{width:1.18em;height:1.18em;margin-left:-.15em}
 .intro{grid-area:intro;align-self:center;padding-block:30px}
-h1{font:530 clamp(53px,min(5.4vw,9svh),92px)/.99 "DM Sans",var(--sans);letter-spacing:-.058em}
-h1 em{display:block;width:max-content;font:italic 430 1em/1.04 "Source Serif 4",Georgia,serif;letter-spacing:-.055em}
-h1 em::after{content:".";color:var(--key)}
+h1{font:475 clamp(48px,min(4.85vw,8.6svh),87px)/1.035 "Source Serif 4",Georgia,serif;letter-spacing:-.035em;text-wrap:balance;font-optical-sizing:auto}
+h1 span{display:block;white-space:nowrap}
+h1 em{font-style:italic}
+h1 i{font-style:normal;color:var(--key);margin-left:.025em}
 p{font-size:clamp(16px,1.22vw,21px);line-height:1.52;letter-spacing:-.014em;color:var(--body);margin-top:22px;text-wrap:pretty}
 .links{margin-top:clamp(24px,4svh,46px);align-items:flex-start;flex-direction:column;gap:12px}
 .links label{touch-action:manipulation;font-size:14px;gap:11px;cursor:pointer;min-height:26px;user-select:none}
@@ -109,19 +111,30 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
 .stats{gap:2.15cqw;white-space:nowrap}
 .gear{color:#050606;background:#76b900;clip-path:polygon(18% 0,100% 0,82% 100%,0 100%);display:grid;place-items:center;font-size:1.26em;width:1.58em;height:1.4em}
 .speed,.rpm,small{font-size:.71em;font-weight:520;letter-spacing:0}
-.speed{min-width:8.2em}
+/* The telemetry must not resize the track as digits change. */
+.stats b,#seconds,#rate{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:650}
+.stats b{display:inline-block;text-align:right}
+.speed,.rpm{flex:none}
+.speed{width:7.3em}
+.rpm{width:5.95em}
+.speed b{width:3ch}
+.rpm b{width:4ch}
 .speed b{font-size:1.78em;letter-spacing:-.04em}
 .rpm b{font-size:1.4em;letter-spacing:-.035em}
 .tach{width:14cqw;height:1em;transform:skewX(-15deg);clip-path:polygon(0 56%,100% 0,100% 100%,0 100%);background:linear-gradient(to right,#76b900 var(--rpm,50%),#e3e7eb var(--rpm,50%));mask:repeating-linear-gradient(90deg,black 0 3.2%,transparent 3.2% 5%)}
-.track{--pos:0%;width:0;flex:1;position:relative;align-self:stretch;margin:0 1.2em 0 0}
-.asphalt{position:absolute;bottom:calc(50% - .65em);left:0;width:100%;height:.32em;background:linear-gradient(to right,#76b900 var(--pos),#ccd4dc var(--pos))}
+.track{--car:2.9em;width:0;flex:1;position:relative;align-self:stretch;margin:0 1.2em 0 0}
+.asphalt{position:absolute;bottom:calc(50% - .65em);left:0;width:100%;height:.32em;background:#ccd4dc;overflow:hidden}
+.distance{position:absolute;inset:0;background:var(--key);transform:scaleX(0);transform-origin:left;will-change:transform}
 .asphalt:after{content:"";position:absolute;left:0;right:0;top:41%;height:1px;background:repeating-linear-gradient(to right,transparent 0 5px,white 5px 10px)}
-.racer{position:absolute;width:2.9em;bottom:calc(50% - .35em);left:var(--pos);transform:translateX(calc(-1 * var(--pos)));pointer-events:none}
+/* A percentage transform travels exactly the length of the track minus one car. */
+.car-travel{position:absolute;inset:0 var(--car) 0 0;pointer-events:none;will-change:transform}
+.racer{position:absolute;width:var(--car);bottom:calc(50% - .35em);left:0}
 .finish{position:absolute;height:1.49em;bottom:calc(50% - .68em);left:100%}
 #seek{position:absolute;inset:0;cursor:pointer;width:100%;height:100%;opacity:0;margin:0;touch-action:pan-y}
 .track:has(:focus-visible){outline:2px solid #548505;outline-offset:-1px;border-radius:4px}
-#clock{white-space:nowrap;min-width:3.42em;text-align:right}
-#rate{font:inherit;letter-spacing:inherit;padding:.55em 0;min-width:2.8em;text-align:right}
+#clock{white-space:nowrap;flex:0 0 3.65em;text-align:right}
+#seconds{letter-spacing:-.045em}
+#rate{font-size:1em;line-height:1;letter-spacing:-.05em;padding:.55em 0;flex:0 0 2.95em;text-align:right}
 #rate:hover{color:#588c00}
 @media(max-width:1040px) and (min-width:821px){
   :root{--side:255px;--air:4vw}
@@ -138,8 +151,8 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
   .shell{display:flex;flex-direction:column;min-height:0;width:min(calc(100% - 2 * var(--edge)),var(--room),1120px)}
   .mast,footer,.intro{width:100%}.brand{font-size:22px}
   .intro{padding:clamp(13px,2.2svh,19px) 0 6px}
-  h1{font-size:clamp(32px,5.4svh,46px);line-height:1.07}
-  h1 em{display:inline}
+  h1{font-size:clamp(30px,min(5.25svh,11.25vw),46px);line-height:1.1}
+  h1 span{display:inline}
   p{margin-top:8px;line-height:1.42;font-size:clamp(13px,1.73svh,16px)}
   .links{flex-direction:row;gap:22px;align-items:center;margin-top:10px}
   .links label{font-size:13px;gap:7px}
@@ -183,7 +196,7 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
   p{font-size:13px;line-height:1.42;margin-top:10px}.links{margin-top:12px;gap:5px}
   .links label{font-size:13px}.brand{font-size:20px}footer{font-size:11px;gap:10px}
 }
-@container (max-width:450px){.tach{width:9cqw}.instruments{gap:2cqw;font-size:11px}.stats{gap:1.8cqw}.speed{min-width:7.1em}.speed b{font-size:1.61em}.rpm b{font-size:1.32em}}
+@container (max-width:450px){.tach{width:9cqw}.instruments{gap:2cqw;font-size:11px}.stats{gap:1.8cqw}.speed{width:6.95em}.speed b{font-size:1.61em}.rpm{width:5.75em}.rpm b{font-size:1.32em}}
 @container (max-width:356px){.tach{display:none}.picture .label{font-size:10px}.controls button{width:29px}.handle{width:28px}h2{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -206,6 +219,7 @@ h2{position:relative}
   :root{--heading:23px;--gap:3px;--rail:27px;--side:235px;--room:max(200px,(100svh - 88px) / 1.125)}
   .links{gap:2px;margin-top:7px}p{font-size:12px}
 }
+@container (max-width:280px){.rpm{display:none}}
 @container (max-width:238px){.nvidia,.openai{width:16%}h2{font-size:10px}.rpm{display:none}}
 /* Keep inactive comparison controls out of the viewport when WebKit falls back to a fixed player. */
 html.expanded .pair :is(figcaption,.instruments,.compare:not(:has(.fallback))){display:none}
