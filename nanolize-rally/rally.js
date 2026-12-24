@@ -32,9 +32,15 @@
   const sync=id('sync'), link=id('link-wipes'), seek=id('seek'), rate=id('rate');
   const pair=document.querySelector('.pair');
   const quality=id('quality'), choice=new URLSearchParams(location.search).get('quality');
-  const preferHD=()=>navigator.connection?.saveData===true;
-  quality.value=['4k','hd'].includes(choice)?choice:'auto';
-  let level=quality.value==='hd'||(quality.value==='auto'&&preferHD())?'hd':'4k';
+  // Start with the 1080p layers, even on a 4K screen. Four 2160p streams
+  // are opt-in and are not preloaded in the background.
+  const defaultLevel=()=>{
+    const net=navigator.connection;
+    return net?.saveData || /^(slow-2g|2g|3g)$/.test(net?.effectiveType) ||
+      (net?.downlink>0 && net.downlink<9.7) ? 'hd' : '1080p';
+  };
+  quality.value=['4k','1080p','hd'].includes(choice)?choice:choice==='720p'?'hd':'auto';
+  let level=quality.value==='auto'?defaultLevel():quality.value;
   const FRAMES=312, FPS=24, SECONDS=FRAMES/FPS;
   const frameAt=sec=>Math.min(FRAMES-1,Math.max(0,Math.floor(sec*FPS+.0001)));
   let active, visible=false, lastDivider, speed=1, scrubbing=false, lastFrame=-1;
@@ -156,7 +162,7 @@
       if (!m.paused || (m.ended && m!==clockView(v).video))continue;
       m.play().catch(err=>{
         if (gen!==v.generation||err.name==='AbortError')return;
-        if(err.name==='NotSupportedError'&&level==='4k')return fallback('Decoder unavailable');
+        if(err.name==='NotSupportedError'&&level!=='hd')return fallback('Decoder unavailable');
         for(const peer of targets(v)){peer.wants=false;halt(peer);}
         if(err.name!=='NotAllowedError')v.stage.querySelector('.retry').hidden=false;
       });
@@ -343,13 +349,14 @@
       if(force)freeze();
       picture.classList.remove('painted');
       for(const m of view.streams)m.pause();
-      view.streams=level==='4k'?[video,mesh]:[video];
-      if(level==='4k')video.after(mesh);
+      view.streams=level!=='hd'?[video,mesh]:[video];
+      if(level!=='hd')video.after(mesh);
       else if(mesh.isConnected){mesh.remove();mesh.removeAttribute('src');mesh.load();}
-      const files=level==='4k'?[el.dataset.uhd+'-render',el.dataset.uhd+'-mesh']:[el.dataset.media];
+      const suffix=level==='1080p'?'-1080':'';
+      const files=level==='hd'?[el.dataset.media]:['-render','-mesh'].map(k=>el.dataset.uhd+k+suffix);
       view.streams.forEach((m,i)=>{
         m.preload=!force&&reduce.matches&&!view.wants?'metadata':'auto';
-        m.src='media/'+files[i]+'.mp4';
+        m.src='media/'+files[i]+'.mp4'+(level==='1080p'?'':'?v=stream1');
         m.defaultPlaybackRate=view.rate;
         m.playbackRate=view.rate;
         if(start>0)m.currentTime=start;
@@ -389,6 +396,11 @@
       });
       m.addEventListener('waiting',()=>{
         if(!current()||m.seeking||scrubbing||!view.loaded||m.readyState>=3||m.ended)return;
+        if(quality.value==='auto'&&level!=='hd'&&!view.waiting&&view.wants&&visible&&!document.hidden){
+          const now=performance.now();
+          if(now-previousStall>350 && now-previousStall<5000){fallback('Repeated buffering');return;}
+          if(now-previousStall>350)previousStall=now;
+        }
         view.waiting=true;
         refresh();
       });
@@ -398,7 +410,7 @@
       });
       m.addEventListener('error',()=>{
         if(!current()||!m.error)return;
-        if(level==='4k'){fallback('4K stream unavailable');return;}
+        if(level!=='hd'){fallback('Stream unavailable');return;}
         view.failed=true;stop();retry.hidden=false;update();refresh();
       });
       m.addEventListener('pause',()=>{
@@ -459,17 +471,17 @@
   seek.addEventListener('keydown',e=>{
     if(['ArrowRight','ArrowLeft','Home','End','PageUp','PageDown'].includes(e.key))playState(active,false);
   });
-  let lastHealth=0, blockedSince=0, score=0, drops=new Map();
+  let lastHealth=0, blockedSince=0, score=0, drops=new Map(), previousStall=-Infinity;
   function describeQuality(reason=''){
-    const text=level==='4k'?'4K':'HD';
+    const text=level==='4k'?'4K':level==='1080p'?'1080p':'720p';
     html.dataset.quality=level;
     quality.options[0].textContent='Auto · '+text;
-    quality.title=(reason?reason+'. ':'')+'Playback quality: '+(level==='4k'?'3840 × 2160':'1280 × 720');
+    quality.title=(reason?reason+'. ':'')+'Playback quality: '+(level==='4k'?'3840 × 2160':level==='1080p'?'1920 × 1080':'1280 × 720');
     id('quality-status').textContent=quality.title;
     id('ada-source').textContent=level==='4k'?'4K from 1080p':'1080p source';
   }
   function changeQuality(next,reason=''){
-    lastHealth=performance.now();blockedSince=0;score=0;drops.clear();
+    lastHealth=performance.now();blockedSince=0;score=0;drops.clear();previousStall=-Infinity;
     if(next===level){describeQuality(reason);return;}
     const times=views.map(v=>clockView(v).video.currentTime);
     level=next;describeQuality(reason);
@@ -477,24 +489,24 @@
     resetRail();
   }
   function fallback(reason) {
-    if(level!=='4k')return;
-    if(quality.value==='4k')quality.value='auto';
-    changeQuality('hd',reason);
+    if(level==='hd')return;
+    quality.value='auto';
+    changeQuality(level==='4k'?'1080p':'hd',reason);
   }
   quality.addEventListener('change',()=>{
-    changeQuality(quality.value==='hd'||(quality.value==='auto'&&preferHD())?'hd':'4k');
+    changeQuality(quality.value==='auto'?defaultLevel():quality.value);
   });
-  // Favor UHD. In automatic mode only, release all four decoders if the
-  // network or the current decoder pool can't keep up with both comparisons.
+  // If a weak connection stalls repeatedly or decoding falls behind,
+  // keep the timeline and use just two small, packed streams.
   function health() {
     const now=performance.now();
-    if(quality.value!=='auto'||level!=='4k'||!visible||document.hidden||scrubbing||!views.some(v=>v.wants)){
+    if(quality.value!=='auto'||level==='hd'||!visible||document.hidden||scrubbing||!views.some(v=>v.wants)){
       blockedSince=0;drops.clear();score=0;return;
     }
     const playing=views.filter(v=>v.wants);
     if(playing.some(v=>!v.loaded||v.waiting)){
       drops.clear();blockedSince||=now;
-      const grace=playing.some(v=>!v.loaded)?9500:3100;
+      const grace=playing.some(v=>!v.loaded)?4600:1700;
       if(now-blockedSince>grace)fallback('Slow connection');
       return;
     }
@@ -518,7 +530,7 @@
       bad=Math.max(bad,(q.droppedVideoFrames-old.lost)/frames);
     }
     if(measured){
-      score=bad>.18?score+2:bad>.065?score+1:0;
+      score=bad>.20?score+2:bad>.10?score+1:0;
       if(score>=2)fallback('High frame loss');
     }
   }
