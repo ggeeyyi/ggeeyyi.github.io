@@ -15,7 +15,12 @@
   <link rel="preload" href="media/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=gallery1">
+  <script>
+    if (new URLSearchParams(location.search).get('layout') === 'video-left') {
+      document.documentElement.dataset.layout = 'video-left';
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=columns1">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
 </head>

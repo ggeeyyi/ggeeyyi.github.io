@@ -212,6 +212,26 @@ html.expanded{overflow:hidden;overscroll-behavior:none}
   p{font-size:13px;margin-top:10px;line-height:1.4}
   .resources{margin-top:9px;gap:4cqi;font-size:clamp(11px,4.2cqi,13px)}
 }
+/* Alternate horizontal composition, with unchanged player and control directions. */
+@media(orientation:landscape){
+  [data-layout="video-left"] .shell{
+    grid-template-columns:minmax(0,1fr) var(--side);
+    grid-template-areas:"nav nav" "films intro" "films gallery";
+  }
+  [data-layout="video-left"] .mast{justify-content:flex-start;gap:clamp(8px,2svh,30px)}
+}
+@media(orientation:landscape) and (min-width:1101px) and (min-height:571px){
+  [data-layout="video-left"] .brand{font-size:clamp(22px,2.95svh,31px)}
+  [data-layout="video-left"] .toolbar{font-size:clamp(12.5px,1.68svh,15px)}
+  [data-layout="video-left"] :is(.toolbar,.switches){gap:clamp(14px,2.35svh,32px)}
+  [data-layout="video-left"] .quality:before{margin-right:clamp(12px,1.9svh,28px)}
+}
+@media(orientation:landscape) and (min-height:571px){
+  [data-layout="video-left"] :is(.intro,.gallery){justify-self:end}
+}
+@media(orientation:landscape) and (max-height:570px){
+  [data-layout="video-left"] .shell{grid-template-areas:"nav nav" "films intro" "gallery gallery"}
+}
 @media(orientation:portrait){
   :root{--pad:clamp(8px,1svh,14px);--bar:clamp(42px,5svh,56px);--above:0px;
     --heading:clamp(28px,3.9svh,40px);--gap:clamp(6px,1.1svh,14px);--rail:clamp(32px,4.65svh,48px);
