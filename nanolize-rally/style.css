@@ -69,7 +69,13 @@ h2 strong{font:680 1em/1 "DM Sans",sans-serif;letter-spacing:-.042em;color:#76b9
 .poster{bottom:0}
 .poster-mask{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 .poster-mask img{top:0}
-canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.picture video,.mesh-preview,.picture .still{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;object-fit:fill}
+.picture:not(.painted) video,.picture:not(.painted) .mesh-preview{opacity:0}
+.picture .mesh-stream,.mesh-preview,.picture .still-mesh{clip-path:inset(0 calc(100% - var(--split)) 0 0);will-change:clip-path}
+[data-quality="4k"] .mesh-preview{display:none}
+[data-quality="hd"] .picture .render-stream{top:auto;height:200%}
+.picture .poster-mask,.picture .poster{pointer-events:none}
+.picture .label{z-index:1}
 .picture.painted .poster,.picture.painted .poster-mask{display:none}
 .label{position:absolute;inset:0 auto auto 0;width:100%;color:#fff;padding:16px;pointer-events:none;text-shadow:0 1px 4px #000a;font:500 13px/1.25 var(--sans);letter-spacing:-.012em}
 .left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
@@ -90,7 +96,6 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 .controls button:focus-visible,.retry:focus-visible{outline-color:white;outline-offset:2px}
 .controls svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
 .controls button.play svg{width:16px;height:16px;stroke:none}
-.stage video{position:absolute;pointer-events:none;width:1px;height:1px;left:0;bottom:0;opacity:0}
 .retry{z-index:5;position:absolute;top:70%;left:50%;transform:translate(-50%,-50%);font-size:14px;background:#111c;color:white;border-radius:28px;padding:10px 20px}
 .retry[hidden]{display:none}
 .stage:is(:fullscreen,:-webkit-full-screen,.fallback){background:#000;width:100%;height:100%;border-radius:0}
@@ -224,3 +229,17 @@ h2{position:relative}
 /* Keep inactive comparison controls out of the viewport when WebKit falls back to a fixed player. */
 html.expanded .pair :is(figcaption,.instruments,.compare:not(:has(.fallback))){display:none}
 html.expanded .shell{overflow:clip}
+
+.mast{justify-content:space-between}
+.quality{position:relative;display:flex;align-items:center;flex:none;color:#343b38}
+.quality select{appearance:none;-webkit-appearance:none;font:500 13px/1.22 var(--sans);letter-spacing:-.02em;padding:7px 19px 7px 6px;min-height:30px;text-align:right;text-align-last:right;color:inherit;cursor:pointer;border:0;border-radius:5px;background:transparent;max-width:126px}
+.quality select:focus-visible{outline:2px solid #527f05;outline-offset:2px}
+.quality select:hover{color:#4c7800}
+.quality svg{position:absolute;right:1px;width:10px;pointer-events:none}
+.quality option{color:#101210;background:white}
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#ada-source{font-size:clamp(10px,1.95cqw,15px);font-weight:400;color:#5c605c;letter-spacing:-.012em;margin-inline-start:.48em;vertical-align:.06em}
+@media (orientation:portrait) and (max-height:750px), (orientation:landscape) and (max-height:570px){
+  .quality select{font-size:12px;padding-block:3px;min-height:24px}
+}
+@container (max-width:285px){#ada-source{font-size:9px}}

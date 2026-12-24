@@ -31,17 +31,23 @@
   const id = name => document.getElementById(name);
   const sync=id('sync'), link=id('link-wipes'), seek=id('seek'), rate=id('rate');
   const pair=document.querySelector('.pair');
+  const quality=id('quality'), choice=new URLSearchParams(location.search).get('quality');
+  const preferHD=()=>navigator.connection?.saveData===true;
+  quality.value=['4k','hd'].includes(choice)?choice:'auto';
+  let level=quality.value==='hd'||(quality.value==='auto'&&preferHD())?'hd':'4k';
   const FRAMES=312, FPS=24, SECONDS=FRAMES/FPS;
   const frameAt=sec=>Math.min(FRAMES-1,Math.max(0,Math.floor(sec*FPS+.0001)));
   let active, visible=false, lastDivider, lastAdjustment=0, speed=1, scrubbing=false, lastFrame=-1;
   const go=(v,time)=>{
     if(v.failed)return;
-    v.video.currentTime=Math.min((FRAMES-.5)/FPS,Math.max(0,time));
+    const t=Math.min((FRAMES-.5)/FPS,Math.max(0,time));
+    for(const m of v.streams)m.currentTime=t;
   };
   const targets=v=>sync.checked?views:[v];
+  const clockView=v=>sync.checked?(views[1].video.muted?views[0]:views[1]):v;
   const setRate=r=>{
     speed=r;
-    for (const v of targets(active)) { v.rate=r; v.video.playbackRate=r; }
+    for (const v of targets(active)) { v.rate=r; for(const m of v.streams)m.playbackRate=r; }
     rate.textContent=speed.toFixed(2)+'×';
   };
   function select(view) {
@@ -103,9 +109,28 @@
     seek.value=String(f);
     seek.setAttribute('aria-valuetext',seconds+' seconds');
   }
+  // Each camera owns two standard UHD streams. In solo mode its mesh
+  // still follows its render. In linked mode the audible render is the clock.
+  function alignMesh(v,now) {
+    if (level!=='4k'||scrubbing||now-v.adjusted<115)return;
+    const a=v.video,b=v.mesh;
+    if (a.paused||b.paused||a.seeking||b.seeking||a.readyState<2||b.readyState<2)return;
+    const err=a.currentTime-b.currentTime;
+    v.adjusted=now;
+    if (Math.abs(err)>.065 && a.currentTime<SECONDS-.2) {
+      if (++v.strikes>=2) {
+        b.currentTime=a.currentTime;
+        v.strikes=0;v.adjusted=now+260;
+      }
+      return;
+    }
+    v.strikes=0;
+    const target=a.playbackRate+(Math.abs(err)<.007?0:Math.max(-.055,Math.min(.055,err*1.6)));
+    if(Math.abs(b.playbackRate-target)>.003)b.playbackRate=target;
+  }
   function align(now) {
     if (!sync.checked || scrubbing || now-lastAdjustment<160) return;
-    const lead=views[1].video.muted?0:1;
+    const lead=clockView(active)===views[0]?0:1;
     const master=views[lead].video, peer=views[1-lead], slave=peer.video;
     if (master.playbackRate!==speed) master.playbackRate=speed;
     if (master.paused||slave.paused||master.seeking||slave.seeking||master.readyState<2||slave.readyState<2)return;
@@ -121,22 +146,30 @@
       lastAdjustment=now;
     }
   }
-  function halt(v){v.video.pause();v.stop();v.draw();v.update();}
+  function halt(v){
+    for (const m of v.streams) if(!m.paused)m.pause();
+    v.stop();v.draw();v.update();
+  }
   function run(v) {
-    if (!v.video.paused || !v.wants || v.failed)return;
+    if (!v.wants||v.failed)return;
     v.load();
-    v.video.play().catch(err=>{
-      if (err.name==='AbortError')return;
-      for (const peer of targets(v)) {peer.wants=false;halt(peer);}
-      if(err.name!=='NotAllowedError')v.stage.querySelector('.retry').hidden=false;
-    });
+    const gen=v.generation;
+    for (const m of v.streams) {
+      if (!m.paused || (m.ended && m!==clockView(v).video))continue;
+      m.play().catch(err=>{
+        if (gen!==v.generation||err.name==='AbortError')return;
+        if(err.name==='NotSupportedError'&&level==='4k')return fallback('Decoder unavailable');
+        for(const peer of targets(v)){peer.wants=false;halt(peer);}
+        if(err.name!=='NotAllowedError')v.stage.querySelector('.retry').hidden=false;
+      });
+    }
   }
   function refresh(manual=false) {
     if (!visible||document.hidden) {views.forEach(halt);return;}
     for(const v of views) {
       if (!v.wants || (scrubbing && targets(active).includes(v))) {halt(v);continue;}
       if (manual || targets(v).every(w=>w.loaded && !w.waiting && !w.failed)) run(v);
-      else if (!v.video.paused) halt(v);
+      else if (v.streams.some(m=>!m.paused)) halt(v);
     }
   }
   function playState(v,on) {
@@ -154,13 +187,11 @@
     const stage = el.querySelector('.stage');
     const picture = stage.querySelector('.picture');
     const canvas = stage.querySelector('canvas');
-    const ctx = canvas.getContext('2d', {alpha:false});
-    canvas.style.visibility='hidden';
+    let ctx;
     picture.insertAdjacentHTML('beforeend',
       '<input class="divider" type="range" min="0" max="100" step="any" value="57.5" aria-orientation="horizontal">' +
       '<div class="grip" aria-hidden="true"><div class="handle"><svg viewBox="0 0 30 16"><use href="#arrows"/></svg></div></div>');
     stage.insertAdjacentHTML('beforeend',
-      '<video muted playsinline preload="metadata" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>' +
       '<button type="button" class="retry" hidden></button>' +
       '<div class="controls"><button type="button" class="play"></button>' +
       '<button type="button" class="audio"></button><button type="button" class="expand"></button></div>');
@@ -169,40 +200,52 @@
     const expand = stage.querySelector('.expand');
     const retry = stage.querySelector('.retry');
     const slider = picture.querySelector('.divider');
-    const video = stage.querySelector('video');
+    const video=picture.querySelector('.render-stream');
+    const mesh=video.cloneNode(false);
+    mesh.className='mesh-stream';
+    mesh.muted=true;
+    mesh.defaultMuted=true;
     video.muted = true;
     video.defaultMuted = true;
     const title = el.id==='comparison'?'nano-code2video':'GPT-Ada';
-    const view={stage, video, update, load, position, draw, schedule, stop, rate:1,
+    const view={stage,video,mesh,update,load,position,draw,schedule,stop,rate:1,
+                streams:[video],generation:0,adjusted:0,strikes:0,changing:false,
                 get split(){return split}, wants:!reduce.matches, waiting:false, loaded:false, failed:false};
     views.push(view);
     stage.addEventListener('pointerdown',()=>{if(!sync.checked)select(view)},{capture:true});
     stage.addEventListener('focusin',()=>{if(!sync.checked)select(view)});
 
-    // Every decoded frame carries both views. Use the very same x coordinate
-    // on each half so the cockpit never moves when only the divider moves.
-    let split = .575, cb = null;
-    const rvfc = !!video.requestVideoFrameCallback;
+    let split=.575, cb=null, still=[];
+    function freeze(){
+      if(!picture.classList.contains('painted')||video.readyState<2||still.length)return;
+      // Retain the two current layers while changing sources, including the live clip.
+      for(const [i,m] of [video,view.streams.length===2?mesh:canvas].entries()){
+        const frame=document.createElement('canvas');
+        frame.width=1280;frame.height=720;frame.className='still'+(i?' still-mesh':'');
+        const ctx=frame.getContext('2d',{alpha:false});
+        if(m===video&&view.streams.length===1)ctx.drawImage(m,0,720,1280,720,0,0,1280,720);
+        else ctx.drawImage(m,0,0,1280,720);
+        picture.insertBefore(frame,picture.querySelector('.label'));
+        still.push(frame);
+      }
+    }
+    const rvfc=!!video.requestVideoFrameCallback;
     function draw() {
-      if (!ctx || video.readyState < 2 || video.videoWidth === 0) return;
-      // Chromium may announce loadeddata before its first paused frame is drawable.
-      if (video.paused && video.currentTime===0) {
-        picture.classList.remove('painted');
-        canvas.style.visibility='hidden';
-        return;
+      if(!view.loaded||view.streams.some(m=>m.readyState<2||m.seeking))return;
+      if(still.length){for(const f of still)f.remove();still=[];}
+      if(level==='hd'){
+        // The compatibility file contains two vertically stacked 720p layers.
+        // Only copy its upper half at video cadence, never on pointer movement.
+
+        ctx??=canvas.getContext('2d',{alpha:false});
+        ctx.drawImage(video,0,0,1280,720,0,0,1280,720);
       }
-      const w=video.videoWidth, h=video.videoHeight/2, x=Math.round(w*split);
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w; canvas.height = h;
-      }
-      if (x) ctx.drawImage(video, 0,0,x,h, 0,0,x,h);
-      if (x<w) ctx.drawImage(video, x,h,w-x,h, x,0,w-x,h);
-      canvas.style.visibility = 'visible';
-      picture.classList.add('painted');
+      if(!picture.classList.contains('painted'))picture.classList.add('painted');
     }
     function tick(time,meta) {
       cb=null;
       draw();
+      alignMesh(view,time);
       if(view===active) {
         if (!scrubbing) instruments(frameAt(meta ? meta.mediaTime : video.currentTime));
         align(time);
@@ -233,7 +276,6 @@
       split=next/100;
       stage.style.setProperty('--split',next+'%');
       describe();
-      draw();
       if (!mirror) {
         lastDivider=view;
         if (link.checked) for (const v of views) if (v!==view) v.position(next,true);
@@ -296,8 +338,26 @@
       retry.textContent='Retry video';
       describe();
     }
-    function load(){
-      if (!video.getAttribute('src')) video.src='media/'+el.dataset.media+'.mp4';
+    function load(start=0,force=false) {
+      if(!force&&video.hasAttribute('src'))return;
+      view.generation++;
+      view.changing=true;view.waiting=false;view.failed=false;view.loaded=false;
+      stop();retry.hidden=true;
+      if(force)freeze();
+      picture.classList.remove('painted');
+      for(const m of view.streams)m.pause();
+      view.streams=level==='4k'?[video,mesh]:[video];
+      if(level==='4k')video.after(mesh);
+      else if(mesh.isConnected){mesh.remove();mesh.removeAttribute('src');mesh.load();}
+      const files=level==='4k'?[el.dataset.uhd+'-render',el.dataset.uhd+'-mesh']:[el.dataset.media];
+      view.streams.forEach((m,i)=>{
+        m.preload=!force&&reduce.matches&&!view.wants?'metadata':'auto';
+        m.src='media/'+files[i]+'.mp4';
+        m.defaultPlaybackRate=view.rate;
+        m.playbackRate=view.rate;
+        if(start>0)m.currentTime=start;
+      });
+      update();
     }
     play.addEventListener('click',()=>playState(view,video.paused));
     audio.addEventListener('click',()=>{
@@ -308,8 +368,7 @@
     });
     expand.addEventListener('click',()=>toggleScreen(view));
     retry.addEventListener('click',()=>{
-      retry.hidden=true;view.failed=false;view.loaded=false;view.waiting=false;
-      video.load();playState(view,true);
+      load(video.currentTime,true);playState(view,true);
     });
     stage.addEventListener('keydown',e=>{
       if(e.target!==slider || e.metaKey || e.ctrlKey || e.altKey)return;
@@ -317,42 +376,49 @@
       if(e.key.toLowerCase()==='m')audio.click();
       if(e.key.toLowerCase()==='f')expand.click();
     });
-    video.addEventListener('loadeddata',draw);
+    const ready=()=>{
+      if(view.failed||view.streams.some(m=>m.readyState<2||m.seeking))return;
+      const wasWaiting=view.waiting||!view.loaded;
+      view.loaded=true;view.waiting=false;view.changing=false;retry.hidden=true;
+      draw();
+      if(wasWaiting)refresh();
+    };
+    for(const m of [video,mesh]){
+      const current=()=>view.streams.includes(m);
+      for(const event of ['loadeddata','canplay','seeked'])m.addEventListener(event,()=>{
+        if(!current())return;
+        ready();
+        if(event==='seeked'&&m===video&&view===active&&!scrubbing)instruments(frameAt(video.currentTime));
+      });
+      m.addEventListener('waiting',()=>{
+        if(!current()||m.seeking||scrubbing||!view.loaded||m.readyState>=3||m.ended)return;
+        view.waiting=true;
+        refresh();
+      });
+      m.addEventListener('ended',()=>{
+        if(!current()||!m.ended||!view.wants||view.changing||m!==clockView(view).video)return;
+        for(const v of targets(view)){halt(v);go(v,0);}
+        if(sync.checked)setRate(speed);
+        refresh();
+      });
+      m.addEventListener('error',()=>{
+        if(!current()||!m.error)return;
+        if(level==='4k'){fallback('4K stream unavailable');return;}
+        view.failed=true;stop();retry.hidden=false;update();refresh();
+      });
+      m.addEventListener('pause',()=>{
+        if(!current()||!m.paused)return;
+        if(m===video){stop();draw();update();}
+        const group=targets(view);
+        if (view.wants&&!view.changing&&visible&&!document.hidden&&!scrubbing&&
+          group.every(v=>!v.waiting&&!v.failed&&v.loaded&&!v.streams.some(n=>n.ended||n.seeking))&&
+          group.some(v=>v.streams.some(n=>!n.paused))) playState(view,false);
+      });
+    }
     for (const event of ['playing','pause','seeking','seeked','ended','emptied']) {
       video.addEventListener(event,()=>{if(view===active)resetRail()});
     }
-    video.addEventListener('canplay',()=>{
-      view.loaded=true;view.waiting=false;retry.hidden=true;
-      draw();refresh();
-    });
-    video.addEventListener('seeked',()=>{
-      draw();
-      if(view===active&&!scrubbing)instruments(frameAt(video.currentTime));
-      if(video.readyState>=3){view.waiting=false;refresh();}
-    });
-    video.addEventListener('waiting',()=>{
-      if(video.seeking||scrubbing||!view.loaded||video.readyState>=3)return;
-      view.waiting=true;refresh();
-    });
-    for (const name of ['play','playing','volumechange']) video.addEventListener(name,()=>{update();schedule();});
-    video.addEventListener('pause',()=>{
-      if(!video.paused)return;
-      stop();draw();update();
-      if (sync.checked && view.wants && !video.ended && visible && !document.hidden && !scrubbing &&
-          views.every(v=>!v.waiting&&!v.failed) && views.some(v=>!v.video.paused)) {
-        playState(view,false);
-      }
-    });
-    video.addEventListener('ended',()=>{
-      if(!video.ended || !view.wants)return;
-      const group=targets(view);
-      for (const v of group) {halt(v); go(v,0);}
-      if(sync.checked)setRate(speed);
-      refresh();
-    });
-    video.addEventListener('error',()=>{
-      view.failed=true;stop();retry.hidden=false;update();refresh();
-    });
+    for(const event of ['play','playing','volumechange'])video.addEventListener(event,()=>{update();schedule()});
     update();
     return view;
   }
@@ -370,7 +436,7 @@
       }
       setRate(ref.rate);
     } else {
-      for(const v of views)v.video.playbackRate=v.rate;
+      for(const v of views)for(const m of v.streams)m.playbackRate=v.rate;
     }
     select(ref);
     refresh();views.forEach(v=>v.update());
@@ -397,11 +463,75 @@
   seek.addEventListener('keydown',e=>{
     if(['ArrowRight','ArrowLeft','Home','End','PageUp','PageDown'].includes(e.key))playState(active,false);
   });
+  let lastHealth=0, blockedSince=0, score=0, drops=new Map();
+  function describeQuality(reason=''){
+    const text=level==='4k'?'4K':'HD';
+    html.dataset.quality=level;
+    quality.options[0].textContent='Auto · '+text;
+    quality.title=(reason?reason+'. ':'')+'Playback quality: '+(level==='4k'?'3840 × 2160':'1280 × 720');
+    id('quality-status').textContent=quality.title;
+    id('ada-source').textContent=level==='4k'?'4K from 1080p':'1080p source';
+  }
+  function changeQuality(next,reason=''){
+    lastHealth=performance.now();blockedSince=0;score=0;drops.clear();
+    if(next===level){describeQuality(reason);return;}
+    const times=views.map(v=>clockView(v).video.currentTime);
+    level=next;describeQuality(reason);
+    views.forEach((v,i)=>v.load(times[i],true));
+    resetRail();
+  }
+  function fallback(reason) {
+    if(level!=='4k')return;
+    if(quality.value==='4k')quality.value='auto';
+    changeQuality('hd',reason);
+  }
+  quality.addEventListener('change',()=>{
+    changeQuality(quality.value==='hd'||(quality.value==='auto'&&preferHD())?'hd':'4k');
+  });
+  // Favor UHD. In automatic mode only, release all four decoders if the
+  // network or the current decoder pool can't keep up with both comparisons.
+  function health() {
+    const now=performance.now();
+    if(quality.value!=='auto'||level!=='4k'||!visible||document.hidden||scrubbing||!views.some(v=>v.wants)){
+      blockedSince=0;drops.clear();score=0;return;
+    }
+    const playing=views.filter(v=>v.wants);
+    if(playing.some(v=>!v.loaded||v.waiting)){
+      drops.clear();blockedSince||=now;
+      const grace=playing.some(v=>!v.loaded)?9500:3100;
+      if(now-blockedSince>grace)fallback('Slow connection');
+      return;
+    }
+    blockedSince=0;
+    if(now-lastHealth<1400)return;
+    lastHealth=now;
+    let bad=0,measured=0;
+    for (const v of playing) for(const m of v.streams) {
+      if(m.paused||m.seeking||m.ended){drops.delete(m);continue;}
+      const q=m.getVideoPlaybackQuality?.(),old=drops.get(m);
+      drops.set(m,{frames:q?.totalVideoFrames,lost:q?.droppedVideoFrames,at:now,time:m.currentTime,rate:m.playbackRate});
+      if(!old)continue;
+      const elapsed=(now-old.at)/1000, advance=m.currentTime-old.time;
+      if(advance>=0 && elapsed<3 && advance<elapsed*Math.min(m.playbackRate,old.rate)*.65){
+        measured++;bad=Math.max(bad,.12);
+      }
+      if(!q)continue;
+      const frames=q.totalVideoFrames-old.frames;
+      if(frames<6)continue;
+      measured++;
+      bad=Math.max(bad,(q.droppedVideoFrames-old.lost)/frames);
+    }
+    if(measured){
+      score=bad>.18?score+2:bad>.065?score+1:0;
+      if(score>=2)fallback('High frame loss');
+    }
+  }
+  setInterval(health,500);
+  describeQuality();
   instruments(0);
   function show(on) {
     visible=on;
     if(on) for (const view of views) {
-      if(!reduce.matches)view.video.preload='auto';
       view.load();
     }
     refresh();

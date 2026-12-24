@@ -15,9 +15,9 @@
   <link rel="preload" href="media/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/02-mesh.jpg" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=stack4">
+  <link rel="stylesheet" href="style.css?v=uhd1">
   <script defer src="instruments.js"></script>
-  <script defer src="rally.js?v=stack3"></script>
+  <script defer src="rally.js?v=uhd1"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -33,6 +33,15 @@
   <main class="shell">
     <header class="mast">
       <a class="brand" href="https://nvlabs.github.io/nanolize/" aria-label="nanolize"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</a>
+      <div class="quality">
+        <select id="quality" aria-label="Playback quality" autocomplete="off">
+          <option value="auto">Auto · 4K</option>
+          <option value="4k">4K · 2160p</option>
+          <option value="hd">HD · 720p</option>
+        </select>
+        <svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="sr-only" role="status" id="quality-status"></span>
+      </div>
     </header>
     <section class="intro">
       <h1>A rally <span>in the <em>rain</em><i aria-hidden="true">.</i></span></h1>
@@ -43,7 +52,7 @@
       </div>
     </section>
     <section class="pair">
-      <figure class="compare" id="comparison" data-media="02-mesh">
+      <figure class="compare" id="comparison" data-uhd="nano" data-media="02-mesh">
         <figcaption id="ours-title"><h2>GPT-6.3 Astra <b>+</b> <strong>nano-code2video</strong></h2>
           <img class="nvidia" alt="NVIDIA" src="media/nvidia.svg">
         </figcaption>
@@ -51,21 +60,23 @@
           <div class="picture">
             <img class="poster" width="1280" height="1440" src="media/02-mesh.jpg" fetchpriority="high" alt="">
             <div class="poster-mask"><img width="1280" height="1440" src="media/02-mesh.jpg" alt=""></div>
-            <canvas width="1280" height="720" aria-hidden="true"></canvas>
+            <video class="render-stream" playsinline muted preload="metadata" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+            <canvas class="mesh-preview" width="1280" height="720" aria-hidden="true"></canvas>
             <span class="label left">Mesh</span>
             <span class="label right">Final render</span>
           </div>
         </div>
       </figure>
-      <figure class="compare" id="gpt-ada" data-media="03-ada">
-        <figcaption id="ada-title"><h2>GPT-Ada</h2>
+      <figure class="compare" id="gpt-ada" data-uhd="ada" data-media="03-ada">
+        <figcaption id="ada-title"><h2>GPT-Ada <span id="ada-source" title="OpenAI’s original render and mesh are 1920 × 1080.">1080p source</span></h2>
           <a class="openai" href="https://openai.com/index/voyager/#animation-and-game-development" target="_blank" rel="noopener noreferrer"><img src="media/openai-symbol.svg" alt=""><img src="media/openai-wordmark.svg" alt="OpenAI"></a>
         </figcaption>
         <div class="stage" role="group" aria-labelledby="ada-title">
           <div class="picture">
             <img class="poster" width="1280" height="1440" src="media/03-ada.jpg" fetchpriority="high" alt="">
             <div class="poster-mask"><img width="1280" height="1440" src="media/03-ada.jpg" alt=""></div>
-            <canvas width="1280" height="720" aria-hidden="true"></canvas>
+            <video class="render-stream" playsinline muted preload="metadata" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+            <canvas class="mesh-preview" width="1280" height="720" aria-hidden="true"></canvas>
             <span class="label left">Mesh</span>
             <span class="label right">Final render</span>
           </div>
