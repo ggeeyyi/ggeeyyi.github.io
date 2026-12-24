@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en" data-language="en">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://ggeeyyi.github.io/nanolize-rally/">
   <title>A rally in the rain · nano-code2video</title>
   <meta name="description" content="Watch nano-code2video and GPT-Ada in sync. Drag either divider to reveal the mesh behind each rally scene.">
   <meta property="og:title" content="A rally in the rain · nano-code2video">
@@ -13,18 +14,9 @@
   <link rel="preload" href="media/DMSans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/02-mesh.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=stack1">
-  <script>
-    try {
-      const selected = new URLSearchParams(location.search).get('lang') || localStorage.getItem('rally-language') || navigator.language;
-      if (/^zh/i.test(selected)) {
-        document.documentElement.dataset.language = 'zh';
-        document.documentElement.lang = 'zh-Hans';
-      }
-    } catch {}
-  </script>
+  <link rel="stylesheet" href="style.css?v=stack2">
   <script defer src="instruments.js"></script>
-  <script defer src="rally.js?v=stack1"></script>
+  <script defer src="rally.js?v=stack2"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -40,15 +32,13 @@
   <main class="shell">
     <header class="mast">
       <a class="brand" href="https://nvlabs.github.io/nanolize/" aria-label="nanolize"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</a>
-      <button id="language" type="button"><span lang="en">中文</span><span lang="zh">EN</span></button>
     </header>
     <section class="intro">
-      <h1><span lang="en">A rally <em>in the rain</em></span><span lang="zh">雨中拉力赛</span><i>.</i></h1>
-      <p lang="en"><span class="context">We recreated OpenAI’s <span class="model">GPT-Ada</span> rally demo in Blender with nano-code2video. </span>Drag either divider to reveal the mesh behind each drive.</p>
-      <p lang="zh"><span class="context">我们用 nano-code2video 在 Blender 中复现了 <span class="model">GPT-Ada</span> 的雨中拉力赛。</span>左右拖动白线，查看两段画面的三维网格。</p>
+      <h1>A rally <em>in the rain</em></h1>
+      <p><span class="context">We recreated OpenAI’s <span class="model">GPT-Ada</span> rally demo in Blender with nano-code2video. </span>Drag either divider to reveal the 3D mesh.</p>
       <div class="links">
-        <label><input id="sync" type="checkbox" role="switch" checked><span lang="en">Sync playback</span><span lang="zh">同步播放</span></label>
-        <label><input id="link-wipes" type="checkbox" role="switch"><span lang="en">Link dividers</span><span lang="zh">联动分隔线</span></label>
+        <label><input id="sync" type="checkbox" role="switch" checked>Sync playback</label>
+        <label><input id="link-wipes" type="checkbox" role="switch">Link dividers</label>
       </div>
     </section>
     <section class="pair">
@@ -61,22 +51,22 @@
             <img class="poster" width="1280" height="1440" src="media/02-mesh.jpg" fetchpriority="high" alt="">
             <div class="poster-mask"><img width="1280" height="1440" src="media/02-mesh.jpg" alt=""></div>
             <canvas width="1280" height="720" aria-hidden="true"></canvas>
-            <span class="label left"><span lang="en">Mesh</span><span lang="zh">网格</span></span>
-            <span class="label right"><span lang="en">Final render</span><span lang="zh">最终渲染</span></span>
+            <span class="label left">Mesh</span>
+            <span class="label right">Final render</span>
           </div>
         </div>
       </figure>
       <figure class="compare" id="gpt-ada" data-media="03-ada">
         <figcaption id="ada-title"><h2>GPT-Ada</h2>
-          <a class="openai" href="https://openai.com/zh-Hans-CN/index/voyager/#animation-and-game-development" target="_blank" rel="noopener noreferrer"><img src="media/openai-symbol.svg" alt=""><img src="media/openai-wordmark.svg" alt="OpenAI"></a>
+          <a class="openai" href="https://openai.com/index/voyager/#animation-and-game-development" target="_blank" rel="noopener noreferrer"><img src="media/openai-symbol.svg" alt=""><img src="media/openai-wordmark.svg" alt="OpenAI"></a>
         </figcaption>
         <div class="stage" role="group" aria-labelledby="ada-title">
           <div class="picture">
             <img class="poster" width="1280" height="1440" src="media/03-ada.jpg" fetchpriority="high" alt="">
             <div class="poster-mask"><img width="1280" height="1440" src="media/03-ada.jpg" alt=""></div>
             <canvas width="1280" height="720" aria-hidden="true"></canvas>
-            <span class="label left"><span lang="en">Mesh</span><span lang="zh">网格</span></span>
-            <span class="label right"><span lang="en">Final render</span><span lang="zh">最终渲染</span></span>
+            <span class="label left">Mesh</span>
+            <span class="label right">Final render</span>
           </div>
         </div>
       </figure>
@@ -106,9 +96,9 @@
       </div>
     </section>
     <footer>
-      <a href="https://nvlabs.github.io/nanolize/"><span lang="en">Project</span><span lang="zh">项目主页</span><svg aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="https://nvlabs.github.io/nanolize/">Project<svg aria-hidden="true"><use href="#link"/></svg></a>
       <a href="https://github.com/NVlabs/nanolize">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
-      <a href="https://openai.com/zh-Hans-CN/index/voyager/#animation-and-game-development"><span lang="en">OpenAI demo</span><span lang="zh">OpenAI 原片</span><svg aria-hidden="true"><use href="#link"/></svg></a>
+      <a href="https://openai.com/index/voyager/#animation-and-game-development">OpenAI demo<svg aria-hidden="true"><use href="#link"/></svg></a>
     </footer>
   </main>
 </body>

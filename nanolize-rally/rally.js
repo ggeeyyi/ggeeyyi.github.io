@@ -1,13 +1,11 @@
 (() => {
   "use strict";
   const html = document.documentElement;
-  const lang = () => html.dataset.language;
-  const t = (en, zh) => lang() === 'zh' ? zh : en;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const views = [];
   let expanded;
   const icon = id => '<svg viewBox="0 0 20 20" aria-hidden="true"><use href="#' + id + '"/></svg>';
-  const translate = (el, title) => {
+  const setLabel = (el, title) => {
     el.title = title;
     el.setAttribute('aria-label', title);
   };
@@ -66,7 +64,7 @@
     const seconds=(3+f/FPS).toFixed(2);
     id('clock').innerHTML=seconds.padStart(5,'0')+' <small>s</small>';
     seek.value=String(f);
-    seek.setAttribute('aria-valuetext',seconds+t(' seconds',' 秒'));
+    seek.setAttribute('aria-valuetext',seconds+' seconds');
   }
   function align(now) {
     if (!sync.checked || scrubbing || now-lastAdjustment<160) return;
@@ -187,9 +185,9 @@
     }
     function describe() {
       const percent = Math.round(split*100);
-      const left = t('Mesh','网格');
-      const right = t('Final render','最终渲染');
-      slider.setAttribute('aria-label',title+' · '+t('Compare '+left+' and '+right, '对比'+left+'与'+right));
+      const left = 'Mesh';
+      const right = 'Final render';
+      slider.setAttribute('aria-label',title+' · Compare '+left+' and '+right);
       slider.setAttribute('aria-valuetext',percent+'% '+left+', '+(100-percent)+'% '+right);
     }
     function position(p,mirror=false) {
@@ -209,7 +207,7 @@
     let drag;
     const fromX = x => {
       const r=picture.getBoundingClientRect();
-      position(100*(x-r.left)/r.width);
+      position(x<=r.left+3?0:x>=r.right-3?100:100*(x-r.left)/r.width);
     };
     picture.addEventListener('pointerdown',e=>{
       if (!e.isPrimary || e.button!==0) return;
@@ -253,12 +251,12 @@
       play.innerHTML=icon(video.paused?'play':'pause');
       audio.innerHTML=icon(video.muted?'mute':'loud');
       expand.innerHTML=icon(full?'shrink':'expand');
-      translate(play, sync.checked
-        ? (video.paused ? t('Play both videos','同时播放') : t('Pause both videos','同时暂停'))
-        : (video.paused ? t('Play video','播放影片') : t('Pause video','暂停影片')));
-      translate(audio,title+' · '+(video.muted?t('Unmute video','取消视频静音'):t('Mute video','静音')));
-      translate(expand,full?t('Exit fullscreen','退出全屏'):t('Fullscreen','全屏'));
-      retry.textContent=t('Retry video','重新加载影片');
+      setLabel(play, sync.checked
+        ? (video.paused ? 'Play both videos' : 'Pause both videos')
+        : (video.paused ? 'Play video' : 'Pause video'));
+      setLabel(audio,title+' · '+(video.muted?'Unmute video':'Mute video'));
+      setLabel(expand,full?'Exit fullscreen':'Fullscreen');
+      retry.textContent='Retry video';
       describe();
     }
     function load(){
@@ -320,21 +318,9 @@
   }
   document.querySelectorAll('.compare').forEach(setup);
   active=views[0];
-  function localize() {
-    document.title=t('A rally in the rain','雨中拉力赛')+' · nano-code2video';
-    translate(id('language'),t('切换到中文','Switch to English'));
-    translate(rate,t('Playback speed','播放速度'));
-    translate(seek,t('Seek on the original timeline','在原片时间轴上定位'));
-    translate(document.querySelector('.stats'),t('nano-code2video driving data','nano-code2video 行车数据'));
-    for (const view of views) view.update();
-  }
-  id('language').addEventListener('click',()=>{
-    const next=lang()==='zh'?'en':'zh';
-    html.lang=next==='zh'?'zh-Hans':'en';
-    html.dataset.language=next;
-    try{localStorage.setItem('rally-language',next);}catch{}
-    localize();
-  });
+  setLabel(rate,'Playback speed');
+  setLabel(seek,'Seek on the original timeline');
+  setLabel(document.querySelector('.stats'),'nano-code2video driving data');
   sync.addEventListener('change',()=>{
     const ref=active;
     if(sync.checked) {
@@ -370,7 +356,7 @@
   seek.addEventListener('keydown',e=>{
     if(['ArrowRight','ArrowLeft','Home','End','PageUp','PageDown'].includes(e.key))playState(active,false);
   });
-  localize();instruments(0);
+  instruments(0);
   function show(on) {
     visible=on;
     if(on) for (const view of views) {
