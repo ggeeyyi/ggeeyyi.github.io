@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-language="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>A rally in the rain · nano-code2video</title>
+  <meta name="description" content="Compare a rainy rally stage rendered with nano-code2video against OpenAI’s GPT-Ada, then slide between the Blender mesh and the final render.">
+  <meta property="og:title" content="A rally in the rain · nano-code2video">
+  <meta property="og:description" content="Two interactive comparisons of a rally drive in Blender.">
+  <meta property="og:image" content="https://ggeeyyi.github.io/nanolize-rally/media/share.jpg">
+  <link rel="icon" href="media/nanolize.png">
+  <link rel="preload" href="media/DMSans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/SourceSerif4.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/01-match.jpg" as="image">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script>
+    try {
+      const selected = new URLSearchParams(location.search).get('lang') || localStorage.getItem('rally-language') || navigator.language;
+      if (/^zh/i.test(selected)) {
+        document.documentElement.dataset.language = 'zh';
+        document.documentElement.lang = 'zh-Hans';
+      }
+    } catch {}
+  </script>
+  <script defer src="rally.js?v=4"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="link" viewBox="0 0 16 16"><path d="M3.25 12.75l9.25-9.25m-8 .1h8v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="play" viewBox="0 0 20 20"><path fill="currentColor" d="M5 3.82a1.26 1.26 0 0 1 1.9-1.09l10.02 6.18a1.27 1.27 0 0 1 0 2.18L6.9 17.27A1.26 1.26 0 0 1 5 16.18Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 20 20"><rect x="4" y="3" width="4.25" height="14" rx="1.2" fill="currentColor"/><rect x="11.75" y="3" width="4.25" height="14" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="mute" viewBox="0 0 20 20"><path d="M2 7h3.4L10 3.2v13.6L5.4 13H2zM13.7 7.7l4.6 4.6m0-4.6-4.6 4.6"/></symbol>
+    <symbol id="loud" viewBox="0 0 20 20"><path d="M2 7h3.4L10 3.2v13.6L5.4 13H2zm11.4.3a4.3 4.3 0 0 1 0 5.4m2.5-8.3a8.2 8.2 0 0 1 0 11.2"/></symbol>
+    <symbol id="expand" viewBox="0 0 20 20"><path d="M2.8 11.8v5.4h5.4m-5.1-.3 5.35-5.35m3.35-8.75h5.4v5.4m-.3-5.1-5.35 5.35"/></symbol>
+    <symbol id="shrink" viewBox="0 0 20 20"><path d="M8 17v-5H3m4.8.2L3 17M17 8h-5V3m.2 4.8L17 3"/></symbol>
+    <symbol id="arrows" viewBox="0 0 30 16"><path d="M2 8h10M6.5 3.5 2 8l4.5 4.5M28 8H18m5.5-4.5L28 8l-4.5 4.5"/></symbol>
+  </svg>
+  <header class="mast">
+    <nav>
+      <a class="brand" href="https://nvlabs.github.io/nanolize/" aria-label="nanolize"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</a>
+      <div class="nav-links">
+        <a href="https://nvlabs.github.io/nanolize/" class="project"><span lang="en">Project</span><span lang="zh">项目主页</span><svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="https://github.com/NVlabs/nanolize" class="source">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <button type="button" id="language"><span lang="en">中文</span><span lang="zh">EN</span></button>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1><span lang="en">A rally <em>in the rain</em></span><span lang="zh">雨中拉力赛</span><i>.</i></h1>
+      <p lang="en">We used <strong>nano-code2video</strong> and GPT-6.3&nbsp;Astra to recreate OpenAI’s GPT-Ada rally demo in Blender. Drag the divider to compare the drives, then see the mesh behind our render.</p>
+      <p lang="zh">我们用 <strong>nano-code2video</strong> 和 GPT-6.3&nbsp;Astra 在 Blender 中复现了 OpenAI 的 GPT-Ada 拉力赛演示。左右拖动分隔线，对比两段行车画面，再看成片背后的三维网格。</p>
+    </div>
+    <figure class="compare" id="comparison" data-media="01-match">
+      <div class="stage" role="group" aria-labelledby="cap-match">
+        <div class="picture">
+          <img class="poster" width="1280" height="1440" src="media/01-match.jpg" alt="" fetchpriority="high">
+          <div class="poster-mask"><img width="1280" height="1440" src="media/01-match.jpg" alt=""></div>
+          <canvas width="1280" height="720" aria-hidden="true"></canvas>
+          <span class="label left">nano-code2video</span><span class="label right">OpenAI · GPT-Ada</span>
+        </div>
+      </div>
+      <figcaption id="cap-match"><span class="num">01</span><span lang="en">Our render and OpenAI’s GPT-Ada demo</span><span lang="zh">我们的成片与 OpenAI 的 GPT-Ada 原片</span><span class="length">00:20</span></figcaption>
+    </figure>
+    <figure class="compare" id="mesh" data-media="02-mesh">
+      <div class="stage" role="group" aria-labelledby="cap-mesh">
+        <div class="picture">
+          <img class="poster" width="1280" height="1440" src="media/02-mesh.jpg" alt="" loading="lazy">
+          <div class="poster-mask"><img width="1280" height="1440" src="media/02-mesh.jpg" alt="" loading="lazy"></div>
+          <canvas width="1280" height="720" aria-hidden="true"></canvas>
+          <span class="label left"><span lang="en">Mesh</span><span lang="zh">网格</span></span>
+          <span class="label right"><span lang="en">Final render</span><span lang="zh">最终渲染</span></span>
+        </div>
+      </div>
+      <figcaption id="cap-mesh"><span class="num">02</span><span lang="en">The Blender mesh and the final render of the same shot</span><span lang="zh">同一镜头的 Blender 网格与最终渲染</span><span class="length">00:13</span></figcaption>
+    </figure>
+    <noscript>Enable JavaScript to drag the comparison slider. 请启用 JavaScript 以拖动分隔线。</noscript>
+  </main>
+  <footer>
+    <span>nano-code2video</span>
+    <a href="https://openai.com/zh-Hans-CN/index/voyager/#animation-and-game-development"><span lang="en">Reference footage by OpenAI</span><span lang="zh">参考视频来自 OpenAI</span><svg aria-hidden="true"><use href="#link"/></svg></a>
+  </footer>
+</body>
+</html>
