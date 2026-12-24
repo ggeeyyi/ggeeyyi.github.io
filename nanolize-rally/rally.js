@@ -191,6 +191,7 @@
     const stage = el.querySelector('.stage');
     const picture = stage.querySelector('.picture');
     const canvas = stage.querySelector('canvas');
+    const poster = picture.querySelector('img.poster');
     let ctx;
     picture.insertAdjacentHTML('beforeend',
       '<input class="divider" type="range" min="0" max="100" step="any" value="57.5" aria-orientation="horizontal">' +
@@ -238,11 +239,16 @@
       if(!view.loaded||view.streams.some(m=>m.readyState<2||m.seeking))return;
       if(still.length){for(const f of still)f.remove();still=[];}
       if(level==='hd'){
-        // The compatibility file contains two vertically stacked 720p layers.
-        // Only copy its upper half at video cadence, never on pointer movement.
-
+        // A paused decoder can report loadeddata before its first frame is
+        // available to drawImage. Keep the matching first-frame mesh visible.
+        const first=video.paused && video.currentTime===0;
+        if(first && !poster.complete){
+          poster.addEventListener('load',draw,{once:true});
+          return;
+        }
+        const source=first && poster.naturalWidth ? poster : video;
         ctx??=canvas.getContext('2d',{alpha:false});
-        ctx.drawImage(video,0,0,1280,720,0,0,1280,720);
+        ctx.drawImage(source,0,0,1280,720,0,0,1280,720);
       }
       if(!picture.classList.contains('painted'))picture.classList.add('painted');
     }

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fdfdfd">
   <link rel="canonical" href="https://ggeeyyi.github.io/nanolize-rally/">
-  <title>A rally in the rain · nano-code2video</title>
+  <title>a rally in the rain · nano-code2video</title>
   <meta name="description" content="Watch nano-code2video and GPT-Ada in sync. Drag either divider to reveal the mesh behind each rally scene.">
-  <meta property="og:title" content="A rally in the rain · nano-code2video">
+  <meta property="og:title" content="a rally in the rain · nano-code2video">
   <meta property="og:description" content="Two interactive comparisons of a rally drive in Blender.">
   <meta property="og:image" content="https://ggeeyyi.github.io/nanolize-rally/media/share.jpg">
   <link rel="icon" href="media/nanolize.png">
@@ -15,9 +15,9 @@
   <link rel="preload" href="media/SourceSerif4-Roman.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/02-mesh.webp" as="image">
   <link rel="preload" href="media/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=stream1">
+  <link rel="stylesheet" href="style.css?v=grid1">
   <script defer src="instruments.js"></script>
-  <script defer src="rally.js?v=stream1"></script>
+  <script defer src="rally.js?v=grid1"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,25 +32,32 @@
   </svg>
   <main class="shell">
     <header class="mast">
-      <a class="brand" href="https://nvlabs.github.io/nanolize/" aria-label="nanolize"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</a>
-      <div class="quality">
-        <select id="quality" aria-label="Playback quality" autocomplete="off">
-          <option value="auto">Auto · 1080p</option>
-          <option value="4k">4K · 2160p</option>
-          <option value="1080p">Full HD · 1080p</option>
-          <option value="hd">HD · 720p</option>
-        </select>
-        <svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="sr-only" role="status" id="quality-status"></span>
+      <div class="brand"><img src="media/nanolize.png" width="32" height="32" alt="">nanolize</div>
+      <div class="toolbar" role="group" aria-label="Comparison controls">
+        <div class="switches">
+          <label><input id="sync" type="checkbox" role="switch" checked>Sync playback</label>
+          <label><input id="link-wipes" type="checkbox" role="switch" checked autocomplete="off">Link dividers</label>
+        </div>
+        <div class="quality">
+          <select id="quality" aria-label="Playback quality" autocomplete="off">
+            <option value="auto">Auto · 1080p</option>
+            <option value="4k">4K · 2160p</option>
+            <option value="1080p">1080p</option>
+            <option value="hd">720p</option>
+          </select>
+          <svg aria-hidden="true" viewBox="0 0 12 8"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sr-only" role="status" id="quality-status"></span>
+        </div>
       </div>
     </header>
     <section class="intro">
-      <h1>A rally <span>in the <em>rain</em><i aria-hidden="true">.</i></span></h1>
+      <h1>a rally in the <em>rain</em></h1>
       <p><span class="context">We used <span class="model">GPT-6.3 Astra</span> with the <span class="model">nano-code2video</span> harness to recreate OpenAI’s <span class="model">GPT-Ada</span> rally demo in Blender. </span>Drag either divider to reveal the 3D mesh.</p>
-      <div class="links">
-        <label><input id="sync" type="checkbox" role="switch" checked>Sync playback</label>
-        <label><input id="link-wipes" type="checkbox" role="switch" checked autocomplete="off">Link dividers</label>
-      </div>
+      <nav class="resources" aria-label="Resources">
+        <a href="https://github.com/NVlabs/nanolize">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a href="https://openai.com/index/voyager/#animation-and-game-development">OpenAI demo<svg aria-hidden="true"><use href="#link"/></svg></a>
+        <a role="link" aria-disabled="true" title="Source code coming soon">Source code</a>
+      </nav>
     </section>
     <section class="pair">
       <figure class="compare" id="comparison" data-uhd="nano" data-media="02-mesh">
@@ -110,11 +117,6 @@
         <button id="rate" type="button">1.00×</button>
       </div>
     </section>
-    <footer>
-      <a href="https://nvlabs.github.io/nanolize/">Project<svg aria-hidden="true"><use href="#link"/></svg></a>
-      <a href="https://github.com/NVlabs/nanolize">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
-      <a href="https://openai.com/index/voyager/#animation-and-game-development">OpenAI demo<svg aria-hidden="true"><use href="#link"/></svg></a>
-    </footer>
   </main>
 </body>
 </html>
