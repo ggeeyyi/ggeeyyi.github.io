@@ -226,11 +226,11 @@ main {
   width: min(100cqw, 266.66667cqh);
   height: auto;
   aspect-ratio: 8/3;
-  background: center/contain no-repeat url(media/poster.jpg) #000;
+  background: center/contain no-repeat url(media/white-cover.jpg) #fff;
   touch-action: pan-y;
   box-shadow:
-    0 0 0 1px #262829,
-    0 6px 22px #0003;
+    0 0 0 1px #14191618,
+    0 5px 20px #11181212;
 }
 #loading {
   position: absolute;
@@ -1160,3 +1160,37 @@ progress {
     gap: 4px;
   }
 }
+@font-face {
+  font-family: RallySans;
+  src: url('media/DMSans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+header {
+  background: white;
+  color: #101112;
+  border-bottom-color: #d5d8d9;
+}
+header .brand {
+  font-family: RallySans, Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 670;
+  letter-spacing: -0.055em;
+  gap: .48em;
+  white-space: nowrap;
+}
+header .brand strong { color: #76b900; font-weight: 730; }
+header .brand .join { color: #5d6266; font-weight: 500; }
+header .sep { background: #d9dcde; }
+header .icon,header .ghost {color:#22282b}
+header #save {color:#656d70}
+header button:not(:disabled):hover {background:#eff1f2;color:#070707}
+header .primary {background: #76b900; color:#0b1a02}
+header .primary:not(:disabled):hover { background:#85cc0a;color:#0a1600 }
+.stage { background:#e9ebed; }
+.viewer:fullscreen .stage, .viewer.large .stage { background: #fff; }
+@media(max-width:1040px){header .brand{font-size:19px}header{gap:12px}}
+@media(max-width:810px){header h1, header .brand + .sep {display:none}}
+@media(max-width:640px){header{gap:4px} header .brand{font-size:clamp(12px,3.45vw,18px);gap:.32em}header #export{padding:0 9px}}
+@media(max-width:430px){header #export svg {display:none} header .brand{letter-spacing:-.06em}header .flat{gap:0} header .icon{width:24px}}
+@media(max-width:355px){header .brand{font-size:11px}header .flat{display:none}}

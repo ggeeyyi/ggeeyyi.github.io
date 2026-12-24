@@ -437,7 +437,7 @@
       keys: channel === 'mesh' ? keys() : doc[side],
       selected: channel === 'mesh' ? selected : onLight()?.id || lightId,
       light: channel !== 'mesh',
-      thumb: scope === 'intro' ? 'media/timeline.jpg' : 'media/fullstrip.jpg',
+      thumb: scope === 'intro' ? 'media/timeline.jpg' : 'media/fullstrip.jpg?v=white2',
       titles: doc.titles,
     });
   }
@@ -730,10 +730,10 @@
       const w = 960 - look.gap / 2,
         h = Math.min(540, Math.round((w * 9) / 16 / 2) * 2),
         y = (720 - h) / 2;
-      c.fillStyle = '#050607';
+      c.fillStyle = '#fff';
       c.fillRect(0, 90, 1920, 540);
       if (look.gap > 1) {
-        c.fillStyle = '#7b8690';
+        c.fillStyle = '#ced2d0';
         c.fillRect(959, y, 2, h);
       }
       for (let side = 0; side < 2; side++) {
@@ -825,6 +825,7 @@
         c.restore();
       }
     }
+    window.rallyBrand.paint(c, f, base, opening);
     if (c === ctx) boxes = [];
     for (const t of doc.titles) {
       if (f < t.tin || f >= t.tout || !t.copy) continue;
@@ -863,7 +864,12 @@
   }
   const poster = new Image();
   poster.onload = draw;
-  poster.src = 'media/poster.jpg';
+  poster.src = 'media/white-cover.jpg';
+  window.rallyBrand.ready.then(draw).catch(() => {
+    failed = true;
+    $('loading').hidden=false;
+    $('loading').textContent='品牌素材载入失败，请刷新页面。';
+  });
   function ready(v) {
     return v.readyState >= 2 && !v.seeking;
   }
@@ -876,7 +882,7 @@
       pendingDraw = 0;
       const a = current(atlas) ? atlas : stills[frame]?.naturalWidth ? stills[frame] : null;
       const b = current(film) ? film : frame === 108 && poster.naturalWidth ? poster : null;
-      if (!b || (frame < 384 && !a)) return;
+      if (!window.rallyLoaded || !b || (frame < 384 && !a)) return;
       compose(ctx, frame, b, a);
       if (!failed && ready(film) && (frame >= 384 || ready(atlas))) $('loading').hidden = true;
     });
@@ -1160,12 +1166,13 @@
   $('out').onclose = () => render?.abort();
   on('cancel', () => render?.abort());
   async function exportAction(action) {
-    const file = 'Nano-code2video_' + doc.active;
+    const file = 'nano-code2video_' + doc.active;
     if (action === 'project') {
       download(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }), file + '.json');
       $('out').close();
       return;
     }
+    if(!window.rallyLoaded){$('exportInfo').textContent='正在读取品牌素材，请稍后重试。';return;}
     if (action === 'still') {
       if (!current(film) || (frame < 384 && !current(atlas))) {
         $('exportInfo').textContent = '正在定位画面，请稍后重试。';

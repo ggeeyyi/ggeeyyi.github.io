@@ -3,20 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>拉力赛宣传片 · nanolize</title>
+    <title>拉力赛宣传片 · nano-code2video</title>
     <meta
       name="description"
-      content="逐帧对比 Nano-code2video 与 GPT Ada 的拉力赛镜头，微调线稿动画、画面样式与字幕。"
+      content="逐帧对比 nano-code2video 与 GPT Ada 的拉力赛镜头，微调线稿动画、画面样式与字幕。"
     />
-    <meta name="theme-color" content="#141617" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" href="nanolize.png" />
-    <link rel="stylesheet" href="studio.css" />
-    <link rel="preload" href="media/poster.jpg" as="image" />
+    <link rel="icon" href="media/rally.svg" />
+    <link rel="preload" href="media/DMSans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="studio.css?v=white2" />
+    <link rel="preload" href="media/white-cover.jpg" as="image" />
   </head>
   <body>
     <header>
-      <div class="brand"><img width="32" height="32" src="nanolize.png" alt="" />nanolize</div>
+      <div class="brand"><span>GPT-6.3 Astra</span><span class="join">+</span><strong>nano-code2video</strong></div>
       <i class="sep"></i>
       <h1>拉力赛宣传片</h1>
       <span id="save" class="muted"><i data-i="check"></i>本地已保存</span>
@@ -39,7 +40,7 @@
             id="preview"
             width="1920"
             height="720"
-            aria-label="Nano-code2video 与 GPT Ada 同步预览"
+            aria-label="nano-code2video 与 GPT Ada 同步预览"
           ></canvas>
           <span id="loading" role="status">载入预览…</span>
         </div>
@@ -266,6 +267,9 @@
     <video id="film" playsinline preload="auto" src="media/film.mp4" hidden></video>
     <video id="atlas" playsinline preload="auto" muted src="media/atlas.mp4" hidden></video>
     <script src="timeline.js"></script>
-    <script src="editor.js"></script>
+    <script src="telemetry.js"></script>
+    <script src="identity.js"></script>
+    <script src="branding.js"></script>
+    <script src="editor.js?v=white2"></script>
   </body>
 </html>
