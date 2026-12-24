@@ -20,12 +20,24 @@
       document.documentElement.dataset.layout = 'video-left';
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=columns1">
+  <link rel="stylesheet" href="style.css?v=pencil1">
   <script defer src="instruments.js"></script>
   <script defer src="rally.js?v=grid1"></script>
 </head>
 <body>
   <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="pencil" viewBox="0 0 32 32">
+      <g transform="translate(0 32) rotate(-45)">
+        <path fill="#303632" d="M0 0 9-4.2h28a2 2 0 0 1 2 2v4.4a2 2 0 0 1-2 2H9Z"/>
+        <path fill="#ebc591" d="M3.4 0 9-3.6h2v7.2H9Z"/>
+        <path fill="#ffdda8" d="m3.4 0 5.7-3.6 1.2 2Z"/>
+        <path fill="#76b900" d="M9-3.6h23v7.2H9l1.1-2.1L9.4 0l.7-1.6Z"/>
+        <path fill="#b3e651" d="M9-3.6h23v1.8H10Z"/>
+        <path fill="#507a08" d="M10 1.4h22v2.2H9Z"/>
+        <path fill="#b5c2b9" d="M31-3.6h3v7.2h-3Z"/>
+        <path stroke="#fff" d="M31-2.2h3"/>
+      </g>
+    </symbol>
     <symbol id="link" viewBox="0 0 16 16"><path d="M3.25 12.75l9.25-9.25m-8 .1h8v8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="play" viewBox="0 0 20 20"><path fill="currentColor" d="M5 3.82a1.26 1.26 0 0 1 1.9-1.09l10.02 6.18a1.27 1.27 0 0 1 0 2.18L6.9 17.27A1.26 1.26 0 0 1 5 16.18Z"/></symbol>
     <symbol id="pause" viewBox="0 0 20 20"><rect x="4" y="3" width="4.25" height="14" rx="1.2" fill="currentColor"/><rect x="11.75" y="3" width="4.25" height="14" rx="1.2" fill="currentColor"/></symbol>
@@ -57,7 +69,19 @@
     </header>
     <section class="intro">
       <h1>A rally in the <em>rain</em></h1>
-      <p><span class="context">We used <span class="model">GPT-6.3 Astra</span> with the <span class="model">nano-code2video</span> harness to recreate OpenAI’s <span class="model">GPT-Ada</span> rally demo in Blender. </span>Drag either divider to reveal the 3D mesh.</p>
+      <p><span class="context">We used <span class="model">GPT-6.3 Astra<span class="pencil-mark astra" aria-hidden="true">
+        <svg class="trace" viewBox="0 0 220 12" preserveAspectRatio="none">
+          <path fill="currentColor" d="M1 8 Q12 6.7 25 6.4 T57 5.1 Q87 3.1 109 3.9 T152 4.3 Q173 3.8 184 4.7 T219 6.3 Q206 7.9 183 7.4 T151 7.6 Q122 7.9 109 7.2 T60 8.1 Q34 9.3 13 9.3Z"/>
+          <path stroke="currentColor" opacity=".48" fill="none" stroke-width="1.1" stroke-dasharray="11 1 7 2 3 1 19 2" d="M2 8.9 Q98 4 150 6 T218 6.5"/>
+        </svg>
+        <svg class="nib" viewBox="0 0 32 32"><use href="#pencil"/></svg>
+      </span></span> with the <span class="model">nano-code2video</span> harness to recreate OpenAI’s <span class="model">GPT-Ada<span class="pencil-mark ada" aria-hidden="true">
+        <svg class="trace" viewBox="0 0 220 12" preserveAspectRatio="none">
+          <path fill="currentColor" d="M1 7.5 Q9 6.3 25 6 T58 5.4 Q93 3.8 116 4.4 T159 4.2 Q193 3.4 219 4.6 Q208 6.1 181 6.4 T139 7.2 Q110 7.8 95 7.2 T50 8.2 Q17 9.4 1 7.5Z"/>
+          <path stroke="currentColor" opacity=".48" fill="none" stroke-width="1.1" stroke-dasharray="11 1 7 2 3 1 19 2" d="M2 8.9 Q98 4 150 6 T218 6.5"/>
+        </svg>
+        <svg class="nib" viewBox="0 0 32 32"><use href="#pencil"/></svg>
+      </span></span> rally demo in Blender. </span>Drag either divider to reveal the 3D mesh.</p>
       <nav class="resources" aria-label="Resources">
         <a href="https://github.com/NVlabs/nanolize">GitHub<svg aria-hidden="true"><use href="#link"/></svg></a>
         <a href="https://openai.com/index/voyager/#animation-and-game-development">OpenAI demo<svg aria-hidden="true"><use href="#link"/></svg></a>
