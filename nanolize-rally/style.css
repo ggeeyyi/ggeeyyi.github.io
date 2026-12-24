@@ -77,7 +77,6 @@ p{font-size:clamp(15px,4.35cqi,21px);line-height:1.52;letter-spacing:-.014em;col
 .resources svg{width:1em;height:1em;transition:transform .15s}
 .resources a[href]:hover svg{transform:translate(1px,-1px)}
 .resources a[href]:hover{color:#558500}
-.resources [aria-disabled]{color:#777f7d;cursor:default}
 /* Film stills link to the masters. Only the two rally players load video here. */
 .gallery{grid-area:gallery;min-width:0;container-type:inline-size;align-self:start;margin-top:clamp(16px,3.2svh,42px)}
 .gallery h2{display:flex;align-items:center;gap:12px;font-size:clamp(14px,3.95cqi,19px);font-weight:500;line-height:1.25;letter-spacing:-.02em}
@@ -335,7 +334,7 @@ h2{position:relative}
 .current h2:before{content:"";position:absolute;left:-11px;top:calc(50% - 3px);width:6px;height:6px;background:var(--key);border-radius:50%}
 .active-ada,.ada-only .stats{display:none}
 .ada-only .active-ada{display:block;white-space:nowrap}
-@container (max-width:280px){.rpm{display:none}}
+@container (max-width:280px){.resources{gap:3cqi}.resources a{gap:.2em}.rpm{display:none}}
 @container (max-width:238px){.nvidia,.openai{width:16%}h2{font-size:10px}.rpm{display:none}}
 /* Keep inactive comparison controls out of the viewport when WebKit falls back to a fixed player. */
 html.expanded .pair :is(figcaption,.instruments,.compare:not(:has(.fallback))){display:none}
