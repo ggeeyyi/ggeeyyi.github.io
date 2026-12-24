@@ -37,7 +37,7 @@
   let level=quality.value==='hd'||(quality.value==='auto'&&preferHD())?'hd':'4k';
   const FRAMES=312, FPS=24, SECONDS=FRAMES/FPS;
   const frameAt=sec=>Math.min(FRAMES-1,Math.max(0,Math.floor(sec*FPS+.0001)));
-  let active, visible=false, lastDivider, lastAdjustment=0, speed=1, scrubbing=false, lastFrame=-1;
+  let active, visible=false, lastDivider, speed=1, scrubbing=false, lastFrame=-1;
   const go=(v,time)=>{
     if(v.failed)return;
     const t=Math.min((FRAMES-.5)/FPS,Math.max(0,time));
@@ -109,42 +109,40 @@
     seek.value=String(f);
     seek.setAttribute('aria-valuetext',seconds+' seconds');
   }
-  // Each camera owns two standard UHD streams. In solo mode its mesh
-  // still follows its render. In linked mode the audible render is the clock.
-  function alignMesh(v,now) {
-    if (level!=='4k'||scrubbing||now-v.adjusted<115)return;
-    const a=v.video,b=v.mesh;
-    if (a.paused||b.paused||a.seeking||b.seeking||a.readyState<2||b.readyState<2)return;
-    const err=a.currentTime-b.currentTime;
-    v.adjusted=now;
-    if (Math.abs(err)>.065 && a.currentTime<SECONDS-.2) {
-      if (++v.strikes>=2) {
-        b.currentTime=a.currentTime;
-        v.strikes=0;v.adjusted=now+260;
-      }
-      return;
+  // Start the next lap only once every linked decoder has its target frame.
+  // A seek against a moving clock would leave the slower decoders chasing it.
+  function rendezvous(view,t) {
+    const group=targets(view);
+    drops.clear();
+    for(const w of group) {
+      w.waiting=true;
+      w.strikes=0;
+      w.adjusted=0;
+      halt(w);
+      for(const m of w.streams)m.playbackRate=w.rate;
+      go(w,t);
     }
-    v.strikes=0;
-    const target=a.playbackRate+(Math.abs(err)<.007?0:Math.max(-.055,Math.min(.055,err*1.6)));
-    if(Math.abs(b.playbackRate-target)>.003)b.playbackRate=target;
   }
-  function align(now) {
-    if (!sync.checked || scrubbing || now-lastAdjustment<160) return;
-    const lead=clockView(active)===views[0]?0:1;
-    const master=views[lead].video, peer=views[1-lead], slave=peer.video;
-    if (master.playbackRate!==speed) master.playbackRate=speed;
-    if (master.paused||slave.paused||master.seeking||slave.seeking||master.readyState<2||slave.readyState<2)return;
-    const delta=(master.currentTime-slave.currentTime+SECONDS*1.5)%SECONDS-SECONDS*.5;
-    // Correct tiny offsets smoothly. Seek only on real buffering or loop drift.
-    if(Math.abs(delta)>.095 && master.currentTime<SECONDS-.15){
-      slave.playbackRate=speed;
-      go(peer,master.currentTime);
-      lastAdjustment=now+260;
-    } else {
-      const target=Math.abs(delta)<.012?speed:speed+Math.min(.035,Math.max(-.035,delta*.65));
-      if(Math.abs(slave.playbackRate-target)>.002)slave.playbackRate=target;
-      lastAdjustment=now;
+  // Servo all followers against one clock. Small corrections do not flush the
+  // decoder. Re-buffer together only after a sustained, large discrepancy.
+  function align(view,now) {
+    const clock=clockView(view);
+    if(view!==clock||scrubbing||now-clock.adjusted<115)return;
+    const a=clock.video,group=targets(clock);
+    if(group.some(w=>w.waiting||w.streams.some(m=>m.paused||m.seeking||m.readyState<2)))return;
+    clock.adjusted=now;
+    if(a.playbackRate!==clock.rate)a.playbackRate=clock.rate;
+    let deviation=0;
+    for(const v of group)for(const m of v.streams){
+      if(m===a)continue;
+      const gap=a.currentTime-m.currentTime;
+      deviation=Math.max(deviation,Math.abs(gap));
+      const limit=clock.rate*.085;
+      const target=clock.rate+(Math.abs(gap)<.006?0:Math.max(-limit,Math.min(limit,gap*1.95)));
+      if(Math.abs(m.playbackRate-target)>.003)m.playbackRate=target;
     }
+    clock.strikes=deviation>.16?clock.strikes+1:0;
+    if(clock.strikes>=3&&a.currentTime<SECONDS-.35)rendezvous(clock,a.currentTime);
   }
   function halt(v){
     for (const m of v.streams) if(!m.paused)m.pause();
@@ -245,10 +243,9 @@
     function tick(time,meta) {
       cb=null;
       draw();
-      alignMesh(view,time);
+      align(view,time);
       if(view===active) {
         if (!scrubbing) instruments(frameAt(meta ? meta.mediaTime : video.currentTime));
-        align(time);
       }
       schedule();
     }
@@ -397,9 +394,7 @@
       });
       m.addEventListener('ended',()=>{
         if(!current()||!m.ended||!view.wants||view.changing||m!==clockView(view).video)return;
-        for(const v of targets(view)){halt(v);go(v,0);}
-        if(sync.checked)setRate(speed);
-        refresh();
+        rendezvous(view,0);
       });
       m.addEventListener('error',()=>{
         if(!current()||!m.error)return;
@@ -432,9 +427,9 @@
     if(sync.checked) {
       for (const v of views) {
         v.wants=ref.wants;
-        if (v!==ref && ref.loaded) go(v,ref.video.currentTime);
       }
       setRate(ref.rate);
+      if(ref.loaded)rendezvous(ref,ref.video.currentTime);
     } else {
       for(const v of views)for(const m of v.streams)m.playbackRate=v.rate;
     }
@@ -446,7 +441,8 @@
   });
   rate.addEventListener('click',()=>setRate(speed===1?.5:speed===.5?.25:1));
   function seekFrame(f) {
-    for(const v of targets(active)){v.load();go(v,(f+.1)/FPS);}
+    for(const v of targets(active))v.load();
+    rendezvous(active,(f+.1)/FPS);
     instruments(f);
     paintRail(f/FPS);
   }
