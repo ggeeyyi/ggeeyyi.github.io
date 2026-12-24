@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>拉力赛宣传片 · nanolize</title>
+    <meta
+      name="description"
+      content="逐帧对比 Nano-code2video 与 GPT Ada 的拉力赛镜头，微调线稿动画、画面样式与字幕。"
+    />
+    <meta name="theme-color" content="#141617" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="nanolize.png" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="preload" href="media/poster.jpg" as="image" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img width="32" height="32" src="nanolize.png" alt="" />nanolize</div>
+      <i class="sep"></i>
+      <h1>拉力赛宣传片</h1>
+      <span id="save" class="muted"><i data-i="check"></i>本地已保存</span>
+      <div class="space"></div>
+      <div class="flat">
+        <button class="icon" title="撤销 (⌘ / Ctrl Z)" id="undo" data-i="undo" disabled></button>
+        <button class="icon" title="重做 (⌘ / Ctrl Shift Z)" id="redo" data-i="redo" disabled></button>
+      </div>
+      <i class="sep"></i>
+      <button id="import" aria-label="导入工程" class="ghost" title="导入工程 JSON">
+        <i data-i="import"></i><span>导入工程</span>
+      </button>
+      <input id="file" type="file" accept=".json,application/json" hidden />
+      <button id="export" class="primary"><i data-i="export"></i>导出</button>
+    </header>
+    <main>
+      <section class="viewer" id="viewer">
+        <div class="stage" id="stage">
+          <canvas
+            id="preview"
+            width="1920"
+            height="720"
+            aria-label="Nano-code2video 与 GPT Ada 同步预览"
+          ></canvas>
+          <span id="loading" role="status">载入预览…</span>
+        </div>
+        <div class="transport">
+          <div class="readout">
+            <button id="tc" title="跳到指定时间">00:04:12</button><span>/</span
+            ><span id="duration">00:16:00</span>
+          </div>
+          <div class="buttons">
+            <button data-i="home" id="home" class="icon" title="回到开头 (Home)"></button>
+            <button data-i="prev" id="prev" class="icon" title="上一帧 (←)"></button>
+            <button data-i="play" id="play" title="播放 / 暂停 (空格)" class="play"></button>
+            <button data-i="next" id="next" class="icon" title="下一帧 (→)"></button>
+            <button data-i="loop" id="loop" class="icon" title="循环播放" aria-pressed="false"></button>
+          </div>
+          <div class="screenTools">
+            <select id="speed" aria-label="预览倍速" title="预览倍速">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+            </select>
+            <button data-i="volume" class="icon" id="sound" title="静音 / 恢复声音 (M)"></button>
+            <button data-i="expand" class="icon" id="full" title="全屏预览 (F)"></button>
+          </div>
+        </div>
+      </section>
+      <section class="timeline">
+        <div class="timelineHead">
+          <i data-i="graph"></i
+          ><select id="channel" aria-label="关键帧轨道" title="切换关键帧轨道">
+            <option value="mesh">线稿进度</option>
+            <option value="left">左侧亮度</option>
+            <option value="right">右侧亮度</option>
+          </select>
+          <output id="pct">50%</output><i class="sep"></i
+          ><button class="ghost" id="add" aria-label="添加关键帧">
+            <i data-i="diamondPlus"></i><span>添加关键帧</span>
+          </button>
+          <div class="space"></div>
+          <div class="seg scope">
+            <button data-scope="intro" aria-pressed="true">片头 16s</button
+            ><button data-scope="full">全片</button>
+          </div>
+        </div>
+        <div id="track" role="group" aria-label="拖动白线定位，拖动菱形调整时间和进度"></div>
+        <div class="help">
+          <span><kbd>空格</kbd> 播放</span><span><kbd>←</kbd> <kbd>→</kbd> 逐帧</span
+          ><span><kbd>K</kbd> 添加关键帧</span><span><kbd>Shift</kbd> 拖动时锁定方向</span>
+          <div class="space"></div>
+          <span>24 FPS</span>
+        </div>
+      </section>
+      <aside>
+        <nav>
+          <button data-tab="motion" aria-pressed="true">动画</button><button data-tab="look">画面</button
+          ><button data-tab="text">字幕</button>
+        </nav>
+        <div class="inspector">
+          <div class="panel" id="motion">
+            <section>
+              <div class="heading">
+                <h2>片头方案</h2>
+                <div class="space"></div>
+                <button class="tiny" id="reset" title="重置当前方案，可撤销">
+                  <i data-i="reset"></i>重置
+                </button>
+              </div>
+              <div class="presets">
+                <button data-preset="A" aria-pressed="true"><b>A</b> 3 秒滑动</button
+                ><button data-preset="B"><b>B</b> 5 秒滑动</button>
+              </div>
+            </section>
+            <section>
+              <div class="heading">
+                <h2>关键帧</h2>
+                <small class="available">3 – 16 秒</small>
+                <div class="space"></div>
+                <button id="keyprev" data-i="left" class="icon" title="上一个关键帧"></button
+                ><i class="rhombus"></i
+                ><button id="keynext" data-i="right" class="icon" title="下一个关键帧"></button>
+              </div>
+              <div class="columns">
+                <span>动作</span><span>时间 (s)</span><span>进度 (%)</span><span></span>
+              </div>
+              <div id="keyrows"></div>
+              <div class="hold"><i data-i="clock"></i><span id="timing"></span></div>
+            </section>
+            <section>
+              <div class="heading"><h2>运动曲线</h2></div>
+              <div class="ease">
+                <button data-ease="hand" aria-pressed="true">
+                  <svg viewBox="0 0 40 20"><path d="M2 18 C18 15 17 2 38 2" /></svg>自然
+                </button>
+                <button data-ease="soft">
+                  <svg viewBox="0 0 40 20"><path d="M2 18 C30 18 10 2 38 2" /></svg>缓入缓出
+                </button>
+                <button data-ease="linear">
+                  <svg viewBox="0 0 40 20"><path d="M2 18 L38 2" /></svg>线性
+                </button>
+              </div>
+            </section>
+            <section id="instant">
+              <div class="heading">
+                <h2>当前帧</h2>
+                <div class="space"></div>
+                <span class="mono" id="frameNum"></span>
+              </div>
+              <div id="instantSlide"></div>
+              <p id="caption">拖动画面里的白色滑块，左右画面同步调整。</p>
+            </section>
+          </div>
+          <div class="panel" id="look" hidden>
+            <section>
+              <div class="heading">
+                <h2>画面亮度</h2>
+                <div class="space"></div>
+                <button class="tiny" id="clearLight" title="重置当前所选亮度轨道">
+                  <i data-i="reset"></i>重置
+                </button>
+              </div>
+              <div class="seg" id="lit">
+                <button data-light="left">左侧画面</button><button data-light="right">右侧画面</button>
+              </div>
+              <div id="lightSlider"></div>
+              <div class="heading lightKeys">
+                <button class="tiny" id="lightAdd"><i data-i="diamondPlus"></i>添加关键帧</button>
+                <div class="space"></div>
+                <button class="icon" id="lightPrev" data-i="left" title="上一亮度关键帧"></button
+                ><button class="icon" id="lightDel" data-i="trash" title="删除当前亮度关键帧"></button
+                ><button class="icon" id="lightNext" data-i="right" title="下一亮度关键帧"></button>
+              </div>
+              <p>在不同时间调整亮度，画面会在关键帧之间平滑过渡。片尾标志保持原样。</p>
+            </section>
+            <section>
+              <div class="heading">
+                <h2>线稿外观</h2>
+                <div class="space"></div>
+                <button class="tiny" id="resetLook"><i data-i="reset"></i>重置</button>
+              </div>
+              <div id="grade"></div>
+            </section>
+            <section>
+              <div class="heading"><h2>分屏与滑块</h2></div>
+              <div id="dividers"></div>
+              <label class="switch">显示双向滑块<input id="handle" type="checkbox" /></label
+              ><label class="switch">显示线稿和原画标签<input id="labels" type="checkbox" /></label>
+              <p>这些调整只影响前 16 秒。左右画面使用相同的滑动进度。</p>
+            </section>
+          </div>
+          <div class="panel" id="text" hidden>
+            <section>
+              <div class="heading">
+                <h2>字幕图层</h2>
+                <div class="space"></div>
+                <button id="addTitle" class="tiny"><i data-i="plus"></i>添加字幕</button>
+              </div>
+              <div id="titleList"></div>
+              <p id="textHint">在播放头所在位置添加字幕。可在全片任意时间设置入点与出点。</p>
+            </section>
+            <section id="textEdit" hidden>
+              <textarea
+                id="copy"
+                maxlength="100"
+                placeholder="输入字幕，最多四行"
+                rows="3"
+                aria-label="字幕文字"
+              ></textarea>
+              <div class="fieldpair">
+                <label>入点 (s)<input id="tin" type="number" step="0.01" /></label
+                ><label>出点 (s)<input id="tout" type="number" step="0.01" /></label>
+              </div>
+              <div id="textSliders"></div>
+              <label class="switch">文字颜色<input id="color" type="color" /></label>
+              <label class="switch">淡入淡出<input id="fade" type="checkbox" /></label>
+              <p>按住字幕可直接拖动位置。</p>
+              <button id="removeTitle" class="ghost"><i data-i="trash"></i>删除字幕</button>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="out">
+      <div class="heading">
+        <h2>导出</h2>
+        <div class="space"></div>
+        <button class="icon close" data-i="close" title="关闭"></button>
+      </div>
+      <div id="choices">
+        <button data-out="film">
+          <i data-i="movie"></i><span>导出视频<small>MP4 · 1920 × 720 · 24 FPS · 原声</small></span
+          ><i data-i="right"></i>
+        </button>
+        <div class="seg" id="exportRange">
+          <button data-frames="384" aria-pressed="true">片头 16 秒</button
+          ><button data-frames="2512">全片 104.67 秒</button>
+        </div>
+        <button data-out="still">
+          <i data-i="image"></i><span>保存当前帧<small>PNG · 1920 × 720</small></span
+          ><i data-i="right"></i>
+        </button>
+        <button data-out="project">
+          <i data-i="file"></i><span>保存工程<small>JSON · 两套方案、画面设置与字幕</small></span
+          ><i data-i="right"></i>
+        </button>
+      </div>
+      <div id="rendering" hidden>
+        <p id="exportMsg" role="status"></p>
+        <progress max="1" value="0"></progress><button id="cancel">取消导出</button>
+      </div>
+      <p id="exportInfo">浏览器在本地合成预览视频。原始 4K 母版保持不变。</p>
+    </dialog>
+    <dialog id="jump">
+      <form method="dialog">
+        <div class="heading">
+          <h2>跳到指定时间</h2>
+          <div class="space"></div>
+          <button class="icon close" type="button" data-i="close" title="关闭"></button>
+        </div>
+        <label>时间（秒）<input type="number" id="seconds" min="0" max="104.67" step="any" required /></label
+        ><button class="primary">定位</button>
+      </form>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <video id="film" playsinline preload="auto" src="media/film.mp4" hidden></video>
+    <video id="atlas" playsinline preload="auto" muted src="media/atlas.mp4" hidden></video>
+    <script src="timeline.js"></script>
+    <script src="editor.js"></script>
+  </body>
+</html>
