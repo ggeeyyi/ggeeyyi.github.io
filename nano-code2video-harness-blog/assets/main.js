@@ -1,7 +1,7 @@
 /* Page behaviour: the opening picture, figure intros, the harness you can break (Fig. 3), the ballot (Fig. 6). */
 (() => {
 'use strict';
-const {calm, $, $$} = window.figs;
+const {calm, $, $$, zh, both, word, attrs, redraws} = window.figs;
 document.documentElement.classList.add('js');
 
 /* ---------- the opening picture: a brief becomes a frame, one dot per session ---------- */
@@ -64,7 +64,7 @@ document.documentElement.classList.add('js');
   /* the pointer moves the window */
   const move = e => { if (t < END || stage.classList.contains('photo') || (e.type === 'pointermove' && (e.pointerType !== 'mouse' || motion.matches))) return; const r = stage.getBoundingClientRect(); stage.classList.add('set', 'look'); stage.style.setProperty('--p', Math.max(0, Math.min(150, ((e.clientX - r.left) / r.width - .2) * 250)).toFixed(1)); };
   ['pointermove', 'pointerdown'].forEach(n => stage.addEventListener(n, move));
-  btn.onclick = () => { skip(); const on = stage.classList.toggle('photo'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Show the sessions' : 'Show the frame'; };
+  btn.onclick = () => { skip(); const on = stage.classList.toggle('photo'); btn.setAttribute('aria-pressed', on); btn.innerHTML = both(on ? 'Show the sessions' : 'Show the frame'); };
 })();
 
 /* ---------- two figures and the roadmap brighten step by step as they enter; nothing is ever missing ---------- */
@@ -79,10 +79,10 @@ if (!calm && 'IntersectionObserver' in window) {
   if (!box) return;
   const btns = $$('.ans-b button', box), said = $('.said', box);
   const LINE = {left: 'You named the left side. Both are the same file.', right: 'You named the right side. Both are the same file.', tie: 'A tie, and rightly so. Both are the same file.'};
-  /* an invisible copy with the longest line keeps the room, so that nothing moves when an answer comes */
+  /* an invisible copy with the longest line of each language keeps the room, so that nothing moves when an answer comes */
   const room = $('.answer', box).cloneNode(true);
   room.classList.add('room'); room.removeAttribute('aria-live'); room.setAttribute('aria-hidden', 'true');
-  $('.said', room).textContent = LINE.right; $('.after', box).append(room);
+  $('.said', room).innerHTML = both(LINE.right); $('.after', box).append(room);
   let mine = btns[0];
   btns.forEach(b => {
     b.setAttribute('aria-pressed', 'false');
@@ -90,7 +90,7 @@ if (!calm && 'IntersectionObserver' in window) {
       if (box.classList.contains('told')) return;
       mine = b;
       btns.forEach(o => { o.setAttribute('aria-pressed', String(o === b)); o.setAttribute('aria-disabled', 'true'); });
-      said.textContent = LINE[b.dataset.a]; box.classList.add('told');
+      said.innerHTML = both(LINE[b.dataset.a]); box.classList.add('told');
     };
   });
   $('.again', box).onclick = () => { box.classList.remove('told'); btns.forEach(o => { o.setAttribute('aria-pressed', 'false'); o.removeAttribute('aria-disabled'); }); mine.focus({preventScroll: true}); };
@@ -99,7 +99,7 @@ if (!calm && 'IntersectionObserver' in window) {
 /* ---------- Fig. 10: all seven frames at once, for hands without a pointer ---------- */
 (() => {
   const btn = $('#seven-toggle'), all = $('#d-seven');
-  if (btn) btn.onclick = () => { const on = all.classList.toggle('open'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Show the sessions' : 'Show the frames'; };
+  if (btn) btn.onclick = () => { const on = all.classList.toggle('open'); btn.setAttribute('aria-pressed', on); btn.innerHTML = both(on ? 'Show the sessions' : 'Show the frames'); };
 })();
 
 /* ---------- where am I ---------- */
@@ -116,7 +116,7 @@ if ('IntersectionObserver' in window) {
   if (calm || !('IntersectionObserver' in window) || !Element.prototype.animate) { $('.btns', P).hidden = true; return; }
   const layer = $('.hz-tokens', P), say = $('.say', P), sched = $('[data-at=sched]', P), supply = $('[data-at=supply]', P), term = $('.term', P);
   const bin = Object.fromEntries(['tasks', 'hand', 'ballots', 'frames'].map(n => [n, $(`[data-at=${n}] .bin`, P)]));
-  const nodes = $$('.node', P).map(el => ({el, up: true, only: el.classList.contains('only'), st: $('.st', el), name: $('.st', el).textContent,
+  const nodes = $$('.node', P).map(el => ({el, up: true, only: el.classList.contains('only'), st: $('.st', el), name: $('.st', el).innerHTML,
     boxes: $$('.box', el).map(b => ({el: b, bar: $('u', b), job: null})), gpus: $$('.g', el).map(g => ({el: g, job: null}))}));
   let T = 0, last = 0, on = false, started = false, paused = false, fast = false, up = true, nTerm = 1, slots = {}, timers = [], queue = [], hold = 0;
 
@@ -132,7 +132,7 @@ if ('IntersectionObserver' in window) {
   const go = (k, to, ms = 640) => { const f = css(k); [k.x, k.y] = to; k.e.style.transform = css(k); if (!fast) k.e.animate([{transform: f}, {transform: css(k)}], {duration: ms, easing: 'cubic-bezier(.45,0,.2,1)'}); };
   const clock = (b, ms, gone = 0) => { b.job.clock = b.bar.animate([{transform: 'scaleX(1)'}, {transform: 'scaleX(0)'}], {duration: ms}); b.job.clock.currentTime = gone; };
   const token = (kind, line) => { const e = document.createElement('i'); e.className = 'tok ' + kind; layer.append(e); const r = rect(sched), x = r.x + r.w * .42, y = r.y + r.h - 5, k = {e, kind, line, x, y, fam: Math.random() < (kind === 'judge' ? .6 : .8) ? 'codex' : 'claude'}; e.style.transform = css(k); return k; };
-  const tell = (s, ms = 0) => { if (!ms && T < hold) return; say.textContent = s; if (ms) hold = T + ms; };
+  const tell = (s, ms = 0) => { if (!ms && T < hold) return; say.innerHTML = both(s); if (ms) hold = T + ms; };
 
   const KIND = {
     make: {to: 'hand', say: 'The scheduler writes one task per work package. Nodes claim them.'},
@@ -197,8 +197,10 @@ if ('IntersectionObserver' in window) {
     if (!active) { cancelAnimationFrame(raf); hush(); } else { saved.forEach(a => { if (a.playState === 'paused') a.play(); }); saved = []; raf = requestAnimationFrame(frame); }
   };
   document.addEventListener('visibilitychange', sync);
-  /* a new width moves the slots: put every token where it now belongs */
-  new ResizeObserver(() => { box = new Map(); if (!started) return; Object.values(slots).flat().forEach(k => { if (k) { [k.x, k.y] = spot(k.p); k.e.style.transform = css(k); } }); }).observe(P);
+  /* a new width or another language moves the slots: put every token where it now belongs */
+  const settle = () => { box = new Map(); if (!started) return; Object.values(slots).flat().forEach(k => { if (k) { [k.x, k.y] = spot(k.p); k.e.style.transform = css(k); } }); };
+  new ResizeObserver(settle).observe(P);
+  redraws.push(settle);
 
   const loud = () => say.setAttribute('aria-live', 'polite');
   btnNode.onclick = () => {
@@ -206,21 +208,21 @@ if ('IntersectionObserver' in window) {
     if (!busy || nodes.some(n => !n.up)) return;
     loud();
     btnNode.disabled = true;
-    busy.up = false; busy.el.classList.add('down'); busy.st.textContent = 'stopped';
+    busy.up = false; busy.el.classList.add('down'); busy.st.innerHTML = both('stopped');
     [...busy.boxes, ...busy.gpus].forEach(b => { const k = b.job; if (!k) return; k.t.dead = true; b.job = null; b.el.classList.remove('on'); k.clock && k.clock.cancel(); k.e.style.opacity = ''; toQueue(k, 700); });
     tell('A node is gone. Its tasks go back to the folder, and any other node takes them.', 2800);
     after(2800, () => { supply.classList.add('hit'); tell('The supply sees the queue and orders another node.', 2400); });
-    after(5000, () => { supply.classList.remove('hit'); busy.up = true; busy.el.classList.remove('down'); busy.st.textContent = busy.name; btnNode.disabled = false; });
+    after(5000, () => { supply.classList.remove('hit'); busy.up = true; busy.el.classList.remove('down'); busy.st.innerHTML = busy.name; btnNode.disabled = false; });
   };
   btnSched.onclick = () => {
     if (!up) return;
     loud();
     up = false; btnSched.disabled = true; sched.classList.remove('hit'); sched.classList.add('down');
     tell('The scheduler is gone. Sessions keep working and results pile up in the folder.', 4200);
-    after(4200, () => { up = true; nTerm++; term.textContent = '#' + nTerm; term.title = 'Scheduler term ' + nTerm; sched.classList.remove('down'); btnSched.disabled = false; tell('Another node starts it again. It reads the folder and goes on. No task is handed out twice.', 3600); });
+    after(4200, () => { up = true; nTerm++; term.textContent = '#' + nTerm; term.title = word(zh(), 'Scheduler term {0}', [nTerm]); term.setAttribute('data-en-title', word(false, 'Scheduler term {0}', [nTerm])); term.setAttribute('data-zh-title', word(true, 'Scheduler term {0}', [nTerm])); sched.classList.remove('down'); btnSched.disabled = false; tell('Another node starts it again. It reads the folder and goes on. No task is handed out twice.', 3600); });
   };
   const btnPause = $('[data-do=pause]', P);
-  btnPause.onclick = () => { paused = !paused; btnPause.textContent = paused ? 'resume' : 'pause'; sync(); };
+  btnPause.onclick = () => { paused = !paused; btnPause.innerHTML = both(paused ? 'resume' : 'pause'); sync(); };
   $('.ps', P).hidden = false;
   /* a reader who asks for calm while it runs gets it */
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches && !paused) btnPause.click(); });
@@ -242,5 +244,28 @@ if ('IntersectionObserver' in window) {
   const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); start(); } }, {rootMargin: '500px 0px'});
   near.observe(P);
   new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; if (on) start(); sync(); }, {threshold: .2}).observe(P);
+})();
+
+/* ---------- English and Chinese ---------- */
+(() => {
+  const root = document.documentElement, btns = $$('[data-set-lang]'), bar = $('.top');
+  const mark = () => btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.setLang === 'zh') === zh())));
+  /* the same places in both texts, in the same order: what is written twice, and what stands on the page once */
+  const spots = l => $$(`h1,p.${l},span.${l},.stage,h2,.prose.${l}>*,.panel,.foot`);
+  const set = l => {
+    if ((l === 'zh') === zh()) return;
+    /* the element at the top of the window, and how much of it has passed */
+    const line = bar.getBoundingClientRect().bottom + 20, a = spots(l === 'zh' ? 'en' : 'zh'), i = a.findIndex(e => e.getBoundingClientRect().bottom > line);
+    const r = i < 0 ? null : a[i].getBoundingClientRect(), far = r && r.top < line ? (line - r.top) / r.height : 0, y = scrollY;
+    root.style.overflowAnchor = 'none';
+    window.pageLanguage(l);
+    mark(); attrs(); redraws.forEach(f => f());
+    if (r && y > 8) { const q = spots(l)[i].getBoundingClientRect(); scrollTo({top: scrollY + q.top + far * q.height - (far ? line : r.top), behavior: 'instant'}); }
+    requestAnimationFrame(() => root.style.removeProperty('overflow-anchor'));
+    try { localStorage.setItem('nanolize-lang', l); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch (e) {}
+  };
+  btns.forEach(b => b.onclick = () => set(b.dataset.setLang));
+  mark();
 })();
 })();

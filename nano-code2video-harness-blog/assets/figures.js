@@ -8,6 +8,21 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = {codex: '#4f9bc9', claude: '#cf8058', lime: '#b9e769', ink: '#f2f4f7', gray: '#a5adb9', dim: '#3a4048', line: 'rgba(255,255,255,.10)', prog: '#cfd5dd'};
 
+/* two languages. The English stands in the code, the Chinese in words.js under the same words; {0} is a place for a
+   number or for another word. tr: in the language of the page. both: a pair for HTML, one of which the style sheet hides.
+   attrs: an attribute holds one language at a time, its Chinese waits in data-zh-* */
+const zh = () => document.documentElement.lang === 'zh-CN';
+const word = (z, s, a = []) => String(z && ZH[s] != null ? ZH[s] : s).replace(/\{(\d)\}/g, (_, i) => word(z, a[i]));
+const tr = (s, ...a) => word(zh(), s, a);
+const both = (s, ...a) => `<x-en>${word(false, s, a)}</x-en><x-zh lang="zh-CN">${word(true, s, a)}</x-zh>`;
+const named = (attr, s, ...a) => `${attr}="${word(false, s, a)}" data-zh-${attr}="${word(true, s, a)}"`;
+const attrs = (r = document) => ['aria-label', 'alt', 'title'].forEach(n => $$(`[data-zh-${n}]`, r).forEach(e => {
+  if (!e.hasAttribute('data-en-' + n)) e.setAttribute('data-en-' + n, e.getAttribute(n));
+  e.setAttribute(n, e.getAttribute((zh() ? 'data-zh-' : 'data-en-') + n));
+}));
+/* how much room a stage name takes, about */
+const wide = s => [...tr(s)].reduce((n, c) => n + (c > '\u2e80' ? 13.6 : 7.6), 0);
+
 const add = (p, t, a = {}, txt) => {
   const e = document.createElementNS(NS, t);
   for (const k in a) if (a[k] != null) e.setAttribute(k, a[k]);
@@ -15,24 +30,26 @@ const add = (p, t, a = {}, txt) => {
   p.appendChild(e);
   return e;
 };
-const canvasOf = (root, w, h, label) => add(root, 'svg', {viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label});
-const text = (p, x, y, s, cls, anchor) => add(p, 'text', {x, y, class: cls, 'text-anchor': anchor}, s);
+const canvasOf = (root, w, h, label) => add(root, 'svg', {viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': tr(label)});
+const text = (p, x, y, s, cls, anchor) => add(p, 'text', {x, y, class: cls, 'text-anchor': anchor}, tr(s));
 const sum = a => a.reduce((x, y) => x + y, 0);
 
-/* draw now, and again whenever the width changes */
-const mount = (id, draw) => {
+/* draw now, again whenever the width changes, and again in the other language. A figure made of HTML holds both */
+const redraws = [];
+const mount = (id, draw, holdsBoth) => {
   const root = $(id);
   if (!root) return;
   let w = 0;
+  const paint = () => { root.replaceChildren(); draw(root, w); };
   const go = () => {
     const n = Math.floor(root.clientWidth);
     if (!n || n === w) return;
     w = n;
-    root.replaceChildren();
-    draw(root, n);
+    paint();
   };
   go();
   new ResizeObserver(() => requestAnimationFrame(go)).observe(root);
+  if (!holdsBoth) redraws.push(() => w && paint());
 };
 
 /* ---------- the river ---------- */
@@ -134,8 +151,8 @@ const frame4 = (g, x, y, on, edge = 'rgba(255,255,255,.45)') => {
 
 /* ---------- Fig. 2: one brief, filmed twice ---------- */
 const TWICE = [
-  {key: 'solo', name: 'One author', sub: '6 checking sessions', end: 167.1, farm: [124.05, 22.13, 42.78, 27], label: '27 GPUs'},
-  {key: 'team', name: 'A team', sub: '181 sessions', end: 150.0, farm: [111.49, 2.49, 38.17, 22], label: '22 GPUs'}];
+  {key: 'solo', name: 'One author', sub: '6 checking sessions', end: 167.1, farm: [124.05, 22.13, 42.78, 27]},
+  {key: 'team', name: 'A team', sub: '181 sessions', end: 150.0, farm: [111.49, 2.49, 38.17, 22]}];
 mount('#d-twice', (root, w) => {
   const phone = w < 520, R = phone ? 6 : 14, x = m => 1 + m / 170 * (w - R - 2), k = phone ? 2.6 : 3.3, h1 = phone ? 122 : 142, H = h1 * 2 + 40;
   const s = canvasOf(root, w, H, 'One author and six checking sessions took 167.1 minutes, including 22.1 waiting for GPUs, and used 27 GPUs. The team of 181 sessions took 150.0 minutes, including 2.5 waiting for GPUs, and used 22 GPUs.');
@@ -152,17 +169,17 @@ mount('#d-twice', (root, w) => {
     text(s, 8, mid - (phone ? 42 : 52), r.name, 't over');
     text(s, 8, mid - (phone ? 27 : 36), r.sub, 'over');
     const ly = mid + 27;
-    text(s, x(r.end), ly, `${r.end.toFixed(1)} min`, 'b over', 'end');
-    text(s, x(a + len), mid - 12, r.label, 'over', 'end');
-    text(s, x(r.end), ly + 15, `${wait.toFixed(1)} min waiting for GPUs`, 'over', 'end');
+    text(s, x(r.end), ly, tr('{0} min', r.end.toFixed(1)), 'b over', 'end');
+    text(s, x(a + len), mid - 12, tr('{0} GPUs', gpus), 'over', 'end');
+    text(s, x(r.end), ly + 15, tr('{0} min waiting for GPUs', wait.toFixed(1)), 'over', 'end');
   });
 });
 (() => {
   const root = $('#d-bars');
   if (!root) return;
   const rows = [['More things to see', 36, 6], ['Finer detail', 39, 3], ['More like a photograph', 37, 5], ['The better film frame', 24, 18], ['More alive', 1, 8]];
-  root.innerHTML = '<div class="bb-h"><span>← the team</span><span>one author →</span></div>' + rows.map(([n, a, b], i) =>
-    `<div class="bb"><span>${n}</span><em>${a} : ${b}</em><div class="growx" style="--d:${300 + i * 90}"><i class="${a > b ? 'win' : ''}" style="flex:${a}"></i><i class="${b > a ? 'win' : ''}" style="flex:${b}"></i></div></div>`).join('');
+  root.innerHTML = '<div class="bb-h"><span>' + both('← the team') + '</span><span>' + both('one author →') + '</span></div>' + rows.map(([n, a, b], i) =>
+    `<div class="bb"><span>${both(n)}</span><em>${a} : ${b}</em><div class="growx" style="--d:${300 + i * 90}"><i class="${a > b ? 'win' : ''}" style="flex:${a}"></i><i class="${b > a ? 'win' : ''}" style="flex:${b}"></i></div></div>`).join('');
 })();
 
 /* ---------- Fig. 4: wide inside a step, narrow between steps ---------- */
@@ -263,18 +280,18 @@ mount('#d-scene', (root, w) => {
       const x0 = xs(st[1]), x1 = xs(st[2]);
       if (i) add(s, 'line', {x1: x0, x2: x0, y1: 4, y2: H - 4, class: 'hl'});
       const name = text(s, x0 + (i ? 7 : 0), 15, st[0], 't');
-      if (x1 - x0 < st[0].length * 7.6 + 6) name.style.fontSize = '11px';
-      text(s, x0 + (i ? 7 : 0), 32, MIN[i] + (x1 - x0 > 90 ? ' min' : ''));
+      if (x1 - x0 < wide(st[0]) + 6) name.style.fontSize = '11px';
+      text(s, x0 + (i ? 7 : 0), 32, x1 - x0 > 90 ? tr('{0} min', MIN[i]) : MIN[i]);
       const g = add(s, 'g', {class: 'fade', style: `--d:${150 + st[1] / 151 * 950}`}), ms = marks(st), per = Math.max(1, Math.floor((x1 - x0 - 8) / p));
       ms.forEach((m, q) => mark(g, m, x0 + (i ? 10.5 : 3.5) + (q % per) * p, H1 + 26 + Math.floor(q / per) * p, 2.75));
-      text(g, x0 + (i ? 7 : 0), H1 + 10, st[3] ? ms.length + (x1 - x0 > 120 ? ' sessions' : '') : '71 GPUs', 'b');
+      text(g, x0 + (i ? 7 : 0), H1 + 10, !st[3] ? tr('{0} GPUs', 71) : x1 - x0 > 120 ? tr('{0} sessions', ms.length) : ms.length, 'b');
     });
     at = m => xs(m);
     const g = add(s, 'g', {class: 'wipe', style: '--d:150'});
     strands(g, {layers, bin: D.bin, at, mid, k});
     farmStrands(g, {at, mid, k});
     /* 18 programs at once: three candidates for each of six shots are locked before the vote */
-    text(add(s, 'g', {class: 'fade', style: '--d:850'}), xs(101), mid - 9 * k - 11, '18 locks', '', 'middle');
+    text(add(s, 'g', {class: 'fade', style: '--d:850'}), xs(101), mid - 9 * k - 11, tr('{0} locks', 18), '', 'middle');
     VOTED.forEach(i => pick(add(s, 'g', {class: 'fade', style: `--d:${250 + ST[i][2] / 151 * 950}`}), xs(ST[i][2]), mid));
     indicator = add(s, 'g');
     add(indicator, 'line', {x1: 0, x2: 0, y1: 40, y2: H1 - 14, stroke: '#fff', 'stroke-opacity': .64});
@@ -287,7 +304,7 @@ mount('#d-scene', (root, w) => {
       if (i) add(s, 'line', {x1: 0, x2: w, y1: y0, y2: y0, class: 'hl'});
       text(s, x0, y0 + 14, st[0], 't');
       const ms = marks(st);
-      text(s, w, y0 + 14, st[3] ? `${ms.length} · ${MIN[i]} min` : '71 GPUs · 11.0 min', '', 'end');
+      text(s, w, y0 + 14, tr('{0} · {1} min', st[3] ? ms.length : tr('{0} GPUs', 71), MIN[i]), '', 'end');
       const g = add(s, 'g');
       ms.forEach((m, q) => mark(g, m, x0 + 3 + (q % per) * p, y0 + 23.5 + Math.floor(q / per) * (i === 6 || i === 3 ? 5.6 : p), 2.45));
     });
@@ -295,18 +312,18 @@ mount('#d-scene', (root, w) => {
     const g = add(s, 'g');
     strands(g, {layers, bin: D.bin, at, mid, k, vertical: true, ease: 8, sw: .64});
     farmStrands(g, {at, mid, k, vertical: true, sw: .64, bead: .9});
-    text(s, x0, y(101) + 4, '18 locks');
+    text(s, x0, y(101) + 4, tr('{0} locks', 18));
     VOTED.forEach(i => pick(g, mid, y(ST[i][2]), 4.6));
     indicator = add(s, 'g');
     add(indicator, 'line', {x1: 2, x2: x0 - 10, y1: 0, y2: 0, stroke: '#fff', 'stroke-opacity': .67});
     add(indicator, 'circle', {cx: 2, cy: 0, r: 2.1, fill: C.ink});
   }
-  const many = (n, s) => `${n} ${s}${n === 1 ? '' : 's'}`;
+  const many = (n, one, more) => tr(n === 1 ? one : more, n);
   const set = m => {
     const i = Math.min(D.codex.length - 1, Math.floor(m / D.bin)), st = ST.find(q => m < q[2]), f = Math.floor((m - D.farm0) / D.farmBin), cards = f >= 0 ? D.farm[f] || 0 : 0, code = Math.round(D.code[i]);
     indicator.setAttribute('transform', vertical ? `translate(0 ${at(m).toFixed(1)})` : `translate(${at(m).toFixed(1)} 0)`);
-    const when = `${m.toFixed(1)} min · ${st ? st[0] : 'Encode'}`;
-    const what = !st ? 'Joining sound and picture' : cards ? `${many(Math.round(cards), 'GPU')} rendering` : `${Math.round(D.codex[i])} Codex · ${Math.round(D.claude[i])} Claude${code ? ' · ' + many(code, 'program') : ''}`;
+    const when = tr('{0} min · {1}', m.toFixed(1), st ? st[0] : 'Encode');
+    const what = !st ? tr('Joining sound and picture') : cards ? many(Math.round(cards), '{0} GPU rendering', '{0} GPUs rendering') : tr('{0} Codex · {1} Claude', Math.round(D.codex[i]), Math.round(D.claude[i])) + (code ? ' · ' + many(code, '{0} program', '{0} programs') : '');
     output.firstElementChild.textContent = when; output.lastElementChild.textContent = what;
     input.setAttribute('aria-valuetext', `${when} · ${what}`);
   };
@@ -341,33 +358,33 @@ const reel = v => {
   let h = '';
   BAL.forEach(([seat, f, left, pick, sec], i) => {
     const right = left === 'a' ? 'b' : 'a';
-    if (i % 3 === 0) h += `<p class="fr">${fr[f]}</p>`;
-    h += `<div class="bal ${left === 'a' ? 'swap' : ''} fade" style="--d:${200 + i * 90}"><div class="bal-h"><i class="ag ${seat}"></i>${seat === 'codex' ? 'Codex' : 'Claude'}<em>${sec} s</em></div>
+    if (i % 3 === 0) h += `<p class="fr">${both(fr[f])}</p>`;
+    h += `<div class="bal ${left === 'a' ? 'swap' : ''} fade" style="--d:${200 + i * 90}"><div class="bal-h"><i class="ag ${seat}"></i>${seat === 'codex' ? 'Codex' : 'Claude'}<em>${both('{0} s', sec)}</em></div>
       <div class="pair"><div class="side${left === pick ? ' pick' : ''}">${reel(left)}</div><div class="side${right === pick ? ' pick' : ''}">${reel(right)}</div></div>
-      <div class="sides" aria-hidden="true"><span>left</span><span>right</span><span>before</span><span>after</span></div>
+      <div class="sides" aria-hidden="true"><span>${both('left')}</span><span>${both('right')}</span><span>${both('before')}</span><span>${both('after')}</span></div>
       <span class="sr"></span></div>`;
   });
   const field = (n, lit, hue) => {
     const per = n > 300 ? 54 : 36, p = 7, W = per * p, H = Math.ceil(n / per) * p;
     let c = '';
     for (let i = 0; i < n; i++) c += `<circle cx="${(i % per) * p + 3.5}" cy="${Math.floor(i / per) * p + 3.5}" r="2.3" ${i < lit ? `fill="${hue}"` : 'fill="#566274"'}/>`;
-    return `<svg viewBox="0 0 ${W} ${H}" style="--part:${per / 54}" role="img" aria-label="${lit} of ${n} ballots named a side">${c}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="--part:${per / 54}" role="img" ${named('aria-label', '{0} of {1} ballots named a side', lit, n)}>${c}</svg>`;
   };
   root.innerHTML = `<div class="vote"><div class="cards">${h}</div><div class="vote-r">
-      <div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true" data-v="blind">As the judges saw it</button><button type="button" aria-pressed="false" data-v="open">Unblind</button></div>
-      <div class="count" aria-live="polite"><div><b>2</b><span>picked the left</span></div><div><b>7</b><span>picked the right</span></div></div>
-      <div class="both"><p>Both Codex judges in the first row chose the right picture. Did they choose the same version?</p><p>They chose opposite versions. With originals on the left and repairs on the right, seven of nine judges chose the repair.</p></div></div></div>
-    <div class="ctrl"><div><h4>Separate test · finished films</h4><p>In the votes between the films of section 03, how often did a judge name a side when both pictures were the same?</p></div>
-      <div>${field(432, 28, C.codex)}<p class="mono">Codex judges: 28 of 432 ballots</p></div><div>${field(288, 0, C.claude)}<p class="mono">Claude judges: 0 of 288 ballots</p></div></div>`;
+      <div class="seg" role="group" ${named('aria-label', 'View')}><button type="button" aria-pressed="true" data-v="blind">${both('As the judges saw it')}</button><button type="button" aria-pressed="false" data-v="open">${both('Unblind')}</button></div>
+      <div class="count" aria-live="polite"><div><b>2</b><span>${both('picked the left')}</span></div><div><b>7</b><span>${both('picked the right')}</span></div></div>
+      <div class="both"><p>${both('Both Codex judges in the first row chose the right picture. Did they choose the same version?')}</p><p>${both('They chose opposite versions. With originals on the left and repairs on the right, seven of nine judges chose the repair.')}</p></div></div></div>
+    <div class="ctrl"><div><h4>${both('Separate test · finished films')}</h4><p>${both('In the votes between the films of section 03, how often did a judge name a side when both pictures were the same?')}</p></div>
+      <div>${field(432, 28, C.codex)}<p class="mono">${both('Codex judges: {0} of {1} ballots', 28, 432)}</p></div><div>${field(288, 0, C.claude)}<p class="mono">${both('Claude judges: {0} of {1} ballots', 0, 288)}</p></div></div>`;
   const vote = $('.vote', root), btns = $$('.seg button', root), num = $$('.count div', root);
   const view = open => {
     vote.classList.toggle('open', open);
     btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 'open') === open)));
-    num[0].lastChild.textContent = open ? 'keep the old version' : 'picked the left';
-    num[1].lastChild.textContent = open ? 'keep the repair' : 'picked the right';
+    num[0].lastChild.innerHTML = both(open ? 'keep the old version' : 'picked the left');
+    num[1].lastChild.innerHTML = both(open ? 'keep the repair' : 'picked the right');
     num[1].className = open ? 'win' : '';
     /* what is read aloud tells no more than what is seen */
-    $$('.bal .sr', vote).forEach((e, i) => { const [, f, left, pick] = BAL[i]; e.textContent = `${fr[f]}: picked ` + (open ? (pick === 'a' ? 'after the repair' : 'before the repair') : pick === left ? 'the left' : 'the right'); });
+    $$('.bal .sr', vote).forEach((e, i) => { const [, f, left, pick] = BAL[i]; e.innerHTML = both('{0}: picked {1}', fr[f], open ? (pick === 'a' ? 'after the repair' : 'before the repair') : pick === left ? 'the left' : 'the right'); });
   };
   btns.forEach(b => b.onclick = () => { root.dataset.touched = 1; view(b.dataset.v === 'open'); });
   /* the reader starts where the judges did; who asked for calm gets the finished count */
@@ -386,7 +403,7 @@ mount('#d-gpus', (root, w) => {
   ST.forEach((st, i) => {
     const x0 = x(st[1]);
     if (i) add(s, 'line', {x1: x0, x2: x0, y1: 2, y2: foot(st[1]), class: 'hl'});
-    if (x(st[2]) - x0 > st[0].length * 7.6 + 9) text(s, x0 + (i ? 7 : 0), 12, st[0], 't');
+    if (x(st[2]) - x0 > wide(st[0]) + 9) text(s, x0 + (i ? 7 : 0), 12, st[0], 't');
   });
   const g = add(s, 'g', {class: 'wipe', style: '--d:150;--w:1.8s'}), d = {};
   let y = top;
@@ -401,7 +418,7 @@ mount('#d-gpus', (root, w) => {
       }
       y += u;
     });
-    if (from) text(g, x(from) - 8, (y0 + y) / 2 + 3, `node ${n + 1}`, 'over', 'end');
+    if (from) text(g, x(from) - 8, (y0 + y) / 2 + 3, tr('node {0}', n + 1), 'over', 'end');
     y += gap;
   });
   Object.keys(d).forEach(k => add(g, 'path', {d: d[k], fill: k === 'F' ? C.lime : LEVEL[k]}));
@@ -425,7 +442,7 @@ mount('#d-gpus', (root, w) => {
     now = m;
     const at = RUNS.seats.flatMap(([from, rows]) => from <= m ? rows.map(q => q[m - from]) : []), held = at.filter(q => q > '0' && q < '7'), n = c => at.filter(q => q === c).length;
     line.setAttribute('x1', x(m + .5)); line.setAttribute('x2', x(m + .5)); line.setAttribute('y2', foot(m));
-    const a = `Minute ${m} · ${at.length} GPUs`, b = `${held.length} with ${sum(held.map(Number))} session${sum(held.map(Number)) === 1 ? '' : 's'} · ${n('F')} rendering · ${n('0')} empty`;
+    const on = sum(held.map(Number)), a = tr('Minute {0} · {1} GPUs', m, at.length), b = tr(on === 1 ? '{0} with {1} session · {2} rendering · {3} empty' : '{0} with {1} sessions · {2} rendering · {3} empty', held.length, on, n('F'), n('0'));
     out.firstElementChild.textContent = a; out.lastElementChild.textContent = b;
     input.value = m; input.setAttribute('aria-valuetext', `${a} · ${b}`);
   };
@@ -500,7 +517,7 @@ mount('#d-film', (root, w) => {
     agent(s, c, 60, 8); text(s, c + 24, 64, 'showrunner', 't');
     col.forEach(x => add(s, 'path', {d: `M${c} 70C${c} 96 ${x + rw / 2} 78 ${x + rw / 2} 106`, fill: 'none', stroke: soft}));
     for (let i = 0; i < 10; i++) small(s, col[Math.floor(i / 5)], y0 + rh * (i % 5 + .5), i);
-    col.forEach((x, j) => text(s, x + rw / 2, y0 - 1, `Wave ${j + 1} · 5 scenes`, 'over', 'middle'));
+    col.forEach((x, j) => text(s, x + rw / 2, y0 - 1, tr('Wave {0} · 5 scenes', j + 1), 'over', 'middle'));
     col.forEach(x => add(s, 'path', {d: `M${x + rw / 2} ${y1}C${x + rw / 2} ${y1 + 26} ${c} ${y1 + 8} ${c} ${y1 + 34}`, fill: 'none', stroke: soft}));
     agent(s, c, y1 + 44, 8); text(s, c + 24, y1 + 48, 'editor', 't');
     add(s, 'line', {x1: c, x2: c, y1: y1 + 54, y2: y1 + 70, stroke: soft});
@@ -520,19 +537,19 @@ mount('#d-film', (root, w) => {
 const rgb = k => { const b = atob(DOTS[k].d), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 window.dotColours = rgb;
 const FILMS = [
-  ['apollo', 'Apollo 11', '232 s', '14,271', '23,381', '500', 'https://nanolize.github.io/nano-apollo-11/', 'The lunar module Eagle over the Moon'],
-  ['elevator', 'Space Elevator', '28 s', '1,103', '1,833', '39', 'https://github.com/NVlabs/nanolize/tree/code2video-space-elevator', 'A cargo car at an orbital station above the night side of the Earth'],
-  ['interstellar', 'Nano Interstellar', '30 s', '761', '1,039', '25', 'https://nanolize.github.io/nano-interstellar/', 'A black hole with a glowing disk'],
-  ['rally', 'Rally in the Rain', '40 s', '515', '6,281', '731', 'https://nanolize.github.io/nanolize-rally/', 'The cockpit of a rally car on a wet forest road'],
-  ['bowl', 'The Last Bowl', '30 s', '364', '1,088', '41', 'https://github.com/NVlabs/nanolize/tree/code2video-last-bowl', 'A bowl of wonton soup'],
-  ['watch', 'The Watchmaker', '15 s', '181', '548', '25', 'https://github.com/NVlabs/nanolize/tree/code2video-watchmaker', 'The movement of a pocket watch'],
-  ['relay', 'Relay Station', '15 s', '172', '598', '23', 'https://github.com/NVlabs/nanolize/tree/code2video-relay-station', 'A radio relay station in a blizzard']];
+  ['apollo', 'Apollo 11', '232', '14,271', '23,381', '500', 'https://nanolize.github.io/nano-apollo-11/', 'The lunar module Eagle over the Moon'],
+  ['elevator', 'Space Elevator', '28', '1,103', '1,833', '39', 'https://github.com/NVlabs/nanolize/tree/code2video-space-elevator', 'A cargo car at an orbital station above the night side of the Earth'],
+  ['interstellar', 'Nano Interstellar', '30', '761', '1,039', '25', 'https://nanolize.github.io/nano-interstellar/', 'A black hole with a glowing disk'],
+  ['rally', 'Rally in the Rain', '40', '515', '6,281', '731', 'https://nanolize.github.io/nanolize-rally/', 'The cockpit of a rally car on a wet forest road'],
+  ['bowl', 'The Last Bowl', '30', '364', '1,088', '41', 'https://github.com/NVlabs/nanolize/tree/code2video-last-bowl', 'A bowl of wonton soup'],
+  ['watch', 'The Watchmaker', '15', '181', '548', '25', 'https://github.com/NVlabs/nanolize/tree/code2video-watchmaker', 'The movement of a pocket watch'],
+  ['relay', 'Relay Station', '15', '172', '598', '23', 'https://github.com/NVlabs/nanolize/tree/code2video-relay-station', 'A radio relay station in a blizzard']];
 mount('#d-seven', (root, w) => {
   const wide = !matchMedia('(max-width:1100px)').matches, p = wide ? Math.min(4.15, (w - 440) / 159) : w / 159, dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1)), six = document.createElement('div');
   six.className = 'six';
   FILMS.forEach(([k, name, len, n, tok, gpu, url, alt], i) => {
     const {c, n: N} = DOTS[k], rows = Math.ceil(N / c), W = c * p, H = rows * p, a = document.createElement('a'), cv = document.createElement('canvas'), pic = document.createElement('span'), im = new Image();
-    a.className = 'film fade' + (i ? '' : ' big'); a.style.setProperty('--d', 150 + i * 130); a.href = url; a.title = url.includes('/tree/') ? 'The film’s code' : 'The film’s page';
+    a.className = 'film fade' + (i ? '' : ' big'); a.style.setProperty('--d', 150 + i * 130); a.href = url; const goal = url.includes('/tree/') ? 'The film’s code' : 'The film’s page'; a.title = goal; a.setAttribute('data-zh-title', ZH[goal]);
     pic.className = 'pic'; pic.style.cssText = `width:${W}px;height:${H}px`;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.cssText = `width:${W}px;height:${H}px`;
     const x = cv.getContext('2d'), d = rgb(k), q = p * dpr, r = q * .435;
@@ -543,16 +560,17 @@ mount('#d-seven', (root, w) => {
       x.beginPath(); x.arc((j % c + .5) * q, ((j / c | 0) + .5) * q, r, 0, 6.2832); x.fill();
     }
     im.src = `assets/f-${k}.webp`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
-    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${alt}, drawn as ${n} dots`);
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', word(false, '{0}, drawn as {1} dots', [alt, n])); cv.setAttribute('data-zh-aria-label', word(true, '{0}, drawn as {1} dots', [alt, n]));
     pic.append(cv, im);
     a.append(pic);
     a.insertAdjacentHTML('beforeend', i
-      ? `<b>${name}</b><span class="l">${n} sessions · ${len}</span><span class="l">${tok} M tokens<i> · </i><u>${gpu} GPU h</u></span>`
-      : `<b>${name}</b><span class="l">${n} sessions · ${len} of film<i> · </i><u>${tok} M tokens · ${gpu} GPU hours</u></span>`);
+      ? `<b>${name}</b><span class="l">${both('{0} sessions · {1} s', n, len)}</span><span class="l">${both('{0} M tokens', tok)}<i> · </i><u>${both('{0} GPU h', gpu)}</u></span>`
+      : `<b>${name}</b><span class="l">${both('{0} sessions · {1} s of film', n, len)}<i> · </i><u>${both('{0} M tokens · {1} GPU hours', tok, gpu)}</u></span>`);
     (i ? six : root).append(a);
   });
   root.append(six);
-});
+  attrs(root);
+}, true);
 
 /* ---------- Fig. 12: the same configuration, twice ---------- */
 /* name, note, [run, minutes, share %] twice */
@@ -565,7 +583,7 @@ const PAIRS = [
 mount('#d-runs', (root, w) => {
   const phone = w < 760, L = phone ? 0 : 190, gap = phone ? 26 : 72, tw = (w - L - gap) / 2;
   const x1 = L, x2 = L + tw + gap, rh = phone ? 82 : 58, top = phone ? 26 : 46, H = top + rh * 5 + (phone ? 34 : 30);
-  const s = canvasOf(root, w, H, PAIRS.map(p => `${p[0]}, ${p[1]}: ${p[2][1]} and ${p[3][1]} minutes; ${p[2][2]} and ${p[3][2]} percent of the points`).join('. '));
+  const s = canvasOf(root, w, H, PAIRS.map(p => tr('{0}, {1}: {2} and {3} minutes; {4} and {5} percent of the points', p[0], p[1], p[2][1], p[3][1], p[2][2], p[3][2])).join(zh() ? '。' : '. '));
   const xm = m => x1 + m / 171 * tw, xs = v => x2 + v / 100 * tw;
   text(s, x1, 13, phone ? 'Minutes' : 'Minutes, start to film', 't'); text(s, x2, 13, w < 900 ? 'Share of points' : 'Share of points, “more like real camera footage”', 't');
   const grid = X => phone ? PAIRS.forEach((_, i) => { const y = top + rh * (i + .5) + 8; add(s, 'line', {x1: X, x2: X, y1: y - 5, y2: y + 5, class: 'hl'}); }) : add(s, 'line', {x1: X, x2: X, y1: top - 8, y2: H - 26, class: 'hl'});
@@ -573,7 +591,7 @@ mount('#d-runs', (root, w) => {
   [0, 50, 100].forEach(v => { grid(xs(v)); text(s, xs(v), H - 8, v + ' %', '', v === 0 ? 'start' : v === 100 ? 'end' : 'middle'); });
   PAIRS.forEach(([n, note, a, b], i) => {
     const y = top + rh * (i + .5) + (phone ? 8 : 0), name = `${n}`;
-    if (phone) { const e = text(s, 0, y - 24, n, 't'); add(e, 'tspan', {dx: 7, style: 'font-weight:400;font-size:12px;fill:#a5adb9'}, note); }
+    if (phone) { const e = text(s, 0, y - 24, n, 't'); add(e, 'tspan', {dx: 7, style: 'font-weight:400;font-size:12px;fill:#a5adb9'}, tr(note)); }
     else { text(s, 0, y - 2, name, 't'); text(s, 0, y + 15, note, 's'); }
     [[xm, 1, C.ink], [xs, 2, C.lime]].forEach(([f, q, col]) => {
       /* the times lie so close that the two runs stand one above the other; the shares stay on one line */
@@ -599,18 +617,18 @@ const PATH = [['Lead', 'one session plans the film', 0, 8, 'a'], ['Package', 'th
   ['Farm', '240 frames, all free GPUs', 98.7, 2.8, 'f'], ['Sound', 'starts with the farm', 98.7, 13.8, 'a']];
 mount('#d-path', (root, w) => {
   const phone = w < 760, tight = w < 1060, L = phone ? 0 : 336, R = phone ? 6 : 8, rh = phone ? 44 : 31, bh = 12, top = 46, x = m => L + m / 113.8 * (w - L - R), H = top + rh * PATH.length + 6, white = '#dfe4ea';
-  const s = canvasOf(root, w, H, 'Critical path of one run of 113.8 minutes: ' + PATH.map(p => `${p[0]} ${p[3]} minutes`).join(', '));
+  const s = canvasOf(root, w, H, tr('Critical path of one run of 113.8 minutes: {0}', PATH.map(p => tr('{0} {1} minutes', p[0], p[3])).join(zh() ? '，' : ', ')));
   let t = 0;
   STAGES.forEach(([n, m], i) => {
     if (i % 2 === 0) add(s, 'rect', {x: x(t), y: top - 6, width: x(t + m) - x(t), height: H - top + 6, fill: '#fff', 'fill-opacity': .028});
     if (i) add(s, 'line', {x1: x(t), x2: x(t), y1: 20, y2: phone ? top - 6 : H, class: 'hl'});
-    if (n) text(s, x(t) + (i ? 7 : phone ? 0 : 7), 30, tight ? n : `${n} ${m.toFixed(1)}`);
+    if (n) text(s, x(t) + (i ? 7 : phone ? 0 : 7), 30, tight ? n : `${tr(n)} ${m.toFixed(1)}`);
     t += m;
   });
   PATH.forEach(([n, note, from, m, k], i) => {
     const y = top + i * rh + (phone ? 27 : 14), X = x(from), W = x(from + m) - X, d = 120 + i * 95, q = PATH[i + 1];
     if (!phone) { text(s, 0, y + 4, n, 't'); text(s, 84, y + 4, note, 's'); text(s, L - 26, y + 4, m, 'b', 'end'); }
-    else { const e = text(s, 6, y - 12, n, 't'); add(e, 'tspan', {dx: 7, style: 'font-weight:400;font-size:12px;fill:#a5adb9'}, note); text(s, w - 6, y - 12, m, 'b', 'end'); }
+    else { const e = text(s, 6, y - 12, n, 't'); add(e, 'tspan', {dx: 7, style: 'font-weight:400;font-size:12px;fill:#a5adb9'}, tr(note)); text(s, w - 6, y - 12, m, 'b', 'end'); }
     /* what waits for what */
     if (q && !phone) { const E = k === 'f' ? X : X + W, F = x(q[2]), y2 = y + rh; add(s, 'path', {d: F - E > 3 ? `M${E.toFixed(1)} ${y + bh / 2}V${y2}H${(F - 2).toFixed(1)}` : `M${F.toFixed(1)} ${y + bh / 2}V${y2 - bh / 2}`, fill: 'none', stroke: 'rgba(255,255,255,.36)', 'stroke-dasharray': F - E > 3 ? '2 3' : null, class: 'fade', style: `--d:${d + 350}`}); }
     add(s, 'rect', {x: X, y: y - bh / 2, width: W, height: bh, rx: k === 'a' ? bh / 2 : 1.5, fill: k === 'a' ? white : k === 'f' ? C.lime : '#0a0c0f', stroke: k === 'p' ? white : null, 'stroke-width': 1.3, class: 'growx', style: `--d:${d}`});
@@ -618,11 +636,11 @@ mount('#d-path', (root, w) => {
 });
 
 /* ---------- the road ahead: six small drawings in the same language ---------- */
-(() => {
+const glyphs = () => {
   const W = 300, H = 132, white = '#dfe4ea', soft = 'rgba(255,255,255,.28)';
   const c = (x, y, r = 7, a = '') => `<circle cx="${x}" cy="${y}" r="${r}" ${a || `fill="${white}"`}/>`, nc = (x, y, r = 7) => c(x, y, r, `fill="none" class="new" stroke-width="1.6"`);
   const l = (d, a = '') => `<path d="${d}" fill="none" ${a || `stroke="${soft}"`}/>`, nl = d => l(d, 'class="new way" stroke-width="1.5"'), ns = d => l(d, 'class="new" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"');
-  const t = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+  const t = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}">${tr(s)}</text>`;
   const sq = (x, y, w, h, a = `fill="none" stroke="${white}" stroke-width="1.3"`, r = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${a}/>`;
   const seat = (x, y, f) => c(x, y, 8, `fill="none" stroke="${f}" stroke-width="2.6"`);
   const plan = (x, y, cam, a) => sq(x, y, 40, 24, a) + l(`M${x + 5} ${y + 18}h30`, a) + sq(x + 10 + cam, y + 9, 8, 9, a, 1) + sq(x + 22 - cam / 2, y + 12, 9, 6, a, 1);
@@ -656,8 +674,11 @@ mount('#d-path', (root, w) => {
       l('M106 66H72') + l('M194 58C214 58 214 28 232 28') + sq(24, 50, 44, 32) + [0, 1, 2, 3, 4, 5].map(i => sq(31 + (i % 3) * 11, 57 + (i > 2 ? 11 : 0), 7, 7, `fill="${white}"`, 1)).join('') + t(46, 100, 'cluster') +
       c(241, 28, 7, `fill="${C.codex}"`) + c(256, 28, 7, `fill="${C.claude}"`) + nl('M194 74C214 74 214 104 232 104') + nc(242, 104, 7) + t(258, 108, 'open', 'start') +
       nl('M106 56C90 56 90 24 72 24') + sq(24, 10, 44, 26, N) + nl('M194 66H232') + sq(236, 57, 28, 18, N) + t(270, 70, 'render', 'start')]};
-  $$('.gly').forEach(e => { const [label, body] = G[e.dataset.g]; e.innerHTML = `<svg viewBox="-2 0 ${W + 14} ${H}" role="img" aria-label="${label}">${body}</svg>`; });
-})();
+  $$('.gly').forEach(e => { const [label, body] = G[e.dataset.g]; e.innerHTML = `<svg viewBox="-2 0 ${W + 14} ${H}" role="img" aria-label="${tr(label)}">${body}</svg>`; });
+};
+glyphs();
+redraws.push(glyphs);
 
-window.figs = {calm, $, $$};
+attrs();
+window.figs = {calm, $, $$, zh, both, word, attrs, redraws};
 })();

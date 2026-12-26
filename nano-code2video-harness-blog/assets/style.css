@@ -2,6 +2,7 @@
    circle = agent session (blue Codex, clay Claude) · square = program · diamond = a blind vote · lime = chosen, goes into the film */
 :root{
   color-scheme:dark;
+  --zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","Noto Sans SC";
   --bg:#050607;--panel:#0a0c0f;--raise:#101317;
   --ink:#f2f4f7;--ink2:#c6ccd5;--gray:#a5adb9;--muted:#8c95a2;
   --line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.20);
@@ -34,6 +35,11 @@ nav a{font-size:.85rem;color:var(--gray);transition:color .2s;padding:10px 0}
 nav a:hover,nav a.on{color:#fff}
 .pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 15px;border:1px solid #ffffff3d;border-radius:99px;font-weight:550;font-size:.84rem;transition:background .2s,border-color .2s}
 .pill:hover{border-color:#ffffff90;background:#171a1f}
+.lang{display:flex;align-items:center;margin-inline:-9px;font-size:.84rem;color:var(--gray);white-space:nowrap}
+.lang button{min-height:34px;padding:0 9px;transition:color .2s}
+.lang button:hover{color:#fff}
+html:not([lang="zh-CN"]) [data-set-lang=en],html[lang="zh-CN"] [data-set-lang=zh]{color:#fff;text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:1.5px;text-underline-offset:6px}
+.lang button+button{background:linear-gradient(#ffffff4d,#ffffff4d) 0 50%/1px 12px no-repeat;font-family:var(--sans),var(--zh)}
 @supports (animation-timeline:scroll()){
   .top::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:100%;background:var(--lime);transform-origin:left;animation:read linear;animation-timeline:scroll(root)}
   @keyframes read{from{transform:scaleX(0)}}
@@ -515,3 +521,61 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border:0;border-radiu
   #hz .btns .ghost{height:44px}
   #hz .say{font-size:14px;min-height:4.5em}
 }
+
+/* ---------- two languages in one document: <html lang> shows one and hides the other ---------- */
+html:not([lang="zh-CN"]) :is(.zh,x-zh),html[lang="zh-CN"] :is(.en,x-en){display:none!important}
+/* Chinese: system fonts behind the Latin ones, quotation marks and dashes from the Chinese face, never slanted, no
+   letter-spacing, a little more air between lines */
+@font-face{font-family:"zh marks";font-weight:100 500;src:local("PingFang SC"),local("PingFangSC-Regular"),local("HiraginoSansGB-W3"),local("Microsoft YaHei"),local("MicrosoftYaHei"),local("Noto Sans CJK SC"),local("NotoSansCJKsc-Regular"),local("Source Han Sans SC"),local("SourceHanSansSC-Regular"),local("Noto Sans SC"),local("NotoSansSC-Regular");unicode-range:U+2014,U+2018-2019,U+201C-201D,U+2026}
+@font-face{font-family:"zh marks";font-weight:501 900;src:local("PingFang SC Semibold"),local("PingFangSC-Semibold"),local("HiraginoSansGB-W6"),local("Microsoft YaHei Bold"),local("MicrosoftYaHei-Bold"),local("Noto Sans CJK SC Bold"),local("NotoSansCJKsc-Bold"),local("Source Han Sans SC Bold"),local("SourceHanSansSC-Bold"),local("Noto Sans SC Bold"),local("NotoSansSC-Bold"),local("PingFang SC"),local("PingFangSC-Regular"),local("HiraginoSansGB-W3"),local("Microsoft YaHei"),local("MicrosoftYaHei"),local("Noto Sans CJK SC"),local("NotoSansCJKsc-Regular"),local("Source Han Sans SC"),local("SourceHanSansSC-Regular"),local("Noto Sans SC"),local("NotoSansSC-Regular");unicode-range:U+2014,U+2018-2019,U+201C-201D,U+2026}
+@font-face{font-family:"zh marks serif";font-weight:100 900;src:local("Songti SC"),local("STSongti-SC-Regular"),local("Noto Serif CJK SC"),local("NotoSerifCJKsc-Regular"),local("Source Han Serif SC"),local("SourceHanSerifSC-Regular"),local("STSong"),local("PingFang SC"),local("PingFangSC-Regular"),local("HiraginoSansGB-W3"),local("Microsoft YaHei"),local("MicrosoftYaHei"),local("Noto Sans CJK SC"),local("NotoSansCJKsc-Regular"),local("Source Han Sans SC"),local("SourceHanSansSC-Regular"),local("Noto Sans SC"),local("NotoSansSC-Regular");unicode-range:U+2014,U+2018-2019,U+201C-201D,U+2026}
+html[lang="zh-CN"]{
+  --sans:"zh marks","DM Sans","DM Sans stand-in",var(--zh),system-ui,sans-serif;
+  --serif:"zh marks serif","Source Serif","Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong",var(--zh),serif;
+  --mono:"zh marks","Geist Mono",ui-monospace,var(--zh),monospace;
+  line-break:strict;overflow-wrap:anywhere}
+html[lang="zh-CN"] :is(body,.prose p){line-height:1.86}
+html[lang="zh-CN"] :is(h1,h2,h3,h4,.sub,.dek,.asked .q,.road article b,.prose blockquote p,.src,.mono,.eyebrow,.fig figcaption .n,.p-head h3,.place h3,.flow,.sides,.bal-h){letter-spacing:0}
+html[lang="zh-CN"] h1{font-style:normal;font-size:clamp(2.05rem,5vw,4.3rem);line-height:1.24;padding:.02em 0 .14em}
+html[lang="zh-CN"] h2{font-size:clamp(1.72rem,3.5vw,2.95rem);line-height:1.32}
+html[lang="zh-CN"] .sub{font-size:1.5rem;line-height:1.45}
+html[lang="zh-CN"] .dek{line-height:1.8}
+html[lang="zh-CN"] .prose .l{font-weight:500}
+html[lang="zh-CN"] .prose blockquote p{font-style:normal;font-size:1.2rem;line-height:1.75}
+html[lang="zh-CN"] :is(.prose blockquote .src,.mono,.eyebrow){font-size:.78rem}
+html[lang="zh-CN"] .fig figcaption{line-height:1.8}
+html[lang="zh-CN"] :is(.place p,.rules h4+p,.ctrl h4+p,.vote-r p,.card span,.hero-fig figcaption){line-height:1.65}
+html[lang="zh-CN"] .road article b{font-size:1.36rem;line-height:1.45}
+html[lang="zh-CN"] .asked .q{font-size:1.36rem;line-height:1.5}
+html[lang="zh-CN"] svg text{font-size:12px}
+html[lang="zh-CN"] svg .t{font-size:13.5px}
+html[lang="zh-CN"] svg .s{font-size:12.5px}
+html[lang="zh-CN"] svg .b{font-size:13px}
+html[lang="zh-CN"] svg .num{font-size:26px}
+html[lang="zh-CN"] .gly text{font-size:12.4px}
+/* a phrase of a heading stays on one line */
+.nb{display:inline-block;text-indent:0}
+@media (max-width:1299px){.rules .nb{display:inline}}
+/* a full-width opening quotation mark hangs in the margin, so that the words line up */
+html[lang="zh-CN"] :is(#fig-7 .p-head h3,.asked .q,.prose blockquote p:first-child){text-indent:-.5em}
+html[lang="zh-CN"] :is(.card span,.rules h4+p,.ctrl h4+p,.vote-r p,.before){text-wrap:balance}
+/* the last line of the page breaks between its parts, not inside a word */
+html[lang="zh-CN"] footer x-zh{word-break:keep-all}
+/* small Chinese is never set smaller than twelve pixels, but for the short lines under the films */
+html[lang="zh-CN"] :is(.key,.slot>span,.pic .tag,.cards .fr,.bal-h,.bb-h,.count span,.fig figcaption .n){font-size:.77rem}
+html[lang="zh-CN"] :is(.flow,.node-h span,.sides,.stats dt,.scene-control output){font-size:.75rem}
+@media (max-width:760px){
+  html[lang="zh-CN"] :is(body,.prose p){line-height:1.82}
+  html[lang="zh-CN"] .prose blockquote p{font-size:1.12rem;line-height:1.75}
+  html[lang="zh-CN"] .sub{font-size:1.36rem}
+  html[lang="zh-CN"] .bal-h{font-size:.75rem;gap:3px}
+  .lang{margin-inline:-7px}
+  .lang button{min-height:44px;padding:0 7px}
+}
+/* a narrow phone: the mark alone stands for the name, so that the switch has room */
+@media (max-width:480px){
+  .brand{width:25px;overflow:hidden;white-space:nowrap;gap:12px}
+  .lang{font-size:.78rem}
+  html[lang="zh-CN"] .hz-prog .card span{font-size:12px;word-break:keep-all}
+}
+@media (max-width:365px){.pill{display:none}}
