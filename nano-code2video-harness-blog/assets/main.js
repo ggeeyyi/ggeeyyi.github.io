@@ -245,27 +245,4 @@ if ('IntersectionObserver' in window) {
   near.observe(P);
   new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; if (on) start(); sync(); }, {threshold: .2}).observe(P);
 })();
-
-/* ---------- English and Chinese ---------- */
-(() => {
-  const root = document.documentElement, btns = $$('[data-set-lang]'), bar = $('.top');
-  const mark = () => btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.setLang === 'zh') === zh())));
-  /* the same places in both texts, in the same order: what is written twice, and what stands on the page once */
-  const spots = l => $$(`h1,p.${l},span.${l},.stage,h2,.prose.${l}>*,.panel,.foot`);
-  const set = l => {
-    if ((l === 'zh') === zh()) return;
-    /* the element at the top of the window, and how much of it has passed */
-    const line = bar.getBoundingClientRect().bottom + 20, a = spots(l === 'zh' ? 'en' : 'zh'), i = a.findIndex(e => e.getBoundingClientRect().bottom > line);
-    const r = i < 0 ? null : a[i].getBoundingClientRect(), far = r && r.top < line ? (line - r.top) / r.height : 0, y = scrollY;
-    root.style.overflowAnchor = 'none';
-    window.pageLanguage(l);
-    mark(); attrs(); redraws.forEach(f => f());
-    if (r && y > 8) { const q = spots(l)[i].getBoundingClientRect(); scrollTo({top: scrollY + q.top + far * q.height - (far ? line : r.top), behavior: 'instant'}); }
-    requestAnimationFrame(() => root.style.removeProperty('overflow-anchor'));
-    try { localStorage.setItem('nanolize-lang', l); } catch (e) {}
-    try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch (e) {}
-  };
-  btns.forEach(b => b.onclick = () => set(b.dataset.setLang));
-  mark();
-})();
 })();

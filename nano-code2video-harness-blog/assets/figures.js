@@ -4,22 +4,18 @@
 (() => {
 'use strict';
 const NS = 'http://www.w3.org/2000/svg';
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const {$, $$, zh, attrs, redraws} = window.langUI;   /* from the switch, which stands in the page right after the bar */
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = {codex: '#4f9bc9', claude: '#cf8058', lime: '#b9e769', ink: '#f2f4f7', gray: '#a5adb9', dim: '#3a4048', line: 'rgba(255,255,255,.10)', prog: '#cfd5dd'};
 
 /* two languages. The English stands in the code, the Chinese in words.js under the same words; {0} is a place for a
    number or for another word. tr: in the language of the page. both: a pair for HTML, one of which the style sheet hides.
-   attrs: an attribute holds one language at a time, its Chinese waits in data-zh-* */
-const zh = () => document.documentElement.lang === 'zh-CN';
+   named: an attribute with its Chinese beside it */
 const word = (z, s, a = []) => String(z && ZH[s] != null ? ZH[s] : s).replace(/\{(\d)\}/g, (_, i) => word(z, a[i]));
 const tr = (s, ...a) => word(zh(), s, a);
 const both = (s, ...a) => `<x-en>${word(false, s, a)}</x-en><x-zh lang="zh-CN">${word(true, s, a)}</x-zh>`;
 const named = (attr, s, ...a) => `${attr}="${word(false, s, a)}" data-zh-${attr}="${word(true, s, a)}"`;
-const attrs = (r = document) => ['aria-label', 'alt', 'title'].forEach(n => $$(`[data-zh-${n}]`, r).forEach(e => {
-  if (!e.hasAttribute('data-en-' + n)) e.setAttribute('data-en-' + n, e.getAttribute(n));
-  e.setAttribute(n, e.getAttribute((zh() ? 'data-zh-' : 'data-en-') + n));
-}));
+const percent = v => v + (zh() ? '%' : ' %');
 /* how much room a stage name takes, about */
 const wide = s => [...tr(s)].reduce((n, c) => n + (c > '\u2e80' ? 13.6 : 7.6), 0);
 
@@ -35,7 +31,6 @@ const text = (p, x, y, s, cls, anchor) => add(p, 'text', {x, y, class: cls, 'tex
 const sum = a => a.reduce((x, y) => x + y, 0);
 
 /* draw now, again whenever the width changes, and again in the other language. A figure made of HTML holds both */
-const redraws = [];
 const mount = (id, draw, holdsBoth) => {
   const root = $(id);
   if (!root) return;
@@ -284,7 +279,7 @@ mount('#d-scene', (root, w) => {
       text(s, x0 + (i ? 7 : 0), 32, x1 - x0 > 90 ? tr('{0} min', MIN[i]) : MIN[i]);
       const g = add(s, 'g', {class: 'fade', style: `--d:${150 + st[1] / 151 * 950}`}), ms = marks(st), per = Math.max(1, Math.floor((x1 - x0 - 8) / p));
       ms.forEach((m, q) => mark(g, m, x0 + (i ? 10.5 : 3.5) + (q % per) * p, H1 + 26 + Math.floor(q / per) * p, 2.75));
-      text(g, x0 + (i ? 7 : 0), H1 + 10, !st[3] ? tr('{0} GPUs', 71) : x1 - x0 > 120 ? tr('{0} sessions', ms.length) : ms.length, 'b');
+      text(g, x0 + (i ? 7 : 0), H1 + 10, !st[3] ? (zh() && x1 - x0 < 62 ? 71 : tr('{0} GPUs', 71)) : x1 - x0 > 120 ? tr('{0} sessions', ms.length) : ms.length, 'b');
     });
     at = m => xs(m);
     const g = add(s, 'g', {class: 'wipe', style: '--d:150'});
@@ -430,7 +425,7 @@ mount('#d-gpus', (root, w) => {
   [[51.7, 'sessions', LEVEL[4]], [20.7, 'final frames', C.lime], [27.5, 'empty', LEVEL[0]]].forEach(([v, name, fill], i) => {
     const l = bw * v / 99.9, last = phone && i === 2, tx = last ? w : bx, an = last ? 'end' : 'start';
     add(b, 'rect', i === 2 ? {x: bx + .5, y: by + .5, width: l - 3, height: phone ? 8 : 11, rx: 2, fill: 'none', stroke: fill} : {x: bx, y: by, width: l - 2, height: phone ? 9 : 12, rx: 2, fill});
-    text(b, tx, by + (phone ? 34 : 42), `${v} %`, 'num', an);
+    text(b, tx, by + (phone ? 34 : 42), percent(v), 'num', an);
     text(b, tx, by + (phone ? 50 : 60), name, '', an);
     bx += l;
   });
@@ -588,7 +583,7 @@ mount('#d-runs', (root, w) => {
   text(s, x1, 13, phone ? 'Minutes' : 'Minutes, start to film', 't'); text(s, x2, 13, w < 900 ? 'Share of points' : 'Share of points, “more like real camera footage”', 't');
   const grid = X => phone ? PAIRS.forEach((_, i) => { const y = top + rh * (i + .5) + 8; add(s, 'line', {x1: X, x2: X, y1: y - 5, y2: y + 5, class: 'hl'}); }) : add(s, 'line', {x1: X, x2: X, y1: top - 8, y2: H - 26, class: 'hl'});
   [0, 60, 120].forEach(m => { grid(xm(m)); text(s, xm(m), H - 8, m ? m : '0 min', '', m ? 'middle' : 'start'); });
-  [0, 50, 100].forEach(v => { grid(xs(v)); text(s, xs(v), H - 8, v + ' %', '', v === 0 ? 'start' : v === 100 ? 'end' : 'middle'); });
+  [0, 50, 100].forEach(v => { grid(xs(v)); text(s, xs(v), H - 8, percent(v), '', v === 0 ? 'start' : v === 100 ? 'end' : 'middle'); });
   PAIRS.forEach(([n, note, a, b], i) => {
     const y = top + rh * (i + .5) + (phone ? 8 : 0), name = `${n}`;
     if (phone) { const e = text(s, 0, y - 24, n, 't'); add(e, 'tspan', {dx: 7, style: 'font-weight:400;font-size:12px;fill:#a5adb9'}, tr(note)); }
@@ -602,7 +597,7 @@ mount('#d-runs', (root, w) => {
         add(s, 'circle', {cx: X, cy, r: q === 1 ? 5.5 : 6.5, fill: j ? '#0a0c0f' : col, stroke: j ? col : '#0a0c0f', 'stroke-width': 2});
         if (q === 1) return text(s, edge, cy + 4, r[1].toFixed(1), 'over', 'end');
         const left = X < O || (X === O && !j);
-        if (phone) text(s, X, y + 24, r[2], '', 'middle'); else text(s, X + (left ? -13 : 13), y + 4, r[2] + ' %', 'over', left ? 'end' : 'start');
+        if (phone) text(s, X, y + 24, r[2], '', 'middle'); else text(s, X + (left ? -13 : 13), y + 4, percent(r[2]), 'over', left ? 'end' : 'start');
       });
     });
   });

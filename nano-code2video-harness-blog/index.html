@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scaling agents to film-grade video · nanolize</title>
-<meta name="description" data-zh-title="让 agent 上规模，做出影视级视频 · nanolize" data-zh="nano code2video harness 是怎么设计的：一个程序让几百个写代码的 agent 和一座渲染农场围着一份文字 brief 干活，由互不相识的评委在各个版本之间盲评，最后交出一部片子。它的运行结果说明了什么，它还做不到什么。" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm on one written brief, strangers choose blind between versions, and a film comes out. What its runs show, and what it still cannot do.">
+<meta name="description" data-zh-title="让 agent 上规模，迈向影视级视频 · nanolize" data-zh="nano code2video harness 是怎么设计的：一个程序让几百个写代码的 agent 和一座渲染农场围着一份文字 brief 干活，由互不相识的评委在各个版本之间盲评，最后交出一部片子。它的运行结果说明了什么，它还做不到什么。" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm on one written brief, strangers choose blind between versions, and a film comes out. What its runs show, and what it still cannot do.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="article">
@@ -15,11 +15,14 @@
 <script>
 /* the language is set before anything is painted: the address first, then the reader's last choice, else English */
 (function(d){
-  var m=d.querySelector('meta[name=description]'),t={en:[d.title,m.content],zh:[m.getAttribute('data-zh-title'),m.getAttribute('data-zh')]},l;
+  var m=d.querySelector('meta[name=description]'),t={en:[d.title,m.content],zh:[m.getAttribute('data-zh-title'),m.getAttribute('data-zh')]};
   window.pageLanguage=function(l){d.documentElement.lang=l==='zh'?'zh-CN':'en';d.title=t[l][0];m.content=t[l][1]};
-  try{l=new URLSearchParams(location.search).get('lang')}catch(e){}
-  if(l!=='en'&&l!=='zh')try{l=localStorage.getItem('nanolize-lang')}catch(e){}
-  if(l==='zh')pageLanguage('zh');
+  window.resolvePageLanguage=function(){var l;
+    try{l=new URLSearchParams(location.search).get('lang')}catch(e){}
+    if(l!=='en'&&l!=='zh')try{l=localStorage.getItem('nanolize-lang')}catch(e){}
+    return l==='zh'?'zh':'en'};
+  if(resolvePageLanguage()==='zh')pageLanguage('zh');
+  d.documentElement.classList.add('has-switch');
 })(document);
 </script>
 <link rel="stylesheet" href="assets/fonts.css">
@@ -41,13 +44,62 @@
     <a class="pill" href="https://github.com/NVlabs/nanolize/tree/main/nano-code2video/harness"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.7 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg><x-en>Code</x-en><x-zh lang="zh-CN">代码</x-zh></a>
   </div>
 </header>
+<script>
+/* English and Chinese. This stands right after the bar, so that the switch works while the figures are still on their way.
+   Both texts are in the page and the style sheet hides one; attributes hold one language at a time, their Chinese waits in data-zh-* */
+window.langUI = (() => {
+  'use strict';
+  const root = document.documentElement, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const zh = () => root.lang === 'zh-CN';
+  const attrs = (r = document) => ['aria-label', 'alt', 'title'].forEach(n => $$(`[data-zh-${n}]`, r).forEach(e => {
+    if (!e.hasAttribute('data-en-' + n)) e.setAttribute('data-en-' + n, e.getAttribute(n));
+    e.setAttribute(n, e.getAttribute((zh() ? 'data-zh-' : 'data-en-') + n));
+  }));
+  const redraws = [], btns = $$('[data-set-lang]'), bar = $('.top');   /* redraws: what the figures draw again in the other language */
+  const show = () => {
+    btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.setLang === 'zh') === zh())));
+    attrs();
+    redraws.forEach(f => f());
+  };
+  /* the same places in both texts, in the same order: what is written twice, and what stands on the page once */
+  const spots = l => $$(`h1,p.${l},span.${l},.stage,h2,.prose.${l}>*,.panel,.foot`);
+  let fixed = false;   /* true when the address could not be written: then it says nothing about the language */
+  const set = l => {
+    try { localStorage.setItem('nanolize-lang', l); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch (e) { fixed = true; }
+    if ((l === 'zh') === zh()) return;
+    /* the element at the top of the window, and how much of it has passed; at the end of the page the reader stays at the end */
+    const y = scrollY, atEnd = y > 8 && y + innerHeight >= root.scrollHeight - 2;
+    const line = bar.getBoundingClientRect().bottom + 20, a = spots(l === 'zh' ? 'en' : 'zh'), i = a.findIndex(e => e.getBoundingClientRect().bottom > line);
+    const r = i < 0 ? null : a[i].getBoundingClientRect(), far = r && r.top < line ? (line - r.top) / r.height : 0;
+    root.style.overflowAnchor = 'none';
+    window.pageLanguage(l);
+    show();
+    const there = r && spots(l)[i];
+    if (atEnd) scrollTo({top: root.scrollHeight, behavior: 'instant'});
+    else if (there && y > 8) { const q = there.getBoundingClientRect(); scrollTo({top: scrollY + q.top + far * q.height - (far ? line : r.top), behavior: 'instant'}); }
+    requestAnimationFrame(() => root.style.removeProperty('overflow-anchor'));
+  };
+  btns.forEach(b => b.onclick = () => set(b.dataset.setLang));
+  /* Back and Forward: the language of that address; the browser puts the page back where it was. An address without a
+     language keeps what is shown: a link to a section comes by here too, and another tab may have stored another choice */
+  addEventListener('popstate', () => {
+    const l = window.resolvePageLanguage();
+    if (fixed || (l === 'zh') === zh() || !/[?&]lang=/.test(location.search)) return;
+    window.pageLanguage(l);
+    show();
+  });
+  show();
+  return {$, $$, zh, attrs, redraws};
+})();
+</script>
 
 <main>
 <noscript><p class="wrap nojs en">The figures on this page are drawn in the browser and need JavaScript. The text and the captions stand without them.</p><p class="wrap nojs zh" lang="zh-CN">本页的图由浏览器绘制，需要 JavaScript。没有它，正文和图注仍然完整。</p></noscript>
 <section class="hero">
   <div class="wrap">
     <p class="eyebrow"><i></i>nano code2video<span>/</span><x-en>harness design</x-en><x-zh lang="zh-CN">harness 设计</x-zh></p>
-    <h1><x-en>Scaling agents to film-grade video</x-en><x-zh lang="zh-CN"><span class="nb">让 agent 上规模，</span><span class="nb">做出影视级视频</span></x-zh></h1>
+    <h1><x-en>Scaling agents to film-grade video</x-en><x-zh lang="zh-CN"><span class="nb">让 agent 上规模，</span><span class="nb">迈向影视级视频</span></x-zh></h1>
     <p class="dek en">The nano code2video harness sets hundreds of coding agents and a GPU farm to work on one written brief, and hands back a film. This is how it is designed, what its runs show, and what it still cannot do.</p><p class="dek zh" lang="zh-CN">nano code2video harness 让几百个写代码的 agent 和一座渲染农场围着同一份文字 brief 干活，最后交回一部片子。这篇文章讲它怎么设计、跑出来的结果说明了什么，以及它还做不到什么。</p>
   </div>
   <figure class="hero-fig" id="hero-fig">
@@ -57,7 +109,7 @@
       <span class="peek" aria-hidden="true"><img src="assets/launch.webp" width="1600" height="900" alt=""></span>
     </div>
     <figcaption>
-      <span class="en"><i class="dot"></i>One dot, one agent session: 14,271 for <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a>, 232 seconds of film. That is the total of its whole production, as the project README counts it, not of one run.</span><span class="zh" lang="zh-CN"><i class="dot"></i>一个点就是一个 agent 会话：<a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a> 用了 14,271 个，成片 232 秒。这是项目 README 统计的整个制作过程的总数，不是一次运行的。</span>
+      <span class="en"><i class="dot"></i>One dot, one agent session: 14,271 for <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a>, 232 seconds of film. That is the total of its whole production, as the project README counts it, not of one run.</span><span class="zh" lang="zh-CN"><i class="dot"></i>一个点就是一个 agent 会话：<a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a> 用了 14,271 个，成片 232&nbsp;秒。这是项目 README 统计的整个制作过程的总数，不是一次运行的。</span>
       <button type="button" class="ghost" id="hero-toggle" aria-pressed="false"><x-en>Show the frame</x-en><x-zh lang="zh-CN">看画面</x-zh></button>
     </figcaption>
   </figure>
@@ -77,13 +129,13 @@
       <blockquote><p>“The cost of the model you run on is not a constraint: do not economise on thinking, on test renders or on looking at your own pictures. Your time limit is the only limit.”</p><p class="src">From the text every scene session receives, in the setting used for the measured runs of section 03</p></blockquote>
       <p><span class="l">If tokens are cheap and minutes are dear, the next agent belongs beside the others, not behind them.</span> Placed behind, it adds its minutes to the film. Placed beside, it adds only its tokens. There it can take another part of the work, so that the film comes sooner, or make the same part again, so that the film gets better, provided somebody can choose. That one rule, drawn in Fig.&nbsp;1, explains most of the design and most of what we want to change.</p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">一个会写代码的 agent，已经能写出一场戏。</span>给它一段话，讲一个雨后的街角，它就写出 Python，在 Blender 里把街角搭起来，打好光，让摄影机穿过去，再渲染成片。我们把这件事叫作 Code2Video。画面不是视频模型画的，是这些代码渲染出来的。</p>
+      <p><span class="l">一个会写代码的 agent，已经能写出一个场景。</span>给它一段话，讲一个雨后的街角，它就写出 Python，在 Blender 里把街角搭起来，打好光，让摄影机穿过去，再渲染成片。我们把这件事叫作 Code2Video。画面不是视频模型画的，是这些代码渲染出来的。</p>
       <p><span class="l">第二个 agent 该做什么，就没那么清楚了，更别说第一千个。</span>一个 agent 单干，一次只能做一样东西，做得好不好也只有它自己来判断。一大群 agent 的麻烦正好相反：人手充足，对这部片子却没有共同的想法。</p>
       <p><span class="l">Code2Video 很适合拿来问这个问题，因为用代码写成的片子可以拆开做，可以交给别人评，还可以并行渲染。</span>一套布景可以切成几个包，交给不同的 agent 去写。一个镜头的两个版本就是两张画面，比较它们不需要读代码。最终渲染时，没有哪一帧要等前一帧。缺的是把这一切组织起来的东西：harness。</p>
       <p><span class="l">nano code2video harness 是 <em>nanolize</em> 的一部分，目前的 v0.1.0 是研究预览版。它的目标只有一个：不断增加 agent 的数量，直到一份文字 brief 能在尽可能短的时间里变成影视级的写实视频。</span></p>
       <p><span class="l">它的方针有三条：能换来画质的地方，token 放开用；总时长要短；GPU 不能闲着。</span>前两条直接写给 agent 看：</p>
-      <blockquote><p>“你所用模型的费用不是约束：思考、试渲染、看自己做出的画面，都不要省。时限是你唯一的限制。”</p><p class="src">摘自每个场景会话都会收到的文字，取第 03 节实测运行所用的设置</p></blockquote>
-      <p><span class="l">如果 token 便宜、时间宝贵，那么下一个 agent 就该排在别人旁边，而不是排在别人后面。</span>排在后面，片子就要多等它那几分钟；排在旁边，多花的只有 token。在旁边，它可以去做另一部分，让片子早点出来；也可以把同一部分再做一版，让片子更好，前提是有人能做选择。这条规则画在图&nbsp;1 里，这套设计的大半由它而来，我们想改的地方，大半也由它而来。</p>
+      <blockquote><p>“你所用模型的费用不是约束：思考、试渲染、看自己做出的画面，都不要省。时限是你唯一的限制。”</p><p class="src">摘自每个场景的会话都会收到的文字，按第&nbsp;03&nbsp;节实测运行所用的设置</p></blockquote>
+      <p><span class="l">如果 token 便宜、时间宝贵，那么下一个 agent 就该排在别人旁边，而不是排在别人后面。</span>排在后面，片子就要多等它那几分钟；排在旁边，多花的只有 token。在旁边，它可以去做另一部分，让片子早点出来；也可以把同一部分再做一版，让片子更好，前提是有人来选。这条规则画在图&nbsp;1 里，这套设计的大半由它而来，我们想改的地方，大半也由它而来。</p>
   </div></div>
   <figure class="fig wrap" id="fig-1">
     <div class="panel bare">
@@ -104,21 +156,21 @@
   </div></div>
   <figure class="fig wrap" id="fig-2">
     <div class="panel">
-      <div class="p-head"><h3><x-en>One brief, filmed twice</x-en><x-zh lang="zh-CN">同一份 brief，拍了两遍</x-zh></h3><p class="mono"><x-en>Street Corner After Rain · 3 shots, 15 s, 4K</x-en><x-zh lang="zh-CN">《雨后街角》 · 3 个镜头，15 秒，4K</x-zh></p></div>
+      <div class="p-head"><h3><x-en>One brief, filmed twice</x-en><x-zh lang="zh-CN">同一份 brief，拍了两遍</x-zh></h3><p class="mono"><x-en>Street Corner After Rain · 3 shots, 15 s, 4K</x-en><x-zh lang="zh-CN">《雨后街角》 · 3 个镜头，15&nbsp;秒，4K</x-zh></p></div>
 <div class="twice">
         <div class="draw" id="d-twice"></div>
         <div class="ballots-bars" id="d-bars"></div>
       </div>
       <p class="key"><span><i class="ag codex"></i><x-en>Codex session</x-en><x-zh lang="zh-CN">Codex 会话</x-zh></span><span><i class="ag claude"></i><x-en>Claude session</x-en><x-zh lang="zh-CN">Claude 会话</x-zh></span><span><i class="sq"></i><x-en>program, no model</x-en><x-zh lang="zh-CN">程序，不用模型</x-zh></span><span><i class="gp"></i><x-en>final render</x-en><x-zh lang="zh-CN">最终渲染</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;2</x-en><x-zh lang="zh-CN">图&nbsp;2</x-zh></span><p class="en"><b>More in the picture, less life in it.</b> Strands show workers at once, averaged over each minute; dots, the wait for GPUs; green strips, the final render and the GPUs it used. In the vote bars the team is on the left, and green marks the winner: 42 ballots a question, nine for “More alive”. One pair of runs. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>画面里的东西多了，却少了生气。</b>有多少根线，就是同时有多少会话和程序在干活，按每分钟取平均；点线是等 GPU 的时间；绿条是最终渲染，以及它用了多少张 GPU。投票条里团队在左，绿色是赢的一方：每个问题 42 票，“更有生气”这一问是 9 票。只有这一对运行。<span class="gen">更早一代的 harness。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2</x-en><x-zh lang="zh-CN">图&nbsp;2</x-zh></span><p class="en"><b>More in the picture, less life in it.</b> Strands show workers at once, averaged over each minute; dots, the wait for GPUs; green strips, the final render and the GPUs it used. In the vote bars the team is on the left, and green marks the winner: 42 ballots a question, nine for “More alive”. One pair of runs. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>画面里的东西多了，却少了生气。</b>有多少根线，就是同时有多少会话和程序在干活，按每分钟取平均；点线是等 GPU 的时间；绿条是最终渲染，以及它用了多少块 GPU。投票条里团队在左，绿色是赢的一方：每个问题 42 票，“更有生气”这一问是 9 票。只比了这一对运行。<span class="gen">更早一代的 harness。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p><span class="l">The team won on what more hands can add, and lost on life.</span> Judges preferred its detail 39&nbsp;to&nbsp;3 and found it more like a photograph 37&nbsp;to&nbsp;5. As a film frame it won only narrowly, 24&nbsp;to&nbsp;18. Asked which film was more alive, they chose the single author’s, 8&nbsp;to&nbsp;1. Detail is what a crowd adds most easily, and it is not the same as a better frame.</p>
       <p><span class="l">The clock proves less than it seems to.</span> The team finished 17 minutes earlier, but the single-author run had waited 22 minutes for GPUs and the team only 2.5. The team also used about twelve times the Codex input tokens. What the test leaves is a question: how do you design a crowd whose extra work shows in the picture and not on the clock?</p>
   </div><div class="prose zh" lang="zh-CN">
       <p><span class="l">论人手能堆出来的东西，团队赢了；论画面的生气，团队输了。</span>评委以 39&nbsp;比&nbsp;3 更喜欢它的细节，以 37&nbsp;比&nbsp;5 认为它更像照片。作为电影画面，它只是小胜，24&nbsp;比&nbsp;18。问到哪部片子更有生气，评委以 8&nbsp;比&nbsp;1 选了单个作者的那部。细节是一群 agent 最容易堆上去的东西，但细节多不等于画面更好。</p>
-      <p><span class="l">时间上的领先，没有看上去那么能说明问题。</span>团队早完成 17 分钟，但单个作者那次运行光等 GPU 就用了 22 分钟，团队只等了 2.5 分钟。团队用掉的 Codex 输入 token 也是对方的十二倍左右。这次对比留下一个问题：怎样设计一群 agent，让多出来的活体现在画面上，而不是体现在时间上？</p>
+      <p><span class="l">时间上的领先，没有看上去那么能说明问题。</span>团队早完成 17&nbsp;分钟，但单个作者那次运行光等 GPU 就用了 22&nbsp;分钟，团队只等了 2.5&nbsp;分钟。团队用掉的 Codex 输入 token 也是对方的十二倍左右。这次对比留下一个问题：怎样设计一群 agent，让多出来的活体现在画面上，而不是体现在时间上？</p>
   </div></div>
 </section>
 
@@ -145,7 +197,7 @@
       <div class="p-head"><h3><x-en>The harness at work</x-en><x-zh lang="zh-CN">运转中的 harness</x-zh></h3><p class="mono"><x-en>schematic</x-en><x-zh lang="zh-CN">示意图</x-zh><span class="ps" hidden> · <button type="button" class="quiet" data-do="pause"><x-en>pause</x-en><x-zh lang="zh-CN">暂停</x-zh></button></span></p></div>
       <div class="hz-prog">
         <div class="card" data-at="sched"><i class="sq big"></i><div><b><x-en>Scheduler</x-en><x-zh lang="zh-CN">调度器</x-zh> <em class="term"></em></b><span><x-en>Writes tasks, keeps the clocks, counts the votes.</x-en><x-zh lang="zh-CN">写任务，计时，数票。</x-zh></span></div></div>
-        <div class="card" data-at="supply"><i class="sq big"></i><div><b><x-en>Supply</x-en><x-zh lang="zh-CN">供给程序</x-zh></b><span><x-en>Reads the queues every 30 s, orders nodes to match.</x-en><x-zh lang="zh-CN">每 30 秒读一次队列，按需申请节点。</x-zh></span></div></div>
+        <div class="card" data-at="supply"><i class="sq big"></i><div><b><x-en>Supply</x-en><x-zh lang="zh-CN">供给程序</x-zh></b><span><x-en>Reads the queues every 30 s, orders nodes to match.</x-en><x-zh lang="zh-CN">每 30&nbsp;秒读一次队列，按需申请节点。</x-zh></span></div></div>
       </div>
       <div class="flow"><div><span><svg viewBox="0 0 9 14" aria-hidden="true"><path d="M4.5 1v11M1 8.5l3.5 3.5L8 8.5"/></svg><x-en>tasks</x-en><x-zh lang="zh-CN">任务</x-zh></span><span><svg viewBox="0 0 9 14" aria-hidden="true"><path d="M4.5 13V2M1 5.5L4.5 2L8 5.5"/></svg><x-en>results</x-en><x-zh lang="zh-CN">结果</x-zh></span></div><div><span><svg viewBox="0 0 9 14" aria-hidden="true"><path d="M4.5 13V2M1 5.5L4.5 2L8 5.5"/></svg><x-en>length of the queues</x-en><x-zh lang="zh-CN">队列长度</x-zh></span></div></div>
       <div class="hz-folder">
@@ -177,8 +229,8 @@
       <p><span class="l">Inside a scene one move repeats: work spreads out over many sessions, then it is brought back to one.</span> A lead writes the story, a contract for each shot and the list of work packages. Builders take a package each while others propose the light and, if asked for, cameras. An integrator puts the parts together. Then every package gets a second round, a shot may get several candidates, each chosen shot gets a repair, and the farm renders the frames.</p>
   </div><div class="prose zh" lang="zh-CN">
       <p><span class="l">有什么对不上的时候，harness 宁可等，也不猜。</span>一个镜头能用的版本太少，或者一张画面和它的制作记录对不上，关卡就会叫停这次运行，请人来处理。</p>
-      <h3 class="sub"><span class="nb">一场戏：</span><span class="nb">先铺开，再选择</span></h3>
-      <p><span class="l">一场戏里反复出现同一个动作：活先铺开给许多会话，再收回到一份。</span>lead 写出故事、每个镜头的约定和工作包清单。搭建会话每个领一个包；同时，另一些会话提出灯光方案，需要时也提机位方案。整合会话把各部分拼到一起。接下来，每个包再做一轮，一个镜头可以有几个候选，选中的镜头各修一次，最后由渲染农场渲出所有的帧。</p>
+      <h3 class="sub"><span class="nb">一个场景：</span><span class="nb">先铺开，再选择</span></h3>
+      <p><span class="l">一个场景里反复出现同一个动作：活先铺开给许多会话，再收拢成一份。</span>lead 写出故事、每个镜头的约定和工作包清单。搭建会话每个领一个包；同时，另一些会话提出灯光方案，需要时也提机位方案。整合会话把各部分拼到一起。接下来，每个包再做一轮，一个镜头可以有几个候选，选中的镜头各修一次，最后由渲染农场渲出所有的帧。</p>
   </div></div>
   <figure class="fig wrap" id="fig-4">
     <div class="panel">
@@ -192,29 +244,29 @@
         <div><h4><x-en>Controls</x-en><x-zh lang="zh-CN">对照题</x-zh></h4><p><x-en>Some judges get one picture twice. That measures the judge, not the film.</x-en><x-zh lang="zh-CN"><span class="nb">有些评委拿到的是同一张图放两次。</span><span class="nb">这测的是评委，不是片子。</span></x-zh></p></div>
       </div>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;4</x-en><x-zh lang="zh-CN">图&nbsp;4</x-zh></span><p class="en"><b>Wide inside a step, narrow between steps.</b> Each dot is an author session. Each green diamond is a place where fresh judges, not authors, decide what goes on. The lead is made once and never chosen between; in the measured runs of section 03, no later stage could change what it fixed. The number of dots is not data.</p><p class="zh" lang="zh-CN"><b>步骤之内很宽，步骤之间很窄。</b>每个圆点是一个作者会话。每个绿色菱形处，由全新的评委而不是作者来决定留下什么。lead 这一步只做一次，没有第二份可选；在第 03 节的实测运行里，它定下的东西，后面哪个阶段都改不了。圆点的数量不是数据。</p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;4</x-en><x-zh lang="zh-CN">图&nbsp;4</x-zh></span><p class="en"><b>Wide inside a step, narrow between steps.</b> Each dot is an author session. Each green diamond is a place where fresh judges, not authors, decide what goes on. The lead is made once and never chosen between; in the measured runs of section 03, no later stage could change what it fixed. The number of dots is not data.</p><p class="zh" lang="zh-CN"><b>步骤之内很宽，步骤之间很窄。</b>每个圆点是一个作者会话。每个绿色菱形处，由全新的评委而不是作者来决定留下什么。lead 这一步只做一次，没有第二份可选；在第&nbsp;03&nbsp;节的实测运行里，它定下的东西，后面哪个阶段都改不了。圆点的数量不是数据。</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p><span class="l">In a real run that move looks like a river.</span> <cite>The Projection Booth</cite>, six shots and 30 seconds of 4K, went from a 444-word brief to a film in 151.7 minutes. Fig.&nbsp;5 draws that run, and Figs.&nbsp;7 and 8 return to it. It predates v0.1.0, which keeps the parts these figures show.</p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">在真实的运行里，这个动作看上去像一条河。</span>《放映室》有六个镜头、30 秒 4K，从一份 444 词的 brief 到成片用了 151.7 分钟。图&nbsp;5 画的就是这次运行，图&nbsp;7 和图&nbsp;8 还会回到它。它早于 v0.1.0；这几张图里画到的部分，v0.1.0 都保留了下来。</p>
+      <p><span class="l">在真实的运行里，这个动作看上去像一条河。</span>《放映室》有六个镜头、30&nbsp;秒 4K，从一份 444 词的 brief 到成片用了 151.7&nbsp;分钟。图&nbsp;5 画的就是这次运行，图&nbsp;7 和图&nbsp;8 还会回到它。它早于 v0.1.0；这几张图里画到的部分，v0.1.0 都保留了下来。</p>
   </div></div>
   <figure class="fig wrap" id="fig-5">
     <div class="panel">
-      <div class="p-head"><h3><x-en>925 sessions, one scene</x-en><x-zh lang="zh-CN">925 个会话，一场戏</x-zh></h3><p class="mono"><x-en>The Projection Booth · 6 shots, 30 s, 4K · 151.7 min</x-en><x-zh lang="zh-CN">《放映室》 · 6 个镜头，30 秒，4K · 151.7 分钟</x-zh></p></div>
-<div class="scene-control"><output for="minute"><b></b><span></span></output><label class="scrub"><span class="sr"><x-en>Move along the run, in minutes</x-en><x-zh lang="zh-CN">沿着这次运行移动，单位是分钟</x-zh></span><input id="minute" type="range" min="0" max="151.5" step="0.5" value="75"></label></div>
-      <div class="draw" id="d-scene"></div>
+      <div class="p-head"><h3><x-en>925 sessions, one scene</x-en><x-zh lang="zh-CN">925 个会话，一个场景</x-zh></h3><p class="mono"><x-en>The Projection Booth · 6 shots, 30 s, 4K · 151.7 min</x-en><x-zh lang="zh-CN">《放映室》 · 6 个镜头，30&nbsp;秒，4K · 151.7&nbsp;分钟</x-zh></p></div>
+<div class="river"><div class="scene-control"><output for="minute"><b></b><span></span></output><label class="scrub"><span class="sr"><x-en>Move along the run, in minutes</x-en><x-zh lang="zh-CN">拖动滑块，沿时间走，单位是分钟</x-zh></span><input id="minute" type="range" min="0" max="151.5" step="0.5" value="75"></label></div>
+      <div class="draw" id="d-scene"></div></div>
       <p class="key"><span><i class="ag codex"></i><i class="ag claude"></i><x-en>makes something</x-en><x-zh lang="zh-CN">做东西</x-zh></span><span><i class="ag codex half"></i><i class="ag claude half"></i><x-en>writes a review</x-en><x-zh lang="zh-CN">写评审意见</x-zh></span><span><i class="ag codex ring"></i><i class="ag claude ring"></i><x-en>votes</x-en><x-zh lang="zh-CN">投票</x-zh></span><span><i class="pk"></i><x-en>a vote picks one</x-en><x-zh lang="zh-CN">投票选出一个</x-zh></span><span><i class="sq"></i><x-en>program</x-en><x-zh lang="zh-CN">程序</x-zh></span><span><i class="gp"></i><x-en>GPU rendering final frames</x-en><x-zh lang="zh-CN">在渲最终画面的 GPU</x-zh></span><span class="fam"><x-en>blue Codex, clay Claude</x-en><x-zh lang="zh-CN">蓝色 Codex，陶土色 Claude</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;5</x-en><x-zh lang="zh-CN">图&nbsp;5</x-zh></span><p class="en"><b>A few sessions make. Most of them look.</b> Every strand is one worker, averaged over half-minutes; a green strand is a GPU, each bead on it two frames. In the stage totals, circles are sessions and green squares GPUs. Of the sessions, 67 made something, 42 wrote reviews and 816 voted. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>动手做的会话很少，大多数会话在看。</b>每根线是一个在干活的会话或程序，按半分钟取平均；绿线是一张 GPU，线上每颗珠子是两帧。在各阶段的合计里，圆圈是会话，绿色方块是 GPU。这些会话里，67 个做了东西，42 个写了评审意见，816 个投了票。<span class="gen">更早一代的 harness。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;5</x-en><x-zh lang="zh-CN">图&nbsp;5</x-zh></span><p class="en"><b>A few sessions make. Most of them look.</b> Every strand is one worker, averaged over half-minutes; a green strand is a GPU, each bead on it two frames. In the stage totals, circles are sessions and green squares GPUs. Of the sessions, 67 made something, 42 wrote reviews and 816 voted. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>动手做的会话很少，大多数会话在看。</b>每根线是一个在干活的会话或程序，按半分钟取平均；绿线是一块 GPU，线上每颗珠子是两帧。在各阶段的合计里，圆圈是会话，绿色方块是 GPU。这些会话里，67 个做了东西，42 个写了评审意见，816 个投了票。<span class="gen">更早一代的 harness。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p><span class="l">This run packed 27.4 hours of work, programs included, into two and a half, and most of its sessions never touched the film.</span> Of 925, 816 were judges. Each compared two versions and ended, in a median of eight seconds. Choosing is cheap in a way that making is not, and that is what makes a second version affordable.</p>
       <h3 class="sub">Choosing without knowing</h3>
       <p><span class="l">Several versions are only worth making if the choice between them can be trusted, so it is never the author’s.</span> First a program <em>locks</em> each version of a shot: it turns the author’s code into the file the farm would render, checks it against the shot’s contract and renders the proof pictures. Then fresh sessions look at those pictures, two at a time, and answer in a fixed form. Cast a ballot yourself:</p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">这次运行把 27.4 小时的工作（包括程序）压进了两个半小时，而大多数会话根本没有碰过片子。</span>925 个会话里有 816 个是评委，每个比较完两个版本就结束，用时的中位数是八秒。做很贵，选很便宜，所以才做得起第二个版本。</p>
-      <h3 class="sub">在不知情中选择</h3>
+      <p><span class="l">这次运行把 27.4&nbsp;小时的工作（包括程序）压进了两个半小时，而大多数会话根本没有碰过片子。</span>925 个会话里有 816 个是评委，每个比较完两个版本就结束，用时的中位数是八秒。做很贵，选很便宜，所以才做得起第二个版本。</p>
+      <h3 class="sub">蒙着眼选</h3>
       <p><span class="l">只有选得可信，多做几个版本才值得，所以选择权从不在作者手里。</span>先由一个程序把镜头的每个版本“锁定”：把作者的代码变成渲染农场要渲的那个文件，按这个镜头的约定检查，再渲出样张。然后由全新的会话来看这些样张，一次两张，按固定格式作答。你也来投一票：</p>
   </div></div>
   <figure class="fig wrap" id="fig-6">
@@ -226,7 +278,7 @@
           <div class="pic rgt"><img src="assets/pair.jpg" width="760" height="760" loading="lazy" decoding="async" alt="Right picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels" data-zh-alt="右图：怀表机芯的大特写，有蓝色的游丝、黄铜齿轮和红色的宝石轴承"><span class="tag"><x-en>right</x-en><x-zh lang="zh-CN">右</x-zh></span></div>
         </div>
         <div class="asked">
-          <p class="q"><x-en>“Which would you take longer to recognise as computer-made?”</x-en><x-zh lang="zh-CN"><span class="nb">“哪一张要让你看更久，</span><span class="nb">才认得出是电脑做的？”</span></x-zh></p>
+          <p class="q"><x-en>“Which would you take longer to recognise as computer-made?”</x-en><x-zh lang="zh-CN"><span class="nb">“哪一张你要看得更久，</span><span class="nb">才看得出是电脑做的？”</span></x-zh></p>
           <div class="ans-b" role="group" aria-label="Your answer" data-zh-aria-label="你的回答"><button type="button" class="ghost" data-a="left"><x-en>Left</x-en><x-zh lang="zh-CN">左边</x-zh></button><button type="button" class="ghost" data-a="tie"><x-en>Tie</x-en><x-zh lang="zh-CN">平手</x-zh></button><button type="button" class="ghost" data-a="right"><x-en>Right</x-en><x-zh lang="zh-CN">右边</x-zh></button></div>
           <div class="after">
             <p class="before"><x-en>Take eight seconds. The median judge in Fig.&nbsp;5 needed no more.</x-en><x-zh lang="zh-CN">给自己八秒。图&nbsp;5 里的评委，用时的中位数也就这么多。</x-zh></p>
@@ -235,7 +287,7 @@
         </div>
       </div>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;6</x-en><x-zh lang="zh-CN">图&nbsp;6</x-zh></span><p class="en"><b>One ballot, from the judge’s side of the table.</b> The harness asks this question word for word. A real ballot also asks which side shows finer detail, and for one short reason. The pictures are a detail of <cite>The Watchmaker</cite>.</p><p class="zh" lang="zh-CN"><b>坐到评委的位置上，投一张票。</b>这就是 harness 用的原题。真正的选票还会问哪一边的细节更细，并要求写一句简短的理由。图片是 <cite>The Watchmaker</cite> 的一处局部。</p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;6</x-en><x-zh lang="zh-CN">图&nbsp;6</x-zh></span><p class="en"><b>One ballot, from the judge’s side of the table.</b> The harness asks this question word for word. A real ballot also asks which side shows finer detail, and for one short reason. The pictures are a detail of <cite>The Watchmaker</cite>.</p><p class="zh" lang="zh-CN"><b>坐到评委的位置上，投一张票。</b>harness 问的就是这道题，原文是英文。真正的选票还会问哪一边的细节更细，并要求写一句简短的理由。图片是 <cite>The Watchmaker</cite> 的一处局部。</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p><span class="l">Some ballots test the judge, not the film.</span> The pair above is one picture shown twice, and answers to such controls go into no decision. Real pairs are harder. Here nine judges had to say whether a repair had improved a shot:</p>
@@ -256,54 +308,54 @@
   </div><div class="prose zh" lang="zh-CN">
       <p><span class="l">左右位置逐个评委对调，所以就算有评委偏爱某一边，也决定不了投票的结果。</span>谁也不必吵赢谁，调度器数票就行。</p>
       <h3 class="sub">机器跟着活走</h3>
-      <p><span class="l">第三个习惯是出借，由图&nbsp;3 里的第二个程序负责，也就是供给程序。</span>它读取各个队列和渲染农场的预测，按需申请节点。会话只有在看预览时才需要 GPU，所以几个会话合用一张。到了该渲帧的时候，会有更多 GPU 加入，没有会话的 GPU 也都转去渲染。图&nbsp;8 逐分钟画出了这个过程。</p>
+      <p><span class="l">第三个习惯是出借，由图&nbsp;3 里的第二个程序负责，也就是供给程序。</span>它读取各个队列和渲染农场的预测，按需申请节点。会话只有在看预览时才需要 GPU，所以几个会话合用一块。到了该渲帧的时候，会有更多 GPU 加入，没有会话的 GPU 也都转去渲染。图&nbsp;8 逐分钟画出了这个过程。</p>
   </div></div>
   <figure class="fig wrap" id="fig-8">
     <div class="panel">
-      <div class="p-head"><h3><x-en>56 GPUs, minute by minute</x-en><x-zh lang="zh-CN">56 张 GPU，逐分钟</x-zh></h3><p class="mono"><x-en>session nodes of the run in Fig.&nbsp;5 · shared by four films</x-en><x-zh lang="zh-CN">图&nbsp;5 那次运行的会话节点 · 四部片子共用</x-zh></p></div>
+      <div class="p-head"><h3><x-en>56 GPUs, minute by minute</x-en><x-zh lang="zh-CN">56 块 GPU，逐分钟</x-zh></h3><p class="mono"><x-en>session nodes of the run in Fig.&nbsp;5 · shared by four films</x-en><x-zh lang="zh-CN">图&nbsp;5 那次运行的会话节点 · 四部片子共用</x-zh></p></div>
 <div class="draw" id="d-gpus"></div>
       <div class="scene-control low"><label class="scrub"><input id="gpu-minute" type="range" min="0" max="151" step="1" value="75" aria-label="Inspect session nodes by minute" data-zh-aria-label="按分钟查看会话节点"></label><output for="gpu-minute" id="gpu-read"><b></b><span></span></output></div>
-      <p class="key"><span>1 <span class="lvs"><i style="background:#707c8a"></i><i style="background:#8995a5"></i><i style="background:#a1adbd"></i><i style="background:#bac5d2"></i><i style="background:#d6dee8"></i><i style="background:#f2f4f7"></i></span> <x-en>6 sessions share the GPU</x-en><x-zh lang="zh-CN">6 个会话合用这张 GPU</x-zh></span><span><i class="gp"></i><x-en>it renders final frames</x-en><x-zh lang="zh-CN">在渲最终画面</x-zh></span><span><i class="lv none"></i><x-en>it stands empty</x-en><x-zh lang="zh-CN">空着</x-zh></span></p>
+      <p class="key"><span>1 <span class="lvs"><i style="background:#707c8a"></i><i style="background:#8995a5"></i><i style="background:#a1adbd"></i><i style="background:#bac5d2"></i><i style="background:#d6dee8"></i><i style="background:#f2f4f7"></i></span> <x-en>6 sessions share the GPU</x-en><x-zh lang="zh-CN">6 个会话合用这块 GPU</x-zh></span><span><i class="gp"></i><x-en>it renders final frames</x-en><x-zh lang="zh-CN">在渲最终画面</x-zh></span><span><i class="lv none"></i><x-en>it stands empty</x-en><x-zh lang="zh-CN">空着</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;8</x-en><x-zh lang="zh-CN">图&nbsp;8</x-zh></span><p class="en"><b>Nodes arrive, sessions share, idle GPUs render.</b> One row is one GPU on the clock of Fig.&nbsp;5, lighter where more sessions share it. Four films were in work on these nodes, so the bar counts all four. The record says who held a GPU, not whether it was computing. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>节点陆续加入，会话合用 GPU，空闲的 GPU 去渲染。</b>一行是一张 GPU，时间轴和图&nbsp;5 相同，颜色越亮，合用的会话越多。当时这些节点上有四部片子在做，所以横条统计的是四部的总和。记录只写明 GPU 被谁占着，不写明它是否在计算。<span class="gen">更早一代的 harness。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;8</x-en><x-zh lang="zh-CN">图&nbsp;8</x-zh></span><p class="en"><b>Nodes arrive, sessions share, idle GPUs render.</b> One row is one GPU on the clock of Fig.&nbsp;5, lighter where more sessions share it. Four films were in work on these nodes, so the bar counts all four. The record says who held a GPU, not whether it was computing. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>节点陆续加入，会话合用 GPU，空闲的 GPU 去渲染。</b>一行是一块 GPU，时间轴和图&nbsp;5 相同，颜色越亮，合用的会话越多。当时这些节点上有四部片子在做，所以横条统计的是四部的总和。记录只写明 GPU 被谁占着，不写明它是否在计算。<span class="gen">更早一代的 harness。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p><span class="l">In this run hardly anything waited for a machine.</span> From the queue to a session, a task took a median of 1.5 seconds. GPUs left idle by sessions did 49 percent of the rendering in the four farms open during these hours. Still, the GPUs on these nodes stood empty for more than a quarter of the time.</p>
       <h3 class="sub">A film is the same shape, one level up</h3>
       <p><span class="l">A longer film puts a showrunner in front of the scenes and an editor behind them.</span> The showrunner writes down what must agree across scenes, and one text for each. The scenes run side by side, each with a scheduler of its own. Then the editor cuts, and judges look at both sides of every cut and say whether they belong to the same film. Fig.&nbsp;9 draws the first master of <cite>Apollo 11</cite> this way; section 03 returns to its hatched parts.</p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">这次运行里，几乎没有什么要等机器。</span>任务从进队列到有会话接手，中位数是 1.5 秒。这几个小时里开着的四个渲染农场，有 49% 的渲染是会话空出来的 GPU 做的。即便如此，这些节点上的 GPU 仍有超过四分之一的时间空着。</p>
-      <h3 class="sub"><span class="nb">长片是同样的形状，</span><span class="nb">只是高一层</span></h3>
-      <p><span class="l">片子更长时，各场戏前面加一个总导演，后面加一个剪辑师。</span>总导演写下各场戏之间必须一致的东西，再给每场戏各写一份说明。各场戏并排进行，每场有自己的调度器。然后剪辑师来剪，评委看每个剪辑点的前后两边，判断它们是不是同一部片子。图&nbsp;9 就这样画出了 <cite>Apollo 11</cite> 的第一版母片；图中画斜线的部分，第 03 节再讲。</p>
+      <p><span class="l">这次运行里，几乎没有什么要等机器。</span>任务从进队列到有会话接手，中位数是 1.5&nbsp;秒。这几个小时里开着的四个渲染农场，有 49% 的渲染是会话空出来的 GPU 做的。即便如此，这些节点上的 GPU 仍有超过四分之一的时间空着。</p>
+      <h3 class="sub"><span class="nb">整部片子是同样的形状，</span><span class="nb">只是高一层</span></h3>
+      <p><span class="l">片子更长时，各个场景前面加一个总导演，后面加一个剪辑师。</span>总导演写下各个场景之间必须一致的东西，再给每个场景各写一份说明。各个场景并排进行，每个都有自己的调度器。然后剪辑师来剪，评委看每个剪辑点的前后两边，判断它们像不像出自同一部片子。图&nbsp;9 就这样画出了 <cite>Apollo 11</cite> 的第一版母片；图中画斜线的部分，第&nbsp;03&nbsp;节再讲。</p>
   </div></div>
   <figure class="fig wrap" id="fig-9">
     <div class="panel">
-      <div class="p-head"><h3><x-en>Ten scenes, one film</x-en><x-zh lang="zh-CN">十场戏，一部片子</x-zh></h3><p class="mono"><x-en>Apollo 11 · first master, 208.4 s, 4K</x-en><x-zh lang="zh-CN">Apollo 11 · 第一版母片，208.4 秒，4K</x-zh></p></div>
+      <div class="p-head"><h3><x-en>Ten scenes, one film</x-en><x-zh lang="zh-CN">十个场景，一部片子</x-zh></h3><p class="mono"><x-en>Apollo 11 · first master, 208.4 s, 4K</x-en><x-zh lang="zh-CN">Apollo 11 · 第一版母片，208.4&nbsp;秒，4K</x-zh></p></div>
 <div class="draw" id="d-film"></div>
       <dl class="stats">
         <div><dt><x-en>model sessions</x-en><x-zh lang="zh-CN">模型会话</x-zh></dt><dd>10,006</dd></div>
-        <div><dt><x-en>sessions at peak</x-en><x-zh lang="zh-CN">同时在跑的会话，最高点</x-zh></dt><dd>144</dd></div>
-        <div><dt><x-en>GPUs at peak</x-en><x-zh lang="zh-CN">同时在用的 GPU，最高点</x-zh></dt><dd>64</dd></div>
+        <div><dt><x-en>sessions at peak</x-en><x-zh lang="zh-CN">同时在跑的会话，峰值</x-zh></dt><dd>144</dd></div>
+        <div><dt><x-en>GPUs at peak</x-en><x-zh lang="zh-CN">同时在用的 GPU，峰值</x-zh></dt><dd>64</dd></div>
         <div><dt><x-en>frames in the cut</x-en><x-zh lang="zh-CN">剪成后的帧数</x-zh></dt><dd>5,001</dd></div>
         <div><dt><x-en>minutes including the pause</x-en><x-zh lang="zh-CN">分钟，含暂停</x-zh></dt><dd>899.2</dd></div>
       </dl>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;9</x-en><x-zh lang="zh-CN">图&nbsp;9</x-zh></span><p class="en"><b>Scenes side by side, a showrunner in front, an editor behind.</b> Above, the structure: ten scenes in two waves of five. Below, the clock of the run, to scale. Hatched are the operator’s pause and the half hour of a first edit that was blocked twice and then redone by hand. <span class="gen">Earlier install of the harness.</span></p><p class="zh" lang="zh-CN"><b>各场戏并排，前面是总导演，后面是剪辑师。</b>上面是结构：十场戏，分两批，每批五场。下面是这次运行的时间，按比例画。画斜线的是操作员的暂停，以及第一次剪辑的那半小时：它两次被拦下，后来由人手工重做。<span class="gen">较早安装的 harness。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;9</x-en><x-zh lang="zh-CN">图&nbsp;9</x-zh></span><p class="en"><b>Scenes side by side, a showrunner in front, an editor behind.</b> Above, the structure: ten scenes in two waves of five. Below, the clock of the run, to scale. Hatched are the operator’s pause and the half hour of a first edit that was blocked twice and then redone by hand. <span class="gen">Earlier install of the harness.</span></p><p class="zh" lang="zh-CN"><b>各个场景并排，前面是总导演，后面是剪辑师。</b>上面是结构：十个场景，分两批，每批五个。下面是这次运行的时间，按比例画。画斜线的是操作员的暂停，以及第一次剪辑的那半小时：它两次被拦下，后来由人手工重做。<span class="gen">harness 较早的一个安装版本。</span></p></figcaption>
   </figure>
 </section>
 
 <section class="sec" id="evidence">
   <div class="wrap">
     <div class="sec-h"><p class="eyebrow"><i></i>03<span>/</span><x-en>Evidence</x-en><x-zh lang="zh-CN">证据</x-zh></p><p class="mono"><x-en>Fig.&nbsp;10–12</x-en><x-zh lang="zh-CN">图&nbsp;10–12</x-zh></p></div>
-    <h2><x-en>More agents, the same wait.</x-en><x-zh lang="zh-CN"><span class="nb">agent 多了，</span><span class="nb">等的时间没变。</span></x-zh> <span><x-en>A better picture is harder to prove.</x-en><x-zh lang="zh-CN"><span class="nb">要证明画面更好，</span><span class="nb">就难多了。</span></x-zh></span></h2>
+    <h2><x-en>More agents, the same wait. </x-en><x-zh lang="zh-CN"><span class="nb">agent 多了，</span><span class="nb">等得一样久。</span></x-zh><span><x-en>A better picture is harder to prove.</x-en><x-zh lang="zh-CN"><span class="nb">画面更好，</span><span class="nb">却难证明。</span></x-zh></span></h2>
   </div>
   <div class="wrap"><div class="prose en">
       <p><span class="l">The design makes three promises, and the records support them unequally.</span> It should hold together at scale; it does, with people in the loop. Width should cost little time; in the one stage we could compare, it cost none that we could see, though on small scenes most GPUs stood idle. Choosing should pay; it changes the film, but we cannot yet show that it makes a better one. None of this comes from the v0.1.0 preview itself, whose end-to-end results are still pending: the films predate it, and the small runs used its development builds.</p>
       <h3 class="sub">At scale, with people in the loop</h3>
       <p><span class="l">Seven published films show how far the design stretches: the smallest used 172 sessions, the largest 14,271.</span></p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">这套设计许下三个承诺，运行记录对它们的支持并不一样。</span>规模上去了，它应该不散架：确实没散，但有人参与。铺得宽，应该不怎么多花时间：在我们唯一能比较的那个阶段，看不出多花了时间，不过在小场景里大多数 GPU 都闲着。选择应该有回报：它确实改变了片子，但我们还证明不了片子因此更好。这些都不是 v0.1.0 预览版本身的结果，它的端到端结果还没出来：那些片子早于它，小规模运行用的是它的开发版。</p>
-      <h3 class="sub">上了规模，但有人参与</h3>
+      <p><span class="l">这套设计许下三个承诺，运行记录给它们的支持有强有弱。</span>规模上去了，它应该不散架：确实没散，但离不开人。铺得宽，应该不怎么多花时间：在我们唯一能比较的那个阶段，看不出多花了时间，不过在小场景里大多数 GPU 都闲着。选择应该有回报：它确实改变了片子，但我们还证明不了片子因此更好。这些都不是 v0.1.0 预览版本身的结果，它的端到端结果还没出来：那些片子早于它，小规模运行用的是它的开发版。</p>
+      <h3 class="sub"><span class="nb">上了规模，</span><span class="nb">但离不开人</span></h3>
       <p><span class="l">七部已发布的片子说明这套设计能撑到多大：最小的用了 172 个会话，最大的用了 14,271 个。</span></p>
   </div></div>
   <figure class="fig wrap" id="fig-10">
@@ -323,18 +375,18 @@
       <h3 class="sub">Where the minutes go</h3>
       <p><span class="l">What is left to shorten is a staircase of single steps, each waiting for the one before.</span></p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">这些片子说明它能上规模，但说明不了它能独自完成。</span><cite>Apollo 11</cite> 的第一版母片来自一次有 10,006 个模型会话的运行，这次运行搁置了方针的第二条：不设制作期限，时限加倍。开跑之后没有改过任何设置，也没有越过任何关卡。但在总共 899.2 分钟里，操作员把节点池暂停了 152.6 分钟；剪辑阶段两次被拦下，后来由人手工重做。现在<a href="https://nanolize.github.io/nano-apollo-11/">能看到</a>的 232 秒版本加进了后来渲染的画面，其中有一个镜头是评委否决过的。<cite>Rally in the Rain</cite> 的布景由人手工修正过两次。这两部片子还用到了公开仓库里没有的素材。</p>
-      <p><span class="l">规模也给这套方针标出了价格。</span>每部片子的模型费用，从 <cite>The Watchmaker</cite> 的 $358 到 <cite>Apollo 11</cite> 的 $14,660，按当时的价格计算，不含 GPU。而且，申请 GPU 容易，让它们一直忙着难：分给那版母片的 372.1 个 GPU 小时里，用来渲最终画面的有 58.5 个；<cite>Rally</cite> 由调度器自己剪出的那一版，约 360 个里有 91.3 个。（较小的数字不含预览和锁定；图&nbsp;10 统计的是整个制作过程。）</p>
-      <h3 class="sub"><span class="nb">agent 多了，</span><span class="nb">等的时间没变</span></h3>
-      <p><span class="l">为了看 harness 自己能做到什么，我们用小场景跑了 17 次。</span>每次是一个带声音的十秒镜头，960&nbsp;×&nbsp;540，一个作者，brief 是四份中的一份：怀表、机械臂、叉车司机、蒸汽机车。有十五次从 brief 到成片没有人碰过，一次失败，一次需要操作员帮忙。跑完的各次用时 96 到 171 分钟，最长的就是操作员帮过忙的那次。</p>
-      <p><span class="l">难做的部分并排做三个版本，看不出那个阶段因此变长。</span>17 次里有两次这样试过，用的是一个默认关闭的选项。制作这些版本的阶段，怀表用了 26.4 分钟，它的对照是 27.4；机械臂用了 32.4 分钟，对照是 35.0。这个比较并不干净：两次运行还把样张的渲染分给了空闲的 GPU，这会缩短这个阶段。从头到尾算，它们比各自的对照多用了 12 和 43 分钟，主要是因为同时还在试别的选项。</p>
+      <p><span class="l">这些片子说明它能上规模，但说明不了它能独自完成。</span><cite>Apollo 11</cite> 的第一版母片来自一次有 10,006 个模型会话的运行，这次运行搁置了方针的第二条：不设制作期限，时限加倍。开跑之后没有改过任何设置，也没有越过任何关卡。但在总共 899.2&nbsp;分钟里，操作员把节点池暂停了 152.6&nbsp;分钟；剪辑阶段两次被拦下，后来由人手工重做。现在<a href="https://nanolize.github.io/nano-apollo-11/">能看到</a>的 232&nbsp;秒版本加进了后来渲染的画面，其中有一个镜头是评委否决过的。<cite>Rally in the Rain</cite> 的布景由人手工修正过两次。这两部片子还用到了公开仓库里没有的素材。</p>
+      <p><span class="l">规模也给这套方针标出了价格。</span>每部片子的模型费用，从 <cite>The Watchmaker</cite> 的 358&nbsp;美元到 <cite>Apollo 11</cite> 的 14,660&nbsp;美元，按当时的价格计算，不含 GPU。而且，申请 GPU 容易，让它们一直忙着难：分给第一版母片的 372.1 个 GPU 小时里，用来渲最终画面的有 58.5 个；<cite>Rally</cite> 由调度器自己剪出的那一版，约 360 个里有 91.3 个。（较小的数字不含预览和锁定；图&nbsp;10 统计的是整个制作过程。）</p>
+      <h3 class="sub"><span class="nb">agent 多了，</span><span class="nb">等得一样久</span></h3>
+      <p><span class="l">为了看 harness 自己能做到什么，我们用小场景跑了 17 次。</span>每次是一个带声音的十秒镜头，960&nbsp;×&nbsp;540，一个作者，brief 是四份中的一份：怀表、机械臂、叉车司机、蒸汽机车。有十五次从 brief 到成片没有人碰过，一次失败，一次需要操作员帮忙。跑完的各次用时 96 到 171&nbsp;分钟，最长的就是操作员帮过忙的那次。</p>
+      <p><span class="l">难做的部分并排做三个版本，看不出那个阶段因此变长。</span>17 次里有两次这样试过，用的是一个默认关闭的选项。制作这些版本的阶段，怀表用了 26.4&nbsp;分钟，它的对照是 27.4；机械臂用了 32.4&nbsp;分钟，对照是 35.0。这个比较并不干净：两次运行还把样张的渲染分给了空闲的 GPU，这会缩短这个阶段。从头到尾算，它们比各自的对照多用了 12 和 43&nbsp;分钟，主要是因为同时还在试别的选项。</p>
       <p><span class="l">用时能重复，而且时间不是花在等机器上。</span>同一配置跑两次，完成时间相差不超过八分钟；没有任务等节点超过几秒；大多数 GPU 大部分时间都闲着。</p>
       <h3 class="sub">时间花在哪里</h3>
       <p><span class="l">剩下能缩短的，是一段台阶：一次只走一步，每一步都在等前一步。</span></p>
   </div></div>
   <figure class="fig wrap" id="fig-11">
     <div class="panel">
-      <div class="p-head"><h3><x-en>What a run waits for</x-en><x-zh lang="zh-CN">一次运行在等什么</x-zh></h3><p class="mono"><x-en>robot arm, control run · 113.8 min</x-en><x-zh lang="zh-CN">机械臂，对照运行 · 113.8 分钟</x-zh></p></div>
+      <div class="p-head"><h3><x-en>What a run waits for</x-en><x-zh lang="zh-CN">一次运行在等什么</x-zh></h3><p class="mono"><x-en>robot arm, control run · 113.8 min</x-en><x-zh lang="zh-CN">机械臂，对照运行 · 113.8&nbsp;分钟</x-zh></p></div>
 <div class="draw" id="d-path"></div>
       <p class="key"><span><i class="ag any"></i><x-en>model session</x-en><x-zh lang="zh-CN">模型会话</x-zh></span><span><i class="sq"></i><x-en>program</x-en><x-zh lang="zh-CN">程序</x-zh></span><span><i class="gp"></i><x-en>GPU farm</x-en><x-zh lang="zh-CN">渲染农场</x-zh></span><span class="fam"><x-en>numbers in minutes</x-en><x-zh lang="zh-CN">数字单位是分钟</x-zh></span></p>
     </div>
@@ -347,7 +399,7 @@
       <p><span class="l">Whether choosing makes the finished film better is still open, and film-grade remains the aim, not a description.</span> Of 126 frames from six earlier films, reviewers took none for a photograph at first sight. To compare the small runs, fresh judges saw every film of a brief against every other, in 5,640 ballots, control pairs included. Fig.&nbsp;12 shows the configurations that ran twice.</p>
   </div><div class="prose zh" lang="zh-CN">
       <h3 class="sub"><span class="nb">一次运行之内，</span><span class="nb">选择会改变片子</span></h3>
-      <p><span class="l">三个版本竞争时，盲评会改变最终用进片子的内容。</span>上面那两次运行各做了三个难做的部分，每个部分三个版本，在此之前的一切都相同。六个部分里有四个，全新的评委没有选运行默认会用的那一版。<span class="tally" role="img" aria-label="六个里有四个"><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i></i><i></i></span> 混在这些投票里的相同图片对，结果全是平手。代价是 Codex 输入多了 10% 到 20%。</p>
+      <p><span class="l">三个版本竞争时，盲评会改变最终用进片子的内容。</span>上面那两次运行各做了三个难做的部分，每个部分三个版本，在此之前的一切都相同。六个部分里有四个，全新的评委没有选运行默认会用的那一版。<span class="tally" role="img" aria-label="六个里有四个"><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i></i><i></i></span> 混在这些投票里的对照题，结果全是平手。代价是 Codex 输入多了 10% 到 20%。</p>
       <h3 class="sub"><span class="nb">用时能重复，</span><span class="nb">画面不能</span></h3>
       <p><span class="l">选择能不能让成片更好，还没有答案；影视级仍然是目标，不是现状。</span>早先六部片子的 126 帧，没有一帧让评审第一眼就当成照片。为了比较这些小规模运行，全新的评委把同一份 brief 的片子两两比较，一共 5,640 票，含对照题。图&nbsp;12 是跑过两次的几种配置。</p>
   </div></div>
@@ -357,7 +409,7 @@
 <div class="draw" id="d-runs"></div>
       <p class="key"><span><i class="rg full"></i><x-en>first run</x-en><x-zh lang="zh-CN">第一次</x-zh></span><span><i class="rg"></i><x-en>second run</x-en><x-zh lang="zh-CN">第二次</x-zh></span><span class="fam"><x-en>ties split the point</x-en><x-zh lang="zh-CN">平手各得半分</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;12</x-en><x-zh lang="zh-CN">图&nbsp;12</x-zh></span><p class="en"><b>The clock hardly moves. The picture swings.</b> Each row is one configuration and its two runs. Left, the minutes from start to film. Right, each film’s share of the points for “more like real camera footage” against all other films of its brief; the robot arm’s include one reference film from an older install. Both axes start at zero. <span class="gen">Development builds of v0.1.0.</span></p><p class="zh" lang="zh-CN"><b>用时几乎不动，画面大起大落。</b>每行是一种配置和它的两次运行。左边是从开始到成片的分钟数。右边是每部片子在“更像真实相机拍的”这一问上，对同一份 brief 的其他所有片子拿到的得分占比；机械臂的对手里有一部来自更早安装版本的参考片。两条轴都从零开始。<span class="gen">v0.1.0 的开发版。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;12</x-en><x-zh lang="zh-CN">图&nbsp;12</x-zh></span><p class="en"><b>The clock hardly moves. The picture swings.</b> Each row is one configuration and its two runs. Left, the minutes from start to film. Right, each film’s share of the points for “more like real camera footage” against all other films of its brief; the robot arm’s include one reference film from an older install. Both axes start at zero. <span class="gen">Development builds of v0.1.0.</span></p><p class="zh" lang="zh-CN"><b>用时几乎不动，画面大起大落。</b>每行是一种配置和它的两次运行。左边是从开始到成片的分钟数。右边是每部片子在“更像真实相机拍的”这一问上，对同一份 brief 的其他所有片子拿到的得分占比；机械臂的对手里有一部参考片来自 harness 较早的一个安装版本。两条轴都从零开始。<span class="gen">v0.1.0 的开发版。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p><span class="l">Two runs with the same settings can land far apart with the judges.</span> In Fig.&nbsp;12 the same six options take 27 percent of the points in one run and 78 in the next. Set directly against each other on whole frames, in 40 ballots a pair with ties split, robot-arm runs with identical settings scored 85&nbsp;to&nbsp;15, 5&nbsp;to&nbsp;95 and 78&nbsp;to&nbsp;22. The six options lost to their control 8&nbsp;to&nbsp;92 the first time and won 100&nbsp;to&nbsp;0 the second. So a single on/off comparison proves nothing about the picture, and we claim no gain for any option.</p>
@@ -378,29 +430,29 @@
   <div class="wrap"><div class="prose en">
       <p><span class="l">The limits point the way, starting with the step that decides the most.</span></p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">局限指出了方向，先从决定最多的那一步说起。</span></p>
+      <p><span class="l">局限指出了方向，先从定下东西最多的那一步说起。</span></p>
   </div></div>
   <div class="wrap">
     <div class="road" id="road">
       <article>
         <div class="gly" data-g="leads"></div>
-        <p class="en"><b>Choose between leads.</b> The most consequential step of a run is made once, with nothing to choose from. In the measured runs, one session of about eight minutes, some 2&nbsp;percent of the tokens, fixes camera, subject and layout for everything after it. Where a lead’s choice did face rivals, it lost: in <cite>The Projection Booth</cite>, where other sessions proposed cameras too (an option that is off by default today), blind votes replaced the lead’s cameras in all six shots. Several leads could plan the same scene side by side. Every lead already hands in a rough blockout with its cameras: render those, and let a blind vote pick the plan.</p><p class="zh" lang="zh-CN"><b><span class="nb">在几个 lead 之间</span><span class="nb">做选择。</span></b>一次运行里影响最大的一步只做一次，没有第二份可选。在实测运行里，一个约八分钟的会话，用掉约 2% 的 token，就为后面的一切定下了机位、主体和布局。凡是 lead 的选择有了对手，它都输了：在《放映室》里，别的会话也提了机位（这个选项如今默认关闭），六个镜头的盲评全部换掉了 lead 的机位。可以让几个 lead 并排规划同一场戏。每个 lead 本来就会交出一份带机位的方块预演：把它们渲出来，让盲评选出方案。</p>
+        <p class="en"><b>Choose between leads.</b> The most consequential step of a run is made once, with nothing to choose from. In the measured runs, one session of about eight minutes, some 2&nbsp;percent of the tokens, fixes camera, subject and layout for everything after it. Where a lead’s choice did face rivals, it lost: in <cite>The Projection Booth</cite>, where other sessions proposed cameras too (an option that is off by default today), blind votes replaced the lead’s cameras in all six shots. Several leads could plan the same scene side by side. Every lead already hands in a rough blockout with its cameras: render those, and let a blind vote pick the plan.</p><p class="zh" lang="zh-CN"><b><span class="nb">在几个 lead 之间</span><span class="nb">做选择。</span></b>一次运行里影响最大的一步只做一次，没有第二份可选。在实测运行里，一个约八分钟的会话，用掉约 2% 的 token，就为后面的一切定下了机位、主体和布局。lead 的选择真碰上对手的时候，它输了：在《放映室》里，别的会话也提了机位（这个选项如今默认关闭），六个镜头的盲评全部换掉了 lead 的机位。可以让几个 lead 并排规划同一个场景。每个 lead 本来就会交出一份带机位的粗略方块预演：把它们渲出来，让盲评选出方案。</p>
       </article>
       <article>
         <div class="gly" data-g="stairs"></div>
-        <p class="en"><b>Flatten the staircase.</b> Five sessions, one after another, took 74 minutes of the run in Fig.&nbsp;11 and 77 of a forklift run. With proof pictures spread over idle GPUs, an option that is off by default, a lock in the arm scene took about 5 minutes instead of 8&nbsp;to&nbsp;11. But the film then waited for its sound, which starts only when the farm opens. So we want to start the sound earlier, and to measure the option on a heavy scene.</p><p class="zh" lang="zh-CN"><b>把台阶压平。</b>五个会话一个接一个，在图&nbsp;11 那次运行里占了 74 分钟，在一次叉车运行里占了 77 分钟。把样张分给空闲的 GPU 去渲（这个选项默认关闭），机械臂场景里的一次锁定只要约 5 分钟，而不是 8 到 11 分钟。可是片子接着又要等声音，因为声音要到渲染农场开工时才开始做。所以我们想让声音早点开始，并在一个重场景上测量这个选项。</p>
+        <p class="en"><b>Flatten the staircase.</b> Five sessions, one after another, took 74 minutes of the run in Fig.&nbsp;11 and 77 of a forklift run. With proof pictures spread over idle GPUs, an option that is off by default, a lock in the arm scene took about 5 minutes instead of 8&nbsp;to&nbsp;11. But the film then waited for its sound, which starts only when the farm opens. So we want to start the sound earlier, and to measure the option on a heavy scene.</p><p class="zh" lang="zh-CN"><b>把台阶压平。</b>五个会话一个接一个，在图&nbsp;11 那次运行里占了 74&nbsp;分钟，在一次叉车运行里占了 77&nbsp;分钟。把样张分给空闲的 GPU 去渲（这个选项默认关闭），机械臂场景里的一次锁定只要约 5&nbsp;分钟，而不是 8 到 11&nbsp;分钟。可是片子接着又要等声音，因为声音要到渲染农场开工时才开始做。所以我们想让声音早点开始，并在一个较重的场景上测量这个选项。</p>
       </article>
       <article>
         <div class="gly" data-g="back"></div>
-        <p class="en"><b>Give every finding a way back.</b> Reviewers first see motion at the shots step, but motion computed from data is fixed two steps earlier, when the build ends. In the arm and steam scenes, every finding about motion was still open at delivery. A round that returns findings to a package’s author exists; both times it ran for real, it was discarded whole. Next, repairs should be accepted one by one, and motion looked at while it can still change.</p><p class="zh" lang="zh-CN"><b>让每条意见都有回去的路。</b>评审要到镜头这一步才第一次看到运动，而由数据算出来的运动，早在两步之前、搭建结束时就定死了。在机械臂和蒸汽机车两场戏里，关于运动的意见到交付时一条都没有解决。把意见退给包作者的那一轮已经有了；它真正跑过两次，两次都被整轮丢弃。下一步，修片应该逐条接受，运动应该趁还能改的时候就看。</p>
+        <p class="en"><b>Give every finding a way back.</b> Reviewers first see motion at the shots step, but motion computed from data is fixed two steps earlier, when the build ends. In the arm and steam scenes, every finding about motion was still open at delivery. A round that returns findings to a package’s author exists; both times it ran for real, it was discarded whole. Next, repairs should be accepted one by one, and motion looked at while it can still change.</p><p class="zh" lang="zh-CN"><b>让每条意见都有回去的路。</b>评审要到镜头这一步才第一次看到运动，而由数据算出来的运动，早在两步之前、搭建结束时就定死了。在机械臂和蒸汽机车两个场景里，关于运动的意见到交付时一条都没有解决。把意见退给包作者的那一轮已经有了；它实际跑过两次，两次的结果都整轮作废。下一步，修片的改动应该一条一条地验收，运动也应该趁还能改的时候就看。</p>
       </article>
       <article>
         <div class="gly" data-g="judges"></div>
-        <p class="en"><b>Calibrate the judges.</b> Everything here rests on the judges. They rarely invent a difference where there is none, but in a close look, a yes or no about one named detail, the two families do not see alike: over four runs of the forklift scene, Codex judges answered “fail” in 6 of 138 looks, Claude judges in 60 of 138. One close look threw out a repair that had won its vote 12&nbsp;to&nbsp;0. The next step is a set of pictures with known faults, so that a judge can be measured before it is believed.</p><p class="zh" lang="zh-CN"><b>校准评委。</b>这里的一切都建立在评委之上。没有差别的时候，它们很少凭空看出差别；但在细看时，也就是对某个指明的细节回答行或不行，两个家族看法不一：叉车场景的四次运行里，Codex 评委在 138 次细看中有 6 次答“不通过”，Claude 评委在 138 次中有 60 次。有一次细看，否掉了一次以 12&nbsp;比&nbsp;0 赢下投票的修片。下一步是准备一组已知有毛病的图片，先测准评委，再相信评委。</p>
+        <p class="en"><b>Calibrate the judges.</b> Everything here rests on the judges. They rarely invent a difference where there is none, but in a close look, a yes or no about one named detail, the two families do not see alike: over four runs of the forklift scene, Codex judges answered “fail” in 6 of 138 looks, Claude judges in 60 of 138. One close look threw out a repair that had won its vote 12&nbsp;to&nbsp;0. The next step is a set of pictures with known faults, so that a judge can be measured before it is believed.</p><p class="zh" lang="zh-CN"><b>校准评委。</b>这里的一切都建立在评委之上。没有差别的时候，它们很少凭空看出差别；但在细看时，也就是对某个指明的细节回答“通过”或“不通过”，两个家族看法不一：叉车场景的四次运行里，Codex 评委在 138 次细看中有 6 次答“不通过”，Claude 评委在 138 次中有 60 次。有一次细看，否掉了一次以 12&nbsp;比&nbsp;0 赢下投票的修片。下一步是准备一组已知有毛病的图片，先测过评委，再相信评委。</p>
       </article>
       <article>
         <div class="gly" data-g="repeat"></div>
-        <p class="en"><b>Repeat before believing.</b> When equal runs differ more than configurations do, evidence needs several runs on each side, or a choice inside one run. That takes tokens, and the harness has no budget for them: it limits how much works at once, not what it spends. We want to give it one, and then repeat the experiment of section 01: one brief, filmed by one session, by ten and by a hundred, several times each, and judged blind.</p><p class="zh" lang="zh-CN"><b>先重复，再相信。</b>相同的运行之间，差别比不同配置之间的还大。这时要拿出证据，就得两边各跑几次，或者在同一次运行里做选择。这要花 token，而 harness 没有 token 预算：它限制同时干多少活，不限制花多少。我们想给它加上预算，然后重做第 01 节的实验：同一份 brief，分别由一个、十个、一百个会话来拍，各拍几次，再盲评。</p>
+        <p class="en"><b>Repeat before believing.</b> When equal runs differ more than configurations do, evidence needs several runs on each side, or a choice inside one run. That takes tokens, and the harness has no budget for them: it limits how much works at once, not what it spends. We want to give it one, and then repeat the experiment of section 01: one brief, filmed by one session, by ten and by a hundred, several times each, and judged blind.</p><p class="zh" lang="zh-CN"><b>先重复，再相信。</b>如果相同的运行之间差得比不同配置之间还多，要拿出证据，就得两边各跑几次，或者在同一次运行里做选择。这要花 token，而 harness 没有 token 预算：它限制同时干多少活，不限制花多少。我们想给它加上预算，然后重做第&nbsp;01&nbsp;节的实验：同一份 brief，分别由一个、十个、一百个会话来拍，各拍几次，再盲评。</p>
       </article>
       <article>
         <div class="gly" data-g="else"></div>
@@ -421,9 +473,10 @@
 
 <footer class="wrap foot">
   <div><strong>nanolize</strong><span><x-en>nano code2video harness · v0.1.0 research preview · Apache-2.0</x-en><x-zh lang="zh-CN">nano code2video harness · v0.1.0 研究预览版 · Apache-2.0</x-zh></span></div>
-  <div class="links"><a href="https://nvlabs.github.io/nanolize/"><x-en>Project page</x-en><x-zh lang="zh-CN">项目主页</x-zh></a><a href="https://nvlabs.github.io/nanolize/doc"><x-en>Docs</x-en><x-zh lang="zh-CN">文档</x-zh></a><a href="https://arxiv.org/abs/2612.10354"><x-en>Paper</x-en><x-zh lang="zh-CN">论文</x-zh></a><a href="https://nanolize.github.io/nano-apollo-11/">Apollo 11</a><a href="https://nanolize.github.io/nano-interstellar/">Nano Interstellar</a><a href="#top"><x-en>Back to top</x-en><x-zh lang="zh-CN">回到顶部</x-zh></a></div>
+  <div class="links"><a href="https://nvlabs.github.io/nanolize/"><x-en>Project page</x-en><x-zh lang="zh-CN">项目主页</x-zh></a><a href="https://nvlabs.github.io/nanolize/doc"><x-en>Docs</x-en><x-zh lang="zh-CN">文档</x-zh></a><a href="https://arxiv.org/pdf/2612.10354"><x-en>Paper</x-en><x-zh lang="zh-CN">论文</x-zh></a><a href="https://nanolize.github.io/nano-apollo-11/">Apollo 11</a><a href="https://nanolize.github.io/nano-interstellar/">Nano Interstellar</a><a href="#top"><x-en>Back to top</x-en><x-zh lang="zh-CN">回到顶部</x-zh></a></div>
 </footer>
 
+<script>langUI.attrs()</script>
 <script src="assets/words.js"></script>
 <script src="assets/runs.js"></script>
 <script src="assets/dots.js"></script>

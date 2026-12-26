@@ -12,7 +12,9 @@
   --rail:192px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* room for the bar above whatever is jumped to; not on the page itself, or the focus inside the bar would scroll it */
+body#top,main [id],main a,main button,main input,footer a{scroll-margin-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.72 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{background:#b9e76947;color:#fff}
 h1,h2,h3,p,figure,dl,dd,blockquote{margin:0}
@@ -574,8 +576,20 @@ html[lang="zh-CN"] :is(.flow,.node-h span,.sides,.stats dt,.scene-control output
 }
 /* a narrow phone: the mark alone stands for the name, so that the switch has room */
 @media (max-width:480px){
-  .brand{width:25px;overflow:hidden;white-space:nowrap;gap:12px}
+  .has-switch .brand{width:25px;overflow:hidden;white-space:nowrap;gap:12px}
   .lang{font-size:.78rem}
   html[lang="zh-CN"] .hz-prog .card span{font-size:12px;word-break:keep-all}
 }
-@media (max-width:365px){.pill{display:none}}
+@media (max-width:365px){.has-switch .pill{display:none}}
+@media (max-width:520px){
+  .has-switch .bar,.has-switch nav{gap:11px}
+  .has-switch .brand{flex:none}
+}
+@media (min-width:366px) and (max-width:383px){.has-switch .bar{width:95%}}
+/* the name of the project is slanted in Chinese text, in the bar too */
+html[lang="zh-CN"] .brand{font-style:italic}
+html[lang="zh-CN"] .six .film span.l{font-size:.75rem}
+/* tokens and GPU hours on a line each: together they are wider in Chinese than the column */
+html[lang="zh-CN"] .six .film .l i{display:none}
+html[lang="zh-CN"] .six .film .l u{display:block}
+@media (max-width:760px){html[lang="zh-CN"] #hz .ps .quiet{font-size:.75rem}}
