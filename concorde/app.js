@@ -140,11 +140,11 @@
     video.load();
   }
   window.playFilm = (seconds = 0) => {
-    const at = clamp(Number(seconds) || 0, 0, 186);
+    const at = clamp(Number(seconds) || 0, 0, 199);
     open(theater);
     video.focus({ preventScroll: true });
     if (window.startProjection) return window.startProjection(video, at);
-    video.src = `assets/film.mp4#t=${at}`;
+    video.src = `assets/film.mp4?v=cc8124cd6e#t=${at}`;
     video.play().catch(() => {});
   };
   document.addEventListener('click', e => {
@@ -157,7 +157,7 @@
 
   /* Stills */
   const pane = $('#pane'), still = $('#still'), zoomer = $('#zoom'), points = new Map();
-  let s = 1, x = 0, y = 0, moved = 0;
+  let s = 1, x = 0, y = 0, moved = 0, closer = 1;
 
   function paint() {
     const mx = Math.max(0, (still.offsetWidth * s - pane.clientWidth) / 2);
@@ -178,8 +178,8 @@
     s = next;
     paint();
   }
-  window.openStill = (url, caption = '') => {
-    s = 1; x = y = 0;
+  window.openStill = (url, caption = '', from = 1) => {   // from is the zoom it opens at
+    s = 1; x = y = 0; closer = from;
     points.clear();
     still.removeAttribute('src');
     still.alt = caption || 'Film still';
@@ -188,7 +188,7 @@
     open(viewer);
     paint();
   };
-  still.addEventListener('load', paint);
+  still.addEventListener('load', () => zoom(closer));
   addEventListener('resize', () => viewer.open && paint());
   zoomer.addEventListener('click', () => zoom(s > 1 ? 1 : full()));
 

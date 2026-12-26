@@ -1,0 +1,49 @@
+/* The controls under a silent clip. "Done by hand" and "The last twelve seconds" share them.
+   Tokens, .round and .livery come from style.css. */
+
+.cl-frame{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:4px;background:#05070b}
+.cl-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.is-live .cl-frame video{pointer-events:none}
+.is-live [data-drag]{cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+
+.cl-cap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;color:var(--muted);font-size:13px;line-height:1.4}
+.cl-cap b{margin-right:.45em;color:var(--paper);font-weight:500}
+.cl-from{position:relative;display:inline-flex;align-items:center;gap:8px;color:var(--paper);font-weight:500;white-space:nowrap;transition:color .2s}
+.cl-from::after{content:"";position:absolute;inset:-13px -10px}
+.cl-from svg{width:11px;height:11px;fill:currentColor}
+.cl-from time{margin-left:.2em;font:400 12px/1 var(--mono)}
+.cl-from:hover{color:var(--amber)}
+
+.cl-time{display:grid;grid-template-columns:44px minmax(0,1fr) 7ch;align-items:start;gap:18px;font:400 14px/1 var(--mono)}
+.cl-play{border-color:var(--paper);background:var(--paper);color:var(--ink)}
+.cl-play:hover{background:#fff}
+.cl-clock{line-height:44px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* The slider. --at is where the clip is, --from is where the amber part begins. The thumb is 18px wide. */
+.cl-scrub{--from:0;--at:0;position:relative;padding-top:44px}
+.cl-range{
+  --rail:rgb(255 255 255/.26);--a:calc(9px + (100% - 18px)*var(--from));--b:calc(9px + (100% - 18px)*var(--at));
+  --bar:linear-gradient(90deg,var(--rail) var(--a),var(--amber) var(--a) max(var(--a),var(--b)),var(--rail) 0);
+  -webkit-appearance:none;appearance:none;position:absolute;top:0;left:0;z-index:1;width:100%;height:44px;margin:0;border-radius:4px;background:none;cursor:pointer;touch-action:pan-y}
+.cl-range::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:var(--bar)}
+.cl-range::-moz-range-track{height:2px;border-radius:2px;background:var(--bar)}
+.cl-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-8px;border:0;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px rgb(255 182 91/.22);transition:box-shadow .2s}
+.cl-range::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px rgb(255 182 91/.22);transition:box-shadow .2s}
+.cl-range:hover::-webkit-slider-thumb{box-shadow:0 0 0 8px rgb(255 182 91/.28)}
+.cl-range:hover::-moz-range-thumb{box-shadow:0 0 0 8px rgb(255 182 91/.28)}
+
+/* Marked moments sit under their place on the rail. Each has a short tick reaching up to it. */
+.cl-marks{position:relative;height:36px;margin-top:-8px}
+.cl-marks button{position:absolute;top:0;left:calc(9px + (100% - 18px)*var(--x));height:36px;padding-top:6px;color:var(--muted);font:500 14px/1 var(--sans);white-space:nowrap;transition:color .2s}
+.cl-marks button::before{content:"";position:absolute;top:-10px;left:0;height:9px;border-left:1px solid rgb(255 255 255/.42)}
+.cl-marks time{margin-left:.35em;color:var(--muted);font:400 12px/1 var(--mono);transition:color .2s}
+.cl-marks button:hover,.cl-marks [aria-current]{color:var(--paper)}
+.cl-marks [aria-current] time{color:var(--amber)}
+.cl-marks button:focus-visible{outline-offset:2px}
+
+@media (max-width:599px){
+  .cl-marks time{display:none}
+}
+@media (max-width:420px){
+  .cl-time{gap:14px}
+}

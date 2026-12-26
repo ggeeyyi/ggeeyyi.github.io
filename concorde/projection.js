@@ -1,6 +1,6 @@
 /* The original 24 fps picture with the effects-only stereo track. */
 (() => {
-  const master='assets/film/film.m3u8', fallback='assets/film.mp4';
+  const master='assets/film/film.m3u8?v=9950dbece4', fallback='assets/film.mp4?v=cc8124cd6e';
   let session=null, current=null, token=0;
   function release(){
     ++token;
@@ -15,7 +15,7 @@
     release();
     const id=++token;
     current=video;
-    const seek=Math.max(0,Math.min(186.7,+seconds||0));
+    const seek=Math.max(0,Math.min(198.8,+seconds||0));
     const play=()=>{if(id===token)video.play()?.catch(()=>{})};
     const open=(src,pos)=>{
       video.src=src;
@@ -31,10 +31,12 @@
     };
     video.preload='auto';
     if(location.protocol==='file:'){open(fallback,seek);return}
-    if(video.canPlayType('application/vnd.apple.mpegurl')){
+    /* Safari plays the playlist itself. Everywhere else hls.js comes first, even where a browser now claims it can. */
+    const native=video.canPlayType('application/vnd.apple.mpegurl'), scripted=window.Hls?.isSupported();
+    if(native&&(!scripted||/^Apple/.test(navigator.vendor))){
       video.onerror=backup;open(master,seek);return
     }
-    if(!window.Hls?.isSupported()){backup();return}
+    if(!scripted){backup();return}
     const hls=session=new Hls({startPosition:seek,maxBufferLength:14,maxMaxBufferLength:26,backBufferLength:12,enableWorker:true});
     hls.on(Hls.Events.ERROR,(_e,data)=>{if(data.fatal&&hls===session)backup()});
     hls.on(Hls.Events.MANIFEST_PARSED,play);

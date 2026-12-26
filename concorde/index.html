@@ -16,20 +16,26 @@
   <link rel="stylesheet" href="flight.css?v=361798b883">
   <link rel="stylesheet" href="route.css?v=897f08f112">
   <link rel="stylesheet" href="contact.css?v=245982206e">
-  <link rel="stylesheet" href="details.css?v=38adf739a4">
+  <link rel="stylesheet" href="details.css?v=a6dde9a281">
   <link rel="stylesheet" href="stations.css?v=5323631dd5">
+  <link rel="stylesheet" href="clip.css?v=378e206c3b">
+  <link rel="stylesheet" href="ending.css?v=6cfbe0a284">
+  <link rel="stylesheet" href="hands.css?v=b3db8dd170">
   <link rel="stylesheet" href="eclipse.css?v=41b79d096a">
   <link rel="stylesheet" href="frames.css?v=aad71b1f33">
-  <link rel="stylesheet" href="records.css?v=b3b6cc38e4">
+  <link rel="stylesheet" href="records.css?v=52a5a85ebc">
   <link rel="stylesheet" href="finish.css?v=a11acf81b2">
   <script defer src="vendor/hls.js"></script>
-  <script defer src="projection.js?v=193b153602"></script>
-  <script defer src="app.js?v=04e8fda4a8"></script>
+  <script defer src="projection.js?v=8006586da0"></script>
+  <script defer src="app.js?v=b5af57176a"></script>
   <script type="module" src="flight.js?v=996978bcad"></script>
   <script defer src="route.js?v=1b266fefcc"></script>
   <script defer src="contact.js?v=1a6bb52c81"></script>
-  <script defer src="details.js?v=348bae8b75"></script>
+  <script defer src="details.js?v=dec70759b4"></script>
   <script defer src="stations.js?v=d4f3042b9c"></script>
+  <script defer src="clip.js?v=8d2f1eff62"></script>
+  <script defer src="ending.js?v=a6f743f200"></script>
+  <script defer src="hands.js?v=7f1ef738b7"></script>
   <script defer src="eclipse.js?v=8f4298c8b7"></script>
   <script defer src="frames.js?v=40446ab63e"></script>
   <script defer src="finish.js?v=d8d9b07489"></script>
@@ -72,7 +78,7 @@
         <p class="kicker livery"><time datetime="1973-06-30">30 June 1973</time></p>
         <h1 id="title"><span>Concorde</span> <span>Chases</span> <span>the Sun</span></h1>
         <p class="premise" id="line">At Mach 2 above Africa, Concorde 001 stays in the Moon’s shadow for 74 minutes.</p>
-        <button class="pill primary" type="button" data-time="0"><svg aria-hidden="true"><use href="#i-play"/></svg>Play film<span class="tc">4K · 03:07</span></button>
+        <button class="pill primary" type="button" data-time="0"><svg aria-hidden="true"><use href="#i-play"/></svg>Play film<span class="tc">4K · 03:19</span></button>
       </div>
       <div class="cue">
         <button class="round" id="toggle" type="button" aria-label="Pause slides"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
@@ -399,7 +405,7 @@
       <button class="dt-tab" type="button" role="tab" id="dt-tab-reheat" aria-controls="dt-reheat" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:86%"><img src="assets/thumb/b-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Reheat</span></button>
       <button class="dt-tab" type="button" role="tab" id="dt-tab-cockpit" aria-controls="dt-cockpit" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:47%"><img src="assets/thumb/d-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Cockpit</span></button>
       <button class="dt-tab" type="button" role="tab" id="dt-tab-map" aria-controls="dt-map" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:60%"><img src="assets/thumb/k-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Map</span></button>
-      <button class="dt-tab" type="button" role="tab" id="dt-tab-cabin" aria-controls="dt-cabin" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:88%"><img src="assets/thumb/f-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Cabin</span></button>
+      <button class="dt-tab" type="button" role="tab" id="dt-tab-cabin" aria-controls="dt-cabin" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:88%"><img src="assets/thumb/f-s1.webp?v=360e063421" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Cabin</span></button>
       <button class="dt-tab" type="button" role="tab" id="dt-tab-corona" aria-controls="dt-corona" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:25%"><img src="assets/thumb/g-s1.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Corona</span></button>
       <button class="dt-tab" type="button" role="tab" id="dt-tab-wing" aria-controls="dt-wing" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:32%"><img src="assets/thumb/g-s4.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Wing</span></button>
       <button class="dt-tab" type="button" role="tab" id="dt-tab-touchdown" aria-controls="dt-touchdown" aria-selected="false" tabindex="-1"><span class="dt-win" style="--at:65%"><img src="assets/thumb/i-s2.webp" alt="" width="320" height="180" loading="lazy" decoding="async"></span><span class="dt-lab">Touchdown</span></button>
@@ -488,8 +494,14 @@
                   <p>The real clover from inside the cabin, its four discs set in a thick white ring.</p></li>
                 <li><a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/" target="_blank" rel="noopener"><b>Paris Observatory</b> <span>Soleils éclipsés, figure 4.3</span></a>
                   <p>Look for eight bright fasteners and a small hole between the four discs.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="a-s3" data-t="11.583333333333334" data-title="The odd windows" data-alt="Two people kneel on Concorde’s roof before dawn. The nearer one rubs a cluster of round windows with a cloth, and the other wipes a hatch farther aft." data-at=".4075 .627" data-cam=".4 .61 2.6" hidden>
+              <h4>Polish</h4>
+              <p>The clover from above, before dawn. The scientists climbed onto the roof to clean the windows themselves.</p>
+              <ul class="dt-arch" aria-label="In the archive">
                 <li><a href="https://jcgl.orpheusweb.co.uk/history/concorde/ChaseTheSun.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Chase the Sun</span></a>
-                  <p>Look for the men lying on the roof to wipe the windows before the flight.</p></li>
+                  <p>Look for the researchers on the cabin roof, cleaning the windows just before takeoff. <a class="dt-pair" href="#hands" data-frame="0">Follow the cloth<svg aria-hidden="true" focusable="false"><use href="#dt-i-step"/></svg></a></p></li>
               </ul>
             </div>
             <div class="dt-note" data-ref="assets/refs/plan.webp" data-kind="Film artwork" data-title="The drawing, flat" data-alt="The roof window drawing laid flat, with four instruments, four openings and a small Concorde in profile." hidden>
@@ -651,18 +663,18 @@
         <h3 class="dt-name">Cabin</h3>
         <figure class="dt-figure">
           <div class="dt-stage" data-shot="f-s1" data-t="80.75" data-title="A slit in every window">
-            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/f-s1.webp" alt="A researcher seen from behind in the dark cabin, beside a glass fronted instrument, an amber meter and a digital clock." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
+            <div class="dt-frame is-on"><img class="dt-still" src="assets/stills/f-s1.webp?v=ebfece753f" alt="A researcher in a striped shirt looks down at the controls in the dark cabin, one hand on a grip, beside a glass fronted instrument, an amber meter and a digital clock." width="1920" height="1080" loading="lazy" decoding="async" draggable="false"></div>
           </div>
           <figcaption class="dt-cap"><span class="dt-cap-text"><b>Film frame</b> <i>A slit in every window</i></span></figcaption>
         </figure>
         <div class="dt-notes">
           <div class="dt-text" aria-live="polite">
-            <div class="dt-note" data-at=".275 .77" data-cam=".27 .68 2.3">
+            <div class="dt-note" data-at=".335 .75" data-cam=".497 .655 2">
               <h4>Striped shirt</h4>
               <p>This is the London team’s rack. One hand turned a handle while the other tilted the mirror to hold the Sun.</p>
               <ul class="dt-arch" aria-label="In the archive">
                 <li><a href="https://jcgl.orpheusweb.co.uk/history/concorde/ChaseTheSun.html" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>Chase the Sun</span></a>
-                  <p>Look for the man in a striped shirt, photographed from behind at the same rack.</p></li>
+                  <p>Look for the man in a striped shirt, photographed from behind at the same rack. The film comes round to the front. <a class="dt-pair" href="#hands" data-frame="83">Follow the hand<svg aria-hidden="true" focusable="false"><use href="#dt-i-step"/></svg></a></p></li>
                 <li><a href="https://www.vice.com/en/article/the-concorde-and-the-longest-solar-eclipse/" target="_blank" rel="noopener"><b>VICE</b> <span>Interview with John Beckman</span></a>
                   <p>Look for the audio recorder he taped to his chest.</p></li>
               </ul>
@@ -673,10 +685,26 @@
               <ul class="dt-arch" aria-label="In the archive">
                 <li class="dt-print"><img src="assets/history/clock.webp" alt="Red digits reading 11 30 04 in complete darkness." width="428" height="332" loading="lazy" decoding="async">
                   <b>1973 footage <time datetime="PT4M10S">4:10</time></b>
-                  <p>The real cabin clock in the dark. It reads 11 30 04, almost halfway through totality.</p></li>
+                  <p>The real cabin clock in the dark. It reads 11&nbsp;30&nbsp;04, almost halfway through totality.</p></li>
                 <li class="dt-print"><img src="assets/history/cabin.webp" alt="A dark cabin with a row of thin bright windows at the left and a few lamps at the right." width="428" height="332" loading="lazy" decoding="async">
                   <b>1973 footage <time datetime="PT3M30S">3:30</time></b>
                   <p>The cabin in totality. Its side windows are thin slits of light and only a few lamps are lit.</p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="f-s3" data-t="88.875" data-title="Touch pressure" data-alt="A hand in a striped cuff grips a knurled black knob beside a pen recorder. A wristwatch faces the camera and tape reels turn below." data-at=".494 .52" data-cam=".455 .5 2.1" hidden>
+              <h4>Knob</h4>
+              <p>The fingers turn the knob 15 degrees and ease back half a degree. The watch reads 10:53:47, in step with the rack clock.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://www.vice.com/en/article/the-concorde-and-the-longest-solar-eclipse/" target="_blank" rel="noopener"><b>VICE</b> <span>Interview with John Beckman</span></a>
+                  <p>Look for the handle that had to be turned continuously to keep the mirror aligned. <a class="dt-pair" href="#hands" data-frame="147">Follow the turn<svg aria-hidden="true" focusable="false"><use href="#dt-i-step"/></svg></a></p></li>
+              </ul>
+            </div>
+            <div class="dt-note" data-shot="f-s3" data-t="88.875" data-title="Touch pressure" data-alt="A hand in a striped cuff grips a knurled black knob beside a pen recorder. A wristwatch faces the camera and tape reels turn below." data-at=".848 .56" data-cam=".79 .46 2.4" hidden>
+              <h4>Recorder</h4>
+              <p>An ink trace on paper that feeds at 6&nbsp;mm a second. The holes along its edges mark every two seconds.</p>
+              <ul class="dt-arch" aria-label="In the archive">
+                <li><a href="https://jcgl.orpheusweb.co.uk/history/EclipseDocs/6-RossConcordeHandbook/Page2.jpeg" target="_blank" rel="noopener"><b>Jim Lesurf</b> <span>London team’s handbook, page 2</span></a>
+                  <p>Look for the 30 Hz and 60 Hz sockets, where a chart recorder could be connected.</p></li>
               </ul>
             </div>
             <div class="dt-note" data-shot="f-s4" data-t="94.91666666666667" data-title="Seven and a half inches" data-alt="Two open tape reels, two amber meters and a row of grey keys with one red key." data-at=".645 .39" data-cam=".62 .57 1.8" hidden>
@@ -848,6 +876,55 @@
   </div>
  </div>
 </details>
+
+<section id="hands" aria-labelledby="hd-title">
+  <div class="wrap hd">
+    <header>
+      <p class="kicker livery">From Gando to totality</p>
+      <h2 id="hd-title">Done by hand</h2>
+    </header>
+    <p class="hd-lede">In the film’s cabin, a pen recorder draws what the instruments see. This one draws what the hands do. Play the three shots, or drag through them.</p>
+
+    <figure class="hd-film">
+      <div class="cl-frame" data-drag>
+        <video src="assets/hands/hands.mp4?v=df705435ce" poster="assets/stills/a-s3.webp?v=2474b90e63" width="1600" height="900" muted playsinline controls preload="none" disablepictureinpicture aria-label="Three shots from the film. Two people clean the windows on Concorde’s roof, a researcher turns a knob in the dark cabin, and a hand turns the same knob in close-up."></video>
+      </div>
+      <figcaption class="cl-cap">
+        <b>Film frame</b>
+        <button class="cl-from" type="button" data-time="13"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play from <time>00:13</time></span></button>
+      </figcaption>
+    </figure>
+
+    <figure class="hd-rec">
+      <div class="hd-chart"><canvas role="img" aria-label="A strip chart. The paper feeds down as the film plays, and the pen moves sideways with the hand."></canvas></div>
+      <figcaption class="cl-cap"><span><b>Pen</b> <span class="hd-what">Cloth, fore and aft</span></span><span class="hd-value"></span></figcaption>
+    </figure>
+
+    <div class="cl-time hd-time" role="group" aria-label="Move through the three shots" hidden>
+      <button class="round cl-play" type="button" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+      <div class="cl-scrub">
+        <input class="cl-range" type="range" min="0" max="291" step="1" value="34" autocomplete="off" aria-label="Film frame">
+        <div class="cl-marks" role="group" aria-label="Shots">
+          <button type="button" data-at="0" style="--x:0">Roof <time>00:11</time></button>
+          <button type="button" data-at="83" style="--x:.2852">Rack <time>01:20</time></button>
+          <button type="button" data-at="147" style="--x:.5052">Knob <time>01:28</time></button>
+        </div>
+      </div>
+      <span class="cl-clock" aria-hidden="true">00:13.0</span>
+    </div>
+
+    <div class="hd-words">
+      <p class="hd-line" data-live>A cloth, a knob and three pairs of hands.</p>
+      <p class="hd-method">Every movement here is written in code, without motion capture. The pen follows the same numbers frame by frame, and its line thickens as the hand presses harder.</p>
+    </div>
+    <div class="hd-past">
+      <p>Shortly before takeoff the scientists climbed onto the roof to clean and polish the observation windows themselves. <a href="https://jcgl.orpheusweb.co.uk/history/concorde/ChaseTheSun.html" target="_blank" rel="noopener">Jim Lesurf, Chase the Sun</a></p>
+      <p>John Beckman of Queen Mary College planned to follow the Sun by hand, turning a handle to keep the mirror aligned. <a href="https://www.vice.com/en/article/the-concorde-and-the-longest-solar-eclipse/" target="_blank" rel="noopener">Interview in VICE</a></p>
+      <p>The London team’s handbook mentions a chart recorder. The film sets one beside the knob, with a watch that agrees with the rack clock. <a href="https://jcgl.orpheusweb.co.uk/history/EclipseDocs/6-RossConcordeHandbook/Page2.jpeg" target="_blank" rel="noopener">Handbook, page 2</a></p>
+    </div>
+  </div>
+  <noscript><style>#hands .hd-rec{display:none}</style></noscript>
+</section>
 
 <section id="eclipse" aria-labelledby="lu-title">
   <div class="wrap lu">
@@ -1084,7 +1161,7 @@
    <h3>Slits of light</h3>
    <figure class="cr-then"><img src="assets/history/cabin.webp" width="428" height="332" alt="A dark cabin with a row of narrow bright windows on the left and a few lamps on the right." loading="lazy" decoding="async">
     <figcaption><p class="cr-mark"><b>1973</b> <time datetime="PT3M30S">03:30</time></p><p>The side windows are a row of thin slits. A few lamps burn on the right.</p><p class="cr-by">Flight film, via Xavier Jubier</p></figcaption></figure>
-   <figure class="cr-now"><img src="assets/stills/f-s1.webp" width="1920" height="1080" alt="A researcher seen from behind in the dark cabin, beside a glass fronted instrument, an amber meter and a digital clock." loading="lazy" decoding="async">
+   <figure class="cr-now"><img src="assets/stills/f-s1.webp?v=ebfece753f" width="1920" height="1080" alt="A researcher in a striped shirt looks down at the controls in the dark cabin, one hand on a grip, beside a glass fronted instrument, an amber meter and a digital clock." loading="lazy" decoding="async">
     <figcaption><div><p class="cr-mark"><b>This film</b> <time datetime="PT1M20S">01:20</time></p><p>The same slit in every window, beside an amber meter and a digital clock.</p></div><button class="pill" type="button" data-time="80.75" aria-label="Play shot from 01:20"><svg aria-hidden="true"><use href="#i-play"/></svg>Play shot</button></figcaption></figure>
   </div>
 
@@ -1099,15 +1176,60 @@
 
  <p class="cr-credit">Photographs by Jim Lesurf. Footage from <cite>1973 Mauritanie · Vol du Concorde</cite>, timed to the 5:44 copy hosted by Xavier Jubier. All are shown small for comparison, and none appears in the film. Camera angles and timing differ.</p>
 
- <details class="cr-more"><summary>Sources &amp; acknowledgments</summary>
+ <details class="cr-more" id="acknowledgments"><summary>Sources &amp; acknowledgments</summary>
   <div>
-   <article><h3>Aircraft and crew</h3><p>The <a href="https://www.museeairespace.fr/aller-plus-haut/collections/bac-sud-aviation-concorde-prototype-001-f-wtss/">Musée de l’Air et de l’Espace</a> preserves F-WTSS, the first French prototype. Jim Lesurf’s photographs show <a href="https://jcgl.orpheusweb.co.uk/history/laspalmas/Concorde.html">Gando before departure</a> and <a href="https://jcgl.orpheusweb.co.uk/history/toulouse/Concorde.html">the flight deck</a>. The <a href="https://images.cnrs.fr/photo/19930001_0643">CNRS photograph</a> shows 001 at Fort-Lamy after landing.</p></article>
+   <article><h3>Aircraft and crew</h3><p>The <a href="https://www.museeairespace.fr/aller-plus-haut/collections/bac-sud-aviation-concorde-prototype-001-f-wtss/">Musée de l’Air et de l’Espace</a> preserves <span class="cr-id">F-WTSS</span>, the first French prototype. Jim Lesurf’s photographs show <a href="https://jcgl.orpheusweb.co.uk/history/laspalmas/Concorde.html">Gando before departure</a> and <a href="https://jcgl.orpheusweb.co.uk/history/toulouse/Concorde.html">the flight deck</a>. The <a href="https://images.cnrs.fr/photo/19930001_0643">CNRS photograph</a> shows 001 at Fort-Lamy after landing.</p></article>
    <article><h3>Instruments and observations</h3><p>Compare the <a href="https://sites-lira.obspm.fr/soleils-eclipses/images-du-livre-soleils-eclipses/">Paris Observatory plates</a> with the scientists’ <a href="https://www.nature.com/articles/246072a0">1973 paper in Nature</a> and the <a href="https://www.osti.gov/servlets/purl/4400559#page=3">Los Alamos observers’ report</a>. Lesurf describes <a href="https://jcgl.orpheusweb.co.uk/history/EclipseAnalysis/EclipseData.html">reading the original tapes</a>.</p></article>
-   <article><h3>The map and the shadow</h3><p><cite>Africa</cite>, February 1972, sheet 500192, U.S. Central Intelligence Agency. <a href="https://lccn.loc.gov/gm72000353">Library of Congress, Geography and Map Division</a>. Eclipse predictions by <a href="https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html">Fred Espenak, NASA’s GSFC</a>. The aircraft’s path is reconstructed. <a href="https://www.nasa.gov/image-article/baileys-beads-evident-during-2017-solar-eclipse/">NASA’s 2017 photograph</a> shows how the lunar valleys split the light.</p></article>
-   <article><h3>Film and sound</h3><p>Concorde Chases the Sun is a cinematic reconstruction. This edition pairs the 4K picture with the aircraft and cabin sound effects. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p></article>
+   <article><h3>The map and the shadow</h3><p><cite>Africa</cite>, February 1972, sheet 500192, U.S. Central Intelligence Agency. <a href="https://lccn.loc.gov/gm72000353">Library of Congress, Geography and Map Division</a>. Eclipse predictions by <a href="https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html">Fred Espenak, NASA’s GSFC</a>. Land contours use <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/topography-bathymetry-maps/">NASA Earth Observatory’s elevation grid</a>, made from <a href="https://www.gebco.net/">GEBCO</a> data. The aircraft’s path is reconstructed. <a href="https://www.nasa.gov/image-article/baileys-beads-evident-during-2017-solar-eclipse/">NASA’s 2017 photograph</a> shows how the lunar valleys split the light.</p></article>
+   <article><h3>Film and sound</h3><p>Concorde Chases the Sun is a cinematic reconstruction. This 4K edition runs for 4,778 frames, or 3 minutes 19 seconds. Every picture is computed in <a href="https://www.blender.org/">Blender</a> Cycles. The stereo track carries aircraft and cabin sound effects only, with no music, and the two cards at the end are silent.</p><p>In the wide view of Gando at 00:04, the two figures on the roof move from motion capture. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from <span class="cr-id">NSF EIA-0196217</span>. The two people cleaning the roof windows at 00:11 and the researcher in the cabin have heads adapted from the <a href="https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md">MakeHuman</a> base mesh by Data Collection AB, Joel Palmius, Jonas Hauquier and Manuel Bastioni, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p></article>
    <article class="cr-inspired"><h3>Inspiration</h3><p><a href="https://www.bilibili.com/video/BV1L1yPzPEVS/" target="_blank" rel="noopener"><cite>Chasing the Sun</cite> (<span lang="zh-Hans">逐日</span>)</a> by <span class="cr-name" translate="no">_-__Akira__-_</span> on Bilibili</p></article>
   </div>
  </details>
+</section>
+
+<section id="ending" aria-labelledby="en-title">
+  <div class="wrap en">
+    <header>
+      <p class="kicker livery">03:07 to 03:19</p>
+      <h2 id="en-title">The last twelve seconds</h2>
+    </header>
+    <p class="en-lede">Picture and sound leave together. Two cards follow in silence, finished with soft edges and faint grain to look printed onto the film.</p>
+
+    <figure class="en-film">
+      <div class="cl-frame en-screen is-card" data-drag>
+        <video src="assets/ending/ending.mp4?v=742c872e6f" poster="assets/ending/credits.webp?v=786e757f5d" width="2560" height="1440" muted playsinline controls preload="none" disablepictureinpicture aria-label="The end of the film. Concorde stands on the apron at Fort-Lamy and fades to black. A title card reads: Concorde Chases the Sun. Concorde 001, 30 June 1973. A credits card reads: A film made from code. Written, designed, built, lit, animated and cut by AI agents: GPT. Every picture computed in Blender Cycles. Eclipse data, terrain and maps: NASA GSFC, GEBCO and Library of Congress. Motion capture data: mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Made with the code2video swarm harness."></video>
+      </div>
+      <figcaption class="cl-cap">
+        <span><b>Film frame</b> <span class="en-what">Credits card</span></span>
+        <span class="en-tools">
+          <button class="en-near" type="button"><svg aria-hidden="true"><use href="#i-zoom"/></svg>Magnify</button>
+          <button class="cl-from" type="button" data-time="183"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play from <time>03:03</time></span></button>
+        </span>
+      </figcaption>
+    </figure>
+
+    <div class="cl-time en-time" role="group" aria-label="Move through the ending" hidden>
+      <button class="round cl-play" type="button" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+      <div class="cl-scrub">
+        <svg class="en-plot" viewBox="0 0 363 90" preserveAspectRatio="none" aria-hidden="true"><path data-shape="sound"/><path data-shape="shot"/><path data-shape="title"/><path data-shape="credits"/></svg>
+        <i class="en-cursor" aria-hidden="true"></i>
+        <input class="cl-range" type="range" min="0" max="363" step="1" value="230" autocomplete="off" aria-label="Film frame">
+        <div class="en-marks" role="group" aria-label="Parts of the ending">
+          <button type="button" data-at="0" data-name="Last" style="--x:0;--w:.16">Film</button>
+          <button type="button" data-at="95" data-name="Title" style="--x:.2617;--w:.155">Title</button>
+          <button type="button" data-at="171" data-name="Credits" style="--x:.4711;--w:.477">Credits</button>
+        </div>
+        <span class="en-silence" aria-hidden="true">Silence</span>
+      </div>
+      <span class="cl-clock" aria-hidden="true">03:13.5</span>
+    </div>
+
+    <div class="en-words">
+      <p class="en-line" data-live>Six lines of credits, held for seven seconds.</p>
+      <p class="en-note"><span class="en-key">Picture above the line, sound below it.</span> The data named in the credits is listed in <a href="#acknowledgments">Sources &amp; acknowledgments</a>.</p>
+    </div>
+  </div>
+  <noscript><style>#ending :is(.en-near,.en-key){display:none}</style></noscript>
 </section>
 
 </main>

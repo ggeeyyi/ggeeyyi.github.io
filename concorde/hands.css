@@ -1,0 +1,45 @@
+/* Done by hand. The film on the left, and beside it a pen recorder that draws what the hands do. Load after clip.css. */
+
+#hands{padding-block:clamp(56px,min(6.4vw,8svh),92px) clamp(40px,4.6vw,66px)}
+
+/* The film column gives way to short screens, so the whole piece stays on one laptop page. */
+.hd{display:grid;grid-template-columns:62% minmax(0,1fr);grid-template-columns:clamp(440px,calc((100svh - 412px)*16/9),66%) minmax(0,1fr);column-gap:clamp(24px,2.7vw,34px)}
+.hd h2{margin-top:14px;font-size:clamp(40px,min(4.2vw,6.6svh),56px);letter-spacing:-.036em}
+.hd-lede{align-self:end;max-width:48ch;color:#c3ccd8;font-size:16px;line-height:1.55;text-wrap:pretty}
+.hd-film,.hd-rec{min-width:0;margin:26px 0 0}
+
+/* The recorder is as tall as the film frame, and their captions share a line. */
+.hd-rec{display:flex;flex-direction:column}
+.hd-chart{position:relative;flex:1;min-height:200px}
+.hd-chart canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;background:#ddd0b0;cursor:ns-resize;-webkit-user-select:none;user-select:none}
+.hd-value{color:var(--paper);font:400 13px/1 var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.hd-time{grid-column:1/-1;margin-top:4px}
+.hd-words{margin-top:14px}
+/* The type shrinks with the film column, so a caption stays on one line and the page does not move. */
+.hd-line{min-height:1.3em;font:400 clamp(20px,min(1.7vw,(100svh - 412px)*.081),23px)/1.3 var(--serif);letter-spacing:-.012em;text-wrap:pretty}
+.hd-method{max-width:64ch;margin-top:9px;color:var(--muted);font-size:14px;line-height:1.55;text-wrap:pretty}
+.hd-past{display:grid;align-content:start;gap:14px;margin-top:17px;color:#c3ccd8;font-size:15px;line-height:1.55}
+.hd-past p{text-wrap:pretty}
+.hd-past a{color:var(--paper);white-space:nowrap;text-decoration-color:rgb(255 255 255/.4);transition:text-decoration-color .2s}
+.hd-past a:hover{text-decoration-color:currentColor}
+/* All three keep their space, so the page never shifts as the film changes shot. */
+.is-live .hd-past p{grid-area:1/1;visibility:hidden}
+.is-live .hd-past .is-on{visibility:visible}
+
+/* One column. Film, recorder and slider fit a phone screen together. */
+@media (max-width:899px){
+  .hd{display:flex;flex-direction:column}
+  .hd-lede{align-self:auto;margin-top:14px}
+  .hd-film,.hd-rec{margin-inline:-20px}
+  .hd-film{margin-top:22px}
+  .hd-film .cl-frame{max-width:calc((100svh - 120px)*16/9);margin-inline:auto;border-radius:0}
+  .hd .cl-cap{padding-inline:20px}
+  .hd-rec{margin-top:0}
+  .hd-chart{flex:none;height:clamp(216px,58vw,330px)}
+  .hd-chart canvas{border-radius:0}
+  .hd-time{margin-top:0}
+  .hd-words{margin-top:18px}
+  .hd-line{min-height:2.6em}
+  .hd-past{margin-top:20px}
+}

@@ -5,6 +5,18 @@
   const WHOLE = { x: .5, y: .5, z: 1 };
   const DEEPEST = 6;
   const TAP_ZOOM = 2.6;
+
+  /* Shots rendered again or added since the page opened: still, plate, thumb. index.html uses the same addresses. */
+  const FRESH = {
+    'a-s3': ['2474b90e63', 'c69c204cbd', 'f1fd0d28f4'],
+    'f-s1': ['ebfece753f', 'd09d2c26db', '360e063421'],
+    'f-s3': ['c565f4e4b3', 'dd4ad3309a', 'b8858cef40']
+  };
+  const picture = (shot, size) => {
+    const mark = FRESH[shot]?.[['stills', 'plates', 'thumb'].indexOf(size)];
+    return `assets/${size}/${shot}.webp${mark ? `?v=${mark}` : ''}`;
+  };
+
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -46,9 +58,9 @@
       title: d.title,
       time: Number(d.t),
       alt,
-      src: `assets/stills/${d.shot}.webp`,
-      full: `assets/plates/${d.shot}.webp`,
-      small: `assets/thumb/${d.shot}.webp`
+      src: picture(d.shot, 'stills'),
+      full: picture(d.shot, 'plates'),
+      small: picture(d.shot, 'thumb')
     });
 
     const sheetView = d => addView(d.ref, {
