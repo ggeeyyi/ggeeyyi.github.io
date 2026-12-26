@@ -1,5 +1,5 @@
 /* One silent clip, one slider, one frame number.
-   "Done by hand" and "The last twelve seconds" both draw from the frame their clip is on. */
+   "Done by hand" draws from the frame its clip is on. */
 window.frameClip = (root, { last, rest, stops, auto = false, draw }) => {
   const FPS = 24;
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
