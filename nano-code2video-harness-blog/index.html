@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scaling agents to film-grade video · nanolize</title>
-<meta name="description" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm side by side, fresh judges choose between pictures, and a written brief becomes a film. What its runs show, and what it still cannot do.">
+<meta name="description" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm on one written brief, strangers choose blind between versions, and a film comes out. What its runs show, and what it still cannot do.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Scaling agents to film-grade video">
-<meta property="og:description" content="The nano code2video harness sets hundreds of coding agents and a GPU farm to work on one written brief. How it is designed, what its runs show, and what it still cannot do.">
+<meta property="og:description" content="How the nano code2video harness is designed, what its runs show, and what it still cannot do.">
 <meta name="theme-color" content="#050607">
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/merge.css">
+<noscript><style>.btns,.scene-control,#hero-toggle,#seven-toggle{display:none}</style></noscript>
 </head>
 <body id="top">
 <a class="skip" href="#why">Skip to the text</a>
@@ -31,11 +32,12 @@
 </header>
 
 <main>
+<noscript><p class="wrap nojs">The figures on this page are drawn in the browser and need JavaScript. The text and the captions stand without them.</p></noscript>
 <section class="hero">
   <div class="wrap">
-    <p class="eyebrow"><i></i>nano-code2video<span>/</span>harness design</p>
+    <p class="eyebrow"><i></i>nano code2video<span>/</span>harness design</p>
     <h1>Scaling agents to film-grade video</h1>
-    <p class="dek">The nano code2video harness sets hundreds of coding agents and a GPU farm to work on one written brief. This is how it is designed, what its runs show, and what it still cannot do.</p>
+    <p class="dek">The nano code2video harness sets hundreds of coding agents and a GPU farm to work on one written brief, and hands back a film. This is how it is designed, what its runs show, and what it still cannot do.</p>
   </div>
   <figure class="hero-fig" id="hero-fig">
     <div class="stage">
@@ -44,7 +46,7 @@
       <span class="peek" aria-hidden="true"><img src="assets/launch.webp" width="1600" height="900" alt=""></span>
     </div>
     <figcaption>
-      <span><i class="dot"></i>One dot, one agent session: 14,271 in all. That is the project’s count for the whole production of <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a>, 232 seconds of film with its revisions and repairs, not for a single run.</span>
+      <span><i class="dot"></i>One dot, one agent session: 14,271 for <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a>, 232 seconds of film. That is the total of its whole production, as the project README counts it, not of one run.</span>
       <button type="button" class="ghost" id="hero-toggle" aria-pressed="false">Show the frame</button>
     </figcaption>
   </figure>
@@ -52,77 +54,64 @@
 
 <section class="sec" id="why">
   <div class="wrap">
-    <div class="sec-h"><p class="eyebrow"><i></i>01<span>/</span>Why</p><p class="mono">Fig. 1–2</p></div>
+    <div class="sec-h"><p class="eyebrow"><i></i>01<span>/</span>Why</p><p class="mono">Fig.&nbsp;1–2</p></div>
     <h2>The question is what to do with the second agent</h2>
-    <div class="prose">
-      <p>One coding agent can already write a film scene. Give it a paragraph about a street corner after rain, and it writes Python that builds the corner in Blender, lights it, moves a camera through it and renders it. We call this Code2Video: the film does not come out of an image or video model but is rendered, frame by frame, from code that agents write.</p>
-      <p>It is much less clear what a second agent should do, let alone the thousandth. An agent working alone plans once, builds one thing at a time, and is the only judge of its own work. A crowd has the opposite trouble: plenty of hands, and no shared idea of the film.</p>
-      <p>Code2Video is a good place to ask, because a film made of code can be taken apart, judged from outside and rendered in parallel. A set can be cut into packages, each written by a different session. Two versions of a shot are two pictures, and nobody has to read their code to compare them. In the final render, no frame has to wait for the one before it. What is missing is something to hold the pieces together. That is the nano code2video harness, part of <em>nanolize</em>.</p>
-      <p>The harness has one aim: to scale the number of agents until a written brief becomes film-grade, realistic video in the shortest possible time.</p>
-      <p>Its policy fits in three sentences: spend tokens freely where they buy picture quality, keep the wall clock short, keep the GPUs busy. Each is a constraint on the design. Tokens are not rationed: the harness limits how many sessions work at once, not what they spend. Minutes are, so added work has to run beside the work that is already there, not after it. And an idle GPU is waste. The text that scene sessions receive, in the mode used for the measured runs below, says the first two outright:</p>
-      <blockquote><p>“The cost of the model you run on is not a constraint: do not economise on thinking, on test renders or on looking at your own pictures. Your time limit is the only limit.”</p></blockquote>
-      <p>If tokens are cheap and minutes are dear, <em>the next agent belongs beside the others, not behind them</em>. Placed behind, it adds its minutes to the film. Placed beside, it adds only its tokens. And there are two ways to stand beside: take a different part, which can bring the film sooner, or take the same part, which can make it better, provided someone can choose.</p>
-    </div>
   </div>
-  <figure class="fig wrap" id="ways">
-    <div class="panel">
-      <div class="p-head"><h3>Three places for one more agent</h3><p class="mono">schematic · time runs to the right</p></div>
-      <div class="ways">
-        <div class="place">
-          <svg viewBox="0 0 300 116" role="img" aria-label="Four pieces of work in one row, each starting when the one before it ends. The last one is the next agent, and the film is ready late."><line class="hl" x1="0" x2="300" y1="98" y2="98"/><rect class="growx" style="--d:100" x="0" y="42" width="62" height="12" rx="6" fill="#dfe4ea"/><rect class="growx" style="--d:350" x="68" y="42" width="62" height="12" rx="6" fill="#dfe4ea"/><rect class="growx" style="--d:600" x="136" y="42" width="62" height="12" rx="6" fill="#dfe4ea"/><rect class="growx" style="--d:850" x="204" y="42" width="62" height="12" rx="6" fill="#b9e769"/><line class="rdy fade" style="--d:1300" x1="272" x2="272" y1="8" y2="98"/><text class="fade" style="--d:1300" x="272" y="113" text-anchor="end">film ready</text></svg>
-          <h4>Behind the others</h4>
-          <p>It adds its minutes to the film.</p>
-        </div>
-        <div class="place">
-          <svg viewBox="0 0 300 116" role="img" aria-label="Four pieces of work in four rows, all done at the same time and then joined. One of them is the next agent, and the film is ready early."><line class="hl" x1="0" x2="300" y1="98" y2="98"/><rect class="growx" style="--d:100" x="0" y="9" width="62" height="12" rx="6" fill="#dfe4ea"/><rect class="growx" style="--d:100" x="0" y="31" width="62" height="12" rx="6" fill="#dfe4ea"/><rect class="growx" style="--d:100" x="0" y="53" width="62" height="12" rx="6" fill="#dfe4ea"/><rect class="growx" style="--d:100" x="0" y="75" width="62" height="12" rx="6" fill="#b9e769"/><g class="fade" style="--d:700" fill="none" stroke="rgba(255,255,255,.3)"><path d="M66 15C84 15 84 48 100 48M66 37C84 37 84 48 100 48M66 59C84 59 84 48 100 48"/><path d="M66 81C84 81 84 48 100 48" stroke="#b9e769"/></g><circle class="fade" style="--d:800" cx="107" cy="48" r="6" fill="#dfe4ea"/><line class="rdy fade" style="--d:900" x1="120" x2="120" y1="8" y2="98"/><text class="fade" style="--d:900" x="126" y="113">film ready</text></svg>
-          <h4>Beside them, on another part</h4>
-          <p>The film can come sooner: it waits only for its slowest part.</p>
-        </div>
-        <div class="place">
-          <svg viewBox="0 0 300 116" role="img" aria-label="Four versions of the same piece of work made at the same time. A blind vote keeps one of them, here the one by the next agent, and the film is ready early."><line class="hl" x1="0" x2="300" y1="98" y2="98"/><rect class="growx" style="--d:100" x="0" y="9" width="62" height="12" rx="6" fill="#dfe4ea" opacity=".38"/><rect class="growx" style="--d:100" x="0" y="31" width="62" height="12" rx="6" fill="#dfe4ea" opacity=".38"/><rect class="growx" style="--d:100" x="0" y="53" width="62" height="12" rx="6" fill="#dfe4ea" opacity=".38"/><rect class="growx" style="--d:100" x="0" y="75" width="62" height="12" rx="6" fill="#b9e769"/><g class="fade" style="--d:700" fill="none" stroke="rgba(255,255,255,.18)"><path d="M66 15C84 15 84 48 100 48M66 37C84 37 84 48 100 48M66 59C84 59 84 48 100 48"/><path d="M66 81C84 81 84 48 100 48" stroke="#b9e769"/></g><path class="fade" style="--d:800" d="M100 48l7.5-7.5 7.5 7.5-7.5 7.5z" fill="#b9e769"/><line class="rdy fade" style="--d:900" x1="128" x2="128" y1="8" y2="98"/><text class="fade" style="--d:900" x="134" y="113">film ready</text><text class="fade" style="--d:800" x="107" y="30" text-anchor="middle">vote</text></svg>
-          <h4>Beside them, on the same part</h4>
-          <p>The film can get better, if someone can choose.</p>
-        </div>
-      </div>
-      <p class="key"><span><i class="cap"></i>one session’s work</span><span><i class="cap next"></i>the next agent</span><span><i class="pk"></i>a blind vote keeps one</span></p>
-    </div>
-    <figcaption><span class="n">Fig. 1</span><p><b>Only behind the others does one more agent make the film take longer.</b> Beside them it costs tokens: on another part it can shorten the wait, on the same part it gives a judge something to choose from.</p></figcaption>
-  </figure>
   <div class="wrap"><div class="prose">
-      <p>Three habits follow, one for each sentence of the policy: split the work, choose blind, lend the idle GPU. Parts run side by side. Where the answer is uncertain, fresh judges choose between several versions. And a GPU that nobody is using goes to whoever has frames to render.</p>
-      <p>Does a crowd that works this way make a better film than one agent? An earlier generation of the harness asked once. One brief, a street corner in a southern Chinese town just after rain, was filmed twice: by a single session working alone, and by a team of 181 sessions.</p>
+      <p><span class="l">One coding agent can already write a film scene.</span> Give it a paragraph about a street corner after rain, and it writes Python that builds the corner in Blender, lights it, moves a camera through it and renders it. We call this Code2Video. No video model draws the pictures; they are rendered from that code.</p>
+      <p><span class="l">It is much less clear what a second agent should do, let alone the thousandth.</span> An agent working alone builds one thing at a time and is the only judge of its own work. A crowd has the opposite trouble: plenty of hands, and no shared idea of the film.</p>
+      <p><span class="l">Code2Video is a good place to ask, because a film made of code can be taken apart, judged from outside and rendered in parallel.</span> A set can be cut into packages that different agents write. Two versions of a shot are two pictures, and nobody has to read their code to compare them. In the final render, no frame waits for the one before it. What is missing is something to hold it together: the harness.</p>
+      <p><span class="l">The nano code2video harness, part of <em>nanolize</em> and at v0.1.0 a research preview, has one aim: to scale the number of agents until a written brief becomes film-grade, realistic video in as little time as possible.</span></p>
+      <p><span class="l">Its policy has three clauses: spend tokens freely where they buy picture quality, keep the wall clock short, and keep the GPUs busy.</span> The first two are told to the agents themselves:</p>
+      <blockquote><p>“The cost of the model you run on is not a constraint: do not economise on thinking, on test renders or on looking at your own pictures. Your time limit is the only limit.”</p><p class="src">From the text every scene session receives, in the setting used for the measured runs of section 03</p></blockquote>
+      <p><span class="l">If tokens are cheap and minutes are dear, the next agent belongs beside the others, not behind them.</span> Placed behind, it adds its minutes to the film. Placed beside, it adds only its tokens. There it can take another part of the work, so that the film comes sooner, or make the same part again, so that the film gets better, provided somebody can choose. That one rule, drawn in Fig.&nbsp;1, explains most of the design and most of what we want to change.</p>
   </div></div>
   <figure class="fig wrap" id="fig-1">
+    <div class="panel bare">
+      <div class="ways">
+        <div class="place"><div class="draw" id="way-1"></div><h3>Behind the others</h3><p>Adds its minutes to the film.</p></div>
+        <div class="place"><div class="draw" id="way-2"></div><h3>Beside them, on another part</h3><p>The film can come sooner.</p></div>
+        <div class="place"><div class="draw" id="way-3"></div><h3>Beside them, on the same part</h3><p>The film can get better, if someone chooses.</p></div>
+      </div>
+    </div>
+    <figcaption><span class="n">Fig.&nbsp;1</span><p><b>Three places for one more agent.</b> The next agent is green, and time runs to the right. The harness’s production notes say it in one line: “Sessions in parallel cost tokens, not wall time.”</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose">
+      <p><span class="l">Three habits follow: split the work and run the parts side by side, make several versions and choose between them blind, and lend every idle GPU to whoever can use it.</span></p>
+      <p><span class="l">Does a crowd then beat a single agent?</span> We have one direct test. It used an earlier generation of the harness, as did some runs below; the captions say which. It filmed one brief twice, a street corner after rain in a southern Chinese town. One agent session made the set, the light and the shots, and six more checked the work; the other film used a team of 181. (A session is one run of an agent on one task.)</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-2">
     <div class="panel">
-      <div class="p-head"><h3>One brief, filmed twice</h3><p class="mono">Street Corner After Rain · 3 shots, 15 s, 4K · earlier generation</p></div>
-      <div class="twice">
+      <div class="p-head"><h3>One brief, filmed twice</h3><p class="mono">Street Corner After Rain · 3 shots, 15 s, 4K</p></div>
+<div class="twice">
         <div class="draw" id="d-twice"></div>
         <div class="ballots-bars" id="d-bars"></div>
       </div>
-      <p class="key"><span><i class="ag codex"></i>Codex session</span><span><i class="ag claude"></i>Claude session</span><span><i class="sq"></i>program, no model</span><span><i class="gp"></i>GPU rendering final frames</span><span class="fam">dotted: waiting for farm GPUs</span></p>
+      <p class="key"><span><i class="ag codex"></i>Codex session</span><span><i class="ag claude"></i>Claude session</span><span><i class="sq"></i>program, no model</span><span><i class="gp"></i>final render</span></p>
     </div>
-    <figcaption><span class="n">Fig. 2</span><p><b>More work in the wait, and a split verdict.</b> Every strand is one worker, averaged over each minute: above, one Codex session making the scene alone; below, the team. Both totals include the wait for farm GPUs, 22 minutes for the lone session and 2.5 for the team. The bars are blind ballots between the two films, counted head to head. One pair of runs.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;2</span><p><b>More in the picture, less life in it.</b> Strands show workers at once, averaged over each minute; dots, the wait for GPUs; green strips, the final render and the GPUs it used. In the vote bars the team is on the left, and green marks the winner: 42 ballots a question, nine for “More alive”. One pair of runs. <span class="gen">Earlier generation of the harness.</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>The clock does not separate the two. The team finished in 150 minutes and the lone session in 167, but the lone session waited 22 of its minutes for farm GPUs and the team 2.5, which is more than the lead. The team used about twelve times the Codex input tokens.</p>
-      <p>The picture does, in both directions. Blind judges preferred the team’s film for finer detail, 39&nbsp;to&nbsp;3, and found it more like a photograph, 37&nbsp;to&nbsp;5. As a film frame it won narrowly, 24&nbsp;to&nbsp;18. Asked which picture was more alive, they chose the lone session’s, 8&nbsp;to&nbsp;1. It is one pair of films, and the evidence below shows how little one pair can prove. It stands here as the question, not as the answer.</p>
+      <p><span class="l">The team won on what more hands can add, and lost on life.</span> Judges preferred its detail 39&nbsp;to&nbsp;3 and found it more like a photograph 37&nbsp;to&nbsp;5. As a film frame it won only narrowly, 24&nbsp;to&nbsp;18. Asked which film was more alive, they chose the single author’s, 8&nbsp;to&nbsp;1. Detail is what a crowd adds most easily, and it is not the same as a better frame.</p>
+      <p><span class="l">The clock proves less than it seems to.</span> The team finished 17 minutes earlier, but the single-author run had waited 22 minutes for GPUs and the team only 2.5. The team also used about twelve times the Codex input tokens. What the test leaves is a question: how do you design a crowd whose extra work shows in the picture and not on the clock?</p>
   </div></div>
 </section>
 
 <section class="sec" id="design">
   <div class="wrap">
-    <div class="sec-h"><p class="eyebrow"><i></i>02<span>/</span>Design</p><p class="mono">Fig. 3–9</p></div>
-    <h2>A program in the middle</h2>
-    <div class="prose">
-      <p>A thousand agents on one film could easily spend their day talking to each other; here they never talk at all. Three decisions make that possible.</p>
-      <p><strong>The scheduler is a program, not an agent.</strong> It owns the task graph, keeps the clocks, passes files from one stage to the next and counts the votes. It decides nothing about the picture.</p>
-      <p><strong>The run folder is the whole state.</strong> Tasks, hand-overs, ballots and frames are all files in one shared folder. The scheduler enters a task in its journal before it hands it out, and a node claims it with an atomic rename, so only one can win. Any process may die and be started again somewhere else.</p>
-      <p><strong>Sessions are short and sealed.</strong> Each one is a run of GPT-6.3 Astra in Codex CLI or Claude Fable 5.2 in Claude Code. It gets a sandbox, one work folder, one task and a clock. It hands in files and it is gone.</p>
-    </div>
+    <div class="sec-h"><p class="eyebrow"><i></i>02<span>/</span>Design</p><p class="mono">Fig.&nbsp;3–9</p></div>
+    <h2>Split the work, choose blind, keep the GPUs busy</h2>
   </div>
-  <figure class="fig wrap" id="fig-2">
+  <div class="wrap"><div class="prose">
+      <h3 class="sub">A program in the middle</h3>
+      <p><span class="l">A thousand agents on one film could easily spend their day talking to each other; here they never do.</span> Three decisions see to that.</p>
+      <p><strong>The scheduler is a program, not an agent.</strong> It owns the task graph, keeps the clocks, passes files on and counts the votes. It decides nothing about the picture.</p>
+      <p><strong>The run folder is the whole state.</strong> Tasks, hand-overs, ballots and frames are all files in one shared folder. The scheduler notes a task in its journal before it hands it out, and a node, one of the machines at work, claims it by renaming its file, a move only one can win.</p>
+      <p><strong>Sessions are short and sealed.</strong> Each is one run of GPT-6.3 Astra in Codex CLI or Claude Fable 5.2 in Claude Code. It gets a sandbox, one work folder, one task and a clock. It hands in files and it is gone. Fig.&nbsp;3 puts the three together.</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-3">
     <div class="panel hz" id="hz">
-      <div class="p-head"><h3>The harness in one picture</h3><p class="mono">schematic<span class="ps" hidden> · <button type="button" class="quiet" data-do="pause">pause</button></span></p></div>
+      <div class="p-head"><h3>The harness at work</h3><p class="mono">schematic<span class="ps" hidden> · <button type="button" class="quiet" data-do="pause">pause</button></span></p></div>
       <div class="hz-prog">
         <div class="card" data-at="sched"><i class="sq big"></i><div><b>Scheduler <em class="term"></em></b><span>Writes tasks, keeps the clocks, counts the votes.</span></div></div>
         <div class="card" data-at="supply"><i class="sq big"></i><div><b>Supply</b><span>Reads the queues every 30 s, orders nodes to match.</span></div></div>
@@ -149,204 +138,203 @@
       </div>
       <p class="key"><span><i class="sq"></i>program</span><span><i class="ag codex"></i><i class="ag claude"></i>agent session in its sandbox</span><span><i class="tok make"></i>task or hand-over</span><span><i class="tok judge"></i>ballot</span><span><i class="gp"></i>GPU at work, finished frame</span></p>
     </div>
-    <figcaption><span class="n">Fig. 3</span><p><b>Agents never meet. Files do.</b> Programs put tasks into a shared folder, nodes claim them, sessions work in sealed boxes and hand files back.<span class="mv"> Stop a node or the scheduler and watch the work carry on.</span> The drawing is a schematic; its counts are not from a run.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;3</span><p><b>Agents never meet. Files do.</b> Nodes claim tasks from the run folder. If a node stops, another can claim its tasks. A replacement scheduler reads the journal and goes on without issuing a task twice. The counts are schematic.</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>When something does not add up, the harness would rather wait than guess; a machine that dies is the easy case. If too few versions of a shot are usable, or a picture no longer matches the record of how it was made, a gate stops the run and asks for a person. If a model account refuses work, that kind of session is put on hold: the clocks stand still and nothing is written off.</p>
+      <p><span class="l">When something does not add up, the harness would rather wait than guess.</span> If too few versions of a shot are usable, or a picture no longer matches the record of how it was made, a gate stops the run and asks for a person.</p>
       <h3 class="sub">One scene: spread out, then choose</h3>
-      <p>Inside a scene, one move repeats: work spreads out over many sessions, then a vote brings it back to one. A lead writes the story, a contract for each shot and a list of work packages. Builders take a package each while others propose lights and cameras. An integrator joins the parts and a vote picks the light. Then each shot may get several candidates, the one that is kept gets a repair, and the farm renders every frame.</p>
+      <p><span class="l">Inside a scene one move repeats: work spreads out over many sessions, then it is brought back to one.</span> A lead writes the story, a contract for each shot and the list of work packages. Builders take a package each while others propose the light and, if asked for, cameras. An integrator puts the parts together. Then every package gets a second round, a shot may get several candidates, each chosen shot gets a repair, and the farm renders the frames.</p>
   </div></div>
-  <figure class="fig wrap" id="fig-fan">
+  <figure class="fig wrap" id="fig-4">
     <div class="panel">
-      <div class="p-head"><h3>One brief, wide inside each step</h3><p class="mono">schematic · the number of marks is not data</p></div>
-      <div class="draw" id="d-fan"></div>
+      <div class="p-head"><h3>One brief, wide inside each step</h3><p class="mono">schematic</p></div>
+<div class="draw" id="d-fan"></div>
       <div class="rules">
-        <div><b>Same views</b><span>The scheduler renders the same views of every version.</span></div>
-        <div><b>Fresh seats</b><span>A judge is a new session. It sees pictures and a question, never code, never who made which side.</span></div>
-        <div><b>Two families</b><span>Seats go to GPT-6.3 Astra and to Claude Fable 5.2.</span></div>
-        <div><b>Controls</b><span>Some pairs show one picture twice. They decide nothing; they measure the judge.</span></div>
+        <p class="mono"><i class="pk"></i>at every vote</p>
+        <div><h4>The same views</h4><p>The scheduler renders the same views of every version.</p></div>
+        <div><h4>Fresh eyes</h4><p>A judge is a new session. It sees pictures and a question, never code or names.</p></div>
+        <div><h4>Two families</h4><p>Judges come from two model families, and the sides are swapped from one to the next.</p></div>
+        <div><h4>Controls</h4><p>Some judges get one picture twice. That measures the judge, not the film.</p></div>
       </div>
-      <p class="key"><span><i class="ag any"></i>session that makes something</span><span><i class="ag any ring"></i>session that proposes lights or cameras</span><span><i class="pk"></i>blind vote by fresh judges</span><span><i class="gp"></i>farm GPU</span></p>
     </div>
-    <figcaption><span class="n">Fig. 4</span><p><b>Wide inside a step, narrow between steps.</b> Authors multiply where the work divides, and a green diamond marks each place where fresh judges, not authors, decide what goes on. The one node nobody chooses between is the lead.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;4</span><p><b>Wide inside a step, narrow between steps.</b> Each dot is an author session. Each green diamond is a place where fresh judges, not authors, decide what goes on. The lead is made once and never chosen between; in the measured runs of section 03, no later stage could change what it fixed. The number of dots is not data.</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>The most complete run records we have show the move at full size. They belong to an earlier generation of the harness and its film <cite>The Projection Booth</cite>; version 0.1.0 keeps what the next figures show: the program in the middle, the folder, the sealed sessions, the blind votes and the shared GPUs.</p>
+      <p><span class="l">In a real run that move looks like a river.</span> <cite>The Projection Booth</cite>, six shots and 30 seconds of 4K, went from a 444-word brief to a film in 151.7 minutes. Fig.&nbsp;5 draws that run, and Figs.&nbsp;7 and 8 return to it. It predates v0.1.0, which keeps the parts these figures show.</p>
   </div></div>
-  <figure class="fig wrap" id="fig-3">
+  <figure class="fig wrap" id="fig-5">
     <div class="panel">
       <div class="p-head"><h3>925 sessions, one scene</h3><p class="mono">The Projection Booth · 6 shots, 30 s, 4K · 151.7 min</p></div>
+<div class="scene-control"><output for="minute"><b></b><span></span></output><label class="scrub"><span class="sr">Move along the run, in minutes</span><input id="minute" type="range" min="0" max="151.5" step="0.5" value="75"></label></div>
       <div class="draw" id="d-scene"></div>
-      <label class="scrub"><span class="sr">Move along the run, in minutes</span><input type="range" min="0" max="151.5" step="0.5" value="75"></label>
-      <p class="key"><span><i class="ag codex"></i><i class="ag claude"></i>makes something</span><span><i class="ag codex half"></i><i class="ag claude half"></i>writes a review</span><span><i class="ag codex ring"></i><i class="ag claude ring"></i>votes</span><span><i class="pk"></i>a vote keeps one</span><span><i class="sq"></i>program</span><span><i class="gp"></i>GPU rendering final frames</span><span class="fam">blue Codex, clay Claude</span></p>
+      <p class="key"><span><i class="ag codex"></i><i class="ag claude"></i>makes something</span><span><i class="ag codex half"></i><i class="ag claude half"></i>writes a review</span><span><i class="ag codex ring"></i><i class="ag claude ring"></i>votes</span><span><i class="pk"></i>a vote picks one</span><span><i class="sq"></i>program</span><span><i class="gp"></i>GPU rendering final frames</span><span class="fam">blue Codex, clay Claude</span></p>
     </div>
-    <figcaption><span class="n">Fig. 5</span><p><b>A few sessions make. Most of them look.</b> A 444-word brief went in; 720 frames of 4K came out. Every strand of the river is one worker, averaged over half-minutes; each green strand is a GPU, each bead on it two frames. Every session of the run is also one mark: 67 made something, 42 wrote reviews, 816 voted. Earlier generation.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;5</span><p><b>A few sessions make. Most of them look.</b> Every strand is one worker, averaged over half-minutes; a green strand is a GPU, each bead on it two frames. In the stage totals, circles are sessions and green squares GPUs. Of the sessions, 67 made something, 42 wrote reviews and 816 voted. <span class="gen">Earlier generation of the harness.</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>This run packed 27.4 hours of work, 3.5 of them by programs that call no model, into two and a half. That is overlap, not a measured speed-up. The surprise is who did the work. Of 925 model sessions, 816 never touched the film. Each compared two versions, gave its verdict and ended, in a median of eight seconds.</p>
+      <p><span class="l">This run packed 27.4 hours of work, programs included, into two and a half, and most of its sessions never touched the film.</span> Of 925, 816 were judges. Each compared two versions and ended, in a median of eight seconds. Choosing is cheap in a way that making is not, and that is what makes a second version affordable.</p>
       <h3 class="sub">Choosing without knowing</h3>
-      <p>Those judges are what make width usable. Ten versions of a shot help only if something can pick among them fairly, so the choice is never the author’s. First a program <em>locks</em> each version: it turns the author’s code into the file the farm would render, checks it against the shot’s contract and renders the proof pictures. Then fresh sessions from both model families get the same views of each version and nothing else: no code, and no word about who made which side. Here is one such ballot.</p>
+      <p><span class="l">Several versions are only worth making if the choice between them can be trusted, so it is never the author’s.</span> First a program <em>locks</em> each version of a shot: it turns the author’s code into the file the farm would render, checks it against the shot’s contract and renders the proof pictures. Then fresh sessions look at those pictures, two at a time, and answer in a fixed form. Cast a ballot yourself:</p>
   </div></div>
-  <figure class="fig wrap" id="vote">
+  <figure class="fig wrap" id="fig-6">
     <div class="panel">
-      <div class="p-head"><h3>You are the judge</h3><p class="mono">one ballot · two pictures, one question, three answers</p></div>
-      <div class="jv" id="jv">
-        <div class="jv-pics">
-          <div class="jv-pic l"><img src="assets/pair.jpg" width="760" height="760" alt="Left picture: close view of a pocket-watch movement with a blue balance spring, brass wheels and red jewels" loading="lazy"><span>left</span></div>
-          <div class="jv-pic r"><img src="assets/pair.jpg" width="760" height="760" alt="Right picture: close view of a pocket-watch movement with a blue balance spring, brass wheels and red jewels" loading="lazy"><span>right</span></div>
-          <span class="jv-one" aria-hidden="true">one file, shown twice</span>
+      <div class="p-head"><h3>You are the judge</h3><p class="mono">one ballot</p></div>
+<div class="ballot" id="ballot">
+        <div class="two" role="group" aria-label="Two pictures side by side">
+          <div class="pic lft"><img src="assets/pair.jpg" width="760" height="760" loading="lazy" decoding="async" alt="Left picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels"><span class="tag">left</span></div>
+          <div class="pic rgt"><img src="assets/pair.jpg" width="760" height="760" loading="lazy" decoding="async" alt="Right picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels"><span class="tag">right</span></div>
         </div>
-        <div class="jv-ui">
-          <p class="jv-q">“Which would you take longer to recognise as computer-made?”</p>
-          <div class="jv-btns" role="group" aria-label="Your answer"><button type="button" class="ghost" data-a="left">Left</button><button type="button" class="ghost" data-a="tie">Tie</button><button type="button" class="ghost" data-a="right">Right</button></div>
-          <div class="jv-say" aria-live="polite">
-            <p class="jv-before">This is all a judge is given: pictures, a question and a fixed form for the answer.</p>
-            <div class="jv-after">
-              <p><b class="jv-you"></b> Both sides are the same file. This was a control pair: its answer decides nothing about the film. It measures the judge.</p>
-              <button type="button" class="quiet jv-again">Ask me again</button>
-            </div>
+        <div class="asked">
+          <p class="q">“Which would you take longer to recognise as computer-made?”</p>
+          <div class="ans-b" role="group" aria-label="Your answer"><button type="button" class="ghost" data-a="left">Left</button><button type="button" class="ghost" data-a="tie">Tie</button><button type="button" class="ghost" data-a="right">Right</button></div>
+          <div class="after">
+            <p class="before">Take eight seconds. The median judge in Fig.&nbsp;5 needed no more.</p>
+            <div class="answer" aria-live="polite"><p><b class="said">Both sides are the same file.</b> This tests for false picks. See Fig.&nbsp;7.</p><button type="button" class="quiet again">Ask me again</button></div>
           </div>
         </div>
       </div>
     </div>
-    <figcaption><span class="n">Fig. 6</span><p><b>One ballot, from the judge’s side of the table.</b> Vote before you read on. The question is one the harness asks, word for word; a judge of versions also answers a second one, about finer detail, and gives a sentence of reason. The pictures are a detail of <cite>The Watchmaker</cite>.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;6</span><p><b>One ballot, from the judge’s side of the table.</b> The harness asks this question word for word. A real ballot also asks which side shows finer detail, and for one short reason. The pictures are a detail of <cite>The Watchmaker</cite>.</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>Some ballots test the judge, not the film. The pair above is one picture shown twice. Such control pairs go out among the real ones, to count how often a judge names a difference that is not there. A Claude seat also leaves a receipt: its ballot counts only if the record of what it was sent names exactly the pictures of its question.</p>
-      <p>Now a real vote from the run in Fig. 5: nine fresh sessions decide whether a shot is better after its repair.</p>
+      <p><span class="l">Some ballots test the judge, not the film.</span> The pair above is one picture shown twice, and answers to such controls go into no decision. Real pairs are harder. Here nine judges had to say whether a repair had improved a shot:</p>
   </div></div>
-  <figure class="fig wrap" id="fig-4">
+  <figure class="fig wrap" id="fig-7">
     <div class="panel">
-      <div class="p-head"><h3>Nine ballots: “Which one is the better film frame?”</h3><p class="mono">The Projection Booth · shot 2, repair vote · earlier generation</p></div>
-      <div id="d-vote"></div>
+      <div class="p-head"><h3>“Which one is the better film frame?”</h3><p class="mono">The Projection Booth · shot 2, repair vote</p></div>
+<div id="d-vote"></div>
     </div>
-    <figcaption><span class="n">Fig. 7</span><p><b>Nine strangers, one question.</b> Each card is one session: the picture it had on its left and on its right, the one it picked and the time it took. Unblind them and the count falls out. The reels are drawings, not frames of the film. The dots below count another comparison, the votes between finished films in section 03.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;7</span><p><b>Nine strangers, one question.</b> A vote from the run in Fig.&nbsp;5. Each card is one session: its two pictures, its pick, its time. Unblinded, the repair stays, 7&nbsp;to&nbsp;2, the closest of the run’s six repair votes. The reels are drawings, not frames.</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>Unblinded, the repair stays, 7&nbsp;to&nbsp;2, the closest of the run’s six repair votes. Now put the cards back as the judges saw them: seven of the nine picks were also on the right-hand side. That is why the sides are swapped from seat to seat, and why control pairs travel with the real ones.</p>
+      <p><span class="l">The sides are swapped from one judge to the next, so a liking for one side cannot decide a vote.</span> Nobody has to win an argument; the scheduler counts.</p>
       <h3 class="sub">The machines follow the work</h3>
-      <p>One more program sits outside the loop and keeps the machines in step with the work. The supply reads the queues and each film’s forecast and orders cluster nodes to match. A session needs a GPU only when it looks at a preview, so while a scene is being built, several sessions share one. When frames are due, more GPUs arrive, and any GPU without a session turns into a render worker.</p>
+      <p><span class="l">Lending, the third habit, is the job of the second program in Fig.&nbsp;3, the supply.</span> It reads the queues and the farm’s forecast and orders nodes to match. A session needs a GPU only when it looks at a preview, so several sessions share one. When frames are due, more GPUs arrive, and any GPU without a session turns into a render worker. Fig.&nbsp;8 shows it minute by minute.</p>
   </div></div>
-  <figure class="fig wrap" id="fig-5">
+  <figure class="fig wrap" id="fig-8">
     <div class="panel">
-      <div class="p-head"><h3>56 GPUs, minute by minute</h3><p class="mono" id="gpu-read">session nodes of the run in Fig. 5 · shared by four films</p></div>
-      <div class="draw" id="d-gpus"></div>
-      <p class="key"><span>1 <span class="lvs"><i style="background:#3f4853"></i><i style="background:#5b6673"></i><i style="background:#7b8795"></i><i style="background:#9da8b5"></i><i style="background:#c3cbd5"></i><i style="background:#f2f4f7"></i></span> 6 sessions share the GPU</span><span><i class="gp"></i>it renders final frames</span><span><i class="lv" style="background:#1f252c"></i>it stands empty</span></p>
+      <div class="p-head"><h3>56 GPUs, minute by minute</h3><p class="mono">session nodes of the run in Fig.&nbsp;5 · shared by four films</p></div>
+<div class="draw" id="d-gpus"></div>
+      <div class="scene-control low"><label class="scrub"><input id="gpu-minute" type="range" min="0" max="151" step="1" value="75" aria-label="Inspect session nodes by minute"></label><output for="gpu-minute" id="gpu-read"><b></b><span></span></output></div>
+      <p class="key"><span>1 <span class="lvs"><i style="background:#707c8a"></i><i style="background:#8995a5"></i><i style="background:#a1adbd"></i><i style="background:#bac5d2"></i><i style="background:#d6dee8"></i><i style="background:#f2f4f7"></i></span> 6 sessions share the GPU</span><span><i class="gp"></i>it renders final frames</span><span><i class="lv none"></i>it stands empty</span></p>
     </div>
-    <figcaption><span class="n">Fig. 8</span><p><b>Nodes arrive, sessions share, idle GPUs render.</b> One row is one GPU on the clock of Fig. 5, one step a minute, lighter where more sessions share it. Four films were in work on these nodes at the time, so the bar counts the work of all four. The record says who held a GPU, not whether it was computing at that moment. Earlier generation.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;8</span><p><b>Nodes arrive, sessions share, idle GPUs render.</b> One row is one GPU on the clock of Fig.&nbsp;5, lighter where more sessions share it. Four films were in work on these nodes, so the bar counts all four. The record says who held a GPU, not whether it was computing. <span class="gen">Earlier generation of the harness.</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>In this run hardly anything waited for a machine. From the queue to a session, a task took a median of 1.5 seconds, and the farm did not wait for its GPUs at all. GPUs left idle by sessions did 49 percent of the rendering in the four farms open during these hours. Still, more than a quarter of the time on these nodes is dark. Nobody used it.</p>
+      <p><span class="l">In this run hardly anything waited for a machine.</span> From the queue to a session, a task took a median of 1.5 seconds. GPUs left idle by sessions did 49 percent of the rendering in the four farms open during these hours. Still, the GPUs on these nodes stood empty for more than a quarter of the time.</p>
       <h3 class="sub">A film is the same shape, one level up</h3>
-      <p>For a longer film, a showrunner writes down what must agree between scenes and one text for each of them. The scenes run side by side, each with a scheduler of its own. An editor puts the shots in order. Then judges look at the frames on both sides of every cut and say whether they belong to the same film.</p>
+      <p><span class="l">A longer film puts a showrunner in front of the scenes and an editor behind them.</span> The showrunner writes down what must agree across scenes, and one text for each. The scenes run side by side, each with a scheduler of its own. Then the editor cuts, and judges look at both sides of every cut and say whether they belong to the same film. Fig.&nbsp;9 draws the first master of <cite>Apollo 11</cite> this way; section 03 returns to its hatched parts.</p>
   </div></div>
-  <figure class="fig wrap" id="fig-film">
+  <figure class="fig wrap" id="fig-9">
     <div class="panel">
-      <div class="p-head"><h3>Ten scenes, one film</h3><p class="mono">Apollo 11 · first master, 208.4 s, 4K · earlier install</p></div>
-      <div class="draw" id="d-film2"></div>
+      <div class="p-head"><h3>Ten scenes, one film</h3><p class="mono">Apollo 11 · first master, 208.4 s, 4K</p></div>
+<div class="draw" id="d-film"></div>
       <dl class="stats">
         <div><dt>model sessions</dt><dd>10,006</dd></div>
-        <div><dt>at the same time, at most</dt><dd>144</dd></div>
-        <div><dt>GPUs at once, at most</dt><dd>64</dd></div>
+        <div><dt>sessions at peak</dt><dd>144</dd></div>
+        <div><dt>GPUs at peak</dt><dd>64</dd></div>
         <div><dt>frames in the cut</dt><dd>5,001</dd></div>
-        <div><dt>minutes from start to film, 152.6 of them paused by hand</dt><dd>899.2</dd></div>
+        <div><dt>minutes including the pause</dt><dd>899.2</dd></div>
       </dl>
-      <p class="key"><span><i class="ag any"></i>model session</span><span><i class="ag any ring"></i>judge</span><span><i class="sq"></i>scheduler, one for each scene</span><span><i class="hatch"></i>under a person’s hand</span></p>
     </div>
-    <figcaption><span class="n">Fig. 9</span><p><b>A showrunner in front, an editor behind; the scenes in between do not wait for each other.</b> Above, the structure as a schematic. Below, the clock of the first master of <cite>Apollo 11</cite>, to scale. Hatching marks time under a person’s hand: the operator’s pause, and an edit that blocked twice and was started again by hand. The published 232-second film adds later renders and manual edits.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;9</span><p><b>Scenes side by side, a showrunner in front, an editor behind.</b> Above, the structure: ten scenes in two waves of five. Below, the clock of the run, to scale. Hatched are the operator’s pause and the half hour of a first edit that was blocked twice and then redone by hand. <span class="gen">Earlier install of the harness.</span></p></figcaption>
   </figure>
 </section>
 
 <section class="sec" id="evidence">
   <div class="wrap">
-    <div class="sec-h"><p class="eyebrow"><i></i>03<span>/</span>Evidence</p><p class="mono">Fig. 10–12</p></div>
-    <h2>It holds at scale. Time repeats. Pictures don’t.</h2>
-    <div class="prose">
-      <p>The design makes three promises: that it holds at scale, that width costs little time, and that choosing pays. The records support the first with help from people, the second on the clock but not on the GPUs, and the third only inside a run. None of this comes from the release itself: the films were made with earlier installs, the small runs with development builds, and end-to-end results for v0.1.0 with real sessions are still pending.</p>
-      <h3 class="sub">At scale: ten thousand sessions, and a few hands</h3>
-      <p>Seven films have been published so far. Drawn at one dot per session, they show how far the same design stretches: from 172 sessions for a relay station in a blizzard to 14,271 for a flight to the Moon.</p>
-    </div>
+    <div class="sec-h"><p class="eyebrow"><i></i>03<span>/</span>Evidence</p><p class="mono">Fig.&nbsp;10–12</p></div>
+    <h2>More agents, the same wait. <span>A better picture is harder to prove.</span></h2>
   </div>
-  <figure class="fig wrap" id="fig-7">
+  <div class="wrap"><div class="prose">
+      <p><span class="l">The design makes three promises, and the records support them unequally.</span> It should hold together at scale; it does, with people in the loop. Width should cost little time; in the one stage we could compare, it cost none that we could see, though on small scenes most GPUs stood idle. Choosing should pay; it changes the film, but we cannot yet show that it makes a better one. None of this comes from the v0.1.0 preview itself, whose end-to-end results are still pending: the films predate it, and the small runs used its development builds.</p>
+      <h3 class="sub">At scale, with people in the loop</h3>
+      <p><span class="l">Seven published films show how far the design stretches: the smallest used 172 sessions, the largest 14,271.</span></p>
+  </div></div>
+  <figure class="fig wrap" id="fig-10">
     <div class="panel">
       <div class="p-head"><h3>Seven films, one dot per session</h3><div class="side-r"><p class="mono">production totals from the project README</p><button type="button" class="ghost" id="seven-toggle" aria-pressed="false">Show the frames</button></div></div>
-      <div class="seven" id="d-seven"></div>
+<div class="seven" id="d-seven"></div>
     </div>
-    <figcaption><span class="n">Fig. 10</span><p><b>Every frame is drawn with as many dots as its film used sessions.</b> Point at one to see the picture, or follow it to the film’s page or code. The totals cover whole productions and only sessions with recorded usage. GPU hours are allocated, not rendered. They count differently from the single-run records in the rest of this post, so the two should not be compared.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;10</span><p><b>From 172 sessions to 14,271.</b> Every frame is drawn with as many dots as its film used sessions. Point at one to see the picture, or follow it to the film’s page or code. The totals cover whole productions and count sessions with recorded usage; GPU hours are allocated, not spent rendering. <span class="gen">All made before v0.1.0.</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose">
-      <p>The largest single run on record is the first master of <cite>Apollo 11</cite>: 10,006 model sessions, up to 144 at once, for 5,001 frames of 4K. For that master no setting was edited after the start, no scene was blocked and no gate was overridden. An operator did pause the pool for 152.6 of its 899.2 minutes, and an edit stage was started again by hand.</p>
-      <p>Do these films show that the harness works? They show that it scales. They do not show that it works alone. The set of <cite>Rally in the Rain</cite> was corrected by hand twice. The published <cite>Apollo 11</cite> includes a shot its judges had rejected, rendered by hand, and a cut joined outside the harness.</p>
-      <p>Nor is “film-grade” reached yet. Of 126 frames from six earlier films, reviewers took none for a photograph at first sight. The harness aims at footage that looks filmed. It does not reach it reliably.</p>
-      <p>The same records put numbers on the rest of the policy. Of the 372.1 GPU hours allocated to that first master, 58.5 were spent rendering. And spending freely has a price: by the project’s count the model cost of a film ran from $358 for <cite>The Watchmaker</cite> to $14,660 for <cite>Apollo 11</cite>, GPUs not included.</p>
-      <h3 class="sub">Seventeen small runs</h3>
-      <p>To see what the harness does by itself, we ran it 17 times on small scenes: one shot, ten seconds, 960&nbsp;×&nbsp;540, with sound, from four briefs (a pocket watch, a robot arm, a forklift operator, a steam locomotive). Fifteen runs went from brief to film with nobody touching them. One failed and one needed an operator once. The runs that finished took between 96 and 171 minutes. Then fresh judges compared the films of each brief, every film against every other, in 5,640 ballots, controls included.</p>
+      <p><span class="l">These films show that it scales; they do not show that it works alone.</span> The first master of <cite>Apollo 11</cite> came from one run of 10,006 model sessions, with the second clause of the policy set aside: no production deadline, and clocks doubled. No setting was edited after the start and no gate was overridden. But an operator paused the pool for 152.6 of its 899.2 minutes, and the edit stage, which blocked twice, was redone by hand. The 232-second film you <a href="https://nanolize.github.io/nano-apollo-11/">can watch</a> adds later renders, among them a shot its judges had rejected. The set of <cite>Rally in the Rain</cite> was corrected by hand twice. Both films also needed assets that are not in the public repository.</p>
+      <p><span class="l">Scale also puts a price on the policy.</span> Model cost per film ran from $358 for <cite>The Watchmaker</cite> to $14,660 for <cite>Apollo 11</cite>, at historical rates and without GPUs. And busy GPUs are easier to order than to keep: of the 372.1 GPU hours allocated to that first master, 58.5 went into rendering final frames, and on the scheduler’s own cut of <cite>Rally</cite> it was 91.3 of about 360. (Previews and locks are not in the smaller numbers; Fig.&nbsp;10 counts whole productions.)</p>
+      <h3 class="sub">More agents, the same wait</h3>
+      <p><span class="l">To see what the harness does by itself, we ran it 17 times on small scenes.</span> Each run was one ten-second shot with sound, at 960&nbsp;×&nbsp;540 and with one author, from one of four briefs: a pocket watch, a robot arm, a forklift operator, a steam locomotive. Fifteen went from brief to film with nobody touching them, one failed, and one needed an operator. The finished runs took 96 to 171 minutes, the longest with the operator’s help.</p>
+      <p><span class="l">Three versions of a hard part, made side by side, cost no stage time that we could see.</span> Two of the 17 runs tried it, with an option that is off by default. The stage that makes the versions took 26.4 minutes for the watch, against 27.4 in its control, and 32.4 against 35.0 for the robot arm. The comparison is not clean: both runs also spread their proof renders over idle GPUs, which shortens that stage. Overall they took 12 and 43 minutes longer than their controls, mostly for other options they were trying.</p>
+      <p><span class="l">The clock repeats, and it is not waiting for machines.</span> Two runs of one configuration finish within eight minutes of each other, no task waited more than seconds for a node, and most GPUs stood idle most of the time.</p>
+      <h3 class="sub">Where the minutes go</h3>
+      <p><span class="l">What is left to shorten is a staircase of single steps, each waiting for the one before.</span></p>
   </div></div>
-  <figure class="fig wrap" id="fig-8">
+  <figure class="fig wrap" id="fig-11">
     <div class="panel">
-      <div class="p-head"><h3>The same configuration, run twice</h3><p class="mono">10 of the 17 measured runs · development builds</p></div>
-      <div class="draw" id="d-runs"></div>
-      <p class="key"><span><i class="rg full"></i>first run</span><span><i class="rg"></i>second run</span><span class="fam">every row: a byte-identical configuration</span></p>
-    </div>
-    <figcaption><span class="n">Fig. 11</span><p><b>The clock hardly moves. The picture swings.</b> Each row is one configuration and its two runs. Left, the minutes from start to film. Right, the direct contest between the two films: each one’s share of 40 blind ballots on whole-frame stills, a tie counting half for each. Both axes start at zero; if the two films were equally good, both dots would sit at 50.</p></figcaption>
-  </figure>
-  <div class="wrap"><div class="prose">
-      <p>This finding changed how we read everything else. Two runs of one configuration finish within eight minutes of each other, yet one film can beat the other 95&nbsp;to&nbsp;5. A set of six options looked worse than its control the first time, 8&nbsp;to&nbsp;92, and better the second, 100&nbsp;to&nbsp;0. So a single on/off comparison proves nothing about the picture, and we claim no gain for any option on it.</p>
-      <p>The judges are not the noise. Shown the same picture on both sides, Claude seats named a side on 0 of 288 ballots and Codex seats on 28 of 432.</p>
-      <p>The difference starts upstream. Two control runs of the robot arm split the work into the same packages, but their leads had planned different films: the cameras stood 26 centimetres apart, and one plan had 11 events where the other had 19. The builders inherited different workshops, and every later stage amplified the gap. More ballots tell us which workshop the judges prefer. To learn whether a change helps, we have to build more workshops.</p>
-      <h3 class="sub">Inside a run, choosing changes the film</h3>
-      <p>What does repeat is choice inside a run, where all versions share the same plan. In two of the runs an option that is off by default had six hard parts built in three versions each (normally only the main subject gets a second version), and judges picked blind. <span class="tally" role="img" aria-label="Four of six"><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i></i><i></i></span> Four of the six winners were not the version the harness would have used by default, and the identical pairs hidden among those votes all came back as ties. It cost 10&nbsp;to&nbsp;20 percent more Codex input tokens.</p>
-      <p>On the clock the versions cost nothing we could measure. In the watch scene the stage that makes them took 26.4 minutes against 27.4 in the control run, but that run also shared its proof renders with idle GPUs, which shortens the same stage. As a whole it took longer, 108.0 minutes against 95.8, because it also tried a 15.9-minute round of repairs that was discarded. And a vote says which version was preferred, not how much the film gained.</p>
-      <h3 class="sub">Where the time goes: steps in single file</h3>
-      <p>More machines would not have made these runs much faster. No task waited more than seconds for a node, and most GPUs stood idle most of the time: on small scenes too, the third line of the policy is not met. The minutes go to a staircase of single steps, each waiting for the one before.</p>
-  </div></div>
-  <figure class="fig wrap" id="fig-9">
-    <div class="panel">
-      <div class="p-head"><h3>What a run waits for</h3><p class="mono">robot arm, control run · 113.8 min · development build</p></div>
-      <div class="draw" id="d-path"></div>
+      <div class="p-head"><h3>What a run waits for</h3><p class="mono">robot arm, control run · 113.8 min</p></div>
+<div class="draw" id="d-path"></div>
       <p class="key"><span><i class="ag any"></i>model session</span><span><i class="sq"></i>program</span><span><i class="gp"></i>GPU farm</span><span class="fam">numbers in minutes</span></p>
     </div>
-    <figcaption><span class="n">Fig. 12</span><p><b>Parallel inside a step, serial between steps.</b> The critical path of one measured run, inside its stages. Sessions that work one after another set its length, together with two locks that each render on a single GPU. The sliver before the shots is the look stage, where a vote picks the light. The last band holds the farm (2.8), a check of the frames (0.9) and the stage that joins the sound and encodes the film (10.8). Steps are drawn from the start of their stage; the record does not itemise the gaps.</p></figcaption>
+    <figcaption><span class="n">Fig.&nbsp;11</span><p><b>Parallel inside a step, serial between steps.</b> The bars show measured durations, drawn from the start of each stage. The narrow stripe marks the lighting vote. Gaps are time the record does not itemise. Sound starts with the farm and outlasts it. <span class="gen">Development builds of v0.1.0.</span></p></figcaption>
   </figure>
+  <div class="wrap"><div class="prose">
+      <h3 class="sub">Inside a run, choosing changes the film</h3>
+      <p><span class="l">When three versions compete, blind votes change what goes into the film.</span> The two runs above made three hard parts each, in three versions that shared everything before them. In four of the six, fresh judges did not pick the version the run would have used by default. <span class="tally" role="img" aria-label="Four of six"><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i></i><i></i></span> The identical pairs hidden among these votes all came back as ties. The price was 10&nbsp;to&nbsp;20 percent more Codex input.</p>
+      <h3 class="sub">Time repeats. Pictures don’t.</h3>
+      <p><span class="l">Whether choosing makes the finished film better is still open, and film-grade remains the aim, not a description.</span> Of 126 frames from six earlier films, reviewers took none for a photograph at first sight. To compare the small runs, fresh judges saw every film of a brief against every other, in 5,640 ballots, control pairs included. Fig.&nbsp;12 shows the configurations that ran twice.</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-12">
+    <div class="panel">
+      <div class="p-head"><h3>The same configuration, run twice</h3><p class="mono">10 of the 17 measured runs</p></div>
+<div class="draw" id="d-runs"></div>
+      <p class="key"><span><i class="rg full"></i>first run</span><span><i class="rg"></i>second run</span><span class="fam">ties split the point</span></p>
+    </div>
+    <figcaption><span class="n">Fig.&nbsp;12</span><p><b>The clock hardly moves. The picture swings.</b> Each row is one configuration and its two runs. Left, the minutes from start to film. Right, each film’s share of the points for “more like real camera footage” against all other films of its brief; the robot arm’s include one reference film from an older install. Both axes start at zero. <span class="gen">Development builds of v0.1.0.</span></p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose">
+      <p><span class="l">Two runs with the same settings can land far apart with the judges.</span> In Fig.&nbsp;12 the same six options take 27 percent of the points in one run and 78 in the next. Set directly against each other on whole frames, in 40 ballots a pair with ties split, robot-arm runs with identical settings scored 85&nbsp;to&nbsp;15, 5&nbsp;to&nbsp;95 and 78&nbsp;to&nbsp;22. The six options lost to their control 8&nbsp;to&nbsp;92 the first time and won 100&nbsp;to&nbsp;0 the second. So a single on/off comparison proves nothing about the picture, and we claim no gain for any option.</p>
+      <p><span class="l">The judges are not the noise.</span> Shown the same picture twice in these votes, Claude judges never named a side, and Codex judges did so in 28 of 432 ballots.</p>
+      <p><span class="l">The difference starts upstream, with the plan.</span> Two control runs of the robot arm split the work into the same packages, but their leads had planned two different workshops: the cameras stood 26&nbsp;cm apart, and one plan had 11 events, the other 19. Every later stage amplified the gap. More ballots tell us which workshop the judges prefer. To learn whether a change helps, we have to build more workshops; to get a better film, we should choose between the plans.</p>
+  </div></div>
 </section>
 
 <section class="sec" id="next">
   <div class="wrap">
-    <div class="sec-h"><p class="eyebrow"><i></i>04<span>/</span>Next</p><p class="mono">In green: not the default today</p></div>
-    <h2>Where the harness still breaks its own rule</h2>
-    <div class="prose">
-      <p>The limits point the way. Where a decision is made once, make it several times. Where steps wait in line, overlap them. Where a finding has no way back, build one.</p>
-    </div>
+    <div class="sec-h"><p class="eyebrow"><i></i>04<span>/</span>Next</p><p class="mono">Proposals in green · schematic</p></div>
+    <h2>Where the harness still breaks its own rules</h2>
+  </div>
+  <div class="wrap"><div class="prose">
+      <p><span class="l">The limits point the way, starting with the step that decides the most.</span></p>
+  </div></div>
+  <div class="wrap">
     <div class="road" id="road">
       <article>
         <div class="gly" data-g="leads"></div>
-        <p><b>Choose between leads.</b> One session of about eight minutes, some 2 percent of a run’s tokens, fixes the camera, the subject and the layout for everything that follows. It is the most consequential step of a run, and its author is the only one never chosen between. Judges compare pictures, and a plan is not yet a picture. So we want to try several leads, each handing in a rough blockout, and a blind vote on those.</p>
+        <p><b>Choose between leads.</b> The most consequential step of a run is made once, with nothing to choose from. In the measured runs, one session of about eight minutes, some 2&nbsp;percent of the tokens, fixes camera, subject and layout for everything after it. Where a lead’s choice did face rivals, it lost: in <cite>The Projection Booth</cite>, where other sessions proposed cameras too (an option that is off by default today), blind votes replaced the lead’s cameras in all six shots. Several leads could plan the same scene side by side. Every lead already hands in a rough blockout with its cameras: render those, and let a blind vote pick the plan.</p>
       </article>
       <article>
         <div class="gly" data-g="stairs"></div>
-        <p><b>Flatten the staircase.</b> Five sessions in a row take most of a one-shot scene: 75&nbsp;to&nbsp;80 minutes by the harness’s own account, 73.8 of the 113.8 in Fig. 12. One option already shortens two waits. Spread over idle GPUs, a lock’s proof pictures took about 5 minutes instead of 8&nbsp;to&nbsp;11 in the arm scene, and the final frames rendered during the repair. End to end that saved little, because the film then waited for its sound, which starts only when the farm opens. That wait is the one we want to remove next, and the option is still untested on a heavy scene.</p>
+        <p><b>Flatten the staircase.</b> Five sessions, one after another, took 74 minutes of the run in Fig.&nbsp;11 and 77 of a forklift run. With proof pictures spread over idle GPUs, an option that is off by default, a lock in the arm scene took about 5 minutes instead of 8&nbsp;to&nbsp;11. But the film then waited for its sound, which starts only when the farm opens. So we want to start the sound earlier, and to measure the option on a heavy scene.</p>
       </article>
       <article>
         <div class="gly" data-g="back"></div>
-        <p><b>Give every finding a way back.</b> Reviewers first see motion in the fourth stage, but motion computed from data is fixed after the second. In the arm and steam scenes, every finding about motion was still open at delivery. Motion has to be looked at while it can still change, and what is found needs a route to the author who can fix it.</p>
+        <p><b>Give every finding a way back.</b> Reviewers first see motion at the shots step, but motion computed from data is fixed two steps earlier, when the build ends. In the arm and steam scenes, every finding about motion was still open at delivery. A round that returns findings to a package’s author exists; both times it ran for real, it was discarded whole. Next, repairs should be accepted one by one, and motion looked at while it can still change.</p>
       </article>
       <article>
         <div class="gly" data-g="judges"></div>
-        <p><b>Calibrate the judges.</b> Asked to check one detail up close in the four forklift runs, Codex seats answered “fail” in 6 of 138 looks, Claude seats in 60 of 138. Nobody knows which family is right, and it matters: one close look can throw out a repair that won its vote 12&nbsp;to&nbsp;0. The next step is a set of pictures with known faults, so that a judge can be measured before it is believed.</p>
+        <p><b>Calibrate the judges.</b> Everything here rests on the judges. They rarely invent a difference where there is none, but in a close look, a yes or no about one named detail, the two families do not see alike: over four runs of the forklift scene, Codex judges answered “fail” in 6 of 138 looks, Claude judges in 60 of 138. One close look threw out a repair that had won its vote 12&nbsp;to&nbsp;0. The next step is a set of pictures with known faults, so that a judge can be measured before it is believed.</p>
       </article>
       <article>
         <div class="gly" data-g="repeat"></div>
-        <p><b>Repeat before believing.</b> When equal runs differ more than configurations do, evidence needs many runs per side, or a choice inside one run. That takes a budget, and the harness has none in tokens or dollars yet: it limits how much works at once, not what it spends. With repeats and a budget we could check the first line of the policy, which tokens bought picture quality and which just ran.</p>
+        <p><b>Repeat before believing.</b> When equal runs differ more than configurations do, evidence needs several runs on each side, or a choice inside one run. That takes tokens, and the harness has no budget for them: it limits how much works at once, not what it spends. We want to give it one, and then repeat the experiment of section 01: one brief, filmed by one session, by ten and by a hundred, several times each, and judged blind.</p>
       </article>
       <article>
         <div class="gly" data-g="else"></div>
-        <p><b>Run it somewhere else.</b> Every real run so far was made on one Slurm cluster with H100 GPUs, one version of Blender and two commercial model CLIs. No open-weight model has been tried. It asks for little: a shared folder, a way to start jobs, sealed sessions that hand in files. A second cluster and another model family would show how much of it is design and how much is local habit.</p>
+        <p><b>Run it somewhere else.</b> Every real run so far was made on one Slurm cluster with H100 GPUs, one version of Blender and two commercial model CLIs. No open-weight model has been tried. A second cluster and an open model would show how much of the harness is design and how much is local habit.</p>
       </article>
     </div>
     <div class="prose end">
-      <p>The bet is simple. The next agent belongs beside the others. The choice between them belongs to someone who saw only the pictures. Everything else belongs to a program. Where the harness follows that rule, the work has grown wider without growing longer. Where it does not, we now know where to look.</p>
-      <p>The harness is public as a research preview, version 0.1.0, with its failures written down next to its results.</p>
-      <p class="cta"><a class="btn" href="https://github.com/NVlabs/nanolize/tree/main/nano-code2video/harness">Get the code</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/ARCHITECTURE.md">Architecture</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/RESULTS.md">Results</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/LIMITATIONS.md">Limitations</a></p>
+      <p><span class="l">The bet is simple.</span> The next agent belongs beside the others. The choice between them belongs to someone who saw only the pictures. Everything else belongs to a program. Where the harness follows that rule, a step has grown wider without growing measurably longer. Where it does not, the minutes pile up, and that is where we will look next.</p>
+      <p class="cta"><a class="btn" href="https://github.com/NVlabs/nanolize/tree/main/nano-code2video/harness">Get the harness</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/ARCHITECTURE.md">Architecture</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/RESULTS.md">All results</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/LIMITATIONS.md">Known limits</a><a class="ghost" href="https://github.com/NVlabs/nanolize#nano-code2video">The films</a><a class="ghost" href="https://nvlabs.github.io/nanolize/">Project page</a></p>
     </div>
   </div>
 </section>
@@ -354,13 +342,12 @@
 
 <footer class="wrap foot">
   <div><strong>nanolize</strong><span>nano code2video harness · v0.1.0 research preview · Apache-2.0</span></div>
-  <div class="links"><a href="https://nanolize.github.io/nano-apollo-11/">Apollo 11</a><a href="https://nanolize.github.io/nano-interstellar/">Nano Interstellar</a><a href="https://nvlabs.github.io/nanolize/">Project page</a><a href="https://nvlabs.github.io/nanolize/doc">Docs</a><a href="https://arxiv.org/abs/2612.10354">Paper</a><a href="#top">Back to top</a></div>
+  <div class="links"><a href="https://nvlabs.github.io/nanolize/">Project page</a><a href="https://nvlabs.github.io/nanolize/doc">Docs</a><a href="https://arxiv.org/pdf/2612.10354">Paper</a><a href="https://nanolize.github.io/nano-apollo-11/">Apollo 11</a><a href="https://nanolize.github.io/nano-interstellar/">Nano Interstellar</a><a href="#top">Back to top</a></div>
 </footer>
 
 <script src="assets/runs.js"></script>
 <script src="assets/dots.js"></script>
 <script src="assets/figures.js"></script>
-<script src="assets/merge.js"></script>
 <script src="assets/main.js"></script>
 </body>
 </html>

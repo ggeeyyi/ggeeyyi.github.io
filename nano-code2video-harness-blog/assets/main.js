@@ -1,4 +1,4 @@
-/* Page behaviour: the opening picture, figure intros, the harness you can break (Fig. 2). */
+/* Page behaviour: the opening picture, figure intros, the harness you can break (Fig. 3), the ballot (Fig. 6). */
 (() => {
 'use strict';
 const {calm, $, $$} = window.figs;
@@ -24,7 +24,8 @@ document.documentElement.classList.add('js');
     d[i] = .14 + Math.hypot(bx - .5, (by - .5) * .6) * .62 + rnd() * .22;
   }
   const END = 1.65;
-  let t = 0, W = 0, H = 0, cap = 2.5, draw;
+  let t = 0, W = 0, H = 0, cap = 2.5, raf = 0, draw;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = !calm && cv.getContext('webgl', {alpha: true, antialias: false, premultipliedAlpha: false});
   /* the picture at rest, and wherever WebGL is missing or taken away */
   const flat = () => {
@@ -45,40 +46,57 @@ document.documentElement.classList.add('js');
     draw = () => { gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(ut, t); gl.uniform1f(us, W / cols); gl.drawArrays(gl.POINTS, 0, N); };
     cv.addEventListener('webglcontextlost', e => { if (cv === e.target) settle(); });
   } else flat();
-  const settle = soft => {
-    const old = cv;
-    cv = old.cloneNode(); old.after(cv); W = H = 0;
-    flat(); size();
-    if (soft && cv.animate) cv.animate([{opacity: 0}, {opacity: 1}], 260).onfinish = () => old.remove(); else old.remove();
-    /* then a window onto the film's own frame comes in and stays */
-    setTimeout(() => stage.classList.add('set'), soft ? 420 : 0);
-  };
+  /* the last frame of the flight stays; then a window onto the film's own frame comes in */
+  const finish = () => { cancelAnimationFrame(raf); t = END; draw(); stage.classList.add('set'); }, skip = () => { if (t < END) finish(); };
+  /* only when the browser takes the drawing context away */
+  const settle = () => { cancelAnimationFrame(raf); const old = cv; cv = old.cloneNode(); old.after(cv); W = H = 0; flat(); size(); old.remove(); stage.classList.add('set'); };
   const size = () => { const z = Math.min(cap, Math.max(2, window.devicePixelRatio || 1)), r = stage.getBoundingClientRect(), w = Math.round(r.width * z), h = Math.round(r.height * z); if (w === W && h === H) return; cv.width = W = w; cv.height = H = h; draw(); };
   new ResizeObserver(size).observe(stage);
   size();
   /* real time, so a slow machine drops frames and not seconds */
   let t0 = 0;
-  const tick = now => { if (t > END) return; t0 = t0 || now; t = (now - t0) / 1000; draw(); if (t < END) requestAnimationFrame(tick); else settle(true); };
-  if (t < END) requestAnimationFrame(tick); else stage.classList.add('set');
+  const tick = now => { t0 = t0 || now; t = (now - t0) / 1000; if (t >= END) return finish(); draw(); raf = requestAnimationFrame(tick); };
+  if (t < END) {
+    raf = requestAnimationFrame(tick);
+    motion.addEventListener('change', e => { if (e.matches) skip(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting) skip(); }).observe(stage);
+  } else stage.classList.add('set');
   /* the pointer moves the window */
-  const move = e => { const r = stage.getBoundingClientRect(); stage.classList.add('set', 'look'); stage.style.setProperty('--p', Math.max(0, Math.min(150, ((e.clientX - r.left) / r.width - .2) * 250)).toFixed(1)); };
+  const move = e => { if (t < END || stage.classList.contains('photo') || (e.type === 'pointermove' && (e.pointerType !== 'mouse' || motion.matches))) return; const r = stage.getBoundingClientRect(); stage.classList.add('set', 'look'); stage.style.setProperty('--p', Math.max(0, Math.min(150, ((e.clientX - r.left) / r.width - .2) * 250)).toFixed(1)); };
   ['pointermove', 'pointerdown'].forEach(n => stage.addEventListener(n, move));
-  btn.onclick = () => { const on = stage.classList.toggle('photo'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Show the sessions' : 'Show the frame'; };
+  btn.onclick = () => { skip(); const on = stage.classList.toggle('photo'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Show the sessions' : 'Show the frame'; };
 })();
 
-/* ---------- figures play once as they enter; at rest they are complete ---------- */
+/* ---------- two figures and the roadmap brighten step by step as they enter; nothing is ever missing ---------- */
 if (!calm && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    e.target.classList.add('play');
-    e.target.dispatchEvent(new Event('figplay'));
-    setTimeout(() => e.target.classList.remove('play'), 5200);
-  }), {rootMargin: '0px 0px -96px 0px'});
-  $$('.fig, .road article').forEach(f => io.observe(f));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.add('play'); } }), {rootMargin: '0px 0px -96px 0px'});
+  $$('#fig-1, #fig-4, .road article').forEach(f => { if (f.getBoundingClientRect().top > innerHeight) { f.classList.add('arm'); io.observe(f); } });
 }
 
-/* ---------- Fig. 7: all seven frames at once, for hands without a pointer ---------- */
+/* ---------- Fig. 6: a vote between a picture and itself ---------- */
+(() => {
+  const box = $('#ballot');
+  if (!box) return;
+  const btns = $$('.ans-b button', box), said = $('.said', box);
+  const LINE = {left: 'You named the left side. Both are the same file.', right: 'You named the right side. Both are the same file.', tie: 'A tie, and rightly so. Both are the same file.'};
+  /* an invisible copy with the longest line keeps the room, so that nothing moves when an answer comes */
+  const room = $('.answer', box).cloneNode(true);
+  room.classList.add('room'); room.removeAttribute('aria-live'); room.setAttribute('aria-hidden', 'true');
+  $('.said', room).textContent = LINE.right; $('.after', box).append(room);
+  let mine = btns[0];
+  btns.forEach(b => {
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      if (box.classList.contains('told')) return;
+      mine = b;
+      btns.forEach(o => { o.setAttribute('aria-pressed', String(o === b)); o.setAttribute('aria-disabled', 'true'); });
+      said.textContent = LINE[b.dataset.a]; box.classList.add('told');
+    };
+  });
+  $('.again', box).onclick = () => { box.classList.remove('told'); btns.forEach(o => { o.setAttribute('aria-pressed', 'false'); o.removeAttribute('aria-disabled'); }); mine.focus({preventScroll: true}); };
+})();
+
+/* ---------- Fig. 10: all seven frames at once, for hands without a pointer ---------- */
 (() => {
   const btn = $('#seven-toggle'), all = $('#d-seven');
   if (btn) btn.onclick = () => { const on = all.classList.toggle('open'); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Show the sessions' : 'Show the frames'; };
@@ -87,10 +105,10 @@ if (!calm && 'IntersectionObserver' in window) {
 /* ---------- where am I ---------- */
 if ('IntersectionObserver' in window) {
   const links = $$('nav a'), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id)); }), {rootMargin: '-30% 0px -65% 0px'});
-  $$('.sec').forEach(s => io.observe(s));
+  $$('.hero,.sec').forEach(s => io.observe(s));
 }
 
-/* ---------- Fig. 2: the harness, running ---------- */
+/* ---------- Fig. 3: the harness, running ---------- */
 (() => {
   const P = $('#hz');
   if (!P) return;
@@ -166,8 +184,19 @@ if ('IntersectionObserver' in window) {
     }
     if (up) LINES.forEach(L => L.wait && L.got.length >= L.wait && collect(L));
   };
-  const frame = now => { if (!on || paused) { last = 0; return; } if (last) { T += Math.min(60, now - last); step(); } last = now; requestAnimationFrame(frame); };
-  const wake = () => { last = 0; requestAnimationFrame(frame); };
+  /* one switch for time, files and progress bars: they run together or stand together */
+  let raf = 0, running = false, saved = [];
+  const frame = now => { if (!running) return; if (last) { T += Math.min(60, now - last); step(); } last = now; raf = requestAnimationFrame(frame); };
+  const hush = () => { saved = P.getAnimations({subtree: true}).filter(a => a.playState === 'running'); saved.forEach(a => a.pause()); };
+  const sync = () => {
+    const active = on && !paused && !document.hidden;
+    btnNode.disabled = paused || nodes.some(n => !n.up);
+    btnSched.disabled = paused || !up;
+    if (active === running) return;
+    running = active; last = 0;
+    if (!active) { cancelAnimationFrame(raf); hush(); } else { saved.forEach(a => { if (a.playState === 'paused') a.play(); }); saved = []; raf = requestAnimationFrame(frame); }
+  };
+  document.addEventListener('visibilitychange', sync);
   /* a new width moves the slots: put every token where it now belongs */
   new ResizeObserver(() => { box = new Map(); if (!started) return; Object.values(slots).flat().forEach(k => { if (k) { [k.x, k.y] = spot(k.p); k.e.style.transform = css(k); } }); }).observe(P);
 
@@ -188,28 +217,30 @@ if ('IntersectionObserver' in window) {
     loud();
     up = false; btnSched.disabled = true; sched.classList.remove('hit'); sched.classList.add('down');
     tell('The scheduler is gone. Sessions keep working and results pile up in the folder.', 4200);
-    after(4200, () => { up = true; nTerm++; term.textContent = 'term ' + nTerm; sched.classList.remove('down'); btnSched.disabled = false; tell('Another node starts it again. It reads the folder and goes on. No task is handed out twice.', 3600); });
+    after(4200, () => { up = true; nTerm++; term.textContent = '#' + nTerm; term.title = 'Scheduler term ' + nTerm; sched.classList.remove('down'); btnSched.disabled = false; tell('Another node starts it again. It reads the folder and goes on. No task is handed out twice.', 3600); });
   };
   const btnPause = $('[data-do=pause]', P);
-  btnPause.onclick = () => { paused = !paused; btnPause.textContent = paused ? 'resume' : 'pause'; nodes.forEach(n => n.boxes.forEach(b => b.job && b.job.clock && b.job.clock[paused ? 'pause' : 'play']())); if (!paused) wake(); };
+  btnPause.onclick = () => { paused = !paused; btnPause.textContent = paused ? 'resume' : 'pause'; sync(); };
   $('.ps', P).hidden = false;
+  /* a reader who asks for calm while it runs gets it */
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches && !paused) btnPause.click(); });
 
-  new IntersectionObserver(es => {
-    on = es[0].isIntersecting;
-    if (!on) return;
-    if (!started) {
-      started = true;
-      P.classList.add('live');
-      nodes.forEach(n => { n.boxes.forEach(b => { b.el.className = 'box'; }); n.gpus.forEach(g => g.el.classList.remove('on')); });
-      /* the reader arrives while the work is under way */
-      fast = true;
-      next(LINES[1]); after(3600, () => next(LINES[0])); after(7200, () => next(LINES[2]));
-      const seats = () => nodes.reduce((n, q) => n + q.boxes.filter(b => b.job && b.job.ms && b.el.classList.contains('on')).length, 0);
-      while (T < 14000 || (seats() < 7 && T < 30000)) { T += 50; step(); }
-      fast = false;
-      nodes.forEach(n => n.boxes.forEach(b => b.job && b.job.ms && b.el.classList.contains('on') && clock(b, b.job.ms, T - b.job.from)));
-    }
-    wake();
-  }, {threshold: .2}).observe(P);
+  /* the reader arrives while the work is under way: it is wound forward before the panel comes into view, and waits there */
+  const start = () => {
+    if (started) return;
+    started = true;
+    P.classList.add('live');
+    nodes.forEach(n => { n.boxes.forEach(b => { b.el.className = 'box'; }); n.gpus.forEach(g => g.el.classList.remove('on')); });
+    fast = true;
+    next(LINES[1]); after(3600, () => next(LINES[0])); after(7200, () => next(LINES[2]));
+    const seats = () => nodes.reduce((n, q) => n + q.boxes.filter(b => b.job && b.job.ms && b.el.classList.contains('on')).length, 0);
+    while (T < 14000 || (seats() < 7 && T < 30000)) { T += 50; step(); }
+    fast = false;
+    nodes.forEach(n => n.boxes.forEach(b => b.job && b.job.ms && b.el.classList.contains('on') && clock(b, b.job.ms, T - b.job.from)));
+    hush();
+  };
+  const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); start(); } }, {rootMargin: '500px 0px'});
+  near.observe(P);
+  new IntersectionObserver(es => { on = es[es.length - 1].isIntersecting; if (on) start(); sync(); }, {threshold: .2}).observe(P);
 })();
 })();
