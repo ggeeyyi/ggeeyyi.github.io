@@ -44,7 +44,7 @@
  images.poster=poster;
  const shots=[2,6,5,5,4], featured=[2,3,4,3,4];
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
- const all=['hero61',...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'hero31','s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
+ const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'hero31','s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
   ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
   'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:6},(_,i)=>'assembly'+i)];
  for(const key of new Set(all))awaited.push(still(key));
@@ -130,10 +130,11 @@
  }
  const range=(a,b)=>ease(t,a,b);
  function brief(){
-  const intro=range(1.25,1.87),exit=range(3.66,4.58);
-  pass('wire',1+.027*intro,true);
+  const intro=cu(2.55,4.10),exit=range(3.66,4.58);
+  // Carry the last clean frame into the brief, including after replay.
+  volumePass(0,1+.027*intro);
   overlay(intro,()=>{
-   fill(0,0,W,H,'rgba(3,9,15,.57)');
+   fill(0,0,W,H,'rgba(3,9,15,.68)');
    const center=H*.49-exit*32;
    label(lang('APOLLO 11   /   LAUNCH BRIEF','阿波罗 11 号   /   发射简报'),W/2,center-101,sm?21:18,lime,'center','mono',520);
    label(lang('“the slow first seconds of the rise,','“升空最初的几秒，'),W/2,center-11,zh()?50:sm?49:59,ink,'center','serif',445,W*.94);
@@ -501,7 +502,7 @@
  function volumePass(which,mag=1){
   if(steam.readyState<2||!steam.videoWidth){
    if(which===0||which===1)fit('s41',full,mag);
-   else pass('wire',mag,true);
+   else fit('assembly5',full,mag);
    return
   }
   const iw=steam.videoWidth*.5,ih=steam.videoHeight*.5;
@@ -752,7 +753,7 @@
  function clipInfo(v){
   if(lab)return null;
   if(v===steam){
-   if(clock<4.25)return [11,Math.min(60/24,clock),clock<60/24];
+   if(clock<9.35)return [11,Math.min(60/24,clock),clock<60/24];
    if(clock>=43.5&&clock<49.26)return [12,Math.min(60/24,Math.max(0,clock-45.94)),clock>=45.94&&clock<48.44];
    return null
   }
@@ -1009,7 +1010,7 @@
   if(fade<1)brief();
   overlay(fade,()=>{
    fill(...full,bg);
-   overlay((.39-.275*rise)*(1-out),()=>pass('wire',1.027+.04*rise,true));
+   overlay((.24-.18*rise)*(1-out),()=>volumePass(0,1.027+.04*rise));
    const wash=c.createLinearGradient(0,0,0,H);
    wash.addColorStop(0,'#04102132');wash.addColorStop(.53,'#010a110c');wash.addColorStop(1,'#05080de3');
    fill(...full,wash);
@@ -1287,7 +1288,7 @@
    const f=sm?24:27;
    label('0'+(ix+1),21,39,sm?23:21,lime,'left','mono');
    label(lang(reelNames[ix],reelZh[ix]),sm?65:70,38,sm?30:32,ink,'left','sans',550,W*.41);
-   const mode=age<.43?lang('PREVIS','预演'):age<1.65?lang('TEAM PREVIEW','协作预览'):lang('FILM','成片');
+   const mode=age<.43?lang('PREVIS','预演'):age<1.65?lang('TEAM PREVIEW','协作预览'):lang('SHOT PREVIEW','镜头预览');
    const left=sm?65:70; font(sm?30:32,'sans',550);
    const pos=left+c.measureText(lang(reelNames[ix],reelZh[ix])).width+21;
    const room=W*.535-pos;
@@ -1536,18 +1537,17 @@
  // Sample each full gate before clipping so the divider can never move the camera.
  const split=$('.lift-split'),switcher=$('.lift-lab'),pair=$('.lift-pair'),counter=$('.lift-count');
  const length=166/24,axis=.496,frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
- let lab=false,clock=0,movie=0,manual=null,releasePos=0,releaseAt=-50,returnPlaying=false,
-     drag=null,hover=false,press=0,position=axis,curtain=false,lastGate=0;
- function pass(view,mag=1,still=false){
+ let lab=false,clock=0,movie=0,returnPlaying=false,
+     drag=null,hover=false,press=0,position=axis,lastGate=0;
+ function pass(view){
   const finished=view==='film';
-  if(!lab&&clock<4.25&&!still&&steam.readyState>=2){volumePass(finished?0:2,mag);return}
   let image=film,band=finished?2:0,rows=3;
-  if(still||film.readyState<2||!film.videoWidth){
-   if(finished||!images.hero31.naturalWidth){fit(!lab&&elapsed>=END?'s52':'s41',full,mag);return}
-   image=!lab&&clock<9.35&&images.hero61.naturalWidth?images.hero61:images.hero31;rows=2;
+  if(film.readyState<2||!film.videoWidth){
+   if(finished||!images.hero31.naturalWidth){fit(!lab&&elapsed>=END?'s52':'s41');return}
+   image=images.hero31;rows=2;
   }
   const iw=image.videoWidth||image.naturalWidth,ih=(image.videoHeight||image.naturalHeight)/rows;
-  const q=Math.min(iw/W,ih/H)/mag,sw=W*q,sh=H*q;
+  const q=Math.min(iw/W,ih/H),sw=W*q,sh=H*q;
   c.drawImage(image,(iw-sw)*.5,ih*band+(ih-sh)*.5,sw,sh,0,0,W,H)
  }
  function hand(x,a){
@@ -1575,35 +1575,16 @@
    fill(p-2.3,0,4.6,sm?16:12,lime);fill(p-2.3,H-(sm?16:12),4.6,sm?16:12,lime)
   })
  }
- function reveal(raw,opacity=1,still=false){
-  const spring=manual==null&&!lab?1-ease(clock,releaseAt,releaseAt+.55):0;
-  position=clamp(manual??mix(raw,releasePos,spring));
-  const x=position===1?W:Math.round(position*W*scale)/scale;
-  if(x>0)pass('film',1,still);
-  if(x<W)clip([x,0,W-x,H],()=>pass('wire',1,still));
-  const on=manual==null?mix(opacity,1,spring):1;
-  const gate=on*ease(position,0,.054)*ease(1-position,0,.054);
-  if(gate>.001){seam(x,gate);hand(x,gate)}
-  overlay(on,()=>{
-   const pad=sm?20:25,fs=sm?24:18;
-   overlay(ease(position,.13,.25),()=>idTag(lang('FILM','成片'),pad,pad,ink,'left',fs));
-   overlay(ease(1-position,.18,.31),()=>idTag(lang('WIREFRAME','线稿'),W-pad,pad,lime,'right',fs));
-  })
- }
- function drawIntro(){
-  const a=cu(.52,1.57),finish=cu(1.85,2.63);
-  if(clock<2.64||manual!=null||releaseAt>0&&clock-releaseAt<.56){
-   reveal((1-(1-axis)*a)*(1-finish),cu(.65,1.36)*(1-cu(2.04,2.59)));
-  }else{
-   // The last frame is all geometry. Leave it for the brief through a luma dip.
-   volumePass(2,1);
-   const k=cu(2.67,4.22);
-   overlay(k,()=>pass('wire',1,true));
-   overlay(.17*Math.sin(k*Math.PI),()=>fill(...full,bg))
-  }
- }
+ // Only an explicit 3D comparison can draw both channels or expose the divider.
  function drawCompare(){
-  reveal(axis)
+  const x=position===1?W:Math.round(position*W*scale)/scale;
+  if(x>0)pass('film');
+  if(x<W)clip([x,0,W-x,H],()=>pass('wire'));
+  const gate=ease(position,0,.054)*ease(1-position,0,.054);
+  if(gate>.001){seam(x,gate);hand(x,gate)}
+  const pad=sm?20:25,fs=sm?24:18;
+  overlay(ease(position,.13,.25),()=>idTag(lang('FILM','成片'),pad,pad,ink,'left',fs));
+  overlay(ease(1-position,.18,.31),()=>idTag(lang('WIREFRAME','线稿'),W-pad,pad,lime,'right',fs));
  }
  function caption(idx){
   if(lab)return lang('Drag the divider to compare the film and wireframe. Pause to step through the launch frame by frame.','拖动分隔线对比同一帧的成片和线稿。暂停后可在时间轴上逐帧查看。');
@@ -1616,8 +1597,8 @@
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
   if(scaling())return scalingText();
-  if(clock<2.6)return lang('Drag to reveal the wireframe beneath the steam. Both views follow the same frame.','拖动分隔线，查看蒸汽下的三维线稿。两侧画面逐帧同步。');
-  if(clock<4.35)return lang('The launch starts with a single line in the brief.','这段升空镜头，始于简报里的一句话。');
+  if(clock<2.6)return lang('How did the agents build this launch shot?','智能体是怎样搭建这个升空镜头的？');
+  if(clock<4.45)return lang('Before the launch came the brief.','升空之前，先有一份创意简报。');
   const x=directorCaption();if(x)return x;
   return captions.filter(line=>line[0]<=t).at(-1)[idx]
  }
@@ -1630,10 +1611,9 @@
   seek.max=lab?165:END*100;
  }
  function updateLayers(){
-  curtain=lab||(clock>=.76&&clock<2.58);
-  split.hidden=!curtain;
-  if(!curtain){drag=null;hover=false}
-  if(curtain){
+  split.hidden=!lab;
+  if(!lab){drag=null;hover=false}
+  else{
    const v=Math.round(position*100);
    split.setAttribute('aria-valuenow',v);
    split.setAttribute('aria-valuetext',lang('Film ','成片 ')+v+'% · '+lang('Wireframe ','线稿 ')+(100-v)+'%');
@@ -1645,20 +1625,21 @@
   const running=playing;
   if(!lab){
    const pt=movieClock();
-   saved={manual,detail,override,releaseAt,releasePos};
+   saved={detail,override};
    returnPlaying=running;pause();lab=true;
-   movie=curtain||(clock>=filmAt&&elapsed<END)?pt:rm.matches?freeze:0;manual=curtain&&position>.06&&position<.94?position:axis;
-   detail=null;override=null;releaseAt=-50;
+   const onLaunch=clock<2.5||(clock>=filmAt&&elapsed<END);
+   movie=onLaunch?pt:rm.matches?freeze:0;
+   position=axis;detail=null;override=null;
   }else{
-   pause();lab=false;({manual,detail,override,releaseAt,releasePos}=saved);
+   pause();lab=false;({detail,override}=saved);
   }
   labLabel();syncFilm(true);draw();
   if(lab?(!rm.matches||running):returnPlaying)start()
  }
  switcher.onclick=switchView;
  function setHandle(to){
-  if(!lab&&playing)pause();
-  manual=clamp(to);draw();
+  if(!lab)return;
+  position=clamp(to);draw();
  }
  split.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;queueDraw()}};
  split.onpointerleave=()=>{hover=false;queueDraw()};
@@ -1730,7 +1711,6 @@
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
   if(lab){drawCompare();syncUI();return}
   if(scaling())drawScale();
-  else if(clock<4.25)drawIntro();
   else if(t<4.91)brief();
   if(clock>=9.35&&clock<29.5)director();
   else if(clock>=29.5&&clock<44)sharedBuild(clock-29.5);
@@ -1815,15 +1795,13 @@
  function invEase(v){let a=0,b=1;for(let i=0;i<14;i++){let m=(a+b)/2;if(smooth(m)<v)a=m;else b=m}return (a+b)/2}
  function start(){
   if(playing||!ready)return;
-  if(!lab&&elapsed>=END-.01){setClock(0);manual=null;releaseAt=-50;}detail=null;
-  if(!lab&&manual!=null){
-   releasePos=manual;releaseAt=clock;manual=null;
-  }
+  if(!lab&&elapsed>=END-.01)setClock(0);
+  detail=null;
   if(override!==null&&!lab){const k=fixIndex();setClock(extra+56.5+k*4.15+1.45+.99*invEase(1-override));override=null}
   autoResume=false;playing=true;prior=performance.now();syncFilm(true);draw();raf=requestAnimationFrame(tick)
  }
  function goto(time,advance=false){
-  pause();detail=null;override=null;manual=null;releaseAt=-50;setClock(time);syncFilm(true);draw();if(advance)start()
+  pause();detail=null;override=null;setClock(time);syncFilm(true);draw();if(advance)start()
  }
  function toggle(){playing?pause():start()}
  function localize(){
