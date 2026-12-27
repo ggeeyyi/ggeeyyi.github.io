@@ -37,13 +37,14 @@
  const still=(key,url)=>{
   const image=new Image();images[key]=image;image.decoding='async';
   const pending=new Promise(done=>{image.onload=()=>{done();if(ready&&!playing)queueDraw()};image.onerror=()=>done()});
-  image.src=url||DIR+key+'.webp';return pending;
+  image.src=url||DIR+key+'.webp'+(/^(block|task\d|w\d\d)$/.test(key)?'?v=crew1':'');return pending;
  };
  images.poster=poster;
  const shots=[2,6,5,5,4], featured=[2,3,4,3,4];
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
  const all=['hero61',...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'hero31','s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
-  ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames];
+  ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
+  'r109','r110','r202','r210','r408','r403','r505','r510',...Array.from({length:6},(_,i)=>'assembly'+i)];
  for(const key of new Set(all))awaited.push(still(key));
  const mediaReady=Promise.all(awaited);
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
@@ -63,16 +64,17 @@
     view.failed=true;
     if(detail===view)queueDraw()
    };
-   image.src=DIR+'detail/'+(view.key==='task3'?'w12':view.key)+'.webp'
+   image.src=DIR+'detail/'+view.key+'.webp'+(/^(board34|task\d|w\d\d)$/.test(view.key)?'?v=crew1':'')
   }
-  return view.image||view.key
+  return view.image||view.preview||view.key
  }
  let stageWidth=0,detailScale=false;
  function resolution(){
   detailScale=!!detail;
   const density=window.devicePixelRatio||1;
   // The paused image can use a larger buffer without increasing playback cost.
-  const px=detailScale?Math.max(2,density*(window.visualViewport?.scale||1)):Math.min(2.3,Math.max(1.25,density));
+  const zoom=window.visualViewport?.scale||1;
+  const px=detailScale?Math.max(2,density*zoom):Math.min(2.3*zoom,Math.max(1.25,density*zoom));
   const w=Math.min(detailScale?3840:2100,Math.round(stageWidth*px));
   scale=w/W;
   const h=Math.round(H*scale);
@@ -182,11 +184,16 @@
    });
   }
  }
- function build(){
-  const up=range(7.86,8.82),down=range(10.03,11.07),spread=up*(1-down);
-  const gap=sm?4:6,tw=(W-6*gap)/7,th=sm?76:135;
+ function buildCenter(spread=range(7.86,8.82)*(1-range(10.03,11.07))){
+  const gap=sm?4:6,th=sm?76:135;
   const filmH=H-2*(th+gap),filmW=sm?W:Math.min(W,filmH*width16);
   const mid=rect(full,[(W-filmW)/2,th+gap,filmW,filmH],spread);
+  return mid
+ }
+ function build(){
+  const spread=range(7.86,8.82)*(1-range(10.03,11.07));
+  const gap=sm?4:6,tw=(W-6*gap)/7,th=sm?76:135;
+  const mid=buildCenter(spread);
   fit('block',mid);
   overlay(spread,()=>{
    for(let i=0;i<14;i++){
@@ -234,7 +241,7 @@
    labelling=cu(44.48,45.24)*(1-cu(47.25,47.87)),filmIn=cu(47.19,48.17),
    next=cu(48.57,49.24);
   if(a<1){
-   if(orbit.readyState>=2)fit(orbit);else pass(0,1,true)
+   if(orbit.readyState>=2)fit(orbit);else fit('assembly5')
   }
   overlay(a,()=>{
    volumePass(2);
@@ -337,21 +344,135 @@
  }
  // Five parallel jobs share a slate. Only the editorial focus moves in series.
  const reel=$('#story-scenes'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam];
- const scTasks=[
-  ['Couplings','插头与插座','Frame the three plugs against the tank. As the arm swings back, daylight opens in the gap.','把三枚插头对准箭体上的插座。摆臂回收，缝隙里透出天光。'],
-  ['Fireball','点火模拟','Look across the deck. The fireball spreads to about 30 metres before the jets pull it back.','机位贴近平台。火球从钢架下翻出，横向铺开近 30 米，又被喷流吸回。'],
-  ['South plume','南侧烟云','Pull back across the lagoon. Leave the centre clear as the two clouds rise on either side.','隔着潟湖拍全景。让两团云向两边翻涌，把画面中央留给火箭。'],
-  ['Condensation','凝结环','Time the condensation collar to the climb. It peaks at frame 36 and clears by frame 59.','让白色凝结环短暂包住箭体。它在镜头第 36 帧最明显，到第 59 帧消散。'],
-  ['Interstage','级间环','Look back through the ten-metre ring. As it falls away, the ocean comes into view.','沿箭体轴线回望。直径十米的级间环滑落，透过环心能看到海面。']
+ // Builder numbers are local to a scene. Each shot lists three examples from
+ // its crew, including the three project files shown in the featured shot.
+ const crews=[
+  {
+   1:['Lagoon','潟湖','Ripple the reflection','让倒影随水面起伏'],
+   6:['Tower','塔架','Build the lattice','搭建钢架'],
+   7:['Rocket','箭体','Paint the markings','绘制箭身标记'],
+   9:['Service arm','摆臂','Swing the arm back','收回摆臂'],
+   10:['Hoses','软管','Flex nine hoses','弯曲九根软管'],
+   11:['Couplings','接头','Release three plugs','拔出三枚插头']
+  },{
+   2:['Launch deck','发射平台','Cut the deck opening','开出平台导流口'],
+   4:['First stage','一级箭体','Lift the skirt','抬升箭体底裙'],
+   5:['Nozzles','喷管','Shape five bells','塑造五只喷管'],
+   6:['Clamps','固定钳','Release the shoe','松开固定钳'],
+   7:['Masts','脐带塔','Pull the masts clear','撤回脐带塔'],
+   8:['Igniters','点火器','Scatter sparks','迸出火花'],
+   9:['Falling ice','落冰','Shed ice plates','让冰片脱落'],
+   10:['Engine jets','发动机喷流','Draw the flame down','让喷流卷回火焰'],
+   11:['Fireball','火球','Spread the fireball','让火球铺开'],
+   12:['Trench','导流槽','Split the flow','分流高温气体'],
+   13:['South plume','南侧烟云','Roll to the left','向左翻卷'],
+   14:['North plume','北侧烟云','Fill the far side','铺开远侧烟云']
+  },{
+   3:['Tower steel','钢构','Brace the lattice','加固塔架'],
+   4:['Tower crown','塔顶','Set the crane height','确定吊臂高度'],
+   5:['Swing arms','摆臂','Retract the arms','收回摆臂'],
+   6:['Saturn V','土星五号','Raise the stack','抬升箭体'],
+   7:['Fin B','尾翼 B','Stencil the letter B','喷涂尾翼字母 B'],
+   8:['F-1 engines','F-1 发动机','Model the bells','搭建喷管'],
+   9:['Exhaust','尾焰','Shape the exhaust','塑造尾焰'],
+   10:['Water spray','喷水','Fan out the spray','散开水花'],
+   11:['Cold vapour','冷凝蒸汽','Vent cold vapour','排出冷凝蒸汽'],
+   12:['South plume','南侧蒸汽','Roll steam left','模拟左侧蒸汽'],
+   13:['North plume','北侧蒸汽','Roll steam right','模拟右侧蒸汽'],
+   14:['Ice','冰片','Drop the ice','让冰片下落']
+  },{
+   1:['Jet rim','喷流边缘','Widen the hot edge','拓宽高温边缘'],
+   2:['Wake','尾迹','Leave a soot trail','留下烟炱尾迹'],
+   3:['Jets','喷流','Shape the hot jets','塑造高温喷流'],
+   4:['Condensation','凝结环','Time the vapour ring','控制凝结环时机'],
+   6:['Flame core','焰芯','Merge the flames','合并高亮焰芯'],
+   7:['Exhaust fan','尾焰扩散','Spread the plume','让尾焰展开'],
+   8:['Rocket','箭体','Guide the climb','控制爬升姿态'],
+   9:['Low clouds','低云','Place the cumulus','铺设低空积云'],
+   11:['High haze','高空薄云','Veil the horizon','铺设高空薄云']
+  },{
+   1:['Booster','一级助推器','Coast after cutoff','关机后惯性滑行'],
+   2:['Second stage','二级箭体','Accelerate away','让二级加速远离'],
+   3:['Interstage skin','级间外壳','Build the joint','搭建连接结构'],
+   4:['Interstage','级间环','Spin the ring free','让级间环旋转脱落'],
+   5:['J-2 engines','J-2 发动机','Frame the view','用喷管框住视野'],
+   6:['Outer jets','外侧喷流','Keep four jets lit','保留外侧四股喷流'],
+   7:['Centre jet','中心喷流','Cut the centre jet','熄灭中心喷流'],
+   8:['Separation','分离点火','Fire the motors','点燃分离发动机'],
+   9:['Hydrogen flame','氢焰','Shade the blue flame','绘制淡蓝氢焰'],
+   10:['Atlantic','大西洋','Reveal the ocean','铺设下方海面']
+  }
  ];
- const seats=[11,11,12,4,4];
- const briefs=[
-  ['Release three plugs','让三枚插头同时脱开'],
-  ['Simulate a 30 m fireball','模拟宽约 30 米的火球'],
-  ['Shape the south plume','塑造南侧蒸汽云'],
-  ['Time the vapour collar','设定凝结环出现的时机'],
-  ['Animate the falling ring','设计级间环脱落的轨迹']
+ const shotTeams=[
+  [[1,6,7],[9,10,11]],
+  [[2,5,8],[5,8,10],[2,11,10],[13,12,14],[5,9,10],[6,4,7]],
+  [[8,10,14],[4,5,11],[3,6,7],[12,9,13],[4,6,8]],
+  [[8,9,3],[2,6,8],[8,4,3],[1,6,7],[7,8,11]],
+  [[1,7,6],[3,8,6],[1,2,9],[5,4,10]]
  ];
+ const samples=shotTeams.map((rows,i)=>rows[featured[i]-1]);
+ const crewViews=[
+  ['r109','r110','task1'],['r202','task2','r210'],['w12','w09','w13'],
+  ['r408','task4','r403'],['r505','task5','r510']
+ ];
+ const collaborations=[
+  ['As the arm swings back, nine hoses flex and three plugs pull free of the tank.','摆臂向后转，九根软管跟着弯曲，三枚插头从箭体上脱开。'],
+  ['A fireball rolls through the opening in the deck. The engine jets draw it back down.','火球从平台开口翻上来，铺开近 30 米，又被发动机喷流卷回下方。'],
+  ['Two builders send steam in opposite directions. A third shapes the exhaust between them.','两位智能体分别模拟向左右翻卷的蒸汽，第三位塑造中间的尾焰。'],
+  ['As the rocket climbs above its jets, a vapour ring forms at the shoulder, then vanishes.','火箭拖着喷流向上爬升。箭体肩部的凝结环在第 36 帧最明显，到第 59 帧消散。'],
+  ['Two J-2 nozzles frame the falling ring. As it turns, the Atlantic comes into view.','两只 J-2 喷管框住脱落的级间环。环身旋转，露出下方的大西洋。']
+ ];
+ const featuredWorkers=[11,11,12,4,4];
+ const roleLabel=(i,id,action=false)=>crews[i][id][(action?2:0)+(zh()?1:0)];
+ const workerName=id=>lang('Builder ','智能体 ')+String(id).padStart(2,'0');
+ // Aim each small crop at that builder’s work. Its inspection view keeps
+ // the original shot framing so the contribution can be seen in context.
+ const crewCrops=[
+  [[.26,.61,1.85],[.54,.27,2.22],[.668,.60,3.1]],
+  [[.36,.68,1.94],[.45,.365,1.80],[.50,.904,2.70]],
+  [[.145,.55,2.32],[.474,.664,2.68],[.836,.65,2.31]],
+  [[.457,.568,2.26],[.526,.373,2.94],[.346,.797,2.17]],
+  [[.17,.911,2.57],[.414,.319,2.17],[.57,.69,2.42]]
+ ];
+ const crewRects=[];
+ function crewRow(i,r,age,strength){
+  const [x,y,w,h]=r,g=sm?6:8,space=sm?111:149;
+  const top=y+h+(sm?13:16),ch=H-top-(sm?14:17),cw=(w-space-2*g)/3;
+  if(cw<50||strength<.02)return;
+  samples[i].forEach((id,k)=>{
+   const q=ease(age,.07+k*.10,.51+k*.10)*strength,key=crewViews[i][k];
+   const left=x+space+k*(cw+g),b=[left,top+8*(1-q),cw,ch];
+   if(q>.55)crewRects.push({i,k,r:b});
+   overlay(q,()=>{
+    clip(b,()=>{
+     const [cx,cy,zoom]=crewCrops[i][k];
+     const sw=Math.min(1,cw/ch/width16)/zoom,sh=Math.min(1,width16*ch/cw)/zoom;
+     fit(key,b,zoom,clamp((cx-sw/2)/(1-sw)),clamp((cy-sh/2)/(1-sh)));
+     const grad=c.createLinearGradient(0,top,0,top+ch);
+     grad.addColorStop(0,'rgba(5,10,15,.78)');grad.addColorStop(.46,'rgba(5,10,15,.16)');grad.addColorStop(1,'rgba(5,10,15,.95)');
+     fill(...b,grad);
+     const tx=left+10;
+     label(sm?lang('AGENT ','智能体 ')+String(id).padStart(2,'0'):workerName(id).toUpperCase(),tx,top+21,sm?21:16,lime,'left','mono',560,cw-31);
+     label(roleLabel(i,id,true),tx,top+ch-21,sm?22:20,ink,'left','sans',570,cw-18);
+     const tx2=left+cw-11;
+     pathLine(tx2-10,top+23,tx2,top+13,ink,1.5);
+     pathLine(tx2-9,top+13,tx2,top+13,ink,1.5);
+     pathLine(tx2,top+13,tx2,top+22,ink,1.5);
+     fill(left,top,cw*ease(age,.18+.1*k,.83+.1*k),2,lime)
+    })
+   })
+  })
+ }
+ function shotFooter(scene,shot){
+  const group=shotTeams[scene][shot],w=W/group.length;
+  const y=H-(sm?78:75);
+  group.forEach((id,k)=>{
+   const l=k*w+18;
+   if(k)pathLine(k*w,y+3,k*w,H-15,'#ffffff55',1.4);
+   label(workerName(id).toUpperCase(),l,y+9,sm?20:17,lime,'left','mono',540,w-34);
+   label(roleLabel(scene,id,true),l,y+43,sm?24:25,ink,'left','sans',530,w-34)
+  })
+ }
  const sceneNo=()=>Math.max(0,Math.min(4,Math.floor((clock-9.5)/4)));
  const stepTime=()=>clock-9.5-sceneNo()*4;
  const cu=(a,b)=>ease(clock,a,b);
@@ -370,6 +491,8 @@
   return clock>=32.8&&clock<45.14?[10,Math.max(0,Math.min(239/24,clock-34)),clock>=34&&clock<43.96]:null
  }
  function syncCuts(force){
+  // Give the orbit footage a head start, but leave the network free for the opening shots.
+  if(!lab&&clock>=21&&clock<45.14&&orbit.preload!=='auto')orbit.preload='auto';
   for(const v of sources){
    const info=clipInfo(v);
    if(!info){if(!v.paused)v.pause();v._live=false;v._id=null;continue}
@@ -435,7 +558,7 @@
   if(!match)return false;
   const from=detail?.shot?full:match.r;
   pause();detailTime=performance.now();
-  detail={key:boards[i][j],shot:true,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
+  detail={key:boards[i][j],shot:true,scene:i,shotIndex:j,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
   draw();return true
  }
  const atS=(a,b)=>ease(elapsed,a,b);
@@ -444,9 +567,9 @@
   if(elapsed<12.15)return lang('Each scene lead gets one brief. All five use the same rocket, launch pad and clock.','五位场景导演各接一份简报，共用同一套火箭和发射台模型，按同一条时间线设计。');
   if(elapsed<15.33)return lang('The leads plan 22 shots in parallel. Each frame here is an original 3D preview.','五位场景导演并行设计了 22 个镜头。每张图都来自当时的三维预演。');
   if(elapsed<18.04)return lang('A reviewer sees only the previews and suggests moving the tower top closer to the centre.','评审只看预演，建议把塔顶移到画面中部，让人看清火箭越过塔顶的瞬间。');
-  if(elapsed<19.94)return lang('Each scene lead hands off a first task. A blue dot stands for one builder.','五位场景导演各自分派第一项任务。一个蓝点代表一位搭建智能体。');
+  if(elapsed<19.94)return lang('Each lead divides a scene into tasks. Each blue dot is one builder.','每位场景导演把一场戏拆成多项任务。每个蓝点代表一位搭建智能体。');
   if(elapsed<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多搭建智能体加入，制作模型、给部件加上动作、模拟蒸汽。');
-  return lang('Of the 62 builders, 14 work on liftoff. Follow one task from each scene.','62 位搭建智能体中，14 位负责升空。接下来，每场挑一项任务，看它如何进入成片。')
+  return lang('Of the 62 builders, 14 work on liftoff. Follow three builders in each scene.','62 位搭建智能体中，14 位负责升空。接下来，每场看三位智能体如何合作。')
  }
  function pathLine(x1,y1,x2,y2,color,w=1){
   c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=color;c.stroke()
@@ -521,16 +644,17 @@
 
   const batch=atS(12.24,13.45)*(1-atS(14.92,15.43));
   const leads=run.builders.map((_,i)=>atS(8.2+.145*Math.abs(i-2)+i*.04,9.58+.145*Math.abs(i-2)+i*.04));
-  // Highlight the five featured assignments first. Preserve each worker's
+  // Highlight three assignments in each scene. Preserve each worker's
   // identity through the handoff to the moving shot and the 14 package images.
   const delays=[.054,.158,.218,.112,0],cue=i=>18.23+delays[i];
   const focus=atS(21.98,22.49)*(1-atS(23.18,23.7));
-  const showOne=atS(23.33,23.78)*(1-atS(24.13,24.84));
+  const showTeam=atS(23.12,23.6)*(1-atS(24.32,24.98));
   const particleSets=run.builders.map((n,i)=>Array.from({length:n},(_,j)=>{
-   const chosen=j===seats[i]-1, pass=j-(j>=seats[i]?1:0);
+   const rank=samples[i].indexOf(j+1),chosen=rank>=0;
+   const pass=j-samples[i].filter(id=>id<=j).length;
    const first=Math.ceil(n/2),row=Number(j>=first),cell=row?j-first:j;
    const lane=cell-((row?n-first:first)-1)/2;
-   const begin=cue(i)+(chosen?.46:1.42+pass*.099);
+   const begin=cue(i)+(chosen?.39+.19*rank:1.39+pass*.119);
    return {lane,row,j,chosen,p:clamp((e-begin)/(.68+.023*Math.abs(lane)+.04*row))};
   }));
   const counts=particleSets.map(group=>group.filter(b=>b.p>=.82).length);
@@ -661,10 +785,10 @@
     label(lang('When do the engines clear the tower?','发动机何时越过塔顶？'),mid,by+h+(sm?101:94),sm?34:41,ink,'center','serif',445,W*.94)
    })
   }
-  drawWorkers(particleSets,cx,leadY,shift,col,cue,focus,showOne,counts);
+  drawWorkers(particleSets,cx,leadY,shift,col,cue,focus,showTeam,counts);
   overlay(atS(24.47,25.24),()=>title(lang('Five scenes in parallel','五场戏同时开工'),lang('62 BUILDERS','62 位搭建智能体')));
  }
- function drawWorkers(teams,cx,leadY,shift,col,cue,focus,showOne,counts){
+ function drawWorkers(teams,cx,leadY,shift,col,cue,focus,showTeam,counts){
   const pitch=mix(sm?18:24,sm?15:19,shift);
   const gate=leadY+(sm?58:64),floor=gate+col/width16+(sm?24:17);
   const baseline=mix(floor+(sm?67:63),H*.789+35,shift);
@@ -703,7 +827,7 @@
      return [x+colx*smooth(Math.pow(u,.64)),mix(floor,baseline+row*pitch,h)]
     };
     const [xx,yy]=pos(p);
-    const flash=ease(p,.67,.89)*(1-ease(p,.89,1)),hi=chosen?showOne:0;
+    const flash=ease(p,.67,.89)*(1-ease(p,.89,1)),hi=chosen?showTeam:0;
     overlay(intensity,()=>{
      if(p<1){
       c.beginPath();
@@ -732,6 +856,7 @@
  }
 
  function director(){
+  crewRects.length=0;
   const ix=sceneNo(),age=stepTime(),boxes=plateBounds(),inOut=cu(9.35,10)*(1-cu(28.86,29.5));
   const tail=cu(28.76,29.50);
   const initial=1-inOut;
@@ -758,7 +883,7 @@
     });
     overlay(focus,()=>{
      const part=playback>.55?2:aperture>.3?1:0;
-     const names=[lang('PREVIS','预演'),lang(scTasks[i][0].toUpperCase(),scTasks[i][1]),lang('FILM','成片')];
+     const names=[lang('PREVIS','预演'),roleLabel(i,featuredWorkers[i]).toUpperCase(),lang('FILM','成片')];
      idTag(names[part],x+15,y+15,part===1?lime:ink,'left',sm?21:17);
      if(a>1.8&&a<3.98){
       const u=clamp((a-1.5)/2.46);
@@ -771,26 +896,22 @@
    const local=mix(center,x+base*3.74,spread),cy=y+h+35;
    for(let j=0;j<n;j++){
     const xx=local+(j%7-3)*base*mini,yy=cy+Math.floor(j/7)*base*mini;
-    const on=j+1===seats[i]&&spread>.82;
+    const rank=samples[i].indexOf(j+1),on=rank>=0&&spread>.82&&a>.1+rank*.1;
     dot(xx,yy,(sm?5:5.6)*mini,(on?lime:(i===ix||initial>.96)?blue:'#507493'));
     if(on){
-     const u=clamp((a-.15)/1.12);
+     const u=clamp((a-.12-rank*.10)/1.12);
      c.beginPath();c.arc(xx,yy,(7.6+6*u)*mini,0,Math.PI*2);c.lineWidth=1.3;c.strokeStyle='rgba(185,231,105,'+(.94-u*.94)+')';c.stroke()
     }
    }
    label(String(n),local,H-25,sm?22:19,focus>.5?ink:muted,'center','mono',500);
-   overlay(spread,()=>{
-    const tx=x+base*8.5,more=w-base*8.7;
-    label(lang('BUILDER ','搭建智能体 ')+String(seats[i]).padStart(2,'0'),tx,cy+2,sm?20:16,lime,'left','mono',550,more);
-    label(briefs[i][zh()?1:0],tx,cy+35,sm?24:25,ink,'left','sans',510,more);
-   });
+   if(i===ix)crewRow(i,r,a,spread);
   }
   overlay(inOut,()=>{
    const f=sm?24:27;
    label('0'+(ix+1),21,39,sm?23:21,lime,'left','mono');
    label(lang(reelNames[ix],reelZh[ix]),sm?65:70,38,sm?30:32,ink,'left','sans',550,W*.41);
-   const note=lang(run.builders[ix]+' BUILDERS    /    '+shots[ix]+' SHOTS',run.builders[ix]+' 位搭建智能体    /    '+shots[ix]+' 个镜头');
-   label(note,W-21,40,sm?20:18,muted,'right','mono',490,W*.48)
+   const note=lang(run.builders[ix]+' BUILDERS  /  '+shots[ix]+' SHOTS',run.builders[ix]+' 位搭建智能体  /  '+shots[ix]+' 个镜头');
+   label(note,W-21,40,sm?22:18,muted,'right','mono',490,W*.48)
   })
  }
  const stages=[
@@ -801,17 +922,38 @@
  [6.52,'Saturn V','土星五号','Place the engines and the stack at their height in frame 31.','按第 31 帧的实际高度放入发动机和箭体。此时火箭已经离台。'],
  [8.64,'Wide shot','升空全景','Return to the film camera across the lagoon. The geometry is in place.','镜头回到潟湖对岸的成片机位。平台、塔架和箭体已就位。']
  ];
+ function openCrew(scene,k,r=full){
+  const id=samples[scene][k],key=crewViews[scene][k];
+  pause();detailTime=performance.now();
+  detail={key,scene,worker:k,from:r.map((v,i)=>v/(i%2?H:W)),
+   title:()=>workerName(id)+'   /   '+roleLabel(scene,id),
+   note:()=>roleLabel(scene,id,true)+lang('. Select the picture to return.','。点画面返回。')};
+  draw();return true
+ }
+ function stageAt(x,y){
+  const base=H*(sm?.195:.216)+24,dy=sm?49:54;
+  const i=Math.round((y-base)/dy);
+  return x<W*.39&&i>=0&&i<stages.length&&clock<43.85?i:-1
+ }
+ function openStage(i){
+  pause();detailTime=performance.now();
+  detail={stage:i,key:'assembly'+i,from:[0,0,1,1],
+   title:()=>lang('Assembly','搭建')+'   /   '+stages[i][zh()?2:1],
+   note:()=>stages[i][zh()?4:3]};
+  draw();return true
+ }
  function assembly(){
   const a=Math.max(0,clock-34),k=stages.findLastIndex(d=>d[0]<=a);
   if(orbit.readyState>=2&&Math.abs(orbit.currentTime-a)<.55)fit(orbit);
-  else pass(1,1,true);
+  else fit('assembly'+k);
   const fade=(1-ease(a,9.15,9.94));
   overlay(fade,()=>{
    const gradient=c.createLinearGradient(0,0,W*.49,0);
    gradient.addColorStop(0,'rgba(2,7,11,.80)');gradient.addColorStop(1,'rgba(2,7,11,0)');
    fill(0,0,W,H,gradient);
    const x=sm?25:41,y=H*(sm?.195:.216);
-   label(lang('LIFTOFF   /   3D ASSEMBLY','升空   /   三维拆解'),x,y-43,sm?21:18,lime,'left','mono',520,W*.39);
+   label(lang('LIFTOFF   /   3D ASSEMBLY','升空   /   三维搭建'),x,y-43,sm?21:18,lime,'left','mono',520,W*.39);
+   label(lang('SELECT A STEP FOR 4K','点选步骤查看 4K 大图'),x,y+(sm?324:362),sm?20:16,muted,'left','mono',500,W*.33);
    for(let i=0;i<stages.length;i++){
     const [at,en,cn]=stages[i],u=ease(a,at-.37,at+.26);
     const next=i===stages.length-1?0:ease(a,stages[i+1][0]-.38,stages[i+1][0]+.27),p=u*(1-next);
@@ -844,7 +986,7 @@
  const inProof=()=>clock>=56.5&&clock<68.95&&fixAge()>.7&&fixAge()<3.93;
  function directorCaption(){
   const bi=zh()?1:0;
-  if(clock>=9.35&&clock<29.5)return scTasks[sceneNo()][2+bi];
+  if(clock>=9.35&&clock<29.5)return collaborations[sceneNo()][bi];
   if(clock>=29.5&&clock<31.15)return lang('Follow the 14 liftoff builders from the five parallel teams.','回到第三场，跟随负责升空的 14 位搭建智能体。');
   if(clock>=31.15&&clock<34)return lang('Each builder has a part of the shot. Three camera agents, two lighting agents and one sound agent join them.','14 位智能体各自负责一个部件或特效，另有 3 位负责摄影、2 位负责灯光、1 位负责声音。');
   if(clock>=34&&clock<44)return stages.filter(d=>d[0]<=clock-34).at(-1)[3+bi];
@@ -1138,6 +1280,8 @@
   if(detail){
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
    if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
+   if(detail.note)return detail.note();
+   if(detail.shot)return lang('Three builders behind this shot. Select the image to return.','这里列出参与这个镜头的三位搭建智能体。点画面返回。');
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
   if(scaling())return scalingText();
@@ -1253,7 +1397,7 @@
   stamp.textContent=Math.floor(pos/60)+':'+String(Math.floor(pos)%60).padStart(2,'0')+' / '+Math.floor(dur/60)+':'+String(Math.floor(dur)%60).padStart(2,'0');
   seek.setAttribute('aria-valuetext',lab?counter.textContent:marks[key][zh()?3:2]+' '+seconds+' s');
   compare.hidden=lab||!inProof();icon();
-  canvas.style.cursor=(!lab&&((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(t>8.9&&t<10.25)||(t>15&&t<20)||(t>25.9&&t<28.2)))?'zoom-in':'pointer';
+  canvas.style.cursor=detail?'zoom-out':(!lab&&((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>30.5&&clock<44)||(t>15&&t<20)||(t>25.9&&t<28.2)))?'zoom-in':'pointer';
  }
  function draw(){
   if(!ready||!W)return;
@@ -1278,9 +1422,12 @@
   if(t>=4.41&&t<10.7&&(clock<9.35||clock>=29.5))overlay(1-cu(33.4,34),builders);
   if(detail){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
-   const r=rect(detail.from.map((v,i)=>v*(i%2?H:W)),full,p);
-   overlay(.78*p,()=>fill(...full,bg));fit(inspectStill(detail),r);
-   overlay(p,()=>{tint(full,.58,.49);idTag(detail.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right');});
+   const w=Math.min(W,H*width16),h=w/width16;
+   const r=rect(detail.from.map((v,i)=>v*(i%2?H:W)),[(W-w)/2,(H-h)/2,w,h],p);
+   overlay(p,()=>fill(...full,bg));fit(inspectStill(detail),r);
+   overlay(p,()=>{tint(full,.58,detail.shot?.94:.49,sm?.22:.34);
+    if(detail.shot)shotFooter(detail.scene,detail.shotIndex);
+    idTag(detail.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right');});
    if(p<1)queueDraw();
   }
   syncUI()
@@ -1366,8 +1513,8 @@
  compare.oninput=()=>{pause();override=+compare.value/1000;draw()};
  // Inspect the same frame and camera without changing the recorded selection.
  function inspect(x,y){
-  const open=(key,r,title)=>{
-   pause();detailTime=performance.now();detail={key,title,from:r.map((v,i)=>v/(i%2?H:W))};draw();return true
+  const open=(key,r,title,props={})=>{
+   pause();detailTime=performance.now();detail={key,title,...props,from:r.map((v,i)=>v/(i%2?H:W))};draw();return true
   };
   if(scaling()){
    const hit=boardRects.find(d=>x>=d.r[0]&&x<=d.r[0]+d.r[2]&&y>=d.r[1]&&y<=d.r[1]+d.r[3]);
@@ -1376,11 +1523,20 @@
   if(clock>=9.35&&clock<29.5){
    const ix=plateBounds().findIndex(r=>x>=r[0]&&x<=r[0]+r[2]);
    if(ix>=0&&ix!==sceneNo()){goto(extra+9.5+ix*4+(rm.matches?.91:0),!rm.matches);return true}
-   if(y>H-95&&ix>=0){return open('task'+(ix+1),plateBounds()[ix],()=>lang(scTasks[ix][0],scTasks[ix][1]))}
+   const card=crewRects.find(({r})=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);
+   if(card)return openCrew(card.i,card.k,card.r)
   }
-  if(t>8.9&&t<10.25){
+  if(clock>29.5&&clock<33.96){
    const h=sm?76:135,g=sm?4:6,w=(W-g*6)/7,j=Math.min(6,Math.floor(x/(w+g))),i=j+(y<H/2?0:7);
-   if(y<h||y>H-h)return open(parts[i],[j*(w+g),i<7?0:H-h,w,h],()=>lang(taskEN[i],taskZH[i]))
+   const q=range(7.78+j*.049+(i<7?0:.08),8.54+j*.049+(i<7?0:.08))*(1-range(10.01+.03*j,10.77+.03*j));
+   const top=i<7?mix(-h,0,q):mix(H,H-h,q);
+   if(q>.33&&y>=top&&y<=top+h)return open(parts[i],[j*(w+g),top,w,h],()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i]),{build:i});
+   const r=buildCenter();
+   if(t>7.01&&x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3])return open('board34',r,()=>lang('Liftoff   /   3D preview','升空   /   三维预演'),{preview:'block'})
+  }
+  if(clock>=34&&clock<44){
+   const i=stageAt(x,y);
+   if(i>=0)return openStage(i)
   }
   if(t>15.04&&t<16.49){
    const i=(y<H/2?0:2)+(x<W/2?0:1);
@@ -1407,6 +1563,21 @@
  };
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detail){detail=null;draw()}});
  canvas.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();toggle()}
+  else if(detail&&/^Arrow(Left|Right)$/.test(e.key)&&!detail.shot){
+   const step=e.key==='ArrowLeft'?-1:1;
+   if(detail.worker!=null){e.preventDefault();openCrew(detail.scene,(detail.worker+step+3)%3)}
+   else if(detail.stage!=null){e.preventDefault();openStage((detail.stage+step+stages.length)%stages.length)}
+   else if(detail.build!=null){
+    e.preventDefault();const i=(detail.build+step+parts.length)%parts.length;
+    detailTime=performance.now();detail={key:parts[i],build:i,from:[0,0,1,1],title:()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i])};draw()
+   }
+  }
+  else if(!lab&&!detail&&clock>=9.5&&clock<29.5&&/^[123]$/.test(e.key)){
+   e.preventDefault();openCrew(sceneNo(),+e.key-1)
+  }
+  else if(!lab&&!detail&&clock>=34&&clock<44&&/^[1-6]$/.test(e.key)){
+   e.preventDefault();openStage(+e.key-1)
+  }
   else if(scaling()&&boardRects.length){
    if(e.key==='Enter'){e.preventDefault();if(detail){detail=null;draw()}else openBoard(2,featured[2]-1)}
    else if(/^([1-5])$/.test(e.key)){const i=Number(e.key)-1;openBoard(i,featured[i]-1)}
@@ -1434,7 +1605,7 @@
  if('IntersectionObserver'in window)new IntersectionObserver(list=>{inView=list.at(-1).intersectionRatio>.09;visibility()},{threshold:[0,.1]}).observe(stage);
  else inView=true;
  new ResizeObserver(size).observe(stage);
- window.visualViewport?.addEventListener('resize',()=>{if(detail){resolution();queueDraw()}});
+ window.visualViewport?.addEventListener('resize',()=>{if(stageWidth){resolution();queueDraw()}});
  size();document.fonts.ready.then(queueDraw);
  Promise.race([mediaReady,new Promise(r=>setTimeout(r,1500))]).then(()=>{
   ready=true;rail.hidden=false;if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}size();localize();visibility()
