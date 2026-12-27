@@ -1525,8 +1525,8 @@
   [7.38,'14 of the 62 builders took on liftoff, joined by six agents on cameras, lighting and sound.','62 位搭建智能体中，14 位负责升空，另有 6 位负责摄影、灯光和声音。'],
   [10.9,'Two of the 14 builders each simulated one cloud, replacing the placeholder spheres.','14 位搭建智能体中的 2 位各负责一侧烟云，用模拟结果替换占位球体。'],
   [13.24,'The two simulations meet in the same scene.','两侧的模拟结果合进同一场景。'],
-  [14.35,'Judges compare four camera setups. The wide view keeps both clouds in frame.','四组机位进入盲评。宽景把两侧烟云都留在画面里。'],
-  [17.23,'Three agents refine the shot. Judges see the images without the authors’ names.','三位智能体独立打磨同一镜头。评审只看画面，看不到作者。'],
+  [14.12,'Judges compare four camera setups. The wide view keeps both clouds in frame.','四组机位进入盲评。宽景把两侧烟云都留在画面里。'],
+  [17.32,'Three agents refine the shot. Judges see the images without the authors’ names.','三位智能体独立打磨同一镜头。评审只看画面，看不到作者。'],
   [19.3,'Take C wins both of its head-to-head comparisons.','方案 C 在两次一对一比较中都胜出。'],
   [24.95,'With the grade approved, the GPU farm renders 351 frames across five shots in parallel.','调色定稿后，GPU 农场并行渲染 5 个镜头，共 351 帧 4K 画面。']
  ];
@@ -1679,6 +1679,19 @@
   let n=0;for(let i=1;i<marks.length;i++)if(elapsed>=marks[i][0])n=i;
   return n
  }
+ // Each stage owns the span under its label. Keep the clock, keyboard
+ // controls and accessible range in real time, including after a resize.
+ const stageEnd=i=>marks[i+1]?.[0]??END;
+ function railPosition(i){
+  const start=marks[i][0];
+  return (i+clamp((elapsed-start)/(stageEnd(i)-start)))/marks.length
+ }
+ function scrubStory(e){
+  const box=thumb.getBoundingClientRect();
+  const x=clamp((e.clientX-box.left)/box.width)*marks.length;
+  const i=Math.min(Math.floor(x),marks.length-1);
+  goto(mix(marks[i][0],stageEnd(i),x-i))
+ }
  function icon(){
   const type=playing?'Pause':!lab&&elapsed>=END-.01?'Replay':'Play',caption=lang(type,{Pause:'暂停',Play:'播放',Replay:'重播'}[type]);
   if(play.title===caption)return;
@@ -1705,7 +1718,7 @@
    lastActive=key
   }
   const pos=lab?movie:elapsed,dur=lab?length:END;
-  thumb.style.setProperty('--at',100*pos/dur+'%');
+  thumb.style.setProperty('--at',100*(lab?pos/dur:railPosition(key))+'%');
   seek.value=lab?Math.min(165,Math.floor(pos*24+1e-6)):Math.round(pos*100);
   const seconds=String(Math.floor(pos)).padStart(2,'0');
   stamp.textContent=Math.floor(pos/60)+':'+String(Math.floor(pos)%60).padStart(2,'0')+' / '+Math.floor(dur/60)+':'+String(Math.floor(dur)%60).padStart(2,'0');
@@ -1820,10 +1833,20 @@
   const button=document.createElement('button');button.type='button';button.textContent=lang(en,cn);
   button.onclick=()=>goto(rm.matches?sample:time,!rm.matches);
   choices.append(button);
-  if(i){const tap=document.createElement('i');tap.style.left=(time*100/END)+'%';thumb.append(tap)}
+  if(i){const tap=document.createElement('i');tap.style.left=(i*100/marks.length)+'%';thumb.append(tap)}
  });
  seek.max=END*100;
  seek.oninput=()=>{if(lab){pause();movie=+seek.value/24;syncFilm(true);draw()}else goto(Number(seek.value)/100)};
+ // The native range is linear. Map pointer positions through the chapter
+ // boundaries only in story mode. The 3D viewer still seeks by frame.
+ thumb.addEventListener('pointerdown',e=>{
+  if(lab||!e.isPrimary||e.button!==0)return;
+  e.preventDefault();seek.focus({preventScroll:true});
+  thumb.setPointerCapture(e.pointerId);scrubStory(e)
+ });
+ thumb.addEventListener('pointermove',e=>{
+  if(!lab&&thumb.hasPointerCapture(e.pointerId))scrubStory(e)
+ });
  play.onclick=toggle;
  compare.oninput=()=>{pause();override=+compare.value/1000;draw()};
  // Inspect the same frame and camera without changing the recorded selection.
