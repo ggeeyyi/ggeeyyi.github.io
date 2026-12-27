@@ -1,5 +1,5 @@
 /* The launch sequence uses the same type, paper and accent as the article. */
-.hero-fig{width:min(94%,1000px, max(702px,calc((100svh - 461px)*1.88)));margin:22px auto 0;container-type:inline-size;text-align:left}
+.hero-fig{width:min(94%,clamp(960px,128svh,1280px));margin:22px auto 0;container-type:inline-size;text-align:left}
 #hero-fig .stage{position:relative;isolation:isolate;overflow:hidden;background:#090d12;aspect-ratio:16/9;touch-action:pan-y}
 #hero-fig .stage>img,#hero-fig .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #hero-fig .stage>video{position:absolute;width:1px;height:1px;pointer-events:none;bottom:0;opacity:0}
@@ -41,9 +41,8 @@
 }
 @media(max-width:560px){#hero-fig .stage{aspect-ratio:1.32}.lift-note{margin-top:4px}}
 @media(max-width:365px){.lift-controls{gap:6px}.lift-steps button{font-size:10px}.lift-play{width:24px;height:24px}}
-/* Keep the transport controls visible while the headline is still on screen. */
+/* Keep the introduction compact above the larger player. */
 @media(min-width:761px) {
- .hero-fig{width:min(92%,1000px,max(578px,calc((100svh - 496px)*1.77)))}
  .hero{padding-top:clamp(22px,3.4vh,44px)}
  .hero .eyebrow{margin-bottom:10px}
  #hero-fig figcaption{margin-top:8px}
@@ -54,7 +53,7 @@
 @media(min-width:761px) and (max-height:850px){
  .hero{padding-top:18px}
  .hero .eyebrow{margin-bottom:4px}
- .hero-fig{margin-top:14px;width:min(93%,max(580px,calc((100svh - 442px)*1.77)))}
+ .hero-fig{margin-top:14px}
 }
 
 /* An inline lens on the same scene. The film and its two geometry passes share a gate. */
