@@ -15,11 +15,13 @@
  const smooth=x=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x))};
  const ease=(time,a,b)=>smooth((time-a)/(b-a));
  const overlay=(a,fn)=>{if(a<=0)return;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()};
- const width16=16/9, startFilm=29.35, freeze=30/24, filmEnd=startFilm+166/24-freeze, END=104, DIR='assets/lift/';
+ const width16=16/9, startFilm=29.35, freeze=30/24, END=104, DIR='assets/lift/';
+ // Move the old end wipe into the review. The movie keeps its native 24 fps.
+ const wideStart=68.95,gradeAt=73.48,renderAt=77.73,filmAt=82.33;
  const marks=[
- [0,1.62,'Brief','简报'],[6.35,22.55,'Scenes','分场'],[29.5,36.97,'Build','搭建'],[49.25,51.28,'Select','盲选'],[56.5,58.42,'Revise','修片'],[75.75,78.69,'Render','渲染'],[80.35,80.35,'Film','成片']
+ [0,1.62,'Brief','简报'],[6.35,22.55,'Scenes','分场'],[29.5,36.97,'Build','搭建'],[49.25,51.28,'Select','盲选'],[56.5,58.42,'Revise','修片'],[renderAt,renderAt+2.94,'Render','渲染'],[filmAt,filmAt,'Film','成片']
  ];
- const extra=END-88, scaleStart=marks[1][0], scaleEnd=9.35+extra;
+ const extra=16, scaleStart=marks[1][0], scaleEnd=9.35+extra;
  marks.slice(2).forEach(m=>{m[0]+=extra;m[1]+=extra});
  let elapsed=0;
  const scaling=()=>!lab&&elapsed>=scaleStart&&elapsed<scaleEnd;
@@ -1341,7 +1343,7 @@
  ];
  const fixIndex=()=>Math.max(0,Math.min(2,Math.floor((clock-56.5)/4.15)));
  const fixAge=()=>clock-56.5-4.15*fixIndex();
- const inProof=()=>clock>=56.5&&clock<68.95&&fixAge()>.7&&fixAge()<3.93;
+ const inProof=()=>clock>=56.5&&clock<wideStart&&fixAge()>.7&&fixAge()<3.93;
  function directorCaption(){
   const bi=zh()?1:0;
   if(clock>=9.35&&clock<29.5)return collaborations[sceneNo()][bi];
@@ -1351,10 +1353,10 @@
   if(clock>=39.51&&clock<44)return lang('Orbit the reconstructed set at frame 31 of shot 4, just after liftoff. Select a layer to inspect it in 4K.','镜头环绕升空后的发射台。模型定格在第 4 个镜头的第 31 帧，点选下方各层可查看 4K 大图。');
   if(clock>=44&&clock<46.02)return lang('Two builders simulate the steam on opposite sides of the launch pad.','两位搭建智能体分别模拟发射台南北两侧的蒸汽。');
   if(clock>=46.02&&clock<49.25)return lang('Low jets spread along the ground as the upper plumes curl and rise.','贴地的蒸汽沿地面向外铺开，上层的蒸汽翻卷着升起。');
-  if(clock>=56.5&&clock<68.95)return checks[fixIndex()][6+bi];
-  if(clock>=68.95&&clock<71.5)return lang('Six of nine judges kept the revision. All three changes came from this single pass.','这一轮同时修改了三处细节。九位评审中，六位选择保留修订版。');
-  if(clock>=71.5&&clock<73.8)return lang('With the camera locked, the team compares three grades against the revised shot.','锁定机位和快门后，团队分别把三套调色方案和修片后的原图对比。');
-  if(clock>=73.8&&clock<75.75)return lang('All nine preferred this grade to the ungraded revision. The deeper sky sets off the flame.','九位评审一致选择这版调色。天空压暗后，尾焰的暖光更突出。');
+  if(clock>=56.5&&clock<wideStart)return checks[fixIndex()][6+bi];
+  if(clock>=wideStart&&clock<gradeAt)return lang('Compare the steam and exhaust in the same frame. Six of nine judges chose the revision.','对比同一帧里的蒸汽和尾焰。九位评审中，六位选择了修订版。');
+  if(clock>=gradeAt&&clock<gradeAt+2.3)return lang('With the camera locked, the team compares three grades against the revised shot.','锁定机位和快门后，团队分别把三套调色方案和修片后的原图对比。');
+  if(clock>=gradeAt+2.3&&clock<renderAt)return lang('All nine preferred this grade to the ungraded revision. The deeper sky sets off the flame.','九位评审一致选择这版调色。天空压暗后，尾焰的暖光更突出。');
   return ''
  }
  // An optical move through matched frames. At each stop the new proof develops
@@ -1443,13 +1445,22 @@
   })
  }
  function proofs(){
-  if(clock<68.95){revision(fixIndex(),fixAge());return}
-  if(clock<71.5){
-   fit('revised');
-   overlay(1-cu(68.95,69.55),()=>fit('revised61'));
-   verdict(cu(69.28,70.33)*(1-cu(71.07,71.5)),6,lang('Revision kept','保留修订版'));return
+  if(clock<wideStart){revision(fixIndex(),fixAge());return}
+  if(clock<gradeAt){
+   // Ease past the centre while both proofs are legible, then show the vote.
+   const age=clock-wideStart,at=(a,b)=>ease(age,a,b);
+   const x=W*(1-.44*(at(.5,1.25)+at(2.2,2.85))-.12*at(.5,2.85));
+   const on=at(.5,.73),off=at(2.62,2.85),pad=sm?18:24;
+   fit('southern');
+   if(x<W)clip([x,0,W-x,H],()=>fit('revised'));
+   overlay(1-at(0,.5),()=>fit('revised61'));
+   overlay(on-off,()=>seam(x,1));
+   overlay(on-at(2.2,2.42),()=>idTag(lang('BEFORE','修片前'),pad,pad,ink));
+   overlay(at(1.02,1.25)-off,()=>idTag(lang('REVISED','修片后'),W-pad,pad,lime,'right'));
+   verdict(at(2.85,3.08)-at(4.32,4.53),6,lang('Revision kept','保留修订版'));return
   }
-  const spread=cu(71.5,72.24),pick=cu(73.07,73.49),close=cu(73.62,74.54);
+  const grade=(a,b)=>ease(clock-gradeAt,a,b);
+  const spread=grade(0,.74),pick=grade(1.57,1.99),close=grade(2.12,3.04);
   fit('revised');
   const tw=(W-10)/3,urls=['gradedimmer','gradedim','gradeshallow'];
   for(const j of [0,2,1]){
@@ -1465,7 +1476,7 @@
     });
    })
   }
-  verdict(cu(74.09,74.91)*(1-cu(75.39,75.75)),9,lang('Grade selected','采用这版调色'))
+  verdict(grade(2.59,3.41)*(1-grade(3.89,4.25)),9,lang('Grade selected','采用这版调色'))
  }
 
  function renderWall(){
@@ -1518,14 +1529,13 @@
   [19.3,'Take C wins both of its head-to-head comparisons.','方案 C 在两次一对一比较中都胜出。'],
   [20.9,'Look closely at the folds in the steam. Drag the divider to compare.','看左侧蒸汽里的明暗层次。拖动分隔线，对比修片前后。'],
   [23.1,'Six judges preferred the finer steam. Three preferred the original.','六位评审选择保留细节更丰富的烟云，三位更喜欢原版。'],
-  [24.95,'The GPU farm renders all five liftoff shots. Each bar fills in the order frames finished.','GPU 农场并行渲染升空这场戏的五个镜头。进度条按各帧实际完成的顺序点亮。'],
-  [29.35,'The same frame returns. This time, watch Saturn V clear the tower.','回到开头定格的那一帧。这一次，看土星五号飞越发射塔。'],
-  [35.12,'Drag the divider to compare the film and wireframe, or open the 3D view to play the shot.','拖动分隔线对比成片和线稿，或打开「3D 对比」播放这段镜头。']
+  [24.95,'With the grade approved, the GPU farm renders 351 frames across five shots in parallel.','调色定稿后，GPU 农场并行渲染 5 个镜头，共 351 帧 4K 画面。'],
+  [startFilm,'Now watch it fly. Saturn V climbs past the tower.','看土星五号腾空而起，越过发射塔。']
  ];
  // The archive stores the wireframe above and the film below. Sample only those two views.
  // Sample each full gate before clipping so the divider can never move the camera.
  const split=$('.lift-split'),switcher=$('.lift-lab'),pair=$('.lift-pair'),counter=$('.lift-count');
- const length=166/24,axis=.496,back=35.13;
+ const length=166/24,axis=.496,frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
  let lab=false,clock=0,movie=0,manual=null,releasePos=0,releaseAt=-50,returnPlaying=false,
      drag=null,hover=false,press=0,position=axis,curtain=false,lastGate=0;
  function pass(view,mag=1,still=false){
@@ -1533,7 +1543,7 @@
   if(!lab&&clock<4.25&&!still&&steam.readyState>=2){volumePass(finished?0:2,mag);return}
   let image=film,band=finished?2:0,rows=3;
   if(still||film.readyState<2||!film.videoWidth){
-   if(finished||!images.hero31.naturalWidth){fit('s41',full,mag);return}
+   if(finished||!images.hero31.naturalWidth){fit(!lab&&elapsed>=END?'s52':'s41',full,mag);return}
    image=!lab&&clock<9.35&&images.hero61.naturalWidth?images.hero61:images.hero31;rows=2;
   }
   const iw=image.videoWidth||image.naturalWidth,ih=(image.videoHeight||image.naturalHeight)/rows;
@@ -1592,22 +1602,6 @@
    overlay(.17*Math.sin(k*Math.PI),()=>fill(...full,bg))
   }
  }
- function outro(){
-  const rel=clock-80.35,enter=ease(rel,0,1.08),move=ease(rel,1.42,2.3);
-  const clear=ease(rel,3.77,4.94);
-  if(t<back){
-   // The wall's chosen frame opens into the very same view at the final lens.
-   if(rel<5.02){
-    const x=mix(1,axis,enter)-(sm?.124:.09)*move+(sm?.076:.054)*ease(rel,2.83,3.52);
-    reveal(mix(x,1,clear),ease(rel,.22,.97)*(1-ease(rel,4.24,4.86)),rel<1)
-   }else pass('film');
-   overlay(range(34.83,35.13),()=>fill(...full,bg));
-  }else{
-   const r=range(35.13,35.94);
-   reveal(mix(.59,axis,r),r,true);
-   if(manual===null)overlay(1-r,()=>fill(...full,bg))
-  }
- }
  function drawCompare(){
   reveal(axis)
  }
@@ -1622,7 +1616,6 @@
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
   if(scaling())return scalingText();
-  if(clock>=82.64&&clock<87.12)return lang('Watch the engines clear the tower as the wireframe gives way to the finished shot.','线稿渐渐过渡到成片，火箭的发动机越过塔顶。');
   if(clock<2.6)return lang('Drag to reveal the wireframe beneath the steam. Both views follow the same frame.','拖动分隔线，查看蒸汽下的三维线稿。两侧画面逐帧同步。');
   if(clock<4.35)return lang('The launch starts with a single line in the brief.','这段升空镜头，始于简报里的一句话。');
   const x=directorCaption();if(x)return x;
@@ -1637,7 +1630,7 @@
   seek.max=lab?165:END*100;
  }
  function updateLayers(){
-  curtain=lab||(clock>=.76&&clock<2.58)||(clock>=80.63&&clock<85.12)||clock>=87.48;
+  curtain=lab||(clock>=.76&&clock<2.58);
   split.hidden=!curtain;
   if(!curtain){drag=null;hover=false}
   if(curtain){
@@ -1654,7 +1647,7 @@
    const pt=movieClock();
    saved={manual,detail,override,releaseAt,releasePos};
    returnPlaying=running;pause();lab=true;
-   movie=curtain?pt:rm.matches?freeze:0;manual=curtain&&position>.06&&position<.94?position:axis;
+   movie=curtain||(clock>=filmAt&&elapsed<END)?pt:rm.matches?freeze:0;manual=curtain&&position>.06&&position<.94?position:axis;
    detail=null;override=null;releaseAt=-50;
   }else{
    pause();lab=false;({manual,detail,override,releaseAt,releasePos}=saved);
@@ -1742,11 +1735,11 @@
   if(clock>=9.35&&clock<29.5)director();
   else if(clock>=29.5&&clock<44)sharedBuild(clock-29.5);
   else if(clock>=44&&clock<49.25)steamShot();
-  else if(clock>=56.5&&clock<75.75)proofs();
+  else if(clock>=56.5&&clock<renderAt)proofs();
   else if(t>=14.12&&t<17.32)cameras();
   else if(t>=17.32&&t<20.98)variants();
   else if(t>=24.95&&t<startFilm)renderWall();
-  else if(t>=startFilm)outro();
+  else if(t>=startFilm)pass('film');
   if(detail){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
    const w=Math.min(W,H*width16),h=w/width16;
@@ -1768,22 +1761,24 @@
   t=clock<freeze?clock:clock<freeze+3?freeze:clock<9.35?clock-3:
     clock<29.5?6.35:clock<34?ptr(29.5,34,6.35,10.10):clock<44?10.97:
     clock<45.13?10.98:clock<49.25?ptr(45.13,49.25,10.98,14.12):
-    clock<56.5?ptr(49.25,56.5,14.12,20.98):clock<75.75?21:
-    clock<80.35?ptr(75.75,80.35,24.95,startFilm):Math.max(startFilm,clock-52);
+    clock<56.5?ptr(49.25,56.5,14.12,20.98):clock<renderAt?21:
+    clock<filmAt?ptr(renderAt,filmAt,24.95,startFilm):startFilm+(clock-filmAt);
  }
  function movieClock(){
-  return lab?movie:clock<4.25?Math.min(clock,2.5):Math.max(0,t<startFilm?Math.min(t,freeze):t>=35.13?freeze:Math.min(165/24,freeze+t-startFilm))
+  return lab?movie:clock<4.25?Math.min(clock,2.5):Math.max(0,t<startFilm?Math.min(t,freeze):Math.min(165/24,freeze+t-startFilm))
  }
  let activeVideo=false,needSeek=false;
  function syncFilm(force){
   syncCuts(force);
-  const show=lab||clock>=startFilm+52&&t<filmEnd;
+  const show=lab||clock>=filmAt;
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
   if(film.readyState>=1){
    if(force||activeVideo!==show||go&&Math.abs(film.currentTime-act)>.11&&!film.seeking){
-    const pt=held?(Math.min(165,Math.floor(24*act+1e-5))+.28)/24:act;
-    if(Math.abs(film.currentTime-pt)>.002)film.currentTime=pt
+    const pt=held?(frameAt(act)+.28)/24:act;
+    // The render wall already holds frame 31. Seeking within that same frame
+    // clears the video buffer on some browsers, flashing the fallback still.
+    if(frameAt(film.currentTime)!==frameAt(pt))film.currentTime=pt
    }
   }else needSeek=true;
   if(go&&(film.paused||!activeVideo)&&(!film.ended||lab))film.play().catch(()=>{});
@@ -1801,6 +1796,12 @@
    }
    else if(steam.ended&&vtime>2.29)dt=Math.max(dt,2.501-vtime);
    else if(!steam.paused)dt=Math.min(.15,Math.max(0,steam.currentTime-vtime));
+  }
+  // Let the decoder pace the final shot, including after buffering or a seek.
+  if(!lab&&clock>=filmAt&&!film.error&&film.networkState!==3){
+   if(film.ended)dt=END-elapsed;
+   else if(film.seeking||film.readyState<2)dt=0;
+   else if(!film.paused)dt=Math.max(0,filmAt+film.currentTime-freeze-clock)
   }
   if(lab){
    movie=(movie+dt)%length;
@@ -1949,6 +1950,9 @@
    setClock(rm.matches?26.74:25.38);syncFilm(true)
   }else if(clock===0&&jump==='build'){
    setClock(marks[2][rm.matches?1:0]);syncFilm(true)
+  }else if(clock===0&&['revise','render','film'].includes(jump)){
+   const target=marks.find(m=>m[2].toLowerCase()===jump);
+   setClock(target[rm.matches?1:0]);syncFilm(true)
   }else if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}
   size();localize();
   if(jump==='compare'&&!lab)switchView();
