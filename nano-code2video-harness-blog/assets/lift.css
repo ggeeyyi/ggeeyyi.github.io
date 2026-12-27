@@ -19,16 +19,8 @@
 .lift-play{display:grid;place-items:center;color:var(--ink);width:30px;height:30px;border:1px solid #ffffff45;border-radius:50%;flex:none}
 .lift-play svg{width:13px;height:13px;fill:currentColor}
 .lift-play:hover{color:var(--lime);border-color:currentColor}
-/* The story rail and its labels occupy exactly the same grid column.
-   Transport controls and the elapsed time sit outside that axis. */
-.lift-rail:not(.is-lab){display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(8px,1.6cqw,18px)}
-.lift-rail:not(.is-lab) .lift-controls{display:contents}
-.lift-rail:not(.is-lab) .lift-track{grid-column:2;grid-row:2;margin-inline:0;touch-action:pan-y pinch-zoom;cursor:pointer}
-/* Keep native touch seeking from overwriting the chapter-based position. */
-#hero-fig .lift-rail:not(.is-lab) .lift-seek{pointer-events:none}
-.lift-rail:not(.is-lab) .lift-story{grid-column:1/-1}
-.lift-steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.lift-steps button{height:34px;text-align:center;font-size:clamp(12px,1.57cqw,15px);white-space:nowrap;color:var(--gray);font-weight:480;letter-spacing:-.01em}
+.lift-steps{display:flex;align-items:stretch;justify-content:space-between;flex:1}
+.lift-steps button{height:34px;font-size:clamp(12px,1.57cqw,15px);white-space:nowrap;color:var(--gray);font-weight:480;letter-spacing:-.01em;transition:color .22s}
 .lift-steps button:hover{color:white}
 .lift-steps button[aria-current=step]{color:var(--lime)}
 .lift-steps button:focus-visible{outline-offset:1px}
@@ -38,8 +30,9 @@
 .lift-track:after{position:absolute;pointer-events:none;content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);left:clamp(4px,var(--at),calc(100% - 4px));transform:translateX(-50%)}
 #hero-fig .lift-seek{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .lift-track:focus-within:has(:focus-visible){outline:1px solid var(--lime)}
-.lift-track i{pointer-events:none;position:absolute;width:clamp(4px,.7cqw,7px);height:4px;transform:translateX(-50%);background:#050607}
+.lift-track i{pointer-events:none;position:absolute;width:2px;height:4px;background:#050607}
 .lift-story{font-size:clamp(14px,1.82cqw,17px);letter-spacing:-.01em;font-weight:425;line-height:1.48;color:#e4e7ea;min-height:1.55em;text-wrap:pretty}
+.lift-story span:empty{display:none}
 .lift-story span:before{display:inline-block;vertical-align:.12em;content:"";width:6px;height:6px;border-radius:50%;margin-right:10px;background:var(--lime)}
 .lift-note{font-size:clamp(12px,1.52cqw,14px);line-height:1.5;color:var(--gray);margin-top:6px}
 #hero-fig .lift-note a{color:#d1d7de;text-underline-offset:3px}
@@ -67,30 +60,4 @@
  .hero{padding-top:18px}
  .hero .eyebrow{margin-bottom:4px}
  .hero-fig{margin-top:14px}
-}
-
-/* An inline lens on the same scene. The film and wireframe share a gate. */
-#hero-fig .lift-split{position:absolute;z-index:3;inset:0;cursor:ew-resize;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#hero-fig .lift-split:focus-visible{box-shadow:inset 0 0 0 2px var(--lime)}
-.lift-lab{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:34px;font:520 clamp(12px,1.47cqw,15px) "DM Sans",sans-serif;letter-spacing:-.018em;color:var(--ink);transition:color .16s}
-.lift-lab svg{height:17px;width:18px;color:var(--lime)}
-.lift-lab{position:relative;flex:none;padding:0 0 0 clamp(8px,1.75cqw,19px)}
-.lift-lab:before{content:'';width:1px;height:15px;position:absolute;left:0;background:#ffffff38}
-.lift-pair{display:flex;align-items:center;gap:clamp(6px,1.15cqw,12px);flex:1;font-size:clamp(12px,1.5cqw,15px);font-weight:520;white-space:nowrap}
-.lift-pair-sep{height:1em;width:1px;background:var(--lime);transform:skew(-16deg)}
-.lift-pair-sep+span,.lift-lab:hover{color:var(--lime)}
-.lift-count{margin-left:auto;font:450 clamp(10px,1.5cqw,13px) var(--mono);font-variant-numeric:tabular-nums;color:var(--gray)}
-.lift-rail.is-lab .lift-track i,.lift-rail.is-lab .lift-time{display:none}
-.lift-rail.is-lab .lift-track:before{background:linear-gradient(to right,var(--lime) var(--at),#353940 var(--at))}
-.lift-controls{gap:clamp(10px,2.0cqw,24px)}
-@container(max-width:720px){.lift-time{display:none}.lift-lab{gap:4px}.lift-controls{gap:11px}}
-@container(max-width:530px){.lift-lab .lab-long{display:none}.lift-controls{gap:8px}.lift-lab{padding-left:8px;gap:3px}.lift-lab svg{width:15px}.lift-lab{font-size:12px}.lift-steps button{font-size:clamp(10px,2.72cqw,13px)}}
-@container(max-width:374px){.lift-controls{gap:5px}.lift-lab{padding-left:4px}.lift-lab svg{width:13px}.lift-steps button{font-size:clamp(9px,2.85cqw,10.5px)}.lift-pair{gap:5px;font-size:11px}.lift-count{font-size:10px}}
-@container(max-width:460px){
- .lift-rail:not(.is-lab){grid-template-columns:1fr auto 1fr}
- .lift-rail:not(.is-lab) .lift-time{display:block;grid-area:1/2}
- .lift-rail:not(.is-lab) .lift-lab{grid-area:1/3;justify-self:end}
- .lift-rail:not(.is-lab) .lift-lab:before{display:none}
- .lift-steps{grid-area:2/1/3/-1}
- .lift-rail:not(.is-lab) .lift-track{grid-area:3/1/4/-1;margin-top:-5px}
 }

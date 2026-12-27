@@ -15,16 +15,21 @@
  const smooth=x=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x))};
  const ease=(time,a,b)=>smooth((time-a)/(b-a));
  const overlay=(a,fn)=>{if(a<=0)return;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()};
- const width16=16/9, startFilm=29.35, freeze=30/24, END=104, DIR='assets/lift/';
- // Move the old end wipe into the review. The movie keeps its native 24 fps.
- const wideStart=68.95,gradeAt=73.48,renderAt=77.73,filmAt=82.33;
+ const width16=16/9, startFilm=29.35, freeze=30/24, DIR='assets/lift/';
+ // Keep the footage at 24 fps. Only the illustrated comparisons get longer holds.
+ const seconds=n=>Math.round(n*100)/100;
+ const scaleStart=4.5, advance=seconds(6.35-scaleStart), extra=seconds(16-advance), scaleEnd=seconds(9.35+extra);
+ const selectAt=seconds(49.25+extra), takesAt=seconds(selectAt+6.35), reviseAt=seconds(takesAt+6.4);
+ const afterSelect=seconds(reviseAt-56.5), wideStart=68.95,gradeAt=73.48,renderAt=80.08,filmAt=84.68;
+ const END=seconds(filmAt+afterSelect+5.67);
  const marks=[
- [0,1.62,'Brief','简报'],[6.35,22.55,'Scenes','分场'],[29.5,36.97,'Build','搭建'],[49.25,51.28,'Select','盲选'],[56.5,58.42,'Revise','修片'],[renderAt,renderAt+2.94,'Render','渲染'],[filmAt,filmAt,'Film','成片']
+ [0,1.0,'Brief','简报'],[scaleStart,22.55-advance,'Scenes','分场'],
+ [seconds(29.5+extra),36.97+extra,'Build','搭建'],[selectAt,selectAt+2.5,'Select','盲选'],
+ [reviseAt,reviseAt+1.92,'Revise','修片'],[seconds(renderAt+afterSelect),renderAt+afterSelect+2.94,'Render','渲染'],
+ [seconds(filmAt+afterSelect),seconds(filmAt+afterSelect),'Film','成片']
  ];
- const extra=16, scaleStart=marks[1][0], scaleEnd=9.35+extra;
- marks.slice(2).forEach(m=>{m[0]+=extra;m[1]+=extra});
- let elapsed=0;
- const scaling=()=>!lab&&elapsed>=scaleStart&&elapsed<scaleEnd;
+ let elapsed=0,scaleTime=0;
+ const scaling=()=>elapsed>=scaleStart&&elapsed<scaleEnd;
  const taskEN=['Lagoon','Launch deck','Tower steel','Tower crown','Swing arms','Saturn V','Fin B','F-1 engines','Exhaust','Water spray','Cold vapor','South plume','North plume','Falling ice'];
  const taskZH=['潟湖','发射平台','塔架钢构','塔顶','摆臂','土星五号','尾翼 B','F-1 发动机','尾焰','喷水','冷凝蒸汽','南侧烟云','北侧烟云','落冰'];
  const parts=taskEN.map((_,i)=>'w'+String(i+1).padStart(2,'0'));
@@ -44,10 +49,10 @@
  images.poster=poster;
  const shots=[2,6,5,5,4], featured=[2,3,4,3,4];
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
- const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'hero31','s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
+ const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
   ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
   'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:6},(_,i)=>'assembly'+i)];
- for(const key of new Set(all))awaited.push(still(key));
+ for(const key of new Set(all))awaited.push(still(key,key==='cam0'?DIR+'detail/cam0.webp':undefined));
  const mediaReady=Promise.all(awaited);
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
  // Only the selected frame gets a full-resolution download. Keep it with
@@ -130,21 +135,21 @@
  }
  const range=(a,b)=>ease(t,a,b);
  function brief(){
-  const intro=cu(2.55,4.10),exit=range(3.66,4.58);
+  const intro=cu(1,1.4),exit=atS(6.35,7.22);
   // Carry the last clean frame into the brief, including after replay.
   volumePass(0,1+.027*intro);
   overlay(intro,()=>{
    fill(0,0,W,H,'rgba(3,9,15,.68)');
    const center=H*.49-exit*32;
    label(lang('APOLLO 11   /   LAUNCH BRIEF','阿波罗 11 号   /   发射简报'),W/2,center-101,sm?21:18,lime,'center','mono',520);
-   label(lang('“the slow first seconds of the rise,','“升空最初的几秒，'),W/2,center-11,zh()?50:sm?49:59,ink,'center','serif',445,W*.94);
+   label(lang('“the slow first seconds of the rise,','“火箭缓缓升起的最初几秒，'),W/2,center-11,zh()?50:sm?49:59,ink,'center','serif',445,W*.94);
    label(lang('the arms of the tower swinging back”','塔架的摆臂向后收起。”'),W/2,center+55,zh()?50:sm?47:59,ink,'center','serif',445,W*.94);
   });
  }
  function scenes(){
   const open=range(3.77,4.8),collapse=range(6.42,7.72),g=sm?5:8,tw=(W-g*4)/5,hh=H*.65,y=H*.139;
   overlay(open*(1-collapse),()=>{
-   fill(0,0,W,H,bg);title(lang('Five scenes in parallel','五场戏同时开工'),lang('62 BUILDERS','62 位搭建智能体'));
+   fill(0,0,W,H,bg);title(lang('Five scenes in parallel','五场并行搭建'),lang('62 BUILDERS','62 位搭建智能体'));
   });
   for(const i of [0,4,1,3,2]){
    let r=[i*(tw+g),y,tw,hh],u=range(3.8+.052*Math.abs(i-2),4.91+.052*Math.abs(i-2));
@@ -552,70 +557,186 @@
   });
   if(next>0){
    const area=rect([W*.5,H*.5,.1,.1],full,next);
-   clip(area,()=>fit('cam3'));
+   clip(area,()=>fit('cam0'));
    if(next<.995)box(area,'#eef7ffd6',1.9)
   }
  }
 
- function cameras(){
-  const enter=range(14.12,15.04),pick=range(15.85,16.24),leave=range(16.42,17.43);
-  const gap=6,ww=(W-gap)/2,hh=(H-gap)/2;
-  // The integrated shot becomes one camera tile. Three alternatives slide in beside it.
-  if(enter<1){
-   const r=rect(full,[ww+gap,hh+gap,ww,hh],enter);
-   for(let j=0;j<4;j++){
-    const tile=[r[0]-(j%2?0:r[2]+gap*enter),r[1]-(j>1?0:r[3]+gap*enter),r[2],r[3]];
-    fit('cam'+j,tile);
-    overlay(range(14.68,15.04),()=>idTag(j===0?lang('ORIGINAL','初始机位'):lang('CAMERA 0','机位 0')+j,tile[0]+15,tile[1]+15,ink))
-   }
-   return
-  }
-  for(let i=0;i<4;i++){
-   const r=[(i%2)*(ww+gap),Math.floor(i/2)*(hh+gap),ww,hh],won=i===3;
-   const rr=won?rect(r,full,leave):r;
-   overlay(enter*(won?1:1-leave),()=>{
-    const view=rr;
-    fit('cam'+i,view);
-    if(!won)fill(...view,'rgba(0,4,10,'+(.53*pick)+')');
-    overlay(1-leave,()=>{
-     idTag(i===0?lang('ORIGINAL','初始机位'):lang('CAMERA 0','机位 0')+i,view[0]+15,view[1]+15,won&&pick>.5?lime:ink);
-     if(won)overlay(pick,()=>{
-      box(view,lime,3);
-      idTag(lang('3 WINS','三场全胜'),view[0]+ww-14,view[1]+hh-54,lime,'right')
-     })
-    });
-   });
-  }
+ // The four previews use the same 36 mm gate and nearly the same position.
+ // Normalized positions of the rocket tip in the uncropped frame 31 stills.
+ const camerasData=[
+  [77,.470,.163,'Tight framing','紧构图'],
+  [76,.447,.157,'Rocket left of centre','火箭偏左'],
+  [73,.520,.170,'Rocket right of centre','火箭偏右'],
+  [56,.488,.298,'Both plumes in frame','两侧蒸汽完整入画']
+ ];
+ function cameraTitle(i){
+  return (i?lang('CAM ','机位 ')+i:lang('LEAD','初始'))+'   '+camerasData[i][0]+' mm'
  }
- function variants(){
-  const vote=range(19.09,19.63),focus=range(19.96,20.98),g=6,tw=(W-2*g)/3;
-  const expand=range(17.34,18.21);
-  if(expand<1){
-   const mid=[(tw+g)*expand,0,mix(W,tw,expand),H];
-   fit('a',[mid[0]-g-tw,0,tw,H]);fit('c',[mid[0]+mid[2]+g,0,tw,H]);
-   fit('cam3',mid);
-   const line=mid[0]+mid[2]*range(17.65,18.17);
-   clip([mid[0],0,line-mid[0],H],()=>fit('b',mid));
-   if(t>17.7&&t<18.14)fill(line-1,0,2,H,'#fff9');
-   return
-  }
-  for(let i=0;i<3;i++){
-   let r=[(tw+g)*i,0,tw,H],win=i===2;
-   if(win)r=rect(r,full,focus);
-   overlay(win?1:1-focus,()=>{
-    const strip=r;
-    fit(['a','b','c'][i],strip,1+.04*range(18.12,19.98)*(1-focus));
-    if(!win)fill(...strip,'rgba(0,4,10,'+.56*vote+')');
-    overlay((1-focus)*range(18.21,18.49),()=>{
-     tint(strip,.45,.45);
-     idTag(lang('TAKE ','方案 ')+['A','B','C'][i],strip[0]+18,strip[1]+20,win&&vote>.4?lime:ink);
-     if(win)overlay(vote,()=>{
-      box(strip,lime,3);
-      idTag(lang('SELECTED','入选'),strip[0]+strip[2]/2,H-64,lime,'center');
+ function cameras(){
+  const age=elapsed-selectAt,enter=ease(age,0,.76),pick=ease(age,4.02,4.37),leave=ease(age,5.36,6.35);
+  const gap=6,ww=(W-gap)/2,hh=(H-gap)/2;
+  const [,,w,h]=rect(full,[0,0,ww,hh],enter);
+  for(let i=0;i<4;i++){
+   const win=i===3;
+   const tile=[(i%2)*(w+gap*enter),Math.floor(i/2)*(h+gap*enter),w,h];
+   if(tile[0]>=W||tile[1]>=H)continue;
+   const slot=win?rect(tile,full,leave):tile;
+   const [x,y,rw,rh]=slot,[,rx,ry,en,cn]=camerasData[i];
+   // Fit every complete frame while comparing, including on tall phones.
+   const height=mix(rh,Math.min(rh,rw/width16),enter*(1-leave));
+   const top=y+(rh-height)/2,r=[x,top,rw,height];
+   overlay(win?1:1-leave,()=>{
+    fit('cam'+i,r);
+    if(!win)fill(...r,'rgba(0,4,10,'+.53*pick+')');
+    overlay(ease(age,.57,.94)*(1-leave),()=>{
+     const accent=win&&pick>.45?lime:ink;
+     tint(r,.33,.62,.20);
+     idTag(cameraTitle(i),x+10,y+10,accent,'left',sm?19:17);
+     const p=ease(age,.85+.075*i,1.46+.075*i);
+     const vertical=ease(age,2.45,2.91);
+     const gx=x+rw*(rx+.043),gy=top+ry*height;
+     overlay(p*(1-(win?0:pick*.72)),()=>{
+      c.save();c.shadowColor='#071523';c.shadowBlur=5;
+      // Measure horizontal placement first, then the clearance above the tip.
+      overlay(1-vertical,()=>{
+       const axis=x+rw*rx,cy=top+height*.42;
+       pathLine(x+9,cy,mix(x+9,x+rw-9,p),cy,'#d9fca9cc',1.65);
+       for(const z of [x+9,axis,x+rw-9])pathLine(z,cy-7,z,cy+7,lime,2.5);
+       for(const side of [0,1]){
+        const share=side?1-rx:rx;
+        label(Math.round(share*100)+'%',mix(axis,x+side*rw,.55),cy-17,sm?21:18,ink,'center','mono',580)
+       }
+      });
+      overlay(vertical,()=>{
+       pathLine(gx,top+2,gx,mix(top+2,gy,vertical),lime,2);
+       for(const z of [top+2,gy])pathLine(gx-7,z,gx+7,z,lime,2);
+       label(Math.round(ry*100)+'%',gx+12,(gy+top)*.5+1,sm?20:18,ink,'left','mono',570)
+      });
+      c.restore()
+     });
+     label(lang(en,cn),x+14,y+rh-20,sm?20:21,accent,'left','sans',540,rw*.63);
+     if(win)overlay(pick,()=>{
+      box(r,lime,3);
+      label(lang('3 WINS','三场全胜'),x+rw-14,y+rh-20,sm?19:17,lime,'right','mono',550)
      })
     })
-   });
+   })
   }
+ }
+ // Letter order is the order used in the original demonstration. The camera
+ // vote, the three takes and the colour tests have separate candidate sets.
+ const takes=[
+  {key:'a',lens:63,stop:7.1,desc:['Late upward tilt','后段轻微上仰']},
+  {key:'b',lens:72,stop:7.1,desc:['Tighter framing','取景更紧']},
+  {key:'c',lens:64.5,stop:8,desc:['Steady wide shot','稳定全景']}
+ ];
+ const grades=[
+  {key:'gradeasis',light:100,ev:0,stop:8},
+  {key:'gradedimmer',light:18,ev:.9,stop:8},
+  {key:'gradedim',light:35,ev:.5,stop:8},
+  {key:'gradeshallow',light:35,ev:.5,stop:5.66}
+ ];
+ function iris(x,y,r,stop,p){
+  // Diameter scales inversely with f-number. One stop doubles opening area.
+  const inner=r*.47*8/mix(8,stop,p);
+  dot(x,y,r,'#293540');outer(x,y,r,muted,1.5);
+  for(let i=0;i<7;i++){
+   const a=(i/7)*Math.PI*2+inner/r;
+   pathLine(x+Math.cos(a)*inner,y+Math.sin(a)*inner,x+Math.cos(a+.72)*r,y+Math.sin(a+.72)*r,muted,1.25)
+  }
+  dot(x,y,inner,bg);outer(x,y,inner,lime,1.65)
+ }
+ function takeFrame(d,last){return 'take-'+d.key+(last?'-061':'-001')}
+ function loadComparisons(){
+  if(elapsed>=selectAt-5&&elapsed<reviseAt&&!images['take-a-001']){
+   for(const d of takes)for(const last of [false,true])still(takeFrame(d,last))
+  }
+  if(clock>=gradeAt-7&&clock<renderAt&&!images['gradeasis-4x']){
+   for(const d of grades)still(d.key+'-4x',DIR+'detail/'+d.key+'-4x.webp')
+  }
+ }
+ function comparisonSlot(i,grading,last=false){
+  const n=grading?grades.length:takes.length,gap=sm?8:12,w=(W-gap*(n-1))/n,h=w/width16;
+  const y=grading?H*(sm?.285:.235):H*(sm?.225:.19);
+  return [i*(w+gap),y+(last?h+(sm?16:10):0),w,h]
+ }
+ function comparisonLabel(i,grading){
+  if(!grading)return lang('TAKE ','方案 ')+'ABC'[i];
+  return i?lang('GRADE ','调色 ')+'ABC'[i-1]:lang('UNGRADED','未调色')
+ }
+ function gradeFrame(d,r,p){
+  // Identical 960 x 540 window in each 3840 x 2160 judging frame.
+  const [x,y,w,h]=r,u=2512/3840,v=1000/2160;
+  const q=rect(r,[x-u*w*4,y-v*h*4,w*4,h*4],p),crop=images[d.key+'-4x'];
+  clip(r,()=>{
+   fit(d.key,q);
+   if(crop?.naturalWidth)overlay(ease(p,.4,.89),()=>fit(crop,[q[0]+q[2]*u,q[1]+q[3]*v,q[2]/4,q[3]/4]))
+  })
+ }
+ function gradeDetail(d,r,p){
+  const [x,,w]=r,px=x+10,sz=sm?20:21;
+  const row=(name,value,y)=>{
+   label(name,px,y,sz,muted,'left','sans',475,w*.43);
+   label(value,x+w-10,y,sz,ink,'right','mono',520,w*.43)
+  };
+  row(lang('Ambient','环境光'),d.light+'%',H*.606);
+  fill(px,H*.646,w-24,4,'#394450');fill(px,H*.646,(w-24)*p*d.light/100,4,blue);
+  row(lang('Exposure','曝光补偿'),(d.ev?'+':'')+d.ev+' EV',H*.733);
+  pathLine(px,H*.797,x+w-12,H*.797,'#37424c',1);
+  iris(px+22,H*.893,sm?19:22,d.stop,p);
+  label('f/'+d.stop,x+w-12,H*.893,sm?22:26,ink,'right','mono',535,w*.6)
+ }
+ function comparison(isGrade){
+  const age=isGrade?clock-gradeAt:elapsed-takesAt, length=isGrade?renderAt-gradeAt:reviseAt-takesAt;
+  const open=ease(age,isGrade?.59:0,isGrade?1.18:.72);
+  const pick=ease(age,length-2.17,length-1.83),close=ease(age,length-1.55,length-(isGrade?.90:.5));
+  const items=isGrade?grades:takes,win=2;
+  const base=isGrade?'gradeasis':'cam3';
+  const reveal=ease(age,isGrade?1.32:.75,isGrade?2.19:1.2);
+  const zoom=isGrade?ease(age,2.22,2.86)*(1-ease(age,3.89,4.42)):0;
+  if(isGrade&&age<.22)fit('revised');
+  if(open<1)overlay(isGrade?ease(age,0,.22):1,()=>{
+   fit(base,rect(full,comparisonSlot(isGrade?0:1,isGrade),open));
+   if(isGrade)overlay(1-open,()=>idTag(lang('UNGRADED','未调色版'),17,18,ink));
+  });
+  overlay(open*(1-close),()=>{
+   if(isGrade)title(lang('Each grade vs. ungraded','各方案与未调色版对比'),zoom>.45?lang('RIGHT PLUME   /   4×','右侧烟云   /   4×'):lang('FRAME 031','第 31 帧'),zoom>.45?lime:muted);
+   else title(lang('Shot 4   /   Three takes','镜头 4   /   三套方案'),lang('FIRST   ↓   LAST','上排首帧   ↓   下排末帧'),muted);
+   for(let i=0;i<items.length;i++){
+    const d=items[i],r=comparisonSlot(i,isGrade),[x,y,w,h]=r;
+    const highlight=i===win&&pick>.5,ty=y-(sm?27:23);
+    overlay(1-(i===win?0:.52*pick),()=>{
+     label(comparisonLabel(i,isGrade),x+9,ty,sm?22:21,highlight?lime:ink,'left','mono',555,isGrade?w-15:w*.36);
+     if(isGrade){
+      if(i&&reveal<1)fit(base,r);
+      if(!i||reveal>=1)gradeFrame(d,r,zoom);
+      else if(reveal>0){
+       clip([x,y,w*reveal,h],()=>fit(d.key,r));
+       fill(x+reveal*w-1,y,2,h,ink)
+      }
+      gradeDetail(d,r,reveal);
+      if(i===win)overlay(pick,()=>{
+       box(r,lime,3);
+       label(lang(sm?'PICK':'SELECTED','入选'),x+w-10,ty,sm?19:18,lime,'right','mono',535,w*.4)
+      })
+     }else{
+      label(d.lens+' mm  ·  f/'+d.stop,x+w-9,ty,19,muted,'right','mono',485,w*.57);
+      for(const last of [false,true]){
+       const slot=comparisonSlot(i,false,last),key=takeFrame(d,last);
+       overlay(last?ease(age,.76+i*.06,1.35+i*.06):1,()=>{
+        if(images[key]?.naturalWidth)fit(key,slot);
+        else fill(...slot,'#131a20');
+        if(i===win)overlay(pick,()=>box(slot,lime,3))
+       })
+      }
+      label(lang(...d.desc),x+w/2,H*(sm?.84:.924),sm?22:24,highlight?lime:ink,'center','sans',520,w-6)
+     }
+    })
+   }
+  });
+  if(close>0)overlay(ease(close,0,.38),()=>fit(items[win].key,rect(comparisonSlot(win,isGrade),full,close)));
+  if(isGrade)verdict(ease(age,5.38,5.74)*(1-ease(age,6.27,6.6)),9,lang('B vs. ungraded','B 对未调色版'))
  }
  // Five parallel jobs share a slate. Only the editorial focus moves in series.
  const reel=$('#story-scenes'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam];
@@ -751,7 +872,6 @@
  const stepTime=()=>clock-9.5-sceneNo()*4;
  const cu=(a,b)=>ease(clock,a,b);
  function clipInfo(v){
-  if(lab)return null;
   if(v===steam){
    if(clock<9.35)return [11,Math.min(60/24,clock),clock<60/24];
    if(clock>=43.5&&clock<49.26)return [12,Math.min(60/24,Math.max(0,clock-45.94)),clock>=45.94&&clock<48.44];
@@ -766,7 +886,7 @@
  }
  function syncCuts(force){
   // Give the orbit footage a head start, but leave the network free for the opening shots.
-  if(!lab&&clock>=21&&clock<45.14&&orbit.preload!=='auto')orbit.preload='auto';
+  if(clock>=21&&clock<45.14&&orbit.preload!=='auto')orbit.preload='auto';
   for(const v of sources){
    const info=clipInfo(v);
    if(!info){if(!v.paused)v.pause();v._live=false;v._id=null;continue}
@@ -940,14 +1060,15 @@
   detail={key:boards[i][j],shot:true,scene:i,shotIndex:j,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
   draw();return true
  }
- const atS=(a,b)=>ease(elapsed,a,b);
+ const atS=(a,b)=>ease(scaleTime,a,b);
  function scalingText(){
-  if(elapsed<9.28)return lang('One showrunner marks eight moments on a shared timeline and writes five scene briefs.','总导演在同一条时间线上标出八个关键时刻，写成五份分场简报。');
-  if(elapsed<12.15)return lang('Each scene lead gets one brief. All five use the same rocket, launch pad and clock.','五位场景导演各接一份简报，共用同一套火箭和发射台模型，按同一条时间线设计。');
-  if(elapsed<15.33)return lang('The leads plan 22 shots in parallel. Each frame here is an original 3D preview.','五位场景导演并行设计了 22 个镜头。每张图都来自当时的三维预演。');
-  if(elapsed<18.04)return lang('A reviewer sees only the previews and suggests moving the tower top closer to the centre.','评审只看预演，建议把塔顶移到画面中部，让人看清火箭越过塔顶的瞬间。');
-  if(elapsed<19.94)return lang('Each lead divides a scene into tasks. Each blue dot is one builder.','每位场景导演把一场戏拆成多项任务。每个蓝点代表一位搭建智能体。');
-  if(elapsed<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多搭建智能体加入，制作模型、给部件加上动作、模拟蒸汽。');
+  if(scaleTime<7.72)return lang('How did the agents build this launch shot?','智能体是怎样做出这个发射镜头的？');
+  if(scaleTime<9.28)return lang('One showrunner maps eight story beats to five scenes.','总导演把八个关键时刻分配到五场戏中。');
+  if(scaleTime<12.15)return lang('Five leads get one brief each. They share a flight clock and a model library.','五位场景导演各领一份简报，共用同一张飞行时间表和模型库。');
+  if(scaleTime<15.33)return lang('The leads plan 22 shots in parallel. These are their 3D blockouts.','五位导演并行规划了 22 个镜头。这里展示的是各镜头的粗模预演。');
+  if(scaleTime<18.04)return lang('A reviewer suggests centring the moment the engines clear the tower.','评审建议让发动机越过塔顶的瞬间落在画面中央。');
+  if(scaleTime<19.94)return lang('Builders are already at work. Each blue dot represents one builder.','此时搭建已经开始。每个蓝点代表一位搭建智能体。');
+  if(scaleTime<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多搭建智能体加入，制作模型、给部件加上动作、模拟蒸汽。');
   return lang('Of the 62 builders, 14 work on liftoff. Follow three builders in each scene.','62 位搭建智能体中，14 位负责升空。接下来，每场看三位智能体如何合作。')
  }
  function pathLine(x1,y1,x2,y2,color,w=1){
@@ -997,7 +1118,7 @@
  }
  function drawScale(){
   boardRects.length=0;
-  const e=elapsed,mid=W*.5,g=sm?5:8,col=(W-4*g)/5,
+  const e=scaleTime,mid=W*.5,g=sm?5:8,col=(W-4*g)/5,
    fade=atS(6.35,7.22),rise=atS(7.92,9.68),read=atS(11.72,13.18),
    match=atS(15.04,15.95)*(1-atS(17.34,18.25)),fold=atS(17.79,18.94),
    team=atS(17.88,19.33),out=atS(23.62,25.29),exit=1-atS(23.73,24.76);
@@ -1141,7 +1262,7 @@
    if(a>.56&&match<.18)boardRects.push({r,i,j})
   }
   overlay(batch,()=>{
-   label(lang('22 original shot previews','22 个镜头的原始预演'),mid,H*.877,sm?31:36,ink,'center','serif',470);
+   label(lang('22 shot blockouts','22 个镜头的粗模预演'),mid,H*.877,sm?31:36,ink,'center','serif',470);
    label(lang('SELECT A FRAME TO ENLARGE','点选分镜可放大查看'),mid,H*.951,sm?19:16,muted,'center','mono')
   });
   if(match>0){
@@ -1160,12 +1281,12 @@
     if(match>=.18)boardRects.push({r,i:2,j:shot.j})
    }
    overlay(atS(15.36,16.08)*(1-atS(17.35,17.92)),()=>{
-    label(lang('LIFTOFF    /    PREVIEWS ONLY','升空    /    只看预演，不读简报'),mid,by-55,sm?23:19,lime,'center','mono',535);
-    label(lang('When do the engines clear the tower?','发动机何时越过塔顶？'),mid,by+h+(sm?101:94),sm?34:41,ink,'center','serif',445,W*.94)
+    label(lang('STORYBOARD REVIEW    /    BRIEF WITHHELD','分镜评审    /    未读原始简报'),mid,by-55,sm?23:19,lime,'center','mono',535);
+    label(lang('Can we see the engines clear the tower?','能看清发动机越过塔顶的瞬间吗？'),mid,by+h+(sm?101:94),sm?34:41,ink,'center','serif',445,W*.94)
    })
   }
   drawWorkers(particleSets,cx,leadY,shift,col,cue,focus,showTeam,counts);
-  overlay(atS(24.47,25.24),()=>title(lang('Five scenes in parallel','五场戏同时开工'),lang('62 BUILDERS','62 位搭建智能体')));
+  overlay(atS(24.47,25.24),()=>title(lang('Five scenes in parallel','五场并行搭建'),lang('62 BUILDERS','62 位搭建智能体')));
  }
  function drawWorkers(teams,cx,leadY,shift,col,cue,focus,showTeam,counts){
   const pitch=mix(sm?18:24,sm?15:19,shift);
@@ -1239,7 +1360,7 @@
   const ix=sceneNo(),age=stepTime(),boxes=plateBounds(),inOut=cu(9.35,10)*(1-cu(28.86,29.5));
   const tail=cu(28.76,29.50);
   const initial=1-inOut;
-  overlay(initial,()=>title(lang('Five scenes in parallel','五场戏同时开工'),lang('62 BUILDERS','62 位搭建智能体')));
+  overlay(initial,()=>title(lang('Five scenes in parallel','五场并行搭建'),lang('62 BUILDERS','62 位搭建智能体')));
   for(let i=0;i<5;i++){
    const r=boxes[i],[x,y,w,h]=r,focus=ease(w,W*.27,W*.55);
    const a=clock-9.5-i*4;
@@ -1288,7 +1409,7 @@
    const f=sm?24:27;
    label('0'+(ix+1),21,39,sm?23:21,lime,'left','mono');
    label(lang(reelNames[ix],reelZh[ix]),sm?65:70,38,sm?30:32,ink,'left','sans',550,W*.41);
-   const mode=age<.43?lang('PREVIS','预演'):age<1.65?lang('TEAM PREVIEW','协作预览'):lang('SHOT PREVIEW','镜头预览');
+   const mode=age<.43?lang('PREVIS','预演'):age<1.65?lang('COMBINED PARTS','协作重建'):lang('SHOT EXAMPLE','效果示例');
    const left=sm?65:70; font(sm?30:32,'sans',550);
    const pos=left+c.measureText(lang(reelNames[ix],reelZh[ix])).width+21;
    const room=W*.535-pos;
@@ -1306,7 +1427,7 @@
  [3.10,'Tower steel','塔架钢构','Raise the lattice tower beside the opening in the deck.','沿平台开口一侧立起钢柱，逐层接上交叉支撑。'],
  [5.10,'Swing arms','摆臂','Join the service arms to the tower at their pivots.','把摆臂装到塔架的转轴上，留出回收的行程。'],
  [6.52,'Saturn V','土星五号','Place the engines and the stack at their height in frame 31.','按第 31 帧的实际高度放入发动机和箭体。此时火箭已经离台。'],
- [8.64,'Wide shot','升空全景','Return to the film camera across the lagoon. The geometry is in place.','镜头回到潟湖对岸的成片机位。平台、塔架和箭体已就位。']
+ [8.64,'Wide shot','升空全景','View the assembled set from across the lagoon.','从潟湖对岸看整合后的场景。平台、塔架和箭体已就位。']
  ];
  function openGroup(scene){
   const r=plateBounds()[scene];
@@ -1334,13 +1455,13 @@
  const checks=[
   ['Left plume','左侧蒸汽','The folds look flat.','蒸汽的褶皱缺少明暗。',
    'Let sunlight fall off inside the cloud.','让阳光在云团内部逐渐衰减。',
-   'On the left, the agent traced sunlight through 122 moving volume grids to bring out the shadows in the steam.','左侧蒸汽缺少层次。智能体在 122 个动态体积网格中计算日光衰减，让褶皱深处显出阴影。'],
+   'The agent traces sunlight through 122 moving volume grids across both plumes.','智能体在两侧共 122 个动态体积网格中计算日光衰减，让左侧蒸汽显出层次。'],
   ['Right plume','右侧烟云','One colour fills the cloud.','整团烟云几乎是同一种颜色。',
    'Brighten the wisps. Keep the dense core warm.','提亮稀薄的边缘，浓处保留暖色。',
-   'On the right, the agent varied the orange glow with density. Thin wisps now catch the light.','右侧烟云的颜色过于均匀。智能体根据烟雾浓度调整辉光，提亮边缘，让浓密处保留暖色。'],
+   'On the right, the glow varies with density. Wisps brighten while the core stays warm.','右侧辉光随烟雾浓度变化。薄处更亮，浓处保留暖色。'],
   ['Exhaust','发动机尾焰','The jet has ruler-straight edges.','尾焰的边缘像直尺画出来的。',
    'Keep the core white. Widen the warm edges.','保留白芯，让暖色边缘向下展开。',
-   'Across the first 46 metres, the jet’s mixing layer expands from a radius of 6.38 to 7.46 metres.','从喷口往下 46 米，喷流混合层的半径由 6.38 米扩到 7.46 米，边缘渐渐变暖。']
+   'In the revision, the mixing layer widens from a radius of 6.38 m to 7.46 m over 46 m.','修订后，从喷口向下 46 米，混合层半径由 6.38 米扩至 7.46 米。']
  ];
  const fixIndex=()=>Math.max(0,Math.min(2,Math.floor((clock-56.5)/4.15)));
  const fixAge=()=>clock-56.5-4.15*fixIndex();
@@ -1349,15 +1470,16 @@
   const bi=zh()?1:0;
   if(clock>=9.35&&clock<29.5)return collaborations[sceneNo()][bi];
   if(clock>=29.5&&clock<32.03)return lang('The lead gives 14 builders the same blockout, camera positions and flight clock.','场景导演把同一份粗模、机位和飞行时间表交给 14 位搭建智能体。');
-  if(clock>=32.03&&clock<35.28)return lang('All 14 worked in parallel for 49 min 36 s. These previews illustrate the process. Select one to inspect it.','14 位智能体同时工作了 49 分 36 秒。这里用真实预览图重现分工，点选可放大。');
+  if(clock>=32.03&&clock<35.28)return lang('All 14 builders worked in parallel for 49 min 36 s. Select a preview to enlarge it.','14 位搭建智能体同时工作了 49 分 36 秒。点选预览图可放大。');
   if(clock>=35.28&&clock<39.51)return lang('The integrator checks how the parts fit together on one set, from the swing arms to the engine nozzles.','整合智能体把各个部件放进同一场景，检查摆臂、发动机喷管等部件的空间关系。');
   if(clock>=39.51&&clock<44)return lang('Orbit the reconstructed set at frame 31 of shot 4, just after liftoff. Select a layer to inspect it in 4K.','镜头环绕升空后的发射台。模型定格在第 4 个镜头的第 31 帧，点选下方各层可查看 4K 大图。');
   if(clock>=44&&clock<46.02)return lang('Two builders simulate the steam on opposite sides of the launch pad.','两位搭建智能体分别模拟发射台南北两侧的蒸汽。');
-  if(clock>=46.02&&clock<49.25)return lang('Low jets spread along the ground as the upper plumes curl and rise.','贴地的蒸汽沿地面向外铺开，上层的蒸汽翻卷着升起。');
+  if(clock>=46.02&&clock<49.25)return lang('In this reconstruction, steam spreads along the ground and rolls upward.','这段重建动画展示了蒸汽贴着地面铺开、向上翻卷的效果。');
   if(clock>=56.5&&clock<wideStart)return checks[fixIndex()][6+bi];
-  if(clock>=wideStart&&clock<gradeAt)return lang('Compare the steam and exhaust in the same frame. Six of nine judges chose the revision.','对比同一帧里的蒸汽和尾焰。九位评审中，六位选择了修订版。');
-  if(clock>=gradeAt&&clock<gradeAt+2.3)return lang('With the camera locked, the team compares three grades against the revised shot.','锁定机位和快门后，团队分别把三套调色方案和修片后的原图对比。');
-  if(clock>=gradeAt+2.3&&clock<renderAt)return lang('All nine preferred this grade to the ungraded revision. The deeper sky sets off the flame.','九位评审一致选择这版调色。天空压暗后，尾焰的暖光更突出。');
+  if(clock>=wideStart&&clock<gradeAt)return lang('All three changes belong to one revision. Frames 1, 31 and 61 get three votes each.','三处改动都在同一版修订中。评审对比第 1、31、61 帧，每帧各投三票。');
+  if(clock>=gradeAt&&clock<gradeAt+2.25)return lang('The judges compare each grade with the same ungraded revision.','评审分别将三套调色与同一张未调色的修订版画面对比。');
+  if(clock>=gradeAt+2.25&&clock<gradeAt+4.55)return lang('C uses the same light and exposure as B, with the aperture one stop wider.','C 和 B 的环境光、曝光设置相同，C 的光圈多开了一档。');
+  if(clock>=gradeAt+4.55&&clock<renderAt)return lang('Grade B beats the ungraded shot 9–0 and earns the highest overall score.','调色 B 以 9 比 0 胜过未调色版，综合得分最高。');
   return ''
  }
  // An optical move through matched frames. At each stop the new proof develops
@@ -1458,26 +1580,9 @@
    overlay(on-off,()=>seam(x,1));
    overlay(on-at(2.2,2.42),()=>idTag(lang('BEFORE','修片前'),pad,pad,ink));
    overlay(at(1.02,1.25)-off,()=>idTag(lang('REVISED','修片后'),W-pad,pad,lime,'right'));
-   verdict(at(2.85,3.08)-at(4.32,4.53),6,lang('Revision kept','保留修订版'));return
+   verdict(at(2.85,3.08)-at(4.32,4.53),6,lang('Revised vs. original','修订版胜过原版'));return
   }
-  const grade=(a,b)=>ease(clock-gradeAt,a,b);
-  const spread=grade(0,.74),pick=grade(1.57,1.99),close=grade(2.12,3.04);
-  fit('revised');
-  const tw=(W-10)/3,urls=['gradedimmer','gradedim','gradeshallow'];
-  for(const j of [0,2,1]){
-   const slot=[j*(tw+5),0,tw,H],win=j===1;
-   const r=win?rect(slot,full,close):slot;
-   overlay(spread*(win?1:1-close),()=>{
-    fit(urls[j],r);
-    if(!win)fill(...r,'rgba(0,0,0,'+pick*.52+')');
-    overlay(1-close,()=>{
-     tint(r,.56,.08);
-     idTag(lang('GRADE ','调色 ')+['A','B','C'][j],r[0]+17,18,win&&pick>.55?lime:ink);
-     if(win)overlay(pick,()=>box(r,lime,3))
-    });
-   })
-  }
-  verdict(grade(2.59,3.41)*(1-grade(3.89,4.25)),9,lang('Grade selected','采用这版调色'))
+  comparison(true)
  }
 
  function renderWall(){
@@ -1487,7 +1592,7 @@
   const count=Math.floor(351*clamp((t-25.35)/2.65));
   const active=entry*(1-push);
   overlay(active,()=>{
-   title(lang('Liftoff  /  5 shots','升空  /  5 个镜头'),lang('30 GPU WORKERS','30 个 GPU 渲染进程'));
+   title(lang('Liftoff  /  5 shots','升空  /  5 个镜头'),lang('PEAK 30 WORKERS','峰值 30 个渲染进程'));
    for(let k=0;k<5;k++){
     const x=target(k)[0];
     label(lang(['Engines','Tower','Fins','Wide shot','Clearance'][k],['发动机','发射塔','尾翼','升空全景','越过塔顶'][k]),x+tw/2,H-63,sm?19:18,muted,'center','sans',525)
@@ -1509,7 +1614,7 @@
     const f=run.order[n],col=Math.floor(f/1000)-1,u=tw/frameCounts[col];
     fill(target(col)[0]+(f%1000-1)*u,H-42,u+.4,5,lime)
    }
-   label(String(count)+lang(' / 351   4K FRAMES',' / 351 帧  4K'),W/2,37,sm?19:18,muted,'center','mono',500);
+   label(String(count)+lang(sm?' / 351  4K':' / 351   4K FRAMES',' / 351 帧  4K'),W/2,37,sm?19:18,muted,'center','mono',500,W*.29);
   });
   let r=rect(full,target(8),active);
   fit('gradedim',r);
@@ -1519,45 +1624,31 @@
   overlay(active,()=>box(r,lime,2.6));
  }
  const captions=[
-  [0,'How did the agents make this shot? Follow the launch of Saturn V.','土星五号升空的这个镜头，是智能体如何协作完成的？'],
-  [1.35,'A line in the brief sets the pace for liftoff.','简报里的这句话，定下了火箭离台的节奏。'],
-  [4.1,'62 builders worked across five scenes at once. Each blue dot marks one builder.','五场戏同时开工。每个蓝点代表一位搭建智能体，共 62 位。'],
-  [7.38,'14 of the 62 builders took on liftoff, joined by six agents on cameras, lighting and sound.','62 位搭建智能体中，14 位负责升空，另有 6 位负责摄影、灯光和声音。'],
-  [10.9,'Two of the 14 builders each simulated one cloud, replacing the placeholder spheres.','14 位搭建智能体中的 2 位各负责一侧烟云，用模拟结果替换占位球体。'],
-  [13.24,'The two simulations meet in the same scene.','两侧的模拟结果合进同一场景。'],
-  [14.12,'Judges compare four camera setups. The wide view keeps both clouds in frame.','四组机位进入盲评。宽景把两侧烟云都留在画面里。'],
-  [17.32,'Three agents refine the shot. Judges see the images without the authors’ names.','三位智能体独立打磨同一镜头。评审只看画面，看不到作者。'],
-  [19.3,'Take C wins both of its head-to-head comparisons.','方案 C 在两次一对一比较中都胜出。'],
-  [24.95,'With the grade approved, the GPU farm renders 351 frames across five shots in parallel.','调色定稿后，GPU 农场并行渲染 5 个镜头，共 351 帧 4K 画面。']
+  [14.12,'Shot 4 from across the lagoon. The guides show where the rocket sits in the frame.','第 4 镜的四组机位都在潟湖对岸。刻度先量火箭的左右位置，再量顶部留白。'],
+  [16.18,'Camera 3 wins all three matchups. Both plumes fit in the frame.','3 号机位完整拍下两侧蒸汽，在三场比较中全部胜出。'],
+  [17.32,'Three agents adjust framing and light. Compare frame 1 above with frame 61 below.','三位智能体各自调整取景和光照。上排是第 1 帧，下排是第 61 帧。'],
+  [19.94,'Take C wins both whole-frame comparisons.','方案 C 在两场整帧比较中都胜出。'],
+  [24.95,'The GPU farm renders 351 frames at 4K for the five liftoff shots across eight nodes.','GPU 农场用 8 个节点并行渲染升空这一场的 5 个镜头，共 351 帧 4K 画面。']
  ];
- // The archive stores the wireframe above and the film below. Sample only those two views.
- // Sample each full gate before clipping so the divider can never move the camera.
- const split=$('.lift-split'),switcher=$('.lift-lab'),pair=$('.lift-pair'),counter=$('.lift-count');
- const length=166/24,axis=.496,frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
- let lab=false,clock=0,movie=0,returnPlaying=false,
-     drag=null,hover=false,press=0,position=axis,lastGate=0;
- function pass(view){
-  const finished=view==='film';
-  let image=film,band=finished?2:0,rows=3;
-  if(film.readyState<2||!film.videoWidth){
-   if(finished||!images.hero31.naturalWidth){fit(!lab&&elapsed>=END?'s52':'s41');return}
-   image=images.hero31;rows=2;
-  }
-  const iw=image.videoWidth||image.naturalWidth,ih=(image.videoHeight||image.naturalHeight)/rows;
+ // The finished, full-resolution shot occupies the bottom third of the source.
+ const frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
+ let clock=0;
+ function drawFilm(){
+  if(film.readyState<2||!film.videoWidth){fit(elapsed>=END?'s52':'s41');return}
+  const iw=film.videoWidth,ih=film.videoHeight/3;
   const q=Math.min(iw/W,ih/H),sw=W*q,sh=H*q;
-  c.drawImage(image,(iw-sw)*.5,ih*band+(ih-sh)*.5,sw,sh,0,0,W,H)
+  c.drawImage(film,(iw-sw)*.5,ih*2+(ih-sh)*.5,sw,sh,0,0,W,H)
  }
+ // Handle for inspecting the before and after stills in Revise.
  function hand(x,a){
-  const y=H*(sm?.885:.89),s=sm?1.23:.98,N=performance.now(),target=drag?.active?1:hover?.58:0;
-  press=rm.matches?target:mix(press,target,1-Math.exp(-Math.min(80,N-lastGate)/66));lastGate=N;
-  if(Math.abs(press-target)>.015&&!playing)queueDraw();
+  const y=H*(sm?.885:.89),s=sm?1.23:.98;
   overlay(a,()=>{
-   c.save();c.translate(x,y);const k=s*(1+.12*press);c.scale(k,k);
+   c.save();c.translate(x,y);c.scale(s,s);
    dot(0,0,23,'#050a10ce');
-   c.lineWidth=1.6;c.strokeStyle=drag?.active?lime:'#fff';c.beginPath();c.arc(0,0,22.6,0,Math.PI*2);c.stroke();
-   c.strokeStyle=press>.5?lime:ink;c.lineJoin='round';c.lineCap='round';c.lineWidth=2.2;
+   c.lineWidth=1.6;c.strokeStyle='#fff';c.beginPath();c.arc(0,0,22.6,0,Math.PI*2);c.stroke();
+   c.strokeStyle=ink;c.lineJoin='round';c.lineCap='round';c.lineWidth=2.2;
    for(const dir of [-1,1]){
-    const d=dir*(5.3+press*1.75);
+    const d=dir*5.3;
     c.beginPath();c.moveTo(d,-5);c.lineTo(d+dir*5,0);c.lineTo(d,5);c.stroke()
    }
    c.restore()
@@ -1572,128 +1663,27 @@
    fill(p-2.3,0,4.6,sm?16:12,lime);fill(p-2.3,H-(sm?16:12),4.6,sm?16:12,lime)
   })
  }
- // Only an explicit 3D comparison can draw both channels or expose the divider.
- function drawCompare(){
-  const x=position===1?W:Math.round(position*W*scale)/scale;
-  if(x>0)pass('film');
-  if(x<W)clip([x,0,W-x,H],()=>pass('wire'));
-  const gate=ease(position,0,.054)*ease(1-position,0,.054);
-  if(gate>.001){seam(x,gate);hand(x,gate)}
-  const pad=sm?20:25,fs=sm?24:18;
-  overlay(ease(position,.13,.25),()=>idTag(lang('FILM','成片'),pad,pad,ink,'left',fs));
-  overlay(ease(1-position,.18,.31),()=>idTag(lang('WIREFRAME','线稿'),W-pad,pad,lime,'right',fs));
- }
  function caption(idx,chapter){
-  if(lab)return lang('Drag the divider to compare the film and wireframe. Pause to step through the launch frame by frame.','拖动分隔线对比同一帧的成片和线稿。暂停后可在时间轴上逐帧查看。');
   if(detail){
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
    if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
    if(detail.note)return detail.note();
    if(detail.build!=null)return lang('Use the arrow keys to inspect all 14 packages, or select the picture to return.','用左右方向键浏览 14 项分工，点画面返回。');
-   if(detail.shot)return lang('Three builders behind this shot. Select the image to return.','这里列出参与这个镜头的三位搭建智能体。点画面返回。');
+   if(detail.shot)return lang('The original blockout, re-rendered in high resolution. Select it to return.','这是用原工程重新渲染的高清粗模预演。点画面返回。');
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
-  if(chapter==='Film')return lang('Saturn V clears the launch tower.','土星五号越过发射塔。');
+  if(chapter==='Film')return lang('Liftoff excerpt · Saturn V clears the launch tower.','升空片段节选 · 土星五号越过发射塔。');
   if(scaling())return scalingText();
-  if(clock<2.6)return lang('How did the agents build this launch shot?','智能体是怎样搭建这个升空镜头的？');
-  if(clock<4.45)return lang('Before the launch came the brief.','升空之前，先有一份创意简报。');
+  if(chapter==='Brief')return '';
   const x=directorCaption();if(x)return x;
   return captions.filter(line=>line[0]<=t).at(-1)[idx]
  }
- function labLabel(){
-  switcher.setAttribute('aria-pressed',String(lab));
-  const txt=lab?lang('Back to story','返回故事'):lang('Compare in 3D','3D 对比');
-  switcher.setAttribute('aria-label',txt);switcher.title=txt;
-  switcher.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(lab?'M8 4L2 10L8 16M2 10H18':'M10 2V18M6 7L3 10L6 13M14 7L17 10L14 13')+'"/></svg><span>'+(lab?lang('Story','返回'):lang('3D<span class="lab-long"> view</span>','3D<span class="lab-long"> 对比</span>'))+'</span>';
-  choices.hidden=lab;pair.hidden=!lab;rail.classList.toggle('is-lab',lab);
-  seek.max=lab?165:END*100;
- }
- function updateLayers(){
-  split.hidden=!lab;
-  if(!lab){drag=null;hover=false}
-  else{
-   const v=Math.round(position*100);
-   split.setAttribute('aria-valuenow',v);
-   split.setAttribute('aria-valuetext',lang('Film ','成片 ')+v+'% · '+lang('Wireframe ','线稿 ')+(100-v)+'%');
-  }
-  if(lab)counter.textContent=String(1+Math.min(165,Math.floor(movie*24+1e-5))).padStart(3,'0')+' / 166';
- }
- let saved;
- function switchView(){
-  const running=playing;
-  if(!lab){
-   const pt=movieClock();
-   saved={detail,override};
-   returnPlaying=running;pause();lab=true;
-   const onLaunch=clock<2.5||(clock>=filmAt&&elapsed<END);
-   movie=onLaunch?pt:rm.matches?freeze:0;
-   position=axis;detail=null;override=null;
-  }else{
-   pause();lab=false;({detail,override}=saved);
-  }
-  labLabel();syncFilm(true);draw();
-  if(lab?(!rm.matches||running):returnPlaying)start()
- }
- switcher.onclick=switchView;
- function setHandle(to){
-  if(!lab)return;
-  position=clamp(to);draw();
- }
- split.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;queueDraw()}};
- split.onpointerleave=()=>{hover=false;queueDraw()};
- split.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  const b=stage.getBoundingClientRect();
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:position,w:b.width,active:false,mouse:e.pointerType==='mouse',left:b.left};
-  if(e.isTrusted)split.setPointerCapture(e.pointerId);
- };
- split.onpointermove=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.active){
-   if(!drag.mouse&&Math.abs(dy)>7&&Math.abs(dy)>Math.abs(dx)*1.2){drag=null;return}
-   if(Math.abs(dx)<(drag.mouse?2:7))return;
-   drag.active=true;
-  }
-  setHandle(drag.mouse?(e.clientX-drag.left)/drag.w:drag.at+dx/drag.w);
- };
- split.onpointerup=e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const moved=drag.active,pt=(e.clientX-drag.left)/drag.w;
-  drag=null;
-  if(!moved){
-   if(Math.abs(pt-position)<.052&&Math.abs(pt-.5)<.46)toggle();else setHandle(pt);
-  }
-  queueDraw()
- };
- split.onpointercancel=split.onlostpointercapture=()=>{drag=null;queueDraw()};
- split.onkeydown=e=>{
-  const step=e.shiftKey?.1:.01;
-  const map={ArrowLeft:-step,ArrowDown:-step,ArrowRight:step,ArrowUp:step,Home:-1,End:1};
-  if(e.key in map){e.preventDefault();setHandle(position+map[e.key])}
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle()}
- };
- document.addEventListener('keydown',e=>{if(lab&&e.key==='Escape'){switchView();switcher.focus({preventScroll:true})}});
-
  function activeKey(){
   let n=0;for(let i=1;i<marks.length;i++)if(elapsed>=marks[i][0])n=i;
   return n
  }
- // Each stage owns the span under its label. Keep the clock, keyboard
- // controls and accessible range in real time, including after a resize.
- const stageEnd=i=>marks[i+1]?.[0]??END;
- function railPosition(i){
-  const start=marks[i][0];
-  return (i+clamp((elapsed-start)/(stageEnd(i)-start)))/marks.length
- }
- function scrubStory(e){
-  const box=thumb.getBoundingClientRect();
-  const x=clamp((e.clientX-box.left)/box.width)*marks.length;
-  const i=Math.min(Math.floor(x),marks.length-1);
-  goto(mix(marks[i][0],stageEnd(i),x-i))
- }
  function icon(){
-  const type=playing?'Pause':!lab&&elapsed>=END-.01?'Replay':'Play',caption=lang(type,{Pause:'暂停',Play:'播放',Replay:'重播'}[type]);
+  const type=playing?'Pause':elapsed>=END-.01?'Replay':'Play',caption=lang(type,{Pause:'暂停',Play:'播放',Replay:'重播'}[type]);
   if(play.title===caption)return;
   play.title=caption;play.setAttribute('aria-label',caption);
   const d=type==='Pause'?'M3 2h3.5v12H3zM9.5 2H13v12H9.5z':type==='Replay'?'M2 3V0L0 5h5L3.7 3.9a5.5 5.5 0 1 1-1.15 6H.5A7.4 7.4 0 1 0 2 3Z':'M3 1l12 7-12 7z';
@@ -1701,36 +1691,47 @@
  }
  // Production notes follow the active chapter, even on seek, replay and language changes.
  function chapterNote(chapter){
-  if(lab||chapter==='Film')return '';
+  if(chapter==='Brief'||chapter==='Film')return '';
+  if(chapter==='Scenes'&&scaling()&&scaleTime>=12.15&&scaleTime<20)return lang(
+   ' As building began, a reviewer checked box diagrams, the written plan and shot measurements. The previews illustrate the feedback.',
+   '搭建开始时，独立评审同步查看方框分镜、文字方案和镜头数据。这里用粗模预演说明评审意见。');
+  if(chapter==='Build')return lang(
+   ' Six other agents worked in parallel on cameras (3), lighting (2) and sound (1).',
+   '另有 6 位智能体同步准备，3 位负责摄影，2 位负责灯光，1 位负责声音。');
+  if(chapter==='Select')return lang(
+   ' Judges see no author names. The winning camera sets the initial framing. The agents can still change the lens.',
+   '评审看不到作者姓名。获选机位提供初始构图，制作镜头时仍可调整焦距。');
   if(chapter==='Revise')return lang(
-   ' For this article, we re-rendered the original steam simulations and reduced flicker along the cloud edges.',
-   '为制作这段头图，我们用原始模拟数据重新渲染了蒸汽，并逐帧减轻了烟云边缘的闪烁。');
+   ' Votes come from the original blind reviews. For this article, we re-rendered the steam and reduced flicker at the edges.',
+   '票数来自当时的盲评。为制作本文动画，我们另外重新渲染了蒸汽，并减轻了云缘闪烁。');
+  if(chapter==='Render')return lang(
+   ' The wall shows roughly 39 minutes of work in completion order. The harness then checks and encodes the frames with sound.',
+   '样片墙按实际完成顺序加速展示约 39 分钟的渲染。随后系统检查画面，合入声音并编码。');
   return lang(' Parallel work is shown in compressed time.','动画压缩了各组并行工作的时间。')
  }
  function syncUI(){
   const key=activeKey(),chapter=marks[key][2],idx=zh()?2:1,txt=caption(idx,chapter);
   const note=chapterNote(chapter);
   if(stageNote&&stageNote.textContent!==note)stageNote.textContent=note;
-  updateLayers();
   if(txt!==lastText){story.textContent=txt;lastText=txt}
   if(lastActive!==key){
    [...choices.children].forEach((el,i)=>{if(i===key)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
    lastActive=key
   }
-  const pos=lab?movie:elapsed,dur=lab?length:END;
-  thumb.style.setProperty('--at',100*(lab?pos/dur:railPosition(key))+'%');
-  seek.value=lab?Math.min(165,Math.floor(pos*24+1e-6)):Math.round(pos*100);
-  const seconds=String(Math.floor(pos)).padStart(2,'0');
+  const pos=elapsed,dur=END;
+  thumb.style.setProperty('--at',100*pos/dur+'%');
+  seek.value=Math.round(pos*100);
+  const wholeSeconds=String(Math.floor(pos)).padStart(2,'0');
   stamp.textContent=Math.floor(pos/60)+':'+String(Math.floor(pos)%60).padStart(2,'0')+' / '+Math.floor(dur/60)+':'+String(Math.floor(dur)%60).padStart(2,'0');
-  seek.setAttribute('aria-valuetext',lab?counter.textContent:marks[key][zh()?3:2]+' '+seconds+' s');
-  compare.hidden=lab||!inProof();icon();
-  canvas.style.cursor=detail?'zoom-out':(!lab&&((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>30.5&&clock<44)||(t>15&&t<20)||(t>25.9&&t<28.2)))?'zoom-in':'pointer';
+  seek.setAttribute('aria-valuetext',marks[key][zh()?3:2]+' '+wholeSeconds+lang(' s',' 秒'));
+  compare.hidden=!inProof();icon();
+  canvas.style.cursor=detail?'zoom-out':((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>30.5&&clock<44)||((t>14.6&&t<16.8)||(t>17.8&&t<20.03)||(clock>=gradeAt+1.2&&clock<gradeAt+5.04))||(t>25.9&&t<28.2))?'zoom-in':'pointer';
  }
  function draw(){
   if(!ready||!W)return;
   if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
-  if(lab){drawCompare();syncUI();return}
+  loadComparisons();
   if(scaling())drawScale();
   else if(t<4.91)brief();
   if(clock>=9.35&&clock<29.5)director();
@@ -1738,9 +1739,9 @@
   else if(clock>=44&&clock<49.25)steamShot();
   else if(clock>=56.5&&clock<renderAt)proofs();
   else if(t>=14.12&&t<17.32)cameras();
-  else if(t>=17.32&&t<20.98)variants();
+  else if(t>=17.32&&t<20.98)comparison(false);
   else if(t>=24.95&&t<startFilm)renderWall();
-  else if(t>=startFilm)pass('film');
+  else if(t>=startFilm)drawFilm();
   if(detail){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
    const w=Math.min(W,H*width16),h=w/width16;
@@ -1757,21 +1758,25 @@
  // The chapter clock and the embedded footage have separate time bases.
  function setClock(time){
   elapsed=Math.max(0,Math.min(END,time));
-  clock=elapsed<scaleStart?elapsed:elapsed<scaleEnd?scaleStart:elapsed-extra;
+  scaleTime=elapsed+advance;
+  clock=elapsed<scaleStart?elapsed:scaling()?6.35:
+    elapsed<selectAt?elapsed-extra:elapsed<reviseAt?49.25:
+    Math.round((elapsed-afterSelect)*1e8)/1e8;
   const ptr=(a,b,u,v)=>mix(u,v,clamp((clock-a)/(b-a)));
   t=clock<freeze?clock:clock<freeze+3?freeze:clock<9.35?clock-3:
     clock<29.5?6.35:clock<34?ptr(29.5,34,6.35,10.10):clock<44?10.97:
     clock<45.13?10.98:clock<49.25?ptr(45.13,49.25,10.98,14.12):
-    clock<56.5?ptr(49.25,56.5,14.12,20.98):clock<renderAt?21:
+    elapsed<takesAt?mix(14.12,17.32,clamp((elapsed-selectAt)/(takesAt-selectAt))):
+    elapsed<reviseAt?mix(17.32,20.98,clamp((elapsed-takesAt)/(reviseAt-takesAt))):clock<renderAt?21:
     clock<filmAt?ptr(renderAt,filmAt,24.95,startFilm):startFilm+(clock-filmAt);
  }
  function movieClock(){
-  return lab?movie:clock<4.25?Math.min(clock,2.5):Math.max(0,t<startFilm?Math.min(t,freeze):Math.min(165/24,freeze+t-startFilm))
+  return clock<4.25?Math.min(clock,2.5):Math.max(0,t<startFilm?Math.min(t,freeze):Math.min(165/24,freeze+t-startFilm))
  }
  let activeVideo=false,needSeek=false;
  function syncFilm(force){
   syncCuts(force);
-  const show=lab||clock>=filmAt;
+  const show=clock>=filmAt;
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
   if(film.readyState>=1){
@@ -1782,14 +1787,14 @@
     if(frameAt(film.currentTime)!==frameAt(pt))film.currentTime=pt
    }
   }else needSeek=true;
-  if(go&&(film.paused||!activeVideo)&&(!film.ended||lab))film.play().catch(()=>{});
+  if(go&&(film.paused||!activeVideo)&&!film.ended)film.play().catch(()=>{});
   activeVideo=show
  }
  function pause(){playing=false;autoResume=false;cancelAnimationFrame(raf);film.pause();for(const v of sources)v.pause();icon()}
  function tick(now){
   if(!playing)return;
   let dt=Math.max(0,Math.min(.15,(now-prior)/1000));prior=now;
-  if(!lab&&(clock<2.5||clock>=45.94&&clock<48.44)&&!steam.error){
+  if((clock<2.5||clock>=45.94&&clock<48.44)&&!steam.error){
    const vtime=clock<2.5?clock:clock-45.94;
    if((steam.readyState<2||steam.seeking)&&steam.networkState!==3){
     // Keep the last decoded render visible while seeking instead of substituting a still.
@@ -1799,26 +1804,21 @@
    else if(!steam.paused)dt=Math.min(.15,Math.max(0,steam.currentTime-vtime));
   }
   // Let the decoder pace the final shot, including after buffering or a seek.
-  if(!lab&&clock>=filmAt&&!film.error&&film.networkState!==3){
+  if(clock>=filmAt&&!film.error&&film.networkState!==3){
    if(film.ended)dt=END-elapsed;
    else if(film.seeking||film.readyState<2)dt=0;
    else if(!film.paused)dt=Math.max(0,filmAt+film.currentTime-freeze-clock)
   }
-  if(lab){
-   movie=(movie+dt)%length;
-   if(!film.seeking&&film.readyState>1&&!film.paused&&Math.abs(movie-film.currentTime)<.15)movie=film.currentTime%length;
-  }else{
-   setClock(elapsed+dt);if(elapsed>=END)pause();
-  }
+  setClock(elapsed+dt);if(elapsed>=END)pause();
   syncFilm(false);draw();if(playing)raf=requestAnimationFrame(tick)
  }
 
  function invEase(v){let a=0,b=1;for(let i=0;i<14;i++){let m=(a+b)/2;if(smooth(m)<v)a=m;else b=m}return (a+b)/2}
  function start(){
   if(playing||!ready)return;
-  if(!lab&&elapsed>=END-.01)setClock(0);
+  if(elapsed>=END-.01)setClock(0);
   detail=null;
-  if(override!==null&&!lab){const k=fixIndex();setClock(extra+56.5+k*4.15+1.45+.99*invEase(1-override));override=null}
+  if(override!==null){const k=fixIndex();setClock(reviseAt+k*4.15+1.45+.99*invEase(1-override));override=null}
   autoResume=false;playing=true;prior=performance.now();syncFilm(true);draw();raf=requestAnimationFrame(tick)
  }
  function goto(time,advance=false){
@@ -1827,26 +1827,16 @@
  function toggle(){playing?pause():start()}
  function localize(){
   [...choices.children].forEach((btn,i)=>{btn.textContent=marks[i][zh()?3:2]});
-  lastActive=-1;lastText='';labLabel();draw()
+  lastActive=-1;lastText='';draw()
  }
  marks.forEach(([time,sample,en,cn],i)=>{
   const button=document.createElement('button');button.type='button';button.textContent=lang(en,cn);
   button.onclick=()=>goto(rm.matches?sample:time,!rm.matches);
   choices.append(button);
-  if(i){const tap=document.createElement('i');tap.style.left=(i*100/marks.length)+'%';thumb.append(tap)}
+  if(i){const tap=document.createElement('i');tap.style.left=(time*100/END)+'%';thumb.append(tap)}
  });
  seek.max=END*100;
- seek.oninput=()=>{if(lab){pause();movie=+seek.value/24;syncFilm(true);draw()}else goto(Number(seek.value)/100)};
- // The native range is linear. Map pointer positions through the chapter
- // boundaries only in story mode. The 3D viewer still seeks by frame.
- thumb.addEventListener('pointerdown',e=>{
-  if(lab||!e.isPrimary||e.button!==0)return;
-  e.preventDefault();seek.focus({preventScroll:true});
-  thumb.setPointerCapture(e.pointerId);scrubStory(e)
- });
- thumb.addEventListener('pointermove',e=>{
-  if(!lab&&thumb.hasPointerCapture(e.pointerId))scrubStory(e)
- });
+ seek.oninput=()=>goto(Number(seek.value)/100);
  play.onclick=toggle;
  compare.oninput=()=>{pause();override=+compare.value/1000;draw()};
  // Inspect the same frame and camera without changing the recorded selection.
@@ -1875,13 +1865,25 @@
    if(centreHit&&hitAt([centreHit],x,y)===0)
     return open('board34',centreHit,()=>lang('Liftoff   /   3D preview','升空   /   三维预演'),{preview:'block'})
   }
-  if(t>15.04&&t<16.49){
+  if(t>14.6&&t<16.8){
    const i=(y<H/2?0:2)+(x<W/2?0:1);
-   return open('cam'+i,[i%2*W/2,Math.floor(i/2)*H/2,W/2,H/2],()=>i?lang('CAMERA 0','机位 0')+i:lang('ORIGINAL','初始机位'))
+   return open('cam'+i,[i%2*W/2,Math.floor(i/2)*H/2,W/2,H/2],()=>cameraTitle(i),{
+    note:()=>lang(camerasData[i][3],camerasData[i][4])+lang(' · Headroom ',' · 箭尖上方留白 ')+Math.round(camerasData[i][2]*100)+'%'
+   })
   }
-  if(t>18.04&&t<20.05){
-   const i=Math.min(2,Math.floor(x*3/W));
-   return open(['a','b','c'][i],[i*W/3,0,W/3,H],()=>lang('TAKE ','方案 ')+['A','B','C'][i])
+  const grading=clock>=gradeAt+1.2&&clock<gradeAt+5.04;
+  if(grading||(t>17.8&&t<20.03)){
+   const items=grading?grades:takes;
+   const i=Math.min(items.length-1,Math.floor(x*items.length/W)),d=items[i];
+   const last=!grading&&y>=comparisonSlot(i,false,true)[1]-5;
+   const crop=grading&&clock>=gradeAt+2.55&&clock<gradeAt+4.15;
+   const key=grading?d.key+(crop?'-4x':''):takeFrame(d,last);
+   if(!images[key]?.naturalWidth)return false;
+   const note=()=>grading
+    ?lang('Ambient light ','环境光 ')+d.light+'%   ·   '+(d.ev?'+':'')+d.ev+' EV   ·   f/'+d.stop
+    :lang(...d.desc)+'   ·   '+d.lens+' mm   ·   f/'+d.stop;
+   const title=()=>comparisonLabel(i,grading)+(grading?(crop?lang('   /   Right plume 4×','   /   右侧烟云 4×'):''):lang('   /   Frame ','   /   第 ')+(last?61:1)+lang('',' 帧'));
+   return open(key,comparisonSlot(i,grading,last),title,{note,image:images[key],requested:true})
   }
   if(t>25.9&&t<28.18){
    const m=sm?12:16,w=(W-2*m-20)/5,h=(H-171)/3;
@@ -1910,17 +1912,17 @@
     detailTime=performance.now();detail={key:parts[i],build:i,from:[0,0,1,1],title:()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i])};draw()
    }
   }
-  else if(!lab&&!detail&&clock>=9.35&&clock<29.5&&e.key==='Enter'){
+  else if(!detail&&clock>=9.35&&clock<29.5&&e.key==='Enter'){
    e.preventDefault();openGroup(sceneNo())
   }
-  else if(!lab&&!detail&&clock>=9.5&&clock<29.5&&/^[123]$/.test(e.key)){
+  else if(!detail&&clock>=9.5&&clock<29.5&&/^[123]$/.test(e.key)){
    e.preventDefault();openCrew(sceneNo(),+e.key-1)
   }
-  else if(!lab&&!detail&&clock>=29.5&&clock<44&&workHits.length&&e.key==='Enter'){
+  else if(!detail&&clock>=29.5&&clock<44&&workHits.length&&e.key==='Enter'){
    e.preventDefault();const i=workHits.findIndex(Boolean);
    if(i>=0){const [x,y,w,h]=workHits[i];inspect(x+w/2,y+h/2)}
   }
-  else if(!lab&&!detail&&clock>=34&&clock<44&&/^[1-6]$/.test(e.key)){
+  else if(!detail&&clock>=34&&clock<44&&/^[1-6]$/.test(e.key)){
    e.preventDefault();openStage(+e.key-1)
   }
   else if(scaling()&&boardRects.length){
@@ -1956,15 +1958,14 @@
   ready=true;rail.hidden=false;
   const jump=new URLSearchParams(location.search).get('chapter');
   if(clock===0&&jump==='crew'){
-   setClock(rm.matches?26.74:25.38);syncFilm(true)
+   setClock((rm.matches?26.74:25.38)-advance);syncFilm(true)
   }else if(clock===0&&jump==='build'){
    setClock(marks[2][rm.matches?1:0]);syncFilm(true)
-  }else if(clock===0&&['revise','render','film'].includes(jump)){
+  }else if(clock===0&&['scenes','select','revise','render','film'].includes(jump)){
    const target=marks.find(m=>m[2].toLowerCase()===jump);
    setClock(target[rm.matches?1:0]);syncFilm(true)
-  }else if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}
+  }else if(rm.matches&&clock===0){setClock(marks[0][1]);syncFilm(true)}
   size();localize();
-  if(jump==='compare'&&!lab)switchView();
   visibility()
  });
 })();
