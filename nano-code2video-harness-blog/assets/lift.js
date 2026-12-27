@@ -47,12 +47,42 @@
  for(const key of new Set(all))awaited.push(still(key));
  const mediaReady=Promise.all(awaited);
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
+ // Only the selected frame gets a full-resolution download. Keep it with
+ // the open view, so a late response cannot replace another selection.
+ function inspectStill(view){
+  if(!view.requested){
+   view.requested=true;
+   const image=new Image();
+   image.decoding='async';
+   image.fetchPriority='high';
+   image.onload=()=>{
+    view.image=image;
+    if(detail===view)queueDraw()
+   };
+   image.onerror=()=>{
+    view.failed=true;
+    if(detail===view)queueDraw()
+   };
+   image.src=DIR+'detail/'+(view.key==='task3'?'w12':view.key)+'.webp'
+  }
+  return view.image||view.key
+ }
+ let stageWidth=0,detailScale=false;
+ function resolution(){
+  detailScale=!!detail;
+  const density=window.devicePixelRatio||1;
+  // The paused image can use a larger buffer without increasing playback cost.
+  const px=detailScale?Math.max(2,density*(window.visualViewport?.scale||1)):Math.min(2.3,Math.max(1.25,density));
+  const w=Math.min(detailScale?3840:2100,Math.round(stageWidth*px));
+  scale=w/W;
+  const h=Math.round(H*scale);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  c.setTransform(scale,0,0,scale,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ }
  function size(){
   const b=stage.getBoundingClientRect(); if(!b.width)return;
   sm=b.width<570;W=sm?784:1200;H=W*b.height/b.width;full=[0,0,W,H];
-  const px=Math.min(2.3,Math.max(1.25,window.devicePixelRatio||1));scale=Math.min(2100,Math.round(b.width*px))/W;
-  canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
-  c.setTransform(scale,0,0,scale,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  stageWidth=b.width;resolution();
   if(ready)draw()
  }
  function fill(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
@@ -1105,7 +1135,11 @@
  }
  function caption(idx){
   if(lab)return lang('Drag to compare the same frame. Pause and use the timeline to step through the launch.','左右拖动，比较同一帧。暂停后可在时间轴上逐帧查看。');
-  if(detail)return lang('Archived preview. Select the picture to return or press play to continue.','原始预览。点画面返回，按播放键继续。');
+  if(detail){
+   if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
+   if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
+   return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
+  }
   if(scaling())return scalingText();
   if(clock>=82.64&&clock<87.12)return lang('Watch the engines clear the tower as the wireframe gives way to the finished shot.','线稿渐渐过渡到成片，火箭的发动机越过塔顶。');
   if(clock<2.6)return lang('Drag to reveal the geometry beneath the steam. Both views follow the same frame.','拖动分界线，查看蒸汽下的三维模型。两侧画面逐帧同步。');
@@ -1223,6 +1257,7 @@
  }
  function draw(){
   if(!ready||!W)return;
+  if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
   if(lab){drawCompare();syncUI();return}
   if(scaling())drawScale();
@@ -1244,7 +1279,7 @@
   if(detail){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
    const r=rect(detail.from.map((v,i)=>v*(i%2?H:W)),full,p);
-   overlay(.78*p,()=>fill(...full,bg));fit(detail.key,r);
+   overlay(.78*p,()=>fill(...full,bg));fit(inspectStill(detail),r);
    overlay(p,()=>{tint(full,.58,.49);idTag(detail.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right');});
    if(p<1)queueDraw();
   }
@@ -1329,7 +1364,7 @@
  seek.oninput=()=>{if(lab){pause();movie=+seek.value/24;syncFilm(true);draw()}else goto(Number(seek.value)/100)};
  play.onclick=toggle;
  compare.oninput=()=>{pause();override=+compare.value/1000;draw()};
- // Inspect a real archived still without changing the recorded selection.
+ // Inspect the same frame and camera without changing the recorded selection.
  function inspect(x,y){
   const open=(key,r,title)=>{
    pause();detailTime=performance.now();detail={key,title,from:r.map((v,i)=>v/(i%2?H:W))};draw();return true
@@ -1399,6 +1434,7 @@
  if('IntersectionObserver'in window)new IntersectionObserver(list=>{inView=list.at(-1).intersectionRatio>.09;visibility()},{threshold:[0,.1]}).observe(stage);
  else inView=true;
  new ResizeObserver(size).observe(stage);
+ window.visualViewport?.addEventListener('resize',()=>{if(detail){resolution();queueDraw()}});
  size();document.fonts.ready.then(queueDraw);
  Promise.race([mediaReady,new Promise(r=>setTimeout(r,1500))]).then(()=>{
   ready=true;rail.hidden=false;if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}size();localize();visibility()

@@ -554,7 +554,9 @@ mount('#d-seven', (root, w) => {
       x.fillStyle = `rgb(${lift(R)},${lift(G)},${lift(B)})`;
       x.beginPath(); x.arc((j % c + .5) * q, ((j / c | 0) + .5) * q, r, 0, 6.2832); x.fill();
     }
-    im.src = `assets/f-${k}.webp`; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+    im.srcset = `assets/retina/f-${k}.webp 2x`;
+    im.src = `assets/f-${k}.webp`;
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', word(false, '{0}, drawn as {1} dots', [alt, n])); cv.setAttribute('data-zh-aria-label', word(true, '{0}, drawn as {1} dots', [alt, n]));
     pic.append(cv, im);
     a.append(pic);
