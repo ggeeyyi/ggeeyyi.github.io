@@ -1,5 +1,10 @@
 /* The launch sequence uses the same type, paper and accent as the article. */
-.hero-fig{width:min(94%,clamp(960px,128svh,1280px));margin:22px auto 0;container-type:inline-size;text-align:left}
+/* Match the first English headline line, including Source Serif's wider
+   letterforms at smaller optical sizes. Keep the same frame in both languages. */
+.hero-fig{
+  width:min(90%,clamp(39.125rem,max(61vw + 6.875rem,69.5vw),62.25rem));
+  margin:22px auto 0;container-type:inline-size;text-align:left
+}
 #hero-fig .stage{position:relative;isolation:isolate;overflow:hidden;background:#090d12;aspect-ratio:16/9;touch-action:pan-y}
 #hero-fig .stage>img,#hero-fig .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #hero-fig .stage>video{position:absolute;width:1px;height:1px;pointer-events:none;bottom:0;opacity:0}
@@ -31,17 +36,17 @@
 .lift-note{font-size:clamp(12px,1.52cqw,14px);line-height:1.5;color:var(--gray);margin-top:6px}
 #hero-fig .lift-note a{color:#d1d7de;text-underline-offset:3px}
 @media(max-width:760px){
-  .hero-fig{width:100%;margin-top:20px}
-  #hero-fig figcaption{width:92%;margin-top:9px}
+  .hero-fig{width:90%;margin-top:20px}
+  #hero-fig figcaption{margin-top:9px}
   .lift-controls{gap:10px}
   .lift-time{display:none}
   .lift-play{width:27px;height:27px}
   .lift-steps button{font-size:clamp(11px,3vw,13px);letter-spacing:-.025em}
   .lift-story{min-height:3em;line-height:1.48}
 }
-@media(max-width:560px){#hero-fig .stage{aspect-ratio:1.32}.lift-note{margin-top:4px}}
+@container(max-width:569.99px){#hero-fig .stage{aspect-ratio:1.32}.lift-note{margin-top:4px}}
 @media(max-width:365px){.lift-controls{gap:6px}.lift-steps button{font-size:10px}.lift-play{width:24px;height:24px}}
-/* Keep the introduction compact above the larger player. */
+/* Keep the introduction compact above the player. */
 @media(min-width:761px) {
  .hero{padding-top:clamp(22px,3.4vh,44px)}
  .hero .eyebrow{margin-bottom:10px}
