@@ -17,7 +17,7 @@
  const overlay=(a,fn)=>{if(a<=0)return;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()};
  const width16=16/9, startFilm=29.35, freeze=30/24, filmEnd=startFilm+166/24-freeze, END=104, DIR='assets/lift/';
  const marks=[
- [0,1.62,'Brief','简报'],[6.35,22.55,'Scenes','分场'],[29.6,34.28,'Build','搭建'],[49.25,51.28,'Select','盲选'],[56.5,58.42,'Revise','修片'],[75.75,78.69,'Render','渲染'],[80.35,80.35,'Film','成片']
+ [0,1.62,'Brief','简报'],[6.35,22.55,'Scenes','分场'],[29.5,36.97,'Build','搭建'],[49.25,51.28,'Select','盲选'],[56.5,58.42,'Revise','修片'],[75.75,78.69,'Render','渲染'],[80.35,80.35,'Film','成片']
  ];
  const extra=END-88, scaleStart=marks[1][0], scaleEnd=9.35+extra;
  marks.slice(2).forEach(m=>{m[0]+=extra;m[1]+=extra});
@@ -44,7 +44,7 @@
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
  const all=['hero61',...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'hero31','s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
   ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
-  'r109','r110','r202','r210','r408','r403','r505','r510',...Array.from({length:6},(_,i)=>'assembly'+i)];
+  'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:6},(_,i)=>'assembly'+i)];
  for(const key of new Set(all))awaited.push(still(key));
  const mediaReady=Promise.all(awaited);
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
@@ -165,62 +165,334 @@
    });
   }
  }
- // The fourteen dots on scene three travel to the fourteen real package previews.
- function builders(){
-  const h=sm?76:135,g=sm?4:6,w=(W-g*6)/7,z=sm?15:19;
-  for(let j=0;j<14;j++){
-   const k=j%7,row=Math.floor(j/7),p=range(6.46+.034*k,8.55+.038*k);
-   const wave=range(4.436+.047*j,4.986+.047*j),alpha=1-range(9.96,10.61);
-   const x0=W/2+(k-3)*z,y0=H*.789+35+row*z;
-   const x1=(w+g)*k+15,y1=(row?H-h:0)+15;
-   const x=mix(x0,x1,p),y=mix(y0,y1,p)-Math.sin(Math.PI*p)*(row===0?43:9);
-   overlay(alpha*wave,()=>{
-    if(p>.005&&p<.995){
-     const q=Math.max(0,p-.10);
-     c.beginPath();c.moveTo(mix(x0,x1,q),mix(y0,y1,q)-Math.sin(Math.PI*q)*(row===0?43:9));c.lineTo(x,y);
-     c.lineWidth=1.4;c.strokeStyle='rgba(175,221,255,'+(.55*Math.sin(p*Math.PI))+')';c.stroke()
-    }
-    dot(x,y,7,'#09151f88');dot(x,y,sm?5:5.6,blue)
+
+ const workTimes = [
+     [0.20, 2.70, 4.52, 4.65, 1.08], // terrain
+     [0.58, 2.82, 4.64, 4.75, 1.08], // deck
+     [0.45, 2.76, 5.12, 5.28, 1.18], // tower structure
+     [0.80, 3.30, 5.75, 8.03, 1.07], // tower top (last to land)
+     [0.67, 3.06, 5.20, 5.85, 1.06], // arms
+     [0.25, 2.72, 5.28, 5.74, 1.08], // rocket body
+     [0.95, 3.38, 4.88, 6.12, 1.20], // fin
+     [0.40, 2.88, 4.78, 4.90, 1.20], // engine bells
+     [0.85, 3.02, 5.34, 6.50, 1.20], // exhaust
+     [0.62, 3.44, 5.58, 7.42, 1.20], // water
+     [0.30, 3.50, 5.70, 7.92, 1.06], // vapor
+     [0.90, 3.12, 5.50, 6.83, 1.08], // left plume
+     [0.52, 3.20, 5.46, 6.93, 1.08], // right plume
+     [0.73, 3.34, 5.16, 7.74, 1.20], // ice
+  ];
+ function workMotion(seconds,index){
+   const [launch, revealStart, revealEnd, tripStart, tripSpan]=workTimes[index];
+
+   const progress = (start, span) => Math.min(1, Math.max(0, (seconds - start) / span));
+   const swell = (p) => (1 - Math.cos(Math.PI * p)) / 2;
+
+   const flight = progress(launch, 1.7);
+   const arrival = progress(launch + 1.45, 0.5); // tile opens as its dot touches down
+
+   return {
+     fan: swell(1 - (1 - flight) ** 1.5), // quick launch, long glide
+     enter: 1 - (1 - arrival) ** 3, // soft settle
+     reveal: swell(progress(revealStart, revealEnd - revealStart)),
+     transfer: (seconds - tripStart) / tripSpan, // unclamped: <0 waiting, >1 delivered
+   };
+ }
+ function drawWorkTile(ctx, box, before, after, label, number, progress, handoff, focus, compact) {
+   const [x, y, w, h] = box;
+   if (!(w > 1 && h > 1)) return;
+   const INK = [7, 11, 21], ICE = [226, 236, 250], SLATE = [139, 156, 184], LIME = [200, 246, 92];
+   const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+   const ease = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+   const tint = (c, a) => `rgba(${c.map(Math.round).join()},${clamp(a).toFixed(4)})`;
+   const fill = (style, ...rect) => { ctx.fillStyle = style; ctx.fillRect(...rect); };
+   const ramp = (x0, y0, x1, y1, stops) => stops.reduce(
+     (g, [at, c, a]) => (g.addColorStop(at, tint(c, a)), g), ctx.createLinearGradient(x0, y0, x1, y1));
+   // Timeline. Keep the identity visible until the tile leaves the frame. The caller's globalAlpha is respected.
+   const p = clamp(+progress || 0), q = clamp(+handoff || 0);
+   const wipe = ease(0, 1, p), edge = x - 1 + (w + 2) * wipe, lit = ease(0, .12, p) * (1 - ease(.86, 1, p));
+   const words = 1 - .15 * ease(.08, .92, q), open = 0, glow = ease(0, .35, q), rim = 1 - ease(.55, 1, q);
+   // Layout scales with the box, so type never reflows while the caller moves or resizes it.
+   const u = Math.min(w / (compact ? 110 : 165), h / (compact ? 102 : 126)), hair = clamp(u, .5, 1);
+   const bar = (compact ? 26 : 28) * u, ph = h - bar * (1 - open), r = 3 * u * (1 - open);
+   // One normalised crop for both images: cover the picture, apply zoom, clamp inside the source.
+   const ratio = (after.naturalWidth || after.width) / (after.naturalHeight || after.height) * ph / w;
+   const zoom = Math.max(1, focus[2] || 1), cw = Math.min(1, 1 / ratio) / zoom, ch = Math.min(1, ratio) / zoom;
+   const cx = clamp(focus[0] - cw / 2, 0, 1 - cw), cy = clamp(focus[1] - ch / 2, 0, 1 - ch);
+   const plate = (img, from, to, overlay) => {
+     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+     ctx.save(); ctx.beginPath(); ctx.rect(from, y - 1, to - from, ph + 2); ctx.clip();
+     ctx.drawImage(img, cx * iw, cy * ih, cw * iw, ch * ih, x, y, w, ph);
+     if (overlay) overlay();
+     ctx.restore();
+   };
+   const trace = ctx.roundRect || ctx.rect;
+   const outline = i => { ctx.beginPath(); trace.call(ctx, x + i, y + i, w - 2 * i, h - 2 * i, Math.max(0, r - i)); };
+   ctx.save();
+   Object.assign(ctx, { globalCompositeOperation: 'source-over', shadowColor: 'transparent', lineWidth: hair,
+     imageSmoothingEnabled: true, imageSmoothingQuality: 'high', textAlign: 'left', textBaseline: 'alphabetic',
+     textRendering: 'geometricPrecision' });
+   ctx.setLineDash([]); outline(0); ctx.clip();
+   if (open < 1) fill(tint(INK, 1), x, y + ph - 1, w, h - ph + 1);
+   // The blockout carries a navy veil and faint construction thirds; the finished work replaces both.
+   if (wipe < 1) plate(before, edge - 1, x + w + 1, () => {
+     fill(tint(INK, .3), x, y, w, ph);
+     for (const t of [1 / 3, 2 / 3]) {
+       fill(tint(ICE, .09), x + w * t - hair / 2, y, hair, ph);
+       fill(tint(ICE, .09), x, y + ph * t - hair / 2, w, hair);
+     }
+   });
+   if (wipe > 0) plate(after, x - 1, edge);
+   // Light edge: shade ahead, lime falloff behind, and a hairline whose bright point climbs as it travels.
+   if (lit > 0) {
+     fill(ramp(edge, 0, edge + 10 * u, 0, [[0, INK, .4 * lit], [1, INK, 0]]), edge, y, 10 * u, ph);
+     ctx.globalCompositeOperation = 'screen';
+     fill(ramp(edge - 22 * u, 0, edge + 3 * u, 0, [[0, LIME, 0], [.55, LIME, .05 * lit], [.8, LIME, .13 * lit],
+       [.88, ICE, .36 * lit], [1, ICE, 0]]), edge - 22 * u, y, 25 * u, ph);
+     fill(ramp(0, y, 0, y + ph, [[0, LIME, .35 * lit], [.78 - .56 * wipe, ICE, lit], [1, LIME, .35 * lit]]),
+       edge - hair * .4, y, hair * .8, ph);
+     ctx.globalCompositeOperation = 'source-over';
+   }
+   if (words > 0) {
+     const pad = (compact ? 8 : 10) * u, size = (compact ? 20 : 17) * u, base = y + h - bar / 2 + size * .35;
+     const sans = k => `500 ${(size * k).toFixed(2)}px "DM Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif`;
+     const width = s => ctx.measureText(s).width, digits = String(number).padStart(2, '0');
+     const write = (s, at, color) => { ctx.fillStyle = color; ctx.fillText(s, at, base, x+w-pad-at); };
+     ctx.font = `500 ${(size * .9).toFixed(2)}px "Geist Mono", ui-monospace, monospace`;
+     write(digits, compact ? x+(w-width(digits))/2 : x + pad, tint(mix(SLATE, LIME, wipe), words));
+     const tx = x + pad * 1.8 + width(digits), room = x + w - pad - tx;
+     ctx.font = sans(1);
+     let text = compact ? '' : String(label ?? ''), n = text.length;
+     const fit = room / Math.max(1e-3, width(text));
+     ctx.font = sans(clamp(fit, .9, 1));
+     while (fit < .9 && n && width(text.slice(0, n) + '…') > room) n--;
+     if (fit < .9) text = n ? text.slice(0, n).trimEnd() + '…' : ''; // too long: number only on mobile, ellipsis on desktop
+     write(text, tx, tint(ICE, (.78 + .16 * wipe) * words));
+     fill(tint(ICE, .12 * words), x, y + ph, w, hair);
+     fill(ramp(edge - 18 * u, 0, edge + 18 * u, 0, [[0, LIME, 0], [.5, LIME, .6 * lit * words], [1, LIME, 0]]),
+       edge - 18 * u, y + ph, 36 * u, hair);
+   }
+   ctx.strokeStyle = tint(mix(ICE, LIME, glow), (.15 + .4 * glow) * rim);
+   outline(hair / 2); ctx.stroke();
+   ctx.restore();
+ }
+ function drawTransfer(ctx, start, end, t, size = 1) {
+   if (!(t > 0 && t < 1 && size > 0)) return;
+   const [sx, sy] = start, [ex, ey] = end, dx = ex - sx, dy = ey - sy, dist = Math.hypot(dx, dy);
+   if (!(dist < Infinity)) return; // ignore a destination that failed to project
+   const SKY = [104, 196, 255], LIME = [214, 250, 158], LAND = 0.76, STEPS = 20, PI = Math.PI;
+   const clamp = n => Math.min(1, Math.max(0, n));
+   const ramp = (a, b, n) => { const x = clamp((n - a) / (b - a)); return x * x * (3 - 2 * x); };
+   const travel = n => { const x = clamp(n); return x * x * (2.5 - 1.5 * x); }; // eased launch, soft contact
+   const mix = (k, white) => SKY.map((c, i) => c + (LIME[i] - c) * k).map(c => Math.round(c + (255 - c) * white));
+   const tint = (k, alpha, white = 0) => `rgba(${mix(k, white)},${alpha.toFixed(3)})`;
+
+   // Path: leaves the tile edge almost squarely, then bends into the model. The bow passes smoothly
+   // through zero, so a moving destination never flips the arc; skew keeps p proportional to distance.
+   const bow = 0.09 * dx * dy / (Math.abs(dx * dy) + 0.02 * dist * dist + 1);
+   const cx = sx + 0.24 * dx - dy * bow, cy = sy + 0.62 * dy + dx * bow;
+   const a = Math.hypot(cx - sx, cy - sy), b = Math.hypot(ex - cx, ey - cy);
+   const skew = (b - a) / (a + b || 1), length = (2 * dist + a + b) / 3;
+   const at = p => {
+     const s = p * (1 + skew * (1 - p)), r = 1 - s;
+     const gx = r * (cx - sx) + s * (ex - cx), gy = r * (cy - sy) + s * (ey - cy), m = Math.hypot(gx, gy) || 1;
+     return [r * r * sx + 2 * r * s * cx + s * s * ex, r * r * sy + 2 * r * s * cy + s * s * ey, gx / m, gy / m];
+   };
+
+   // Timeline: the trail is the last stretch travelled, so it draws out, shortens and is absorbed.
+   const u = t / LAND, v = clamp((t - LAND) / (1 - LAND)), pulse = Math.sin(PI * clamp(v * 2.2));
+   const p = travel(u), tail = travel(u - Math.min(0.2, 70 * size / length));
+   const born = ramp(0, 0.11, t), fade = 1 - ramp(0.35, 1, v), body = ramp(0, 14 * size, (p - tail) * length);
+   const bead = size * (0.45 + 0.55 * born) * (1.12 - 0.17 * p) * (0.5 + 0.5 * fade) * (1 + 0.35 * pulse);
+   const pts = Array.from({ length: STEPS + 1 }, (_, i) => at(tail + (p - tail) * i / STEPS));
+   const [hx, hy, tx, ty] = pts[STEPS], heading = Math.atan2(ty, tx);
+   const shade = (g, colors) => (colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c)), g);
+   const disc = (x, y, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * PI); ctx.fill(); };
+   const glow = (x, y, r, alpha, color) => alpha > 0 && disc(x, y, r,
+     shade(ctx.createRadialGradient(x, y, 0, x, y, r), [1, 0.57, 0.28, 0.1, 0.02, 0].map(n => color(n * alpha))));
+   const ribbon = (half, alpha, white) => { // one tapered outline: no joints, no doubled alpha
+     const edge = (i, side) => {
+       const f = i / STEPS, w = side * half * (f + f ** 3) / 2, [x, y, gx, gy] = pts[i];
+       ctx.lineTo(x - gy * w, y + gx * w);
+     };
+     ctx.fillStyle = shade(ctx.createLinearGradient(pts[0][0], pts[0][1], hx, hy),
+       [tint(tail / 2, 0), tint(tail / 4 + p / 2, alpha * 0.45, white / 2), tint(p, alpha, white)]);
+     ctx.beginPath();
+     for (let i = 0; i <= STEPS; i++) edge(i, 1);
+     ctx.arc(hx, hy, half, heading + PI / 2, heading - PI / 2, true);
+     for (let i = STEPS; i >= 0; i--) edge(i, -1);
+     ctx.fill();
+   };
+
+   ctx.save();
+   ctx.globalAlpha *= born * fade;
+   ctx.globalCompositeOperation = 'source-over'; ctx.shadowColor = 'transparent';
+   glow(ex, ey, 19 * size, 0.45 * ramp(0.6, LAND, t), n => `rgba(4,9,17,${n.toFixed(3)})`); // contact shade, for pale hulls
+   glow(sx, sy, 10 * size, 0.4 * (1 - ramp(0.08, 0.34, t)), n => tint(0, n)); // ember left on the source tile
+   glow(hx, hy, (12 + 6 * v) * bead, 0.5, n => tint(p, n));
+   if (body) for (const [half, alpha, white] of [[6.6, 0.04, 0], [5.2, 0.05, 0], [3.9, 0.08, 0], [2.6, 0.95, 0.25]])
+     ribbon(half * bead, alpha * body, white);
+   disc(hx, hy, 2.6 * bead, tint(p, 1, 0.25));
+   disc(hx, hy, 1.6 * bead, tint(p, 1, 0.85));
+   if (v > 0) { // confirmation: the arriving trail wraps the landing point, closes, then dissolves outward
+     const r = size * (6.5 + 5 * ramp(0, 1, v)), wrap = PI * (1 - (1 - clamp(v / 0.48)) ** 2);
+     ctx.strokeStyle = shade(ctx.createLinearGradient(ex - tx * r, ey - ty * r, ex + tx * r, ey + ty * r),
+       [tint(0.2, 1), tint(1, 1, 0.2)]);
+     ctx.lineWidth = size * (1.5 - 0.9 * v); ctx.lineCap = 'round'; ctx.setLineDash([]);
+     ctx.beginPath();
+     ctx.arc(ex, ey, r, heading + PI - wrap, heading + PI + wrap);
+     ctx.stroke();
+   }
+   ctx.restore();
+ }
+
+ // A common timeline drives the fourteen independent package previews and the
+ // reconstructed assembly. The camera track comes from the evaluated launch set.
+ const buildBoards=[4,1,2,5,2,2,3,1,4,1,2,4,4,3].map(i=>'board3'+i);
+ const buildFocus=[
+  [.44,.901,2.46],[.143,.695,1.94],[.622,.594,2.70],[.626,.62,2.67],
+  [.552,.32,3.02],[.43,.62,2.76],[.753,.668,2.26],[.485,.426,1.74],
+  [.467,.612,3.12],[.70,.837,2.20],[.56,.56,2.46],[.142,.58,2.05],
+  [.83,.65,2.17],[.222,.40,1.91]
+ ];
+ const buildAnchors=[
+  [4382,6487,4577,6920,5048,5528,5118,3466,5006,5132,4894,2744,4984,4821,4898,4993,4898,5756,4802,6888,5158,5572,4384,6660,5773,8360,4892,4528],
+  [4363,6514,4572,6940,5050,5531,5121,3452,5007,5133,4892,2729,4983,4821,4895,4995,4896,5764,4798,6906,5159,5576,4371,6685,5790,8374,4890,4525],
+  [4340,6545,4568,6962,5053,5533,5125,3435,5008,5133,4889,2711,4981,4820,4893,4997,4894,5772,4793,6927,5160,5579,4356,6712,5809,8387,4889,4522],
+  [4315,6580,4562,6986,5057,5534,5129,3415,5010,5131,4886,2690,4980,4818,4890,4998,4891,5781,4787,6949,5162,5582,4338,6743,5830,8400,4887,4518],
+  [4287,6620,4557,7011,5061,5532,5134,3391,5011,5128,4883,2666,4977,4815,4887,4998,4888,5789,4781,6973,5163,5583,4319,6777,5854,8411,4885,4511],
+  [4256,6663,4550,7037,5066,5530,5139,3363,5013,5123,4880,2639,4975,4810,4883,4996,4884,5796,4774,6998,5164,5583,4298,6813,5881,8420,4883,4503],
+  [4221,6710,4544,7063,5071,5525,5145,3332,5016,5116,4876,2609,4973,4803,4880,4993,4881,5803,4767,7023,5165,5582,4275,6852,5910,8427,4881,4493],
+  [4183,6761,4537,7091,5076,5518,5151,3297,5018,5107,4872,2576,4970,4796,4876,4990,4877,5810,4759,7050,5167,5579,4250,6894,5941,8431,4879,4481],
+  [4142,6816,4530,7119,5082,5510,5158,3260,5020,5098,4867,2541,4967,4787,4871,4985,4872,5816,4750,7077,5168,5576,4223,6938,5974,8433,4877,4468],
+  [4098,6874,4523,7148,5089,5502,5165,3221,5023,5087,4862,2505,4964,4778,4866,4980,4868,5822,4741,7106,5169,5572,4194,6985,6009,8433,4875,4454],
+  [4051,6936,4516,7178,5096,5492,5172,3182,5026,5075,4858,2469,4960,4768,4862,4975,4863,5828,4731,7135,5170,5568,4164,7034,6046,8431,4872,4440],
+  [4002,7002,4509,7208,5103,5482,5180,3142,5030,5064,4852,2433,4956,4760,4857,4971,4858,5835,4721,7166,5171,5564,4132,7086,6084,8427,4870,4426],
+  [3950,7071,4502,7240,5111,5473,5188,3102,5033,5053,4847,2399,4952,4752,4851,4967,4853,5843,4711,7198,5171,5561,4100,7140,6123,8422,4868,4413],
+  [3896,7144,4496,7273,5119,5464,5196,3065,5037,5044,4842,2366,4948,4745,4846,4965,4847,5852,4700,7231,5172,5559,4066,7196,6163,8416,4866,4402],
+  [3840,7219,4490,7307,5128,5457,5205,3029,5041,5036,4836,2336,4944,4740,4841,4965,4842,5863,4690,7265,5172,5558,4031,7255,6203,8408,4863,4392],
+  [3782,7296,4485,7342,5136,5451,5213,2997,5045,5029,4831,2309,4939,4737,4835,4966,4836,5875,4679,7300,5172,5559,3996,7314,6243,8400,4861,4384],
+  [3724,7375,4480,7376,5145,5446,5222,2967,5049,5024,4826,2286,4935,4736,4830,4969,4831,5888,4668,7336,5171,5562,3961,7375,6282,8392,4860,4378],
+  [3664,7454,4476,7410,5154,5443,5230,2941,5053,5021,4820,2266,4930,4737,4825,4973,4826,5902,4657,7372,5170,5565,3926,7436,6320,8382,4858,4374],
+  [3605,7532,4473,7444,5163,5440,5238,2918,5057,5018,4815,2249,4925,4739,4819,4979,4821,5915,4647,7406,5169,5569,3892,7495,6357,8370,4856,4372],
+  [3546,7608,4471,7474,5172,5437,5246,2897,5062,5016,4810,2234,4921,4741,4814,4984,4816,5929,4637,7439,5167,5574,3859,7552,6392,8357,4855,4370],
+  [3487,7682,4471,7504,5181,5436,5254,2880,5066,5015,4806,2223,4916,4745,4810,4990,4811,5942,4627,7470,5165,5579,3827,7608,6424,8342,4854,4369],
+  [3430,7755,4471,7533,5190,5436,5262,2867,5070,5017,4801,2217,4911,4751,4805,4999,4806,5957,4618,7501,5162,5586,3796,7662,6454,8328,4854,4372],
+  [3375,7826,4473,7562,5198,5439,5269,2860,5074,5021,4797,2215,4907,4760,4801,5010,4802,5973,4610,7532,5159,5595,3768,7716,6481,8314,4853,4378],
+  [3321,7896,4476,7592,5206,5446,5275,2859,5078,5029,4794,2220,4902,4772,4798,5024,4799,5992,4602,7563,5156,5607,3741,7769,6504,8302,4854,4387],
+  [3270,7966,4480,7622,5214,5455,5281,2863,5082,5040,4790,2229,4898,4787,4794,5041,4795,6012,4595,7595,5152,5621,3717,7822,6525,8292,4854,4400],
+  [3222,8036,4485,7652,5221,5467,5286,2871,5086,5054,4788,2243,4894,4805,4791,5060,4792,6034,4589,7627,5148,5638,3694,7875,6542,8284,4854,4416],
+  [3176,8104,4492,7683,5228,5481,5291,2884,5090,5070,4785,2260,4890,4825,4789,5082,4790,6058,4583,7660,5144,5657,3675,7928,6556,8277,4855,4435],
+  [3134,8173,4499,7714,5234,5498,5295,2899,5093,5089,4783,2280,4886,4847,4787,5105,4788,6083,4579,7693,5139,5678,3657,7980,6566,8272,4857,4455],
+  [3092,8244,4507,7748,5241,5515,5299,2915,5096,5108,4781,2300,4883,4870,4785,5129,4786,6110,4574,7729,5134,5700,3640,8034,6576,8271,4858,4476],
+  [3049,8320,4514,7786,5247,5535,5303,2927,5100,5128,4779,2314,4879,4893,4783,5154,4784,6139,4570,7769,5130,5724,3623,8094,6586,8278,4859,4497],
+  [3004,8403,4521,7830,5254,5555,5308,2934,5103,5148,4777,2322,4876,4916,4780,5178,4781,6170,4565,7816,5125,5750,3604,8159,6598,8294,4860,4516],
+  [2957,8492,4527,7880,5260,5576,5312,2935,5107,5168,4775,2321,4872,4937,4778,5202,4779,6203,4559,7869,5121,5777,3584,8231,6611,8319,4861,4532],
+  [2908,8587,4533,7934,5268,5596,5317,2931,5111,5186,4772,2314,4868,4957,4775,5224,4776,6236,4554,7925,5117,5804,3562,8308,6626,8350,4862,4546],
+  [2857,8685,4539,7990,5274,5616,5322,2921,5114,5202,4770,2299,4864,4974,4773,5244,4773,6269,4548,7984,5112,5830,3540,8386,6641,8386,4863,4556],
+  [2807,8783,4545,8044,5281,5633,5327,2907,5118,5216,4767,2280,4860,4988,4770,5262,4770,6300,4542,8042,5108,5855,3518,8464,6655,8422,4864,4563]
+ ];
+ const workHits=[],plateHits=[];
+ let centreHit=null;
+ const hitAt=(list,x,y)=>list.findIndex(r=>r&&x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3]);
+ function projectedAnchor(i,time,r){
+  const q=Math.max(0,Math.min(buildAnchors.length-1,time*6)),k=Math.floor(q);
+  const a=buildAnchors[k],b=buildAnchors[Math.min(k+1,buildAnchors.length-1)];
+  return [0,1].map(d=>r[d]+r[2+d]*mix(a[2*i+d],b[2*i+d],q-k)/10000)
+ }
+ function reconstruction(a){
+  const fade=ease(a,9.94,10.69)*(1-ease(a,13.27,14.32));
+  if(fade<=0)return;
+  overlay(fade,()=>{
+   const margin=sm?10:22,g=sm?5:8,w=(W-2*margin-5*g)/6,h=sm?90:80;
+   const y=H-h-(sm?10:16)+(1-fade)*15;
+   const shade=c.createLinearGradient(0,y-54,0,H);
+   shade.addColorStop(0,'#03091000');shade.addColorStop(.50,'#030910cc');shade.addColorStop(1,'#030910');
+   fill(0,y-54,W,H-y+54,shade);
+   label(lang('INSPECT IN 4K','点选查看 4K 大图'),margin,y-20,sm?21:16,lime,'left','mono',520);
+   for(let i=0;i<6;i++){
+    const r=[margin+(w+g)*i,y,w,h],x=r[0];
+    if(fade>.4)plateHits[i]=r;
+    fit('assembly'+i,r,1.24,.68,.53);
+    tint(r,.39,.88,.49);
+    box(r,'#adcce640',1);
+    label('0'+(i+1),x+9,y+16,sm?19:15,blue,'left','mono',530);
+    label(lang(stages[i][1],stages[i][2]),x+w/2,y+h-18,sm?21:19,ink,'center','sans',540,w-10)
+   }
+  })
+ }
+ function sharedBuild(a){
+  const gap=sm?4:6,th=sm?101:129,tw=(W-gap*6)/7;
+  const settle=ease(a,1.62,2.85),leave=ease(a,8.91,10.23),spread=settle*(1-leave);
+  const fh=H-2*(th+gap),fw=Math.min(W,fh*width16);
+  const mid=rect(full,[(W-fw)/2,(H-fw/width16)/2,fw,fw/width16],spread);
+  const orbitTime=Math.max(0,a-4.5),blend=ease(a,4.26,5.43);
+  const movieReady=orbit.readyState>=2&&Math.abs(orbit.currentTime-orbitTime)<.45;
+  workHits.length=0;plateHits.length=0;centreHit=null;
+  if(a<1.644)scenes();
+  else{
+   if(blend<1)fit('block',mid);
+   if(blend>0)overlay(blend,()=>{
+    const k=orbitTime<1.04?0:orbitTime<1.85?1:orbitTime<2.4?2:orbitTime<3.39?3:orbitTime<7?4:5;
+    fit(movieReady?orbit:'assembly'+k,mid)
+   });
+   if(blend<.38)centreHit=mid;
+   overlay(ease(a,1.64,1.98)*(1-ease(a,3.59,4.30)),()=>{
+    idTag(lang('SCENE LEAD   /   BLOCKOUT','场景导演   /   共享粗模'),mid[0]+12,mid[1]+12,ink,'left',sm?20:16)
    });
   }
- }
- function buildCenter(spread=range(7.86,8.82)*(1-range(10.03,11.07))){
-  const gap=sm?4:6,th=sm?76:135;
-  const filmH=H-2*(th+gap),filmW=sm?W:Math.min(W,filmH*width16);
-  const mid=rect(full,[(W-filmW)/2,th+gap,filmW,filmH],spread);
-  return mid
- }
- function build(){
-  const spread=range(7.86,8.82)*(1-range(10.03,11.07));
-  const gap=sm?4:6,tw=(W-6*gap)/7,th=sm?76:135;
-  const mid=buildCenter(spread);
-  fit('block',mid);
-  overlay(spread,()=>{
-   for(let i=0;i<14;i++){
-    const j=i%7,hi=i<7,p=range(7.78+j*.049+(hi?0:.08),8.54+j*.049+(hi?0:.08))*(1-range(10.01+.03*j,10.77+.03*j)),
-     r=[(tw+gap)*j,hi?mix(-th,0,p):mix(H,H-th,p),tw,th];
-    fit(parts[i],r,1+.055*range(8.87,10.66));
-    tint(r,.23,.94,.45);
-    const plumes=i===11||i===12,tagged=plumes&&t>9.35;
-    const light=plumes?range(9.25,9.79):i===5?1-range(9.05,9.58):0;
-    fill(...r,'rgba(0,4,10,'+(.43*(1-light))+')');
-    if(tagged)overlay(range(9.35,9.79),()=>box(r,lime,3));
-    if(!sm)label(lang(taskEN[i],taskZH[i]),r[0]+tw/2,r[1]+th-20,sm?18:18,tagged?lime:ink,'center','sans',555,tw-10)
+  if(!sm){
+   overlay(spread,()=>{
+    const side=mid[0]*.5,cy=H*.5;
+    const lo=side,hi=W-side,cap=side*2-25;
+    label('14',lo,cy-24,74,ink,'center','serif',440,cap);
+    label(lang('BUILDERS','搭建智能体'),lo,cy+39,17,blue,'center','mono',540,cap);
+    label('49:36',hi,cy-18,45,ink,'center','mono',440,cap);
+    label(lang('IN PARALLEL','同时工作时长'),hi,cy+39,17,blue,'center','mono',530,cap)
+   })
+  }else{
+   overlay(spread,()=>{
+    const y=mid[1]+mid[3]-24;
+    tint(mid,.06,.82,.19);
+    label(lang('14 BUILDERS','14 位搭建智能体'),mid[0]+15,y,22,ink,'left','mono',530);
+    label(lang('49:36 IN PARALLEL','同时工作 49 分 36 秒'),mid[0]+mid[2]-15,y,21,lime,'right','mono',530)
+   })
+  }
+  const flights=[];
+  if(a<10.24)for(let i=0;i<14;i++){
+   const {fan,enter,reveal,transfer}=workMotion(a,i);
+   const col=i%7,upper=i<7,x=col*(tw+gap);
+   const y=upper?mix(-th-gap,0,enter*(1-leave)):mix(H+gap,H-th,enter*(1-leave));
+   const r=[x,y,tw,th],done=ease(transfer,.03,.8);
+   if(enter>.45&&leave<.63)workHits[i]=r;
+   if(enter>0){
+    const before=images[buildBoards[i]],after=images[parts[i]];
+    if(before?.naturalWidth&&after?.naturalWidth)
+     drawWorkTile(c,r,before,after,lang(taskEN[i],taskZH[i]),i+1,reveal,done,buildFocus[i],sm);
+    else fit(after?.naturalWidth?after:before,r);
    }
-   if(!sm){
-    const tl=mid[0]/2;
-    label('14',tl,H/2-21,78,ink,'center','serif',450);
-    label(lang('BUILDERS','搭建智能体'),tl,H/2+44,18,muted,'center','mono');
-    const data=[[3,'CAMERAS','摄影'],[2,'LIGHTING','灯光'],[1,'SOUND','声音']];
-    data.forEach(([num,en,cn],i)=>{
-     const x=W-tl,y=H/2+78*(i-1);
-     label(lang(en,cn),x,y-10,18,ink,'center','mono',500);
-     for(let j=0;j<num;j++)dot(x+(j-(num-1)/2)*19,y+15,5.5,i===0&&j===2?'#cf8058':blue);
+   if(fan<1||a<3.08){
+    const z=sm?15:19,u=fan,v=mix(H*.789+35+(upper?0:z),upper?15:H-th+15,u);
+    const sx=W*.5+(col-3)*z,tx=x+15,q=Math.sin(u*Math.PI);
+    const px=mix(sx,tx,u),py=v-q*(upper?54:16);
+    overlay(1-ease(a,2.59,3.02),()=>{
+     flare(px,py,16,blue,.49*q);dot(px,py,7,'#07101e99');dot(px,py,sm?5:5.6,blue)
     })
-   }else{
-    idTag(t<9.4?lang('14 BUILDERS   /   SATURN V','14 位搭建智能体   /   土星五号'):lang('02   /   PLUMES','两组烟云模拟'),mid[0]+15,mid[1]+15,t<9.4?ink:lime);
    }
+   if(transfer>0&&transfer<1&&movieReady){
+    const start=[x+tw*.5,y+(upper?th:0)],end=projectedAnchor(i,orbit.currentTime,mid);
+    flights.push([start,end,transfer]);
+   }
+  }
+  for(const [start,end,p] of flights)drawTransfer(c,start,end,p,sm?.88:1);
+  overlay(ease(a,5.79,6.2)*(1-ease(a,8.83,9.22)),()=>{
+   idTag(lang('INTEGRATOR','场景整合'),mid[0]+10,mid[1]+10,lime,'left',sm?20:16)
   });
+  overlay(ease(a,9.91,10.63)*(1-ease(a,12.82,13.60)),()=>{
+   idTag(lang('LIFTOFF   /   SHARED SET','升空   /   同一座发射台'),18,18,lime,'left',sm?21:17)
+  });
+  reconstruction(a)
  }
  // Four synchronized renders in one stream. The new volume pass is for this
  // article. The launch segment also includes a temporal cloud-edge pass.
@@ -377,8 +649,8 @@
    9:['Exhaust','尾焰','Shape the exhaust','塑造尾焰'],
    10:['Water spray','喷水','Fan out the spray','散开水花'],
    11:['Cold vapour','冷凝蒸汽','Vent cold vapour','排出冷凝蒸汽'],
-   12:['South plume','南侧蒸汽','Roll steam left','模拟左侧蒸汽'],
-   13:['North plume','北侧蒸汽','Roll steam right','模拟右侧蒸汽'],
+   12:['South plume','南侧蒸汽','Roll steam left','蒸汽向左翻卷'],
+   13:['North plume','北侧蒸汽','Roll steam right','蒸汽向右翻卷'],
    14:['Ice','冰片','Drop the ice','让冰片下落']
   },{
    1:['Jet rim','喷流边缘','Widen the hot edge','拓宽高温边缘'],
@@ -395,7 +667,7 @@
    2:['Second stage','二级箭体','Accelerate away','让二级加速远离'],
    3:['Interstage skin','级间外壳','Build the joint','搭建连接结构'],
    4:['Interstage','级间环','Spin the ring free','让级间环旋转脱落'],
-   5:['J-2 engines','J-2 发动机','Frame the view','用喷管框住视野'],
+   5:['J-2 engines','J-2 发动机','Frame with bells','用喷管框住视野'],
    6:['Outer jets','外侧喷流','Keep four jets lit','保留外侧四股喷流'],
    7:['Centre jet','中心喷流','Cut the centre jet','熄灭中心喷流'],
    8:['Separation','分离点火','Fire the motors','点燃分离发动机'],
@@ -416,13 +688,12 @@
   ['r408','task4','r403'],['r505','task5','r510']
  ];
  const collaborations=[
-  ['As the arm swings back, nine hoses flex and three plugs pull free of the tank.','摆臂向后转，九根软管跟着弯曲，三枚插头从箭体上脱开。'],
+  ['Three builders share one motion rig. As the arm retracts, nine hoses flex and three plugs pull free.','三位智能体共用同一套转轴和时间线。摆臂收回，九根软管弯曲，三枚插头脱开。'],
   ['A fireball rolls through the opening in the deck. The engine jets draw it back down.','火球从平台开口翻上来，铺开近 30 米，又被发动机喷流卷回下方。'],
-  ['Two builders send steam in opposite directions. A third shapes the exhaust between them.','两位智能体分别模拟向左右翻卷的蒸汽，第三位塑造中间的尾焰。'],
+  ['Two builders send steam in opposite directions. A third shapes the exhaust between them.','两位智能体让蒸汽向两侧翻卷，第三位在中间塑造发动机尾焰。'],
   ['As the rocket climbs above its jets, a vapour ring forms at the shoulder, then vanishes.','火箭拖着喷流向上爬升。箭体肩部的凝结环在第 36 帧最明显，到第 59 帧消散。'],
-  ['Two J-2 nozzles frame the falling ring. As it turns, the Atlantic comes into view.','两只 J-2 喷管框住脱落的级间环。环身旋转，露出下方的大西洋。']
+  ['Two J-2 nozzles frame the falling ring, which in turn frames the Atlantic.','两只 J-2 喷管框住旋转脱落的级间环，透过环心能看见大西洋。']
  ];
- const featuredWorkers=[11,11,12,4,4];
  const roleLabel=(i,id,action=false)=>crews[i][id][(action?2:0)+(zh()?1:0)];
  const workerName=id=>lang('Builder ','智能体 ')+String(id).padStart(2,'0');
  // Aim each small crop at that builder’s work. Its inspection view keeps
@@ -452,13 +723,13 @@
      grad.addColorStop(0,'rgba(5,10,15,.78)');grad.addColorStop(.46,'rgba(5,10,15,.16)');grad.addColorStop(1,'rgba(5,10,15,.95)');
      fill(...b,grad);
      const tx=left+10;
-     label(sm?lang('AGENT ','智能体 ')+String(id).padStart(2,'0'):workerName(id).toUpperCase(),tx,top+21,sm?21:16,lime,'left','mono',560,cw-31);
+     label(sm?lang('AGENT ','智能体 ')+String(id).padStart(2,'0'):workerName(id).toUpperCase(),tx,top+21,sm?21:16,teamColors[k],'left','mono',560,cw-31);
      label(roleLabel(i,id,true),tx,top+ch-21,sm?22:20,ink,'left','sans',570,cw-18);
      const tx2=left+cw-11;
      pathLine(tx2-10,top+23,tx2,top+13,ink,1.5);
      pathLine(tx2-9,top+13,tx2,top+13,ink,1.5);
      pathLine(tx2,top+13,tx2,top+22,ink,1.5);
-     fill(left,top,cw*ease(age,.18+.1*k,.83+.1*k),2,lime)
+     fill(left,top,cw*ease(age,.18+.1*k,.83+.1*k),2.5,teamColors[k])
     })
    })
   })
@@ -528,25 +799,130 @@
    r.push([w,y,width,H*.65]);w+=width+gap
   }return r
  }
- const cuts=[[.67,.58,.12,.19],[.50,.44,.27,.16],[.23,.545,.175,.31],[.50,.40,.113,.127],[.50,.56,.335,.34]];
- function annot(i,r,age){
-  const [x,y,w,h]=r,[cx,cy,rx,ry]=cuts[i],m=Math.max(w,h*width16),n=m/width16,
-   x0=x+w/2+(cx-.5)*m,y0=y+h/2+(cy-.5)*n;
-  const f=ease(age,.45,.92)*(1-ease(age,1.31,1.7));if(!f)return;
-  const a=rx*m,b=ry*n;clip(r,()=>overlay(f,()=>{
-   c.strokeStyle=lime;c.lineWidth=sm?2.6:1.9;c.lineCap='round';c.beginPath();
-   if(i===1){
-    c.moveTo(x0-a*f,y0-b);c.lineTo(x0+a*f,y0-b);
-    for(let j of [-1,1]){c.moveTo(x0+j*a*f,y0-b-6);c.lineTo(x0+j*a*f,y0-b+6)}
-   }else if(i>=3){
-    c.ellipse(x0,y0,a,b,i===3?.48:0,-2.45,-2.45+f*6.28)
-   }else{
-    for(let j of [-1,1])for(let k of [-1,1]){
-     c.moveTo(x0+j*(a-15*f),y0+k*b);c.lineTo(x0+j*a,y0+k*b);c.lineTo(x0+j*a,y0+k*(b-15*f))
+ // Each joint preview loads the three original builder packages into the same
+ // camera and frame. The film is a different pass. Coordinates are normalised
+ // to the source, not the viewport, so a narrow cover crop cannot displace them.
+ const teamColors=[lime,'#8fd8ff','#ffc68c'];
+ const groupPins=[
+  // Label centre, combined 3D preview target, and tracked targets in the 60-frame film.
+  [
+   [[.167,.80],[.247,.502],[[.32,.50],[.299,.51],[.262,.53],[.237,.54],[.203,.56],[.161,.55]]],
+   [[.248,.184],[.507,.228],[[.762,.267],[.70,.257],[.635,.24],[.557,.209],[.466,.197],[.392,.198]]],
+   [[.827,.80],[.666,.613],[[.845,.517],[.795,.534],[.721,.569],[.65,.60],[.57,.629],[.458,.64]]]
+  ],[
+   [[.174,.812],[.366,.555],[[.31,.56]]],
+   [[.201,.206],[.362,.32],[[.367,.477],[.34,.436],[.338,.369],[.327,.315],[.30,.29],[.292,.33]]],
+   [[.809,.808],[.547,.85],[[.529,.874]]]
+  ],[
+   [[.17,.215],[.191,.539],[[.214,.592],[.208,.56],[.19,.512],[.176,.482],[.167,.438],[.158,.409]]],
+   [[.504,.86],[.47,.63],[[.493,.673],[.493,.656],[.493,.64],[.493,.628],[.493,.61],[.493,.58]]],
+   [[.826,.214],[.821,.678],[[.8,.71],[.805,.683],[.812,.639],[.817,.622],[.825,.601],[.83,.58]]]
+  ],[
+   [[.216,.399],[.455,.548],[[.471,.549],[.485,.55],[.508,.536],[.528,.531],[.544,.524],[.567,.52]]],
+   [[.809,.239],[.534,.372],[[.528,.37],[.542,.372],[.566,.372],[.583,.365],[.596,.364],[.612,.355]]],
+   [[.676,.78],[.345,.832],[[.314,.867],[.336,.85],[.359,.839],[.38,.825],[.409,.805],[.431,.786]]]
+  ],[
+   [[.205,.578],[.16,.855],[[.164,.913],[.164,.913],[.165,.91],[.166,.911],[.165,.91],[.167,.91]]],
+   [[.229,.202],[.411,.297],[[.463,.155],[.461,.167],[.461,.18],[.462,.198],[.455,.233],[.438,.285]]],
+   [[.778,.495],[.575,.683],[[.57,.658]]]
+  ]
+ ];
+ const pinShort=[
+  [['Arm retracts','收回摆臂'],['9 hoses flex','软管弯曲'],['3 plugs release','插头脱离']],
+  [['Deck opening','平台开口'],['Fire spreads','火球铺开'],['Jets pull down','喷流回卷']],
+  [['South plume','南侧蒸汽'],['Exhaust','尾焰'],['North plume','北侧蒸汽']],
+  [['Climb','箭体爬升'],['Vapour ring','凝结环'],['Hot jets','高温喷流']],
+  [['J-2 bells','喷管取景'],['Ring drops','级间环脱落'],['Atlantic','大西洋']]
+ ];
+ function crewPoint(r,[u,v]){
+  const w=Math.max(r[2],r[3]*width16),h=w/width16;
+  return [r[0]+r[2]/2+(u-.5)*w,r[1]+r[3]/2+(v-.5)*h]
+ }
+ function shotTarget(i,k,filmMix,frame){
+  const [,still,track]=groupPins[i][k],f=clamp(frame/59)*(track.length-1);
+  const a=Math.floor(f),b=Math.min(track.length-1,a+1);
+  return still.map((v,n)=>mix(v,mix(track[a][n],track[b][n],f-a),filmMix))
+ }
+ // Grow one shared render out from the three work sites. All three masks
+ // sample the same plate, including at their boundaries and occlusions.
+ function jointReveal(i,r,q){
+  const key='joint'+(i+1);
+  if(q<=0)return;
+  if(!images[key]?.naturalWidth){overlay(q,()=>fit('take'+(i+1),r));return}
+  if(q>=1){fit(key,r);return}
+  c.save();c.beginPath();
+  groupPins[i].forEach(([,anchor],k)=>{
+   const [x,y]=crewPoint(r,anchor),d=Math.hypot(r[2],r[3])*ease(q,k*.04,1)*1.09;
+   c.moveTo(x+d,y);c.arc(x,y,d,0,Math.PI*2)
+  });
+  c.clip();fit(key,r);c.restore()
+ }
+ const pinHits=[];
+ function crewPins(i,r,age,filmMix=0,frame=0,detailMode=false){
+  const [x,y,w,h]=r;
+  const live=detailMode?1:1-ease(age,3.52,i===4?3.79:3.88);
+  if(!live)return;
+  const compact=sm&&!detailMode;
+  const fs=compact?22:sm?23:detailMode?23:19.5,lh=fs+(sm?15:16),pad=sm?10:11;
+  const g=sm?9:12,bullet=compact?6.5:detailMode?7.3:6.3;
+  const pins=samples[i].map((id,k)=>{
+   const [pos]=groupPins[i][k],col=teamColors[k],digits=String(id).padStart(2,'0');
+   const text=sm?pinShort[i][k][zh()?1:0]:roleLabel(i,id,true);
+   const show=detailMode?1:ease(age,.27+.087*k,.61+.087*k);
+   const [px,py]=crewPoint(r,shotTarget(i,k,filmMix,frame));
+   font(fs,'mono',560);const nw=c.measureText(digits).width;
+   font(fs,'sans',550);
+   const tw=Math.min(w*(compact?.316:.329),2*pad+nw+g+c.measureText(text).width);
+   const tx=Math.min(x+w-tw-8,Math.max(x+8,x+w*pos[0]-tw/2)),ty=y+h*pos[1]-lh/2;
+   const ax=Math.max(tx+pad,Math.min(tx+tw-pad,px)),ay=Math.max(ty,Math.min(ty+lh,py));
+   const bx=ay>ty&&ay<ty+lh?(px<tx?tx:tx+tw):ax,by=ay>ty&&ay<ty+lh?ty+lh*.5:ay;
+   return {k,col,digits,text,px,py,bx,by,tx,ty,tw,nw,show}
+  });
+  clip(r,()=>overlay(live,()=>{
+   c.lineCap='round';
+   for(const {k,col,px,py,bx,by,show} of pins)overlay(show,()=>{
+    const u=1-(1-show)**2,ex=mix(px,bx,u),ey=mix(py,by,u);
+    pathLine(px,py,ex,ey,'#04080bc9',4);pathLine(px,py,ex,ey,col,1.75);
+    dot(px,py,bullet+1,'#081018e6');outer(px,py,bullet,col,2.1);dot(px,py,2.1,col);
+    if(!detailMode){
+     const q=ease(age,.37+.087*k,1.16+.087*k);
+     overlay(.80*(1-q),()=>outer(px,py,bullet+17*q,col,1.6))
     }
-   }c.stroke()
+   });
+   for(const {k,col,digits,text,tx,ty,tw,nw,show} of pins)overlay(show,()=>{
+    if(!detailMode&&show*live>.65)pinHits.push({i,k,r:[tx,ty,tw,lh]});
+    c.beginPath();
+    if(c.roundRect)c.roundRect(tx,ty,tw,lh,4);else c.rect(tx,ty,tw,lh);
+    c.fillStyle='#050b11ec';c.fill();c.strokeStyle='#f6faff40';c.lineWidth=1;c.stroke();
+    label(digits,tx+pad,ty+lh*.51,fs,col,'left','mono',560);
+    label(text,tx+pad+nw+g,ty+lh*.51,fs,ink,'left','sans',550,tw-2*pad-nw-g)
+   })
   }))
  }
+ // What each of the fifteen selected packages adds to the shared base.
+ const crewNotes=[
+  [
+   ['The steel truss and end platform turn on the pivot supplied by the scene lead.','在场景导演设定的转轴上装好钢桁架和端部平台，让整段摆臂一起转动。'],
+   ['Nine hoses run from the fixed yoke to the moving plate. Each bends as the gap changes.','九根软管一端固定，另一端连着移动的接头板，随两端间距变化而弯曲。'],
+   ['The builder modelled the faces and seals of the three plugs that travel with the coupling plate.','制作三枚插头的端面和密封圈，让它们随接头板一起从箭体脱开。']
+  ],[
+   ['The steel deck surrounds a lined opening that carries the exhaust down to the deflector.','搭建钢平台和导流口四周的衬板，为下方的发动机喷流留出通道。'],
+   ['The ignition simulation spreads a fuel-rich fireball across the top of the deck.','模拟点火初期富燃料气体形成的火球，让它沿平台上方铺开。'],
+   ['All five engine jets interact in one simulation from the nozzle exits down to the deflector.','把五股喷流放进同一次仿真，计算它们从喷口到导流板之间的相互作用。']
+  ],[
+   ['A low stream moves across the south ramp while four jets lift steam into the air.','一股蒸汽沿南侧坡道贴地铺开，另四股蒸汽错开向上翻卷。'],
+   ['The builder shaped the white-hot exhaust of the five engines between the two plumes.','调整五台发动机尾焰的亮度和边缘，让高亮火柱从两侧蒸汽之间升起。'],
+   ['The north plume has a low outflow and a warmer upper roll on the far side of the tower.','在塔架远侧模拟贴地扩散的气流和向上翻卷的暖色烟云。']
+  ],[
+   ['Hull details follow the rocket’s shared flight path and rotate with the vehicle.','把箭身细节固定在火箭上，让它们随同一条飞行轨迹和箭体姿态一起运动。'],
+   ['Changes in pressure make droplets appear around the shoulder and disperse in the airflow.','用气压变化控制水滴的形成与消散，让凝结环短暂包住箭体肩部。'],
+   ['The hot mixing layer follows the five engine outlets as the rocket changes attitude.','模拟五只发动机喷口后的高温气流，让喷流随火箭姿态一起转向。']
+  ],[
+   ['The two J-2 bells nearest the camera get extra detail on their rims and fittings.','细化离镜头最近的两只 J-2 喷管的边缘和紧固件，用它们框住画面。'],
+   ['The ring and its internal ribs turn together as the interstage falls away.','搭建立体的级间环和内部肋条，让整圈结构在脱落时一起旋转。'],
+   ['The builder mapped coastal features and currents onto the ocean visible through the ring.','把海岸线和洋流细节放到环心下方的大西洋表面。']
+  ]
+ ];
  // These are the original film ranges and the eight shared story marks from the
  // scene briefs. The five columns expand to equal working space after the handoff.
  const frames=[0,212,703,1054,1405,1827],pins=[6,423,634,985,1231,1477,1547,1687];
@@ -856,7 +1232,7 @@
  }
 
  function director(){
-  crewRects.length=0;
+  crewRects.length=0;pinHits.length=0;
   const ix=sceneNo(),age=stepTime(),boxes=plateBounds(),inOut=cu(9.35,10)*(1-cu(28.86,29.5));
   const tail=cu(28.76,29.50);
   const initial=1-inOut;
@@ -864,17 +1240,19 @@
   for(let i=0;i<5;i++){
    const r=boxes[i],[x,y,w,h]=r,focus=ease(w,W*.27,W*.55);
    const a=clock-9.5-i*4;
-   const plan='plan'+(i+1),task='task'+(i+1),take='take'+(i+1);
-   const aperture=ease(a,.69,1.04),playback=ease(a,1.51,1.88);
+   const plan='plan'+(i+1),take='take'+(i+1);
+   const aperture=clamp((a-.31)/.78),playback=ease(a,1.5,1.72);
    const movieOK=i===ix&&reel.readyState>=2&&Math.abs(reel.currentTime-i*2.5-Math.min(2.48,Math.max(0,age-1.5)))<.32;
    clip(r,()=>{
     fit(plan,r);
-    if(aperture>0)clip([x,y,w*aperture,h],()=>fit(task,r));
-    if(aperture>0&&aperture<1)fill(x+w*aperture-1,y,2,h,'#edf8eecc');
+    if(aperture>0&&playback<1)jointReveal(i,r,aperture);
     if(playback>0)overlay(playback,()=>fit(movieOK?reel:take,r));
     if(tail>0)overlay(tail,()=>fit(plan,r));
     overlay(inOut*(1-focus),()=>fill(...r,'rgba(4,7,11,.46)'));
-    if(focus>.8)annot(i,r,a);
+    if(focus>.8&&i===ix){
+     const f=movieOK?Math.max(0,Math.min(59,(reel.currentTime-i*2.5)*24)):34;
+     overlay(focus*(1-tail),()=>crewPins(i,r,a,playback,f))
+    }
     overlay(1-focus,()=>{
      tint(r,.43,.82);
      label('0'+(i+1),x+Math.min(14,w*.2),y+30,sm?20:17,ink,'left','mono',530,w*.74);
@@ -882,9 +1260,6 @@
      if(i===2)overlay(tail,()=>box(r,lime,3))
     });
     overlay(focus,()=>{
-     const part=playback>.55?2:aperture>.3?1:0;
-     const names=[lang('PREVIS','预演'),roleLabel(i,featuredWorkers[i]).toUpperCase(),lang('FILM','成片')];
-     idTag(names[part],x+15,y+15,part===1?lime:ink,'left',sm?21:17);
      if(a>1.8&&a<3.98){
       const u=clamp((a-1.5)/2.46);
       fill(x,y+h-3,w*u,3,lime)
@@ -897,10 +1272,10 @@
    for(let j=0;j<n;j++){
     const xx=local+(j%7-3)*base*mini,yy=cy+Math.floor(j/7)*base*mini;
     const rank=samples[i].indexOf(j+1),on=rank>=0&&spread>.82&&a>.1+rank*.1;
-    dot(xx,yy,(sm?5:5.6)*mini,(on?lime:(i===ix||initial>.96)?blue:'#507493'));
+    dot(xx,yy,(sm?5:5.6)*mini,(on?teamColors[rank]:(i===ix||initial>.96)?blue:'#507493'));
     if(on){
      const u=clamp((a-.12-rank*.10)/1.12);
-     c.beginPath();c.arc(xx,yy,(7.6+6*u)*mini,0,Math.PI*2);c.lineWidth=1.3;c.strokeStyle='rgba(185,231,105,'+(.94-u*.94)+')';c.stroke()
+     c.beginPath();c.arc(xx,yy,(7.6+6*u)*mini,0,Math.PI*2);c.lineWidth=1.3;c.strokeStyle=teamColors[rank];overlay(.94*(1-u),()=>c.stroke())
     }
    }
    label(String(n),local,H-25,sm?22:19,focus>.5?ink:muted,'center','mono',500);
@@ -910,6 +1285,14 @@
    const f=sm?24:27;
    label('0'+(ix+1),21,39,sm?23:21,lime,'left','mono');
    label(lang(reelNames[ix],reelZh[ix]),sm?65:70,38,sm?30:32,ink,'left','sans',550,W*.41);
+   const mode=age<.43?lang('PREVIS','预演'):age<1.65?lang('TEAM PREVIEW','协作预览'):lang('FILM','成片');
+   const left=sm?65:70; font(sm?30:32,'sans',550);
+   const pos=left+c.measureText(lang(reelNames[ix],reelZh[ix])).width+21;
+   const room=W*.535-pos;
+   if(room>58){
+    pathLine(pos,28,pos,49,'#56606a',1.2);
+    label(mode,pos+16,40,sm?20:17,age<1.65?lime:ink,'left','mono',510,room-12)
+   }
    const note=lang(run.builders[ix]+' BUILDERS  /  '+shots[ix]+' SHOTS',run.builders[ix]+' 位搭建智能体  /  '+shots[ix]+' 个镜头');
    label(note,W-21,40,sm?22:18,muted,'right','mono',490,W*.48)
   })
@@ -922,18 +1305,21 @@
  [6.52,'Saturn V','土星五号','Place the engines and the stack at their height in frame 31.','按第 31 帧的实际高度放入发动机和箭体。此时火箭已经离台。'],
  [8.64,'Wide shot','升空全景','Return to the film camera across the lagoon. The geometry is in place.','镜头回到潟湖对岸的成片机位。平台、塔架和箭体已就位。']
  ];
+ function openGroup(scene){
+  const r=plateBounds()[scene];
+  pause();detailTime=performance.now();
+  detail={group:scene,key:'joint'+(scene+1),from:r.map((v,i)=>v/(i%2?H:W)),
+   title:()=>lang(reelNames[scene]+'   /   Three builders',reelZh[scene]+'   /   三位智能体的合成预览'),
+   note:()=>collaborations[scene][zh()?1:0]+lang(' Select the picture to return.',' 点画面返回。')};
+  draw();return true
+ }
  function openCrew(scene,k,r=full){
   const id=samples[scene][k],key=crewViews[scene][k];
   pause();detailTime=performance.now();
   detail={key,scene,worker:k,from:r.map((v,i)=>v/(i%2?H:W)),
    title:()=>workerName(id)+'   /   '+roleLabel(scene,id),
-   note:()=>roleLabel(scene,id,true)+lang('. Select the picture to return.','。点画面返回。')};
+   note:()=>crewNotes[scene][k][zh()?1:0]};
   draw();return true
- }
- function stageAt(x,y){
-  const base=H*(sm?.195:.216)+24,dy=sm?49:54;
-  const i=Math.round((y-base)/dy);
-  return x<W*.39&&i>=0&&i<stages.length&&clock<43.85?i:-1
  }
  function openStage(i){
   pause();detailTime=performance.now();
@@ -941,34 +1327,6 @@
    title:()=>lang('Assembly','搭建')+'   /   '+stages[i][zh()?2:1],
    note:()=>stages[i][zh()?4:3]};
   draw();return true
- }
- function assembly(){
-  const a=Math.max(0,clock-34),k=stages.findLastIndex(d=>d[0]<=a);
-  if(orbit.readyState>=2&&Math.abs(orbit.currentTime-a)<.55)fit(orbit);
-  else fit('assembly'+k);
-  const fade=(1-ease(a,9.15,9.94));
-  overlay(fade,()=>{
-   const gradient=c.createLinearGradient(0,0,W*.49,0);
-   gradient.addColorStop(0,'rgba(2,7,11,.80)');gradient.addColorStop(1,'rgba(2,7,11,0)');
-   fill(0,0,W,H,gradient);
-   const x=sm?25:41,y=H*(sm?.195:.216);
-   label(lang('LIFTOFF   /   3D ASSEMBLY','升空   /   三维搭建'),x,y-43,sm?21:18,lime,'left','mono',520,W*.39);
-   label(lang('SELECT A STEP FOR 4K','点选步骤查看 4K 大图'),x,y+(sm?324:362),sm?20:16,muted,'left','mono',500,W*.33);
-   for(let i=0;i<stages.length;i++){
-    const [at,en,cn]=stages[i],u=ease(a,at-.37,at+.26);
-    const next=i===stages.length-1?0:ease(a,stages[i+1][0]-.38,stages[i+1][0]+.27),p=u*(1-next);
-    const yy=y+24+i*(sm?49:54);
-    dot(x+5,yy,3.25,i<=k?lime:'#627484');
-    if(i!==stages.length-1){
-     const len=sm?49:54;
-     fill(x+4.5,yy+7,1,len-14,'#63758799');
-     fill(x+4,yy+7,2,(len-14)*clamp((a-at)/(stages[i+1][0]-at)),lime)
-    }
-    c.save();c.globalAlpha*=.62+.38*p;
-    label(lang(en,cn),x+24+6*p,yy+1,(sm?23:23)+p*7,p>.4?ink:'#c1cfdb','left','sans',p>.45?590:455,W*.325);
-    c.restore()
-   }
-  })
  }
  const checks=[
   ['South plume','南侧蒸汽','The folds look flat.','蒸汽的褶皱缺少明暗。',
@@ -987,9 +1345,10 @@
  function directorCaption(){
   const bi=zh()?1:0;
   if(clock>=9.35&&clock<29.5)return collaborations[sceneNo()][bi];
-  if(clock>=29.5&&clock<31.15)return lang('Follow the 14 liftoff builders from the five parallel teams.','回到第三场，跟随负责升空的 14 位搭建智能体。');
-  if(clock>=31.15&&clock<34)return lang('Each builder has a part of the shot. Three camera agents, two lighting agents and one sound agent join them.','14 位智能体各自负责一个部件或特效，另有 3 位负责摄影、2 位负责灯光、1 位负责声音。');
-  if(clock>=34&&clock<44)return stages.filter(d=>d[0]<=clock-34).at(-1)[3+bi];
+  if(clock>=29.5&&clock<32.03)return lang('The lead gives 14 builders the same blockout, camera positions and flight clock.','场景导演把同一份粗模、机位和飞行时间表交给 14 位搭建智能体。');
+  if(clock>=32.03&&clock<35.28)return lang('All 14 worked in parallel for 49 min 36 s. These previews illustrate the process. Select one to inspect it.','14 位智能体同时工作了 49 分 36 秒。这里用真实预览图重现分工，点选可放大。');
+  if(clock>=35.28&&clock<39.51)return lang('The integrator checks how the parts fit together on one set, from the swing arms to the engine nozzles.','整合智能体把各个部件放进同一场景，检查摆臂、发动机喷管等部件的空间关系。');
+  if(clock>=39.51&&clock<44)return lang('Orbit the reconstructed set at frame 31 of shot 4, just after liftoff. Select a layer to inspect it in 4K.','镜头环绕升空后的发射台。模型定格在第 4 个镜头的第 31 帧，点选下方各层可查看 4K 大图。');
   if(clock>=44&&clock<46.02)return lang('Two builders simulate the steam on opposite sides of the launch pad.','两位搭建智能体分别模拟发射台南北两侧的蒸汽。');
   if(clock>=46.02&&clock<49.25)return lang('Low jets spread along the ground as the upper plumes curl and rise.','贴地的蒸汽沿地面向外铺开，上层的蒸汽翻卷着升起。');
   if(clock>=56.5&&clock<68.95)return checks[fixIndex()][6+bi];
@@ -1281,6 +1640,7 @@
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
    if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
    if(detail.note)return detail.note();
+   if(detail.build!=null)return lang('Use the arrow keys to inspect all 14 packages, or select the picture to return.','用左右方向键浏览 14 项分工，点画面返回。');
    if(detail.shot)return lang('Three builders behind this shot. Select the image to return.','这里列出参与这个镜头的三位搭建智能体。点画面返回。');
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
@@ -1408,18 +1768,13 @@
   else if(clock<4.25)drawIntro();
   else if(t<4.91)brief();
   if(clock>=9.35&&clock<29.5)director();
-  else if(clock>=34&&clock<44)assembly();
+  else if(clock>=29.5&&clock<44)sharedBuild(clock-29.5);
   else if(clock>=44&&clock<49.25)steamShot();
   else if(clock>=56.5&&clock<75.75)proofs();
-  else if(t>=3.77&&t<7.72)scenes();
-  else if(t>=7.72&&t<10.98)build();
-
   else if(t>=14.12&&t<17.32)cameras();
   else if(t>=17.32&&t<20.98)variants();
   else if(t>=24.95&&t<startFilm)renderWall();
   else if(t>=startFilm)outro();
-  if(clock>=33.4&&clock<34)overlay(ease(clock,33.4,34),()=>assembly());
-  if(t>=4.41&&t<10.7&&(clock<9.35||clock>=29.5))overlay(1-cu(33.4,34),builders);
   if(detail){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
    const w=Math.min(W,H*width16),h=w/width16;
@@ -1427,6 +1782,7 @@
    overlay(p,()=>fill(...full,bg));fit(inspectStill(detail),r);
    overlay(p,()=>{tint(full,.58,detail.shot?.94:.49,sm?.22:.34);
     if(detail.shot)shotFooter(detail.scene,detail.shotIndex);
+    if(detail.group!=null)crewPins(detail.group,r,1,0,0,true);
     idTag(detail.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right');});
    if(p<1)queueDraw();
   }
@@ -1522,21 +1878,20 @@
   }
   if(clock>=9.35&&clock<29.5){
    const ix=plateBounds().findIndex(r=>x>=r[0]&&x<=r[0]+r[2]);
-   if(ix>=0&&ix!==sceneNo()){goto(extra+9.5+ix*4+(rm.matches?.91:0),!rm.matches);return true}
+   if(ix>=0&&ix!==sceneNo()){goto(extra+9.5+ix*4+(rm.matches?1.24:0),!rm.matches);return true}
    const card=crewRects.find(({r})=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);
-   if(card)return openCrew(card.i,card.k,card.r)
+   if(card)return openCrew(card.i,card.k,card.r);
+   const pin=pinHits.find(({r})=>hitAt([r],x,y)===0);
+   if(pin)return openCrew(pin.i,pin.k,pin.r);
+   if(ix===sceneNo()&&hitAt([plateBounds()[ix]],x,y)===0)return openGroup(ix)
   }
-  if(clock>29.5&&clock<33.96){
-   const h=sm?76:135,g=sm?4:6,w=(W-g*6)/7,j=Math.min(6,Math.floor(x/(w+g))),i=j+(y<H/2?0:7);
-   const q=range(7.78+j*.049+(i<7?0:.08),8.54+j*.049+(i<7?0:.08))*(1-range(10.01+.03*j,10.77+.03*j));
-   const top=i<7?mix(-h,0,q):mix(H,H-h,q);
-   if(q>.33&&y>=top&&y<=top+h)return open(parts[i],[j*(w+g),top,w,h],()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i]),{build:i});
-   const r=buildCenter();
-   if(t>7.01&&x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3])return open('board34',r,()=>lang('Liftoff   /   3D preview','升空   /   三维预演'),{preview:'block'})
-  }
-  if(clock>=34&&clock<44){
-   const i=stageAt(x,y);
-   if(i>=0)return openStage(i)
+  if(clock>=29.5&&clock<44){
+   const i=hitAt(workHits,x,y);
+   if(i>=0)return open(parts[i],workHits[i],()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i]),{build:i});
+   const k=hitAt(plateHits,x,y);
+   if(k>=0)return openStage(k);
+   if(centreHit&&hitAt([centreHit],x,y)===0)
+    return open('board34',centreHit,()=>lang('Liftoff   /   3D preview','升空   /   三维预演'),{preview:'block'})
   }
   if(t>15.04&&t<16.49){
    const i=(y<H/2?0:2)+(x<W/2?0:1);
@@ -1565,15 +1920,23 @@
  canvas.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();toggle()}
   else if(detail&&/^Arrow(Left|Right)$/.test(e.key)&&!detail.shot){
    const step=e.key==='ArrowLeft'?-1:1;
-   if(detail.worker!=null){e.preventDefault();openCrew(detail.scene,(detail.worker+step+3)%3)}
+   if(detail.group!=null){e.preventDefault();openGroup((detail.group+step+5)%5)}
+   else if(detail.worker!=null){e.preventDefault();openCrew(detail.scene,(detail.worker+step+3)%3)}
    else if(detail.stage!=null){e.preventDefault();openStage((detail.stage+step+stages.length)%stages.length)}
    else if(detail.build!=null){
     e.preventDefault();const i=(detail.build+step+parts.length)%parts.length;
     detailTime=performance.now();detail={key:parts[i],build:i,from:[0,0,1,1],title:()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i])};draw()
    }
   }
+  else if(!lab&&!detail&&clock>=9.35&&clock<29.5&&e.key==='Enter'){
+   e.preventDefault();openGroup(sceneNo())
+  }
   else if(!lab&&!detail&&clock>=9.5&&clock<29.5&&/^[123]$/.test(e.key)){
    e.preventDefault();openCrew(sceneNo(),+e.key-1)
+  }
+  else if(!lab&&!detail&&clock>=29.5&&clock<44&&workHits.length&&e.key==='Enter'){
+   e.preventDefault();const i=workHits.findIndex(Boolean);
+   if(i>=0){const [x,y,w,h]=workHits[i];inspect(x+w/2,y+h/2)}
   }
   else if(!lab&&!detail&&clock>=34&&clock<44&&/^[1-6]$/.test(e.key)){
    e.preventDefault();openStage(+e.key-1)
@@ -1608,6 +1971,13 @@
  window.visualViewport?.addEventListener('resize',()=>{if(stageWidth){resolution();queueDraw()}});
  size();document.fonts.ready.then(queueDraw);
  Promise.race([mediaReady,new Promise(r=>setTimeout(r,1500))]).then(()=>{
-  ready=true;rail.hidden=false;if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}size();localize();visibility()
+  ready=true;rail.hidden=false;
+  const jump=new URLSearchParams(location.search).get('chapter');
+  if(clock===0&&jump==='crew'){
+   setClock(rm.matches?26.74:25.38);syncFilm(true)
+  }else if(clock===0&&jump==='build'){
+   setClock(marks[2][rm.matches?1:0]);syncFilm(true)
+  }else if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}
+  size();localize();visibility()
  });
 })();
