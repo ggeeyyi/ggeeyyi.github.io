@@ -1,71 +1,8 @@
-/* Page behaviour: the opening picture, figure intros, the harness you can break (Fig. 3), the ballot (Fig. 6). */
+/* Page behaviour: figure intros, the harness you can break (Fig. 3), the ballot (Fig. 6). */
 (() => {
 'use strict';
 const {calm, $, $$, zh, both, word, attrs, redraws} = window.figs;
 document.documentElement.classList.add('js');
-
-/* ---------- the opening picture: a brief becomes a frame, one dot per session ---------- */
-(() => {
-  const stage = $('.stage'), btn = $('#hero-toggle');
-  let cv = $('.stage canvas');
-  if (!stage) return;
-  const {c: cols, n: N} = DOTS.launch, rows = Math.ceil(N / cols), rgb = dotColours('launch');
-  const a = new Float32Array(N * 2), b = new Float32Array(N * 2), c = new Float32Array(N * 3), d = new Float32Array(N);
-  let seed = 7;
-  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  /* the brief: lines of words */
-  const words = [];
-  for (let l = 0; l < 12; l++) for (let x = 0; x < (l % 5 === 4 ? .55 : .95);) { const w = .035 + rnd() * .085; words.push([.31 + x * .38, .2 + l * .052, Math.min(w, 1 - x) * .38]); x += w + .022; }
-  for (let i = 0; i < N; i++) {
-    const w = words[i * words.length / N | 0], bx = (i % cols + .5) / cols, by = ((i / cols | 0) + .5) / rows;
-    a[2 * i] = w[0] + rnd() * w[2]; a[2 * i + 1] = w[1] + (rnd() - .5) * .011;
-    b[2 * i] = bx; b[2 * i + 1] = by;
-    for (let q = 0; q < 3; q++) c[3 * i + q] = Math.min(1, .06 + rgb[3 * i + q] / 255 * 1.05);
-    d[i] = .14 + Math.hypot(bx - .5, (by - .5) * .6) * .62 + rnd() * .22;
-  }
-  const END = 1.65;
-  let t = 0, W = 0, H = 0, cap = 2.5, raf = 0, draw;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const gl = !calm && cv.getContext('webgl', {alpha: true, antialias: false, premultipliedAlpha: false});
-  /* the picture at rest, and wherever WebGL is missing or taken away */
-  const flat = () => {
-    const x = cv.getContext('2d');
-    t = 9; cap = 3;
-    draw = () => { x.clearRect(0, 0, W, H); const q = W / cols; for (let i = 0; i < N; i++) { x.fillStyle = `rgb(${c[3 * i] * 255 | 0},${c[3 * i + 1] * 255 | 0},${c[3 * i + 2] * 255 | 0})`; x.beginPath(); x.arc(b[2 * i] * W, b[2 * i + 1] * H, q * .42, 0, 6.2832); x.fill(); } };
-  };
-  if (gl) {
-    const sh = (k, src) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); return s; }, pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, `attribute vec2 a,b;attribute vec3 c;attribute float d;uniform float t,s;varying vec3 v;varying float o;
-      void main(){float k=clamp((t-d)/.88,0.,1.);float e=k<.5?4.*k*k*k:1.-pow(-2.*k+2.,3.)/2.;vec2 p=mix(a,b,e);float w=sin(e*3.1416);p+=vec2(-(b.y-.5),b.x-.5)*w*.16;
-      gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);gl_PointSize=s*mix(.5,.94,e);v=mix(vec3(.86,.9,.94),c,smoothstep(.15,.95,e));o=mix(.55,1.,e);}`));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, `precision mediump float;varying vec3 v;varying float o;void main(){float r=length(gl_PointCoord-.5);float m=1.-smoothstep(.40,.5,r);if(m<.01)discard;gl_FragColor=vec4(v,m*o);}`));
-    gl.linkProgram(pr); gl.useProgram(pr);
-    [['a', a, 2], ['b', b, 2], ['c', c, 3], ['d', d, 1]].forEach(([n, v, k]) => { const u = gl.createBuffer(), at = gl.getAttribLocation(pr, n); gl.bindBuffer(gl.ARRAY_BUFFER, u); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, k, gl.FLOAT, false, 0, 0); });
-    const ut = gl.getUniformLocation(pr, 't'), us = gl.getUniformLocation(pr, 's');
-    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    draw = () => { gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(ut, t); gl.uniform1f(us, W / cols); gl.drawArrays(gl.POINTS, 0, N); };
-    cv.addEventListener('webglcontextlost', e => { if (cv === e.target) settle(); });
-  } else flat();
-  /* the last frame of the flight stays; then a window onto the film's own frame comes in */
-  const finish = () => { cancelAnimationFrame(raf); t = END; draw(); stage.classList.add('set'); }, skip = () => { if (t < END) finish(); };
-  /* only when the browser takes the drawing context away */
-  const settle = () => { cancelAnimationFrame(raf); const old = cv; cv = old.cloneNode(); old.after(cv); W = H = 0; flat(); size(); old.remove(); stage.classList.add('set'); };
-  const size = () => { const z = Math.min(cap, Math.max(2, window.devicePixelRatio || 1)), r = stage.getBoundingClientRect(), w = Math.round(r.width * z), h = Math.round(r.height * z); if (w === W && h === H) return; cv.width = W = w; cv.height = H = h; draw(); };
-  new ResizeObserver(size).observe(stage);
-  size();
-  /* real time, so a slow machine drops frames and not seconds */
-  let t0 = 0;
-  const tick = now => { t0 = t0 || now; t = (now - t0) / 1000; if (t >= END) return finish(); draw(); raf = requestAnimationFrame(tick); };
-  if (t < END) {
-    raf = requestAnimationFrame(tick);
-    motion.addEventListener('change', e => { if (e.matches) skip(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting) skip(); }).observe(stage);
-  } else stage.classList.add('set');
-  /* the pointer moves the window */
-  const move = e => { if (t < END || stage.classList.contains('photo') || (e.type === 'pointermove' && (e.pointerType !== 'mouse' || motion.matches))) return; const r = stage.getBoundingClientRect(); stage.classList.add('set', 'look'); stage.style.setProperty('--p', Math.max(0, Math.min(150, ((e.clientX - r.left) / r.width - .2) * 250)).toFixed(1)); };
-  ['pointermove', 'pointerdown'].forEach(n => stage.addEventListener(n, move));
-  btn.onclick = () => { skip(); const on = stage.classList.toggle('photo'); btn.setAttribute('aria-pressed', on); btn.innerHTML = both(on ? 'Show the sessions' : 'Show the frame'); };
-})();
 
 /* ---------- two figures and the roadmap brighten step by step as they enter; nothing is ever missing ---------- */
 if (!calm && 'IntersectionObserver' in window) {

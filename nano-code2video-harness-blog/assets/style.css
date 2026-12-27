@@ -63,27 +63,6 @@ h2 span{display:inline-block}
 .hero h1 .title-context{display:block;letter-spacing:-.045em}
 .hero .eyebrow{justify-content:center;margin-bottom:12px}
 .dek{max-width:880px;margin:6px auto 0;color:var(--ink2);font-size:1.12rem;line-height:1.62;text-wrap:balance}
-/* the picture and its caption fit the first view, whatever the height of the window */
-.hero-fig{width:max(min(520px,90%),min(980px,90%,(100vh - 456px)*1.7667));margin:24px auto 0}
-.stage{position:relative;aspect-ratio:159/90;touch-action:pan-y;overflow:hidden}
-.stage>*{position:absolute;inset:0;width:100%;height:100%}
-.stage img{object-fit:cover}
-.stage canvas{opacity:0}
-.js .stage .base{opacity:0}
-.js .stage canvas{opacity:1}
-.js .stage.set .base,.js .stage.set canvas{transition:opacity .7s}
-.js .stage.photo .base{opacity:1}
-.js .stage.photo canvas{opacity:0}
-/* a window onto the frame: --p is its place, in percent of its own width (40 % of the picture). Window and picture
-   move against each other, so the picture stands still */
-.js .stage{cursor:ew-resize;--p:75}
-.js .stage:not(.set){--p:-101}
-.js .stage .peek{display:block;width:40%;overflow:hidden;transform:translateX(calc(var(--p)*1%));transition:transform 1.5s cubic-bezier(.22,.7,.2,1),opacity .5s}
-.stage .peek img{position:absolute;inset:0;width:250%;max-width:none;height:100%;transform:translateX(calc(var(--p)*-.4%));transition:transform 1.5s cubic-bezier(.22,.7,.2,1)}
-.js .stage.look .peek,.js .stage.look .peek img{transition-duration:.16s,.5s}
-.js .stage.photo .peek{opacity:0}
-.peek::after{content:"";position:absolute;inset:0;border:solid rgba(255,255,255,.55);border-width:0 1px}
-.hero-fig figcaption{--w:max(100%,min(800px,90vw));width:var(--w);margin:14px calc((100% - var(--w))/2) 0;display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left;color:var(--gray);font-size:.92rem;line-height:1.5}
 .hero-fig a{color:var(--ink);text-decoration:underline;text-decoration-color:#ffffff50;text-underline-offset:3px}
 .hero-fig a:hover{text-decoration-color:var(--lime)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:10px;vertical-align:.08em}
@@ -421,8 +400,6 @@ input[type=range]::-moz-range-thumb{width:17px;height:17px;border:0;border-radiu
   .flow{height:34px;padding:0 2px;font-size:.69rem;gap:8px;letter-spacing:-.02em}
   .flow div{gap:12px}
   .hero{padding-top:34px}
-  .hero-fig{width:100%;margin-top:26px}
-  .hero-fig figcaption{width:90%;margin:18px auto 0;flex-direction:column;align-items:flex-start;gap:14px}
   h1{font-size:clamp(1.75rem,9.6vw,3rem);line-height:1.08}
   .dek{width:100%;font-size:1.02rem}
   .sec{padding-top:76px}

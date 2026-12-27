@@ -1,0 +1,77 @@
+/* The launch sequence uses the same type, paper and accent as the article. */
+.hero-fig{width:min(94%,1000px, max(702px,calc((100svh - 461px)*1.88)));margin:22px auto 0;container-type:inline-size;text-align:left}
+#hero-fig .stage{position:relative;isolation:isolate;overflow:hidden;background:#090d12;aspect-ratio:16/9;touch-action:pan-y}
+#hero-fig .stage>img,#hero-fig .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hero-fig .stage>video{position:absolute;width:1px;height:1px;pointer-events:none;bottom:0;opacity:0}
+#hero-fig .stage canvas{z-index:1;cursor:pointer}
+#hero-fig input{accent-color:var(--lime);box-sizing:border-box;cursor:pointer;display:block;padding:0;margin:0;border:none}
+#hero-fig [hidden]{display:none!important}
+#hero-fig #compare-lift{position:absolute;inset:0;opacity:0;z-index:2;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#hero-fig .stage:has(#compare-lift:focus-visible){outline:2px solid var(--lime);outline-offset:2px}
+#hero-fig .stage:fullscreen{background:#000}
+#hero-fig figcaption{display:block;color:var(--ink2);font-size:15px;margin:12px auto 0;line-height:1.45}
+.lift-controls{display:flex;gap:clamp(12px,2.3cqw,28px);align-items:center}
+.lift-play{display:grid;place-items:center;color:var(--ink);width:30px;height:30px;border:1px solid #ffffff45;border-radius:50%;flex:none}
+.lift-play svg{width:13px;height:13px;fill:currentColor}
+.lift-play:hover{color:var(--lime);border-color:currentColor}
+.lift-steps{display:flex;align-items:stretch;justify-content:space-between;flex:1}
+.lift-steps button{height:34px;font-size:clamp(12px,1.57cqw,15px);white-space:nowrap;color:var(--gray);font-weight:480;letter-spacing:-.01em;transition:color .22s}
+.lift-steps button:hover{color:white}
+.lift-steps button[aria-current=step]{color:var(--lime)}
+.lift-steps button:focus-visible{outline-offset:1px}
+.lift-time{color:var(--gray);font:400 11px var(--mono);font-variant-numeric:tabular-nums;flex:none}
+.lift-track{position:relative;--at:0%;height:19px;display:flex;align-items:center;margin:1px auto 4px}
+.lift-track:before{content:"";width:100%;height:2px;background:linear-gradient(to right,var(--lime) var(--at),#353940 var(--at))}
+.lift-track:after{position:absolute;pointer-events:none;content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);left:clamp(4px,var(--at),calc(100% - 4px));transform:translateX(-50%)}
+#hero-fig .lift-seek{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.lift-track:focus-within:has(:focus-visible){outline:1px solid var(--lime)}
+.lift-track i{pointer-events:none;position:absolute;width:2px;height:4px;background:#050607}
+.lift-story{font-size:clamp(14px,1.82cqw,17px);letter-spacing:-.01em;font-weight:425;line-height:1.48;color:#e4e7ea;min-height:1.55em;text-wrap:pretty}
+.lift-story span:before{display:inline-block;vertical-align:.12em;content:"";width:6px;height:6px;border-radius:50%;margin-right:10px;background:var(--lime)}
+.lift-note{font-size:clamp(12px,1.52cqw,14px);line-height:1.5;color:var(--gray);margin-top:6px}
+#hero-fig .lift-note a{color:#d1d7de;text-underline-offset:3px}
+@media(max-width:760px){
+  .hero-fig{width:100%;margin-top:20px}
+  #hero-fig figcaption{width:92%;margin-top:9px}
+  .lift-controls{gap:10px}
+  .lift-time{display:none}
+  .lift-play{width:27px;height:27px}
+  .lift-steps button{font-size:clamp(11px,3vw,13px);letter-spacing:-.025em}
+  .lift-story{min-height:3em;line-height:1.48}
+}
+@media(max-width:560px){#hero-fig .stage{aspect-ratio:1.32}.lift-note{margin-top:4px}}
+@media(max-width:365px){.lift-controls{gap:6px}.lift-steps button{font-size:10px}.lift-play{width:24px;height:24px}}
+/* Keep the transport controls visible while the headline is still on screen. */
+@media(min-width:761px) {
+ .hero-fig{width:min(92%,1000px,max(578px,calc((100svh - 496px)*1.77)))}
+ .hero{padding-top:clamp(22px,3.4vh,44px)}
+ .hero .eyebrow{margin-bottom:10px}
+ #hero-fig figcaption{margin-top:8px}
+ .lift-track{margin-top:-1px;margin-bottom:3px}
+ .lift-story{min-height:2.96em}
+ .lift-note{margin-top:2px}
+}
+@media(min-width:761px) and (max-height:850px){
+ .hero{padding-top:18px}
+ .hero .eyebrow{margin-bottom:4px}
+ .hero-fig{margin-top:14px;width:min(93%,max(580px,calc((100svh - 442px)*1.77)))}
+}
+
+/* An inline lens on the same scene. The film and its two geometry passes share a gate. */
+#hero-fig .lift-split{position:absolute;z-index:3;inset:0;cursor:ew-resize;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#hero-fig .lift-split:focus-visible{box-shadow:inset 0 0 0 2px var(--lime)}
+.lift-lab,.lift-modes button{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:34px;font:520 clamp(12px,1.47cqw,15px) "DM Sans",sans-serif;letter-spacing:-.018em;color:var(--ink);transition:color .16s}
+.lift-lab svg{height:17px;width:18px;color:var(--lime)}
+.lift-lab{position:relative;flex:none;padding:0 0 0 clamp(8px,1.75cqw,19px)}
+.lift-lab:before{content:'';width:1px;height:15px;position:absolute;left:0;background:#ffffff38}
+.lift-modes{display:flex;align-items:center;gap:clamp(12px,2.45cqw,27px);flex:1}
+.lift-modes button{color:var(--gray);position:relative}
+.lift-modes button:hover,.lift-lab:hover,.lift-modes button[aria-pressed=true]{color:var(--lime)}
+.lift-modes button[aria-pressed=true]:before{content:'';position:absolute;height:1px;bottom:1px;left:0;right:0;background:currentColor}
+.lift-count{margin-left:auto;font:450 clamp(10px,1.5cqw,13px) var(--mono);font-variant-numeric:tabular-nums;color:var(--gray)}
+.lift-rail.is-lab .lift-track i,.lift-rail.is-lab .lift-time{display:none}
+.lift-rail.is-lab .lift-track:before{background:linear-gradient(to right,var(--lime) var(--at),#353940 var(--at))}
+.lift-controls{gap:clamp(10px,2.0cqw,24px)}
+@container(max-width:720px){.lift-time{display:none}.lift-lab{gap:4px}.lift-controls{gap:11px}}
+@container(max-width:530px){.lift-lab .lab-long{display:none}.lift-controls{gap:8px}.lift-lab{padding-left:8px;gap:3px}.lift-lab svg{width:15px}.lift-lab{font-size:12px}.lift-modes button{font-size:13px}.lift-steps button{font-size:clamp(10px,2.72cqw,13px)}}
+@container(max-width:374px){.lift-controls{gap:5px}.lift-lab{padding-left:4px}.lift-lab svg{width:13px}.lift-steps button{font-size:clamp(9px,2.85cqw,10.5px)}.lift-modes{gap:10px}.lift-count{font-size:10px}}

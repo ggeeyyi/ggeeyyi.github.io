@@ -26,8 +26,9 @@
 })(document);
 </script>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=apollo-v5">
 <noscript><style>.lang,.btns,.scene-control,#hero-toggle,#seven-toggle{display:none}</style></noscript>
+<link rel="stylesheet" href="assets/lift.css">
 </head>
 <body id="top">
 <a class="skip" href="#why"><x-en>Skip to the text</x-en><x-zh lang="zh-CN">跳到正文</x-zh></a>
@@ -102,15 +103,39 @@ window.langUI = (() => {
     <h1><x-en><span class="nb">Scaling Agents Toward Cinematic Realism</span> <span class="nb title-context">in <span class="nw">Code-to-Video</span> Generation</span></x-en><x-zh lang="zh-CN"><span class="nb lead">通过智能体规模化，</span><span class="nb"><span class="nb">让代码生成视频</span><span class="nb">迈向影视级真实感</span></span></x-zh></h1>
     <p class="dek en">The nano code2video harness coordinates hundreds of coding agents and a GPU farm to turn a single written brief into a film.</p><p class="dek zh" lang="zh-CN">nano code2video harness 调度数百个编程智能体和一座 GPU 渲染农场，将一份文字简报变成一部影片。</p>
   </div>
-  <figure class="hero-fig" id="hero-fig">
+  <figure id="hero-fig" class="hero-fig" aria-label="Apollo 11, from the brief to the film" data-zh-aria-label="阿波罗 11 号，从简报到成片">
     <div class="stage">
-      <img class="base" src="assets/launch.webp" width="1600" height="900" alt="The Saturn V lifting off in the film Apollo 11, drawn as 14,271 dots, one for each agent session of its production; a window in the middle shows the frame itself" data-zh-alt="影片 Apollo 11 里土星五号升空的画面，由 14,271 个点画成，每个点是制作中的一个 agent 会话；中间的一扇窗露出原来的画面">
-      <canvas aria-hidden="true"></canvas>
-      <span class="peek" aria-hidden="true"><img src="assets/launch.webp" width="1600" height="900" alt=""></span>
+      <img class="lift-poster" src="assets/launch.webp" fetchpriority="high" width="1600" height="900" alt="Saturn V rises between two clouds of exhaust." data-zh-alt="土星五号从两团烟云之间升起。">
+      <video muted playsinline preload="auto" aria-hidden="true" tabindex="-1">
+        <source src="assets/lift/triptych.mp4" type='video/mp4'>
+        <source src="assets/lift/triptych.webm" type='video/webm; codecs="vp9"'>
+      </video>
+      <video id="story-scenes" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" src="assets/lift/rushes.mp4"></video>
+      <video id="story-build" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" src="assets/lift/assembly.mp4"></video>
+      <video id="story-steam" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" src="assets/lift/steam.mp4"></video>
+      <canvas tabindex="0" role="group" aria-label="Apollo 11 launch. Space plays or pauses. In the storyboard, press 1 to 5 for a scene, arrows to browse shots and Escape to return." data-zh-aria-label="阿波罗 11 号发射。空格播放或暂停。分镜展开时按 1 至 5 选择场景，方向键浏览镜头，Esc 返回。"></canvas>
+      <input id="compare-lift" type="range" min="0" max="1000" value="500" aria-label="Compare the original and revised proof" data-zh-aria-label="拖动对比当前细节修片前后的原始试片" hidden>
+      <div class="lift-split" tabindex="0" role="slider" aria-label="Reveal the rendered film" data-zh-aria-label="拖动显示成片" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
     </div>
     <figcaption>
-      <span class="en"><i class="dot"></i>One dot, one agent session: 14,271 for <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a>, 232 seconds of film. That is the total of its whole production, as the project README counts it, not of one run.</span><span class="zh" lang="zh-CN"><i class="dot"></i>一个点就是一个 agent 会话：<a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a> 用了 14,271 个，成片 232&nbsp;秒。这是项目 README 统计的整个制作过程的总数，不是一次运行的。</span>
-      <button type="button" class="ghost" id="hero-toggle" aria-pressed="false"><x-en>Show the frame</x-en><x-zh lang="zh-CN">看画面</x-zh></button>
+      <div class="lift-rail" hidden>
+        <div class="lift-controls">
+          <button class="lift-play" type="button"></button>
+          <div class="lift-steps" role="group" aria-label="Jump to a production stage" data-zh-aria-label="跳到相应制作阶段"></div>
+          <div class="lift-modes" hidden>
+            <button type="button" data-pass="0" aria-pressed="true"><x-en>Wireframe</x-en><x-zh lang="zh-CN">线稿</x-zh></button>
+            <button type="button" data-pass="1" aria-pressed="false"><x-en>Clay</x-en><x-zh lang="zh-CN">白模</x-zh></button>
+            <span class="lift-count" dir="ltr"></span>
+          </div>
+          <span class="lift-time" dir="ltr"></span>
+          <button type="button" class="lift-lab" aria-pressed="false"></button>
+        </div>
+        <div class="lift-track">
+          <input class="lift-seek" type="range" min="0" max="10400" step="1" value="0" aria-label="Playback position" data-zh-aria-label="播放位置">
+        </div>
+        <div class="lift-story"><span></span></div>
+      </div>
+      <div class="lift-note"><x-en>From the <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a> launch rebuild. The opening and build use a new render of the original steam simulations. The launch shot includes a temporal pass to reduce flicker along the cloud edges. Parallel work is shown in compressed time.</x-en><x-zh lang="zh-CN">取自<a href="https://nanolize.github.io/nano-apollo-11/">《阿波罗 11 号》</a>发射段重制。开场与搭建段根据原模拟数据重绘蒸汽，升空镜头逐帧对齐云层，减轻云边的闪烁。动画压缩了各组并行工作的时间。</x-zh></div>
     </figcaption>
   </figure>
 </section>
@@ -481,6 +506,8 @@ window.langUI = (() => {
 <script src="assets/runs.js"></script>
 <script src="assets/dots.js"></script>
 <script src="assets/figures.js"></script>
-<script src="assets/main.js"></script>
+<script src="assets/main.js?v=apollo-v5"></script>
+<script src="assets/lift-data.js"></script>
+<script src="assets/lift.js"></script>
 </body>
 </html>
