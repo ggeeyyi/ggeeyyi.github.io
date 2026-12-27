@@ -129,7 +129,7 @@
  const range=(a,b)=>ease(t,a,b);
  function brief(){
   const intro=range(1.25,1.87),exit=range(3.66,4.58);
-  pass(0,1+.027*intro,true);
+  pass('wire',1+.027*intro,true);
   overlay(intro,()=>{
    fill(0,0,W,H,'rgba(3,9,15,.57)');
    const center=H*.49-exit*32;
@@ -499,7 +499,7 @@
  function volumePass(which,mag=1){
   if(steam.readyState<2||!steam.videoWidth){
    if(which===0||which===1)fit('s41',full,mag);
-   else pass(which===3?1:0,mag,true);
+   else pass('wire',mag,true);
    return
   }
   const iw=steam.videoWidth*.5,ih=steam.videoHeight*.5;
@@ -1007,7 +1007,7 @@
   if(fade<1)brief();
   overlay(fade,()=>{
    fill(...full,bg);
-   overlay((.39-.275*rise)*(1-out),()=>pass(0,1.027+.04*rise,true));
+   overlay((.39-.275*rise)*(1-out),()=>pass('wire',1.027+.04*rise,true));
    const wash=c.createLinearGradient(0,0,0,H);
    wash.addColorStop(0,'#04102132');wash.addColorStop(.53,'#010a110c');wash.addColorStop(1,'#05080de3');
    fill(...full,wash);
@@ -1520,19 +1520,20 @@
   [23.1,'Six judges preferred the finer steam. Three preferred the original.','六位评审选择保留细节更丰富的烟云，三位更喜欢原版。'],
   [24.95,'The GPU farm renders all five liftoff shots. Each bar fills in the order frames finished.','GPU 农场并行渲染升空这场戏的五个镜头。进度条按各帧实际完成的顺序点亮。'],
   [29.35,'The same frame returns. This time, watch Saturn V clear the tower.','回到开头定格的那一帧。这一次，看土星五号飞越发射塔。'],
-  [35.12,'Drag to compare, or open 3D to switch between the wireframe and clay model.','拖动分隔线对比。打开「3D 对比」，可以切换线稿和白模。']
+  [35.12,'Drag the divider to compare the film and wireframe, or open the 3D view to play the shot.','拖动分隔线对比成片和线稿，或打开「3D 对比」播放这段镜头。']
  ];
-  // One decoded frame contains wire, clay and beauty at the same lens and instant.
+ // The archive stores the wireframe above and the film below. Sample only those two views.
  // Sample each full gate before clipping so the divider can never move the camera.
- const split=$('.lift-split'),switcher=$('.lift-lab'),modes=$('.lift-modes'),counter=$('.lift-count');
+ const split=$('.lift-split'),switcher=$('.lift-lab'),pair=$('.lift-pair'),counter=$('.lift-count');
  const length=166/24,axis=.496,back=35.13;
- let lab=false,clock=0,movie=0,mode=0,manual=null,releasePos=0,releaseAt=-50,returnPlaying=false,
-     drag=null,hover=false,press=0,switchAt=-1e5,oldMode=0,position=axis,curtain=false,modeText='',lastGate=0;
- function pass(k,mag=1,still=false){
-  if(!lab&&clock<4.25&&!still&&steam.readyState>=2){volumePass([2,3,0][k],mag);return}
-  let image=film,band=k,rows=3;
+ let lab=false,clock=0,movie=0,manual=null,releasePos=0,releaseAt=-50,returnPlaying=false,
+     drag=null,hover=false,press=0,position=axis,curtain=false,lastGate=0;
+ function pass(view,mag=1,still=false){
+  const finished=view==='film';
+  if(!lab&&clock<4.25&&!still&&steam.readyState>=2){volumePass(finished?0:2,mag);return}
+  let image=film,band=finished?2:0,rows=3;
   if(still||film.readyState<2||!film.videoWidth){
-   if(k===2||!images.hero31.naturalWidth){fit('s41',full,mag);return}
+   if(finished||!images.hero31.naturalWidth){fit('s41',full,mag);return}
    image=!lab&&clock<9.35&&images.hero61.naturalWidth?images.hero61:images.hero31;rows=2;
   }
   const iw=image.videoWidth||image.naturalWidth,ih=(image.videoHeight||image.naturalHeight)/rows;
@@ -1555,87 +1556,63 @@
    c.restore()
   })
  }
- function seam(x,alpha,accent=true){
+ function seam(x,alpha){
   const p=Math.round(x*scale)/scale;
   overlay(alpha,()=>{
    const shadow=c.createLinearGradient(p-7,0,p+7,0);
    shadow.addColorStop(0,'#01060600');shadow.addColorStop(.5,'#01060662');shadow.addColorStop(1,'#01060600');
    fill(p-7,0,14,H,shadow);fill(p-1/scale,0,2/scale,H,'#f0f5f6e5');
-   if(accent){fill(p-2.3,0,4.6,sm?16:12,lime);fill(p-2.3,H-(sm?16:12),4.6,sm?16:12,lime)}
+   fill(p-2.3,0,4.6,sm?16:12,lime);fill(p-2.3,H-(sm?16:12),4.6,sm?16:12,lime)
   })
  }
- function reveal(raw,kind,opacity=1,second=raw,still=false){
-  // The second edge carries a strip of clay between film and wire during a pass.
+ function reveal(raw,opacity=1,still=false){
   const spring=manual==null&&!lab?1-ease(clock,releaseAt,releaseAt+.55):0;
   position=clamp(manual??mix(raw,releasePos,spring));
   const x=position===1?W:Math.round(position*W*scale)/scale;
-  const edge=second===raw?x:Math.min(W,Math.max(x,manual==null?mix(second*W,x,spring):x));
-  const width=(edge-x)/W;
-  if(x>0)pass(2,1,still);
-  if(x<W){
-   clip([x,0,W-x,H],()=>{
-    pass(kind,1,still);
-    if(lab){
-     const f=rm.matches?1:ease(performance.now(),switchAt,switchAt+420);
-     if(f<1){
-      const end=x+(W-x)*f;
-      clip([end,0,W-end,H],()=>pass(oldMode,1,still));seam(end,Math.sin(f*Math.PI)*.6,false);
-      if(!playing)queueDraw()
-     }
-    }
-   });
-  }
-  if(width>.001){clip([x,0,edge-x,H],()=>pass(1,1,still));seam(edge,.62*ease(width,.01,.15)*ease(W-edge,0,12),false)}
+  if(x>0)pass('film',1,still);
+  if(x<W)clip([x,0,W-x,H],()=>pass('wire',1,still));
   const on=manual==null?mix(opacity,1,spring):1;
-  const right=width>.12&&edge>W*.8?1:kind;
-  modeText=right?lang('CLAY','白模'):lang('WIREFRAME','线稿');
   const gate=on*ease(position,0,.054)*ease(1-position,0,.054);
   if(gate>.001){seam(x,gate);hand(x,gate)}
   overlay(on,()=>{
    const pad=sm?20:25,fs=sm?24:18;
-   const filmName=!lab&&clock<4.25?lang('STEAM STUDY','蒸汽重绘'):lang('FILM','成片');
-   overlay(ease(position,.13,.25),()=>idTag(filmName,pad,pad,ink,'left',fs));
-   if(width>.001){
-    const labelX=Math.min(edge-pad-(zh()?fs:fs*1.21)-12,W-pad-(zh()?fs:fs*1.21)-12);
-    overlay(ease(width,.165,.25),()=>idTag(lang('CLAY','白模'),labelX,pad,lime,'center',fs));
-   }
-   overlay(ease(1-edge/W,.18,.31),()=>idTag(kind?lang('CLAY','白模'):lang('WIREFRAME','线稿'),W-pad,pad,lime,'right',fs));
+   overlay(ease(position,.13,.25),()=>idTag(lang('FILM','成片'),pad,pad,ink,'left',fs));
+   overlay(ease(1-position,.18,.31),()=>idTag(lang('WIREFRAME','线稿'),W-pad,pad,lime,'right',fs));
   })
  }
  function drawIntro(){
-  const a=cu(.52,1.57),b=cu(1.28,2.26),finish=cu(1.85,2.63);
+  const a=cu(.52,1.57),finish=cu(1.85,2.63);
   if(clock<2.64||manual!=null||releaseAt>0&&clock-releaseAt<.56){
-   reveal((1-(1-axis)*a)*(1-finish),0,cu(.65,1.36)*(1-cu(2.04,2.59)),(1-(1-axis)*b)*(1-finish),false);
+   reveal((1-(1-axis)*a)*(1-finish),cu(.65,1.36)*(1-cu(2.04,2.59)));
   }else{
    // The last frame is all geometry. Leave it for the brief through a luma dip.
    volumePass(2,1);
    const k=cu(2.67,4.22);
-   overlay(k,()=>pass(0,1,true));
+   overlay(k,()=>pass('wire',1,true));
    overlay(.17*Math.sin(k*Math.PI),()=>fill(...full,bg))
   }
  }
  function outro(){
   const rel=clock-80.35,enter=ease(rel,0,1.08),move=ease(rel,1.42,2.3);
-  const wipe=ease(rel,2.20,3.31),clear=ease(rel,3.77,4.94);
+  const clear=ease(rel,3.77,4.94);
   if(t<back){
    // The wall's chosen frame opens into the very same view at the final lens.
    if(rel<5.02){
     const x=mix(1,axis,enter)-(sm?.124:.09)*move+(sm?.076:.054)*ease(rel,2.83,3.52);
-    const end=x+(1-x)*wipe;
-    reveal(mix(x,1,clear),wipe>=1?1:0,ease(rel,.22,.97)*(1-ease(rel,4.24,4.86)),wipe>=1?mix(x,1,clear):mix(end,1,clear),rel<1)
-   }else pass(2);
+    reveal(mix(x,1,clear),ease(rel,.22,.97)*(1-ease(rel,4.24,4.86)),rel<1)
+   }else pass('film');
    overlay(range(34.83,35.13),()=>fill(...full,bg));
   }else{
    const r=range(35.13,35.94);
-   reveal(mix(.59,axis,r),0,r,mix(.59,axis,r),true);
+   reveal(mix(.59,axis,r),r,true);
    if(manual===null)overlay(1-r,()=>fill(...full,bg))
   }
  }
  function drawCompare(){
-  reveal(manual??axis,mode,1,manual??axis,false)
+  reveal(axis)
  }
  function caption(idx){
-  if(lab)return lang('Drag to compare the same frame. Pause and use the timeline to step through the launch.','左右拖动，比较同一帧。暂停后可在时间轴上逐帧查看。');
+  if(lab)return lang('Drag the divider to compare the film and wireframe. Pause to step through the launch frame by frame.','拖动分隔线对比同一帧的成片和线稿。暂停后可在时间轴上逐帧查看。');
   if(detail){
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
    if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
@@ -1646,7 +1623,7 @@
   }
   if(scaling())return scalingText();
   if(clock>=82.64&&clock<87.12)return lang('Watch the engines clear the tower as the wireframe gives way to the finished shot.','线稿渐渐过渡到成片，火箭的发动机越过塔顶。');
-  if(clock<2.6)return lang('Drag to reveal the geometry beneath the steam. Both views follow the same frame.','拖动分界线，查看蒸汽下的三维模型。两侧画面逐帧同步。');
+  if(clock<2.6)return lang('Drag to reveal the wireframe beneath the steam. Both views follow the same frame.','拖动分隔线，查看蒸汽下的三维线稿。两侧画面逐帧同步。');
   if(clock<4.35)return lang('The launch starts with a single line in the brief.','这段升空镜头，始于简报里的一句话。');
   const x=directorCaption();if(x)return x;
   return captions.filter(line=>line[0]<=t).at(-1)[idx]
@@ -1656,9 +1633,8 @@
   const txt=lab?lang('Back to story','返回故事'):lang('Compare in 3D','3D 对比');
   switcher.setAttribute('aria-label',txt);switcher.title=txt;
   switcher.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(lab?'M8 4L2 10L8 16M2 10H18':'M10 2V18M6 7L3 10L6 13M14 7L17 10L14 13')+'"/></svg><span>'+(lab?lang('Story','返回'):lang('3D<span class="lab-long"> view</span>','3D<span class="lab-long"> 对比</span>'))+'</span>';
-  choices.hidden=lab;modes.hidden=!lab;rail.classList.toggle('is-lab',lab);
+  choices.hidden=lab;pair.hidden=!lab;rail.classList.toggle('is-lab',lab);
   seek.max=lab?165:END*100;
-  for(const b of modes.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.pass)===mode));
  }
  function updateLayers(){
   curtain=lab||(clock>=.76&&clock<2.58)||(clock>=80.63&&clock<85.12)||clock>=87.48;
@@ -1667,7 +1643,7 @@
   if(curtain){
    const v=Math.round(position*100);
    split.setAttribute('aria-valuenow',v);
-   split.setAttribute('aria-valuetext',lang('Film ','成片 ')+v+'% · '+modeText+' '+(100-v)+'%');
+   split.setAttribute('aria-valuetext',lang('Film ','成片 ')+v+'% · '+lang('Wireframe ','线稿 ')+(100-v)+'%');
   }
   if(lab)counter.textContent=String(1+Math.min(165,Math.floor(movie*24+1e-5))).padStart(3,'0')+' / 166';
  }
@@ -1679,7 +1655,7 @@
    saved={manual,detail,override,releaseAt,releasePos};
    returnPlaying=running;pause();lab=true;
    movie=curtain?pt:rm.matches?freeze:0;manual=curtain&&position>.06&&position<.94?position:axis;
-   detail=null;override=null;releaseAt=-50;switchAt=-1e5;
+   detail=null;override=null;releaseAt=-50;
   }else{
    pause();lab=false;({manual,detail,override,releaseAt,releasePos}=saved);
   }
@@ -1687,10 +1663,6 @@
   if(lab?(!rm.matches||running):returnPlaying)start()
  }
  switcher.onclick=switchView;
- for(const b of modes.querySelectorAll('button'))b.onclick=()=>{
-  if(!lab||mode===+b.dataset.pass)return;
-  oldMode=mode;mode=+b.dataset.pass;switchAt=performance.now();labLabel();draw()
- };
  function setHandle(to){
   if(!lab&&playing)pause();
   manual=clamp(to);draw();
@@ -1978,6 +1950,8 @@
   }else if(clock===0&&jump==='build'){
    setClock(marks[2][rm.matches?1:0]);syncFilm(true)
   }else if(rm.matches&&clock===0){setClock(1.62);syncFilm(true)}
-  size();localize();visibility()
+  size();localize();
+  if(jump==='compare'&&!lab)switchView();
+  visibility()
  });
 })();
