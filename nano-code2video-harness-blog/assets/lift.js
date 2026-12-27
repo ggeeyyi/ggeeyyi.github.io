@@ -7,7 +7,7 @@
  const $=s=>root.querySelector(s), stage=$('.stage'), canvas=$('canvas'), c=canvas.getContext('2d',{alpha:false});
  if(!c || !window.launchRun)return;
  const rail=$('.lift-rail'), play=$('.lift-play'), seek=$('.lift-seek'), choices=$('.lift-steps'),
-  thumb=$('.lift-track'), story=$('.lift-story span'), stamp=$('.lift-time'), compare=$('#compare-lift'),
+  thumb=$('.lift-track'), story=$('.lift-story span'), stageNote=$('.lift-stage-note'), stamp=$('.lift-time'), compare=$('#compare-lift'),
   film=$('video'), poster=$('.lift-poster'), {zh,redraws}=window.langUI, run=window.launchRun;
  const rm=matchMedia('(prefers-reduced-motion: reduce)');
  const lime='#b9e769', muted='#b9c5d1', ink='#f6f8f9', bg='#06080b', blue='#69b6e6';
@@ -1332,12 +1332,12 @@
   draw();return true
  }
  const checks=[
-  ['South plume','南侧蒸汽','The folds look flat.','蒸汽的褶皱缺少明暗。',
+  ['Left plume','左侧蒸汽','The folds look flat.','蒸汽的褶皱缺少明暗。',
    'Let sunlight fall off inside the cloud.','让阳光在云团内部逐渐衰减。',
-   'The agent traced sunlight through 122 moving volume grids. Shadows now separate the folds.','修片智能体把日光衰减烘焙进 122 个动态体积网格，让褶皱深处落下阴影。'],
-  ['North plume','北侧烟云','One colour fills the cloud.','整团烟云几乎是同一种颜色。',
+   'On the left, the agent traced sunlight through 122 moving volume grids to bring out the shadows in the steam.','左侧蒸汽缺少层次。智能体在 122 个动态体积网格中计算日光衰减，让褶皱深处显出阴影。'],
+  ['Right plume','右侧烟云','One colour fills the cloud.','整团烟云几乎是同一种颜色。',
    'Brighten the wisps. Keep the dense core warm.','提亮稀薄的边缘，浓处保留暖色。',
-   'The agent tied the orange glow to density. Thin wisps catch the light while the thick folds stay warm.','智能体按烟雾密度分配橙色辉光。薄雾透出日光，浓密的卷云仍保留暖色。'],
+   'On the right, the agent varied the orange glow with density. Thin wisps now catch the light.','右侧烟云的颜色过于均匀。智能体根据烟雾浓度调整辉光，提亮边缘，让浓密处保留暖色。'],
   ['Exhaust','发动机尾焰','The jet has ruler-straight edges.','尾焰的边缘像直尺画出来的。',
    'Keep the core white. Widen the warm edges.','保留白芯，让暖色边缘向下展开。',
    'Across the first 46 metres, the jet’s mixing layer expands from a radius of 6.38 to 7.46 metres.','从喷口往下 46 米，喷流混合层的半径由 6.38 米扩到 7.46 米，边缘渐渐变暖。']
@@ -1528,10 +1528,7 @@
   [14.35,'Judges compare four camera setups. The wide view keeps both clouds in frame.','四组机位进入盲评。宽景把两侧烟云都留在画面里。'],
   [17.23,'Three agents refine the shot. Judges see the images without the authors’ names.','三位智能体独立打磨同一镜头。评审只看画面，看不到作者。'],
   [19.3,'Take C wins both of its head-to-head comparisons.','方案 C 在两次一对一比较中都胜出。'],
-  [20.9,'Look closely at the folds in the steam. Drag the divider to compare.','看左侧蒸汽里的明暗层次。拖动分隔线，对比修片前后。'],
-  [23.1,'Six judges preferred the finer steam. Three preferred the original.','六位评审选择保留细节更丰富的烟云，三位更喜欢原版。'],
-  [24.95,'With the grade approved, the GPU farm renders 351 frames across five shots in parallel.','调色定稿后，GPU 农场并行渲染 5 个镜头，共 351 帧 4K 画面。'],
-  [startFilm,'Now watch it fly. Saturn V climbs past the tower.','看土星五号腾空而起，越过发射塔。']
+  [24.95,'With the grade approved, the GPU farm renders 351 frames across five shots in parallel.','调色定稿后，GPU 农场并行渲染 5 个镜头，共 351 帧 4K 画面。']
  ];
  // The archive stores the wireframe above and the film below. Sample only those two views.
  // Sample each full gate before clipping so the divider can never move the camera.
@@ -1586,7 +1583,7 @@
   overlay(ease(position,.13,.25),()=>idTag(lang('FILM','成片'),pad,pad,ink,'left',fs));
   overlay(ease(1-position,.18,.31),()=>idTag(lang('WIREFRAME','线稿'),W-pad,pad,lime,'right',fs));
  }
- function caption(idx){
+ function caption(idx,chapter){
   if(lab)return lang('Drag the divider to compare the film and wireframe. Pause to step through the launch frame by frame.','拖动分隔线对比同一帧的成片和线稿。暂停后可在时间轴上逐帧查看。');
   if(detail){
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
@@ -1596,6 +1593,7 @@
    if(detail.shot)return lang('Three builders behind this shot. Select the image to return.','这里列出参与这个镜头的三位搭建智能体。点画面返回。');
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
+  if(chapter==='Film')return lang('Saturn V clears the launch tower.','土星五号越过发射塔。');
   if(scaling())return scalingText();
   if(clock<2.6)return lang('How did the agents build this launch shot?','智能体是怎样搭建这个升空镜头的？');
   if(clock<4.45)return lang('Before the launch came the brief.','升空之前，先有一份创意简报。');
@@ -1688,8 +1686,18 @@
   const d=type==='Pause'?'M3 2h3.5v12H3zM9.5 2H13v12H9.5z':type==='Replay'?'M2 3V0L0 5h5L3.7 3.9a5.5 5.5 0 1 1-1.15 6H.5A7.4 7.4 0 1 0 2 3Z':'M3 1l12 7-12 7z';
   play.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+d+'"/></svg>'
  }
+ // Production notes follow the active chapter, even on seek, replay and language changes.
+ function chapterNote(chapter){
+  if(lab||chapter==='Film')return '';
+  if(chapter==='Revise')return lang(
+   ' For this article, we re-rendered the original steam simulations and reduced flicker along the cloud edges.',
+   '为制作这段头图，我们用原始模拟数据重新渲染了蒸汽，并逐帧减轻了烟云边缘的闪烁。');
+  return lang(' Parallel work is shown in compressed time.','动画压缩了各组并行工作的时间。')
+ }
  function syncUI(){
-  const key=activeKey(),idx=zh()?2:1,txt=caption(idx);
+  const key=activeKey(),chapter=marks[key][2],idx=zh()?2:1,txt=caption(idx,chapter);
+  const note=chapterNote(chapter);
+  if(stageNote&&stageNote.textContent!==note)stageNote.textContent=note;
   updateLayers();
   if(txt!==lastText){story.textContent=txt;lastText=txt}
   if(lastActive!==key){
