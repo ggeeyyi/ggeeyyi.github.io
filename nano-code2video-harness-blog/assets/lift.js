@@ -21,9 +21,9 @@
  const scaleStart=4.5, advance=seconds(6.35-scaleStart), extra=seconds(16-advance), scaleEnd=seconds(9.35+extra);
  const buildAt=seconds(29.5+extra), orbitAt=seconds(buildAt+2.5), orbitLength=494/24;
  // These times use the assembly clock. Stop the push before exposing the rendered plate.
- const matchStart=21.75,matchEnd=23,splitTime=1.28;
+ const matchStart=21.75,matchEnd=23,renderHold=1,splitTime=1.28;
  const cosineEase=(t,a,b)=>.5-.5*Math.cos(Math.PI*clamp((t-a)/(b-a)));
- const selectAt=seconds(orbitAt+23.25), takesAt=seconds(selectAt+6.35), reviseAt=seconds(takesAt+6.4);
+ const selectAt=seconds(orbitAt+matchEnd+renderHold), takesAt=seconds(selectAt+6.35), reviseAt=seconds(takesAt+6.4);
  const afterSelect=seconds(reviseAt-56.5), wideStart=68.95,gradeAt=73.48,renderAt=80.08,filmAt=84.68;
  const END=seconds(filmAt+afterSelect+5.67);
  const marks=[
@@ -1514,6 +1514,37 @@
   const q=Math.min(iw/W,ih/H),sw=W*q,sh=H*q;
   c.drawImage(film,(iw-sw)*.5,ih*2+(ih-sh)*.5,sw,sh,0,0,W,H)
  }
+ // A short dip through the cover's night blue separates two very different
+ // rocket scales. Only natural playback enters this transition. Manual End
+ // remains a way to inspect the final frame of the film.
+ let returnAge=-1;
+ const coverCut=.5,coverReady=1.16;
+ function shadeReturn(){
+  const out=elapsed===END;
+  const amount=out?cosineEase(returnAge,.04,.48):1-cosineEase(returnAge,.52,coverReady);
+  const sky=c.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#091525');sky.addColorStop(1,'#122437');
+  overlay(amount,()=>fill(...full,sky));
+  rail.style.setProperty('--return-opacity',1-amount)
+ }
+ function cancelReturn(){
+  if(returnAge<0)return;
+  cancelAnimationFrame(raf);returnAge=-1;
+  rail.style.removeProperty('--return-opacity')
+ }
+ function returnTick(now){
+  returnAge+=Math.max(0,Math.min(.08,(now-prior)/1000));prior=now;
+  if(returnAge>=coverCut&&elapsed===END){
+   // Reset under the opaque sky, without running the playhead backwards.
+   setClock(0);syncFilm(true)
+  }
+  if(returnAge>=coverReady){cancelReturn();draw();return}
+  draw();raf=requestAnimationFrame(returnTick)
+ }
+ function finishFilm(){
+  if(rm.matches||!poster.naturalWidth){goto(0);return}
+  pause();returnAge=0;draw();raf=requestAnimationFrame(returnTick)
+ }
  // Handle for inspecting the before and after stills in Revise.
  function hand(x,a){
   const y=H*(sm?.885:.89),s=sm?1.23:.98;
@@ -1618,6 +1649,7 @@
   else if(t>=17.32&&t<20.98)comparison(false);
   else if(t>=24.95&&t<startFilm)renderWall();
   else if(t>=startFilm)drawFilm();
+  if(returnAge>=0)shadeReturn();
   if(detail){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
    const w=Math.min(W,H*width16),h=w/width16;
@@ -1637,7 +1669,7 @@
   scaleTime=elapsed+advance;
   clock=elapsed<scaleStart?elapsed:scaling()?6.35:
     elapsed<orbitAt?elapsed-extra:elapsed<orbitAt+18?32+12*assemblyAge()/18:
-    elapsed<selectAt?44+assemblyAge()-18:elapsed<reviseAt?49.25:
+    elapsed<selectAt?44+Math.min(assemblyAge(),matchEnd)-18:elapsed<reviseAt?49.25:
     Math.round((elapsed-afterSelect)*1e8)/1e8;
   const ptr=(a,b,u,v)=>mix(u,v,clamp((clock-a)/(b-a)));
   t=clock<freeze?clock:clock<freeze+3?freeze:clock<9.35?clock-3:
@@ -1693,20 +1725,21 @@
    else if(film.seeking||film.readyState<2)dt=0;
    else if(!film.paused)dt=Math.max(0,filmAt+film.currentTime-freeze-clock)
   }
-  setClock(elapsed+dt);if(elapsed>=END){goto(0);return}
+  setClock(elapsed+dt);if(elapsed>=END){finishFilm();return}
   syncFilm(false);draw();if(playing)raf=requestAnimationFrame(tick)
  }
 
  function invEase(v){let a=0,b=1;for(let i=0;i<14;i++){let m=(a+b)/2;if(smooth(m)<v)a=m;else b=m}return (a+b)/2}
  function start(){
   if(playing||!ready)return;
+  cancelReturn();
   if(elapsed>=END-.01)setClock(0);
   detail=null;
   if(override!==null){const k=fixIndex();setClock(reviseAt+k*4.15+1.45+.99*invEase(1-override));override=null}
   autoResume=false;playing=true;prior=performance.now();syncFilm(true);draw();raf=requestAnimationFrame(tick)
  }
  function goto(time,advance=false){
-  pause();detail=null;override=null;setClock(time);syncFilm(true);draw();if(advance)start()
+  cancelReturn();pause();detail=null;override=null;setClock(time);syncFilm(true);draw();if(advance)start()
  }
  function toggle(){playing?pause():start()}
  function localize(){
@@ -1717,7 +1750,9 @@
   const button=document.createElement('button');button.type='button';button.textContent=lang(en,cn);
   button.onclick=()=>goto(rm.matches?sample:time,!rm.matches);
   const end=marks[i+1]?.[0]??END;
-  button.style.setProperty('--mid',((time+end)*50/END)+'%');
+  const mid=(time+end)*50/END;
+  button.style.setProperty('--mid',mid+'%');
+  button.style.setProperty('--to-end',(100-mid)+'cqw');
   choices.append(button);
   if(i){const tap=document.createElement('i');tap.style.left=(time*100/END)+'%';thumb.append(tap)}
  });
@@ -1828,14 +1863,17 @@
  film.addEventListener('seeked',()=>{if(!playing)queueDraw()});
  film.addEventListener('loadeddata',()=>{if(!playing)queueDraw()});
  function visibility(){
-  if(document.hidden||!inView){if(playing){pause();autoResume=true}}
+  if(document.hidden||!inView){
+   if(returnAge>=0)goto(0);
+   else if(playing){pause();autoResume=true}
+  }
   else if(ready){
    if(!started){started=true;if(!rm.matches)start()}
    else if(autoResume&&!rm.matches)start()
   }
  }
  redraws.push(localize);
- rm.addEventListener('change',()=>{if(rm.matches)pause()});
+ rm.addEventListener('change',()=>{if(rm.matches){if(returnAge>=0)goto(0);else pause()}});
  document.addEventListener('visibilitychange',visibility);
  if('IntersectionObserver'in window)new IntersectionObserver(list=>{inView=list.at(-1).intersectionRatio>.09;visibility()},{threshold:[0,.1]}).observe(stage);
  else inView=true;
