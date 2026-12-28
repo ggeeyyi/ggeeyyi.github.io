@@ -939,8 +939,8 @@
  const actionsEN=['Free the arm','Release the clamps','Clear the tower','Break Mach 1','Drop the ring'];
  const actionsZH=['收回摆臂','松开固定钳','飞越塔顶','突破音障','抛离级间环'];
  const boardRects=[];
- function openBoard(i,j){
-  const match=boardRects.find(b=>b.i===i&&b.j===j)||boardRects.find(b=>b.i===i);
+ function openBoard(i,j,clicked){
+  const match=clicked||boardRects.find(b=>b.i===i&&b.j===j)||boardRects.find(b=>b.i===i);
   if(!match)return false;
   if(match.proof)j=match.j;
   const from=detail?.shot?full:match.r;
@@ -1004,69 +1004,88 @@
   pathLine(x0,y,x,y,'#9dacb8',1.8);
   for(let sign of [-1,1])pathLine(x-9*p,y+7*sign*p,x,y,'#9dacb8',1.8)
  }
- // The cold reader worked from the five-shot plan. The two pairs of proofs
- // below were recorded later in production at matching frames (31 and 53).
+ // The cold reader worked from a five-shot plan. These are later artist
+ // proofs, matched by source frame, followed by footage of the two edits.
  const reviewStart=seconds(15.04-advance),reviewAge=()=>elapsed-reviewStart,replayStart=8.05;
+ const reviewProofs=[
+  {shot:2,frame:31,from:[.761,.154],to:[.630,.159],z:1.012},
+  {shot:5,frame:53,from:[.630,.702],to:[.629,.608],z:.948}
+ ];
+ const originalColor='#ffdf91';
  function reviewCaption(){
   const a=reviewAge();
-  if(a<2.54)return lang('An independent agent reads the five-shot plan without seeing the original brief.','一位没读过原始提示词的智能体看完了五个分镜。它能看懂火箭是怎么升空的吗？');
-  if(a<5.05)return lang('The reviewer loses sight of the yellow crane. It’s high in one shot and low in the other.','评审发现，黄色吊车在两个镜头里一高一低，很难看清火箭何时越过它。');
-  if(a<replayStart)return lang('Two agents reframe the shots so the viewer can use the same yellow roof to judge height.','负责这两个镜头的智能体采纳了建议，调整取景和焦距，让观众能用同一个塔顶判断高度。');
-  return lang('Watch the same yellow roof in both shots. First the tip passes it, then the engines.','先是箭尖越过黄色吊车顶，接着是发动机。现在，整枚火箭都飞过了发射塔。')
+  if(detail?.proof){
+   const d=reviewProofs[Number(detail.shotIndex===4)],original=detail.proof.startsWith('crane');
+   return lang('Shot 0'+d.shot+', frame '+d.frame+(original?' before reframing.':' after reframing.'),'镜头 0'+d.shot+' 第 '+d.frame+' 帧，'+(original?'修改前':'修改后')+'的取景。')
+  }
+  if(a<2.3)return lang('An independent agent reviews the five-shot plan without reading the original brief.','一位没读过原始提示词的智能体，独立评审升空这一场的五个分镜。');
+  if(a<4.3)return lang('The reviewer asks for a clearer view of the yellow crane in both shots.','评审建议在两个镜头里突出同一台黄色吊车，方便观众判断火箭的高度。');
+  if(a<replayStart)return lang('Two agents reframe the shots. Compare the same frame before (top) and after (bottom).','两位智能体调整取景。上下两排是同一帧修改前后的试片。');
+  return lang('Watch the yellow crane. First the tip passes it, then the engines.','盯住黄色吊车顶。先是箭尖越过它，接着是发动机，整枚火箭都越过了塔顶。')
  }
- const reviewProofs=[
-  {shot:2,from:[.761,.154],to:[.630,.159],p:[.589,.166],q:[.455,.158],z:1.012},
-  {shot:5,from:[.630,.702],to:[.629,.608],p:[.405,.484],q:[.416,.404],z:.948}
- ];
- function craneGuide(x,y,toX,toY,alpha,spread,color){
-  if(alpha<=0)return;
-  overlay(alpha,()=>{
-   const w=sm?3:2.1;
-   c.shadowColor='#000a';c.shadowBlur=5;c.lineCap='round';
-   pathLine(x+12,y,mix(x+12,toX-22,spread),y,color,w);
-   if(Math.abs(y-toY)>8){
-    c.setLineDash([3,5]);pathLine(toX,y,toX,mix(y,toY,spread),color,w*.78);c.setLineDash([])
-   }
-   outer(x,y,sm?10:9,color,w);
-   overlay(spread,()=>{dot(toX,toY,sm?6:5,color);outer(toX,toY,sm?12:10,color,w*.62)})
+ function revisedMark(r,a,small=false){
+  if(a<=0)return;
+  const [x,y,w,h]=r,step=sm?3.7:3,rad=small?Math.min(h*.26,sm?11:13):sm?15:14;
+  overlay(a,()=>{
+   box(r,lime,small?2.4:step);
+   const cx=x+w-rad*1.5,cy=y+h-rad*1.5;
+   dot(cx,cy,rad,lime);
+   c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(cx-rad*.52,cy);c.lineTo(cx-rad*.17,cy+rad*.37);c.lineTo(cx+rad*.53,cy-rad*.37);c.lineWidth=rad*.21;c.strokeStyle=bg;c.stroke()
   })
  }
- // Both matched proofs are moved around the same tracked landmark. Blending
- // only after registration avoids a doubled silhouette during the reframe.
- function reframeProof(k,r,a){
-  const [x,y,w,h]=r,d=reviewProofs[k],delay=.29*k;
+ // Track the tower roof in both source frames. A dashed outline marks where
+ // it used to sit, while the live guide follows the revised framing.
+ function editGuide(k,r,t,alpha){
+  const d=reviewProofs[k],[x,y,w,h]=r;
+  const x0=x+w*d.from[0],y0=y+h*d.from[1];
+  const tx=x+w*mix(d.from[0],d.to[0],t),ty=y+h*mix(d.from[1],d.to[1],t);
+  const lw=sm?2.8:2.2,sz=w*.031;
+  overlay(alpha,()=>{
+   c.shadowColor='#000a';c.shadowBlur=4;
+   const col=t>.001?lime:originalColor;
+   // Hold the old position in amber as the new view slides into place.
+   overlay(ease(t,.22,.8),()=>{
+    c.setLineDash([4,4]);
+    box([x0-sz,y0-sz*.35,sz*2,sz*1.44],originalColor,lw*.8);
+    c.setLineDash([]);
+    const dx=k?sz*1.65:0,dy=k?0:sz*2.4;
+    const ax=tx+dx,ay=ty+dy;
+    c.lineCap='round';
+    pathLine(x0+dx,y0+dy,ax,ay,lime,lw);
+    for(const s of [-1,1])pathLine(ax,ay,ax+(k?s:1)*sz*.48,ay+(k?1:s)*sz*.48,lime,lw)
+   });
+   const b=[tx-sz,ty-sz*.35,sz*2,sz*1.44];
+   box(b,col,lw);
+   if(t>0&&t<.95){
+    const n=lw*2;
+    for(const i of [0,1])for(const j of [0,1])fill(b[0]+b[2]*i-n/2,b[1]+b[3]*j-n/2,n,n,lime)
+   }
+  })
+ }
+ // The two proofs are registered to the same crane. During the move, fill
+ // newly exposed edges from the later proof rather than stretching a still.
+ function reframeProof(k,r,a,t){
+  const [x,y,w,h]=r,d=reviewProofs[k];
   const old='crane'+d.shot,final='reframe'+d.shot;
-  const t=ease(a,5.34+delay,6.80+delay),f=ease(a,5.72+delay,6.49+delay);
-  const ax=mix(d.from[0],d.to[0],t),ay=mix(d.from[1],d.to[1],t);
-  const hx=x+w*ax,hy=y+h*ay;
-  const px=x+w*mix(d.p[0],d.q[0],t),py=y+h*mix(d.p[1],d.q[1],t);
-  const finalKey=t>=.5?final:old;
+  const hx=x+w*mix(d.from[0],d.to[0],t),hy=y+h*mix(d.from[1],d.to[1],t);
   const playTime=a-replayStart;
   const canPlay=clearance.readyState>=2&&Math.abs(clearance.currentTime-Math.max(0,Math.min(87/24,playTime)))<.28;
-  const replay=canPlay?ease(a,7.92,8.24):0;
+  const replay=canPlay?ease(a,7.92,8.24)*(1-ease(a,11.36,11.87)):0;
   clip(r,()=>{
-   // Extend just the entering margin with the other real proof, then
-   // blend the two aligned frames as the virtual viewfinder settles.
    const plate=(key,xy,z)=>fit(key,[hx-xy[0]*w*z,hy-xy[1]*h*z,w*z,h*z]);
    const z=mix(1,d.z,t);
-   if(t<1)plate(old,d.from,z);
-   if(t>0){
-    if(t<1&&f<1){
-     if(k===0)clip([hx+(1-d.from[0])*w*z-1,y,w,h],()=>plate(final,d.to,z/d.z));
-     else clip([x,hy+(1-d.from[1])*h*z-1,w,h],()=>plate(final,d.to,z/d.z))
-    }
-    overlay(f,()=>plate(final,d.to,z/d.z))
+   if(t===0)fit(old,r);
+   else if(t===1)fit(final,r);
+   else{
+    // Cover the narrow overscan margins during the move.
+    fit(final,r);
+    plate(old,d.from,z);
+    const edge=k===0?[hx+(1-d.from[0])*w*z-1,y,w,h]:[x,hy+(1-d.from[1])*h*z-1,w,h];
+    clip(edge,()=>plate(final,d.to,z/d.z));
+    overlay(ease(t,.55,1),()=>plate(final,d.to,z/d.z))
    }
-   const done=ease(a,11.37,11.79);
-   const guide=ease(a,2.36+k*.98,2.75+k*.98)*(1-ease(a,7.42,7.92));
-   const quiet=(k===0?ease(a,3.55,3.93):ease(a,2.3,2.68)*(1-ease(a,3.51,3.89)))*(1-ease(a,4.45,4.82));
-   overlay(.36*quiet,()=>fill(...r,bg));
-   const col='rgb('+[mix(255,185,t),mix(223,231,t),mix(145,105,t)].map(Math.round).join(',')+')';
-   if(t>0&&a<7.76)overlay(.69*ease(t,0,.58)*(1-ease(a,7.17,7.76)),()=>{
-    c.setLineDash([5,6]);pathLine(x+w*d.from[0],y+h*d.from[1],hx,hy,ink,1.65);
-    outer(x+w*d.from[0],y+h*d.from[1],8,ink,1.6)
-   });
-   craneGuide(hx,hy,px,py,guide,ease(a,2.49+k*.98,3.12+k*.98),col);
+   const guide=ease(a,2.04+k*.46,2.43+k*.46)*(1-ease(a,7.54,7.94));
+   editGuide(k,r,t,guide);
    if(replay>0){
     const vw=clearance.videoWidth/2,vh=clearance.videoHeight;
     overlay(replay,()=>c.drawImage(clearance,k*vw,0,vw,vh,...r));
@@ -1078,41 +1097,64 @@
      pathLine(x+w*(k?.32:.384),y+h*ty,x+w*(tx+.045),y+h*ty,lime,sm?2.8:2);
     })
    }
-   // Close the pair back into its actual storyboard tiles.
-   overlay(Math.max(1-ease(a,1.04,1.64),done),()=>fit('board3'+d.shot,r));
+
+   overlay(1-ease(a,1.04,1.64),()=>fit('board3'+d.shot,r))
   });
-  return a<1.34||a>11.6?null:finalKey
+  return a<1.34?null:t>=.5?final:old
  }
  function drawReview(shots,match){
-  const a=reviewAge(),text=ease(a,.51,1.1)*(1-ease(a,11.48,12.14));
+  const a=reviewAge(),text=ease(a,.51,1.1)*(1-ease(a,11.35,11.95));
   const w=W*(sm?.484:.478),h=w/width16,mid=W/2,by=(H-h)*.5-(sm?4:3);
-  const phase=a<2.54?0:a<5.05?1:a<replayStart?2:3;
-  const inkIn=1-.94*Math.max(...[2.54,5.05,replayStart].map(m=>1-ease(Math.abs(a-m),0,.19)));
-  const color=phase===1?'#ffdf91':lime;
-  const names=[['STORYBOARD REVIEW','分镜评审'],['REVIEWER   /   FINDING','评审发现问题'],['TWO AGENTS REFRAME THE SHOTS','两位智能体采纳建议'],['PLAYBACK   /   TWO SHOTS','修改后回放']];
-  const titles=[['When does the rocket clear the tower?','火箭什么时候完全飞过了塔顶？'],['The landmark is too close to the edge','塔顶太靠边，容易看漏'],['Keep the yellow roof in sight','用黄色吊车顶作参照'],['First the tip, then the engines','先看箭尖，再看发动机']];
+  const compare=ease(a,3.78,4.57)*(1-ease(a,7.46,8.10));
+  const phase=a<2.3?0:a<4.18?1:a<replayStart?2:3;
+  const inkIn=1-Math.max(...[2.3,4.18,replayStart].map(m=>1-ease(Math.abs(a-m),0,.18)));
+  const color=phase===1?originalColor:lime;
+  const names=[['STORYBOARD REVIEW','分镜评审'],['TEST FRAMES    /    BEFORE','试片示意    /    修改前'],['REFRAMING','修改取景'],['REVISED SHOTS','修改后回放']];
+  const titles=[['When does the rocket clear the tower?','整枚火箭何时越过塔顶？'],['Make the yellow crane easier to see','让观众看清塔顶的黄色吊车'],['Reframing shots 02 and 05','调整镜头 02 和 05 的构图'],['First the tip, then the engines','先是箭尖，再是发动机']];
   const notes=[
-   [['Where is the tip?','找一找箭尖'],['Where are the nozzles?','找一找喷口']],
-   [['The tip is off to the right','箭尖和吊车偏在右上方'],['The crane sits too low','吊车靠近画面下沿']],
-   [['Bring the pair toward center','箭尖和吊车一起移向中央'],['Leave more room below','在塔顶下方多留空间']],
-   [['The tip passes first','箭尖越过吊车顶'],['The engines clear it','发动机也越过了']]
+   [['Watch the tip','看箭尖'],['Watch the engines','看发动机喷口']],
+   [['The crane sits too far right','吊车偏右'],['The crane sits too low','吊车偏低']],
+   [['Shift the pair left','箭尖和吊车一起左移'],['Leave more room below','塔顶下方多留空间']],
+   [['Tip clear','箭尖已越过吊车顶'],['Engines clear','发动机已越过吊车顶']]
   ];
   overlay(match,()=>fill(...full,'#03070c'));
   for(const shot of shots){
-   const k=Number(shot.j===4),d=reviewProofs[k];
-   const r=rect(shot.r,[mid+(k?5:-5-w),by,w,h],match);
-   const proof=reframeProof(k,r,a);
+   const k=Number(shot.j===4),d=reviewProofs[k],cx=mid+(k?1:-1)*(w*.5+5);
+   const t=ease(a,4.36+k*1.07,5.53+k*1.07);
+   const expanded=[cx-w/2,by,w,h];
+   const ew=Math.min(w-8,H*.395*width16),eh=ew/width16,ex=cx-ew/2;
+   const r=rect(shot.r,rect(expanded,[ex,H*.505,ew,eh],compare),match);
+   const proof=reframeProof(k,r,a,t);
    if(match>.62)boardRects.push({r,i:2,j:shot.j,proof});
-   const cx=r[0]+r[2]/2;
-   overlay(text,()=>{
-    label(lang('SHOT 0','镜头 0')+d.shot,cx,by+h+(sm?42:37),sm?24:19,color,'center','mono',525);
-    const sub=notes[phase][k];
-    overlay(inkIn,()=>label(lang(...sub),cx,by+h+(sm?87:78),sm?28:27,ink,'center','sans',495,w-14))
+   overlay(ease(compare,.15,.86),()=>{
+    const prev=rect(expanded,[ex,H*.485-eh,ew,eh],compare);
+    if(compare>.74)boardRects.push({r:prev,i:2,j:shot.j,proof:'crane'+d.shot});
+    // Slide the reference out from behind the active edit without doubling
+    // either silhouette as the two rows separate or fold back together.
+    clip([0,0,W,r[1]-H*.017*compare],()=>{
+     fit('crane'+d.shot,prev);
+     editGuide(k,prev,0,1);
+     box(prev,originalColor,sm?2.5:2);
+     idTag(lang('BEFORE','修改前'),prev[0]+6,prev[1]+prev[3]-(sm?47:43),originalColor,'left',sm?23:18)
+    });
+    if(t<.95)box(r,blue,3);
+    idTag(t>=.95?lang('AFTER','修改后'):t>0?lang('EDITING','调整中'):lang('ORIGINAL','原取景'),r[0]+6,r[1]+r[3]-(sm?47:43),t>=.95?lime:blue,'left',sm?23:18);
+    const shotName=lang('SHOT 0','镜头 0')+d.shot+lang('   /   FRAME ','   /   第 ')+d.frame+lang('',' 帧');
+    label(shotName,cx,(H*.485-eh)/2,sm?25:20,ink,'center','mono',530,w-8);
+    label(lang(...notes[2][k]),cx,(H*1.505+eh)/2,sm?27:26,ink,'center','sans',530,w-10);
+   });
+   const stamped=Math.max(compare*ease(t,.946,1),ease(a,11.48,11.9));
+   revisedMark(r,stamped,match<.4);
+   overlay(text*(1-ease(compare,.04,.35)),()=>{
+    label(lang('SHOT 0','镜头 0')+d.shot,cx,by+h+(sm?38:37),sm?24:19,color,'center','mono',525);
+    const age=(clearance.readyState>=2?clearance.currentTime:a-replayStart)*24-(k?49:30);
+    const line=phase!==3?notes[phase][k]:age<1?(k?['Watch the engines','看发动机喷口']:['Watch the tip','看箭尖']):notes[3][k];
+    overlay(inkIn,()=>label(lang(...line),cx,by+h+(sm?82:78),sm?28:27,ink,'center','sans',495,w-14))
    })
   }
-  overlay(text*inkIn,()=>{
-   label(lang(...names[phase]),mid,by-107,sm?24:19,color,'center','mono',540,W*.92);
-   label(lang(...titles[phase]),mid,by-52,sm?36:42,ink,'center','serif',485,W*.93)
+  overlay(text*inkIn*(1-ease(compare,.04,.35)),()=>{
+   label(lang(...names[phase]),mid,by-(sm?82:107),sm?24:19,color,'center','mono',540,W*.92);
+   label(lang(...titles[phase]),mid,by-(sm?40:52),sm?36:42,ink,'center','serif',485,W*.93)
   })
  }
 
@@ -1248,7 +1290,9 @@
   for(const {i,j,r,a,src} of subframes){
    if(match===1&&i===2&&(j===1||j===4))continue;
    overlay(a,()=>{
-    fit(src,r);
+    const revised=i===2&&(j===1||j===4)&&reviewAge()>=11.56;
+    fit(revised?'reframe'+(j+1):src,r);
+    if(revised)revisedMark(r,1,true);
     if(i!==2)overlay(.39*focus,()=>fill(...r,bg));else overlay(focus,()=>box(r,lime,2.6));
     if(shift>0){
      const [x,y,w,h]=r;
@@ -1259,7 +1303,7 @@
      })
     }
    });
-   if(a>.56&&match<.18)boardRects.push({r,i,j})
+   if(a>.56&&match<.18)boardRects.push({r,i,j,proof:i===2&&(j===1||j===4)&&reviewAge()>=11.56?'reframe'+(j+1):null})
   }
   overlay(batch,()=>{
    label(lang('22 shot blockouts','22 个镜头的粗模预演'),mid,H*.877,sm?31:36,ink,'center','serif',470);
@@ -1402,8 +1446,6 @@
    label(note,W-21,40,sm?22:18,muted,'right','mono',490,W*.48)
   })
  }
- // These are camera samples of the combined scene. Builder IDs only apply to independent previews.
- const layerOrder=frameStops.map((_,i)=>i);
  function openGroup(scene){
   const r=plateBounds()[scene];
   pause();detailTime=performance.now();
@@ -1420,12 +1462,18 @@
    note:()=>crewNotes[scene][k][zh()?1:0]};
   draw();return true
  }
- function openStage(i){
-  pause();detailTime=performance.now();
-  detail={stage:i,key:'assembly'+i,from:[0,0,1,1],
-   title:()=>lang('Combined view','整合画面')+'   '+String(i+1).padStart(2,'0')+' / '+frameStops.length,
-   note:()=>lang('Combined view. Use the arrow keys to step through the assembly or click to return.','整合后的场景。用左右方向键逐步查看搭建过程，点画面返回。')};
-  draw();return true
+ let theater;
+ function openStage(i,current=false){
+  pause();detail=null;draw();loadCloseups();
+  if(!theater)theater=window.launchTheater({
+   root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,
+   names:taskEN.map((en,j)=>[en,taskZH[j]]),
+   finish:(at,go)=>goto(orbitAt+at,go)
+  });
+  const t=frameStops[i]/24;
+  const frameTime=assemblyCue(t)-orbitAt;
+  theater.show(current?orbitTime():frameTime,canvas,images['assembly'+i],current&&!rm.matches);
+  return true
  }
  const checks=[
   ['Left plume','左侧蒸汽','The folds look flat.','蒸汽的褶皱缺少明暗。',
@@ -1678,9 +1726,9 @@
  function caption(idx,chapter){
   if(detail){
    if(detail.build!=null&&inspector?.flat())return lang('Original builder preview. Select 3D to return to the model.','这是搭建智能体的原始预览。点 3D 回到三维视图。');
-   if(detail.build!=null)return lang('Drag to orbit. Zoom with the wheel or pinch. Use ← and → to browse all 14 parts.','拖动旋转，滚轮或双指缩放。用左右方向键切换 14 个部件。');
+   if(detail.build!=null)return lang('Drag to rotate. Scroll or pinch to zoom. Scrub the bar inside the view to step through the build.','拖动旋转，滚轮或双指缩放。拖动画面内的进度条，查看每一步。');
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
-   if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
+   if(!detail.image&&!detail.proof)return lang('Loading the high-resolution frame…','正在加载高清画面…');
    if(detail.note)return detail.note();
    if(detail.proof)return reviewCaption();
    if(detail.shot)return lang('The original blockout, re-rendered in high resolution. Select it to return.','这是用原工程重新渲染的高清粗模预演。点画面返回。');
@@ -1718,11 +1766,11 @@
   if(chapter==='Build'){
    if(detail?.build!=null&&inspector?.flat())return '';
    if(detail?.build!=null)return detail.build>=8&&detail.build<=12?
-    lang(' This view shows a 3D sample of the effect at one instant. Select 2D for the original preview.','这里展示的是特效在某一时刻的三维采样。点 2D 查看智能体的原始预览。'):
-    lang(' Explore a lightweight mesh from the launch scene. Select 2D for the original preview.','这里展示的是从发射场景中提取的轻量三维模型。点 2D 查看智能体的原始预览。');
+    lang(' Motion reconstructed from a single 3D sample. Select 2D for the original preview.','动效根据单帧三维采样重建。点 2D 查看原始预览。'):
+    lang(' Assembly illustrated with the launch scene’s 3D models. Select 2D for the original preview.','搭建过程用原场景模型演示。点 2D 查看原始预览。');
    if(assemblyAge()<0)return lang(' Three camera agents, two lighting agents and one sound agent also worked in parallel.','另有 3 位摄影、2 位灯光和 1 位声音智能体同步准备。');
    if(detail||assemblyAge()>=20.55)return lang(' The 3D assembly illustrates how the parts fit together. The builders worked in parallel.','画面按组装顺序演示，实际搭建时各项工作并行进行。');
-   return lang(' The animation shows how the parts fit together. Bars count tool calls per 10 seconds. Select a tile to explore its 3D model or 4K for the full scene.','小图演示各部分如何成形。短竖条记录每 10 秒的工具调用次数。点小图旋转查看三维部件，点 4K 查看完整场景。')
+   return lang(' The animation shows how the parts fit together. Bars count tool calls per 10 seconds. Select a part to rotate it, or 4K to play and zoom into the full build.','小图演示各部分如何成形。短竖条记录每 10 秒的工具调用次数。点小图旋转查看三维部件，点 4K 展开播放，拖动和缩放整幅画面。')
   }
   if(chapter==='Select')return lang(
    ' Judges see no author names. The winning camera sets the initial framing. The agents can still change the lens.',
@@ -1735,8 +1783,82 @@
    '样片墙按实际完成顺序加速展示约 39 分钟的渲染。随后系统检查画面，合入声音并编码。');
   return lang(' Parallel work is shown in compressed time.','动画压缩了各组并行工作的时间。')
  }
+ // Substage shortcuts use the same clocks as the shot review, assembly and
+ // grade. Each entry has a start time and a clear still for paused viewing.
+ const assemblyCue=u=>seconds(orbitAt+(u<18?u/.8:u+dollyExtra));
+ const cueSheets={
+  Scenes:[
+   [scaleStart,'Breakdown','拆解',seconds(10.97-advance)],
+   [seconds(12.15-advance),'Storyboard','分镜',seconds(14.28-advance)],
+   [reviewStart,'Review','评审',seconds(reviewStart+6.78),'Review shots 02 and 05','评审镜头 02 和 05'],
+   [seconds(18.25-advance+reviewExtra),'Builders','分工',seconds(22.55-advance+reviewExtra)],
+   [scaleEnd,'Five scenes','五场戏',seconds(scaleEnd+2),'Builders in each scene','五场戏的搭建分工']
+  ],
+  Build:[
+   [buildAt,'Scale','比例',seconds(buildAt+1.16)],
+   [orbitAt,'Structure','结构',assemblyCue(5.62)],
+   [assemblyCue(7.96),'Systems','部件',assemblyCue(9.12),'Fin and engine nozzles','尾翼和发动机喷管'],
+   [assemblyCue(10.58),'Effects','特效',assemblyCue(18.95)],
+   [assemblyCue(20.55),'Match','对位',assemblyCue(matchStart+.46),'Match the camera framing','对齐机位与构图']
+  ],
+  Revise:[
+   ...checks.map(([en,cn],i)=>[seconds(reviseAt+4.15*i),en,cn,seconds(reviseAt+4.15*i+1.92)]),
+   [seconds(wideStart+afterSelect),'Review','对比',seconds(wideStart+afterSelect+1.77),'Compare the full frame','对比修片前后的全景'],
+   [seconds(gradeAt+afterSelect),'Grade','调色',seconds(gradeAt+afterSelect+1.94),'Compare three grades','对比三套调色']
+  ]
+ };
+ const cueRow=document.createElement('div'),cueTicks=document.createElement('span');
+ cueRow.className='lift-cues';
+ cueRow.setAttribute('role','group');
+ choices.after(cueRow);
+ cueTicks.className='lift-cue-ticks';
+ cueTicks.setAttribute('aria-hidden','true');
+ thumb.append(cueTicks);
+ let cueIndex=-1;
+ function syncCues(key,chapter){
+  const entries=cueSheets[chapter];
+  if(lastActive!==key){
+   cueIndex=-1;
+   cueRow.replaceChildren();
+   cueTicks.replaceChildren();
+   cueRow.setAttribute('aria-hidden',String(!entries));
+   if(!entries)return;
+   const start=marks[key][0],end=marks[key+1][0];
+   cueRow.setAttribute('aria-label',marks[key][zh()?3:2]+lang(' sections','子阶段'));
+   cueRow.style.setProperty('--cue-anchor',50*(start+end)/END+'%');
+   cueRow.style.setProperty('--cue-width',100*(end-start)/END+'%');
+   const columns=[];
+   entries.forEach(([at,en,cn,still,fullEn=en,fullZh=cn],i)=>{
+    const until=entries[i+1]?.[0]??end;
+    columns.push('minmax(max-content,'+seconds(until-at)+'fr)');
+    if(i){
+     const tick=document.createElement('b');
+     tick.style.left=100*at/END+'%';
+     cueTicks.append(tick)
+    }
+    const btn=document.createElement('button');
+    const time=Math.floor(at/60)+':'+String(Math.floor(at)%60).padStart(2,'0');
+    btn.type='button';
+    btn.textContent=lang(en,cn);
+    btn.title=lang(fullEn,fullZh)+'  ·  '+time;
+    btn.setAttribute('aria-label',marks[key][zh()?3:2]+' · '+btn.title);
+    btn.onclick=()=>goto(playing?at:still,playing);
+    cueRow.append(btn)
+   });
+   cueRow.style.gridTemplateColumns=columns.join(' ')
+  }
+  if(!entries)return;
+  let i=0;
+  while(i+1<entries.length&&elapsed>=entries[i+1][0])i++;
+  if(cueIndex!==i){
+   cueRow.children[cueIndex]?.removeAttribute('aria-current');
+   cueRow.children[i].setAttribute('aria-current','location');
+   cueIndex=i
+  }
+ }
  function syncUI(){
   const key=activeKey(),chapter=marks[key][2],idx=zh()?2:1,txt=caption(idx,chapter);
+  syncCues(key,chapter);
   const note=chapterNote(chapter);
   if(stageNote&&stageNote.textContent!==note)stageNote.textContent=note;
   if(txt!==lastText){story.textContent=txt;lastText=txt}
@@ -1903,7 +2025,7 @@
   };
   if(scaling()){
    const hit=boardRects.find(d=>x>=d.r[0]&&x<=d.r[0]+d.r[2]&&y>=d.r[1]&&y<=d.r[1]+d.r[3]);
-   if(hit)return openBoard(hit.i,hit.j);
+   if(hit)return openBoard(hit.i,hit.j,hit);
   }
   if(clock>=9.35&&clock<29.5){
    const ix=plateBounds().findIndex(r=>x>=r[0]&&x<=r[0]+r[2]);
@@ -1915,7 +2037,7 @@
    if(ix===sceneNo()&&hitAt([plateBounds()[ix]],x,y)===0)return openGroup(ix)
   }
   if(clock>=29.5&&clock<49.25){
-   if(layerHit&&hitAt([layerHit],x,y)===0)return openStage(layerIndex(assemblyAge()));
+   if(layerHit&&hitAt([layerHit],x,y)===0)return openStage(layerIndex(assemblyAge()),true);
    const tag=partTags.find(pin=>hitAt([pin.r],x,y)===0);
    const i=tag?tag.i:hitAt(workHits,x,y);
    if(i>=0)return open(parts[i],tag?tag.r:workHits[i],()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i]),{build:i});
@@ -1963,7 +2085,6 @@
    const step=e.key==='ArrowLeft'?-1:1;
    if(detail.group!=null){e.preventDefault();openGroup((detail.group+step+5)%5)}
    else if(detail.worker!=null){e.preventDefault();openCrew(detail.scene,(detail.worker+step+3)%3)}
-   else if(detail.stage!=null){e.preventDefault();openStage(layerOrder[(layerOrder.indexOf(detail.stage)+step+layerOrder.length)%layerOrder.length])}
    else if(detail.build!=null){
     e.preventDefault();const i=(detail.build+step+parts.length)%parts.length;
     detailTime=performance.now();detail={key:parts[i],build:i,from:[0,0,1,1],title:()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i])};draw()
@@ -1977,7 +2098,7 @@
   }
   else if(!detail&&clock>=29.5&&clock<49.25&&workHits.length&&e.key==='Enter'){
    e.preventDefault();
-   if(e.shiftKey)return openStage(layerIndex(assemblyAge()));
+   if(e.shiftKey)return openStage(layerIndex(assemblyAge()),true);
    const i=partTags[0]?.i??workHits.findIndex(Boolean);
    if(i>=0){const [x,y,w,h]=workHits[i];inspect(x+w/2,y+h/2)}
   }
@@ -2000,6 +2121,7 @@
  film.addEventListener('seeked',()=>{if(!playing)queueDraw()});
  film.addEventListener('loadeddata',()=>{if(!playing)queueDraw()});
  function visibility(){
+  if(theater?.open)return;
   if(document.hidden||!inView){
    if(returnAge>=0)goto(0);
    else if(playing){pause();autoResume=true}
@@ -2027,11 +2149,15 @@
   }else if(clock===0&&jump==='handoff'){
    setClock(rm.matches?selectAt+splitTime:orbitAt+dollyExtra+19.15);syncFilm(true)
   }else if(clock===0&&jump==='build'){
-   const part=Number(new URLSearchParams(location.search).get('part'));
+   const params=new URLSearchParams(location.search);
+   const part=Number(params.get('part'));
    if(Number.isInteger(part)&&part>=1&&part<=14){
     const [,a,b]=tracks[part-1],at=(a+b)/2;
     setClock(orbitAt+Math.min(at,18)*1.25+Math.max(0,at-18));syncFilm(true);
     started=true;detailTime=performance.now();detail={key:parts[part-1],build:part-1,from:[0,0,1,1]}
+   }else if(params.get('view')==='4k'){
+    started=true;setClock(orbitAt);syncFilm(true);
+    requestAnimationFrame(()=>openStage(0,true))
    }else{setClock(marks[2][rm.matches?1:0]);syncFilm(true)}
   }else if(clock===0&&['scenes','select','revise','render','film'].includes(jump)){
    const target=marks.find(m=>m[2].toLowerCase()===jump);

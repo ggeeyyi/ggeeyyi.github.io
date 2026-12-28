@@ -9,37 +9,119 @@ window.launchInspector=function(stage,options){
  const positions=[null,[-14,63],[-46,30],[-63,14],[-108,16],[-55,17],[-18,5],[51,7],[35,-48],[23,-16],[18,23],[-77,9],[-16,9],[7,8],[15,-4]];
  const colors={water:[.15,.58,.77],field:[.31,.6,.47],land:[.43,.73,.66],pad:[.8,.95,1],support:[.29,.45,.6],bands:[1,.69,.33],ice:[.83,.96,1],skirt:[.23,.36,.48]};
  const dom=document.createElement('div');dom.className='part-inspector';dom.tabIndex=0;dom.setAttribute('role','group');dom.hidden=true;
- const paths={back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M5 12h14',in:'M5 12h14M12 5v14',home:'M4 10a8.1 8.1 0 1 1 1.4 7M4 4v6h6',exit:'M5 5l14 14M19 5L5 19'};
+ const paths={run:'M8 6v12M16 6v12',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M5 12h14',in:'M5 12h14M12 5v14',home:'M5 12a7 7 0 1 1 14 0a7 7 0 1 1-14 0M12 2v5M12 17v5M2 12h5M17 12h5M11 12h2',exit:'M5 5l14 14M19 5L5 19'};
  const button=id=>'<button type="button" data-act="'+id+'">'+(paths[id]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[id]+'"/></svg>':'')+'</button>';
  dom.innerHTML='<canvas aria-hidden="true"></canvas><img alt="" hidden><header><strong><b></b><span></span></strong><div>'+button('mode')+button('exit')+
- '</div></header><output hidden></output><footer><div>'+button('back')+'<small></small>'+button('next')+'</div><small class="part-tip"><svg viewBox="0 0 34 20" aria-hidden="true"><path d="M5 13C-4 6 10 4 17 4s21 2 12 9c-4 3-11 3-16 3m5-4-5 4 5 3"/></svg><span></span></small><div>'+button('out')+button('home')+button('in')+'</div></footer>';
+ '</div></header><output hidden></output><footer><div>'+button('back')+'<small></small>'+button('next')+'</div><div class="part-play">'+button('run')+'<div class="part-timing"><div class="part-action"><i></i><span></span></div><div class="part-rail"><div></div><input type="range" min="0" max="1000" step="1" value="0"></div></div></div><div>'+button('out')+button('home')+button('in')+'</div></footer>';
  stage.append(dom);
- const el=s=>dom.querySelector(s),screen=el('canvas'),image=el('img'),message=el('output'),tip=el('.part-tip');
+ const el=s=>dom.querySelector(s),screen=el('canvas'),image=el('img'),message=el('output'),transport=el('.part-play');
  const buttons=Object.fromEntries([...dom.querySelectorAll('button')].map(b=>[b.dataset.act,b]));
  const gl=screen.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});
  const cache=new Map();
  let active=0,name='',mode2d=false,loading=false,error=false,az=0,elv=0,zoom=1,dx=0,dy=0;
- let model=null,gpu=null,pipeline=null,anim=0,arrival=0,request=null;
+ let model=null,gpu=null,pipeline=null,anim=0,request=null;
+ // Each scene runs on a private clock. Revolving the model or resetting its
+ // camera never touches this clock. The steps illustrate the source geometry.
+ const seconds=[0,8,8,10,8,9,10,7,9,7,7,8,8,8,7];
+ const actions=[null,
+  [[0,"Fill the lagoon","铺开潟湖水面"],[0.12,"Trace the shore","勾勒岸线"],[0.42,"Lay out roads","铺设道路"],[0.65,"Raise the pad","升起发射台"]],
+  [[0,"Set the pedestals","立起支座"],[0.18,"Join the frame","拼合框架"],[0.41,"Lay the deck","铺设平台"],[0.64,"Fit the hold-downs","安装固定装置"]],
+  [[0,"Set the footings","立起塔脚"],[0.16,"Raise the trusses","搭起桁架"],[0.45,"Add the platforms","加装平台"],[0.73,"Cap the tower","塔顶合拢"]],
+  [[0,"Build the support","搭起支架"],[0.17,"Seat the turntable","装上转台"],[0.32,"Extend the boom","拼接吊臂"],[0.71,"Lower the hook","放下吊钩"]],
+  [[0,"Raise the support","搭起支架"],[0.14,"Fit the lower arms","安装下层摆臂"],[0.47,"Fit the upper arms","安装上层摆臂"],[0.78,"Add the crew walkway","接上登舱通道"]],
+  [[0,"Build the first stage","组装第一级"],[0.28,"Stack the second stage","吊装第二级"],[0.51,"Add the third stage","吊装第三级"],[0.68,"Mount the spacecraft","安装飞船"]],
+  [[0,"Set the fin root","定位翼根"],[0.16,"Form the panel","拼合翼面"],[0.43,"Fit the fairings","装上整流罩"],[0.65,"Fasten the skin","铆接蒙皮"]],
+  [[0,"Fit the shield","装上隔热板"],[0.11,"Seat the center engine","安装中央发动机"],[0.28,"Fit the outer engines","安装外围发动机"],[0.69,"Connect the lines","连接管路"]],
+  [[0,"Fit the engine bells","装上喷管"],[0.17,"Ignite five jets","五台发动机点火"],[0.42,"Merge the jets","尾焰汇合"],[0.66,"Shape the flame edges","勾勒火焰边缘"]],
+  [[0,"Build the deck","搭起平台"],[0.15,"Open four jets","四路喷水"],[0.4,"Cross the streams","水流交汇"],[0.58,"Spread the mist","水雾散开"]],
+  [[0,"Extend the arms","伸出摆臂"],[0.18,"Vent the upper arm","上层摆臂排气"],[0.34,"Vent the middle arm","中层摆臂排气"],[0.51,"Release the lower cloud","下层蒸汽散开"]],
+  [[0,"Vent to the south","蒸汽从南侧喷出"],[0.2,"Spread the steam","蒸汽铺开"],[0.45,"Lift the plume","烟云升腾"],[0.68,"Curl the crest","云顶翻卷"]],
+  [[0,"Light the north outlet","点亮北侧出口"],[0.2,"Drive steam outward","蒸汽向外喷出"],[0.42,"Raise the warm plume","暖色烟云升腾"],[0.66,"Roll the far edge","烟云边缘翻卷"]],
+  [[0,"Reveal the skirt","显出箭尾"],[0.16,"Break the ice loose","冰片剥落"],[0.38,"Scatter the shards","冰片散开"],[0.66,"Let the ice fall","冰片下落"]]
+ ];
+ const run=buttons.run,slider=el('.part-rail input'),bar=el('.part-rail'),action=el('.part-action');
+ const icons={
+  pause:'M8 6v12M16 6v12',
+  play:'M7 5l11 7-11 7z',
+  again:'M4 10a8.1 8.1 0 1 1 2 8M4 4v6h6M11 9l4 3-4 3z'
+ };
+ let fraction=0,running=false,last=0,cue=-1;
+ function readout(force=false){
+  if(!active)return;
+  const mode=running?'pause':fraction===1?'again':'play';
+  if(force||mode!==run.dataset.state){
+   run.dataset.state=mode;
+   run.querySelector('path').setAttribute('d',icons[mode]);
+   run.title=mode==='pause'?lang('Pause assembly','暂停搭建'):mode==='again'?lang('Replay assembly','重新搭建'):lang('Play assembly','播放搭建过程');
+   run.setAttribute('aria-label',run.title)
+  }
+  const value=Math.round(fraction*1000);
+  slider.value=String(value);
+  bar.style.setProperty('--built',value/10+'%');
+  const list=actions[active];
+  let k=0;
+  while(k<list.length&&fraction>=list[k][0])k++;
+  if(fraction===1)k++;
+  if(force||k!==cue){
+   cue=k;
+   const done=k>list.length;
+   const words=done?lang('Complete','搭建完成'):lang(...list[k-1].slice(1));
+   el('.part-action span').textContent=words;
+   el('.part-action i').textContent=done?'✓':k+' / '+list.length;
+   action.classList.toggle('ready',done);
+   if(!force&&!reduced())action.animate([{opacity:.45,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+  }
+  slider.setAttribute('aria-valuetext',el('.part-action span').textContent+' · '+Math.round(fraction*100)+'%')
+ }
+ function playPart(){
+  if(!model||mode2d||loading||!model.motion)return;
+  if(fraction===1)fraction=0;
+  running=!running;last=0;readout();queue()
+ }
+ function advance(now){
+  if(!running||document.hidden)return;
+  // Drop time spent off tab or blocked compiling a shader, never a whole step.
+  if(last)fraction=clamp(fraction+Math.min(100,now-last)/(seconds[active]*1000),0,1);
+  last=now;
+  if(fraction===1)running=false;
+  readout()
+ }
+ slider.oninput=()=>{
+  running=false;last=0;fraction=slider.valueAsNumber/1000;readout();queue()
+ };
+ document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden&&running)queue()});
  const vertex=`#version 300 es
  layout(location=0) in vec3 pos;
  layout(location=1) in vec4 rgba;
  layout(location=2) in float diameter;
+ // Attributes use two unorm8 vectors per vertex. Crucially, motion is in
+ // model coordinates, so the view can move independently on every frame.
+ layout(location=3) in vec4 timing;
+ layout(location=4) in vec4 path;
+ uniform float built;
+ out float age;
  uniform mat3 basis;
  uniform vec2 scale,offset;
  uniform float pixels;
  out vec3 viewPos;
  out vec4 tint;
  void main(){
-  vec3 p=basis*pos;
+  age=(built-timing.x)/max(timing.y,1./255.);
+  float t=clamp(age,0.,1.);
+  float f=t*t*(3.-2.*t);
+  vec3 delta=(vec3(timing.zw,path.x)*255.-128.)/128.;
+  vec3 arc=(path.yzw*255.-128.)/128.;
+  vec3 p=basis*(pos+delta*(1.-f)+arc*(4.*t*(1.-t)));
   float w=4.9-p.z;
   viewPos=p-vec3(0.,0.,4.9);
   gl_Position=vec4(p.xy*scale+offset*w,-p.z,w);
-  float size=diameter*pixels*4.9/w;
+  float size=diameter*pixels*4.9/w*mix(.53,1.,f);
   gl_PointSize=max(size,1.);
-  tint=vec4(rgba.rgb,rgba.a*min(1.,size*size));
+  tint=vec4(rgba.rgb,rgba.a*min(1.,size*size)*f);
  }`;
  const fragment=`#version 300 es
  precision highp float;
+ in float age;
  in vec3 viewPos;
  in vec4 tint;
  uniform vec3 accent;
@@ -48,6 +130,7 @@ window.launchInspector=function(stage,options){
  out vec4 frag;
  void main(){
   if(pass==2){
+   if(age<=0.)discard;
    vec2 q=gl_PointCoord*2.-1.;
    float d=dot(q,q);
    if(d>1.)discard;
@@ -57,17 +140,25 @@ window.launchInspector=function(stage,options){
   }
   float fog=smoothstep(3.9,6.2,-viewPos.z);
   if(pass==1){
-   float a=opacity*mix(1.,.58,fog);
-   frag=vec4(accent*a,a);return;
+   if(age<=0.)discard;
+   float lead=smoothstep(.0,.18,age)*(1.-smoothstep(.38,1.,age));
+   float a=opacity*mix(1.,.58,fog)*smoothstep(0.,.21,age);
+   vec3 edge=mix(accent,vec3(.87,.99,1.),lead*.62);
+   a=min(1.,a*(1.+lead*.8));
+   frag=vec4(edge*a,a);return;
   }
   vec3 n=normalize(cross(dFdx(viewPos),dFdy(viewPos)));
+  float fill=smoothstep(.36,.81,age);
+  // Dither only as the faces arrive, so no invisible surface occludes a wire.
+  if(fill<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=fill)discard;
   vec3 v=normalize(-viewPos),l=normalize(vec3(-.5,.7,.8));
   float h=max(dot(n,normalize(l+v)),0.);
   float spec=.12*pow(h,10.)+.25*pow(h,60.);
   float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
   vec3 c=mix(vec3(.2,.31,.43),accent,.32)*(.19+.13*n.y+.55*max(dot(n,l),0.));
   c+=accent*rim*.31+vec3(.8,.93,1.)*spec;
-  frag=vec4(mix(vec3(.025,.056,.09),1.-exp(-1.25*c),mix(.95,.64,fog)),1.);
+  vec3 shade=mix(vec3(.025,.056,.09),1.-exp(-1.25*c),mix(.95,.64,fog));
+  frag=vec4(mix(vec3(.035,.078,.125),shade,smoothstep(.32,.94,age)),1.);
  }`;
  function program(){
   const p=gl.createProgram();
@@ -79,7 +170,7 @@ window.launchInspector=function(stage,options){
   gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);
-  return Object.fromEntries(['scale','offset','pixels','basis','pass','opacity','accent'].map(k=>[k,gl.getUniformLocation(p,k)]))
+  return Object.fromEntries(['built','scale','offset','pixels','basis','pass','opacity','accent'].map(k=>[k,gl.getUniformLocation(p,k)]))
  }
  function release(){
   if(gpu){for(const buf of gpu)gl.deleteBuffer(buf);gpu=null}
@@ -102,11 +193,19 @@ window.launchInspector=function(stage,options){
    gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
    buf(gl.ELEMENT_ARRAY_BUFFER,model.indices)
   }
+  if(model.motion){
+   buf(gl.ARRAY_BUFFER,model.motion);
+   attr(3,4,gl.UNSIGNED_BYTE,8,0);attr(4,4,gl.UNSIGNED_BYTE,8,4)
+  }else{
+   gl.disableVertexAttribArray(3);gl.disableVertexAttribArray(4);
+   gl.vertexAttrib4f(3,0,1,0,0);gl.vertexAttrib4f(4,0,0,0,0)
+  }
  }
  function drawGL(u,pixels,w,h){
   const a=pipeline;
   gl.viewport(0,0,w,h);
   gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(a.built,fraction);
   gl.uniformMatrix3fv(a.basis,false,u);
   gl.uniform2f(a.scale,9.8*pixels/w,9.8*pixels/h);
   gl.uniform2f(a.offset,dx,-dy);gl.uniform1f(a.pixels,pixels);
@@ -137,9 +236,20 @@ window.launchInspector=function(stage,options){
  function software(u,pixels,w,h){
   const v=model.xyz,step=model.points?6:3;
   const ctx=soft,xy=model.xy||(model.xy=new Float32Array(model.count*2));
+  const progress=model.progress||(model.progress=new Float32Array(model.count)),m=model.motion;
   ctx.clearRect(0,0,w,h);
   for(let i=0,j=0;i<v.length;i+=step,j+=2){
-   const x=v[i],y=v[i+1],z=v[i+2],p=pixels*4.9/(4.9*32767-u[2]*x-u[5]*y-u[8]*z);
+   let x=v[i],y=v[i+1],z=v[i+2];
+   const k=4*j,t=m?clamp((255*fraction-m[k])/Math.max(1,m[k+1]),0,1):1;
+   const f=progress[j/2]=t*t*(3-2*t);
+   if(!f)continue;
+   if(f<1){
+    const a=(1-f)*(32767/128),b=4*t*(1-t)*(32767/128);
+    x+=(m[k+2]-128)*a+(m[k+5]-128)*b;
+    y+=(m[k+3]-128)*a+(m[k+6]-128)*b;
+    z+=(m[k+4]-128)*a+(m[k+7]-128)*b
+   }
+   const p=pixels*4.9/(4.9*32767-u[2]*x-u[5]*y-u[8]*z);
    xy[j]=w*(1+dx)*.5+p*(u[0]*x+u[3]*y+u[6]*z);
    xy[j+1]=h*(1+dy)*.5-p*(u[1]*x+u[4]*y+u[7]*z)
   }
@@ -147,8 +257,9 @@ window.launchInspector=function(stage,options){
    const data=model.vertices;
    ctx.globalCompositeOperation='lighter';
    for(let i=0;i<model.count;i+=3){
-    const o=i*12+6,r=Math.max(.7,.51*v[i*6+5]*pixels/32767);
-    ctx.fillStyle='rgba('+data[o]+','+data[o+1]+','+data[o+2]+','+(data[o+3]*.54/255)+')';
+    const f=progress[i];if(!f)continue;
+    const o=i*12+6,r=Math.max(.7,.51*v[i*6+5]*pixels/32767*(.42+.58*f));
+    ctx.fillStyle='rgba('+data[o]+','+data[o+1]+','+data[o+2]+','+(data[o+3]*.54*f/255)+')';
     ctx.fillRect(xy[i*2]-r/2,xy[i*2+1]-r/2,r,r)
    }
    ctx.globalCompositeOperation='source-over';return
@@ -158,7 +269,11 @@ window.launchInspector=function(stage,options){
   for(let i=3*model.faces;i<ix.length;){
    ctx.beginPath();const end=Math.min(ix.length,i+6000);
    for(;i<end;i+=2){
-    const a=2*ix[i],b=2*ix[i+1];ctx.moveTo(xy[a],xy[a+1]);ctx.lineTo(xy[b],xy[b+1])
+    const a=2*ix[i],b=2*ix[i+1];
+    const f=Math.min(progress[a/2],progress[b/2]);
+    if(f<=0)continue;
+    const s=Math.min(1,3*f);
+    ctx.moveTo(xy[a],xy[a+1]);ctx.lineTo(xy[a]+s*(xy[b]-xy[a]),xy[a+1]+s*(xy[b+1]-xy[a+1]))
    }
    ctx.stroke()
   }
@@ -169,14 +284,14 @@ window.launchInspector=function(stage,options){
   const ds=Math.min(2,devicePixelRatio||1,1920/dom.clientWidth);
   const w=Math.round(dom.clientWidth*ds),h=Math.round(dom.clientHeight*ds);
   if(!w||!h)return;
-  if(screen.width!==w||screen.height!==h){screen.width=w;screen.height=h}
-  const p=arrival?clamp((now-arrival)/1300,0,1):1;
-  const a=az+.21*Math.sin(p*Math.PI)**2,e=elv;
+  if(screen.width!==w||screen.height!==h){dom.style.setProperty('--panel-h',dom.clientHeight+'px');screen.width=w;screen.height=h}
+  advance(now);
+  const a=az,e=elv;
   const c=Math.cos(a),s=Math.sin(a),d=Math.cos(e),b=Math.sin(e);
   const u=[-s,-c*b,c*d, c,-s*b,s*d, 0,d,b];
   const pixels=model.fit(w,h)*zoom;
   if(gl)drawGL(u,pixels,w,h);else software(u,pixels,w,h);
-  if(p<1)queue()
+  if(running&&!document.hidden)queue()
  }
  function unpack(i,buffer){
   const points=!ranges[i],header=new Uint32Array(buffer,0,points?1:3);
@@ -205,60 +320,69 @@ window.launchInspector=function(stage,options){
    b.disabled=(flat||loading)&&['home','in','out'].includes(key)
   }
   buttons.mode.textContent=flat?'3D':'2D';
-  el('.part-tip span').textContent=lang('Drag to rotate','拖动旋转');
-  tip.hidden=flat||loading;
+  transport.hidden=flat||loading||!model?.motion;
+  if(!transport.hidden){
+   slider.setAttribute('aria-label',name+lang(' assembly progress','搭建进度'));
+   readout(true)
+  }
   screen.hidden=flat||loading;image.hidden=!flat;
   message.hidden=!error&&(!loading||mode2d);
   message.textContent=error?lang('Preview only · Select 3D to retry','模型未载入，点 3D 重试'):lang('Loading 3D…','正在加载三维模型…')
  }
  function reset(){
-  az=positions[active][0]*rad;elv=positions[active][1]*rad;zoom=1;dx=dy=arrival=0;
-  tip.style.opacity='1';queue()
+  az=positions[active][0]*rad;elv=positions[active][1]*rad;zoom=1;dx=dy=0;queue()
  }
- function cancelMove(){
-  if(arrival){
-   az+=.21*Math.sin(Math.PI*clamp((performance.now()-arrival)/1300,0,1))**2;
-   arrival=0
-  }
-  tip.style.opacity='0'
+ async function readPart(url,signal){
+  const response=await fetch(dir+url,{signal});
+  if(!response.ok)throw Error('Missing part');
+  const bytes=await response.arrayBuffer();
+  const [a,b]=new Uint8Array(bytes);
+  return a===31&&b===139?
+   new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes
  }
  async function load(i){
   request?.abort();
   const job=request=new AbortController();
+  running=false;last=0;cue=-1;
   release();model=null;loading=true;error=false;ui();
   try{
    if(!cache.has(i)){
-    const response=await fetch(dir+'models/'+String(i).padStart(2,'0')+'.bin?v=3',{signal:job.signal});
-    if(!response.ok)throw Error('Missing part');
-    let bytes=await response.arrayBuffer();
-    if(new Uint8Array(bytes)[0]===31&&new Uint8Array(bytes)[1]===139){
-     bytes=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-    }
+    const key=String(i).padStart(2,'0')+'.bin';
+    const [geometry,data]=await Promise.all([
+     readPart('models/'+key+'?v=3',job.signal),
+     readPart('motion/'+key+'?v=assembly1',job.signal).catch(()=>null)
+    ]);
     if(job.signal.aborted)return;
-    cache.set(i,unpack(i,bytes));
+    const part=unpack(i,geometry);
+    // Retain the orbitable finished model if the timing file is unavailable.
+    if(data?.byteLength===part.count*8)part.motion=new Uint8Array(data);
+    cache.set(i,part);
     if(cache.size>3)cache.delete(cache.keys().next().value)
    }
    model=cache.get(i);
    if(gl)loadGPU();
-   loading=false;arrival=reduced()?0:performance.now();ui();queue()
+   loading=false;running=!!model.motion&&!reduced();fraction=running?0:1;
+   bar.firstChild.innerHTML=actions[i].slice(1).map(([t])=>'<i style="left:'+t*100+'%"></i>').join('');
+   if(!model.motion)cache.delete(i);
+   ui();queue()
   }catch(e){
    if(job.signal.aborted)return;
    console.warn('Unable to display 3D part',e);error=true;loading=false;mode2d=true;ui();onMode()
   }
  }
  function scaleAt(f,x=0,y=0){
-  cancelMove();const before=zoom;zoom=clamp(zoom*f,.55,6);dx=x+(dx-x)*zoom/before;dy=y+(dy-y)*zoom/before;
+  const before=zoom;zoom=clamp(zoom*f,.55,6);dx=x+(dx-x)*zoom/before;dy=y+(dy-y)*zoom/before;
   const limit=Math.max(0,zoom-.7);dx=clamp(dx,-limit,limit);dy=clamp(dy,-limit,limit);queue()
  }
  function rotate(x,y){
-  cancelMove();az+=x;elv=clamp(elv+y,active===1?.2:-1.553,1.553);queue()
+  az+=x;elv=clamp(elv+y,active===1?.2:-1.553,1.553);queue()
  }
  const pointers=new Map();
  const distance=()=>{const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
  screen.onpointerdown=e=>{
   if(e.button!==0||!model)return;
   dom.focus({preventScroll:true});screen.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelMove()
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  };
  screen.onpointermove=e=>{
   const last=pointers.get(e.pointerId);if(!last)return;
@@ -284,9 +408,9 @@ window.launchInspector=function(stage,options){
     2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1)
  };
  screen.ondblclick=reset;image.onerror=()=>{if(!image.dataset.fallback){image.dataset.fallback='1';image.src=dir+'w'+String(active).padStart(2,'0')+'.webp'}};
- const acts={back:()=>step(-1),next:()=>step(1),in:()=>scaleAt(1.28),out:()=>scaleAt(1/1.28),exit:close,home:reset,
+ const acts={run:playPart,back:()=>step(-1),next:()=>step(1),in:()=>scaleAt(1.28),out:()=>scaleAt(1/1.28),exit:close,home:reset,
   mode:()=>{
-   mode2d=!mode2d;onMode();
+   last=0;mode2d=!mode2d;onMode();
    if(error)load(active);
    else{ui();if(!mode2d)queue()}
   }
@@ -294,8 +418,12 @@ window.launchInspector=function(stage,options){
  Object.entries(buttons).forEach(([key,b])=>b.onclick=acts[key]);
  dom.onkeydown=e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
-  const fn=({Escape:close,ArrowLeft:acts.back,ArrowRight:acts.next,ArrowUp:()=>rotate(0,.18),ArrowDown:()=>rotate(0,-.18),
-   a:()=>rotate(-.25,0),d:()=>rotate(.25,0),'+':acts.in,'=':acts.in,'-':acts.out,0:reset,' ':e.target===dom?play:null})[e.key];
+  if(e.target===slider&&e.key!=='Escape'){
+   if(e.key===' '){e.preventDefault();playPart()}
+   return
+  }
+  const fn=({Escape:close,2:acts.mode,r:()=>{if(!mode2d&&model?.motion){fraction=1;running=false;playPart()}},ArrowLeft:acts.back,ArrowRight:acts.next,ArrowUp:()=>rotate(0,.18),ArrowDown:()=>rotate(0,-.18),
+   a:()=>rotate(-.25,0),d:()=>rotate(.25,0),'+':acts.in,'=':acts.in,'-':acts.out,0:reset,' ':e.target===dom?(mode2d?play:playPart):null})[e.key];
   if(fn){e.preventDefault();e.stopPropagation();fn()}
  };
  new ResizeObserver(queue).observe(dom);
@@ -322,7 +450,7 @@ window.launchInspector=function(stage,options){
   },
   hide(){
    if(!active)return;
-   active=0;request?.abort();release();model=null;dom.hidden=true;
+   running=false;last=0;active=0;request?.abort();release();model=null;dom.hidden=true;
    pointers.clear();cancelAnimationFrame(anim);anim=0
   }
  }
