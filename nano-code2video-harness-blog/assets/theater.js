@@ -31,12 +31,13 @@ window.launchTheater=function(opts){
  const fingers=new Map();
  const tile=names.map((name,i)=>{
   const btn=document.createElement('button');
-  btn.type='button';btn.innerHTML='<span></span><b>'+pad(i+1)+'</b>';
+  btn.type='button';btn.innerHTML='<span class="waits" style="--n:'+i+'"></span><b>'+pad(i+1)+'</b>';
   btn.addEventListener('click',()=>openPart(i+1));
   btn.addEventListener('pointerenter',e=>{
    if(e.pointerType==='mouse'&&dialog.open&&!part)window.launchInspector.intent(i+1)
   });
   btn.addEventListener('pointerleave',()=>window.launchInspector.intent(0));
+  btn.addEventListener('pointerdown',()=>window.launchInspector.fetch?.(i+1));
   parts.append(btn);
   return btn
  });
@@ -68,13 +69,8 @@ window.launchTheater=function(opts){
  let job=null,script=null,mesh=null,attempted=false,loadingHint=0;
  function renderer(){
   if(window.launchWorld)return Promise.resolve();
-  if(!script)script=new Promise((resolve,reject)=>{
-   const tag=document.createElement('script');
-   tag.src='assets/world.js?v=warm1';tag.fetchPriority=busy?'high':'low';
-   tag.onload=()=>window.launchWorld?resolve():reject(Error('No scene renderer'));
-   tag.onerror=()=>reject(Error('Scene renderer unavailable'));
-   document.head.append(tag)
-  }).catch(e=>{script=null;throw e});
+  if(!script)script=window.launchTheater.script('assets/world.js?v=warm1',busy?'high':'low')
+   .then(()=>{if(!window.launchWorld)throw Error('No scene renderer')}).catch(e=>{script=null;throw e});
   return script
  }
  function release(){
@@ -211,7 +207,7 @@ window.launchTheater=function(opts){
    pending++;bitmap.fetchPriority='low';bitmap.decoding='async';
    bitmap.onload=bitmap.onerror=()=>{
     pending--;
-    if(bitmap.naturalWidth)tile[i].firstChild.style.backgroundImage='url("'+src+'")';
+    if(bitmap.naturalWidth){tile[i].firstChild.style.backgroundImage='url("'+src+'")';tile[i].firstChild.classList.remove('waits')}
     thumbnails()
    };
    bitmap.src=src
@@ -356,7 +352,7 @@ window.launchTheater=function(opts){
   if(busy)returnFilm();
   if(!part){stop();fingers.clear()}
   if(!viewer)viewer=window.launchInspector(field,{
-   preview:(i,target)=>opts.partPreview(i,target,stamps[i],strips[i]),
+   preview:(i,target)=>opts.partPreview(i,target,Math.max(0,stamps[i]),strips[i]),
    lang,reduced,onMode:()=>{},step:s=>openPart((part-1+s+14)%14+1),close:closePart,play:closePart
   });
   part=n;dialog.classList.add('has-part');
@@ -478,12 +474,12 @@ window.launchTheater.canWarm=()=>{
   &&!(net?.downlink>0&&net.downlink<2)&&!(navigator.deviceMemory<=2)
 };
 // A paused reel may still be preparing its first shot.
-window.launchTheater.fed=v=>{
+window.launchTheater.fed=(v,s=4)=>{
  if(v.error||v.ended)return true;
  if(v.seeking||v.readyState<3)return false;
  const t=v.currentTime,buffer=v.buffered;
  for(let i=0;i<buffer.length;i++)
-  if(buffer.start(i)<=t&&buffer.end(i)>=Math.min(t+4,v.duration-.15))return true;
+  if(buffer.start(i)<=t&&buffer.end(i)>=Math.min(t+s,v.duration-.15))return true;
  return false
 };
 window.launchTheater.buffered=v=>v.paused||window.launchTheater.fed(v);
@@ -491,12 +487,88 @@ window.launchTheater.idle=()=>new Promise(resolve=>{
  if(window.requestIdleCallback)requestIdleCallback(resolve,{timeout:240});
  else setTimeout(resolve,32)
 });
-window.launchTheater.read=async(name,signal,priority)=>{
+// Everything here comes over one connection. While two long clips hold back,
+// their unread data can fill its receive window, and nothing else arrives.
+// What has brought nothing for a while is asked for again, this time without
+// credentials: that opens a connection of its own.
+window.launchTheater.bytes=async(name,signal,priority)=>{
  if(priority==='low'&&!name.startsWith('models/')&&!name.startsWith('motion/')&&AbortSignal.any&&AbortSignal.timeout)
   signal=signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000);
- const r=await fetch('assets/lift/'+name,{signal,priority});
- if(!r.ok)throw Error('Missing launch asset');
- const a=await r.arrayBuffer(),h=new Uint8Array(a);
- if(h[0]!==31||h[1]!==139)return a;
- return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ for(let apart=false;;apart=true){
+  const own=new AbortController(),stop=()=>own.abort();
+  let timer=0,silent=false;
+  // Look twice: after a busy moment, data may be waiting to be read.
+  const listen=(ms=priority==='low'?3000:1500,sure=false)=>{
+   clearTimeout(timer);
+   if(!apart)timer=setTimeout(()=>{if(sure){silent=true;stop()}else listen(250,true)},ms)
+  };
+  signal?.throwIfAborted();
+  signal?.addEventListener('abort',stop);
+  try{
+   listen();
+   const r=await fetch('assets/lift/'+name,{signal:own.signal,priority,credentials:apart?'omit':'same-origin'});
+   if(!r.ok)throw Error('Missing launch asset');
+   const body=r.body.getReader(),chunks=[];
+   let size=0,at=0;
+   for(;;){
+    listen();
+    const {done,value}=await body.read();
+    if(done)break;
+    chunks.push(value);size+=value.length
+   }
+   const all=new Uint8Array(size);
+   for(const k of chunks){all.set(k,at);at+=k.length}
+   return all.buffer
+  }catch(e){
+   if(!silent||signal?.aborted)throw e
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',stop)}
+ }
 };
+// The same for a script.
+window.launchTheater.script=(url,priority='high',apart=false)=>new Promise((resolve,reject)=>{
+ const add=src=>{
+  const tag=document.createElement('script');
+  tag.src=src;tag.fetchPriority=priority;
+  tag.onload=()=>{clearTimeout(timer);resolve()};
+  tag.onerror=()=>{clearTimeout(timer);tag.remove();reject(Error('Script unavailable'))};
+  document.head.append(tag)
+ };
+ const timer=setTimeout(()=>fetch(url,{credentials:'omit'}).then(r=>r.blob()).then(b=>add(URL.createObjectURL(b))).catch(()=>{}),apart?0:2000);
+ add(url)
+});
+// One worker inflates and unpacks for both players, so that neither the film
+// nor a camera gesture waits for it. If it cannot start, the same
+// jobs run on the page.
+{
+ const url='assets/lift-worker.js?v=1',open=new Map();
+ let worker=null,page=null,n=0,late=0;
+ const here=async(job,args)=>{
+  if(!page)page=window.launchTheater.script(url,'high',true).then(()=>window.launchJobs,e=>{page=null;throw e});
+  return (await (await page)[job](...args))[0]
+ };
+ const start=()=>{
+  try{worker=new Worker(url)}catch{worker=false;return}
+  const quit=()=>{
+   clearTimeout(late);worker.terminate();worker=false;
+   for(const {job,args,resolve,reject} of open.values())here(job,args).then(resolve,reject);
+   open.clear()
+  };
+  worker.onmessage=({data})=>{
+   clearTimeout(late);
+   const task=open.get(data.n);open.delete(data.n);
+   if(data.error)task?.reject(Error(data.error));else task?.resolve(data.result)
+  };
+  worker.onerror=e=>{e.preventDefault();quit()};
+  late=setTimeout(quit,3000)
+ };
+ // The first download brings the worker along.
+ const bytes=window.launchTheater.bytes;
+ window.launchTheater.bytes=(...args)=>{if(worker===null)start();return bytes(...args)};
+ window.launchTheater.work=(job,...args)=>{
+  if(worker===null)start();
+  if(!worker)return here(job,args);
+  return new Promise((resolve,reject)=>{open.set(++n,{job,args,resolve,reject});worker.postMessage({n,job,args})})
+ }
+}
+window.launchTheater.read=async(name,signal,priority)=>
+ window.launchTheater.work('inflate',await window.launchTheater.bytes(name,signal,priority));

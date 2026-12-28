@@ -6,10 +6,14 @@
 }
 #hero-fig .stage{position:relative;isolation:isolate;overflow:hidden;background:#090d12;aspect-ratio:16/9;touch-action:pan-y pinch-zoom}
 #hero-fig .stage>img,#hero-fig .stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#hero-fig .stage>video{position:absolute;width:1px;height:1px;pointer-events:none;bottom:0;opacity:0}
+/* The canvas draws from these clips. WebKit suspends a muted clip once its own box has left the window,
+   so each one keeps a hairline along the full height of the stage. */
+#hero-fig .stage>video{position:absolute;top:0;left:0;width:1px;height:100%;pointer-events:none;opacity:0}
 #hero-fig .stage canvas{z-index:1;cursor:pointer}
 #hero-fig input{accent-color:var(--lime);box-sizing:border-box;cursor:pointer;display:block;padding:0;margin:0;border:none}
 #hero-fig [hidden]{display:none!important}
+/* The controls keep their room while the player is on its way, so the text below stays where it is. */
+.has-switch #hero-fig .lift-rail[hidden]{display:block!important;visibility:hidden}
 #hero-fig #compare-lift{position:absolute;inset:0;opacity:0;z-index:2;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y pinch-zoom}
 #hero-fig .stage:has(#compare-lift:focus-visible){outline:2px solid var(--lime);outline-offset:2px}
 #hero-fig .stage:fullscreen{background:#000}
@@ -170,6 +174,8 @@ html.has-wide{overflow:hidden;scroll-behavior:auto}
 .wide-strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:var(--cw)}
 .wide-strip button{isolation:isolate;position:relative;padding:0;overflow:hidden;cursor:pointer;height:clamp(38px,min(4.3vw,8.7vh),106px);color:#e6eff6;background:#0a1723}
 .wide-strip button>span{position:absolute;inset:0;background-size:1200% 800%;opacity:.64}
+/* until its own frames have arrived, a tile shows its finished part */
+.wide-strip button>.waits{background:url(lift/builders/finished.webp) calc(var(--n)*100%/13) 0/1400% 100%!important}
 .wide-strip button>b{position:absolute;top:0;left:0;font:550 clamp(11px,.97vw,16px) var(--mono);padding:.18em .33em;background:#02050ad9}
 .wide-strip button::before,.wide-strip button::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1}
 .wide-strip button::after{top:auto;height:2px;background:linear-gradient(to right,var(--part) var(--done),#8099ab33 var(--done))}

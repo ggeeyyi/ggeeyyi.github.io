@@ -26,11 +26,47 @@ const add = (p, t, a = {}, txt) => {
   p.appendChild(e);
   return e;
 };
-const canvasOf = (root, w, h, label) => add(root, 'svg', {viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': tr(label)});
+let measuring = false;   /* then only the height of a figure is wanted */
+const canvasOf = (root, w, h, label) => { if (measuring) throw h; return add(root, 'svg', {viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': tr(label)}); };
 const text = (p, x, y, s, cls, anchor) => add(p, 'text', {x, y, class: cls, 'text-anchor': anchor}, tr(s));
 const sum = a => a.reduce((x, y) => x + y, 0);
 
-/* draw now, again whenever the width changes, and again in the other language. A figure made of HTML holds both */
+/* Opened at the top, the page lets the film start first. Every figure takes its room at once, so that nothing moves later,
+   and is drawn in a task of its own, the one nearest to the window first. Whoever lands further down (a link into the
+   text, a reload, the back button, a jump to the end) finds all of them drawn */
+const later = (() => {
+  const from = performance.getEntriesByType?.('navigation')[0]?.type || 'navigate', list = [];
+  let whole = !!location.hash || from !== 'navigate' || scrollY > 8, due = 0;
+  const next = () => { due = 1; window.requestIdleCallback ? requestIdleCallback(turn, {timeout: 200}) : setTimeout(turn, 16); };
+  const away = root => { const r = root.getBoundingClientRect(); return Math.max(0, r.top - innerHeight, -r.bottom); };
+  const turn = () => {
+    due = 0;
+    const far = list.map(f => away(f.root)), [f] = list.splice(far.indexOf(Math.min(...far)), 1);
+    try { if (f) f.run(); } finally { if (!list.length) all(); else if (!due) next(); }
+  };
+  /* what a jump of the page brings into the window is drawn before it is shown */
+  const seen = () => {
+    const now = list.filter(f => !away(f.root));
+    whole = true;
+    try { for (const f of now) { const i = list.indexOf(f); if (i >= 0) { list.splice(i, 1); f.run(); } } } finally { whole = false; }
+    if (!list.length) all();
+  };
+  const all = () => { whole = true; removeEventListener('scroll', seen); while (list.length) list.shift().run(); };
+  if (!whole) addEventListener('scroll', seen, {passive: true});
+  addEventListener('click', e => { if (e.target.closest?.('a[href^="#"]')) all(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'End') all(); }, true);
+  addEventListener('hashchange', all);
+  addEventListener('beforeprint', all);
+  const wait = (root, run, room) => { if (whole) run(); else { list.push({root, run, room}); if (!due) next(); } };
+  /* first all widths, then all heights: one layout for the page instead of one for each figure */
+  wait.room = () => {
+    const w = list.map(f => f.room ? Math.floor(f.root.clientWidth) : 0);
+    list.forEach((f, i) => { if (w[i]) f.root.style.minHeight = f.room(w[i]) + 'px'; });
+  };
+  return wait;
+})();
+
+/* draw once, again whenever the width changes, and again in the other language. A figure made of HTML holds both */
 const mount = (id, draw, holdsBoth) => {
   const root = $(id);
   if (!root) return;
@@ -42,8 +78,14 @@ const mount = (id, draw, holdsBoth) => {
     w = n;
     paint();
   };
-  go();
-  new ResizeObserver(() => requestAnimationFrame(go)).observe(root);
+  const start = () => {
+    go();
+    if (root.hasAttribute('style')) root.removeAttribute('style');   /* without the question, WebKit leaves an empty one */
+    attrs(root);
+    new ResizeObserver(() => requestAnimationFrame(go)).observe(root);
+  };
+  const room = n => { measuring = true; try { draw(root, n); } catch (h) { return h > 0 ? h : 0; } finally { measuring = false; } return 0; };
+  if (holdsBoth) start(); else later(root, start, room);
   if (!holdsBoth) redraws.push(() => w && paint());
 };
 
@@ -262,6 +304,14 @@ const mark = (g, m, x, y, r) => {
   if (k === 'vote') return add(g, 'circle', {cx: x, cy: y, r: r - .55, fill: 'none', stroke: C[f], 'stroke-width': 1, 'stroke-opacity': .85});
   return add(g, 'circle', {cx: x, cy: y, r: r + (k === 'make' ? .15 : 0), fill: C[f], 'fill-opacity': k === 'make' ? 1 : .5});
 };
+/* the words under a slider stand there at once, also before the figure is drawn */
+const say = (output, [a, b]) => { output.firstElementChild.textContent = a; output.lastElementChild.textContent = b; };
+const sceneAt = m => {
+  const D = RUNS.river, many = (n, one, more) => tr(n === 1 ? one : more, n);
+  const i = Math.min(D.codex.length - 1, Math.floor(m / D.bin)), st = ST.find(q => m < q[2]), f = Math.floor((m - D.farm0) / D.farmBin), cards = f >= 0 ? D.farm[f] || 0 : 0, code = Math.round(D.code[i]);
+  return [tr('{0} min · {1}', m.toFixed(1), st ? st[0] : 'Encode'),
+    !st ? tr('Joining sound and picture') : cards ? many(Math.round(cards), '{0} GPU rendering', '{0} GPUs rendering') : tr('{0} Codex · {1} Claude', Math.round(D.codex[i]), Math.round(D.claude[i])) + (code ? ' · ' + many(code, '{0} program', '{0} programs') : '')];
+};
 mount('#d-scene', (root, w) => {
   const D = RUNS.river, layers = sessionLayers(D), vertical = w < 640, input = $('.scene-control input', root.parentNode), output = $('.scene-control output', root.parentNode);
   const label = 'Sessions at work over 151.7 minutes, stage by stage: research 4 sessions, lead 1, build 20, look 126, shots 552, repair 60, finish 162, then 71 GPUs render 720 frames. The number at once swells and narrows from one stage to the next and peaks at 42. Look, shots, repair and finish each end in a vote.';
@@ -313,14 +363,11 @@ mount('#d-scene', (root, w) => {
     add(indicator, 'line', {x1: 2, x2: x0 - 10, y1: 0, y2: 0, stroke: '#fff', 'stroke-opacity': .67});
     add(indicator, 'circle', {cx: 2, cy: 0, r: 2.1, fill: C.ink});
   }
-  const many = (n, one, more) => tr(n === 1 ? one : more, n);
   const set = m => {
-    const i = Math.min(D.codex.length - 1, Math.floor(m / D.bin)), st = ST.find(q => m < q[2]), f = Math.floor((m - D.farm0) / D.farmBin), cards = f >= 0 ? D.farm[f] || 0 : 0, code = Math.round(D.code[i]);
+    const read = sceneAt(m);
     indicator.setAttribute('transform', vertical ? `translate(0 ${at(m).toFixed(1)})` : `translate(${at(m).toFixed(1)} 0)`);
-    const when = tr('{0} min · {1}', m.toFixed(1), st ? st[0] : 'Encode');
-    const what = !st ? tr('Joining sound and picture') : cards ? many(Math.round(cards), '{0} GPU rendering', '{0} GPUs rendering') : tr('{0} Codex · {1} Claude', Math.round(D.codex[i]), Math.round(D.claude[i])) + (code ? ' · ' + many(code, '{0} program', '{0} programs') : '');
-    output.firstElementChild.textContent = when; output.lastElementChild.textContent = what;
-    input.setAttribute('aria-valuetext', `${when} · ${what}`);
+    say(output, read);
+    input.setAttribute('aria-valuetext', read.join(' · '));
   };
   input.oninput = () => set(+input.value);
   const seek = e => {
@@ -330,6 +377,7 @@ mount('#d-scene', (root, w) => {
   s.onpointermove = e => { if (e.pointerType === 'mouse') seek(e); }; s.onpointerdown = seek;
   set(+input.value);
 });
+say($('.scene-control output'), sceneAt(+$('#minute').value));
 
 /* ---------- Fig. 7: a blind vote ---------- */
 /* seat, frame, what was on the left (b = before the repair, a = after), the pick, seconds */
@@ -359,11 +407,15 @@ const reel = v => {
       <div class="sides" aria-hidden="true"><span>${both('left')}</span><span>${both('right')}</span><span>${both('before')}</span><span>${both('after')}</span></div>
       <span class="sr"></span></div>`;
   });
+  const ballots = [];
   const field = (n, lit, hue) => {
     const per = n > 300 ? 54 : 36, p = 7, W = per * p, H = Math.ceil(n / per) * p;
-    let c = '';
-    for (let i = 0; i < n; i++) c += `<circle cx="${(i % per) * p + 3.5}" cy="${Math.floor(i / per) * p + 3.5}" r="2.3" ${i < lit ? `fill="${hue}"` : 'fill="#566274"'}/>`;
-    return `<svg viewBox="0 0 ${W} ${H}" style="--part:${per / 54}" role="img" ${named('aria-label', '{0} of {1} ballots named a side', lit, n)}>${c}</svg>`;
+    ballots.push(() => {
+      let c = '';
+      for (let i = 0; i < n; i++) c += `<circle cx="${(i % per) * p + 3.5}" cy="${Math.floor(i / per) * p + 3.5}" r="2.3" ${i < lit ? `fill="${hue}"` : 'fill="#566274"'}/>`;
+      return c;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" style="--part:${per / 54}" role="img" ${named('aria-label', '{0} of {1} ballots named a side', lit, n)}></svg>`;
   };
   root.innerHTML = `<div class="vote"><div class="cards">${h}</div><div class="vote-r">
       <div class="seg" role="group" ${named('aria-label', 'View')}><button type="button" aria-pressed="true" data-v="blind">${both('As the judges saw it')}</button><button type="button" aria-pressed="false" data-v="open">${both('Unblind')}</button></div>
@@ -384,10 +436,16 @@ const reel = v => {
   btns.forEach(b => b.onclick = () => { root.dataset.touched = 1; view(b.dataset.v === 'open'); });
   /* the reader starts where the judges did; who asked for calm gets the finished count */
   view(calm);
+  attrs(root);
+  $$('.ctrl svg', root).forEach((s, i) => later(s, () => { s.innerHTML = ballots[i](); }));
 })();
 
 /* ---------- Fig. 8: the GPUs of the session nodes ---------- */
 const LEVEL = ['#566274', '#707c8a', '#8995a5', '#a1adbd', '#bac5d2', '#d6dee8', '#f2f4f7'];
+const gpusAt = m => {
+  const at = RUNS.seats.flatMap(([from, rows]) => from <= m ? rows.map(q => q[m - from]) : []), held = at.filter(q => q > '0' && q < '7'), n = c => at.filter(q => q === c).length, on = sum(held.map(Number));
+  return [tr('Minute {0} · {1} GPUs', m, at.length), tr(on === 1 ? '{0} with {1} session · {2} rendering · {3} empty' : '{0} with {1} sessions · {2} rendering · {3} empty', held.length, on, n('F'), n('0'))];
+};
 mount('#d-gpus', (root, w) => {
   const phone = w < 780, x = m => Math.min(w, m / 151.72 * w), u = phone ? 3 : 4, gap = phone ? 4 : 5, top = phone ? 20 : 28;
   const H0 = top + 56 * u + 11 * gap, H = H0 + (phone ? 98 : 24), f = v => v.toFixed(1);
@@ -435,17 +493,17 @@ mount('#d-gpus', (root, w) => {
   const set = m => {
     if (m === now) return;
     now = m;
-    const at = RUNS.seats.flatMap(([from, rows]) => from <= m ? rows.map(q => q[m - from]) : []), held = at.filter(q => q > '0' && q < '7'), n = c => at.filter(q => q === c).length;
+    const read = gpusAt(m);
     line.setAttribute('x1', x(m + .5)); line.setAttribute('x2', x(m + .5)); line.setAttribute('y2', foot(m));
-    const on = sum(held.map(Number)), a = tr('Minute {0} · {1} GPUs', m, at.length), b = tr(on === 1 ? '{0} with {1} session · {2} rendering · {3} empty' : '{0} with {1} sessions · {2} rendering · {3} empty', held.length, on, n('F'), n('0'));
-    out.firstElementChild.textContent = a; out.lastElementChild.textContent = b;
-    input.value = m; input.setAttribute('aria-valuetext', `${a} · ${b}`);
+    say(out, read);
+    input.value = m; input.setAttribute('aria-valuetext', read.join(' · '));
   };
   input.oninput = () => set(+input.value);
   const seek = e => { const r = s.getBoundingClientRect(); set(Math.max(0, Math.min(151, Math.floor((e.clientX - r.left) / r.width * 151.72)))); };
   s.onpointermove = e => { if (e.pointerType === 'mouse') seek(e); }; s.onpointerdown = seek;
   set(+input.value);
 });
+say($('#gpu-read'), gpusAt(+$('#gpu-minute').value));
 
 /* ---------- Fig. 9: a film: its structure, and the clock of one run ---------- */
 /* minutes of the first master, from the run's own log: name, from, to, kind */
@@ -547,13 +605,18 @@ mount('#d-seven', (root, w) => {
     a.className = 'film fade' + (i ? '' : ' big'); a.style.setProperty('--d', 150 + i * 130); a.href = url; const goal = url.includes('/tree/') ? 'The film’s code' : 'The film’s page'; a.title = goal; a.setAttribute('data-zh-title', ZH[goal]);
     pic.className = 'pic'; pic.style.cssText = `width:${W}px;height:${H}px`;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.cssText = `width:${W}px;height:${H}px`;
-    const x = cv.getContext('2d'), d = rgb(k), q = p * dpr, r = q * .435;
-    x.beginPath();
-    for (let j = 0; j < N; j++) {
-      const R = d[j * 3], G = d[j * 3 + 1], B = d[j * 3 + 2], lift = v => Math.min(255, 22 + v * 1.02 | 0);
-      x.fillStyle = `rgb(${lift(R)},${lift(G)},${lift(B)})`;
-      x.beginPath(); x.arc((j % c + .5) * q, ((j / c | 0) + .5) * q, r, 0, 6.2832); x.fill();
-    }
+    let d, j = 0;
+    const dots = () => {   /* two thousand at a time */
+      const x = cv.getContext('2d'), q = p * dpr, r = q * .435, lift = v => Math.min(255, 22 + v * 1.02 | 0);
+      d ??= rgb(k);
+      for (const end = Math.min(N, j + 2000); j < end; j++) {
+        const R = d[j * 3], G = d[j * 3 + 1], B = d[j * 3 + 2];
+        x.fillStyle = `rgb(${lift(R)},${lift(G)},${lift(B)})`;
+        x.beginPath(); x.arc((j % c + .5) * q, ((j / c | 0) + .5) * q, r, 0, 6.2832); x.fill();
+      }
+      if (j < N) later(cv, dots);
+    };
+    later(cv, dots);
     im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
     im.srcset = `assets/retina/f-${k}.webp 2x`;
     im.src = `assets/f-${k}.webp`;
@@ -676,6 +739,7 @@ const glyphs = () => {
 glyphs();
 redraws.push(glyphs);
 
+later.room();
 attrs();
 window.figs = {calm, $, $$, zh, both, word, attrs, redraws};
 })();

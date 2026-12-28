@@ -15,6 +15,7 @@
  const smooth=x=>{x=clamp(x);return x*x*x*(10+x*(-15+6*x))};
  const ease=(time,a,b)=>smooth((time-a)/(b-a));
  const overlay=(a,fn)=>{if(a<=0)return;c.save();c.globalAlpha*=Math.min(1,a);fn();c.restore()};
+ const runsOn=!!navigator.userAgentData;
  const width16=16/9, startFilm=29.35, freeze=30/24, DIR='assets/lift/';
  // Keep the footage at 24 fps. Only the illustrated comparisons get longer holds.
  const seconds=n=>Math.round(n*100)/100;
@@ -79,6 +80,7 @@
  const revisionStills=['southern','revised','southern61','revised61'];
  function warmFrames(){
   if(!playing||detail)return;
+  if(elapsed>=.6)still('small');
   if(elapsed>=scaleStart-2&&elapsed<scaleEnd){
    for(const k of plans)still(k);
    if(scaleTime>=8&&scaleTime<16)for(const k of slate)still(k);
@@ -176,12 +178,38 @@
   const [x,y,w,k]=r,g=c.createLinearGradient(0,y,0,y+k);
   g.addColorStop(0,'rgba(0,4,10,'+top+')');g.addColorStop(h,'rgba(0,4,10,0)');g.addColorStop(1-h,'rgba(0,4,10,0)');g.addColorStop(1,'rgba(0,4,10,'+bottom+')');fill(x,y,w,k,g)
  }
+ // A still on its way is shown small first, from one sheet that holds them
+ // all. No other picture may take its place. The launch cover can only stand
+ // in for other prints of its own frame.
+ const small=new Map([
+  'plan1 plan2 plan3 plan4 plan5 board11 board21 board22 board24 board25 board26 board31 board32',
+  'board33 board35 board41 board42 board44 board45 board51 board52 board53 crane2 crane5 reframe2',
+  'reframe5 take1 take2 take3 take4 take5 joint1 joint2 joint3 joint4 joint5 r109 r110 r202 r210',
+  'r403 r408 r505 r510 task1 task2 task4 task5 w09 w12 w13 block assembly0 assembly1 assembly2',
+  'assembly3 assembly4 assembly5 assembly6 assembly7 assembly8 assembly9 assembly10 assembly11',
+  'assembly12 assembly13 assembly14 assembly15 launch-frame take-a-001 take-a-061 take-b-001',
+  'take-b-061 take-c-001 take-c-061 cam0 cam1 cam2 cam3 c revised revised61 southern southern61',
+  'gradeasis gradedim gradedimmer gradeshallow s10 s11 s12 s20 s21 s22 s30 s31 s32 s40 s42 s50 s51',
+  's52'
+ ].join(' ').split(' ').map((key,i)=>[key,i]));
+ const sameFrame=/^(s41|cam3|c|grade\w+|southern(61)?|revised(61)?)$/;
+ function standIn(key,r,mag,ax,ay){
+  if(sameFrame.test(key))return place(images.s41?.naturalWidth?images.s41:poster,r,mag,ax,ay);
+  const i=small.get(key),sheet=images.small;
+  if(i===undefined)return;
+  if(!sheet?.naturalWidth){waiting.add(still('small',undefined,'high'));return}
+  const [x,y,w,h]=r,iw=126,ih=70;if(w<.1||h<.1)return;
+  const u=Math.min(iw/w,ih/h)/mag,sw=w*u,sh=h*u;
+  c.drawImage(sheet,i%12*128+1+(iw-sw)*ax,Math.floor(i/12)*72+1+(ih-sh)*ay,sw,sh,x,y,w,h)
+ }
  function fit(src,r=full,mag=1,ax=.5,ay=.5){
-  let img=typeof src==='string'?frameImage(src):src;
-  if(!img||!(img.videoWidth||img.naturalWidth)||img===film&&film.readyState<2){
-   if(detail)return;
-   img=images.s41?.naturalWidth?images.s41:poster
-  }
+  const img=typeof src==='string'?frameImage(src):src;
+  if(img?.videoWidth||img?.naturalWidth)place(img,r,mag,ax,ay);
+  else if(detail||!img)return;
+  else if(img===src)place(img,r,mag,ax,ay);
+  else standIn(src,r,mag,ax,ay)
+ }
+ function place(img,r,mag,ax,ay){
   const iw=img.videoWidth||img.naturalWidth,ih=img.videoHeight||img.naturalHeight;
   if(!iw||!ih){waiting.add(img);return}
   const [x,y,w,h]=r;if(w<.1||h<.1)return;
@@ -299,17 +327,14 @@
   const k=frameStops.findIndex((f,i)=>i>0&&2*at<f+frameStops[i-1]);
   return k<0?frameStops.length-1:k-1
  }
- const buildFocus=[
-  [.44,.901,2.46],[.143,.695,1.94],[.622,.594,2.70],[.593,.696,2.52],
-  [.535,.43,2.68],[.43,.62,2.76],[.753,.668,2.26],[.485,.426,1.74],
-  [.467,.612,3.12],[.70,.837,2.20],[.56,.56,2.46],[.142,.58,2.05],
-  [.83,.65,2.17],[.25,.221,2.15]
- ];
  const crewColor=id=>[1,4,6,8,10,13].includes(id)?'#6bdcff':lime;
  const onScreen=(u,b)=>ease(u,b[1],b[1]+.22)*(1-ease(u,b[2]-.23,b[2]));
  // Each atlas is a separate camera on one part, in row-major order.
  // Use the scene playhead for reversible seeks instead of 14 media clocks.
+ // Until one is here, its part is shown finished, from one small sheet that
+ // holds the last frame of all 14.
  const closeups=[];
+ const sheet=()=>still('finished',DIR+'builders/finished.webp','high');
  let nextCloseup=0,loadingCloseups=0;
  let decoded=Promise.resolve();
  function decodeStrip(img,i){
@@ -322,18 +347,29 @@
    closeups[i]=await createImageBitmap(img)
   }).catch(()=>{})
  }
+ // Chromium decodes a file on a thread of its own, an image element on the
+ // page. Never do this in a worker: WebKit then hands over the wrong picture.
+ async function closeup(i){
+  const url=DIR+'builders/'+parts[i].slice(1)+'.webp';
+  if(runsOn&&!(navigator.deviceMemory<=2))try{
+   const file=await fetch(url,{priority:'low'});
+   if(file.ok)return await createImageBitmap(await file.blob())
+  }catch{}
+  const img=new Image();img.decoding='async';img.fetchPriority='low';img.src=url;
+  try{await img.decode()}catch(e){if(!img.naturalWidth)throw e}
+  return img
+ }
  function loadCloseups(){
   if(nextCloseup>=parts.length||covered()||elapsed<buildAt-(playing?9:0)||elapsed>=selectAt)return;
+  sheet();
+  if(playing&&footageFirst(8))return;
   // Leave network slots for the assembly video and a user-selected model.
-  if(!closeups.length)for(const key of parts)closeups.push(new Image());
   while(loadingCloseups<3&&nextCloseup<parts.length){
-   const i=nextCloseup++,img=closeups[i];loadingCloseups++;
-   img.decoding='async';img.fetchPriority='low';
-   img.onload=img.onerror=event=>{
-    decodeStrip(img,i);
-    loadingCloseups--;imageReady(event);loadCloseups()
-   };
-   img.src=DIR+'builders/'+parts[i].slice(1)+'.webp'
+   const i=nextCloseup++;loadingCloseups++;
+   closeup(i).then(img=>{closeups[i]=img;decodeStrip(img,i)}).catch(()=>{}).then(()=>{
+    loadingCloseups--;loadCloseups();
+    if(ready&&!playing&&!covered()&&workHits.length)queueDraw()
+   })
   }
  }
  function workbench(){
@@ -354,6 +390,10 @@
   const progress=mix(lead,amount,.63*v+.37*smooth(v));
   return t<=end?progress:mix(amount,1,clamp((t-end)/(hold-end)))
  }
+ function drawFinished(ctx,img,i,[x,y,w,h]){
+  const fw=img.naturalWidth/parts.length,width=Math.min(w,h*1.44);
+  ctx.drawImage(img,i*fw+1,1,fw-2,img.naturalHeight-2,x+(w-width)/2,y,width,h)
+ }
  function drawStrip(ctx,img,z,[x,y,w,h]){
   const fw=img.width/12,fh=img.height/8,k=Math.floor(z);
   const width=Math.min(w,h*1.44),sx=x+(w-width)/2;
@@ -361,39 +401,22 @@
   draw(k);
   if(k<95&&z>k+.01){ctx.save();ctx.globalAlpha*=z-k;draw(k+1);ctx.restore()}
  }
- function drawCrop(ctx,i,still,r){
-  const [,,w,h]=r,[ax,ay,mag]=buildFocus[i],vw=still.naturalWidth,vh=still.naturalHeight;
-  const z=Math.min(vw/w,vh/h)/mag,sw=w*z,sh=h*z;
-  ctx.drawImage(still,Math.max(0,Math.min(vw-sw,vw*ax-sw/2)),Math.max(0,Math.min(vh-sh,vh*ay-sh/2)),sw,sh,...r)
- }
  function smallCamera(i,u,r){
   const img=closeups[i];
-  if(img?.width)return drawStrip(c,img,partFrame(u,i)*95,r);
-  if(img)waiting.add(img);
-  const still=frameImage(parts[i]);
-  if(still.naturalWidth)drawCrop(c,i,still,r)
+  if(img)return drawStrip(c,img,partFrame(u,i)*95,r);
+  const all=sheet();
+  if(all.naturalWidth)drawFinished(c,all,i,r);else waiting.add(all)
  }
- // The preview belongs to one selection. A late strip can only paint its own canvas.
+ // The preview belongs to one selection: it shows the very frame that was
+ // clicked, or that part finished. A late sheet can only paint its own canvas.
  function partPreview(i,target,z,strip){
-  const img=strip||closeups[i],still=images[parts[i]];
+  const img=closeups[i]||strip?.width&&strip,all=sheet();
   const ctx=target.getContext('2d'),r=[0,0,target.width,target.height];
-  if(img?.width)return drawStrip(ctx,img,z,r);
-  let painted=false;
-  const crop=()=>{
-   if(!target.isConnected||target.hidden||painted)return;
-   painted=true;
-   const {w,h}=workbench();
-   target.height=Math.round(target.width*(h-(sm?12:13))/w);
-   drawCrop(ctx,i,still,[0,0,target.width,target.height])
-  };
-  if(still?.naturalWidth)return crop();
-  if(still&&!still.complete)still.addEventListener('load',crop,{once:true});
-  const pending=img?.src?img:new Image();
-  pending.addEventListener('load',()=>{
-   if(!target.isConnected||target.hidden||painted)return;
-   painted=true;drawStrip(ctx,pending,z,r)
-  },{once:true});
-  if(!pending.src)pending.src=DIR+'builders/'+parts[i].slice(1)+'.webp'
+  if(img)return drawStrip(ctx,img,z,r);
+  if(all.naturalWidth)return drawFinished(ctx,all,i,r);
+  all.addEventListener('load',()=>{
+   if(target.isConnected&&!target.hidden)drawFinished(ctx,all,i,r)
+  },{once:true})
  }
  function activityStrip(u,opacity,at){
   const {gap,margin,w,h,row}=workbench();
@@ -503,7 +526,7 @@
   const r=rect(stageRect,target,ease(u,20.33,matchStart-.06));
   if(intro>0&&lead<1)overlay(intro,()=>{
    const time=Math.min(orbitLength-1/24,Math.max(0,orbitTime()));
-   const available=orbit.readyState>=2&&Math.abs(orbit.currentTime-time)<.36;
+   const available=arrived(orbit,4)&&Math.abs(orbit.currentTime-time)<.36;
    fill(...full,bg);
    fit(available?orbit:'assembly'+layerIndex(u),r);
    for(const sign of [-1,1]){
@@ -524,6 +547,10 @@
   }
   contributionUI(u,r)
  }
+ // On its way to another time, a clip in WebKit gives the new time at once but
+ // still holds the old picture. After a jump, that is one of another moment.
+ const arrived=(v,far)=>v.readyState>=2&&!(v.seeking&&Math.abs(v.currentTime-v._held)>far);
+ function moveTo(v,time){if(!v.seeking)v._held=v.currentTime;v.currentTime=time}
  // Four synchronized renders in one stream. The new volume pass is for this
  // article. The launch segment also includes a temporal cloud-edge pass.
  function volumePass(which,mag=1){
@@ -723,6 +750,11 @@
  }
  // Five parallel jobs share a slate. Only the editorial focus moves in series.
  const reel=$('#story-scenes'),clearance=$('#story-clearance'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam,clearance];
+ // As if the clip had never been asked for.
+ function anew(v){
+  v._id=v._supply=v._took=v._dry=null;v._live=false;v._idle=v._stood=v._stall=v._step=0;v._asked=performance.now()
+ }
+ for(const v of [...sources,film]){const asked=v._asked||0;anew(v);v._asked=asked;v._tries=0}
  // Builder numbers are local to a scene. Each shot lists three examples from
  // its crew, including the three project files shown in the featured shot.
  const crews=[
@@ -857,11 +889,11 @@
  function clipInfo(v){
   if(v===clearance){
    const a=reviewAge()-replayStart;
-   if(a < -5 || a>4.4)return null;
+   if(a < -clipLead(7) || a>4.4)return null;
    return [12,Math.min(87/24,Math.max(0,a)),a>=0&&a<88/24]
   }
   if(v===steam){
-   if(clock<9.35)return [11,Math.min(60/24,clock),clock<60/24];
+   if(clock<9.35)return [11,trail<0?Math.min(60/24,clock):trail,trail>=0||clock<60/24];
    return null
   }
   if(v===reel){
@@ -872,38 +904,160 @@
   const u=orbitTime();
   return u>=-2.5&&u<matchEnd+dollyExtra?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
  }
- function warmVideo(v){if(v.preload!=='auto')v.preload='auto'}
+ function warmVideo(v){if(v.preload!=='auto'){v.preload='auto';v._asked=performance.now()}}
+ // A page counts as loaded only when each clip it has asked for shows a
+ // picture, and some browsers stop fetching one that is out of sight. When
+ // the reader goes on to the text before that, let go of such clips. They are
+ // asked for again once the page has loaded, or the stage comes back.
+ const parted=[];
+ function letGo(){
+  if(document.readyState!=='complete')for(const v of [...sources,film])if(v.preload==='auto'&&v.readyState<2){
+   parted.push([v,v.getAttribute('src')]);v.preload='none';v.removeAttribute('src');v.load()
+  }
+ }
+ function askAgain(){
+  const list=parted.splice(0);
+  for(const [v,src] of list){anew(v);if(src)v.src=src}
+  if(list.length)syncFilm(true)
+ }
+ addEventListener('load',askAgain);
+ // The first clips show how fast the link is. On a slow one the next clips
+ // are asked for earlier than five seconds ahead, one after the other. The
+ // thumbnails and models wait until the footage has a lead. A click never does.
+ const slowLink=()=>steam._took>2500||reel._took>3500;
+ const clipLead=more=>slowLink()?5+more:5;
+ const footageFirst=lead=>slowLink()&&!window.launchTheater.fed(orbit,lead);
+ for(const v of [steam,reel])for(const e of ['progress','suspend'])v.addEventListener(e,()=>{
+  const b=v.buffered;
+  if(!v._took&&v._asked&&b.length===1&&b.end(0)>v.duration-.2)v._took=performance.now()-v._asked
+ });
+ for(const v of [...sources,film])v.addEventListener('progress',()=>{v._idle=0});
+ // Chromium lets a clip that is not itself on screen run on when its data
+ // ends: the time and the labels advance over a frozen picture, and the end
+ // is never announced. There, stop a clip just before that point, and go on
+ // with enough in hand to keep moving. Other browsers stop by themselves.
+ // Phones may load little more than the header until a clip is started. The
+ // network is idle then: a clip that is held back would wait for ever.
+ function supplied(v,end){
+  const b=v.buffered,t=v.currentTime,left=end-t,now=performance.now();
+  let ahead=b.length?0:v.readyState>2?left:0,held=0;
+  for(let i=0;i<b.length;i++){
+   held+=b.end(i)-b.start(i);
+   if(b.start(i)<=t+.05)ahead=Math.max(ahead,b.end(i)-t)
+  }
+  if(!v._supply)v._supply=[now,held];
+  const [at,had]=v._supply,rate=now-at>250?(held-had)/(now-at)*1000:0;
+  // Start at once when the rest arrives faster than it plays.
+  const enough=v._dry===false?.15:v.readyState>3?.25:Math.min(2,Math.max(.3,left*(1-.9*rate)));
+  v._dry=runsOn&&v.networkState!==1&&!(ahead>=left-.1||ahead>=enough);
+  return !v._dry
+ }
+ function begin(v){
+  if(v.networkState<2)v._asked=performance.now();
+  v.play().catch(refused)
+ }
+ // A clip that breaks off is asked for twice more, a little apart. Only then
+ // its shot goes on with the stills. For a moment, a browser that is still
+ // choosing the source reports the same network state as a failed one.
+ const plays=!!film.canPlayType('video/mp4; codecs="avc1.640028"');
+ function again(v){v._tries++;v._at=elapsed;anew(v);v.load()}
+ function lost(v){
+  const now=performance.now();
+  if(!v.error&&!(v.networkState===3&&now-v._asked>2500)){v._broke=0;return false}
+  if(!plays||v._tries>1)return true;
+  if(!v._broke)v._broke=now;
+  if(now-v._broke>800+2200*v._tries)again(v);
+  return false
+ }
+ // No next picture yet: not started, on its way to another frame, or out of
+ // data, when the time stands still. Nor does a clip that has not moved for a
+ // second, whatever it says.
+ function stuck(v,passed){
+  const still=v._was===v.currentTime;v._was=v.currentTime;
+  if(still)v._stood+=passed;
+  else{v._stood=v._stall=v._idle=0;if(elapsed>v._at+1)v._step=v._tries=0}
+  return !!v.error||v.paused||v.seeking||v.readyState<(still?3:2)||v._stood>1
+ }
+ const reaches=(v,t,s)=>{
+  for(let b=v.buffered,i=0;i<b.length;i++)if(b.start(i)<=t&&b.end(i)>=Math.min(v.duration-.1,t+s))return true;
+  return false
+ };
+ // The clock stands until the clip goes on, so that none of it is skipped.
+ function tend(v,passed){
+  let held=v.readyState;
+  for(let b=v.buffered,i=0;i<b.length;i++)held+=b.end(i)-b.start(i);
+  v._idle=held===v._had?v._idle+passed:0;v._had=held;
+  if(v.error)return;
+  // One that has its data and still does not move gets a push, then a seek to
+  // where it is, and at last starts over. One that is still being filled is
+  // left alone: the browser starts it when it has enough, and starting over
+  // would throw away what has arrived.
+  const all=reaches(v,v.currentTime,99);
+  v._stall=!v.paused&&!v.seeking&&(all||v._idle>1&&reaches(v,v.currentTime,.5))?v._stall+passed:0;
+  if(v._stall>[.08,1.5,3][v._step]&&(all||v._step<2)){
+   v._at=elapsed;v._stall=0;v._step++;
+   if(v._step===1)v.pause();
+   else if(v._step===2)moveTo(v,v.currentTime);
+   else if(v._tries<3)again(v)
+  }
+  // So does one that the browser dropped, or that brings nothing any more.
+  else if(v.networkState===0&&v._stood>1||v._tries<3&&v._idle>6*2**v._tries&&navigator.onLine!==false)again(v)
+ }
+ // iOS in Low Power Mode starts no clip before a tap. Then offer the play
+ // button instead of waiting for one that cannot run.
+ let locked=false;
+ function refused(e){if(e?.name==='NotAllowedError'&&playing){locked=true;pause()}}
  function syncCuts(force){
   if(covered())return;
-  if(playing&&elapsed>=scaleEnd-5&&elapsed<buildAt)warmVideo(reel);
-  // Give the orbit footage a head start, but leave the network free for the opening shots.
+  if(playing&&elapsed>=scaleEnd-clipLead(8.5)&&elapsed<buildAt)warmVideo(reel);
   loadCloseups();
-  if(clock>=21&&clock<47.3)warmVideo(orbit);
+  // Give the orbit footage a head start, but leave the network free for the opening shots.
+  // On a slow connection, start as soon as the reel before it is complete.
+  if(clock>=21&&clock<47.3||reel._took&&slowLink()&&elapsed>=scaleEnd-13&&elapsed<buildAt)warmVideo(orbit);
   for(const v of sources){
    const info=clipInfo(v);
    if(!info){if(!v.paused)v.pause();v._live=false;v._id=null;continue}
    warmVideo(v);
+   // A jump gives a clip that failed another chance.
+   if(force&&v._tries){v._tries=0;if(v.error)again(v)}
+   if(lost(v)||v.error)continue;
    const [id,at,move]=info,live=playing&&move;
    if(live&&v.ended&&v._id===id&&!force&&at>=v.duration-.22)continue;
    if(!live&&!v.paused)v.pause();
-   if(v.readyState<1)continue;
+   if(v.readyState<1){
+    // To save data, some browsers load nothing at all before a clip is started,
+    // and some give up one that is out of sight. Starting it brings it back.
+    if(live&&v.paused&&v.networkState<2)begin(v);
+    continue
+   }
    // The decoder already holds frame 61. A second seek into that same frame
    // briefly clears readyState in Chromium, exposing the fallback still.
    if(v===orbit&&!live&&at>=orbitLength-1/24&&v.currentTime>=at&&!v.seeking&&v.readyState>=2){v._live=false;continue}
    if(v===steam&&!force&&!live&&at>=2.5&&v._id===id&&v.currentTime>=2.5){
     v._live=false;continue
    }
-   const target=live?at:(Math.floor(at*24+.00001)+.3)/24;
-   if(force||v._live!==live||v._id!==id||(!v.seeking&&Math.abs(v.currentTime-target)>.11)){
-    if(Math.abs(v.currentTime-target)>.003)v.currentTime=target
-   }
+   if(force||v._id!==id){v._idle=v._stood=v._stall=v._step=0;v._supply=null}
+   const target=live?at:(Math.floor(at*24+.00001)+.3)/24,off=v.currentTime-target;
+   const fresh=force||v._live!==live||v._id!==id;
+   // The clock follows a running clip. One that waits on this very frame, or
+   // lags a little, starts from where it is: another seek would throw the
+   // decoded picture away and hold up the start. A shot that has just ended
+   // needs none either while its clip holds the right frame. A jump or a drag
+   // of the slider always gets the exact frame.
+   const holds=v.currentTime>0&&Math.floor(v.currentTime*24+.02)===Math.floor(target*24);
+   if(live?fresh?off>.045||off<(force?-.045:-.25):!v.seeking&&(off>.6||off<-.25)
+    :force?Math.abs(off)>.003:!holds&&(fresh||!v.seeking&&Math.abs(off)>.11))moveTo(v,target);
    v._live=live;v._id=id;
-   if(live&&v.paused&&!v.ended)v.play().catch(()=>{})
+   if(!live||v.ended||v.seeking)continue;
+   // The opening can start as soon as it runs until the brief covers it.
+   const end=v===reel?id*2.5+2.5:v===steam&&trail<0&&at<1.25?1.25:v.duration;
+   if(!supplied(v,end)){if(!v.paused)v.pause()}
+   else if(v.paused)begin(v)
   }
  }
  for(const v of sources){
   v.muted=true;v.defaultMuted=true;
-  v.addEventListener('loadedmetadata',()=>{if(ready)syncCuts(false)});
+  v.addEventListener('loadedmetadata',()=>{if(ready&&!parted.length)syncCuts(false)});
   const refresh=()=>{if(!playing&&!covered()&&clipInfo(v))queueDraw()};
   v.addEventListener('seeked',refresh);
   v.addEventListener('loadeddata',refresh)
@@ -1177,7 +1331,7 @@
   const old='crane'+d.shot,final='reframe'+d.shot;
   const hx=x+w*mix(d.from[0],d.to[0],t),hy=y+h*mix(d.from[1],d.to[1],t);
   const playTime=a-replayStart;
-  const canPlay=clearance.readyState>=2&&Math.abs(clearance.currentTime-Math.max(0,Math.min(87/24,playTime)))<.28;
+  const canPlay=arrived(clearance,1)&&Math.abs(clearance.currentTime-Math.max(0,Math.min(87/24,playTime)))<.28;
   const replay=canPlay?ease(a,7.92,8.24)*(1-ease(a,11.36,11.87)):0;
   clip(r,()=>{
    const plate=(key,xy,z)=>fit(key,[hx-xy[0]*w*z,hy-xy[1]*h*z,w*z,h*z]);
@@ -1499,7 +1653,7 @@
    const a=clock-9.5-i*4;
    const plan='plan'+(i+1),take='take'+(i+1);
    const aperture=clamp((a-.31)/.78),playback=ease(a,1.5,1.72);
-   const movieOK=i===ix&&reel.readyState>=2&&Math.abs(reel.currentTime-i*2.5-Math.min(2.48,Math.max(0,age-1.5)))<.32;
+   const movieOK=i===ix&&reel.readyState>=2&&!(reel.seeking&&Math.floor(reel._held/2.5+.004)!==i)&&Math.abs(reel.currentTime-i*2.5-Math.min(2.48,Math.max(0,age-1.5)))<.32;
    clip(r,()=>{
     fit(plan,r);
     if(aperture>0&&playback<1)jointReveal(i,r,aperture);
@@ -1579,11 +1733,11 @@
    (playing||elapsed>=buildAt)&&document.readyState==='complete'
  }
  function nearBuild(){
-  return canPrepare()&&elapsed>=buildAt-23&&
+  return canPrepare()&&elapsed>=buildAt-23&&!footageFirst(12)&&
    window.launchTheater.buffered(reel)&&window.launchTheater.buffered(orbit)
  }
  function partSlots(){
-  if(!canPrepare()||!window.launchTheater.buffered(steam))return 0;
+  if(!canPrepare()||!window.launchTheater.buffered(steam)||footageFirst(12))return 0;
   // Give each new reel its connection and an initial buffer before issuing
   // another model request. The assembly footage and 14 strips start at -9s.
   const fed=window.launchTheater.fed;
@@ -1816,11 +1970,26 @@
  // The finished, full-resolution shot occupies the bottom third of the source.
  const frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
  let clock=0;
+ // The brief covers the opening after a second, and then stands for three. On
+ // a slow link its words go on in time, and the rest of the opening arrives
+ // behind them. This is how far the clip has come then, or -1.
+ let trail=-1;
+ // Between two times, keep the last picture. The first and last frame have stills.
+ let heldFilm=null;
  function drawFilm(){
-  if(film.readyState<2||!film.videoWidth){fit(elapsed>=END?'s52':'s41');return}
-  const iw=film.videoWidth,ih=film.videoHeight/3;
+  const live=film.readyState>=2&&film.videoWidth,ends=elapsed>=END||frameAt(movieClock())===frameAt(freeze);
+  const img=live&&!(ends&&film.seeking)?film:ends?null:heldFilm;
+  if(!img){fit(elapsed>=END?'s52':'s41');return}
+  const iw=img===film?film.videoWidth:img.width,ih=img===film?film.videoHeight/3:img.height;
   const q=Math.min(iw/W,ih/H),sw=W*q,sh=H*q;
-  c.drawImage(film,(iw-sw)*.5,ih*2+(ih-sh)*.5,sw,sh,0,0,W,H)
+  c.drawImage(img,(iw-sw)*.5,(img===film?ih*2:0)+(ih-sh)*.5,sw,sh,0,0,W,H)
+ }
+ function holdFilm(){
+  if(film.readyState<2||film.seeking||!film.videoWidth)return;
+  const w=film.videoWidth,h=film.videoHeight/3;
+  if(!heldFilm)heldFilm=document.createElement('canvas');
+  if(heldFilm.width!==w||heldFilm.height!==h){heldFilm.width=w;heldFilm.height=h}
+  heldFilm.getContext('2d',{alpha:false}).drawImage(film,0,h*2,w,h,0,0,w,h)
  }
  // A short dip through the cover's night blue separates two very different
  // rocket scales. Only natural playback enters this transition. Manual End
@@ -2104,45 +2273,73 @@
  function syncFilm(force){
   syncCuts(force);
   const show=clock>=filmAt;
-  if(clock>=renderAt-2)warmVideo(film);
+  // The last chapter is one tap away. On a quick link its clip comes right
+  // after the opening, otherwise once the chapters before it have theirs.
+  if(clock>=renderAt-2||playing&&(elapsed>=selectAt||elapsed>2.6&&steam._took&&steam._took<4500&&document.readyState==='complete'))warmVideo(film);
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
+  if(force||activeVideo!==show){film._supply=null;film._idle=film._stood=film._stall=film._step=0}
+  if(force&&film._tries){film._tries=0;if(film.networkState===3)again(film)}
+  if(!show)heldFilm=null;
   if(film.readyState>=1){
    if(force||activeVideo!==show||go&&Math.abs(film.currentTime-act)>.11&&!film.seeking){
     const pt=held?(frameAt(act)+.28)/24:act;
     // The render wall already holds frame 31. Seeking within that same frame
     // clears the video buffer on some browsers, flashing the fallback still.
-    if(film.readyState<2||frameAt(film.currentTime)!==frameAt(pt))film.currentTime=pt
+    if(film.readyState<2||frameAt(film.currentTime)!==frameAt(pt)){holdFilm();film.currentTime=pt}
    }
   }else needSeek=true;
-  if(go&&(film.paused||!activeVideo)&&!film.ended)film.play().catch(()=>{});
+  if(go&&!lost(film)&&!film.error&&!film.ended&&!film.seeking){
+   if(film.readyState<1){if(film.paused&&film.networkState<2)begin(film)}
+   else if(!supplied(film,film.duration)){if(!film.paused)film.pause()}
+   else if(film.paused)begin(film)
+  }
   activeVideo=show
  }
  function pause(){playing=false;autoResume=false;cancelAnimationFrame(raf);film.pause();for(const v of sources)v.pause();icon()}
  function tick(now){
   if(!playing)return;
-  let dt=Math.max(0,Math.min(.15,(now-prior)/1000));prior=now;
-  if(clock<2.5&&!steam.error){
+  const passed=Math.max(0,Math.min(.15,(now-prior)/1000));prior=now;
+  let dt=passed;
+  if(clock<2.5&&trail<0&&!lost(steam)){
    const vtime=clock;
-   if((steam.readyState<2||steam.seeking)&&steam.networkState!==3){
-    // Keep the last decoded render visible while seeking instead of substituting a still.
-    syncFilm(false);if(playing)raf=requestAnimationFrame(tick);return
+   if(!steam.ended&&stuck(steam,passed)){
+    if(vtime>=.9)trail=steam.currentTime;
+    else{
+     // Keep the last decoded render visible while seeking instead of substituting a still.
+     tend(steam,passed);syncFilm(false);if(playing)raf=requestAnimationFrame(tick);return
+    }
    }
    else if(steam.ended&&vtime>2.29)dt=Math.max(dt,2.501-vtime);
    else if(!steam.paused)dt=Math.min(.15,Math.max(0,steam.currentTime-vtime));
   }
+  else if(trail>=0){
+   trail=Math.max(trail,steam.currentTime);
+   if(steam.ended||trail>=2.5||lost(steam))trail=-1;
+   else{
+    if(stuck(steam,passed))tend(steam,passed);
+    dt=Math.min(passed,Math.max(0,scaleStart-.02-elapsed))
+   }
+  }
   // Keep the label on the same delivered part, including after a seek or buffering.
   const u=orbitTime();
-  if(u>=0&&u<orbitLength&&!orbit.error&&orbit.networkState!==3){
+  if(u>=0&&u<orbitLength&&!lost(orbit)){
    if(orbit.ended)dt=Math.max(1e-6,orbitLength-u);
-   else if(orbit.seeking||orbit.readyState<2)dt=0;
-   else if(!orbit.paused)dt=Math.max(0,Math.min(.15,orbit.currentTime-u))
+   else if(stuck(orbit,passed)){tend(orbit,passed);dt=0}
+   else dt=Math.max(0,Math.min(.15,orbit.currentTime-u))
+  }
+  // Follow the five shots and the storyboard replay as well, so that a slow
+  // link neither skips frames nor turns the shot into a chain of seeks.
+  const cut=[reel,clearance].find(v=>clipInfo(v)?.[2]&&!v.ended&&!lost(v));
+  if(cut){
+   if(stuck(cut,passed)){tend(cut,passed);dt=0}
+   else dt=Math.max(0,Math.min(.15,cut.currentTime-clipInfo(cut)[1]))
   }
   // Let the decoder pace the final shot, including after buffering or a seek.
-  if(clock>=filmAt&&!film.error&&film.networkState!==3){
+  if(clock>=filmAt&&!lost(film)){
    if(film.ended)dt=END-elapsed;
-   else if(film.seeking||film.readyState<2)dt=0;
-   else if(!film.paused)dt=Math.max(0,filmAt+film.currentTime-freeze-clock)
+   else if(stuck(film,passed)){tend(film,passed);dt=0}
+   else dt=Math.max(0,filmAt+film.currentTime-freeze-clock)
   }
   setClock(elapsed+dt);if(elapsed>=END){finishFilm();return}
   syncFilm(false);draw();if(playing)raf=requestAnimationFrame(tick)
@@ -2153,12 +2350,14 @@
   if(playing||!ready)return;
   cancelReturn();
   if(elapsed>=END-.01)setClock(0);
+  // Loading or starting a clip during the tap permits it to play later without one.
+  if(locked){locked=false;for(const v of [...sources,film])if(v.preload==='none')v.load();else v.play().catch(()=>{})}
   detail=null;
   if(override!==null){const k=fixIndex();setClock(reviseAt+k*4.15+1.45+.99*invEase(1-override));override=null}
   autoResume=false;playing=true;prior=performance.now();syncFilm(true);draw();raf=requestAnimationFrame(tick)
  }
  function goto(time,advance=false){
-  cancelReturn();pause();detail=null;override=null;setClock(time);syncFilm(true);draw();if(advance)start()
+  cancelReturn();pause();detail=null;override=null;trail=-1;setClock(time);syncFilm(true);draw();if(advance)start()
  }
  function toggle(){playing?pause():start()}
  // Keep labels at their true interval centres wherever they fit. Work
@@ -2182,9 +2381,21 @@
   [...choices.children].forEach((btn,i)=>{btn.textContent=marks[i][zh()?3:2];if(!i)btn.title=lang('Brief','输入提示词')});
   alignChapters();lastActive=-1;lastText='';draw()
  }
+ // A pointer rests on a chapter: ask for its first pictures.
+ function prepareChapter(i){
+  const wanted=[[],plans,['block','assembly0'],cameraStills,['southern','revised'],['gradedim',...slideFrames],['s41']][i];
+  still('small');for(const key of wanted)still(key);
+  if(i===2)sheet();
+  const clip=[steam,null,orbit,null,null,null,film][i];
+  if(clip)warmVideo(clip)
+ }
  marks.forEach(([time,sample,en,cn],i)=>{
   const button=document.createElement('button');button.type='button';button.textContent=lang(en,cn);
   button.onclick=()=>goto(rm.matches?sample:time,!rm.matches);
+  let near=0;
+  button.onpointerenter=()=>{near=setTimeout(prepareChapter,140,i)};
+  button.onpointerleave=()=>clearTimeout(near);
+  button.onpointerdown=()=>{clearTimeout(near);prepareChapter(i)};
   const end=marks[i+1]?.[0]??END;
   const mid=(time+end)*50/END;
   button.style.setProperty('--mid',mid+'%');
@@ -2259,6 +2470,12 @@
   window.launchInspector.intent(1+hitAt(workHits,(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height))
  });
  canvas.addEventListener('pointerleave',()=>window.launchInspector.intent(0));
+ canvas.addEventListener('pointerdown',e=>{
+  if(detail||elapsed<buildAt||elapsed>=selectAt)return;
+  const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;
+  const i=partTags.find(pin=>hitAt([pin.r],x,y)===0)?.i??hitAt(workHits,x,y);
+  if(i>=0)window.launchInspector.fetch?.(i+1)
+ });
  canvas.onclick=e=>{
   if(detail){detail=null;draw();return}
   const b=canvas.getBoundingClientRect();
@@ -2314,7 +2531,7 @@
    else if(playing){pause();autoResume=true}
   }
   else if(ready){
-   planBuild();
+   askAgain();planBuild();
    if(!started){started=true;if(!rm.matches)start()}
    else if(autoResume&&!rm.matches)start()
   }
@@ -2322,14 +2539,14 @@
  redraws.push(localize);
  rm.addEventListener('change',()=>{if(rm.matches){if(returnAge>=0)goto(0);else pause()}});
  document.addEventListener('visibilitychange',visibility);
- if('IntersectionObserver'in window)new IntersectionObserver(list=>{inView=list.at(-1).intersectionRatio>.09;visibility()},{threshold:[0,.1]}).observe(stage);
+ if('IntersectionObserver'in window)new IntersectionObserver(list=>{const now=list.at(-1);inView=now.intersectionRatio>.09;visibility();if(!inView&&now.boundingClientRect.top<0)letGo()},{threshold:[0,.1]}).observe(stage);
  else inView=true;
  new ResizeObserver(size).observe(stage);
  window.visualViewport?.addEventListener('resize',()=>{if(stageWidth){resolution();queueDraw()}});
  document.fonts.ready.then(queueDraw);
  // Controls and direct links never wait for other chapters to download.
  {
-  ready=true;rail.hidden=false;
+  size();ready=true;rail.hidden=false;
   const jump=new URLSearchParams(location.search).get('chapter');
   if(clock===0&&jump==='review'){
    setClock(reviewStart+(rm.matches?7.56:-.45));syncFilm(true)
@@ -2355,13 +2572,5 @@
   }else if(rm.matches&&clock===0){setClock(marks[0][1]);syncFilm(true)}
   size();alignChapters();
   visibility();
-  // Let the visible scene and any selected 3D asset go first. Cue the film
-  // poster after paint, with a fallback for metadata-only media decoders.
-  if(!covered()){
-   setTimeout(()=>{
-    if(!covered()&&film.preload==='none'){needSeek=true;film.preload='metadata'}
-   },1200);
-   setTimeout(()=>{if(!covered()&&film.readyState<2&&!film.error)warmVideo(film)},4600)
-  }
  }
 })();

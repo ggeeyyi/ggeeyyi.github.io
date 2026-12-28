@@ -28,14 +28,14 @@
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/style.css?v=apollo-v5">
 <noscript><style>.lang,.btns,.scene-control,#hero-toggle,#seven-toggle{display:none}</style></noscript>
-<link rel="stylesheet" href="assets/lift.css?v=tile1">
+<link rel="stylesheet" href="assets/lift.css?v=flow1">
 <link rel="stylesheet" href="assets/chapters.css?v=orbit1">
 </head>
 <body id="top">
 <a class="skip" href="#why"><x-en>Skip to the text</x-en><x-zh lang="zh-CN">跳到正文</x-zh></a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="https://nvlabs.github.io/nanolize/"><img src="assets/mark.png" alt="" width="25" height="25">nanolize</a>
+    <a class="brand" href="https://nvlabs.github.io/nanolize/"><img src="assets/mark.png" fetchpriority="high" alt="" width="25" height="25">nanolize</a>
     <nav aria-label="Sections" data-zh-aria-label="章节">
       <a href="#why"><x-en>Why</x-en><x-zh lang="zh-CN">为什么</x-zh></a>
       <a href="#design"><x-en>Design</x-en><x-zh lang="zh-CN">设计</x-zh></a>
@@ -115,6 +115,12 @@ window.langUI = (() => {
       <video id="story-clearance" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/clearance.mp4"></video>
       <video id="story-build" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/assembly.mp4?v=orbit3"></video>
       <video id="story-steam" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/steam.mp4"></video>
+      <script>
+      /* The opening shot starts loading with the page, unless the address names a chapter or a heading, or the reader asks for calm.
+         A link to the assembly asks for its thumbnails instead. */
+      if(/[?&]chapter=build\b/.test(location.search)){const i=new Image();i.fetchPriority='high';i.src='assets/lift/builders/finished.webp'}
+      else if(!/[?&]chapter=/.test(location.search)&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('story-steam');v.preload='auto';v._asked=performance.now()}
+      </script>
       <canvas tabindex="0" role="group" aria-label="Apollo 11 launch. Space plays or pauses. In the storyboard, press 1 to 5 for a scene, arrows to browse shots. In Scenes, press 1 to 3 to inspect a builder or Enter to see all three. In Build, Enter shows the current builder’s work. Shift + Enter opens the current assembly in 4K. Use arrows to browse and Escape to return." data-zh-aria-label="阿波罗 11 号发射。空格播放或暂停。分镜展开时按 1 至 5 选择场景，方向键浏览镜头。分工展示时按 1 至 3 选择智能体，分场时按回车查看三人的合成预览，搭建时按回车查看当前智能体的作品，按 Shift + 回车查看这一步的 4K 整合画面。方向键切换，Esc 返回。"></canvas>
       <input id="compare-lift" type="range" min="0" max="1000" value="500" aria-label="Compare the original and revised proof" data-zh-aria-label="拖动对比当前细节修片前后的原始试片" hidden>
     </div>
@@ -294,8 +300,8 @@ window.langUI = (() => {
       <div class="p-head"><h3><x-en>You are the judge</x-en><x-zh lang="zh-CN">你来当评委</x-zh></h3><p class="mono"><x-en>one ballot</x-en><x-zh lang="zh-CN">一张选票</x-zh></p></div>
 <div class="ballot" id="ballot">
         <div class="two" role="group" aria-label="Two pictures side by side" data-zh-aria-label="并排的两张图">
-          <div class="pic lft"><img src="assets/pair.jpg" srcset="assets/retina/pair.webp 2x" width="760" height="760" loading="lazy" decoding="async" alt="Left picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels" data-zh-alt="左图：怀表机芯的大特写，有蓝色的游丝、黄铜齿轮和红色的宝石轴承"><span class="tag"><x-en>left</x-en><x-zh lang="zh-CN">左</x-zh></span></div>
-          <div class="pic rgt"><img src="assets/pair.jpg" srcset="assets/retina/pair.webp 2x" width="760" height="760" loading="lazy" decoding="async" alt="Right picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels" data-zh-alt="右图：怀表机芯的大特写，有蓝色的游丝、黄铜齿轮和红色的宝石轴承"><span class="tag"><x-en>right</x-en><x-zh lang="zh-CN">右</x-zh></span></div>
+          <div class="pic lft"><img src="assets/pair.jpg" srcset="assets/retina/pair.webp 2x" width="760" height="760" loading="lazy" fetchpriority="high" decoding="async" alt="Left picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels" data-zh-alt="左图：怀表机芯的大特写，有蓝色的游丝、黄铜齿轮和红色的宝石轴承"><span class="tag"><x-en>left</x-en><x-zh lang="zh-CN">左</x-zh></span></div>
+          <div class="pic rgt"><img src="assets/pair.jpg" srcset="assets/retina/pair.webp 2x" width="760" height="760" loading="lazy" fetchpriority="high" decoding="async" alt="Right picture: a pocket-watch movement seen very close, with a blue balance spring, brass wheels and red jewels" data-zh-alt="右图：怀表机芯的大特写，有蓝色的游丝、黄铜齿轮和红色的宝石轴承"><span class="tag"><x-en>right</x-en><x-zh lang="zh-CN">右</x-zh></span></div>
         </div>
         <div class="asked">
           <p class="q"><x-en>“Which would you take longer to recognise as computer-made?”</x-en><x-zh lang="zh-CN"><span class="nb">“哪一张你要看得更久，</span><span class="nb">才看得出是电脑做的？”</span></x-zh></p>
@@ -497,14 +503,14 @@ window.langUI = (() => {
 </footer>
 
 <script>langUI.attrs()</script>
+<script src="assets/lift-data.js"></script>
+<script src="assets/theater.js?v=flow1"></script>
+<script src="assets/inspect.js?v=flow1"></script>
+<script src="assets/lift.js?v=flow1"></script>
 <script src="assets/words.js"></script>
 <script src="assets/runs.js"></script>
 <script src="assets/dots.js"></script>
-<script src="assets/figures.js?v=hd1"></script>
+<script src="assets/figures.js?v=flow1"></script>
 <script src="assets/main.js?v=apollo-v5"></script>
-<script src="assets/lift-data.js"></script>
-<script src="assets/theater.js?v=tile1"></script>
-<script src="assets/inspect.js?v=tile1"></script>
-<script src="assets/lift.js?v=tile1"></script>
 </body>
 </html>

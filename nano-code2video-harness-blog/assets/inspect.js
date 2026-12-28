@@ -3,43 +3,20 @@
    single instant. Animation and camera controls always use the original data. */
 (()=>{
  'use strict';
- const rad=Math.PI/180;
+ const rad=Math.PI/180,pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const models=new Map(),pending=new Map();
  const ranges={"1":[["water",0,20,0,24],["land",20,45966,24,29367],["pad",45986,39796,29391,23020]],"2":[["deck",0,139431,0,96674]],"3":[["steel",0,136888,0,119975]],"4":[["crane",0,65000,0,46041],["support",65000,9343,46041,8665]],"5":[["arms",0,114975,0,96664],["support",114975,33000,96664,24663]],"6":[["rocket",0,123886,0,111142],["bands",123886,6976,111142,8872]],"7":[["fin",0,33206,0,12230]],"8":[["engines",0,175999,0,108706]],"14":[["ice",0,73497,0,32933],["skirt",73497,44999,32933,31299]]};
  const positions=[null,[-14,63],[-46,30],[-63,14],[-108,16],[-55,17],[-18,5],[51,7],[35,-48],[23,-16],[18,23],[-77,9],[-16,9],[7,8],[15,-4]];
- function unpack(i,buffer){
-  const points=!ranges[i],header=new Uint32Array(buffer,0,points?1:3);
-  const [count,faces,edges]=header,off=points?4:12,bytes=count*(points?12:6);
-  if(!count||buffer.byteLength!==off+bytes+(bytes%4)+ (points?0:12*faces+8*edges))throw Error('Invalid model');
-  const xyz=new Int16Array(buffer,off,bytes/2);
-  const vertices=new Uint8Array(buffer,off,bytes);
-  const indices=points?null:new Uint32Array(buffer,off+bytes+(bytes%4),3*faces+2*edges);
-  // Fit the resting pose once. Orbiting never changes the zoom.
-  const a=positions[i][0]*rad,e=positions[i][1]*rad,c=Math.cos(a),s=Math.sin(a),d=Math.cos(e),b=Math.sin(e);
-  let xMax=0,yMax=0;
-  for(let j=0;j<xyz.length;j+=points?6:3){
-   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],t=c*x+s*y,k=4.9/(4.9*32767-d*t-b*z);
-   xMax=Math.max(xMax,Math.abs(k*(c*y-s*x)));yMax=Math.max(yMax,Math.abs(k*(d*z-b*t)))
-  }
-  return {vertices,xyz,indices,count,points,faces,fit:(w,h)=>Math.min(w*.435/xMax,h*(w>900?.396:.349)/yMax)}
- }
- // A vertex must be present as soon as ANY corner of any incident face
- // or line starts moving. Earlier, all its fragments are fully transparent.
- // Precompute this conservative bound once, never during a camera gesture.
- function firstUse(part){
-  const {indices,faces,count,motion}=part,first=new Uint8Array(count);
-  for(let i=0;i<count;i++)first[i]=motion[i*8];
-  const end=3*faces;
-  for(let i=0;i<end;i+=3){
-   const a=indices[i],b=indices[i+1],c=indices[i+2];
-   const t=Math.min(motion[a*8],motion[b*8],motion[c*8]);
-   first[a]=Math.min(first[a],t);first[b]=Math.min(first[b],t);first[c]=Math.min(first[c],t)
-  }
-  for(let i=end;i<indices.length;i+=2){
-   const a=indices[i],b=indices[i+1];
-   first[a]=Math.min(first[a],motion[b*8]);first[b]=Math.min(first[b],motion[a*8])
-  }
-  return first
+ // For some minutes after an update, a cache can still hand out the player
+ // from before it, without the helpers that this file needs. Then get them.
+ let helpers=null;
+ function ensureHelpers(){
+  if(!window.launchTheater.work&&!helpers)helpers=new Promise((resolve,reject)=>{
+   const tag=document.createElement('script');tag.src='assets/theater.js?v=flow1';
+   tag.onload=resolve;tag.onerror=()=>{helpers=null;tag.remove();reject(Error('Player unavailable'))};
+   document.head.append(tag)
+  });
+  return helpers
  }
  // Each part is one immutable pair of geometry and per-vertex motion.
  // Both players retain all 14 pairs (~35 MiB decoded) and only upload the
@@ -58,18 +35,16 @@
   signal?.addEventListener('abort',cancel,{once:true});
   const timer=setTimeout(()=>controller.abort(),background?12000:30000);
   const key=String(i).padStart(2,'0')+'.bin';
-  const read=path=>window.launchTheater.read(path,controller.signal,background?'low':'high');
+  const read=path=>window.launchTheater.bytes(path,controller.signal,background?'low':'high');
   task.ready=(async()=>{
+   await ensureHelpers();
    const [geometry,motion]=await Promise.all([
     read('models/'+key+'?v=3'),read('motion/'+key+'?v=assembly1')
    ]);
-   if(!task.user)await window.launchTheater.idle();
-   const part=unpack(i,geometry);
-   if(motion.byteLength!==part.count*8)throw Error('Invalid part motion');
-   part.motion=new Uint8Array(motion);
    // Only mechanical assemblies have discrete sub-meshes. Keep
    // continuous terrain, ice and particle fields on their original path.
-   if(i>=2&&i<=8&&!part.points)part.first=firstUse(part);
+   const part=await window.launchTheater.work('part',!ranges[i],i>=2&&i<=8,positions[i],geometry,motion);
+   part.fit=(w,h)=>Math.min(w*.435/part.xMax,h*(w>900?.396:.349)/part.yMax);
    models.set(i,part);
    return part
   })();
@@ -106,7 +81,8 @@ function createInspector(stage){
  stage.append(dom);
  const el=s=>dom.querySelector(s),screen=el('canvas'),message=el('output'),transport=el('.part-play');
  const buttons=Object.fromEntries([...dom.querySelectorAll('button')].map(b=>[b.dataset.act,b]));
- let image=el('img'),tile,drawn=false;
+ // veiled: the first frame of a model is sent, but not yet known to be drawn.
+ let image=el('img'),tile,drawn=false,veiled=false;
  const gl=screen.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
  let active=0,name='',mode2d=false,loading=false,error=false,az=0,elv=0,zoom=1,dx=0,dy=0;
  let model=null,gpu=null,pipeline=null,anim=0,request=null;
@@ -135,7 +111,7 @@ function createInspector(stage){
   play:'M7 5l11 7-11 7z',
   again:'M4 10a8.1 8.1 0 1 1 2 8M4 4v6h6M11 9l4 3-4 3z'
  };
- let fraction=0,running=false,last=0,cue=-1;
+ let fraction=0,running=false,last=0,cue=-1,shown=-1,said='';
  function readout(force=false){
   if(!active)return;
   const mode=running?'pause':fraction===1?'again':'play';
@@ -146,8 +122,10 @@ function createInspector(stage){
    run.setAttribute('aria-label',run.title)
   }
   const value=Math.round(fraction*1000);
-  slider.value=String(value);
-  bar.style.setProperty('--built',value/10+'%');
+  if(force||value!==shown){
+   shown=value;slider.value=String(value);
+   bar.style.setProperty('--built',value/10+'%')
+  }
   const list=actions[active];
   let k=0;
   while(k<list.length&&fraction>=list[k][0])k++;
@@ -161,7 +139,8 @@ function createInspector(stage){
    action.classList.toggle('ready',done);
    if(!force&&!reduced())action.animate([{opacity:.45,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
   }
-  slider.setAttribute('aria-valuetext',el('.part-action span').textContent+' · '+Math.round(fraction*100)+'%')
+  const spoken=el('.part-action span').textContent+' · '+Math.round(fraction*100)+'%';
+  if(force||spoken!==said){said=spoken;slider.setAttribute('aria-valuetext',spoken)}
  }
  function playPart(){
   if(!model||mode2d||loading||!model.motion)return;
@@ -171,7 +150,8 @@ function createInspector(stage){
  function advance(now){
   if(!running||document.hidden)return;
   // Drop time spent off tab or blocked compiling a shader, never a whole step.
-  if(last)fraction=clamp(fraction+Math.min(100,now-last)/(seconds[active]*1000),0,1);
+  // The build waits for its first frame to be on screen.
+  if(last&&!veiled)fraction=clamp(fraction+Math.min(100,now-last)/(seconds[active]*1000),0,1);
   last=now;
   if(fraction===1)running=false;
   readout()
@@ -179,16 +159,17 @@ function createInspector(stage){
  slider.oninput=()=>{
   running=false;last=0;fraction=slider.valueAsNumber/1000;readout();queue()
  };
- document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden&&running)queue()});
+ document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden&&(running||veiled))queue()});
  const vertex=`#version 300 es
- layout(location=0) in vec3 pos;
+ // The fourth component is a particle's diameter, or the moment a mesh
+ // vertex is first needed.
+ layout(location=0) in vec4 pos;
  layout(location=1) in vec4 rgba;
- layout(location=2) in float diameter;
  // Attributes use two unorm8 vectors per vertex. Crucially, motion is in
  // model coordinates, so the view can move independently on every frame.
  layout(location=3) in vec4 timing;
  layout(location=4) in vec4 path;
- layout(location=5) in float first;
+ uniform bool dots;
  uniform float built;
  out float age;
  uniform mat3 basis;
@@ -197,7 +178,8 @@ function createInspector(stage){
  out vec3 viewPos;
  out vec4 tint;
  void main(){
-  if(built+0.00001<first){
+  float diameter=dots?pos.w:0.;
+  if(!dots&&built+0.00001<pos.w){
    gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;
    age=-1.;viewPos=vec3(0.);tint=vec4(0.);
    return;
@@ -207,7 +189,7 @@ function createInspector(stage){
   float f=t*t*(3.-2.*t);
   vec3 delta=(vec3(timing.zw,path.x)*255.-128.)/128.;
   vec3 arc=(path.yzw*255.-128.)/128.;
-  vec3 p=basis*(pos+delta*(1.-f)+arc*(4.*t*(1.-t)));
+  vec3 p=basis*(pos.xyz+delta*(1.-f)+arc*(4.*t*(1.-t)));
   float w=4.9-p.z;
   viewPos=p-vec3(0.,0.,4.9);
   gl_Position=vec4(p.xy*scale+offset*w,-p.z,w);
@@ -272,11 +254,11 @@ function createInspector(stage){
   const p=link();linking=null;
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);
-  return Object.fromEntries(['built','scale','offset','pixels','basis','pass','opacity','accent'].map(k=>[k,gl.getUniformLocation(p,k)]))
+  return Object.fromEntries(['built','scale','offset','pixels','basis','dots','pass','opacity','accent'].map(k=>[k,gl.getUniformLocation(p,k)]))
  }
- let fence=null;
+ const frames=[];
  function release(){
-  if(fence){gl.deleteSync(fence);fence=null}
+  for(const f of frames.splice(0))gl.deleteSync(f.sync);
   if(gpu){
    gl.deleteVertexArray(gpu.vao);
    for(const buf of gpu.buffers)gl.deleteBuffer(buf);
@@ -295,26 +277,18 @@ function createInspector(stage){
   };
   const points=model.points;
   buf(gl.ARRAY_BUFFER,model.vertices);
-  attr(0,3,gl.SHORT,points?12:6,0);
-  if(points){
-   attr(1,4,gl.UNSIGNED_BYTE,12,6);attr(2,1,gl.SHORT,12,10)
-  }else{
-   gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
-   buf(gl.ELEMENT_ARRAY_BUFFER,model.indices)
-  }
-  if(model.first){
-   buf(gl.ARRAY_BUFFER,model.first);
-   attr(5,1,gl.UNSIGNED_BYTE,1,0)
-  }else gl.disableVertexAttribArray(5)
+  attr(0,4,gl.SHORT,points?12:8,0);
+  if(points)attr(1,4,gl.UNSIGNED_BYTE,12,8);
+  else{gl.disableVertexAttribArray(1);buf(gl.ELEMENT_ARRAY_BUFFER,model.indices)}
   buf(gl.ARRAY_BUFFER,model.motion);
   attr(3,4,gl.UNSIGNED_BYTE,8,0);attr(4,4,gl.UNSIGNED_BYTE,8,4);
  }
- function drawGL(u,pixels,w,h){
+ function drawGL(u,pixels,w,h,list=ranges[active]){
   loadGPU();
   const a=pipeline;
   gl.viewport(0,0,w,h);
   gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniform1f(a.built,fraction);
+  gl.uniform1f(a.built,fraction);gl.uniform1i(a.dots,+model.points);
   gl.uniformMatrix3fv(a.basis,false,u);
   gl.uniform2f(a.scale,9.8*pixels/w,9.8*pixels/h);
   gl.uniform2f(a.offset,dx,-dy);gl.uniform1f(a.pixels,pixels);
@@ -326,7 +300,7 @@ function createInspector(stage){
   const accent=[1,4,6,8,14].includes(active)?[.45,.84,1]:[.75,.93,.46];
   function paint(edges,opacity){
    gl.uniform1i(a.pass,+edges);gl.uniform1f(a.opacity,opacity);
-   for(const [name,f,n,e,m] of ranges[active]){
+   for(const [name,f,n,e,m] of list){
     gl.uniform3fv(a.accent,colors[name]||accent);
     if(edges)gl.drawElements(gl.LINES,2*m,gl.UNSIGNED_INT,4*(3*model.faces+2*e));
     else gl.drawElements(gl.TRIANGLES,3*n,gl.UNSIGNED_INT,12*f)
@@ -340,10 +314,21 @@ function createInspector(stage){
   if([4,7,8].includes(active)){gl.depthFunc(gl.GREATER);paint(true,.048)}
   gl.depthFunc(gl.LEQUAL);paint(true,active===1?.31:.47)
  }
+ // Some drivers finish compiling only when a kind of primitive is first
+ // drawn. Draw one of each, a pixel wide, before anybody opens a part.
+ function rehearse(){
+  const flat=new Float32Array([1,0,0,0,1,0,0,0,1]);
+  for(const points of [true,false]){
+   model={points,count:3,faces:1,vertices:new Int16Array(points?18:12),
+    indices:new Uint32Array([0,1,2,0,1]),motion:new Uint8Array(24)};
+   drawGL(flat,1,1,1,[['',0,1,0,1]]);release()
+  }
+  model=null;gl.flush()
+ }
  // Software projection keeps the actual 3D controls usable without WebGL.
  const soft=gl?null:screen.getContext('2d');
  function software(u,pixels,w,h){
-  const v=model.xyz,step=model.points?6:3;
+  const v=model.vertices,step=model.points?6:4;
   const ctx=soft,xy=model.xy||(model.xy=new Float32Array(model.count*2));
   const progress=model.progress||(model.progress=new Float32Array(model.count)),m=model.motion;
   ctx.clearRect(0,0,w,h);
@@ -363,11 +348,11 @@ function createInspector(stage){
    xy[j+1]=h*(1+dy)*.5-p*(u[1]*x+u[4]*y+u[7]*z)
   }
   if(model.points){
-   const data=model.vertices;
+   const data=new Uint8Array(v.buffer,v.byteOffset);
    ctx.globalCompositeOperation='lighter';
    for(let i=0;i<model.count;i++){
     const f=progress[i];if(!f)continue;
-    const o=i*12+6,r=Math.max(.7,.51*v[i*6+5]*pixels/32767*(.42+.58*f));
+    const o=i*12+8,r=Math.max(.7,.51*v[i*6+3]*pixels/32767*(.42+.58*f));
     ctx.fillStyle='rgba('+data[o]+','+data[o+1]+','+data[o+2]+','+(data[o+3]*.54*f/255)+')';
     ctx.fillRect(xy[i*2]-r/2,xy[i*2+1]-r/2,r,r)
    }
@@ -390,13 +375,19 @@ function createInspector(stage){
  function queue(){if(!anim&&!dom.hidden&&!mode2d&&model)anim=requestAnimationFrame(draw)}
  function draw(now){
   anim=0;if(dom.hidden||mode2d||error||!model)return;
-  // Do not queue stale camera positions behind a busy GPU.
-  if(fence){
-   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){queue();return}
-   gl.deleteSync(fence);fence=null
+  // A frame that is a little late must not halve the frame rate. Let one
+  // more follow it, never a queue of stale camera positions.
+  while(frames.length){
+   const {sync,sent,opens}=frames[0];
+   if(sync&&gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED){
+    if(frames.length===1&&now-sent<27)break;
+    queue();return
+   }
+   gl.deleteSync(sync);frames.shift();
+   // The model is on screen. Now its thumbnail can go.
+   if(opens){veiled=false;reveal()}
   }
   // Only a viewport resize or a display change can alter pixel density.
-  // The fence above coalesces input while the previous frame is in flight.
   const ds=Math.min(2,devicePixelRatio||1,1920/Math.max(dom.clientWidth,dom.clientHeight));
   const w=Math.round(dom.clientWidth*ds),h=Math.round(dom.clientHeight*ds);
   if(!w||!h)return;
@@ -408,10 +399,10 @@ function createInspector(stage){
   const pixels=model.fit(dom.clientWidth,dom.clientHeight)*ds*zoom;
   if(gl){
    drawGL(u,pixels,w,h);
-   fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
+   frames.push({sync:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),sent:now,opens:!drawn});gl.flush()
   }else software(u,pixels,w,h);
-  if(!drawn){drawn=true;screen.hidden=false;reveal()}
-  if(running&&!document.hidden)queue()
+  if(!drawn){drawn=true;screen.hidden=false;if(gl)veiled=true;else reveal()}
+  if((running||veiled)&&!document.hidden)queue()
  }
  function reveal(){
   if(!tile||tile.hidden||tile.getAnimations().length)return;
@@ -432,7 +423,13 @@ function createInspector(stage){
    if(!img.dataset.fallback){img.dataset.fallback='1';img.src=dir+'w'+id+'.webp?v=crew1'}
    else{img.dataset.failed='1';ui()}
   };
-  img.src=dir+'detail/w'+id+'.webp?v=crew1'
+  img.src=dir+'detail/w'+id+'.webp?v=crew1';
+  // See launchTheater.bytes: this one may be held up as well.
+  setTimeout(()=>{
+   if(img===image&&!img.complete)window.launchTheater.bytes('detail/w'+id+'.webp?v=crew1',null,'high').then(b=>{
+    if(img===image&&!img.complete)img.src=URL.createObjectURL(new Blob([b],{type:'image/webp'}))
+   }).catch(()=>{})
+  },2000)
  }
  function ui(){
   const id=String(active).padStart(2,'0'),flat=mode2d||error;
@@ -469,7 +466,7 @@ function createInspector(stage){
   request?.abort();
   const job=request=new AbortController(),signal=job.signal;
   running=false;last=0;cue=-1;
-  release();model=null;drawn=false;loading=!models.has(i);error=false;
+  release();model=null;drawn=veiled=false;loading=!models.has(i);error=false;
   if(loading)ui();
   try{
    if(gl&&!pipeline)pipeline=program();
@@ -493,15 +490,17 @@ function createInspector(stage){
   az+=x;elv=clamp(elv+y,active===1?.2:-1.553,1.553);queue()
  }
  const pointers=new Map();
+ let bounds=null;
  const distance=()=>{const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
  screen.onpointerdown=e=>{
   if(e.button!==0||!model)return;
   dom.focus({preventScroll:true});screen.setPointerCapture(e.pointerId);
+  bounds=screen.getBoundingClientRect();
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  };
  screen.onpointermove=e=>{
   const last=pointers.get(e.pointerId);if(!last)return;
-  const r=screen.getBoundingClientRect(),s=pointers.size>1?distance():0;
+  const r=bounds,s=pointers.size>1?distance():0;
   const x=e.clientX-last.x,y=e.clientY-last.y;
   last.x=e.clientX;last.y=e.clientY;
   if(s||e.shiftKey){
@@ -544,7 +543,7 @@ function createInspector(stage){
   if(fn){e.preventDefault();e.stopPropagation();fn()}
  };
  new ResizeObserver(queue).observe(dom);
- screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;linking=null;fence=null;if(active){request?.abort();error=true;drawn=false;ui();onMode()}});
+ screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;linking=null;frames.length=0;if(active){request?.abort();error=true;drawn=false;ui();onMode()}});
  screen.addEventListener('webglcontextrestored',()=>{if(active){mode2d=false;load(active)}});
  return {
   host:()=>dom.parentElement,
@@ -557,9 +556,18 @@ function createInspector(stage){
    }
    ({lang,reduced,close,step,play,onMode,preview}=options)
   },
-  prime(){
-   // Start linking asynchronously. Only a real open may wait for the result.
-   if(gl&&!pipeline&&!active&&gl.getExtension('KHR_parallel_shader_compile'))link()
+  // Compile ahead of the first open. Ask for the result only once the
+  // driver has it, or after a time in which it should. An open never waits.
+  async prime(){
+   if(!gl||pipeline||active)return;
+   const parallel=gl.getExtension('KHR_parallel_shader_compile'),p=link();
+   for(let i=0;parallel?!gl.getProgramParameter(p,parallel.COMPLETION_STATUS_KHR)&&i<80:i<12;i++){
+    await pause(125);
+    if(active||pipeline||linking!==p)return
+   }
+   await window.launchTheater.idle();
+   if(active||pipeline||linking!==p)return;
+   pipeline=program();rehearse()
   },
   flat:()=>mode2d,
   show(i,title){
@@ -592,6 +600,8 @@ function createInspector(stage){
 // An explicit click can always claim a pending download.
 let target=0;
 window.launchInspector.intent=i=>{target=i};
+// A finger or button is down on a part: ask for its model before the click.
+window.launchInspector.fetch=i=>{if(!models.has(i)&&!pending.has(i))modelFor(i).catch(()=>{})};
 window.launchInspector.prepare=async(signal,slots,stage)=>{
  const order=[6,3,8,1,2,4,5,7,14,9,10,11,12,13];
  if(models.size===order.length&&inspector)return;
@@ -621,12 +631,17 @@ window.launchInspector.prepare=async(signal,slots,stage)=>{
    }
   }
  }
- await Promise.all([lane(0),lane(1)]);
- await window.launchTheater.idle();
- if(!signal.aborted&&slots()>0&&!inspector&&models.size===parts){
-  inspector=createInspector(stage);
-  inspector.prime()
+ // Make the viewer itself ready once the first parts are in, in a gap
+ // between two reels. A part may be opened before the last one has loaded.
+ async function viewer(){
+  while(!signal.aborted&&!inspector){
+   await pause(300);await window.launchTheater.idle();
+   if(signal.aborted||inspector||models.size<Math.min(3,parts)||!slots())continue;
+   inspector=createInspector(stage);
+   inspector.prime().catch(()=>{})
+  }
  }
+ await Promise.all([lane(0),lane(1),viewer()])
 };
 
 })();
