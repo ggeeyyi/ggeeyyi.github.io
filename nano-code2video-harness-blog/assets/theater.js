@@ -124,10 +124,12 @@ window.launchTheater=function(opts){
   if(!window.launchTheater.canWarm()||busy||part)return 0;
   if(dialog.open){
    if(in3d)return 1;
-   return !loading&&!movie.seeking&&movie.readyState>=3&&window.launchTheater.buffered(movie)?1:0
+   return !loading&&window.launchTheater.fed(movie)?1:0
   }
-  const slots=opts.previewSlots();
-  return slots>1&&(!world||!(navigator.connection?.downlink>=5))?1:slots
+  const slots=opts.partSlots();
+  // A slot fetches one model and its matching motion stream. Use a
+  // single pair when speed is unknown or the world is being prepared.
+  return slots>1&&(!(navigator.connection?.downlink>=8)||(job&&!world))?1:slots
  }
  function warmParts(){
   if(partsController||!window.launchTheater.canWarm())return;
@@ -443,7 +445,7 @@ window.launchTheater=function(opts){
   sender?.focus(opt)
  }
  return {
-  warm,cancelWarm,
+  warm,warmParts,cancelWarm,
   get open(){return dialog.open},
   show(time,source,still,advance){
    if(dialog.open)return;
@@ -473,13 +475,16 @@ window.launchTheater.canWarm=()=>{
  return !!window.WebGL2RenderingContext&&!document.hidden&&!net?.saveData&&!['slow-2g','2g','3g'].includes(net?.effectiveType)
   &&!(net?.downlink>0&&net.downlink<2)&&!(navigator.deviceMemory<=2)
 };
-window.launchTheater.buffered=v=>{
- if(v.error||v.paused||v.ended)return true;
+// A paused reel may still be preparing its first shot.
+window.launchTheater.fed=v=>{
+ if(v.error||v.ended)return true;
+ if(v.seeking||v.readyState<3)return false;
  const t=v.currentTime,buffer=v.buffered;
  for(let i=0;i<buffer.length;i++)
   if(buffer.start(i)<=t&&buffer.end(i)>=Math.min(t+4,v.duration-.15))return true;
  return false
 };
+window.launchTheater.buffered=v=>v.paused||window.launchTheater.fed(v);
 window.launchTheater.idle=()=>new Promise(resolve=>{
  if(window.requestIdleCallback)requestIdleCallback(resolve,{timeout:240});
  else setTimeout(resolve,32)

@@ -1526,43 +1526,54 @@
    note:()=>crewNotes[scene][k][zh()?1:0]};
   draw();return true
  }
- let theater,warmQueued=false,warmScheduled=false;
+ let theater,warmQueued=false,warmScheduled=false,partsScheduled=false;
+ const partsAt=12;
+ function canPrepare(){
+  return ready&&inView&&!detail&&!openingWide&&elapsed>=partsAt&&elapsed<selectAt&&
+   (playing||elapsed>=buildAt)&&document.readyState==='complete'
+ }
  function nearBuild(){
-  return ready&&inView&&!detail&&!openingWide&&elapsed>=buildAt-23&&elapsed<selectAt&&
-   (playing||elapsed>=buildAt)&&document.readyState==='complete'&&
+  return canPrepare()&&elapsed>=buildAt-23&&
    window.launchTheater.buffered(reel)&&window.launchTheater.buffered(orbit)
+ }
+ function partSlots(){
+  if(!canPrepare()||!window.launchTheater.buffered(steam))return 0;
+  // Give each new reel its connection and an initial buffer before issuing
+  // another model request. The assembly footage and 14 strips start at -9s.
+  const fed=window.launchTheater.fed;
+  if(elapsed>=buildAt-9){
+   return elapsed>=buildAt&&nextCloseup===parts.length&&!loadingCloseups&&fed(orbit)?1:0
+  }
+  if(elapsed>=scaleEnd-5.6)return elapsed>=scaleEnd-5&&fed(reel)?2:0;
+  const replay=reviewAge()-replayStart;
+  if(replay>=-5.6&&replay<=4.4&&!(replay>=-5&&fed(clearance)))return 0;
+  return 2
  }
  function player(){
   if(!theater)theater=window.launchTheater({
    root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,nearBuild,
-   previewSlots:()=>{
-    if(!nearBuild())return 0;
-    if(elapsed<buildAt-9)return 2;
-    // Let the video and thumbnail strips fill first, including after a seek.
-    return elapsed>=buildAt&&orbit.readyState>=3&&!orbit.seeking&&
-     nextCloseup===parts.length&&!loadingCloseups?1:0
-   },
+   partSlots,
    names:taskEN.map((en,j)=>[en,taskZH[j]]),
-   finish:(at,go)=>{warmScheduled=false;goto(orbitAt+at,go)}
+   finish:(at,go)=>{partsScheduled=warmScheduled=false;goto(orbitAt+at,go)}
   });
   return theater
  }
- // The five scenes start long after the opening poster and clips. Leave
- // those requests alone, then use spare time before the assembly reel.
+ // Parts start during Scenes. The independent world renderer keeps its
+ // later start so the opening never competes with a WebGL context.
  function planBuild(){
-  if(warmQueued||warmScheduled||!nearBuild()||!window.launchTheater.canWarm())return;
+  if(warmQueued||warmScheduled||partsScheduled&&elapsed<buildAt-23||
+     !canPrepare()||!window.launchTheater.canWarm())return;
   warmQueued=true;
   window.launchTheater.idle().then(()=>{
    warmQueued=false;
-   if(nearBuild()&&!covered()&&window.launchTheater.canWarm()){
-    warmScheduled=true;
-    player().warm()
-   }
+   if(!canPrepare()||covered()||!window.launchTheater.canWarm())return;
+   if(!partsScheduled){partsScheduled=true;player().warmParts()}
+   if(nearBuild()){warmScheduled=true;player().warm()}
   })
  }
  function suspendBuild(){
   if(theater?.open)return;
-  warmScheduled=false;theater?.cancelWarm()
+  partsScheduled=warmScheduled=false;theater?.cancelWarm()
  }
  window.addEventListener('load',planBuild,{once:true});
  function openStage(i,current=false){
@@ -2004,8 +2015,8 @@
   if(detail?.build!=null){showInspector();syncUI();return}
   if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
-  if(elapsed>=buildAt-23&&elapsed<selectAt)planBuild();
-  else if(warmScheduled)suspendBuild();
+  if(elapsed>=partsAt&&elapsed<selectAt)planBuild();
+  else if(partsScheduled||warmScheduled)suspendBuild();
   warmFrames();loadComparisons();
   if(scaling())drawScale();
   else if(t<4.91)brief();
