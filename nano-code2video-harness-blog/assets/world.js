@@ -160,7 +160,8 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  const particle=shade+`
  layout(location=1) in vec4 rgba;
  layout(location=2) in float size;
- uniform float focal,pointLimit;
+ uniform float focal,pointLimit,density;
+ out float radius2;
  out vec4 tint;
  void main(){
   vec3 p=shape.xyz+vertex*shape.w;
@@ -200,20 +201,24 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   gl_Position=project(v);
   float px=focal*size*shape.w/max(.1,gl_Position.w);
   gl_PointSize=clamp(px,2.,pointLimit);
-  tint=vec4(rgb,alpha*min(1.,px*px*.25));
-  if(alpha<.00001||gl_Position.w<=.01)gl_Position=vec4(2.,2.,2.,1.);
+  tint=vec4(rgb,alpha*density*min(1.,px*px*.25));
+  float peak=tint.a*max(rgb.r,max(rgb.g,rgb.b));
+  radius2=clamp(.25*log(max(.0001,peak)*510.),.30,1.);
+  gl_PointSize*=sqrt(radius2);
+  if(peak<.0018||gl_Position.w<=.01)gl_Position=vec4(2.,2.,2.,1.);
  }
  `;
  const splat=`#version 300 es
  precision highp float;
  precision highp int;
+ in float radius2;
  in vec4 tint;
  out vec4 color;
  void main(){
   vec2 xy=gl_PointCoord*2.-1.;
   float r=dot(xy,xy);
   if(r>1.)discard;
-  float a=tint.a*exp(-4.*r);
+  float a=tint.a*exp(-4.*radius2*r);
   color=vec4(tint.rgb*a,a);
  }
  `;
@@ -236,12 +241,16 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   }
   return u
  }
- async function data(name){
-  const r=await fetch('assets/lift/'+name,{signal});
+ const cache=window.launchWorld.decoded??=new Map();
+ async function data(name,priority='low'){
+  if(cache.has(name))return cache.get(name);
+  const r=await fetch('assets/lift/'+name,{signal,priority});
   if(!r.ok)throw Error('Missing launch geometry');
   const a=await r.arrayBuffer(),h=new Uint8Array(a);
-  return h[0]===31&&h[1]===139?
-   new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():a
+  const raw=h[0]===31&&h[1]===139?
+   await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():a;
+  if(name.startsWith('world-'))cache.set(name,raw);
+  return raw
  }
  function bind(a,target=gl.ARRAY_BUFFER){
   const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,a,gl.STATIC_DRAW)
@@ -271,21 +280,37 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   return {vao,faces,...m}
  }
  signal.addEventListener('abort',()=>{
-  cancelAnimationFrame(raf);clearTimeout(still);
+  cancelAnimationFrame(raf);clearTimeout(still);if(fence)gl.deleteSync(fence);
   for(const v of vaos)gl.deleteVertexArray(v);
   for(const b of buffers)gl.deleteBuffer(b);
   for(const p of programs)gl.deleteProgram(p)
  },{once:true});
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();failed()},{signal});
- let adaptive=1,previous=0,moving=false,still=0;
+ let adaptive=1,previous=0,moving=false,still=0,fence=null,fast=0,slow=0;
  let raf=0,now=0,pose=null,style='track',transition=null;
- const [a,f]=await Promise.all([data('world-mesh.bin?v=1'),data('world-fx.bin?v=1')]);
+ const primary=data('world-mesh.bin?v=1','high');
+ const solid=pipeline(meshes,skin);
+ const a=await primary;
  signal.throwIfAborted();
- const solid=pipeline(meshes,skin),fog=pipeline(particle,splat);
  const parts=Object.entries(coarse).map(([i,m])=>({i:+i,low:geometry(a,m)}));
- const fx=array();
- if(f.byteLength!==4+new Uint32Array(f,0,1)[0]*12)throw Error('Invalid effects');
- bind(new Uint8Array(f,4));attr(0,3,gl.SHORT,12,0);attr(1,4,gl.UNSIGNED_BYTE,12,6);attr(2,1,gl.SHORT,12,10);
+ let fx=null,fog=null;
+ async function loadEffects(){
+  const f=await data('world-fx.bin?v=1','auto');
+  if(signal.aborted)return;
+  if(f.byteLength!==4+new Uint32Array(f,0,1)[0]*12)throw Error('Invalid effects');
+  fog=pipeline(particle,splat);fx=array();
+  bind(new Uint8Array(f,4));attr(0,3,gl.SHORT,12,0);attr(1,4,gl.UNSIGNED_BYTE,12,6);attr(2,1,gl.SHORT,12,10);
+  // A fixed, stratified subset avoids dancing speckles while rotating.
+  const indices=[];
+  for(const m of Object.values(clouds)){
+   m.offset=indices.length;
+   for(let j=0;j<m.count;j+=4)indices.push(m.first+j+((j*2654435761)>>>30));
+   m.sample=indices.length-m.offset
+  }
+  bind(new Uint32Array(indices),gl.ELEMENT_ARRAY_BUFFER);
+  schedule()
+ }
+ loadEffects().catch(e=>{if(!signal.aborted)failed(e)});
  const pointLimit=Math.min(60,gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]);
  gl.clearColor(.018,.038,.061,1);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1);
@@ -314,24 +339,32 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   part.requested=true;
   data('models/'+String(part.i).padStart(2,'0')+'.bin?v=3').then(b=>{
    if(signal.aborted)return;
-   part.high=geometry(b,detailed[part.i]);schedule()
+   part.pending=b;if(!previous)schedule()
   }).catch(()=>{})
  }
  function draw(at){
   // Keep the interaction responsive on slow GPUs, refine on release.
   if(raf){cancelAnimationFrame(raf);raf=0}
-  const ms=performance.now();
-  if(moving||at!==now){
-   if(previous>0&&ms-previous>52)adaptive=Math.max(.48,adaptive*.78);
-   else if(previous>0&&ms-previous<23)adaptive=Math.min(1,adaptive+.018);
-   previous=ms;
-   clearTimeout(still);
-   still=setTimeout(()=>{previous=0;moving=false;schedule()},300)
-  }
+  const animating=at!==now||moving||transition;
   now=at;
   if(signal.aborted||surface.hidden||!surface.clientHeight||gl.isContextLost())return;
+  if(fence){
+   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){schedule();return}
+   gl.deleteSync(fence);fence=null
+  }
+  const ms=performance.now();
+  if(animating||previous){
+   if(previous){
+    const dt=ms-previous;
+    slow=dt>46?slow+1:0;fast=dt<22?fast+1:0;
+    if(slow>=2){adaptive=Math.max(.5,adaptive-.25);slow=0}
+    if(fast>=68){adaptive=Math.min(1,adaptive+.25);fast=0}
+   }
+   previous=ms;clearTimeout(still);
+   still=setTimeout(()=>{previous=0;moving=false;schedule()},260)
+  }
   const W=surface.clientWidth,H=surface.clientHeight;
-  const px=Math.min(devicePixelRatio||1,3840/W,2160/H)*(previous?adaptive:1);
+  const px=previous?Math.min(devicePixelRatio||1,1.5,2048/W,1440/H)*adaptive:Math.min(devicePixelRatio||1,3840/W,2160/H);
   const w=Math.round(px*W),h=Math.round(px*H);
   if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
   if(style!=='free'){
@@ -360,10 +393,14 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   frame(solid);
   const active=parts.filter(({low})=>t>=low.start);
+  let uploaded=false;
   for(const part of active){
    const {i,low}=part;
    const close=!previous&&span<35&&Math.abs(z-low.center[2])<span+low.scale;
    if(close&&i!==1&&(style==='free'||style==='engines')&&[6,7,8].includes(i))detail(part);
+   if(close&&part.pending&&!uploaded){
+    part.high=geometry(part.pending,detailed[i]);part.pending=null;uploaded=true;schedule()
+   }
    part.current=close&&part.high||low
   }
   for(const lines of [0,1]){
@@ -384,12 +421,19 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
     }
    }
   }
-  frame(fog);gl.bindVertexArray(fx);gl.uniform1f(fog.pointLimit,pointLimit);
-  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
-  for(const [id,m] of Object.entries(clouds)){
-   if(t<m.start)continue;
-   shape(fog,+id,m);gl.drawArrays(gl.POINTS,m.first,m.count)
+  if(fx&&t>=9.65){
+   frame(fog);gl.bindVertexArray(fx);
+   gl.uniform1f(fog.pointLimit,pointLimit);
+   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
+   for(const [id,m] of Object.entries(clouds)){
+    if(t<m.start)continue;
+    const preview=previous&&adaptive<1&&(+id>=12||+id===11);
+    shape(fog,+id,m);gl.uniform1f(fog.density,preview?4:1);
+    if(preview)gl.drawElements(gl.POINTS,m.sample,gl.UNSIGNED_INT,4*m.offset);
+    else gl.drawArrays(gl.POINTS,m.first,m.count)
+   }
   }
+  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
   gl.bindVertexArray(null);
   readout(122/span,style)
  }

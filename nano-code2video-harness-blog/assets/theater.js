@@ -94,6 +94,23 @@ window.launchTheater=function(opts){
  }
  ctrls.movie.onclick=returnFilm;
  ctrls.world.onclick=()=>in3d?returnFilm():explore();
+ // Limit outstanding thumbnail downloads. Leave bandwidth for the
+ // selected model, the 4K stream and the initial view of the whole site.
+ let nextTile=0,pending=0;
+ function thumbnails(){
+  if(!dialog.open||part)return;
+  while(nextTile<tile.length&&pending<3){
+   const i=nextTile++,src='assets/lift/builders/'+pad(i+1)+'.webp';
+   const bitmap=new Image();
+   pending++;bitmap.fetchPriority='low';bitmap.decoding='async';
+   bitmap.onload=bitmap.onerror=()=>{
+    pending--;
+    if(bitmap.naturalWidth)tile[i].firstChild.style.backgroundImage='url("'+src+'")';
+    thumbnails()
+   };
+   bitmap.src=src
+  }
+ }
  function localize(){
   title(ctrls.movie,lang('4K film','4K 原片'));
   ctrls.world.textContent=lang('Explore 3D','探索 3D');
@@ -114,7 +131,7 @@ window.launchTheater=function(opts){
   tile.forEach((b,i)=>{
    title(b,pad(i+1)+' · '+lang(...names[i])+' · 3D');
    b.style.setProperty('--part',[1,4,6,8,10,13].includes(i+1)?'#6bdcff':'#b9e769');
-   b.firstChild.style.backgroundImage='url("assets/lift/builders/'+pad(i+1)+'.webp")'
+
   })
  }
  function updatePlay(){
@@ -236,7 +253,7 @@ window.launchTheater=function(opts){
  }
  function closePart(){
   const old=part;if(!old)return;
-  viewer.hide();part=0;dialog.classList.remove('has-part');position();
+  viewer.hide();part=0;thumbnails();dialog.classList.remove('has-part');position();
   tile[old-1].focus(opt);tile[old-1].setAttribute('aria-pressed','false');resume()
  }
  function position(){
@@ -330,7 +347,8 @@ window.launchTheater=function(opts){
     dialog.animate([{clipPath:'inset('+[r.top,innerWidth-r.right,innerHeight-r.bottom,r.left].map(v=>Math.round(Math.max(v,0))+'px').join(' ')+')'},{clipPath:'inset(0px)'}],{duration:490,easing:'cubic-bezier(.18,.82,.24,1)'})
    }
    if(new URLSearchParams(location.search).get('view')==='3d')explore();
-   else load(false)
+   else load(false);
+   thumbnails()
   }
  }
 };

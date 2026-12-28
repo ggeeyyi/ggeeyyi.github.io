@@ -16,7 +16,7 @@ window.launchInspector=function(stage,options){
  stage.append(dom);
  const el=s=>dom.querySelector(s),screen=el('canvas'),image=el('img'),message=el('output'),transport=el('.part-play');
  const buttons=Object.fromEntries([...dom.querySelectorAll('button')].map(b=>[b.dataset.act,b]));
- const gl=screen.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'low-power'});
+ const gl=screen.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
  const cache=new Map();
  let active=0,name='',mode2d=false,loading=false,error=false,az=0,elv=0,zoom=1,dx=0,dy=0;
  let model=null,gpu=null,pipeline=null,anim=0,request=null;
@@ -76,18 +76,18 @@ window.launchInspector=function(stage,options){
  function playPart(){
   if(!model||mode2d||loading||!model.motion)return;
   if(fraction===1)fraction=0;
-  running=!running;last=0;readout();queue()
+  running=!running;last=0;readout();moving()
  }
  function advance(now){
   if(!running||document.hidden)return;
   // Drop time spent off tab or blocked compiling a shader, never a whole step.
   if(last)fraction=clamp(fraction+Math.min(100,now-last)/(seconds[active]*1000),0,1);
   last=now;
-  if(fraction===1)running=false;
+  if(fraction===1){running=false;still=setTimeout(refine,160)}
   readout()
  }
  slider.oninput=()=>{
-  running=false;last=0;fraction=slider.valueAsNumber/1000;readout();queue()
+  running=false;last=0;fraction=slider.valueAsNumber/1000;readout();moving()
  };
  document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden&&running)queue()});
  const vertex=`#version 300 es
@@ -102,7 +102,7 @@ window.launchInspector=function(stage,options){
  out float age;
  uniform mat3 basis;
  uniform vec2 scale,offset;
- uniform float pixels;
+ uniform float pixels,pointMax;
  out vec3 viewPos;
  out vec4 tint;
  void main(){
@@ -116,7 +116,8 @@ window.launchInspector=function(stage,options){
   viewPos=p-vec3(0.,0.,4.9);
   gl_Position=vec4(p.xy*scale+offset*w,-p.z,w);
   float size=diameter*pixels*4.9/w*mix(.53,1.,f);
-  gl_PointSize=max(size,1.);
+  gl_PointSize=clamp(size,1.,pointMax);
+  if(diameter>0.&&age<=0.)gl_Position=vec4(2.,2.,2.,1.);
   tint=vec4(rgba.rgb,rgba.a*min(1.,size*size)*f);
  }`;
  const fragment=`#version 300 es
@@ -170,16 +171,26 @@ window.launchInspector=function(stage,options){
   gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);
-  return Object.fromEntries(['built','scale','offset','pixels','basis','pass','opacity','accent'].map(k=>[k,gl.getUniformLocation(p,k)]))
+  return Object.fromEntries(['built','scale','offset','pixels','basis','pass','opacity','accent','pointMax'].map(k=>[k,gl.getUniformLocation(p,k)]))
  }
+ let fence=null;
  function release(){
-  if(gpu){for(const buf of gpu)gl.deleteBuffer(buf);gpu=null}
+  if(fence){gl.deleteSync(fence);fence=null}
+  if(gpu){
+   for(const entry of gpu.values()){
+    gl.deleteVertexArray(entry.vao);
+    for(const buf of entry.buffers)gl.deleteBuffer(buf)
+   }
+   gpu=null
+  }
  }
  function loadGPU(){
-  if(!pipeline)pipeline=program();
-  release();gpu=[];
+  if(!gpu)gpu=new Map();
+  if(gpu.has(model)){gl.bindVertexArray(gpu.get(model).vao);return}
+  const entry={vao:gl.createVertexArray(),buffers:[]};
+  gpu.set(model,entry);gl.bindVertexArray(entry.vao);
   const buf=(target,view)=>{
-   const b=gl.createBuffer();gpu.push(b);gl.bindBuffer(target,b);gl.bufferData(target,view,gl.STATIC_DRAW)
+   const b=gl.createBuffer();entry.buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,view,gl.STATIC_DRAW)
   };
   const attr=(idx,count,type,stride,off)=>{
    gl.vertexAttribPointer(idx,count,type,true,stride,off);gl.enableVertexAttribArray(idx)
@@ -202,7 +213,9 @@ window.launchInspector=function(stage,options){
   }
  }
  function drawGL(u,pixels,w,h){
+  loadGPU();
   const a=pipeline;
+  gl.uniform1f(a.pointMax,refined?168:64);
   gl.viewport(0,0,w,h);
   gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(a.built,fraction);
@@ -217,7 +230,7 @@ window.launchInspector=function(stage,options){
   const accent=[1,4,6,8,14].includes(active)?[.45,.84,1]:[.75,.93,.46];
   function paint(edges,opacity){
    gl.uniform1i(a.pass,+edges);gl.uniform1f(a.opacity,opacity);
-   for(const [name,f,n,e,m] of ranges[active]){
+   for(const [name,f,n,e,m] of model.ranges||ranges[active]){
     gl.uniform3fv(a.accent,colors[name]||accent);
     if(edges)gl.drawElements(gl.LINES,2*m,gl.UNSIGNED_INT,4*(3*model.faces+2*e));
     else gl.drawElements(gl.TRIANGLES,3*n,gl.UNSIGNED_INT,12*f)
@@ -228,7 +241,7 @@ window.launchInspector=function(stage,options){
   paint(false,1);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  if([4,7,8].includes(active)){gl.depthFunc(gl.GREATER);paint(true,.048)}
+  if(refined&&[4,7,8].includes(active)){gl.depthFunc(gl.GREATER);paint(true,.048)}
   gl.depthFunc(gl.LEQUAL);paint(true,active===1?.31:.47)
  }
  // Software projection keeps the actual 3D controls usable without WebGL.
@@ -281,7 +294,23 @@ window.launchInspector=function(stage,options){
  function queue(){if(!anim&&!dom.hidden&&!mode2d&&model)anim=requestAnimationFrame(draw)}
  function draw(now){
   anim=0;if(dom.hidden||mode2d||!model)return;
-  const ds=Math.min(2,devicePixelRatio||1,1920/dom.clientWidth);
+  // Do not queue stale camera positions behind a busy GPU.
+  if(fence){
+   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){queue();return}
+   gl.deleteSync(fence);fence=null
+  }
+  if(running&&stamp){
+   const dt=now-stamp;
+   slow=dt>45?slow+1:0;fast=dt<24?fast+1:0;
+   if(slow>=2){level=Math.max(.5,level-.25);slow=0}
+   if(fast>=64){level=Math.min(1,level+.25);fast=0}
+  }
+  stamp=running?now:0;
+  const fine=refined&&!running&&!pointers.size;
+  model=fine&&full||draft;
+  const cap=fine?1920:level*(model.points?960:1440);
+  const ds=Math.min(fine?2:1.35,devicePixelRatio||1,cap/dom.clientWidth,cap/dom.clientHeight);
+
   const w=Math.round(dom.clientWidth*ds),h=Math.round(dom.clientHeight*ds);
   if(!w||!h)return;
   if(screen.width!==w||screen.height!==h){dom.style.setProperty('--panel-h',dom.clientHeight+'px');screen.width=w;screen.height=h}
@@ -289,8 +318,11 @@ window.launchInspector=function(stage,options){
   const a=az,e=elv;
   const c=Math.cos(a),s=Math.sin(a),d=Math.cos(e),b=Math.sin(e);
   const u=[-s,-c*b,c*d, c,-s*b,s*d, 0,d,b];
-  const pixels=model.fit(w,h)*zoom;
-  if(gl)drawGL(u,pixels,w,h);else software(u,pixels,w,h);
+  const pixels=model.fit(dom.clientWidth,dom.clientHeight)*ds*zoom;
+  if(gl){
+   drawGL(u,pixels,w,h);
+   fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
+  }else software(u,pixels,w,h);
   if(running&&!document.hidden)queue()
  }
  function unpack(i,buffer){
@@ -325,57 +357,104 @@ window.launchInspector=function(stage,options){
    slider.setAttribute('aria-label',name+lang(' assembly progress','搭建进度'));
    readout(true)
   }
-  screen.hidden=flat||loading;image.hidden=!flat;
+  screen.hidden=flat||loading;image.hidden=!flat&&!loading;
+  if(flat||loading){
+   const src=dir+(flat?'detail/':'')+'w'+id+'.webp?v=crew1';
+   if(!image.dataset.fallback&&image.getAttribute('src')!==src)image.src=src
+  }
   message.hidden=!error&&(!loading||mode2d);
   message.textContent=error?lang('Preview only · Select 3D to retry','模型未载入，点 3D 重试'):lang('Loading 3D…','正在加载三维模型…')
  }
  function reset(){
   az=positions[active][0]*rad;elv=positions[active][1]*rad;zoom=1;dx=dy=0;queue()
  }
- async function readPart(url,signal){
-  const response=await fetch(dir+url,{signal});
+ // Geometry and its animation share one small compressed transfer. A larger
+ // model only replaces this preview at rest, with the exact same camera.
+ const previewRanges={"1":[["water",0,20,0,24],["land",20,9759,24,3245],["pad",9779,8703,3269,7850]],"2":[["deck",0,17696,0,12657]],"3":[["steel",0,19400,0,16790]],"4":[["crane",0,14894,0,10155],["support",14894,4192,10155,3859]],"5":[["arms",0,14198,0,11925],["support",14198,5497,11925,4168]],"6":[["rocket",0,14946,0,12838],["bands",14946,3200,12838,4794]],"7":[["fin",0,14000,0,4944]],"8":[["engines",0,19650,0,6978]],"14":[["ice",0,10153,0,6444],["skirt",10153,7240,6444,4568]]};
+ const previews=window.launchInspector.previews??=new Map();
+ let draft=null,full=null,still=0,sharpen=0,refined=false;
+ let stamp=0,slow=0,fast=0,level=1;
+ const keyOf=i=>String(i).padStart(2,'0')+'.bin';
+ async function readPart(url,signal,priority='high'){
+  const response=await fetch(dir+url,{signal,priority});
   if(!response.ok)throw Error('Missing part');
   const bytes=await response.arrayBuffer();
   const [a,b]=new Uint8Array(bytes);
   return a===31&&b===139?
    new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes
  }
+ async function quick(i,signal){
+  if(previews.has(i))return previews.get(i);
+  const buf=await readPart('quick/'+keyOf(i)+'?v=1',signal);
+  signal.throwIfAborted();
+  const count=new Uint32Array(buf,0,1)[0],end=buf.byteLength-count*8;
+  const part=unpack(i,buf.slice(0,end));
+  part.motion=new Uint8Array(buf,end);
+  part.ranges=previewRanges[i];
+  previews.set(i,part);
+  if(previews.size>6)previews.delete(previews.keys().next().value);
+  return part
+ }
+ async function original(i,signal){
+  if(cache.has(i))return cache.get(i);
+  const k=keyOf(i);
+  const [geometry,data]=await Promise.all([
+   readPart('models/'+k+'?v=3',signal,'low'),
+   readPart('motion/'+k+'?v=assembly1',signal,'low').catch(()=>null)
+  ]);
+  signal.throwIfAborted();
+  const part=unpack(i,geometry);
+  if(data?.byteLength===part.count*8){
+   part.motion=new Uint8Array(data);cache.set(i,part);
+   if(cache.size>3)cache.delete(cache.keys().next().value)
+  }
+  return part
+ }
+ function refine(){
+  if(running||pointers.size||mode2d||!model||dom.hidden)return;
+  refined=true;queue()
+ }
+ function moving(){
+  refined=false;clearTimeout(still);
+  if(!running)still=setTimeout(refine,230);
+  queue()
+ }
  async function load(i){
-  request?.abort();
-  const job=request=new AbortController();
-  running=false;last=0;cue=-1;
-  release();model=null;loading=true;error=false;ui();
+  request?.abort();clearTimeout(sharpen);clearTimeout(still);
+  const job=request=new AbortController(),signal=job.signal;
+  running=false;last=0;cue=-1;refined=false;stamp=0;
+  release();model=draft=full=null;loading=true;error=false;ui();
   try{
-   if(!cache.has(i)){
-    const key=String(i).padStart(2,'0')+'.bin';
-    const [geometry,data]=await Promise.all([
-     readPart('models/'+key+'?v=3',job.signal),
-     readPart('motion/'+key+'?v=assembly1',job.signal).catch(()=>null)
-    ]);
-    if(job.signal.aborted)return;
-    const part=unpack(i,geometry);
-    // Retain the orbitable finished model if the timing file is unavailable.
-    if(data?.byteLength===part.count*8)part.motion=new Uint8Array(data);
-    cache.set(i,part);
-    if(cache.size>3)cache.delete(cache.keys().next().value)
-   }
-   model=cache.get(i);
-   if(gl)loadGPU();
+   const read=quick(i,signal).catch(e=>{if(signal.aborted)throw e;return original(i,signal)});
+   if(gl&&!pipeline)pipeline=program();
+   const first=await read;
+   if(signal.aborted)return;
+   model=draft=first;
    loading=false;running=!!model.motion&&!reduced();fraction=running?0:1;
    bar.firstChild.innerHTML=actions[i].slice(1).map(([t])=>'<i style="left:'+t*100+'%"></i>').join('');
-   if(!model.motion)cache.delete(i);
-   ui();queue()
+   ui();queue();
+   // Let the preview present before background refinement. Scrubbing and
+   // switching tabs never wait on the higher-resolution file.
+   sharpen=setTimeout(async()=>{
+    try{
+     const hi=await original(i,signal);
+     if(signal.aborted||!hi.motion)return;
+     hi.fit=first.fit;full=hi;
+     if(refined&&!running)queue()
+    }catch(e){/* The local preview remains fully interactive. */}
+   },running?350:125);
+   if(!running)still=setTimeout(refine,220)
   }catch(e){
-   if(job.signal.aborted)return;
+   if(signal.aborted)return;
    console.warn('Unable to display 3D part',e);error=true;loading=false;mode2d=true;ui();onMode()
   }
  }
  function scaleAt(f,x=0,y=0){
   const before=zoom;zoom=clamp(zoom*f,.55,6);dx=x+(dx-x)*zoom/before;dy=y+(dy-y)*zoom/before;
-  const limit=Math.max(0,zoom-.7);dx=clamp(dx,-limit,limit);dy=clamp(dy,-limit,limit);queue()
+  const limit=Math.max(0,zoom-.7);dx=clamp(dx,-limit,limit);dy=clamp(dy,-limit,limit);moving()
  }
  function rotate(x,y){
-  az+=x;elv=clamp(elv+y,active===1?.2:-1.553,1.553);queue()
+  az+=x;elv=clamp(elv+y,active===1?.2:-1.553,1.553);moving()
  }
  const pointers=new Map();
  const distance=()=>{const [a,b]=pointers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
@@ -396,12 +475,14 @@ window.launchInspector=function(stage,options){
    }
    dx+=x/r.width*(s?1:2);dy+=y/r.height*(s?1:2);
    const lim=Math.max(.65,zoom-.4);
-   dx=clamp(dx,-lim,lim);dy=clamp(dy,-lim,lim);queue()
+   dx=clamp(dx,-lim,lim);dy=clamp(dy,-lim,lim);moving()
   }else if((active===3||active===6||active===5)&&zoom>1.35){
    dy=clamp(dy+2*y/r.height,-zoom+.65,zoom-.65);rotate(-x*3.7/r.width,0)
   }else rotate(-x*3.7/r.width/Math.max(1,zoom*.65),y*2.65/r.height/Math.max(1,zoom*.65))
  };
- screen.onpointerup=screen.onlostpointercapture=screen.onpointercancel=e=>{pointers.delete(e.pointerId)};
+ screen.onpointerup=screen.onlostpointercapture=screen.onpointercancel=e=>{
+  if(pointers.delete(e.pointerId)&&!pointers.size&&!running){clearTimeout(still);still=setTimeout(refine,200)}
+ };
  screen.onwheel=e=>{
   e.preventDefault();const r=screen.getBoundingClientRect();
   scaleAt(Math.exp(-clamp(e.deltaY*(e.deltaMode?15:1),-135,135)*.0025),
@@ -427,7 +508,7 @@ window.launchInspector=function(stage,options){
   if(fn){e.preventDefault();e.stopPropagation();fn()}
  };
  new ResizeObserver(queue).observe(dom);
- screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;if(active){error=true;mode2d=true;ui();onMode()}});
+ screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;fence=null;if(active){error=true;mode2d=true;ui();onMode()}});
  screen.addEventListener('webglcontextrestored',()=>{if(active){mode2d=false;load(active)}});
  return {
   flat:()=>mode2d,
@@ -437,7 +518,7 @@ window.launchInspector=function(stage,options){
    const first=!active;
    active=i;mode2d=false;dom.hidden=false;pointers.clear();reset();
    dom.style.setProperty('--part',[1,4,6,8,10,13].includes(i)?'#79dbff':'#b9e769');
-   delete image.dataset.fallback;image.src=dir+'detail/w'+String(i).padStart(2,'0')+'.webp?v=crew1';
+   delete image.dataset.fallback;
    load(i);
    if(first){
     dom.focus({preventScroll:true});
@@ -450,7 +531,7 @@ window.launchInspector=function(stage,options){
   },
   hide(){
    if(!active)return;
-   running=false;last=0;active=0;request?.abort();release();model=null;dom.hidden=true;
+   running=false;last=0;active=0;request?.abort();clearTimeout(sharpen);clearTimeout(still);release();model=draft=full=null;dom.hidden=true;
    pointers.clear();cancelAnimationFrame(anim);anim=0
   }
  }

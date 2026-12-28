@@ -44,24 +44,64 @@
  let detail=null, detailTime=0;
  let t=0,W,H,sm,full,scale=1,playing=false,raf=0,prior=0,autoResume=false,inView=false,ready=false;
  let override=null, lastText='',lastActive=-1,drawQueued=false,started=false;
- const images={},awaited=[];
- const still=(key,url)=>{
-  const image=new Image();images[key]=image;image.decoding='async';
-  const pending=new Promise(done=>{image.onload=()=>{done();if(ready&&!playing)queueDraw()};image.onerror=()=>done()});
-  image.src=url||DIR+key+'.webp'+(/^(block|task\d|w\d\d)$/.test(key)?'?v=crew1':'');return pending;
- };
- images.poster=poster;
  const shots=[2,6,5,5,4], featured=[2,3,4,3,4];
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
- const all=[...boards.flat(),'crane2','crane5','reframe2','reframe5','built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','launch-frame','cam0','cam1','cam2','cam3','a','b','c','fix',
-  ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
-  'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:16},(_,i)=>'assembly'+i)];
- for(const key of new Set(all)){
-  const url=/^cam[0-3]$/.test(key)?DIR+'detail/'+key+'.webp':
-    key.startsWith('assembly')?DIR+key+'.webp?v=orbit3':undefined;
-  awaited.push(still(key,url))
+ // Track only the images needed by the current paused frame. A late preload
+ // from another chapter must not repaint the canvas under a 3D view.
+ const images={poster},waiting=new Set();
+ let openingWide=false;
+ const covered=()=>detail?.build!=null||openingWide||theater?.open;
+ function imageReady(event){
+  if(ready&&!covered()&&waiting.has(event.target)&&(!playing||clock<2.5&&steam.readyState<2))queueDraw()
  }
- const mediaReady=Promise.all(awaited);
+ poster.addEventListener('load',imageReady);
+ function still(key,url,priority='low'){
+  if(images[key])return images[key];
+  const img=images[key]=new Image();
+  img.decoding='async';img.fetchPriority=priority;img.onload=imageReady;
+  img.src=url||DIR+(/^cam[0-3]$/.test(key)?'detail/':'')+key+'.webp'+
+   (key.startsWith('assembly')?'?v=orbit3':/^(block|task\d|w\d\d)$/.test(key)?'?v=crew1':'');
+  return img
+ }
+ function frameImage(key){
+  const img=still(key,undefined,'high');
+  if(!img.naturalWidth){
+   waiting.add(img);
+   if(img.fetchPriority==='low')img.fetchPriority='high'
+  }
+  return img
+ }
+ // Warm nearby plates only. Direct seeks bypass these windows via frameImage.
+ const plans=boards.map((_,i)=>'plan'+(i+1));
+ const slate=boards.flatMap((row,i)=>row.filter((_,j)=>j!==featured[i]-1));
+ const warmShots=['crane2','crane5','reframe2','reframe5'];
+ const cameraStills=['cam0','cam1','cam2','cam3'];
+ const revisionStills=['southern','revised','southern61','revised61'];
+ function warmFrames(){
+  if(!playing||detail)return;
+  if(elapsed>=scaleStart-2&&elapsed<scaleEnd){
+   for(const k of plans)still(k);
+   if(scaleTime>=8&&scaleTime<16)for(const k of slate)still(k);
+   if(reviewAge()>-4&&reviewAge()<12)for(const k of warmShots)still(k)
+  }
+  if(elapsed>=scaleEnd-4&&elapsed<buildAt){
+   const i=sceneNo();
+   for(let j=i;j<=Math.min(i+1,4);j++){
+    still('take'+(j+1));still('joint'+(j+1));
+    for(const k of crewViews[j])still(k)
+   }
+  }
+  if(elapsed>=buildAt-4&&elapsed<selectAt){
+   if(elapsed<orbitAt)still('block');
+   still('assembly'+layerIndex(assemblyAge()));
+   if(elapsed>selectAt-6)still('launch-frame')
+  }
+  if(elapsed>selectAt-5&&elapsed<takesAt)for(const k of cameraStills)still(k);
+  if(elapsed>takesAt-3&&elapsed<reviseAt)still('c');
+  if(elapsed>reviseAt-5&&clock<gradeAt)for(const k of revisionStills)still(k);
+  if(clock>gradeAt-4&&clock<renderAt)for(const d of grades)still(d.key);
+  if(clock>renderAt-4&&clock<filmAt)for(const k of slideFrames)still(k)
+ }
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
  // Only the selected frame gets a full-resolution download. Keep it with
  // the open view, so a late response cannot replace another selection.
@@ -86,7 +126,7 @@
  }
  let stageWidth=0,detailScale=false;
  function resolution(){
-  detailScale=!!detail;
+  detailScale=!!detail&&detail.build==null;
   const density=window.devicePixelRatio||1;
   // The paused image can use a larger buffer without increasing playback cost.
   const zoom=window.visualViewport?.scale||1;
@@ -119,9 +159,10 @@
   g.addColorStop(0,'rgba(0,4,10,'+top+')');g.addColorStop(h,'rgba(0,4,10,0)');g.addColorStop(1-h,'rgba(0,4,10,0)');g.addColorStop(1,'rgba(0,4,10,'+bottom+')');fill(x,y,w,k,g)
  }
  function fit(src,r=full,mag=1,ax=.5,ay=.5){
-  let img=typeof src==='string'?images[src]:src;
+  let img=typeof src==='string'?frameImage(src):src;
   if(!img||!(img.videoWidth||img.naturalWidth)||img===film&&film.readyState<2)img=images.s41?.naturalWidth?images.s41:poster;
-  const iw=img.videoWidth||img.naturalWidth,ih=img.videoHeight||img.naturalHeight;if(!iw||!ih)return;
+  const iw=img.videoWidth||img.naturalWidth,ih=img.videoHeight||img.naturalHeight;
+  if(!iw||!ih){waiting.add(img);return}
   const [x,y,w,h]=r;if(w<.1||h<.1)return;
   const u=Math.min(iw/w,ih/h)/mag,sw=w*u,sh=h*u;
   c.drawImage(img,(iw-sw)*ax,(ih-sh)*ay,sw,sh,x,y,w,h)
@@ -248,13 +289,18 @@
  // Each atlas is a separate camera on one part, in row-major order.
  // Use the scene playhead for reversible seeks instead of 14 media clocks.
  const closeups=[];
+ let nextCloseup=0,loadingCloseups=0;
  function loadCloseups(){
-  if(closeups.length)return;
-  for(const key of parts){
-   const img=new Image();img.decoding='async';
-   img.onload=()=>{if(!playing)queueDraw()};
-   img.src=DIR+'builders/'+key.slice(1)+'.webp';
-   closeups.push(img)
+  if(nextCloseup>=parts.length||covered()||elapsed<buildAt-(playing?9:0)||elapsed>=selectAt)return;
+  // Leave network slots for the assembly video and a user-selected model.
+  if(!closeups.length)for(const key of parts)closeups.push(new Image());
+  while(loadingCloseups<3&&nextCloseup<parts.length){
+   const i=nextCloseup++,img=closeups[i];loadingCloseups++;
+   img.decoding='async';img.fetchPriority='low';
+   img.onload=img.onerror=event=>{
+    loadingCloseups--;imageReady(event);loadCloseups()
+   };
+   img.src=DIR+'builders/'+parts[i].slice(1)+'.webp'
   }
  }
  function workbench(){
@@ -286,7 +332,8 @@
    if(k<95&&z>k+.01)overlay(z-k,()=>draw(k+1));
    return
   }
-  const still=images[parts[i]];
+  if(img)waiting.add(img);
+  const still=frameImage(parts[i]);
   if(!still?.naturalWidth)return;
   const [ax,ay,mag]=buildFocus[i],vw=still.naturalWidth,vh=still.naturalHeight;
   const z=Math.min(vw/w,vh/h)/mag,sw=w*z,sh=h*z;
@@ -393,8 +440,8 @@
   // Normalized to the 1280 × 720 reference. Fit the rocket tip and tower
   // first, then dissolve on a stationary frame with no change of subject time.
   const d=Math.max(W/1280,H/720),z=1.19896*d;
-  const structure=images['launch-frame'];
-  const layered=structure.complete&&structure.naturalWidth>0;
+  const structure=u>matchStart-.5?frameImage('launch-frame'):images['launch-frame'];
+  const layered=structure?.complete&&structure.naturalWidth>0;
   const lead=cosineEase(u,matchStart,layered?matchEnd-.4:matchEnd);
   const target=[W/2-640*z-33.09*d,H/2-360*z-12.175*d,1280*z,720*z];
   const r=rect(stageRect,target,ease(u,20.33,matchStart-.06));
@@ -548,7 +595,7 @@
  function gradeFrame(d,r,p){
   // Identical 960 x 540 window in each 3840 x 2160 judging frame.
   const [x,y,w,h]=r,u=2512/3840,v=1000/2160;
-  const q=rect(r,[x-u*w*4,y-v*h*4,w*4,h*4],p),crop=images[d.key+'-4x'];
+  const q=rect(r,[x-u*w*4,y-v*h*4,w*4,h*4],p),crop=p>0?frameImage(d.key+'-4x'):null;
   clip(r,()=>{
    fit(d.key,q);
    if(crop?.naturalWidth)overlay(ease(p,.4,.89),()=>fit(crop,[q[0]+q[2]*u,q[1]+q[3]*v,q[2]/4,q[3]/4]))
@@ -605,7 +652,7 @@
       for(const last of [false,true]){
        const slot=comparisonSlot(i,false,last),key=takeFrame(d,last);
        overlay(last?ease(age,.76+i*.06,1.35+i*.06):1,()=>{
-        if(images[key]?.naturalWidth)fit(key,slot);
+        if(frameImage(key).naturalWidth)fit(key,slot);
         else fill(...slot,'#131a20');
         if(i===win)overlay(pick,()=>box(slot,lime,3))
        })
@@ -769,13 +816,17 @@
   const u=orbitTime();
   return u>=-2.5&&u<matchEnd+dollyExtra?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
  }
+ function warmVideo(v){if(v.preload!=='auto')v.preload='auto'}
  function syncCuts(force){
+  if(covered())return;
+  if(playing&&elapsed>=scaleEnd-5&&elapsed<buildAt)warmVideo(reel);
   // Give the orbit footage a head start, but leave the network free for the opening shots.
-  if(elapsed>=buildAt-9&&elapsed<selectAt)loadCloseups();
-  if(clock>=21&&clock<47.3&&orbit.preload!=='auto')orbit.preload='auto';
+  loadCloseups();
+  if(clock>=21&&clock<47.3)warmVideo(orbit);
   for(const v of sources){
    const info=clipInfo(v);
    if(!info){if(!v.paused)v.pause();v._live=false;v._id=null;continue}
+   warmVideo(v);
    const [id,at,move]=info,live=playing&&move;
    if(live&&v.ended&&v._id===id&&!force&&at>=v.duration-.22)continue;
    if(!live&&!v.paused)v.pause();
@@ -797,8 +848,9 @@
  for(const v of sources){
   v.muted=true;v.defaultMuted=true;
   v.addEventListener('loadedmetadata',()=>{if(ready)syncCuts(false)});
-  v.addEventListener('seeked',()=>{if(!playing)queueDraw()});
-  v.addEventListener('loadeddata',()=>{if(!playing)queueDraw()})
+  const refresh=()=>{if(!playing&&!covered()&&clipInfo(v))queueDraw()};
+  v.addEventListener('seeked',refresh);
+  v.addEventListener('loadeddata',refresh)
  }
  function plateBounds(){
   let w=0,r=[],gap=sm?5:8,simple=(W-4*gap)/5,major=W*(sm?.765:.685),delta=(major-simple)*1.25;
@@ -858,7 +910,7 @@
  function jointReveal(i,r,q){
   const key='joint'+(i+1);
   if(q<=0)return;
-  if(!images[key]?.naturalWidth){overlay(q,()=>fit('take'+(i+1),r));return}
+  if(!frameImage(key).naturalWidth){overlay(q,()=>fit('take'+(i+1),r));return}
   if(q>=1){fit(key,r);return}
   c.save();c.beginPath();
   groupPins[i].forEach(([,anchor],k)=>{
@@ -1464,7 +1516,7 @@
  }
  let theater;
  function openStage(i,current=false){
-  pause();detail=null;draw();loadCloseups();
+  pause();detail=null;
   if(!theater)theater=window.launchTheater({
    root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,
    names:taskEN.map((en,j)=>[en,taskZH[j]]),
@@ -1472,7 +1524,7 @@
   });
   const t=frameStops[i]/24;
   const frameTime=assemblyCue(t)-orbitAt;
-  theater.show(current?orbitTime():frameTime,canvas,images['assembly'+i],current&&!rm.matches);
+  theater.show(current?orbitTime():frameTime,canvas,still('assembly'+i),current&&!rm.matches);
   return true
  }
  const checks=[
@@ -1515,7 +1567,7 @@
  // from the reviewed location. Manual input cuts straight to the two source images.
  const mask=document.createElement('canvas'),mc=mask.getContext('2d');
  function cropMatch(key,r){
-  const [cx,cy,mag]=r,im=images[key];
+  const [cx,cy,mag]=r,im=frameImage(key);
   if(!im?.naturalWidth){fit('c');return}
   const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(iw/W,ih/H)/mag,w=W*k,h=H*k;
   c.drawImage(im,Math.max(0,Math.min(iw-w,cx*iw-w*.5)),Math.max(0,Math.min(ih-h,cy*ih-h*.5)),w,h,0,0,W,H)
@@ -1524,7 +1576,7 @@
   if(f<=0)return;
   if(f>=1){cropMatch(key,r);return}
   if(mask.width!==canvas.width||mask.height!==canvas.height){mask.width=canvas.width;mask.height=canvas.height}
-  const im=images[key];if(!im?.naturalWidth)return;
+  const im=frameImage(key);if(!im.naturalWidth)return;
   const w=mask.width,h=mask.height,iw=im.naturalWidth,ih=im.naturalHeight,
    m=Math.min(iw/w,ih/h)/r[2],sw=w*m,sh=h*m;
   mc.globalCompositeOperation='source-over';mc.clearRect(0,0,w,h);
@@ -1892,7 +1944,7 @@
   if(i==null){inspector?.hide();return}
   if(!inspector)inspector=window.launchInspector(stage,{
    lang,reduced:()=>rm.matches,onMode:queueDraw,
-   close:()=>{detail=null;draw();canvas.focus({preventScroll:true})},
+   close:()=>{goto(elapsed);canvas.focus({preventScroll:true})},
    step:step=>{
     if(detail?.build==null)return;
     const j=(detail.build+step+14)%14;
@@ -1902,10 +1954,12 @@
   inspector.show(i+1,lang(taskEN[i],taskZH[i]),detail.from)
  }
  function draw(){
-  if(!ready||!W)return;
+  if(!ready||!W||theater?.open||openingWide)return;
+  waiting.clear();
+  if(detail?.build!=null){showInspector();syncUI();return}
   if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
-  loadComparisons();
+  warmFrames();loadComparisons();
   if(scaling())drawScale();
   else if(t<4.91)brief();
   if(clock>=9.35&&clock<29.5)director();
@@ -1955,6 +2009,7 @@
  function syncFilm(force){
   syncCuts(force);
   const show=clock>=filmAt;
+  if(clock>=renderAt-2)warmVideo(film);
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
   if(film.readyState>=1){
@@ -1962,7 +2017,7 @@
     const pt=held?(frameAt(act)+.28)/24:act;
     // The render wall already holds frame 31. Seeking within that same frame
     // clears the video buffer on some browsers, flashing the fallback still.
-    if(frameAt(film.currentTime)!==frameAt(pt))film.currentTime=pt
+    if(film.readyState<2||frameAt(film.currentTime)!==frameAt(pt))film.currentTime=pt
    }
   }else needSeek=true;
   if(go&&(film.paused||!activeVideo)&&!film.ended)film.play().catch(()=>{});
@@ -2145,10 +2200,11 @@
    }
   }});
  film.muted=true;film.defaultMuted=true;film.playsInline=true;
- film.addEventListener('error',()=>{if(ready)queueDraw()});
+ const refreshFilm=()=>{if(ready&&!playing&&!covered()&&clock>=filmAt)queueDraw()};
+ film.addEventListener('error',refreshFilm);
  film.addEventListener('loadedmetadata',()=>{if(needSeek){needSeek=false;syncFilm(true)}});
- film.addEventListener('seeked',()=>{if(!playing)queueDraw()});
- film.addEventListener('loadeddata',()=>{if(!playing)queueDraw()});
+ film.addEventListener('seeked',refreshFilm);
+ film.addEventListener('loadeddata',refreshFilm);
  function visibility(){
   if(theater?.open)return;
   if(document.hidden||!inView){
@@ -2167,8 +2223,9 @@
  else inView=true;
  new ResizeObserver(size).observe(stage);
  window.visualViewport?.addEventListener('resize',()=>{if(stageWidth){resolution();queueDraw()}});
- size();document.fonts.ready.then(queueDraw);
- Promise.race([mediaReady,new Promise(r=>setTimeout(r,1500))]).then(()=>{
+ document.fonts.ready.then(queueDraw);
+ // Controls and direct links never wait for other chapters to download.
+ {
   ready=true;rail.hidden=false;
   const jump=new URLSearchParams(location.search).get('chapter');
   if(clock===0&&jump==='review'){
@@ -2182,17 +2239,24 @@
    const part=Number(params.get('part'));
    if(Number.isInteger(part)&&part>=1&&part<=14){
     const [,a,b]=tracks[part-1],at=(a+b)/2;
-    setClock(orbitAt+Math.min(at,18)*1.25+Math.max(0,at-18));syncFilm(true);
+    setClock(orbitAt+Math.min(at,18)*1.25+Math.max(0,at-18));
     started=true;detailTime=performance.now();detail={key:parts[part-1],build:part-1,from:[0,0,1,1]}
    }else if(['4k','3d'].includes(params.get('view'))){
-    started=true;setClock(orbitAt);syncFilm(true);
-    requestAnimationFrame(()=>openStage(0,true))
+    started=true;openingWide=true;setClock(orbitAt);
+    still('assembly0');
+    requestAnimationFrame(()=>{openingWide=false;openStage(0,true)})
    }else{setClock(marks[2][rm.matches?1:0]);syncFilm(true)}
   }else if(clock===0&&['scenes','select','revise','render','film'].includes(jump)){
    const target=marks.find(m=>m[2].toLowerCase()===jump);
    setClock(target[rm.matches?1:0]);syncFilm(true)
   }else if(rm.matches&&clock===0){setClock(marks[0][1]);syncFilm(true)}
-  size();localize();
-  visibility()
- });
+  size();alignChapters();
+  visibility();
+  // Let the visible scene and any selected 3D asset go first. Cue the film
+  // poster after paint, with a fallback for metadata-only media decoders.
+  setTimeout(()=>{
+   if(film.preload==='none'){needSeek=true;film.preload='metadata'}
+  },1200);
+  setTimeout(()=>{if(film.readyState<2&&!film.error)warmVideo(film)},4600)
+ }
 })();
