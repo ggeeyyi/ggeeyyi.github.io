@@ -117,23 +117,31 @@ window.launchTheater=function(opts){
   })();
   return current.ready
  }
- // Keep the six most useful part previews under 1 MB in total.
- // Stop before the large orbit film and its fourteen atlases start loading.
- async function previews(current){
-  await current.ready;
-  await world?.effects;
-  for(const i of [6,3,8,1,2,4]){
-   await window.launchTheater.idle();
-   if(job!==current||current.claimed||dialog.open||!opts.previewTime()||
-      !window.launchTheater.canWarm()||navigator.connection?.downlink<5)return;
-   await window.launchInspector.preview(i,current.controller.signal,true)
+ // Prepare the individual animated models independently of the world
+ // renderer. A slow or unavailable scene shader must not block the tiles.
+ let partsController=null;
+ function partSlots(){
+  if(!window.launchTheater.canWarm()||busy||part)return 0;
+  if(dialog.open){
+   if(in3d)return 1;
+   return !loading&&!movie.seeking&&movie.readyState>=3&&window.launchTheater.buffered(movie)?1:0
   }
+  const slots=opts.previewSlots();
+  return slots>1&&(!world||!(navigator.connection?.downlink>=5))?1:slots
+ }
+ function warmParts(){
+  if(partsController||!window.launchTheater.canWarm())return;
+  partsController=new AbortController();
+  window.launchInspector.prepare(partsController.signal,partSlots,root.querySelector('.stage')).catch(()=>{})
+ }
+ function stopParts(){
+  partsController?.abort();partsController=null
  }
  function warm(){
+  warmParts();
   if(attempted||world||job||!eligible())return;
   attempted=true;
   const promise=prepare();
-  previews(job).catch(()=>{});
   promise.catch(e=>{
    if(job?.ready!==promise||job.claimed)return;
    if(e.name==='AbortError')attempted=false;else mesh=null;
@@ -141,6 +149,7 @@ window.launchTheater=function(opts){
   })
  }
  function cancelWarm(){
+  stopParts();
   if(job&&!job.claimed){release();attempted=false}
  }
  function returnFilm(){
@@ -181,7 +190,7 @@ window.launchTheater=function(opts){
   clearTimeout(loadingHint);
   if(part){busy=false;status();modeUi();return}
   stop();busy=false;clearTimeout(hideWorld);clearTimeout(hideTimer);status();
-  in3d=true;modeUi();surface.hidden=false;
+  in3d=true;modeUi();surface.hidden=false;warmParts();
   world.select('track',false);world.draw(at);
   surface.getBoundingClientRect();dialog.classList.add('is-world');
   refresh(true);updatePlay();resume()
@@ -309,7 +318,7 @@ window.launchTheater=function(opts){
    clearTimeout(hideWorld);hideWorld=setTimeout(()=>{if(!in3d)surface.hidden=true},260)
   }
   if(busy)return;
-  media.classList.add('ready');
+  media.classList.add('ready');warmParts();
   if(!attempted&&!job&&eligible())window.launchTheater.idle().then(()=>{if(dialog.open&&!in3d)warm()})
   clearTimeout(hideTimer);status()
  }
@@ -420,13 +429,13 @@ window.launchTheater=function(opts){
  document.addEventListener('visibilitychange',()=>{
   if(!dialog.open||part)return;
   if(document.hidden){vis=go;stop();cancelWarm()}
-  else{if(vis){vis=false;resume()}if(!in3d)warm()}
+  else{if(vis){vis=false;resume()}if(!in3d)warm();else warmParts()}
  });
  function leave(){
   if(!dialog.open)return;
   stop();fingers.clear();if(part){part=0;viewer.hide()}
   clearTimeout(hideTimer);
-  release();attempted=false;in3d=false;busy=false;loading=false;vis=false;
+  stopParts();release();attempted=false;in3d=false;busy=false;loading=false;vis=false;
   clearTimeout(hideWorld);surface.hidden=true;dialog.classList.remove('is-world');
   dialog.close();dialog.classList.remove('has-part');document.documentElement.classList.remove('has-wide');
   movie.removeAttribute('src');movie.load();

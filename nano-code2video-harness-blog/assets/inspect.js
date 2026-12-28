@@ -1,12 +1,71 @@
 /* Apollo detail viewer. The nine indexed meshes come from the same launch
    geometry as the build. The other five fields are sampled in 3D at a
    single instant. Full detail is requested only for the selected thumbnail. */
-window.launchInspector=function(stage,options){
+(()=>{
  'use strict';
- const {lang,reduced,close,step,play,onMode}=options;
+ const rad=Math.PI/180;
+ // The inline and expanded players share all 14 animated parts (~5.6 MB
+ // decoded). Only the selected part needs full-resolution geometry.
+ const previews=new Map(),pending=new Map(),cache=new Map();
  const ranges={"1":[["water",0,20,0,24],["land",20,45966,24,29367],["pad",45986,39796,29391,23020]],"2":[["deck",0,139431,0,96674]],"3":[["steel",0,136888,0,119975]],"4":[["crane",0,65000,0,46041],["support",65000,9343,46041,8665]],"5":[["arms",0,114975,0,96664],["support",114975,33000,96664,24663]],"6":[["rocket",0,123886,0,111142],["bands",123886,6976,111142,8872]],"7":[["fin",0,33206,0,12230]],"8":[["engines",0,175999,0,108706]],"14":[["ice",0,73497,0,32933],["skirt",73497,44999,32933,31299]]};
- const dir='assets/lift/',rad=Math.PI/180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const positions=[null,[-14,63],[-46,30],[-63,14],[-108,16],[-55,17],[-18,5],[51,7],[35,-48],[23,-16],[18,23],[-77,9],[-16,9],[7,8],[15,-4]];
+ const previewRanges={"1":[["water",0,20,0,24],["land",20,9759,24,3245],["pad",9779,8703,3269,7850]],"2":[["deck",0,17696,0,12657]],"3":[["steel",0,19400,0,16790]],"4":[["crane",0,14894,0,10155],["support",14894,4192,10155,3859]],"5":[["arms",0,14198,0,11925],["support",14198,5497,11925,4168]],"6":[["rocket",0,14946,0,12838],["bands",14946,3200,12838,4794]],"7":[["fin",0,14000,0,4944]],"8":[["engines",0,19650,0,6978]],"14":[["ice",0,10153,0,6444],["skirt",10153,7240,6444,4568]]};
+ function unpack(i,buffer,length=buffer.byteLength,fit){
+  const points=!ranges[i],header=new Uint32Array(buffer,0,points?1:3);
+  const [count,faces,edges]=header,off=points?4:12,bytes=count*(points?12:6);
+  if(!count||length!==off+bytes+(bytes%4)+ (points?0:12*faces+8*edges))throw Error('Invalid model');
+  const xyz=new Int16Array(buffer,off,bytes/2);
+  const vertices=new Uint8Array(buffer,off,bytes);
+  const indices=points?null:new Uint32Array(buffer,off+bytes+(bytes%4),3*faces+2*edges);
+  if(fit)return {vertices,xyz,indices,count,points,faces,fit};
+  // Fit the resting pose once. Orbiting never changes the zoom.
+  const a=positions[i][0]*rad,e=positions[i][1]*rad,c=Math.cos(a),s=Math.sin(a),d=Math.cos(e),b=Math.sin(e);
+  let xMax=0,yMax=0;
+  for(let j=0;j<xyz.length;j+=points?6:3){
+   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],t=c*x+s*y,k=4.9/(4.9*32767-d*t-b*z);
+   xMax=Math.max(xMax,Math.abs(k*(c*y-s*x)));yMax=Math.max(yMax,Math.abs(k*(d*z-b*t)))
+  }
+  return {vertices,xyz,indices,count,points,faces,fit:(w,h)=>Math.min(w*.435/xMax,h*(w>900?.396:.349)/yMax)}
+ }
+ async function quick(i,signal,background=false){
+  if(previews.has(i))return previews.get(i);
+  const other=pending.get(i);
+  if(other){
+   if(background)return other;
+   try{return await other}catch{signal.throwIfAborted()}
+  }
+  const path='quick/'+String(i).padStart(2,'0')+'.bin?v=1';
+  const request=(async()=>{
+   const buf=await window.launchTheater.read(path,signal,background?'low':'high');
+   if(background)await window.launchTheater.idle();
+   const end=buf.byteLength-new Uint32Array(buf,0,1)[0]*8;
+   // Reuse the decompressed buffer for both geometry and motion.
+   const part=unpack(i,buf,end);
+   part.motion=new Uint8Array(buf,end);
+   part.ranges=previewRanges[i];
+   previews.set(i,part);
+   return part
+  })();
+  pending.set(i,request);
+  try{return await request}
+  finally{if(pending.get(i)===request)pending.delete(i)}
+ }
+
+// The two views are mutually exclusive. Move one inspector with its WebGL
+// context between them so that opening 4K never recompiles the same program.
+let inspector;
+window.launchInspector=(stage,options)=>({
+ flat:()=>inspector?.host()===stage&&inspector.flat(),
+ show(...args){
+  inspector??=createInspector(stage);
+  inspector.attach(stage,options);
+  inspector.show(...args)
+ },
+ hide(){if(inspector?.host()===stage)inspector.hide()}
+});
+function createInspector(stage){
+ let lang,reduced,close,step,play,onMode;
+ const dir='assets/lift/',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const colors={water:[.15,.58,.77],field:[.31,.6,.47],land:[.43,.73,.66],pad:[.8,.95,1],support:[.29,.45,.6],bands:[1,.69,.33],ice:[.83,.96,1],skirt:[.23,.36,.48]};
  const dom=document.createElement('div');dom.className='part-inspector';dom.tabIndex=0;dom.setAttribute('role','group');dom.hidden=true;
  const paths={run:'M8 6v12M16 6v12',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',out:'M5 12h14',in:'M5 12h14M12 5v14',home:'M5 12a7 7 0 1 1 14 0a7 7 0 1 1-14 0M12 2v5M12 17v5M2 12h5M17 12h5M11 12h2',exit:'M5 5l14 14M19 5L5 19'};
@@ -17,7 +76,6 @@ window.launchInspector=function(stage,options){
  const el=s=>dom.querySelector(s),screen=el('canvas'),image=el('img'),message=el('output'),transport=el('.part-play');
  const buttons=Object.fromEntries([...dom.querySelectorAll('button')].map(b=>[b.dataset.act,b]));
  const gl=screen.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
- const cache=new Map();
  let active=0,name='',mode2d=false,loading=false,error=false,az=0,elv=0,zoom=1,dx=0,dy=0;
  let model=null,gpu=null,pipeline=null,anim=0,request=null;
  // Each scene runs on a private clock. Revolving the model or resetting its
@@ -161,14 +219,19 @@ window.launchInspector=function(stage,options){
   vec3 shade=mix(vec3(.025,.056,.09),1.-exp(-1.25*c),mix(.95,.64,fog));
   frag=vec4(mix(vec3(.035,.078,.125),shade,smoothstep(.32,.94,age)),1.);
  }`;
- function program(){
+ let linking=null;
+ function link(){
+  if(linking)return linking;
   const p=gl.createProgram();
   for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
    const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
-   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
    gl.attachShader(p,shader);gl.deleteShader(shader)
   }
-  gl.linkProgram(p);
+  gl.linkProgram(p);linking=p;
+  return p
+ }
+ function program(){
+  const p=link();linking=null;
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   gl.useProgram(p);
   return Object.fromEntries(['built','scale','offset','pixels','basis','pass','opacity','accent','pointMax'].map(k=>[k,gl.getUniformLocation(p,k)]))
@@ -325,22 +388,6 @@ window.launchInspector=function(stage,options){
   }else software(u,pixels,w,h);
   if(running&&!document.hidden)queue()
  }
- function unpack(i,buffer){
-  const points=!ranges[i],header=new Uint32Array(buffer,0,points?1:3);
-  const [count,faces,edges]=header,off=points?4:12,bytes=count*(points?12:6);
-  if(!count||buffer.byteLength!==off+bytes+(bytes%4)+ (points?0:12*faces+8*edges))throw Error('Invalid model');
-  const xyz=new Int16Array(buffer,off,bytes/2);
-  const vertices=new Uint8Array(buffer,off,bytes);
-  const indices=points?null:new Uint32Array(buffer,off+bytes+(bytes%4));
-  // Fit the resting pose once. Orbiting never changes the zoom.
-  const a=positions[i][0]*rad,e=positions[i][1]*rad,c=Math.cos(a),s=Math.sin(a),d=Math.cos(e),b=Math.sin(e);
-  let xMax=0,yMax=0;
-  for(let j=0;j<xyz.length;j+=points?6:3){
-   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],t=c*x+s*y,k=4.9/(4.9*32767-d*t-b*z);
-   xMax=Math.max(xMax,Math.abs(k*(c*y-s*x)));yMax=Math.max(yMax,Math.abs(k*(d*z-b*t)))
-  }
-  return {vertices,xyz,indices,count,points,faces,fit:(w,h)=>Math.min(w*.435/xMax,h*(w>900?.396:.349)/yMax)}
- }
  function ui(){
   const id=String(active).padStart(2,'0'),flat=mode2d||error;
   dom.setAttribute('aria-label',name+lang(' · part viewer',' · 部件查看器'));
@@ -370,24 +417,10 @@ window.launchInspector=function(stage,options){
  }
  // Geometry and its animation share one small compressed transfer. A larger
  // model only replaces this preview at rest, with the exact same camera.
- const previewRanges={"1":[["water",0,20,0,24],["land",20,9759,24,3245],["pad",9779,8703,3269,7850]],"2":[["deck",0,17696,0,12657]],"3":[["steel",0,19400,0,16790]],"4":[["crane",0,14894,0,10155],["support",14894,4192,10155,3859]],"5":[["arms",0,14198,0,11925],["support",14198,5497,11925,4168]],"6":[["rocket",0,14946,0,12838],["bands",14946,3200,12838,4794]],"7":[["fin",0,14000,0,4944]],"8":[["engines",0,19650,0,6978]],"14":[["ice",0,10153,0,6444],["skirt",10153,7240,6444,4568]]};
- const previews=window.launchInspector.previews??=new Map();
  let draft=null,full=null,still=0,sharpen=0,refined=false;
  let stamp=0,slow=0,fast=0,level=1;
  const keyOf=i=>String(i).padStart(2,'0')+'.bin';
  const readPart=window.launchTheater.read;
- async function quick(i,signal){
-  if(previews.has(i))return previews.get(i);
-  const buf=await window.launchInspector.preview(i,signal);
-  signal.throwIfAborted();
-  const count=new Uint32Array(buf,0,1)[0],end=buf.byteLength-count*8;
-  const part=unpack(i,buf.slice(0,end));
-  part.motion=new Uint8Array(buf,end);
-  part.ranges=previewRanges[i];
-  previews.set(i,part);
-  if(previews.size>6)previews.delete(previews.keys().next().value);
-  return part
- }
  async function original(i,signal){
   if(cache.has(i))return cache.get(i);
   const k=keyOf(i);
@@ -396,7 +429,7 @@ window.launchInspector=function(stage,options){
    readPart('motion/'+k+'?v=assembly1',signal,'low').catch(()=>null)
   ]);
   signal.throwIfAborted();
-  const part=unpack(i,geometry);
+  const part=unpack(i,geometry,geometry.byteLength,previews.get(i)?.fit);
   if(data?.byteLength===part.count*8){
    part.motion=new Uint8Array(data);cache.set(i,part);
    if(cache.size>3)cache.delete(cache.keys().next().value)
@@ -416,11 +449,13 @@ window.launchInspector=function(stage,options){
   request?.abort();clearTimeout(sharpen);clearTimeout(still);
   const job=request=new AbortController(),signal=job.signal;
   running=false;last=0;cue=-1;refined=false;stamp=0;
-  release();model=draft=full=null;loading=true;error=false;ui();
+  release();model=draft=full=null;loading=!previews.has(i);error=false;
+  if(loading)ui();
   try{
-   const read=quick(i,signal).catch(e=>{if(signal.aborted)throw e;return original(i,signal)});
    if(gl&&!pipeline)pipeline=program();
-   const first=await read;
+   const first=previews.get(i)||await quick(i,signal).catch(()=>{
+    signal.throwIfAborted();return original(i,signal)
+   });
    if(signal.aborted)return;
    model=draft=first;
    loading=false;running=!!model.motion&&!reduced();fraction=running?0:1;
@@ -482,7 +517,7 @@ window.launchInspector=function(stage,options){
     2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1)
  };
  screen.ondblclick=reset;image.onerror=()=>{if(!image.dataset.fallback){image.dataset.fallback='1';image.src=dir+'w'+String(active).padStart(2,'0')+'.webp'}};
- const acts={run:playPart,back:()=>step(-1),next:()=>step(1),in:()=>scaleAt(1.28),out:()=>scaleAt(1/1.28),exit:close,home:reset,
+ const acts={run:playPart,back:()=>step(-1),next:()=>step(1),in:()=>scaleAt(1.28),out:()=>scaleAt(1/1.28),exit:()=>close(),home:reset,
   mode:()=>{
    last=0;mode2d=!mode2d;onMode();
    if(error)load(active);
@@ -501,9 +536,23 @@ window.launchInspector=function(stage,options){
   if(fn){e.preventDefault();e.stopPropagation();fn()}
  };
  new ResizeObserver(queue).observe(dom);
- screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;fence=null;if(active){error=true;mode2d=true;ui();onMode()}});
+ screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;linking=null;fence=null;if(active){error=true;mode2d=true;ui();onMode()}});
  screen.addEventListener('webglcontextrestored',()=>{if(active){mode2d=false;load(active)}});
  return {
+  host:()=>dom.parentElement,
+  attach(target,options){
+   if(dom.parentElement!==target){
+    this.hide();
+    delete buttons.exit.dataset.back;
+    buttons.exit.querySelector('path').setAttribute('d',paths.exit);
+    target.append(dom)
+   }
+   ({lang,reduced,close,step,play,onMode}=options)
+  },
+  prime(){
+   // Start linking asynchronously. Only a real open may wait for the result.
+   if(gl&&!pipeline&&!active&&gl.getExtension('KHR_parallel_shader_compile'))link()
+  },
   flat:()=>mode2d,
   show(i,title,from){
    name=title;
@@ -525,38 +574,52 @@ window.launchInspector=function(stage,options){
   hide(){
    if(!active)return;
    running=false;last=0;active=0;request?.abort();clearTimeout(sharpen);clearTimeout(still);release();model=draft=full=null;dom.hidden=true;
-   pointers.clear();cancelAnimationFrame(anim);anim=0
+   pointers.clear();cancelAnimationFrame(anim);anim=0;
+   screen.width=screen.height=1
   }
  }
 };
-
-// Share the small animated previews across the article and the 4K player.
-// A visible selection can join a speculative read and retry if it was cancelled.
-{
- const pending=new Map();
- let intent=0,target=0;
- window.launchInspector.intent=i=>{
-  if(i===target)return;
-  clearTimeout(intent);target=i;
-  if(i)intent=setTimeout(()=>{
-   if(window.launchTheater.canWarm())window.launchInspector.preview(i,undefined,true)
-  },140)
- };
- window.launchInspector.preview=async(i,signal,warm=false)=>{
-  const path='quick/'+String(i).padStart(2,'0')+'.bin?v=1';
-  if(warm){
-   if(pending.has(i)||window.launchInspector.previews?.has(i))return;
-   const request=window.launchTheater.read(path,signal,'low');
-   pending.set(i,request);
-   try{await request}catch{if(pending.get(i)===request)pending.delete(i)}
-   return
+// Work in the gaps between the scene reels and the assembly footage. A
+// pointer or a click can join a read, without waiting behind the other parts.
+let intent=0,target=0;
+window.launchInspector.intent=i=>{
+ if(i===target)return;
+ clearTimeout(intent);target=i;
+ if(i&&!previews.has(i))intent=setTimeout(()=>{
+  if(window.launchTheater.canWarm())quick(i,undefined,true).catch(()=>{})
+ },120)
+};
+window.launchInspector.prepare=async(signal,slots,stage)=>{
+ const order=[6,3,8,1,2,4,5,7,14,9,10,11,12,13];
+ if(previews.size===order.length&&inspector)return;
+ const parts=order.length;
+ let next=0;
+ async function lane(n){
+  while(!signal.aborted&&next<order.length){
+   await window.launchTheater.idle();
+   if(signal.aborted)return;
+   const limit=slots();
+   if(n>=limit){
+    // Back off during seeks, buffering, or a foreground request.
+    await new Promise(resolve=>setTimeout(resolve,450));
+    continue
+   }
+   while(next<order.length&&previews.has(order[next]))next++;
+   if(next>=order.length)return;
+   const retry=next<parts,id=order[next++];
+   try{await quick(id,signal,true)}
+   catch{
+    // Defer a transient failure to the end, once. A click can still retry.
+    if(!signal.aborted&&retry)order.push(id)
+   }
   }
-  window.launchInspector.intent(0);
-  const request=pending.get(i);
-  if(request){
-   try{return await request}catch{signal.throwIfAborted()}
-   finally{if(pending.get(i)===request)pending.delete(i)}
-  }
-  return window.launchTheater.read(path,signal,'high')
  }
-}
+ await Promise.all([lane(0),lane(1)]);
+ await window.launchTheater.idle();
+ if(!signal.aborted&&slots()===2&&!inspector&&previews.size===parts){
+  inspector=createInspector(stage);
+  inspector.prime()
+ }
+};
+
+})();

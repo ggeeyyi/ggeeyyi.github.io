@@ -290,6 +290,17 @@
  // Use the scene playhead for reversible seeks instead of 14 media clocks.
  const closeups=[];
  let nextCloseup=0,loadingCloseups=0;
+ let decoded=Promise.resolve();
+ function decodeStrip(img,i){
+  if(!img.naturalWidth||!window.createImageBitmap||navigator.deviceMemory<=2)return;
+  // One strip per idle period. Keep the original available for direct seeks
+  // and release it when a decoded bitmap can take its place.
+  decoded=decoded.then(async()=>{
+   await window.launchTheater.idle();
+   if(document.hidden||!inView||covered()||elapsed<buildAt-9||elapsed>=selectAt)return;
+   closeups[i]=await createImageBitmap(img)
+  }).catch(()=>{})
+ }
  function loadCloseups(){
   if(nextCloseup>=parts.length||covered()||elapsed<buildAt-(playing?9:0)||elapsed>=selectAt)return;
   // Leave network slots for the assembly video and a user-selected model.
@@ -298,6 +309,7 @@
    const i=nextCloseup++,img=closeups[i];loadingCloseups++;
    img.decoding='async';img.fetchPriority='low';
    img.onload=img.onerror=event=>{
+    decodeStrip(img,i);
     loadingCloseups--;imageReady(event);loadCloseups()
    };
    img.src=DIR+'builders/'+parts[i].slice(1)+'.webp'
@@ -323,8 +335,8 @@
  }
  function smallCamera(i,u,r){
   const [x,y,w,h]=r,img=closeups[i];
-  if(img?.naturalWidth){
-   const fw=img.naturalWidth/12,fh=img.naturalHeight/8;
+  if(img?.width){
+   const fw=img.width/12,fh=img.height/8;
    const z=partFrame(u,i)*95,k=Math.floor(z);
    const width=Math.min(w,h*1.44),sx=x+(w-width)/2;
    const draw=n=>c.drawImage(img,(n%12)*fw+1,Math.floor(n/12)*fh+1,fw-2,fh-2,sx,y,width,h);
@@ -1523,9 +1535,15 @@
  function player(){
   if(!theater)theater=window.launchTheater({
    root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,nearBuild,
-   previewTime:()=>nearBuild()&&elapsed<buildAt-9,
+   previewSlots:()=>{
+    if(!nearBuild())return 0;
+    if(elapsed<buildAt-9)return 2;
+    // Let the video and thumbnail strips fill first, including after a seek.
+    return elapsed>=buildAt&&orbit.readyState>=3&&!orbit.seeking&&
+     nextCloseup===parts.length&&!loadingCloseups?1:0
+   },
    names:taskEN.map((en,j)=>[en,taskZH[j]]),
-   finish:(at,go)=>goto(orbitAt+at,go)
+   finish:(at,go)=>{warmScheduled=false;goto(orbitAt+at,go)}
   });
   return theater
  }
