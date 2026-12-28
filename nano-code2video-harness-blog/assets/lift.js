@@ -1736,7 +1736,7 @@
   }
   if(chapter==='Film')return lang('Liftoff excerpt · Saturn V clears the launch tower.','成片节选 · 土星五号飞越发射塔。');
   if(scaling())return scalingText();
-  if(chapter==='Brief')return '';
+  if(chapter==='Brief')return lang('Follow the Apollo 11 launch from the opening prompt to the final shot.','从一段提示词开始，看阿波罗 11 号的发射镜头如何拍成。');
   const x=directorCaption();if(x)return x;
   return captions.filter(line=>line[0]<=t).at(-1)[idx]
  }
@@ -1755,8 +1755,8 @@
  function chapterNote(chapter){
   if(chapter==='Brief'||chapter==='Film')return '';
   if(chapter==='Scenes'&&scaling()&&scaleTime>=12.15&&scaleTime<15.04)return lang(
-   ' The five leads planned these shots in parallel. Select a frame for a closer look.',
-   '五位场景导演并行设计分镜。点选画面，查看高清预演。');
+   ' Select any frame to inspect the shot in detail.',
+   '点击任意分镜，查看高清预演。');
   if(chapter==='Scenes'&&scaling()&&scaleTime>=15.04&&scaleTime<18.25)return lang(
    ' The reviewer saw box diagrams, shot notes and camera data. The images here show how the shot artists applied the advice later.',
    '评审依据方框分镜、镜头说明和机位数据提出建议。这里用后续试片展示修改过程。');
@@ -1770,7 +1770,7 @@
     lang(' Assembly illustrated with the launch scene’s 3D models. Select 2D for the original preview.','搭建过程用原场景模型演示。点 2D 查看原始预览。');
    if(assemblyAge()<0)return lang(' Three camera agents, two lighting agents and one sound agent also worked in parallel.','另有 3 位摄影、2 位灯光和 1 位声音智能体同步准备。');
    if(detail||assemblyAge()>=20.55)return lang(' The 3D assembly illustrates how the parts fit together. The builders worked in parallel.','画面按组装顺序演示，实际搭建时各项工作并行进行。');
-   return lang(' The animation shows how the parts fit together. Bars count tool calls per 10 seconds. Select a part to rotate it, or 4K to play and zoom into the full build.','小图演示各部分如何成形。短竖条记录每 10 秒的工具调用次数。点小图旋转查看三维部件，点 4K 展开播放，拖动和缩放整幅画面。')
+   return lang(' Bars count tool calls per 10 seconds. Select a part to rotate it. In 4K, choose Explore 3D to rotate the entire launch site.','竖条记录每 10 秒的工具调用次数。点小图可旋转部件，进入 4K 后选「探索 3D」，可旋转整座发射场。')
   }
   if(chapter==='Select')return lang(
    ' Judges see no author names. The winning camera sets the initial framing. The agents can still change the lens.',
@@ -1807,45 +1807,51 @@
    [seconds(gradeAt+afterSelect),'Grade','调色',seconds(gradeAt+afterSelect+1.94),'Compare three grades','对比三套调色']
   ]
  };
- const cueRow=document.createElement('div'),cueTicks=document.createElement('span');
+ // Substeps are shortcuts, independent of the one time-proportional scrubber.
+ const cueRow=document.createElement('div');
  cueRow.className='lift-cues';
  cueRow.setAttribute('role','group');
- choices.after(cueRow);
- cueTicks.className='lift-cue-ticks';
- cueTicks.setAttribute('aria-hidden','true');
- thumb.append(cueTicks);
+ play.after(cueRow);
+ for(const row of [choices,cueRow])row.addEventListener('keydown',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey)return;
+  const items=[...row.children],i=items.indexOf(event.target);
+  if(i<0)return;
+  const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:items.length-1}[event.key];
+  if(next==null)return;
+  event.preventDefault();
+  items[(next+items.length)%items.length].focus()
+ });
+ // Compact descriptions keep every step visible on small screens. Titles and
+ // accessible names always include the unabridged description and start time.
+ const compactCues={
+  Scenes:[['Plan','拆解'],['Boards','分镜'],['Review','评审'],['Teams','分工'],['Scenes','五场戏']],
+  Build:[['Scale','比例'],['Frame','结构'],['Parts','部件'],['FX','特效'],['Match','对位']],
+  Revise:[['Left','左侧'],['Right','右侧'],['Exhaust','尾焰'],['Review','对比'],['Grade','调色']]
+ };
  let cueIndex=-1;
  function syncCues(key,chapter){
   const entries=cueSheets[chapter];
   if(lastActive!==key){
+   const hadFocus=cueRow.contains(document.activeElement);
    cueIndex=-1;
    cueRow.replaceChildren();
-   cueTicks.replaceChildren();
    cueRow.setAttribute('aria-hidden',String(!entries));
+   if(hadFocus)choices.children[key].focus({preventScroll:true});
    if(!entries)return;
-   const start=marks[key][0],end=marks[key+1][0];
    cueRow.setAttribute('aria-label',marks[key][zh()?3:2]+lang(' sections','子阶段'));
-   cueRow.style.setProperty('--cue-anchor',50*(start+end)/END+'%');
-   cueRow.style.setProperty('--cue-width',100*(end-start)/END+'%');
-   const columns=[];
    entries.forEach(([at,en,cn,still,fullEn=en,fullZh=cn],i)=>{
-    const until=entries[i+1]?.[0]??end;
-    columns.push('minmax(max-content,'+seconds(until-at)+'fr)');
-    if(i){
-     const tick=document.createElement('b');
-     tick.style.left=100*at/END+'%';
-     cueTicks.append(tick)
-    }
     const btn=document.createElement('button');
-    const time=Math.floor(at/60)+':'+String(Math.floor(at)%60).padStart(2,'0');
+    const time=timecode(at);
     btn.type='button';
-    btn.textContent=lang(en,cn);
+    const name=document.createElement('span'),short=document.createElement('span');
+    name.textContent=lang(en,cn);
+    short.textContent=lang(...compactCues[chapter][i]);
+    btn.append(name,short);
     btn.title=lang(fullEn,fullZh)+'  ·  '+time;
     btn.setAttribute('aria-label',marks[key][zh()?3:2]+' · '+btn.title);
     btn.onclick=()=>goto(playing?at:still,playing);
     cueRow.append(btn)
-   });
-   cueRow.style.gridTemplateColumns=columns.join(' ')
+   })
   }
   if(!entries)return;
   let i=0;
@@ -1856,6 +1862,10 @@
    cueIndex=i
   }
  }
+ const timecode=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+ const currentTime=document.createElement('span'),totalTime=document.createElement('span');
+ totalTime.textContent=' / '+timecode(END);
+ stamp.append(currentTime,totalTime);
  function syncUI(){
   const key=activeKey(),chapter=marks[key][2],idx=zh()?2:1,txt=caption(idx,chapter);
   syncCues(key,chapter);
@@ -1870,7 +1880,8 @@
   thumb.style.setProperty('--at',100*pos/dur+'%');
   seek.value=Math.round(pos*100);
   const wholeSeconds=String(Math.floor(pos)).padStart(2,'0');
-  stamp.textContent=Math.floor(pos/60)+':'+String(Math.floor(pos)%60).padStart(2,'0')+' / '+Math.floor(dur/60)+':'+String(Math.floor(dur)%60).padStart(2,'0');
+  const now=timecode(pos);
+  if(currentTime.textContent!==now)currentTime.textContent=now;
   seek.setAttribute('aria-valuetext',marks[key][zh()?3:2]+' '+wholeSeconds+lang(' s',' 秒'));
   compare.hidden=!inProof();icon();
   canvas.style.cursor=detail?'zoom-out':((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>=29.5&&clock<49.25&&workHits.length)||(cameraGridOpen()||(t>17.8&&t<20.03)||(clock>=gradeAt+1.2&&clock<gradeAt+5.04))||(t>25.9&&t<28.2))?'zoom-in':'pointer';
@@ -2000,9 +2011,26 @@
   cancelReturn();pause();detail=null;override=null;setClock(time);syncFilm(true);draw();if(advance)start()
  }
  function toggle(){playing?pause():start()}
+ // Keep labels at their true interval centres wherever they fit. Work
+ // backwards to make room for the short Render and Film intervals on a phone.
+ function alignChapters(){
+  const width=choices.getBoundingClientRect().width;
+  if(!width)return;
+  const buttons=[...choices.children],sizes=buttons.map(b=>b.getBoundingClientRect().width);
+  const gap=Math.min(Math.max(6,width*.019),10,Math.max(0,(width-sizes.reduce((a,b)=>a+b,0))/(sizes.length-1)));
+  const mids=marks.map(([start],i)=>(start+(marks[i+1]?.[0]??END))*width/(2*END));
+  const last=buttons.length-1;
+  mids[last]=Math.max(mids[last],mids[last-1]+(sizes[last-1]+sizes[last])/2+gap);
+  let right=width;
+  for(let i=last;i>=0;i--){
+   const center=Math.max(sizes[i]/2,Math.min(mids[i],right-sizes[i]/2));
+   buttons[i].style.setProperty('--mid',center+'px');
+   right=center-sizes[i]/2-gap
+  }
+ }
  function localize(){
   [...choices.children].forEach((btn,i)=>{btn.textContent=marks[i][zh()?3:2];if(!i)btn.title=lang('Brief','输入提示词')});
-  lastActive=-1;lastText='';draw()
+  alignChapters();lastActive=-1;lastText='';draw()
  }
  marks.forEach(([time,sample,en,cn],i)=>{
   const button=document.createElement('button');button.type='button';button.textContent=lang(en,cn);
@@ -2010,10 +2038,11 @@
   const end=marks[i+1]?.[0]??END;
   const mid=(time+end)*50/END;
   button.style.setProperty('--mid',mid+'%');
-  button.style.setProperty('--to-end',(100-mid)+'cqw');
   choices.append(button);
   if(i){const tap=document.createElement('i');tap.style.left=(time*100/END)+'%';thumb.append(tap)}
  });
+ new ResizeObserver(alignChapters).observe(choices);
+ document.fonts.ready.then(alignChapters);
  seek.max=END*100;
  seek.oninput=()=>goto(Number(seek.value)/100);
  play.onclick=toggle;
@@ -2155,7 +2184,7 @@
     const [,a,b]=tracks[part-1],at=(a+b)/2;
     setClock(orbitAt+Math.min(at,18)*1.25+Math.max(0,at-18));syncFilm(true);
     started=true;detailTime=performance.now();detail={key:parts[part-1],build:part-1,from:[0,0,1,1]}
-   }else if(params.get('view')==='4k'){
+   }else if(['4k','3d'].includes(params.get('view'))){
     started=true;setClock(orbitAt);syncFilm(true);
     requestAnimationFrame(()=>openStage(0,true))
    }else{setClock(marks[2][rm.matches?1:0]);syncFilm(true)}

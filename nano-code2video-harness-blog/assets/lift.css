@@ -24,12 +24,6 @@
   position:absolute;top:0;left:var(--mid);transform:translateX(-50%);height:100%;white-space:nowrap;
   color:var(--gray);font-weight:480;letter-spacing:-.01em;transition:color .22s
 }
-.lift-steps button:first-child{left:max(1.11em,var(--mid))}
-.lift-steps button:last-child{left:min(100% - 1em,var(--mid))}
-@container(min-width:600px){
-  .lift-steps:lang(en) button:last-child{left:min(100% - 1em,var(--mid) + .32em)}
-  .lift-steps:lang(en) button:nth-last-child(2){left:min(100% - 4.36em,var(--mid))}
-}
 .lift-steps button::after{content:"";position:absolute;inset:0 -3px}
 .lift-steps button:nth-last-child(-n+2)::after{inset-inline:0}
 .lift-steps button:hover{color:white}
@@ -56,23 +50,7 @@
   .lift-story{min-height:3em;line-height:1.48}
 }
 @container(max-width:569.99px){#hero-fig .stage{aspect-ratio:1.32}.lift-note{margin-top:4px}}
-/* On narrow screens give Render its own line beneath the short final intervals. */
-@container(max-width:599.99px){
-  .lift-steps{height:48px;font-size:clamp(10px,3.35cqw,12px)}
-  .lift-steps button{height:24px;letter-spacing:-.02em}
-  .lift-steps button::after{inset-inline:-6px}
-  .lift-steps button:nth-last-child(-n+2)::after{inset-inline:-6px 0}
-  .lift-steps button:nth-last-child(2){
-    top:24px;left:min(100% - 2.45em,var(--mid))
-  }
-  .lift-steps button:nth-last-child(2)::before{
-    /* Start directly under the segment centre, then bend around the Film label. */
-    --shift:max(0px,2.45em - var(--to-end));
-    content:"";position:absolute;left:50%;bottom:100%;width:calc(1px + var(--shift));height:34px;
-    background:currentColor;opacity:.52;pointer-events:none;
-    clip-path:polygon(calc(100% - 1px) 0,100% 0,100% 3px,1px 9px,1px 100%,0 100%,0 9px,calc(100% - 1px) 3px)
-  }
-}
+@container(max-width:599.99px){.lift-steps button{letter-spacing:-.02em}}
 /* Keep the introduction compact above the player. */
 @media(min-width:761px) {
  .hero{padding-top:clamp(22px,3.4vh,44px)}
@@ -150,35 +128,6 @@
 }
 @container(max-width:322px){
   #hero-fig .part-inspector{--size:29px;--inset:6px}
-}
-/* Expand one chapter at a time without shifting the caption or scrubber. */
-#hero-fig .lift-cue-ticks{position:absolute;inset:0;pointer-events:none}
-#hero-fig .lift-cue-ticks b{position:absolute;bottom:calc(50% + 3px);width:1px;height:4px;background:#8596a9}
-#hero-fig .lift-cues{
-  --size:min(100%,max(33em,var(--cue-width,0%)));
-  position:relative;display:grid;width:var(--size);height:28px;
-  left:clamp(0px,var(--cue-anchor,50%) - var(--size)/2,100% - var(--size));
-  font-size:12px;line-height:1.2;letter-spacing:-.01em
-}
-#hero-fig .lift-cues:lang(zh){font-size:13px}
-#hero-fig .lift-cues[aria-hidden=true]{visibility:hidden}
-#hero-fig .lift-cues button{
-  position:relative;min-width:44px;color:var(--gray);padding-inline:5px;white-space:nowrap;
-  letter-spacing:inherit;text-align:center
-}
-#hero-fig .lift-cues button::before{
-  content:'';position:absolute;inset:0 1px auto;height:1px;background:#333c45
-}
-#hero-fig .lift-cues button[aria-current],#hero-fig .lift-cues button:hover{color:var(--ink)}
-#hero-fig .lift-cues button[aria-current]::before{background:var(--lime)}
-#hero-fig .lift-cues button:focus-visible{outline-offset:-1px}
-@media(prefers-reduced-motion:no-preference){
-  #hero-fig .lift-cues button,#hero-fig .lift-cues button::before{transition:color .18s,background-color .18s}
-}
-@container(max-width:599.99px){
-  #hero-fig .lift-cues{--size:100%;height:44px;font-size:clamp(10px,3.23cqw,12px)}
-  #hero-fig .lift-cues:lang(zh){font-size:clamp(11px,3.72cqw,13px)}
-  #hero-fig .lift-cues button{padding-inline:3px}
 }
 /* Dedicated build player. Only the video surface pans under the chrome. */
 html.has-wide{overflow:hidden;scroll-behavior:auto}
@@ -272,3 +221,38 @@ html.has-wide{overflow:hidden;scroll-behavior:auto}
 .launch-wide.has-part .part-inspector button[data-act=exit]{display:flex!important;width:auto!important;padding:0 12px!important;gap:7px;border-radius:99px!important;align-items:center;justify-content:center}
 .launch-wide.has-part .part-inspector button[data-act=exit] svg{width:1em;height:1em}
 .launch-wide.has-part .part-inspector button[data-act=exit]::after{content:attr(data-back)}
+
+/* Orbit and film share the same playback controls. */
+.wide-world{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.wide-head .wide-mode{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #344552;border-radius:99px;background:#080f16}
+.wide-head .wide-mode [data-ui]{width:auto;min-width:48px;height:calc(var(--hit) - 4px);border:0;border-radius:99px;background:transparent;color:#c5d1db;font-family:inherit;font-weight:550;font-size:clamp(12px,1vw,15px);padding:0 14px}
+.wide-head .wide-mode b{font:inherit;color:inherit;border:0;padding:0}
+.wide-head .wide-mode [data-ui][aria-pressed=true]{color:#0a1409;background:var(--lime)}
+.wide-head .wide-mode [aria-busy=true]{opacity:.65}
+.wide-views{display:flex;gap:2px;position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:3px;background:#040b12d6;border:1px solid #b4dfff33;border-radius:36px;white-space:nowrap}
+.wide-views button{padding:0 15px;min-height:34px;color:#d9e4ed;background:none;border:0;border-radius:50px;cursor:pointer;font-size:clamp(13px,1vw,16px)}
+.wide-views button[aria-pressed=true]{color:var(--lime);background:#b9e76915}
+.wide-views button:is(:hover,:focus-visible){background:#b9e76924}
+.launch-wide.has-part .wide-views,.launch-wide [hidden]{display:none!important}
+.wide-world,.wide-media{transition:opacity .24s ease-in-out}
+.wide-world{opacity:0}
+.launch-wide.is-world .wide-world{opacity:1}
+.launch-wide.is-world .wide-media{opacity:0}
+@media(max-width:900px){
+ .wide-head strong{gap:.6em}
+ .wide-meta{font-size:11px}
+}
+@media(max-width:700px){
+ .wide-head strong>span{display:none}
+ .wide-head .wide-mode [data-ui]{min-width:40px;padding:0 9px}
+ .wide-views{top:8px}
+ .wide-views button{padding:0 12px}
+}
+@media(max-width:375px){
+ .wide-head .wide-mode [data-ui]{min-width:32px;padding:0 6px}
+ .wide-views button{padding:0 9px}
+ .wide-window{--hit:31px;--edge:5px}
+}
+@media(max-height:490px){.wide-views{top:4px}.wide-views button{min-height:26px}}
+@media(prefers-reduced-motion:reduce){.wide-world,.wide-media{transition:none}}
+.wide-views button:disabled{opacity:.46;cursor:default;background:transparent}

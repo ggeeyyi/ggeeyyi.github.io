@@ -11,8 +11,8 @@ window.launchTheater=function(opts){
   fit:'M3 9V4h6M3 15v5h6M21 9V4h-6M21 15v5h-6'
  };
  const btn=k=>'<button type="button" data-ui="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg></button>';
- dialog.innerHTML='<div class="wide-window"><div class="wide-head"><strong><b></b><span></span></strong><div>'+btn('minus')+'<output></output>'+btn('plus')+btn('fit')+btn('close')+'</div></div>'+
-  '<div class="wide-field"><div class="wide-media"><canvas></canvas><video muted playsinline disablepictureinpicture preload="none"></video></div><span class="wide-notice" hidden></span></div>'+
+ dialog.innerHTML='<div class="wide-window"><div class="wide-head"><strong><div class="wide-mode"><button data-ui="movie" type="button"><b>4K</b></button><button type="button" data-ui="world"></button></div><span></span></strong><div>'+btn('minus')+'<output></output>'+btn('plus')+btn('fit')+btn('close')+'</div></div>'+
+  '<div class="wide-field"><div class="wide-media"><canvas></canvas><video muted playsinline disablepictureinpicture preload="none"></video></div><canvas class="wide-world" hidden></canvas><div class="wide-views" hidden></div><span class="wide-notice" hidden></span></div>'+
   '<div class="wide-controls"><div class="wide-strip"></div><div class="wide-playback">'+btn('play')+
   '<div class="wide-line"><div><i></i></div><input type="range" min="0" max="601" step="1" value="0"></div><time></time></div>'+
   '<div class="wide-meta"><strong></strong><span></span></div></div></div>';
@@ -37,10 +37,75 @@ window.launchTheater=function(opts){
   return btn
  });
  function title(el,t){el.title=t;el.setAttribute('aria-label',t)}
+ const surface=q('.wide-world'),views=q('.wide-views');
+ let world=null,in3d=false,controller=null,stamp=null,busy=false,hideWorld=0;
+ const preset=[['track','Follow','跟拍'],['wide','Full scene','全景'],['top','Overhead','俯视'],['engines','Engines','发动机']];
+ function readout(z,mode){
+  if(!in3d)return;
+  views.lastChild.disabled=at<9.32;
+  q('output').textContent=z.toFixed(1)+'×';
+  ctrls.minus.disabled=z<=122/1200;ctrls.plus.disabled=z>=61;
+  for(const b of views.children)if(b.getAttribute('aria-pressed')!==String(b.dataset.view===mode))
+    b.setAttribute('aria-pressed',String(b.dataset.view===mode))
+ }
+ function modeUi(){
+  ctrls.world.setAttribute('aria-pressed',String(in3d));
+  ctrls.movie.setAttribute('aria-pressed',String(!in3d));
+  ctrls.world.setAttribute('aria-busy',String(busy));
+  hint.textContent=in3d?lang('Drag to orbit · Shift-drag or use two fingers to pan · Scroll or pinch to zoom','拖动旋转 · 按住 Shift 拖动或双指平移 · 滚轮或双指缩放'):
+   lang('Drag to pan · Scroll to zoom · Choose 3D to orbit','拖动平移 · 滚轮或双指缩放 · 选择 3D 自由旋转');
+  views.hidden=!in3d;
+  fingers.clear()
+ }
+ function returnFilm(){
+  if(!in3d&&!busy)return;
+  if(busy){controller.abort();busy=false;status();modeUi();if(!movie.getAttribute('src'))load(false);else resume();return}
+  stop();in3d=false;modeUi();position();
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>{if(!in3d&&dialog.classList.contains('is-world'))status(lang('Matching the film frame…','正在对齐原片画面…'))},600);
+  if(!movie.getAttribute('src')||movie.error)load(false);
+  else if(loading)wanted=at;
+  else{movie.currentTime=Math.min(at,duration-.006);resume()}
+ }
+ function fail(e){
+  if(!dialog.open)return;
+  if(e)console.warn('3D scene:',e.message);
+  returnFilm();controller?.abort();world=null;
+  clearTimeout(hideTimer);status(lang('3D unavailable here. Playing the filmed view.','当前设备无法载入三维场景，已切回原片。'));
+  hideTimer=setTimeout(()=>status(),4200)
+ }
+ async function explore(){
+  if(busy||part||in3d)return;
+  if(!world){
+   const run=controller=new AbortController();
+   busy=true;modeUi();status(lang('Loading 14 parts…','正在载入 14 个部件…'));
+   try{
+    const scene=await window.launchWorld(surface,{signal:run.signal,reduced,readout,failed:fail});
+    if(run.signal.aborted)return;
+    world=scene
+   }catch(e){if(!run.signal.aborted)fail(e);return}
+  }
+  if(part){busy=false;status();modeUi();return}
+  stop();busy=false;clearTimeout(hideWorld);clearTimeout(hideTimer);status();
+  in3d=true;modeUi();surface.hidden=false;
+  world.select('track',false);world.draw(at);
+  surface.getBoundingClientRect();dialog.classList.add('is-world');
+  refresh(true);updatePlay();resume()
+ }
+ ctrls.movie.onclick=returnFilm;
+ ctrls.world.onclick=()=>in3d?returnFilm():explore();
  function localize(){
+  title(ctrls.movie,lang('4K film','4K 原片'));
+  ctrls.world.textContent=lang('Explore 3D','探索 3D');
+  title(ctrls.world,lang('Explore the launch site in 3D','自由探索三维发射场'));
+  title(surface,lang('Drag to orbit the launch site','拖动旋转发射场'));
+  views.replaceChildren(...preset.map(([id,en,zh])=>{
+   const b=document.createElement('button');b.type='button';b.dataset.view=id;b.textContent=lang(en,zh);
+   b.onclick=()=>world?.select(id);return b
+  }));
   head.textContent=lang('Launch assembly','发射场搭建');
   dialog.setAttribute('aria-label',head.textContent);
-  hint.textContent=lang('Drag to pan · Scroll or pinch to zoom · Select a part for 3D','拖动平移 · 滚轮或双指缩放 · 点击部件进入三维视图');
+  modeUi();
   title(ctrls.minus,lang('Zoom out','缩小'));
   title(ctrls.plus,lang('Zoom in','放大'));
   title(ctrls.fit,lang('Fit to window','还原视图'));
@@ -80,14 +145,21 @@ window.launchTheater=function(opts){
  function status(s=''){
   notice.hidden=!s;notice.textContent=s
  }
- function tick(){
+ function tick(ms){
   update=0;
   if(!dialog.open||part||!go)return;
-  if(!loading&&!movie.seeking&&movie.readyState>=2){at=movie.currentTime;refresh()}
+  if(in3d){
+   if(stamp!==null)at=Math.min(duration,at+Math.min(.18,(ms-stamp)/1000));
+   stamp=ms;
+   world.draw(at);refresh();
+   if(at>=duration){go=false;stamp=null;updatePlay();return}
+  }else if(!loading&&!movie.seeking&&movie.readyState>=2){at=movie.currentTime;refresh()}
   update=requestAnimationFrame(tick)
  }
  function resume(){
-  if(!dialog.open||part||!go||loading||document.hidden)return;
+  if(!dialog.open||part||!go||document.hidden)return;
+  if(in3d){if(!update){stamp=null;update=requestAnimationFrame(tick)}return}
+  if(loading||!movie.getAttribute('src'))return;
   movie.play().catch(e=>{
    if(e.name==='NotAllowedError'){go=false;updatePlay()}
   });
@@ -95,11 +167,13 @@ window.launchTheater=function(opts){
  }
  function stop(){
   movie.pause();cancelAnimationFrame(update);update=0;
-  if(!loading&&movie.readyState>=2&&!movie.seeking)at=movie.currentTime
+  stamp=null;
+  if(!in3d&&!loading&&movie.readyState>=2&&!movie.seeking)at=movie.currentTime
  }
  function jump(t,run=false){
   stop();go=run;at=limit(t,0,duration);
-  if(movie.readyState>=1&&!loading)movie.currentTime=Math.min(at,duration-.006);
+  if(in3d)world.draw(at);
+  else if(movie.readyState>=1&&!loading)movie.currentTime=Math.min(at,duration-.006);
   else wanted=at;
   refresh(true);updatePlay();resume()
  }
@@ -110,7 +184,12 @@ window.launchTheater=function(opts){
   else{go=true;updatePlay();resume()}
  }
  function visible(){
-  if(!dialog.open||loading||movie.readyState<2||movie.seeking)return;
+  if(!dialog.open||loading||in3d||movie.readyState<2||movie.seeking)return;
+  dialog.classList.remove('is-world');
+  if(!surface.hidden){
+   clearTimeout(hideWorld);hideWorld=setTimeout(()=>{if(!in3d)surface.hidden=true},260)
+  }
+  if(busy)return;
   media.classList.add('ready');
   clearTimeout(hideTimer);status()
  }
@@ -119,26 +198,30 @@ window.launchTheater=function(opts){
   q('.wide-head b').textContent=quality;
   movie.src=hd?(inline.currentSrc||inline.src):'assets/lift/expanded.mp4?v=assembly1';
   movie.load();
-  clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(loading)status(lang('Loading the assembly…','正在载入搭建动画…'))},700)
+  clearTimeout(hideTimer);hideTimer=setTimeout(()=>{if(loading&&!busy&&!in3d)status(lang('Loading the assembly…','正在载入搭建动画…'))},700)
  }
  movie.muted=true;
  movie.onloadedmetadata=()=>{
   if(!dialog.open)return;
   loading=false;
+  if(in3d)return;
   movie.currentTime=Math.min(wanted,duration-.006);
   resume()
  };
  movie.onseeked=movie.onloadeddata=movie.onplaying=movie.oncanplay=visible;
  movie.onended=()=>{
+  if(in3d||!dialog.open)return;
   stop();go=false;at=duration;refresh(true);updatePlay()
  };
  movie.onerror=()=>{
+  if(in3d)return;
   if(!dialog.open)return;
   if(quality==='4K'){load(true);return}
   clearTimeout(hideTimer);loading=false;stop();go=false;updatePlay();
   status(lang('Video unavailable. Select a part below for 3D.','暂时无法播放，可选择下方部件查看三维模型。'))
  };
  function openPart(n){
+  if(busy)returnFilm();
   if(!part){stop();fingers.clear()}
   if(!viewer)viewer=window.launchInspector(field,{
    lang,reduced,onMode:()=>{},step:s=>openPart((part-1+s+14)%14+1),close:closePart,play:closePart
@@ -146,7 +229,7 @@ window.launchTheater=function(opts){
   part=n;dialog.classList.add('has-part');
   viewer.show(n,lang(...names[n-1]));
   const back=q('[data-act=exit]');
-  back.dataset.back=quality;
+  back.dataset.back=in3d?'3D':quality;
   back.querySelector('path').setAttribute('d','M20 12H4M11 5l-7 7 7 7');
   tile.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===n)));
   field.querySelector('.part-inspector').focus(opt)
@@ -159,6 +242,7 @@ window.launchTheater=function(opts){
  function position(){
   const w=field.clientWidth,h=field.clientHeight;
   if(part||!w||!h)return;
+  if(in3d){world.draw(at);return}
   const fw=Math.min(w,h*16/9),fh=fw*9/16;
   const limX=Math.max(fw*.12,fw*zoom/2-w*.35),limY=Math.max(fh*.12,fh*zoom/2-h*.35);
   x=limit(x,-limX,limX);y=limit(y,-limY,limY);
@@ -167,17 +251,18 @@ window.launchTheater=function(opts){
   ctrls.minus.disabled=zoom<=1;ctrls.plus.disabled=zoom>=6
  }
  function scale(f,px=0,py=0){
+  if(in3d){world.scale(f,px,py);return}
   const before=zoom;zoom=limit(zoom*f,1,6);
   x=px+(x-px)*zoom/before;y=py+(y-py)*zoom/before;
   position()
  }
- function reset(){x=y=0;zoom=1;position()}
+ function reset(){if(in3d){world.select('track');return}x=y=0;zoom=1;position()}
  const offset=(px,py)=>{
   const r=field.getBoundingClientRect();return [px-r.left-r.width/2,py-r.top-r.height/2]
  };
  const span=()=>{const [a,b]=fingers.values();return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
  field.onpointerdown=e=>{
-  if(part||e.button!==0)return;
+  if(part||e.button!==0||e.target.closest('button')||fingers.size>=2)return;
   field.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   ctrls.play.focus(opt)
  };
@@ -189,6 +274,7 @@ window.launchTheater=function(opts){
    const [a,b]=fingers.values();
    scale(span()/d,...offset((a.x+b.x)/2,(a.y+b.y)/2))
   }
+  if(in3d){world.move(dx/(d?2:1),dy/(d?2:1),d||e.shiftKey);return}
   x+=dx/(d?2:1);y+=dy/(d?2:1);position()
  };
  field.onpointerup=field.onpointercancel=field.onlostpointercapture=e=>fingers.delete(e.pointerId);
@@ -196,7 +282,7 @@ window.launchTheater=function(opts){
   if(part)return;
   e.preventDefault();scale(Math.exp(-limit(e.deltaY*(e.deltaMode?15:1),-180,180)*.0025),...offset(e.clientX,e.clientY))
  };
- field.ondblclick=e=>{if(!part){if(zoom>1)reset();else scale(2,...offset(e.clientX,e.clientY))}};
+ field.ondblclick=e=>{if(!part&&!e.target.closest('button')){if(!in3d&&zoom>1)reset();else scale(2,...offset(e.clientX,e.clientY))}};
  new ResizeObserver(position).observe(field);
  ctrls.minus.onclick=()=>scale(.8);ctrls.plus.onclick=()=>scale(1.25);ctrls.fit.onclick=reset;
  ctrls.close.onclick=leave;ctrls.play.onclick=toggle;
@@ -219,6 +305,8 @@ window.launchTheater=function(opts){
   if(!dialog.open)return;
   stop();fingers.clear();if(part){part=0;viewer.hide()}
   clearTimeout(hideTimer);
+  controller?.abort();world=null;in3d=false;busy=false;loading=false;vis=false;
+  clearTimeout(hideWorld);surface.hidden=true;dialog.classList.remove('is-world');
   dialog.close();dialog.classList.remove('has-part');document.documentElement.classList.remove('has-wide');
   movie.removeAttribute('src');movie.load();
   finish(Math.min(at,duration),go&&at<duration-1/24-.0001);
@@ -229,7 +317,7 @@ window.launchTheater=function(opts){
   show(time,source,still,advance){
    if(dialog.open)return;
    tile.forEach(b=>b.removeAttribute('aria-pressed'));
-   sender=source;vis=false;lastFrame=-1;
+   sender=source;vis=false;lastFrame=-1;quality='4K';q('.wide-head b').textContent=quality;
    go=advance;at=limit(time,0,duration);localize();
    poster.width=1920;poster.height=1080;
    const ctx=poster.getContext('2d');
@@ -241,7 +329,8 @@ window.launchTheater=function(opts){
     const r=source.getBoundingClientRect();
     dialog.animate([{clipPath:'inset('+[r.top,innerWidth-r.right,innerHeight-r.bottom,r.left].map(v=>Math.round(Math.max(v,0))+'px').join(' ')+')'},{clipPath:'inset(0px)'}],{duration:490,easing:'cubic-bezier(.18,.82,.24,1)'})
    }
-   load(false)
+   if(new URLSearchParams(location.search).get('view')==='3d')explore();
+   else load(false)
   }
  }
 };
