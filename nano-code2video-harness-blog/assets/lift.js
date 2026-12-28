@@ -20,6 +20,9 @@
  const seconds=n=>Math.round(n*100)/100;
  const scaleStart=4.5, advance=seconds(6.35-scaleStart), extra=seconds(16-advance), scaleEnd=seconds(9.35+extra);
  const buildAt=seconds(29.5+extra), orbitAt=seconds(buildAt+2.5), orbitLength=494/24;
+ // These times use the assembly clock. Stop the push before exposing the rendered plate.
+ const matchStart=21.75,matchEnd=23,splitTime=1.28;
+ const cosineEase=(t,a,b)=>.5-.5*Math.cos(Math.PI*clamp((t-a)/(b-a)));
  const selectAt=seconds(orbitAt+23.25), takesAt=seconds(selectAt+6.35), reviseAt=seconds(takesAt+6.4);
  const afterSelect=seconds(reviseAt-56.5), wideStart=68.95,gradeAt=73.48,renderAt=80.08,filmAt=84.68;
  const END=seconds(filmAt+afterSelect+5.67);
@@ -50,10 +53,14 @@
  images.poster=poster;
  const shots=[2,6,5,5,4], featured=[2,3,4,3,4];
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
- const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
+ const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','launch-frame','cam0','cam1','cam2','cam3','a','b','c','fix',
   ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
   'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:16},(_,i)=>'assembly'+i)];
- for(const key of new Set(all))awaited.push(still(key,key==='cam0'?DIR+'detail/cam0.webp':key.startsWith('assembly')?DIR+key+'.webp?v=workshop1':undefined));
+ for(const key of new Set(all)){
+  const url=/^cam[0-3]$/.test(key)?DIR+'detail/'+key+'.webp':
+    key.startsWith('assembly')?DIR+key+'.webp?v=workshop1':undefined;
+  awaited.push(still(key,url))
+ }
  const mediaReady=Promise.all(awaited);
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
  // Only the selected frame gets a full-resolution download. Keep it with
@@ -378,9 +385,12 @@
   // Move the viewpoint into the lead camera's framing before splitting.
   // Normalized to the 1280 × 720 reference. Fit the rocket tip and tower
   // first, then dissolve on a stationary frame with no change of subject time.
-  const d=Math.max(W/1280,H/720),z=1.19896*d,lead=ease(u,22.27,22.59);
+  const d=Math.max(W/1280,H/720),z=1.19896*d;
+  const structure=images['launch-frame'];
+  const layered=structure.complete&&structure.naturalWidth>0;
+  const lead=cosineEase(u,matchStart,layered?matchEnd-.4:matchEnd);
   const target=[W/2-640*z-33.09*d,H/2-360*z-12.175*d,1280*z,720*z];
-  const r=rect(stageRect,target,ease(u,20.45,22.29));
+  const r=rect(stageRect,target,ease(u,20.33,matchStart-.06));
   if(intro>0&&lead<1)overlay(intro,()=>{
    const time=Math.min(493/24,Math.max(0,u));
    const available=orbit.readyState>=2&&Math.abs(orbit.currentTime-time)<.36;
@@ -396,6 +406,12 @@
    }
   });
   overlay(lead,()=>fit('cam0'));
+  // This transparent render uses the final assembly camera and the frame 31
+  // plume occlusion. Keep the steel and rocket visible as the sky develops.
+  if(layered){
+   const lines=ease(u,matchStart-.47,matchStart)*(1-cosineEase(u,matchStart+.31,matchEnd));
+   overlay(lines,()=>fit(structure,r))
+  }
   contributionUI(u,r)
  }
  // Four synchronized renders in one stream. The new volume pass is for this
@@ -421,27 +437,36 @@
  function cameraTitle(i){
   return (i?lang('CAM ','机位 ')+i:lang('LEAD','初始'))+'   '+camerasData[i][0]+' mm'
  }
+ const cameraGridOpen=()=>elapsed>=selectAt+splitTime&&elapsed<selectAt+5.36;
  function cameras(){
-  const age=elapsed-selectAt,enter=ease(age,0,1.07),pick=ease(age,4.02,4.37),leave=ease(age,5.36,6.35);
+  const age=elapsed-selectAt,pick=ease(age,4.02,4.37),leave=ease(age,5.36,6.35);
+  // The upper left corner stays fixed. Reveal all three rockets in the
+  // space that opens up on either side of one moving grid intersection.
   const gap=6,ww=(W-gap)/2,hh=(H-gap)/2;
-  const [,,w,h]=rect(full,[0,0,ww,hh],enter);
+  const split=cosineEase(age,0,splitTime);
+  const w=mix(W,ww,split),h=mix(H,hh,split),g=gap*split;
+  // Open letterboxing with the split so tall screens get the full 16:9 views.
+  const pad=Math.max(0,(hh-ww/width16)/2)*split;
   for(let i=0;i<4;i++){
-   const win=i===3;
-   const tile=[(i%2)*(w+gap*enter),Math.floor(i/2)*(h+gap*enter),w,h];
-   if(tile[0]>=W||tile[1]>=H)continue;
-   const slot=win?rect(tile,full,leave):tile;
-   const [x,y,rw,rh]=slot,[,rx,ry,en,cn]=camerasData[i];
-   // Fit every complete frame while comparing, including on tall phones.
-   const height=mix(rh,Math.min(rh,rw/width16),enter*(1-leave));
-   const top=y+(rh-height)/2,r=[x,top,rw,height];
-   overlay(win?1:1-leave,()=>{
-    fit('cam'+i,r);
+   const win=i===3,right=i%2,below=i>1;
+   const tile=[right?w+g:0,below?h+g:0,right?ww*split:w,below?hh*split:h];
+   const [x,y,rw,rh]=win?rect(tile,full,leave):tile;
+   const [,rx,ry,en,cn]=camerasData[i];
+   const inset=win?pad*(1-leave):pad;
+   const top=y+inset,height=rh-2*inset,r=[x,top,rw,height];
+   const opacity=i?ease(split,.04,.57):1;
+   overlay(opacity*(win?1:1-leave),()=>{
+    // Both dimensions of the fourth opening start at zero. Reveal a crop
+    // around its rocket tip first so it never enters as a miniature.
+    const zoom=win&&split>0?mix(.42,1,split)/split:1;
+    if(i&&split<1)fit('cam'+i,r,zoom,rx,ry);
+    else fit('cam'+i,r);
     if(!win)fill(...r,'rgba(0,4,10,'+.53*pick+')');
-    overlay(ease(age,.79,1.08)*(1-leave),()=>{
+    overlay(ease(age,splitTime-.08,splitTime+.21)*(1-leave),()=>{
      const accent=win&&pick>.45?lime:ink;
      tint(r,.33,.62,.20);
      idTag(cameraTitle(i),x+10,y+10,accent,'left',sm?19:17);
-     const p=ease(age,1.04+.062*i,1.59+.062*i);
+     const p=ease(age,splitTime+.17,splitTime+.71);
      const vertical=ease(age,2.45,2.91);
      const gx=x+rw*(rx+.043),gy=top+ry*height;
      overlay(p*(1-(win?0:pick*.72)),()=>{
@@ -730,7 +755,7 @@
    return [ix,at,age>=1.50&&age<3.965];
   }
   const u=assemblyAge();
-  return u>=-2.5&&u<21.28?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
+  return u>=-2.5&&u<matchEnd?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
  }
  function syncCuts(force){
   // Give the orbit footage a head start, but leave the network free for the opening shots.
@@ -745,7 +770,7 @@
    if(v.readyState<1)continue;
    // The decoder already holds frame 61. A second seek into that same frame
    // briefly clears readyState in Chromium, exposing the fallback still.
-   if(v===orbit&&!force&&!live&&at>=orbitLength-1/24&&v.currentTime>=at){v._live=false;continue}
+   if(v===orbit&&!live&&at>=orbitLength-1/24&&v.currentTime>=at&&!v.seeking&&v.readyState>=2){v._live=false;continue}
    if(v===steam&&!force&&!live&&at>=2.5&&v._id===id&&v.currentTime>=2.5){
     v._live=false;continue
    }
@@ -1577,7 +1602,7 @@
   stamp.textContent=Math.floor(pos/60)+':'+String(Math.floor(pos)%60).padStart(2,'0')+' / '+Math.floor(dur/60)+':'+String(Math.floor(dur)%60).padStart(2,'0');
   seek.setAttribute('aria-valuetext',marks[key][zh()?3:2]+' '+wholeSeconds+lang(' s',' 秒'));
   compare.hidden=!inProof();icon();
-  canvas.style.cursor=detail?'zoom-out':((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>=29.5&&clock<49.25&&workHits.length)||((t>14.6&&t<16.8)||(t>17.8&&t<20.03)||(clock>=gradeAt+1.2&&clock<gradeAt+5.04))||(t>25.9&&t<28.2))?'zoom-in':'pointer';
+  canvas.style.cursor=detail?'zoom-out':((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>=29.5&&clock<49.25&&workHits.length)||(cameraGridOpen()||(t>17.8&&t<20.03)||(clock>=gradeAt+1.2&&clock<gradeAt+5.04))||(t>25.9&&t<28.2))?'zoom-in':'pointer';
  }
  function draw(){
   if(!ready||!W)return;
@@ -1726,7 +1751,7 @@
    if(centreHit&&hitAt([centreHit],x,y)===0)
     return open('board34',centreHit,()=>lang('Liftoff   /   3D preview','升空   /   三维预演'),{preview:'block'})
   }
-  if(t>14.6&&t<16.8){
+  if(cameraGridOpen()){
    const i=(y<H/2?0:2)+(x<W/2?0:1);
    return open('cam'+i,[i%2*W/2,Math.floor(i/2)*H/2,W/2,H/2],()=>cameraTitle(i),{
     note:()=>lang(camerasData[i][3],camerasData[i][4])+lang(' · Headroom ',' · 箭尖上方留白 ')+Math.round(camerasData[i][2]*100)+'%'
@@ -1822,6 +1847,8 @@
   const jump=new URLSearchParams(location.search).get('chapter');
   if(clock===0&&jump==='crew'){
    setClock((rm.matches?26.74:25.38)-advance);syncFilm(true)
+  }else if(clock===0&&jump==='handoff'){
+   setClock(rm.matches?selectAt+splitTime:orbitAt+19.15);syncFilm(true)
   }else if(clock===0&&jump==='build'){
    setClock(marks[2][rm.matches?1:0]);syncFilm(true)
   }else if(clock===0&&['scenes','select','revise','render','film'].includes(jump)){
