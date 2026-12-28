@@ -66,6 +66,39 @@ const later = (() => {
   return wait;
 })();
 
+/* Safari can miss a place in the text. It follows the heading of a link only until the page has loaded, and the fonts can arrive
+   at that very moment. On a reload, or on the way back from another page, it may go to the reader's place while the figures above
+   it are still empty, and then hold on to the wrong lines, or it goes to the heading in the address instead. So go there again
+   once the figures are drawn, once all scripts have run, and once the page has come to rest, unless the reader has moved on.
+   Other browsers find the place by themselves */
+const place = !/^Apple/.test(navigator.vendor) ? () => {} : (() => {
+  const type = performance.getEntriesByType?.('navigation')[0]?.type, back = type === 'reload' || type === 'back_forward';
+  const key = 'nanolize-place', hash = location.hash, y = scrollY;
+  let to = back && y > 8 ? y : -1, own = false;
+  /* the browser has not gone there yet and will go to the heading, or the page was too short: take the place noted on leaving */
+  if (back && (to < 0 ? hash : to > document.documentElement.scrollHeight - innerHeight - 2)) {
+    let note = '';
+    try { note = sessionStorage.getItem(key) || ''; } catch {}
+    const [page, width, was] = note.split(' ');
+    to = page === location.pathname + hash && +width === innerWidth && +was >= to ? +was : -1;
+  }
+  const keep = () => { try { sessionStorage.setItem(key, [location.pathname + location.hash, innerWidth, scrollY].join(' ')); } catch {} };
+  addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+  for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'click']) addEventListener(e, () => { own = true; }, {once: true, passive: true});
+  const go = late => {
+    if (own) return;
+    const at = hash && document.querySelector(':target'), top = at ? at.getBoundingClientRect().top : -1, off = Math.abs(scrollY - to);
+    if (to >= 0) { if (off > 1 && (!late || off <= innerHeight || top >= 0 && top < 100)) scrollTo({top: to, behavior: 'instant'}); }
+    else if (at && late && !back && Math.abs(top) > 1 && Math.abs(top) <= innerHeight) at.scrollIntoView();
+  };
+  const next = n => requestAnimationFrame(() => { go(false); if (n) next(n - 1); });
+  const rest = (still, was) => requestAnimationFrame(() => scrollY !== was ? rest(0, scrollY) : still < 8 ? rest(still + 1, was) : go(true));
+  document.addEventListener('DOMContentLoaded', () => { go(false); next(2); });
+  addEventListener('load', () => document.fonts.ready.then(() => rest(0, scrollY)));
+  return go;
+})();
+
 /* draw once, again whenever the width changes, and again in the other language. A figure made of HTML holds both */
 const mount = (id, draw, holdsBoth) => {
   const root = $(id);
@@ -741,5 +774,6 @@ redraws.push(glyphs);
 
 later.room();
 attrs();
+place(false);
 window.figs = {calm, $, $$, zh, both, word, attrs, redraws};
 })();
