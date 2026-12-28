@@ -18,17 +18,17 @@
  const width16=16/9, startFilm=29.35, freeze=30/24, DIR='assets/lift/';
  // Keep the footage at 24 fps. Only the illustrated comparisons get longer holds.
  const seconds=n=>Math.round(n*100)/100;
- const scaleStart=4.5, advance=seconds(6.35-scaleStart), extra=seconds(16-advance), scaleEnd=seconds(9.35+extra);
- const buildAt=seconds(29.5+extra), orbitAt=seconds(buildAt+2.5), orbitLength=494/24;
+ const scaleStart=4.5, advance=seconds(6.35-scaleStart), reviewExtra=9.25, extra=seconds(16-advance+reviewExtra), scaleEnd=seconds(9.35+extra);
+ const buildAt=seconds(29.5+extra), orbitAt=seconds(buildAt+2.5), orbitLength=602/24, dollyExtra=4.5;
  // These times use the assembly clock. Stop the push before exposing the rendered plate.
  const matchStart=21.75,matchEnd=23,renderHold=1,splitTime=1.28;
  const cosineEase=(t,a,b)=>.5-.5*Math.cos(Math.PI*clamp((t-a)/(b-a)));
- const selectAt=seconds(orbitAt+matchEnd+renderHold), takesAt=seconds(selectAt+6.35), reviseAt=seconds(takesAt+6.4);
+ const selectAt=seconds(orbitAt+dollyExtra+matchEnd+renderHold), takesAt=seconds(selectAt+6.35), reviseAt=seconds(takesAt+6.4);
  const afterSelect=seconds(reviseAt-56.5), wideStart=68.95,gradeAt=73.48,renderAt=80.08,filmAt=84.68;
  const END=seconds(filmAt+afterSelect+5.67);
  const marks=[
- [0,1.0,'Brief','输入'],[scaleStart,22.55-advance,'Scenes','分场'],
- [buildAt,orbitAt+6.14,'Build','搭建'],[selectAt,selectAt+2.5,'Select','盲选'],
+ [0,1.0,'Brief','输入'],[scaleStart,22.55-advance+reviewExtra,'Scenes','分场'],
+ [buildAt,orbitAt+7.4,'Build','搭建'],[selectAt,selectAt+2.5,'Select','盲选'],
  [reviseAt,reviseAt+1.92,'Revise','修片'],[seconds(renderAt+afterSelect),renderAt+afterSelect+2.94,'Render','渲染'],
  [seconds(filmAt+afterSelect),seconds(filmAt+afterSelect),'Film','成片']
  ];
@@ -53,12 +53,12 @@
  images.poster=poster;
  const shots=[2,6,5,5,4], featured=[2,3,4,3,4];
  const boards=shots.map((n,i)=>Array.from({length:n},(_,j)=>'board'+(i+1)+(j+1)));
- const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','launch-frame','cam0','cam1','cam2','cam3','a','b','c','fix',
+ const all=[...boards.flat(),'crane2','crane5','reframe2','reframe5','built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','launch-frame','cam0','cam1','cam2','cam3','a','b','c','fix',
   ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
   'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:16},(_,i)=>'assembly'+i)];
  for(const key of new Set(all)){
   const url=/^cam[0-3]$/.test(key)?DIR+'detail/'+key+'.webp':
-    key.startsWith('assembly')?DIR+key+'.webp?v=workshop1':undefined;
+    key.startsWith('assembly')?DIR+key+'.webp?v=orbit3':undefined;
   awaited.push(still(key,url))
  }
  const mediaReady=Promise.all(awaited);
@@ -66,6 +66,7 @@
  // Only the selected frame gets a full-resolution download. Keep it with
  // the open view, so a late response cannot replace another selection.
  function inspectStill(view){
+  if(view.proof)return view.key;
   if(!view.requested){
    view.requested=true;
    const image=new Image();
@@ -79,7 +80,7 @@
     view.failed=true;
     if(detail===view)queueDraw()
    };
-   image.src=DIR+'detail/'+view.key+'.webp'+(view.key.startsWith('assembly')?'?v=workshop1':/^(board34|task\d|w\d\d)$/.test(view.key)?'?v=crew1':'')
+   image.src=DIR+'detail/'+view.key+'.webp'+(view.key.startsWith('assembly')?'?v=orbit3':/^(board34|task\d|w\d\d)$/.test(view.key)?'?v=crew1':'')
   }
   return view.image||view.preview||view.key
  }
@@ -186,20 +187,20 @@
  // Filmed reconstruction. Overlapping callouts follow the projected geometry
  // in this shot. Their visibility does not specify when a builder was employed.
  const tracks=[
-  [1,0.07,2.52,0,0.58,[[0.4516,0.4382],[0.451,0.4398],[0.4496,0.4451],[0.4457,0.4637],[0.4392,0.4941],[0.4297,0.5333],[0.4173,0.5781],[0.4021,0.6251],[0.3851,0.6703],[0.3677,0.7093],[0.352,0.7369],[0.3386,0.7527],[0.3218,0.7719],[0.3041,0.7948],[0.2902,0.8086],[0.2811,0.8102],[0.2777,0.801],[0.2806,0.7837],[0.2897,0.7613],[0.3039,0.738],[0.3204,0.7185],[0.3347,0.7075],[0.3408,0.7099],[0.33,0.7302],[0.3088,0.7639],[0.289,0.7949],[0.2725,0.8211],[0.261,0.841],[0.2512,0.8602],[0.2418,0.8807],[0.2331,0.9017],[0.2254,0.9221]]],
-  [2,0.0,2.31,1,0.65,[[0.508,0.3099],[0.5082,0.3104],[0.5087,0.3124],[0.5095,0.3156],[0.5104,0.3198],[0.5115,0.325],[0.5126,0.331],[0.5138,0.3375],[0.5149,0.3444],[0.5159,0.3513],[0.517,0.3581],[0.5181,0.3643],[0.5195,0.3709],[0.521,0.3784],[0.5225,0.3871],[0.5241,0.3972],[0.5254,0.409],[0.5265,0.4228],[0.5271,0.4385],[0.5271,0.4561],[0.5262,0.4756],[0.5246,0.4967],[0.522,0.5201],[0.5187,0.5461],[0.5148,0.5723],[0.511,0.5974],[0.5077,0.6204],[0.5056,0.64],[0.5049,0.6571],[0.5043,0.6763]]],
-  [3,2.31,4.31,1,0.48,[[0.5516,0.4696],[0.5523,0.4713],[0.5529,0.474],[0.5535,0.4771],[0.554,0.4799],[0.5544,0.4816],[0.5547,0.4815],[0.5549,0.4788],[0.5549,0.4735],[0.5549,0.4679],[0.555,0.4619],[0.5551,0.4558],[0.5552,0.4496],[0.5553,0.4432],[0.5554,0.4369],[0.5555,0.4305],[0.5556,0.4242],[0.5558,0.4181],[0.5559,0.412],[0.556,0.4062],[0.5561,0.4006],[0.5562,0.3952],[0.5563,0.3902],[0.5563,0.3855],[0.5564,0.3811],[0.5565,0.3772]]],
-  [4,3.54,6.94,1,0.155,[[0.5606,0.1546],[0.5607,0.1552],[0.5608,0.156],[0.561,0.1587],[0.5611,0.1677],[0.5612,0.1768],[0.5613,0.1861],[0.5615,0.1955],[0.5616,0.205],[0.5617,0.2145],[0.5618,0.2241],[0.5619,0.2337],[0.562,0.2433],[0.5621,0.2528],[0.5622,0.2622],[0.5624,0.2709],[0.5629,0.2787],[0.5635,0.2857],[0.5643,0.2921],[0.5653,0.298],[0.5664,0.3034],[0.5676,0.3082],[0.5689,0.3126],[0.5703,0.3165],[0.5718,0.3199],[0.5733,0.3226],[0.5749,0.3246],[0.5765,0.3258],[0.5782,0.326],[0.5798,0.3252],[0.5815,0.3231],[0.5832,0.3192],[0.5849,0.3133],[0.5868,0.3056],[0.5887,0.2962],[0.5907,0.2852],[0.5927,0.2728],[0.5948,0.2592],[0.597,0.2444],[0.5992,0.2285],[0.6014,0.2116],[0.6036,0.194],[0.6059,0.1758]]],
-  [5,4.31,8.22,1,0.56,[[0.519,0.46],[0.5194,0.4642],[0.5199,0.4684],[0.5205,0.4726],[0.5212,0.4767],[0.5219,0.4809],[0.5227,0.4854],[0.5235,0.4903],[0.5244,0.4963],[0.5254,0.5043],[0.5265,0.5143],[0.5276,0.5261],[0.5287,0.5397],[0.5299,0.5549],[0.5311,0.5714],[0.5324,0.589],[0.5336,0.6073],[0.5349,0.6258],[0.5362,0.6441],[0.5375,0.6615],[0.5388,0.6773],[0.54,0.691],[0.5412,0.7024],[0.5423,0.7111],[0.5434,0.7167],[0.5444,0.7186],[0.5454,0.7183],[0.5464,0.717],[0.5473,0.7147],[0.5483,0.7116],[0.5493,0.7077],[0.5504,0.7032],[0.5514,0.6982],[0.5525,0.6929],[0.5535,0.6873],[0.5546,0.6817],[0.5556,0.6764],[0.5565,0.6699],[0.5575,0.6616],[0.5584,0.6517],[0.5592,0.6405],[0.56,0.6281],[0.5607,0.6149],[0.5614,0.6012],[0.5619,0.5874],[0.5624,0.5737],[0.5629,0.5605],[0.5634,0.5483],[0.564,0.5376]]],
-  [6,0.04,7.96,0,0.23,[[0.4942,0.2523],[0.4943,0.2526],[0.4947,0.2533],[0.4952,0.2545],[0.4958,0.256],[0.4965,0.2578],[0.4971,0.2599],[0.4977,0.2621],[0.4982,0.2644],[0.4986,0.2666],[0.4989,0.2685],[0.4993,0.2698],[0.4997,0.2703],[0.4999,0.27],[0.5,0.2692],[0.4996,0.268],[0.4988,0.2667],[0.4973,0.2655],[0.495,0.2642],[0.4917,0.263],[0.4873,0.2618],[0.4818,0.2607],[0.4751,0.2595],[0.4676,0.2584],[0.4598,0.2573],[0.4522,0.2564],[0.4457,0.2561],[0.4414,0.2567],[0.4391,0.2589],[0.4371,0.2632],[0.4352,0.2694],[0.4336,0.2769],[0.4323,0.285],[0.4314,0.293],[0.4309,0.3],[0.4309,0.3052],[0.431,0.3094],[0.4312,0.3133],[0.4315,0.3169],[0.4317,0.3202],[0.432,0.3232],[0.4323,0.326],[0.4327,0.3286],[0.4331,0.3309],[0.4336,0.333],[0.4341,0.3349],[0.4347,0.3367],[0.4354,0.3384],[0.4361,0.3399],[0.4369,0.3413],[0.4377,0.3427],[0.4387,0.344],[0.4396,0.3453],[0.4407,0.3466],[0.4418,0.348],[0.4429,0.3494],[0.4441,0.3508],[0.445,0.3521],[0.4455,0.3532],[0.4457,0.3539],[0.4455,0.3545],[0.4452,0.355],[0.4446,0.3553],[0.444,0.3555],[0.4432,0.3556],[0.4423,0.3556],[0.4415,0.3556],[0.4407,0.3554],[0.44,0.3557],[0.4396,0.3574],[0.4393,0.3605],[0.4394,0.3648],[0.4399,0.3701],[0.4404,0.3758],[0.4409,0.382],[0.4416,0.3885],[0.4423,0.3954],[0.443,0.4026],[0.4438,0.4103],[0.4447,0.4182],[0.4455,0.4265],[0.4464,0.4351],[0.4472,0.4439],[0.4481,0.4529],[0.4489,0.4621],[0.4497,0.4714],[0.4505,0.4808],[0.4512,0.4901],[0.4517,0.4989],[0.4521,0.5051],[0.4522,0.5085],[0.4521,0.5089],[0.4518,0.5062],[0.4514,0.5002],[0.4509,0.4907],[0.4503,0.4777],[0.4496,0.4615],[0.449,0.445]]],
-  [7,7.91,10.52,1,0.28,[[0.515,0.5615],[0.5186,0.5477],[0.5221,0.5341],[0.5254,0.521],[0.5284,0.509],[0.5311,0.4984],[0.5333,0.4897],[0.5351,0.4833],[0.5372,0.4782],[0.5399,0.4734],[0.5431,0.4688],[0.5467,0.4643],[0.5507,0.4598],[0.5549,0.4553],[0.5593,0.4508],[0.5637,0.4461],[0.5681,0.4412],[0.5725,0.436],[0.5766,0.4307],[0.5805,0.4252],[0.5839,0.4195],[0.5869,0.4136],[0.5891,0.4077],[0.5914,0.402],[0.5941,0.3963],[0.5973,0.3908],[0.6008,0.3854],[0.6045,0.38],[0.6082,0.3747],[0.6118,0.3694],[0.615,0.364],[0.6179,0.3587],[0.6203,0.3533],[0.622,0.3479]]],
-  [8,7.85,11.82,0,0.36,[[0.4508,0.7564],[0.4502,0.7446],[0.4495,0.7326],[0.4488,0.7207],[0.4481,0.7094],[0.4474,0.6991],[0.4467,0.6903],[0.4459,0.6835],[0.4453,0.6788],[0.4452,0.6743],[0.4456,0.67],[0.4465,0.6655],[0.4478,0.6609],[0.4495,0.656],[0.4516,0.6508],[0.4539,0.6451],[0.4563,0.6388],[0.4588,0.6319],[0.4614,0.6242],[0.4637,0.6158],[0.4658,0.6066],[0.4676,0.5966],[0.4688,0.5859],[0.4694,0.5746],[0.47,0.5633],[0.4706,0.5522],[0.4713,0.5411],[0.4719,0.5303],[0.4725,0.5196],[0.473,0.5092],[0.4735,0.4991],[0.474,0.4894],[0.4743,0.4801],[0.4745,0.4714],[0.4746,0.4631],[0.4745,0.4555],[0.4744,0.4489],[0.4745,0.4435],[0.4745,0.4388],[0.4743,0.4345],[0.4739,0.4303],[0.4731,0.4259],[0.4719,0.421],[0.4703,0.4154],[0.4682,0.4089],[0.4657,0.4015],[0.4627,0.393],[0.4581,0.384],[0.4517,0.375],[0.4441,0.3662]]],
+  [1,0.07,2.52,0,0.58,[[0.4502,0.4375],[0.4495,0.439],[0.4478,0.4444],[0.4436,0.4638],[0.4364,0.4955],[0.426,0.537],[0.4122,0.5851],[0.3954,0.6362],[0.3763,0.6863],[0.3565,0.7302],[0.3383,0.7621],[0.3227,0.7813],[0.3035,0.8038],[0.2833,0.8303],[0.2676,0.8464],[0.2574,0.8485],[0.2538,0.8384],[0.2575,0.8189],[0.2682,0.7937],[0.2845,0.7676],[0.3033,0.7458],[0.3197,0.7336],[0.3268,0.7363],[0.3155,0.7587],[0.2926,0.7959],[0.2712,0.8304],[0.2533,0.8598],[0.2405,0.8825],[0.2296,0.9042],[0.2191,0.9269],[0.2094,0.9499],[0.2008,0.9723]]],
+  [2,0.0,2.31,1,0.65,[[0.5083,0.3055],[0.5085,0.3059],[0.509,0.3075],[0.5098,0.3102],[0.5109,0.3139],[0.5121,0.3185],[0.5133,0.3239],[0.5146,0.3299],[0.5159,0.3363],[0.5171,0.343],[0.5184,0.3496],[0.5197,0.3558],[0.5212,0.3626],[0.5229,0.3706],[0.5247,0.3802],[0.5264,0.3914],[0.5279,0.4046],[0.529,0.42],[0.5296,0.4376],[0.5295,0.4574],[0.5286,0.4792],[0.5267,0.5028],[0.5239,0.5289],[0.5202,0.5579],[0.5161,0.587],[0.5119,0.615],[0.5083,0.6407],[0.5061,0.6627],[0.5053,0.6821],[0.5047,0.7031]]],
+  [3,2.31,4.31,1,0.48,[[0.556,0.479],[0.5568,0.4812],[0.5575,0.4841],[0.5582,0.4872],[0.5588,0.49],[0.5593,0.4919],[0.5597,0.4922],[0.56,0.4904],[0.5601,0.4864],[0.5603,0.4818],[0.5605,0.4768],[0.5607,0.4714],[0.561,0.4658],[0.5612,0.4601],[0.5615,0.4543],[0.5618,0.4484],[0.5621,0.4427],[0.5623,0.4371],[0.5626,0.4317],[0.5629,0.4266],[0.5631,0.4219],[0.5633,0.4176],[0.5636,0.4139],[0.5638,0.4107],[0.5639,0.4081],[0.5641,0.4063]]],
+  [4,3.54,6.94,1,0.155,[[0.5674,0.142],[0.5677,0.1434],[0.568,0.145],[0.5683,0.1487],[0.5686,0.1596],[0.5689,0.1709],[0.5692,0.1824],[0.5694,0.1943],[0.5697,0.2065],[0.5699,0.219],[0.5702,0.2319],[0.5704,0.2451],[0.5707,0.2584],[0.571,0.2718],[0.5713,0.2853],[0.5717,0.2991],[0.5721,0.3129],[0.5725,0.3269],[0.573,0.341],[0.5735,0.3551],[0.574,0.3691],[0.5746,0.3829],[0.5751,0.3964],[0.5758,0.4092],[0.5764,0.4212],[0.5771,0.432],[0.5779,0.4415],[0.5788,0.4492],[0.5798,0.4548],[0.5808,0.4579],[0.582,0.4584],[0.5833,0.4564],[0.5847,0.4521],[0.5861,0.4455],[0.5876,0.437],[0.5892,0.4268],[0.5909,0.4152],[0.5926,0.4025],[0.5944,0.3889],[0.5964,0.3748],[0.5984,0.3604],[0.6004,0.3441],[0.6024,0.3246]]],
+  [5,4.31,8.22,1,0.56,[[0.5216,0.4973],[0.5222,0.5049],[0.5227,0.5129],[0.5233,0.5219],[0.5238,0.5317],[0.5243,0.5424],[0.5248,0.5539],[0.5253,0.5661],[0.5259,0.5799],[0.5264,0.5964],[0.527,0.6153],[0.5276,0.6364],[0.5282,0.6594],[0.5288,0.6838],[0.5295,0.7094],[0.5301,0.7355],[0.5308,0.7616],[0.5316,0.7871],[0.5324,0.8113],[0.5333,0.8332],[0.5342,0.8523],[0.5351,0.8689],[0.5358,0.8829],[0.5365,0.8937],[0.5372,0.901],[0.5378,0.9044],[0.5383,0.9052],[0.5389,0.905],[0.5395,0.9039],[0.5403,0.902],[0.541,0.8996],[0.5419,0.8962],[0.5428,0.8895],[0.5437,0.8796],[0.5445,0.8673],[0.5454,0.8533],[0.5463,0.8384],[0.5472,0.8235],[0.5482,0.8091],[0.5494,0.7927],[0.5509,0.7739],[0.5526,0.7529],[0.5545,0.7304],[0.5567,0.7067],[0.559,0.6825],[0.5614,0.6584],[0.5639,0.6349],[0.5665,0.6128],[0.5692,0.5928]]],
+  [6,0.04,7.96,0,0.23,[[0.494,0.246],[0.4941,0.2461],[0.4945,0.2463],[0.495,0.2467],[0.4956,0.2472],[0.4963,0.2478],[0.4969,0.2486],[0.4975,0.2495],[0.498,0.2505],[0.4984,0.2515],[0.4988,0.2522],[0.4992,0.2526],[0.4997,0.2524],[0.4999,0.2516],[0.4999,0.2505],[0.4996,0.2493],[0.4987,0.2481],[0.4971,0.2472],[0.4945,0.2466],[0.4909,0.2461],[0.4861,0.2459],[0.4801,0.2458],[0.4729,0.2457],[0.4649,0.2457],[0.4564,0.2458],[0.4482,0.246],[0.4412,0.2466],[0.4364,0.2479],[0.4339,0.2505],[0.4316,0.2551],[0.4295,0.2615],[0.4277,0.2692],[0.4262,0.2777],[0.4252,0.2863],[0.4246,0.2945],[0.4245,0.3014],[0.4245,0.3074],[0.4246,0.3131],[0.4247,0.3183],[0.4248,0.3231],[0.4249,0.3275],[0.4251,0.3317],[0.4253,0.3355],[0.4256,0.3391],[0.426,0.3426],[0.4264,0.3459],[0.4269,0.3491],[0.4275,0.3522],[0.4282,0.3554],[0.429,0.3586],[0.4298,0.362],[0.4307,0.3655],[0.4317,0.3693],[0.4327,0.3733],[0.4335,0.3779],[0.4339,0.3829],[0.434,0.3885],[0.4338,0.3945],[0.4333,0.401],[0.4327,0.4079],[0.4318,0.4152],[0.4308,0.4229],[0.4297,0.4308],[0.4285,0.439],[0.4273,0.4472],[0.4261,0.4553],[0.425,0.4632],[0.424,0.4707],[0.4232,0.4782],[0.4227,0.4864],[0.4225,0.4951],[0.4226,0.5039],[0.423,0.5127],[0.4233,0.5216],[0.4237,0.5306],[0.4241,0.5399],[0.4245,0.5496],[0.425,0.5596],[0.4256,0.57],[0.4263,0.5809],[0.4271,0.5924],[0.428,0.6045],[0.4291,0.6173],[0.4303,0.6286],[0.4315,0.637],[0.4326,0.6429],[0.4338,0.6466],[0.4349,0.6485],[0.4358,0.6493],[0.4367,0.6495],[0.4375,0.6479],[0.4385,0.6419],[0.4396,0.6316],[0.4408,0.617],[0.4421,0.5982],[0.4435,0.5753],[0.445,0.5488],[0.4466,0.5221]]],
+  [7,7.91,10.52,1,0.28,[[0.5101,0.6634],[0.5148,0.6398],[0.5194,0.6163],[0.524,0.5935],[0.5284,0.5721],[0.5325,0.5527],[0.5363,0.5361],[0.5395,0.5231],[0.5422,0.5144],[0.5449,0.5075],[0.5476,0.5008],[0.5504,0.4944],[0.5532,0.4881],[0.556,0.482],[0.5589,0.4759],[0.5617,0.4698],[0.5646,0.4636],[0.5675,0.4574],[0.5705,0.451],[0.5735,0.4444],[0.5765,0.4377],[0.5797,0.4309],[0.5828,0.4238],[0.5859,0.4166],[0.5888,0.4093],[0.5918,0.402],[0.5952,0.3951],[0.5989,0.3886],[0.6027,0.3823],[0.6065,0.3763],[0.61,0.3703],[0.6133,0.3644],[0.6161,0.3584],[0.6183,0.3523]]],
+  [8,7.85,11.82,0,0.36,[[0.4422,0.8705],[0.4436,0.8483],[0.445,0.8257],[0.4465,0.8032],[0.448,0.7815],[0.4494,0.7613],[0.4508,0.7433],[0.452,0.7284],[0.453,0.7175],[0.4539,0.7101],[0.4547,0.7031],[0.4554,0.6963],[0.456,0.6895],[0.4567,0.6827],[0.4574,0.6757],[0.458,0.6684],[0.4588,0.6607],[0.4595,0.6525],[0.4603,0.6438],[0.4612,0.6345],[0.4621,0.6245],[0.463,0.6138],[0.464,0.6024],[0.4649,0.5904],[0.4658,0.5777],[0.4667,0.5643],[0.4677,0.5511],[0.4688,0.5382],[0.47,0.5258],[0.4712,0.5138],[0.4723,0.5025],[0.4734,0.4917],[0.4743,0.4815],[0.4749,0.4721],[0.4751,0.4633],[0.475,0.4552],[0.4749,0.4484],[0.4749,0.4428],[0.4748,0.438],[0.4746,0.4338],[0.4741,0.4296],[0.4732,0.4253],[0.472,0.4206],[0.4703,0.4151],[0.4682,0.4088],[0.4657,0.4015],[0.4627,0.393],[0.4581,0.384],[0.4517,0.375],[0.4441,0.3662]]],
   [9,14.13,18.34,0,0.255,[[0.459,0.2883],[0.4604,0.2898],[0.4614,0.2938],[0.462,0.3002],[0.4623,0.3082],[0.4624,0.3169],[0.4623,0.3263],[0.4621,0.3362],[0.4618,0.3467],[0.4614,0.3574],[0.4611,0.3684],[0.4608,0.3794],[0.4607,0.3903],[0.4608,0.4009],[0.461,0.411],[0.4616,0.421],[0.4627,0.4324],[0.4642,0.4442],[0.4659,0.4554],[0.4677,0.465],[0.4696,0.4727],[0.4715,0.4797],[0.4731,0.487],[0.4746,0.4944],[0.4758,0.5016],[0.477,0.5089],[0.4783,0.517],[0.4797,0.5258],[0.4811,0.5351],[0.4826,0.5448],[0.4841,0.5548],[0.4856,0.5651],[0.487,0.5753],[0.4884,0.5856],[0.4897,0.5957],[0.4909,0.6056],[0.492,0.6151],[0.493,0.6241],[0.494,0.6326],[0.4948,0.6404],[0.4956,0.6474],[0.4962,0.6536],[0.4967,0.6587],[0.4972,0.6628],[0.4975,0.6656],[0.4977,0.6671],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673]]],
   [10,13.36,17.96,0,0.665,[[0.3667,0.8895],[0.3736,0.8552],[0.3801,0.8226],[0.3863,0.7921],[0.392,0.7639],[0.3972,0.738],[0.4019,0.7146],[0.4062,0.6938],[0.4099,0.6756],[0.413,0.6601],[0.4157,0.6471],[0.4177,0.6368],[0.4192,0.6291],[0.4202,0.6239],[0.4208,0.6195],[0.421,0.6154],[0.4211,0.6117],[0.4211,0.6084],[0.4209,0.6055],[0.4208,0.6028],[0.4207,0.6004],[0.4207,0.5983],[0.421,0.5964],[0.4215,0.5948],[0.4223,0.5935],[0.4238,0.5932],[0.4262,0.594],[0.4291,0.5955],[0.4324,0.5973],[0.4358,0.5989],[0.4392,0.6002],[0.4424,0.6019],[0.4452,0.6043],[0.4477,0.6073],[0.4497,0.6107],[0.4518,0.6149],[0.4541,0.6197],[0.4564,0.6251],[0.4587,0.6311],[0.4611,0.6375],[0.4634,0.6442],[0.4656,0.6512],[0.4678,0.6584],[0.4698,0.6656],[0.4718,0.6729],[0.4736,0.68],[0.4752,0.6869],[0.4768,0.6935],[0.4781,0.6998],[0.4793,0.7055],[0.4804,0.7106],[0.4813,0.715],[0.482,0.7185],[0.4826,0.7212],[0.483,0.7228],[0.4832,0.7233],[0.4832,0.7233],[0.4832,0.7233]]],
-  [11,10.48,15.93,1,0.71,[[0.7693,0.5675],[0.7752,0.5633],[0.7799,0.5591],[0.7833,0.5548],[0.7858,0.5511],[0.7883,0.5488],[0.7906,0.5477],[0.7925,0.5474],[0.7938,0.5474],[0.7943,0.5475],[0.7939,0.5471],[0.7926,0.546],[0.7903,0.5439],[0.7871,0.5405],[0.7831,0.5356],[0.777,0.5289],[0.7648,0.5202],[0.7477,0.5101],[0.7273,0.4988],[0.7049,0.4868],[0.6819,0.4745],[0.6594,0.4622],[0.6381,0.4503],[0.6186,0.4392],[0.6013,0.4294],[0.5864,0.4209],[0.5739,0.4134],[0.5638,0.4068],[0.556,0.4007],[0.5505,0.395],[0.5471,0.3894],[0.5448,0.3825],[0.5429,0.3739],[0.5413,0.3642],[0.5399,0.3539],[0.5388,0.3433],[0.5378,0.3328],[0.5369,0.3225],[0.5361,0.3126],[0.5355,0.3034],[0.5349,0.2948],[0.5343,0.287],[0.5337,0.2799],[0.5332,0.2736],[0.5327,0.2681],[0.5322,0.2635],[0.5316,0.26],[0.5311,0.2577],[0.5304,0.2557],[0.5297,0.2536],[0.5288,0.2515],[0.528,0.2495],[0.527,0.2477],[0.5261,0.2461],[0.5253,0.2449],[0.5244,0.2442],[0.5237,0.2442],[0.523,0.2448],[0.5225,0.2463],[0.5221,0.2496],[0.5215,0.2576],[0.5209,0.2691],[0.5203,0.283],[0.5197,0.2979],[0.5191,0.3128],[0.5185,0.3271],[0.5181,0.3413],[0.5177,0.3548]]],
+  [11,10.48,15.93,1,0.71,[[0.7642,0.572],[0.7698,0.5661],[0.7745,0.5604],[0.778,0.555],[0.7808,0.5505],[0.7837,0.5477],[0.7866,0.5463],[0.7891,0.5459],[0.7911,0.546],[0.7922,0.5463],[0.7925,0.5463],[0.7916,0.5455],[0.7898,0.5437],[0.7869,0.5405],[0.7831,0.5356],[0.777,0.5288],[0.7649,0.5201],[0.7478,0.5099],[0.7274,0.4986],[0.7051,0.4866],[0.6821,0.4744],[0.6595,0.4621],[0.6382,0.4503],[0.6187,0.4391],[0.6013,0.4294],[0.5864,0.4208],[0.5739,0.4134],[0.5638,0.4067],[0.556,0.4007],[0.5505,0.395],[0.5471,0.3894],[0.5448,0.3825],[0.5429,0.3739],[0.5413,0.3642],[0.5399,0.3539],[0.5388,0.3433],[0.5378,0.3328],[0.5369,0.3225],[0.5361,0.3126],[0.5355,0.3034],[0.5349,0.2948],[0.5343,0.287],[0.5337,0.2799],[0.5332,0.2736],[0.5327,0.2681],[0.5322,0.2635],[0.5316,0.26],[0.5311,0.2577],[0.5304,0.2557],[0.5297,0.2536],[0.5288,0.2515],[0.528,0.2495],[0.527,0.2477],[0.5261,0.2461],[0.5253,0.2449],[0.5244,0.2442],[0.5237,0.2442],[0.523,0.2448],[0.5225,0.2463],[0.5221,0.2496],[0.5215,0.2576],[0.5209,0.2691],[0.5203,0.283],[0.5197,0.2979],[0.5191,0.3128],[0.5185,0.3271],[0.5181,0.3413],[0.5177,0.3548]]],
   [12,17.97,20.54,0,0.655,[[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49],[0.188,0.49]]],
   [13,17.97,20.54,1,0.204,[[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595],[0.798,0.595]]],
-  [14,9.35,13.36,0,0.675,[[0.4315,0.658],[0.4307,0.6595],[0.4301,0.6608],[0.4294,0.6618],[0.4288,0.6624],[0.4283,0.6625],[0.4277,0.6627],[0.4271,0.663],[0.4265,0.6633],[0.426,0.6635],[0.4255,0.6636],[0.425,0.6636],[0.4247,0.6636],[0.4244,0.6634],[0.4241,0.6631],[0.424,0.6627],[0.4239,0.6624],[0.424,0.6621],[0.4249,0.6626],[0.4266,0.664],[0.4289,0.666],[0.4317,0.6685],[0.4346,0.6711],[0.4375,0.6737],[0.4401,0.6759],[0.4424,0.6776],[0.4442,0.6785],[0.4453,0.6783],[0.4458,0.6767],[0.4445,0.672],[0.4414,0.6636],[0.4372,0.6523],[0.4324,0.6388],[0.4276,0.6239],[0.4232,0.6082],[0.4196,0.5925],[0.4171,0.5772],[0.4156,0.5625],[0.4153,0.5489],[0.416,0.5364],[0.4177,0.5215],[0.4202,0.5072],[0.4234,0.4943],[0.4271,0.4826],[0.4314,0.4713],[0.4359,0.4586],[0.4403,0.445],[0.4447,0.4309],[0.449,0.4168],[0.4531,0.403]]]
+  [14,9.35,13.36,0,0.675,[[0.4385,0.6784],[0.4362,0.6792],[0.434,0.6799],[0.432,0.6805],[0.4303,0.6808],[0.429,0.6806],[0.4281,0.6797],[0.4278,0.678],[0.4278,0.6759],[0.4279,0.6737],[0.4281,0.6712],[0.4283,0.6686],[0.4285,0.666],[0.4287,0.6634],[0.4288,0.6611],[0.4286,0.6592],[0.4283,0.6578],[0.4277,0.6573],[0.4278,0.6578],[0.4289,0.6595],[0.4307,0.6619],[0.433,0.665],[0.4356,0.6682],[0.4382,0.6715],[0.4406,0.6744],[0.4428,0.6767],[0.4444,0.6781],[0.4454,0.6782],[0.4457,0.6767],[0.4444,0.672],[0.4413,0.6636],[0.437,0.6523],[0.4322,0.6388],[0.4274,0.6239],[0.423,0.6083],[0.4194,0.5926],[0.4169,0.5772],[0.4155,0.5626],[0.4152,0.5489],[0.4159,0.5364],[0.4176,0.5215],[0.4201,0.5072],[0.4234,0.4943],[0.4271,0.4826],[0.4314,0.4713],[0.4359,0.4586],[0.4403,0.445],[0.4447,0.4309],[0.449,0.4168],[0.4531,0.403]]]
  ];
  const frameStops=[22,50,79,108,131,161,187,218,246,275,307,348,393,431,461,493];
  // Job-relative seconds and tool invocation counts in ten-second buckets.
@@ -224,7 +225,13 @@
  const workHits=[],partTags=[];
  let centreHit=null,layerHit=null;
  const hitAt=(list,x,y)=>list.findIndex(r=>r&&x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3]);
- const assemblyAge=()=>elapsed-orbitAt;
+ // The new render samples 30 poses per original second at 24 fps.
+ // Reuse the original assembly clock for the 14 local cameras and labels.
+ const orbitTime=()=>elapsed-orbitAt;
+ function assemblyAge(){
+  const a=orbitTime();
+  return a<0?a:a<22.5?a*.8:a-dollyExtra
+ }
  function layerIndex(u){
   const at=24*u;
   const k=frameStops.findIndex((f,i)=>i>0&&2*at<f+frameStops[i-1]);
@@ -251,7 +258,7 @@
   }
  }
  function workbench(){
-  const gap=sm?6:7,margin=sm?11:20,w=(W-margin*2-gap*6)/7,h=sm?78:106;
+  const gap=sm?6:7,margin=sm?11:20,w=(W-margin*2-gap*6)/7,h=sm?72:86;
   return {gap,margin,w,h,row:H-2*h-gap-(sm?8:10)}
  }
  // The small cameras start together. Each part reaches the shared geometry
@@ -287,7 +294,7 @@
  }
  function activityStrip(u,opacity,at){
   const {gap,margin,w,h,row}=workbench();
-  const foot=sm?13:15,dx=sm?4.7:3.5,bins=Math.ceil(w/dx)+1;
+  const foot=sm?12:13,dx=sm?4.7:3.5,bins=Math.ceil(w/dx)+1;
   fill(0,row-5,W,H-row+5,bg);
   for(let i=0;i<14;i++){
    const id=i+1,focus=onScreen(u,tracks[i]),accent=crewColor(id);
@@ -373,7 +380,7 @@
  }
  function sharedBuild(){
   const u=assemblyAge(),intro=ease(u,-.66,.03);
-  const {row}=workbench(),top=sm?40:0,height=row-top-6,width=height*width16;
+  const {row}=workbench(),top=sm?31:0,height=row-top-6,width=height*width16;
   const stageRect=[(W-width)/2,top,width,height];
   workHits.length=0;partTags.length=0;centreHit=layerHit=null;
   if(u<-.83){scenes();return}
@@ -392,7 +399,7 @@
   const target=[W/2-640*z-33.09*d,H/2-360*z-12.175*d,1280*z,720*z];
   const r=rect(stageRect,target,ease(u,20.33,matchStart-.06));
   if(intro>0&&lead<1)overlay(intro,()=>{
-   const time=Math.min(493/24,Math.max(0,u));
+   const time=Math.min(orbitLength-1/24,Math.max(0,orbitTime()));
    const available=orbit.readyState>=2&&Math.abs(orbit.currentTime-time)<.36;
    fill(...full,bg);
    fit(available?orbit:'assembly'+layerIndex(u),r);
@@ -612,7 +619,7 @@
   if(isGrade)verdict(ease(age,5.38,5.74)*(1-ease(age,6.27,6.6)),9,lang('B vs. ungraded','B 对未调色版'))
  }
  // Five parallel jobs share a slate. Only the editorial focus moves in series.
- const reel=$('#story-scenes'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam];
+ const reel=$('#story-scenes'),clearance=$('#story-clearance'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam,clearance];
  // Builder numbers are local to a scene. Each shot lists three examples from
  // its crew, including the three project files shown in the featured shot.
  const crews=[
@@ -745,6 +752,11 @@
  const stepTime=()=>clock-9.5-sceneNo()*4;
  const cu=(a,b)=>ease(clock,a,b);
  function clipInfo(v){
+  if(v===clearance){
+   const a=reviewAge()-replayStart;
+   if(a < -5 || a>4.4)return null;
+   return [12,Math.min(87/24,Math.max(0,a)),a>=0&&a<88/24]
+  }
   if(v===steam){
    if(clock<9.35)return [11,Math.min(60/24,clock),clock<60/24];
    return null
@@ -754,8 +766,8 @@
    const age=stepTime(),ix=sceneNo(),at=ix*2.5+Math.min(59/24,Math.max(0,age-1.50));
    return [ix,at,age>=1.50&&age<3.965];
   }
-  const u=assemblyAge();
-  return u>=-2.5&&u<matchEnd?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
+  const u=orbitTime();
+  return u>=-2.5&&u<matchEnd+dollyExtra?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
  }
  function syncCuts(force){
   // Give the orbit footage a head start, but leave the network free for the opening shots.
@@ -930,9 +942,10 @@
  function openBoard(i,j){
   const match=boardRects.find(b=>b.i===i&&b.j===j)||boardRects.find(b=>b.i===i);
   if(!match)return false;
+  if(match.proof)j=match.j;
   const from=detail?.shot?full:match.r;
   pause();detailTime=performance.now();
-  detail={key:boards[i][j],shot:true,scene:i,shotIndex:j,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
+  detail={key:match.proof||boards[i][j],proof:match.proof,shot:true,scene:i,shotIndex:j,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
   draw();return true
  }
  const atS=(a,b)=>ease(scaleTime,a,b);
@@ -940,8 +953,8 @@
   if(scaleTime<7.72)return lang('How did the agents build this launch shot?','智能体是怎样做出这个发射镜头的？');
   if(scaleTime<9.28)return lang('One showrunner maps eight story beats to five scenes.','总导演把八个关键时刻分配到五场戏中。');
   if(scaleTime<12.15)return lang('Five leads get one brief each. They share a flight clock and a model library.','五位场景导演各领一份任务书，共用同一套模型和飞行时间轴。');
-  if(scaleTime<15.33)return lang('The leads plan 22 shots in parallel. These are their 3D blockouts.','五位导演并行规划了 22 个镜头。这里展示的是各镜头的粗模预演。');
-  if(scaleTime<18.04)return lang('A reviewer suggests centring the moment the engines clear the tower.','评审建议把发动机越过塔顶的那一幕放在画面中央。');
+  if(scaleTime<15.33)return lang('The five leads plan 22 shots in parallel. These are their 3D blockouts.','五位场景导演并行设计了 22 个镜头。这里展示的是三维预演。');
+  if(scaleTime<18.04)return reviewCaption();
   if(scaleTime<19.94)return lang('Builders are already at work. Each blue dot represents one builder.','搭建已经开始。每个蓝点代表一位正在工作的智能体。');
   if(scaleTime<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多智能体加入，分别负责建模、机械动画和蒸汽模拟。');
   return lang('Of the 62 builders, 14 work on liftoff. Follow three builders in each scene.','62 位搭建智能体中，有 14 位负责升空这一场。下面每场选三位，看看它们如何协作。')
@@ -991,6 +1004,118 @@
   pathLine(x0,y,x,y,'#9dacb8',1.8);
   for(let sign of [-1,1])pathLine(x-9*p,y+7*sign*p,x,y,'#9dacb8',1.8)
  }
+ // The cold reader worked from the five-shot plan. The two pairs of proofs
+ // below were recorded later in production at matching frames (31 and 53).
+ const reviewStart=seconds(15.04-advance),reviewAge=()=>elapsed-reviewStart,replayStart=8.05;
+ function reviewCaption(){
+  const a=reviewAge();
+  if(a<2.54)return lang('An independent agent reads the five-shot plan without seeing the original brief.','一位没读过原始提示词的智能体看完了五个分镜。它能看懂火箭是怎么升空的吗？');
+  if(a<5.05)return lang('The reviewer loses sight of the yellow crane. It’s high in one shot and low in the other.','评审发现，黄色吊车在两个镜头里一高一低，很难看清火箭何时越过它。');
+  if(a<replayStart)return lang('Two agents reframe the shots so the viewer can use the same yellow roof to judge height.','负责这两个镜头的智能体采纳了建议，调整取景和焦距，让观众能用同一个塔顶判断高度。');
+  return lang('Watch the same yellow roof in both shots. First the tip passes it, then the engines.','先是箭尖越过黄色吊车顶，接着是发动机。现在，整枚火箭都飞过了发射塔。')
+ }
+ const reviewProofs=[
+  {shot:2,from:[.761,.154],to:[.630,.159],p:[.589,.166],q:[.455,.158],z:1.012},
+  {shot:5,from:[.630,.702],to:[.629,.608],p:[.405,.484],q:[.416,.404],z:.948}
+ ];
+ function craneGuide(x,y,toX,toY,alpha,spread,color){
+  if(alpha<=0)return;
+  overlay(alpha,()=>{
+   const w=sm?3:2.1;
+   c.shadowColor='#000a';c.shadowBlur=5;c.lineCap='round';
+   pathLine(x+12,y,mix(x+12,toX-22,spread),y,color,w);
+   if(Math.abs(y-toY)>8){
+    c.setLineDash([3,5]);pathLine(toX,y,toX,mix(y,toY,spread),color,w*.78);c.setLineDash([])
+   }
+   outer(x,y,sm?10:9,color,w);
+   overlay(spread,()=>{dot(toX,toY,sm?6:5,color);outer(toX,toY,sm?12:10,color,w*.62)})
+  })
+ }
+ // Both matched proofs are moved around the same tracked landmark. Blending
+ // only after registration avoids a doubled silhouette during the reframe.
+ function reframeProof(k,r,a){
+  const [x,y,w,h]=r,d=reviewProofs[k],delay=.29*k;
+  const old='crane'+d.shot,final='reframe'+d.shot;
+  const t=ease(a,5.34+delay,6.80+delay),f=ease(a,5.72+delay,6.49+delay);
+  const ax=mix(d.from[0],d.to[0],t),ay=mix(d.from[1],d.to[1],t);
+  const hx=x+w*ax,hy=y+h*ay;
+  const px=x+w*mix(d.p[0],d.q[0],t),py=y+h*mix(d.p[1],d.q[1],t);
+  const finalKey=t>=.5?final:old;
+  const playTime=a-replayStart;
+  const canPlay=clearance.readyState>=2&&Math.abs(clearance.currentTime-Math.max(0,Math.min(87/24,playTime)))<.28;
+  const replay=canPlay?ease(a,7.92,8.24):0;
+  clip(r,()=>{
+   // Extend just the entering margin with the other real proof, then
+   // blend the two aligned frames as the virtual viewfinder settles.
+   const plate=(key,xy,z)=>fit(key,[hx-xy[0]*w*z,hy-xy[1]*h*z,w*z,h*z]);
+   const z=mix(1,d.z,t);
+   if(t<1)plate(old,d.from,z);
+   if(t>0){
+    if(t<1&&f<1){
+     if(k===0)clip([hx+(1-d.from[0])*w*z-1,y,w,h],()=>plate(final,d.to,z/d.z));
+     else clip([x,hy+(1-d.from[1])*h*z-1,w,h],()=>plate(final,d.to,z/d.z))
+    }
+    overlay(f,()=>plate(final,d.to,z/d.z))
+   }
+   const done=ease(a,11.37,11.79);
+   const guide=ease(a,2.36+k*.98,2.75+k*.98)*(1-ease(a,7.42,7.92));
+   const quiet=(k===0?ease(a,3.55,3.93):ease(a,2.3,2.68)*(1-ease(a,3.51,3.89)))*(1-ease(a,4.45,4.82));
+   overlay(.36*quiet,()=>fill(...r,bg));
+   const col='rgb('+[mix(255,185,t),mix(223,231,t),mix(145,105,t)].map(Math.round).join(',')+')';
+   if(t>0&&a<7.76)overlay(.69*ease(t,0,.58)*(1-ease(a,7.17,7.76)),()=>{
+    c.setLineDash([5,6]);pathLine(x+w*d.from[0],y+h*d.from[1],hx,hy,ink,1.65);
+    outer(x+w*d.from[0],y+h*d.from[1],8,ink,1.6)
+   });
+   craneGuide(hx,hy,px,py,guide,ease(a,2.49+k*.98,3.12+k*.98),col);
+   if(replay>0){
+    const vw=clearance.videoWidth/2,vh=clearance.videoHeight;
+    overlay(replay,()=>c.drawImage(clearance,k*vw,0,vw,vh,...r));
+    const frame=clearance.currentTime*24,age=frame-(k?49:30);
+    const show=ease(age,-17,-8)*(1-ease(age,6,14));
+    if(show>0)overlay(show*replay,()=>{
+     const [tx,ty]=k?[.605+.0011*age,.546+.00365*age]:[.63,.159];
+     c.lineCap='round';c.shadowColor='#0008';c.shadowBlur=5;
+     pathLine(x+w*(k?.32:.384),y+h*ty,x+w*(tx+.045),y+h*ty,lime,sm?2.8:2);
+    })
+   }
+   // Close the pair back into its actual storyboard tiles.
+   overlay(Math.max(1-ease(a,1.04,1.64),done),()=>fit('board3'+d.shot,r));
+  });
+  return a<1.34||a>11.6?null:finalKey
+ }
+ function drawReview(shots,match){
+  const a=reviewAge(),text=ease(a,.51,1.1)*(1-ease(a,11.48,12.14));
+  const w=W*(sm?.484:.478),h=w/width16,mid=W/2,by=(H-h)*.5-(sm?4:3);
+  const phase=a<2.54?0:a<5.05?1:a<replayStart?2:3;
+  const inkIn=1-.94*Math.max(...[2.54,5.05,replayStart].map(m=>1-ease(Math.abs(a-m),0,.19)));
+  const color=phase===1?'#ffdf91':lime;
+  const names=[['STORYBOARD REVIEW','分镜评审'],['REVIEWER   /   FINDING','评审发现问题'],['TWO AGENTS REFRAME THE SHOTS','两位智能体采纳建议'],['PLAYBACK   /   TWO SHOTS','修改后回放']];
+  const titles=[['When does the rocket clear the tower?','火箭什么时候完全飞过了塔顶？'],['The landmark is too close to the edge','塔顶太靠边，容易看漏'],['Keep the yellow roof in sight','用黄色吊车顶作参照'],['First the tip, then the engines','先看箭尖，再看发动机']];
+  const notes=[
+   [['Where is the tip?','找一找箭尖'],['Where are the nozzles?','找一找喷口']],
+   [['The tip is off to the right','箭尖和吊车偏在右上方'],['The crane sits too low','吊车靠近画面下沿']],
+   [['Bring the pair toward center','箭尖和吊车一起移向中央'],['Leave more room below','在塔顶下方多留空间']],
+   [['The tip passes first','箭尖越过吊车顶'],['The engines clear it','发动机也越过了']]
+  ];
+  overlay(match,()=>fill(...full,'#03070c'));
+  for(const shot of shots){
+   const k=Number(shot.j===4),d=reviewProofs[k];
+   const r=rect(shot.r,[mid+(k?5:-5-w),by,w,h],match);
+   const proof=reframeProof(k,r,a);
+   if(match>.62)boardRects.push({r,i:2,j:shot.j,proof});
+   const cx=r[0]+r[2]/2;
+   overlay(text,()=>{
+    label(lang('SHOT 0','镜头 0')+d.shot,cx,by+h+(sm?42:37),sm?24:19,color,'center','mono',525);
+    const sub=notes[phase][k];
+    overlay(inkIn,()=>label(lang(...sub),cx,by+h+(sm?87:78),sm?28:27,ink,'center','sans',495,w-14))
+   })
+  }
+  overlay(text*inkIn,()=>{
+   label(lang(...names[phase]),mid,by-107,sm?24:19,color,'center','mono',540,W*.92);
+   label(lang(...titles[phase]),mid,by-52,sm?36:42,ink,'center','serif',485,W*.93)
+  })
+ }
+
  function drawScale(){
   boardRects.length=0;
   const e=scaleTime,mid=W*.5,g=sm?5:8,col=(W-4*g)/5,
@@ -1140,26 +1265,7 @@
    label(lang('22 shot blockouts','22 个镜头的粗模预演'),mid,H*.877,sm?31:36,ink,'center','serif',470);
    label(lang('SELECT A FRAME TO ENLARGE','点选分镜可放大查看'),mid,H*.951,sm?19:16,muted,'center','mono')
   });
-  if(match>0){
-   overlay(match,()=>fill(...full,'rgba(3,7,12,.89)'));
-   const sz=W*(sm?.48:.461),w=sz,h=w/width16,by=H*.5-h*.5;
-   for(const shot of review){
-    const a=shot.j===1?0:1;
-    const r=rect(shot.r,[mid+(a?6:-6-w),by,w,h],match),[x,y,rw,rh]=r;
-    fit(shot.src,r);
-    const cross=atS(15.75+.22*a,16.54+.22*a)*(1-atS(17.15,17.72));
-    overlay(cross,()=>{
-     const px=x+rw*.593,py=y+rh*(a?.655:.184);
-     c.beginPath();c.arc(px,py,rw*.061,-1.57,Math.PI*2*cross-1.57);c.lineWidth=2.5;c.strokeStyle=lime;c.stroke();
-     label(lang('SHOT 0','镜头 0')+(shot.j+1),x+rw*.5,y+rh+32,sm?21:18,muted,'center','mono',520);
-    });
-    if(match>=.18)boardRects.push({r,i:2,j:shot.j})
-   }
-   overlay(atS(15.36,16.08)*(1-atS(17.35,17.92)),()=>{
-    label(lang('STORYBOARD REVIEW    /    BRIEF WITHHELD','分镜评审    /    评审看不到原始提示词'),mid,by-55,sm?23:19,lime,'center','mono',535);
-    label(lang('Can we see the engines clear the tower?','能看清发动机越过塔顶的瞬间吗？'),mid,by+h+(sm?101:94),sm?34:41,ink,'center','serif',445,W*.94)
-   })
-  }
+  if(match>0)drawReview(review,match);
   drawWorkers(particleSets,cx,leadY,shift,col,cue,focus,showTeam,counts);
   overlay(atS(24.47,25.24),()=>title(lang('Five scenes in parallel','五场并行搭建'),lang('62 BUILDERS','62 位搭建智能体')));
  }
@@ -1571,10 +1677,12 @@
  }
  function caption(idx,chapter){
   if(detail){
+   if(detail.build!=null&&inspector?.flat())return lang('Original builder preview. Select 3D to return to the model.','这是搭建智能体的原始预览。点 3D 回到三维视图。');
+   if(detail.build!=null)return lang('Drag to orbit. Zoom with the wheel or pinch. Use ← and → to browse all 14 parts.','拖动旋转，滚轮或双指缩放。用左右方向键切换 14 个部件。');
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
    if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
    if(detail.note)return detail.note();
-   if(detail.build!=null)return lang('Builder preview. Use the arrow keys to browse all 14 or select the image to return.','这是该智能体提交的预览图。按左右方向键切换，点画面返回。');
+   if(detail.proof)return reviewCaption();
    if(detail.shot)return lang('The original blockout, re-rendered in high resolution. Select it to return.','这是用原工程重新渲染的高清粗模预演。点画面返回。');
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
@@ -1598,13 +1706,23 @@
  // Production notes follow the active chapter, even on seek, replay and language changes.
  function chapterNote(chapter){
   if(chapter==='Brief'||chapter==='Film')return '';
-  if(chapter==='Scenes'&&scaling()&&scaleTime>=12.15&&scaleTime<20)return lang(
-   ' As building began, a reviewer checked box diagrams, the written plan and shot measurements. The previews illustrate the feedback.',
-   '搭建开始后，独立评审同时检查分镜草图、文字方案和机位数据。这里用三维预演展示评审建议。');
+  if(chapter==='Scenes'&&scaling()&&scaleTime>=12.15&&scaleTime<15.04)return lang(
+   ' The five leads planned these shots in parallel. Select a frame for a closer look.',
+   '五位场景导演并行设计分镜。点选画面，查看高清预演。');
+  if(chapter==='Scenes'&&scaling()&&scaleTime>=15.04&&scaleTime<18.25)return lang(
+   ' The reviewer saw box diagrams, shot notes and camera data. The images here show how the shot artists applied the advice later.',
+   '评审依据方框分镜、镜头说明和机位数据提出建议。这里用后续试片展示修改过程。');
+  if(chapter==='Scenes'&&scaling()&&scaleTime>=18.25)return lang(
+   ' The review ran alongside construction. The teams could start without waiting for the report.',
+   '分镜评审和场景搭建同时进行。各组拿到分工就能开工，不用等评审报告。');
   if(chapter==='Build'){
+   if(detail?.build!=null&&inspector?.flat())return '';
+   if(detail?.build!=null)return detail.build>=8&&detail.build<=12?
+    lang(' This view shows a 3D sample of the effect at one instant. Select 2D for the original preview.','这里展示的是特效在某一时刻的三维采样。点 2D 查看智能体的原始预览。'):
+    lang(' Explore a lightweight mesh from the launch scene. Select 2D for the original preview.','这里展示的是从发射场景中提取的轻量三维模型。点 2D 查看智能体的原始预览。');
    if(assemblyAge()<0)return lang(' Three camera agents, two lighting agents and one sound agent also worked in parallel.','另有 3 位摄影、2 位灯光和 1 位声音智能体同步准备。');
    if(detail||assemblyAge()>=20.55)return lang(' The 3D assembly illustrates how the parts fit together. The builders worked in parallel.','画面按组装顺序演示，实际搭建时各项工作并行进行。');
-   return lang(' The animation shows how the parts fit together. Bars count tool calls per 10 seconds. Select a tile to inspect a part or 4K for the full scene.','小图演示各部分如何成形。短竖条记录每 10 秒的工具调用次数。点小图看原始预览，点 4K 看完整场景。')
+   return lang(' The animation shows how the parts fit together. Bars count tool calls per 10 seconds. Select a tile to explore its 3D model or 4K for the full scene.','小图演示各部分如何成形。短竖条记录每 10 秒的工具调用次数。点小图旋转查看三维部件，点 4K 查看完整场景。')
   }
   if(chapter==='Select')return lang(
    ' Judges see no author names. The winning camera sets the initial framing. The agents can still change the lens.',
@@ -1635,6 +1753,21 @@
   compare.hidden=!inProof();icon();
   canvas.style.cursor=detail?'zoom-out':((scaling()&&boardRects.length)||(clock>=9.35&&clock<29.5)||(clock>=29.5&&clock<49.25&&workHits.length)||(cameraGridOpen()||(t>17.8&&t<20.03)||(clock>=gradeAt+1.2&&clock<gradeAt+5.04))||(t>25.9&&t<28.2))?'zoom-in':'pointer';
  }
+ let inspector;
+ function showInspector(){
+  const i=detail?.build;
+  if(i==null){inspector?.hide();return}
+  if(!inspector)inspector=window.launchInspector(stage,{
+   lang,reduced:()=>rm.matches,onMode:queueDraw,
+   close:()=>{detail=null;draw();canvas.focus({preventScroll:true})},
+   step:step=>{
+    if(detail?.build==null)return;
+    const j=(detail.build+step+14)%14;
+    detailTime=performance.now();detail={key:parts[j],build:j,from:[0,0,1,1]};draw()
+   },play:()=>{start();canvas.focus({preventScroll:true})}
+  });
+  inspector.show(i+1,lang(taskEN[i],taskZH[i]),detail.from)
+ }
  function draw(){
   if(!ready||!W)return;
   if(detailScale!==!!detail)resolution();
@@ -1650,13 +1783,14 @@
   else if(t>=24.95&&t<startFilm)renderWall();
   else if(t>=startFilm)drawFilm();
   if(returnAge>=0)shadeReturn();
-  if(detail){
+  showInspector();
+  if(detail&&detail.build==null){
    const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
    const w=Math.min(W,H*width16),h=w/width16;
    const r=rect(detail.from.map((v,i)=>v*(i%2?H:W)),[(W-w)/2,(H-h)/2,w,h],p);
    overlay(p,()=>fill(...full,bg));fit(inspectStill(detail),r);
    overlay(p,()=>{tint(full,.58,detail.shot?.94:.49,sm?.22:.34);
-    if(detail.shot)shotFooter(detail.scene,detail.shotIndex);
+    if(detail.shot&&!detail.proof)shotFooter(detail.scene,detail.shotIndex);
     if(detail.group!=null)crewPins(detail.group,r,1,0,0,true);
     idTag(detail.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right');});
    if(p<1)queueDraw();
@@ -1666,9 +1800,11 @@
  // The chapter clock and the embedded footage have separate time bases.
  function setClock(time){
   elapsed=Math.max(0,Math.min(END,time));
-  scaleTime=elapsed+advance;
+  // Hold the storyboard open during the review. All later chapter starts
+  // include the extra time, including direct links and reduced motion.
+  scaleTime=elapsed+advance-Math.min(reviewExtra,Math.max(0,elapsed+advance-16.25));
   clock=elapsed<scaleStart?elapsed:scaling()?6.35:
-    elapsed<orbitAt?elapsed-extra:elapsed<orbitAt+18?32+12*assemblyAge()/18:
+    elapsed<orbitAt?elapsed-extra:assemblyAge()<18?32+12*assemblyAge()/18:
     elapsed<selectAt?44+Math.min(assemblyAge(),matchEnd)-18:elapsed<reviseAt?49.25:
     Math.round((elapsed-afterSelect)*1e8)/1e8;
   const ptr=(a,b,u,v)=>mix(u,v,clamp((clock-a)/(b-a)));
@@ -1713,7 +1849,7 @@
    else if(!steam.paused)dt=Math.min(.15,Math.max(0,steam.currentTime-vtime));
   }
   // Keep the label on the same delivered part, including after a seek or buffering.
-  const u=assemblyAge();
+  const u=orbitTime();
   if(u>=0&&u<orbitLength&&!orbit.error&&orbit.networkState!==3){
    if(orbit.ended)dt=Math.max(1e-6,orbitLength-u);
    else if(orbit.seeking||orbit.readyState<2)dt=0;
@@ -1849,10 +1985,11 @@
    e.preventDefault();openStage([0,3,5,8,11,15][+e.key-1])
   }
   else if(scaling()&&boardRects.length){
-   if(e.key==='Enter'){e.preventDefault();if(detail){detail=null;draw()}else openBoard(2,featured[2]-1)}
+   if(e.key==='Enter'){e.preventDefault();if(detail){detail=null;draw()}else openBoard(2,boardRects.find(b=>b.proof)?.j??featured[2]-1)}
    else if(/^([1-5])$/.test(e.key)){const i=Number(e.key)-1;openBoard(i,featured[i]-1)}
    else if(detail?.shot&&/^Arrow(Left|Right)$/.test(e.key)){
     e.preventDefault();const list=boards.flat(),off=e.key==='ArrowLeft'?-1:1;
+    if(detail.proof){openBoard(2,detail.shotIndex===1?4:1);return}
     const name=list[(list.indexOf(detail.key)+list.length+off)%list.length];
     const i=Number(name[5])-1;openBoard(i,Number(name[6])-1)
    }
@@ -1883,12 +2020,19 @@
  Promise.race([mediaReady,new Promise(r=>setTimeout(r,1500))]).then(()=>{
   ready=true;rail.hidden=false;
   const jump=new URLSearchParams(location.search).get('chapter');
-  if(clock===0&&jump==='crew'){
-   setClock((rm.matches?26.74:25.38)-advance);syncFilm(true)
+  if(clock===0&&jump==='review'){
+   setClock(reviewStart+(rm.matches?7.56:-.45));syncFilm(true)
+  }else if(clock===0&&jump==='crew'){
+   setClock((rm.matches?26.74:25.38)-advance+reviewExtra);syncFilm(true)
   }else if(clock===0&&jump==='handoff'){
-   setClock(rm.matches?selectAt+splitTime:orbitAt+19.15);syncFilm(true)
+   setClock(rm.matches?selectAt+splitTime:orbitAt+dollyExtra+19.15);syncFilm(true)
   }else if(clock===0&&jump==='build'){
-   setClock(marks[2][rm.matches?1:0]);syncFilm(true)
+   const part=Number(new URLSearchParams(location.search).get('part'));
+   if(Number.isInteger(part)&&part>=1&&part<=14){
+    const [,a,b]=tracks[part-1],at=(a+b)/2;
+    setClock(orbitAt+Math.min(at,18)*1.25+Math.max(0,at-18));syncFilm(true);
+    started=true;detailTime=performance.now();detail={key:parts[part-1],build:part-1,from:[0,0,1,1]}
+   }else{setClock(marks[2][rm.matches?1:0]);syncFilm(true)}
   }else if(clock===0&&['scenes','select','revise','render','film'].includes(jump)){
    const target=marks.find(m=>m[2].toLowerCase()===jump);
    setClock(target[rm.matches?1:0]);syncFilm(true)

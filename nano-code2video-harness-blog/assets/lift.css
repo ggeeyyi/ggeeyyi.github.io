@@ -1,8 +1,7 @@
 /* The launch sequence uses the same type, paper and accent as the article. */
-/* Match the first English headline line, including Source Serif's wider
-   letterforms at smaller optical sizes. Keep the same frame in both languages. */
+/* Allow the 3D stage a little room beyond the headline. Keep the same frame in both languages. */
 .hero-fig{
-  width:min(90%,clamp(39.125rem,max(61vw + 6.875rem,69.5vw),62.25rem));
+  width:min(93%,clamp(41rem,max(64vw + 7rem,75vw),67.5rem));
   margin:22px auto 0;container-type:inline-size;text-align:left
 }
 #hero-fig .stage{position:relative;isolation:isolate;overflow:hidden;background:#090d12;aspect-ratio:16/9;touch-action:pan-y pinch-zoom}
@@ -49,7 +48,7 @@
 .lift-note{font-size:clamp(12px,1.52cqw,14px);line-height:1.5;color:var(--gray);margin-top:6px}
 #hero-fig .lift-note a{color:#d1d7de;text-underline-offset:3px}
 @media(max-width:760px){
-  .hero-fig{width:90%;margin-top:20px}
+  .hero-fig{width:94%;margin-top:20px}
   #hero-fig figcaption{margin-top:9px}
   .lift-controls{gap:10px}
   .lift-time{display:none}
@@ -87,3 +86,43 @@
  .hero .eyebrow{margin-bottom:4px}
  .hero-fig{margin-top:14px}
 }
+
+/* The model viewer belongs to the paused shot. Leave the film controls accessible. */
+#hero-fig .part-inspector{
+  position:absolute;inset:0;isolation:isolate;z-index:5;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 51%,#102236 0%,#08141f 48%,#04080e 88%);
+  color:var(--ink);--inset:clamp(8px,1.95cqw,24px);--size:clamp(32px,4.35cqw,44px)
+}
+#hero-fig .part-inspector canvas,#hero-fig .part-inspector img{position:absolute;inset:0;width:100%;height:100%}
+#hero-fig .part-inspector canvas{touch-action:none;cursor:grab;outline:none}
+#hero-fig .part-inspector canvas:active{cursor:grabbing}
+#hero-fig .part-inspector img{object-fit:contain;pointer-events:none}
+#hero-fig .part-inspector:focus-visible{outline:1px solid var(--lime);outline-offset:-2px}
+.part-inspector header,.part-inspector footer{
+  position:absolute;inset-inline:0;display:flex;align-items:center;justify-content:space-between;
+  z-index:2;gap:6px;padding:var(--inset);pointer-events:none;flex-wrap:nowrap
+}
+.part-inspector header{top:0;background:linear-gradient(#030710a6,transparent)}
+.part-inspector footer{bottom:0;background:linear-gradient(0deg,#030710a6,transparent)}
+.part-inspector strong{font:550 clamp(13px,2.1cqw,23px)/1.1 'DM Sans',sans-serif;display:flex;gap:.65em;align-items:center}
+.part-inspector b,.part-inspector small,.part-inspector output{font:500 clamp(12px,1.55cqw,17px)/1.2 var(--mono)}
+.part-inspector b{color:var(--part);font-size:.9em}
+.part-inspector small{font-size:clamp(10px,1.3cqw,14px);white-space:nowrap;color:var(--gray)}
+.part-inspector output{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;background:#05090fd6;padding:.5em;z-index:2;color:var(--ink)}
+.part-inspector :is(header,footer)>div{display:flex;gap:clamp(3px,.7cqw,9px);align-items:center;pointer-events:auto}
+.part-inspector footer small{min-width:3.8em;text-align:center}
+#hero-fig .part-inspector button{
+  pointer-events:auto;display:grid;place-items:center;width:var(--size);height:var(--size);
+  padding:0;border:1px solid #7993af4f;color:#e5edf5;cursor:pointer;background:#06101be6;
+  border-radius:50%;font:500 clamp(12px,1.54cqw,16px)/1 var(--mono)
+}
+#hero-fig .part-inspector button:hover,#hero-fig .part-inspector button:focus-visible{color:var(--part);border-color:currentColor}
+.part-inspector button svg{width:50%;height:50%;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#hero-fig .part-inspector button[data-act="mode"]{border:0;color:var(--part);border-radius:5px}
+#hero-fig .part-inspector button:disabled{opacity:.28;cursor:default}
+#hero-fig .part-inspector footer .part-tip{display:flex;align-items:center;gap:.6em;color:#c7d6e5;font-family:'DM Sans',sans-serif;font-size:clamp(12px,1.55cqw,17px);transition:opacity .3s}
+.part-tip svg{width:1.7em;fill:none;stroke:var(--part);stroke-width:1.55}
+@container(max-width:599px){
+  #hero-fig .part-inspector footer .part-tip{display:none}
+}
+@media(prefers-reduced-motion:reduce){.part-inspector footer .part-tip{transition:none}}
