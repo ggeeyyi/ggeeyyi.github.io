@@ -42,9 +42,11 @@ window.launchTheater=function(opts){
  const preset=[['track','Follow','跟拍'],['wide','Full scene','全景'],['top','Overhead','俯视'],['engines','Engines','发动机']];
  function readout(z,mode){
   if(!in3d)return;
-  views.lastChild.disabled=at<9.32;
-  q('output').textContent=z.toFixed(1)+'×';
-  ctrls.minus.disabled=z<=122/1200;ctrls.plus.disabled=z>=61;
+  if(views.lastChild.disabled!==(at<9.32))views.lastChild.disabled=at<9.32;
+  const out=q('output'),value=z.toFixed(1)+'×';
+  if(out.textContent!==value)out.textContent=value;
+  if(ctrls.minus.disabled!==(z<=122/1200))ctrls.minus.disabled=z<=122/1200;
+  if(ctrls.plus.disabled!==(z>=61))ctrls.plus.disabled=z>=61;
   for(const b of views.children)if(b.getAttribute('aria-pressed')!==String(b.dataset.view===mode))
     b.setAttribute('aria-pressed',String(b.dataset.view===mode))
  }
@@ -140,6 +142,7 @@ window.launchTheater=function(opts){
   ctrls.play.querySelector('path').setAttribute('d',paths[key]);
   title(ctrls.play,key==='play'?lang('Play assembly','播放搭建过程'):key==='replay'?lang('Replay assembly','重新播放搭建过程'):lang('Pause assembly','暂停搭建'))
  }
+ const stamps=new Int16Array(tile.length).fill(-1);
  function refresh(force=false){
   const frame=limit(Math.floor(at*24+.0001),0,601);
   if(frame===lastFrame&&!force)return;
@@ -147,17 +150,23 @@ window.launchTheater=function(opts){
   const a=at<22.5?at*.8:at-4.5;
   seek.value=String(frame);track.style.setProperty('--wide-at',frame/6.01+'%');
   const time='0:'+pad(Math.floor(at))+' / 0:25';
-  q('time').textContent=time;
-  seek.setAttribute('aria-valuetext',time);
+  const clock=q('time');
+  if(clock.textContent!==time){
+   clock.textContent=time;
+   seek.setAttribute('aria-valuetext',time)
+  }
   const active=[];
   tracks.forEach(([id,start,end],i)=>{
    const k=Math.round(95*partFrame(a,i)),hot=a>=start&&a<end;
    if(hot)active.push(pad(id)+' '+lang(...names[i]));
-   tile[i].classList.toggle('is-building',hot);
+   if(tile[i].classList.contains('is-building')!==hot)tile[i].classList.toggle('is-building',hot);
+   if(stamps[i]===k)return;
+   stamps[i]=k;
    tile[i].firstChild.style.backgroundPosition=(k%12)*100/11+'% '+Math.floor(k/12)*100/7+'%';
    tile[i].style.setProperty('--done',(k/95)*100+'%')
   });
-  led.textContent=active.join('  ·  ')||lang('All 14 parts','全部 14 个部件')
+  const current=active.join('  ·  ')||lang('All 14 parts','全部 14 个部件');
+  if(led.textContent!==current)led.textContent=current
  }
  function status(s=''){
   notice.hidden=!s;notice.textContent=s
@@ -169,13 +178,13 @@ window.launchTheater=function(opts){
    if(stamp!==null)at=Math.min(duration,at+Math.min(.18,(ms-stamp)/1000));
    stamp=ms;
    world.draw(at);refresh();
-   if(at>=duration){go=false;stamp=null;updatePlay();return}
+   if(at>=duration){go=false;stamp=null;world.drive(false);updatePlay();return}
   }else if(!loading&&!movie.seeking&&movie.readyState>=2){at=movie.currentTime;refresh()}
   update=requestAnimationFrame(tick)
  }
  function resume(){
   if(!dialog.open||part||!go||document.hidden)return;
-  if(in3d){if(!update){stamp=null;update=requestAnimationFrame(tick)}return}
+  if(in3d){if(!update){world.drive(true);stamp=null;update=requestAnimationFrame(tick)}return}
   if(loading||!movie.getAttribute('src'))return;
   movie.play().catch(e=>{
    if(e.name==='NotAllowedError'){go=false;updatePlay()}
@@ -183,6 +192,7 @@ window.launchTheater=function(opts){
   if(!update)update=requestAnimationFrame(tick)
  }
  function stop(){
+  if(in3d)world.drive(false);
   movie.pause();cancelAnimationFrame(update);update=0;
   stamp=null;
   if(!in3d&&!loading&&movie.readyState>=2&&!movie.seeking)at=movie.currentTime

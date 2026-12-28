@@ -1,7 +1,11 @@
 /* An orbitable reconstruction of the launch build. Scene units are metres,
    Z is up. The player supplies the time, including when scrubbing backwards. */
 window.launchWorld=async function(surface,{signal,failed,reduced,readout}){
- const gl=surface.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+ // Choose the sampling method once, never in response to a gesture.
+ // Smaller displays can fit four subpixels per display pixel inside UHD.
+ // At larger sizes keep the driver's multisampling at native resolution.
+ const ss=(window.innerWidth*(devicePixelRatio||1)<=1440&&window.innerHeight*(devicePixelRatio||1)<=1080)?2:1;
+ const gl=surface.getContext('webgl2',{alpha:false,antialias:ss===1,preserveDrawingBuffer:false,powerPreference:'high-performance'});
  if(!gl)throw Error('WebGL2 unavailable');
  const coarse={"1":{"center":[-0.04150390625,-0.23565673828125,-10.6203031539917],"scale":761.499755859375,"start":0,"glow":2.83,"ranges":[["water",0,20,0,24],["land",20,7397,24,6717],["pad",7417,6900,6741,5534]],"offset":0,"length":357820},"2":{"center":[0.0,9.799956321716309,-1.3402233123779297],"scale":26.282955169677734,"start":0,"glow":3.42,"ranges":[["deck",0,15098,0,10475]],"offset":357820,"length":317944},"3":{"center":[0.0,23.704280853271484,61.180870056152344],"scale":58.53363037109375,"start":0.04,"glow":5.72,"ranges":[["steel",0,18996,0,15894]],"offset":675764,"length":421932},"4":{"center":[-7.257670879364014,23.334896087646484,121.625],"scale":19.04832887649536,"start":2.75,"glow":4.18,"ranges":[["crane",0,13296,0,8461]],"offset":1097696,"length":269560},"5":{"center":[-0.0027871131896972656,23.560060501098633,60.5],"scale":43.5,"start":3.4,"glow":5.25,"ranges":[["arms",0,14992,0,12087]],"offset":1367256,"length":341268},"6":{"center":[-1.430511474609375e-06,-0.04694700241088867,122.89008712768555],"scale":53.29843521118164,"start":0.08,"glow":8.28,"ranges":[["rocket",0,13400,0,8296],["bands",13400,1999,8296,2826]],"offset":1708524,"length":343240},"7":{"center":[-5.252181521352962,5.179911732259732,73.16464082507667],"scale":2.686373403201003,"start":7.32,"glow":3.12,"ranges":[["fin",0,2750,0,2479]],"offset":2051764,"length":68072},"8":{"center":[2.6226043701171875e-05,-0.03833198547363281,68.3314208984375],"scale":5.645540714263916,"start":7.45,"glow":4.43,"ranges":[["engines",0,18996,0,5565]],"offset":2119836,"length":338820},"14":{"center":[2.8547322750091553,0.23696017265319824,70.50254821777344],"scale":9.711053848266602,"start":8.79,"glow":4.73,"ranges":[["ice",0,5195,0,1740]],"offset":2458656,"length":92652}};
  const detailed={"1":{"center":[-0.04150390625,-0.23565673828125,-10.6203031539917],"scale":761.499755859375,"start":0,"glow":2.83,"ranges":[["water",0,20,0,24],["land",20,45966,24,29367],["pad",45986,39796,29391,23020]]},"2":{"center":[0.0,9.799956321716309,-1.3402233123779297],"scale":26.282955169677734,"start":0,"glow":3.42,"ranges":[["deck",0,139431,0,96674]]},"3":{"center":[0.0,23.704280853271484,61.180870056152344],"scale":58.53363037109375,"start":0.04,"glow":5.72,"ranges":[["steel",0,136888,0,119975]]},"4":{"center":[-7.257670879364014,23.334896087646484,121.625],"scale":19.04832887649536,"start":2.75,"glow":4.18,"ranges":[["crane",0,65000,0,46041]]},"5":{"center":[-0.0027871131896972656,23.560060501098633,60.5],"scale":43.5,"start":3.4,"glow":5.25,"ranges":[["arms",0,114975,0,96664]]},"6":{"center":[-1.430511474609375e-06,-0.04694700241088867,122.89008712768555],"scale":53.29843521118164,"start":0.08,"glow":8.28,"ranges":[["rocket",0,123886,0,111142],["bands",123886,6976,111142,8872]]},"7":{"center":[-5.252181521352962,5.179911732259732,73.16464082507667],"scale":2.686373403201003,"start":7.32,"glow":3.12,"ranges":[["fin",0,33206,0,12230]]},"8":{"center":[2.6226043701171875e-05,-0.03833198547363281,68.3314208984375],"scale":5.645540714263916,"start":7.45,"glow":4.43,"ranges":[["engines",0,175999,0,108706]]},"14":{"center":[2.8547322750091553,0.23696017265319824,70.50254821777344],"scale":9.711053848266602,"start":8.79,"glow":4.73,"ranges":[["ice",0,73497,0,32933]]}};
@@ -13,6 +17,7 @@ window.launchWorld=async function(surface,{signal,failed,reduced,readout}){
  const shade=`#version 300 es
  precision highp float;
  precision highp int;
+ invariant gl_Position;
  uniform mat3 basis;
  uniform vec3 pivot;
  uniform vec2 proj,shift;
@@ -65,11 +70,15 @@ vec3 assembledPosition(int id, vec3 rest, float sceneTime, float phase, out floa
 
  void main(){
   rest=shape.xyz+vertex*shape.w;
+ #ifdef SETTLED
+  vec3 p=rest;
+ #else
   vec3 p=assembledPosition(id,rest,time,age,stepTime);
   if(id==14){
    float k=clamp((age-.22)/4.35,0.,1.);
    p.z+=5.2*(1.-k*k);
   }
+ #endif
   view=basis*(p-pivot);
   gl_Position=project(view);
   ink=clamp(gap*focal/max(.01,gl_Position.w)*.2,.14,1.);
@@ -82,8 +91,9 @@ vec3 assembledPosition(int id, vec3 rest, float sceneTime, float phase, out floa
  in vec3 rest,view;
  in float stepTime;
  uniform int id,material;
- uniform float age,dist,time,heat,wire;
+ uniform float age,dist,time,heat;
  uniform vec3 accent;
+ uniform float lineWeight;
  out vec4 color;
  bool visibleAt(int id, vec3 rest, float phase, float armPhase) {
     if (phase<0.) return false;
@@ -110,33 +120,41 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  void main(){
   vec3 normal=cross(dFdx(view),dFdy(view));
   float z=dist-view.z;
+ #ifndef SETTLED
   if(!visibleAt(id,rest,age,stepTime))discard;
+ #endif
   vec3 deep=vec3(.018,.038,.061);
   if(id==1){
    bool water=material==1;
-   float visible=time>4.?1.:terrainCoverage(rest.xy,time+.22,water);
+   float visible=1.;
+ #ifndef SETTLED
+   visible=terrainCoverage(rest.xy,time+.22,water);
+   if(visible<.002)discard;
+ #endif
+   float haze=1.-.92*smoothstep(170.,820.+max(0.,dist-1200.)*.16,length(rest.xy));
+ #ifdef EDGES
+   float opacity=visible*haze*(water?.08:.44);
+   color=vec4(mix(vec3(.43,.66,.78),accent,heat*.48)*opacity*lineWeight,opacity*lineWeight);return;
+ #else
+   vec3 soil=water?vec3(.037,.115,.165):material==2?vec3(.14,.228,.282):vec3(.24,.34,.41);
+   if(water)soil+=.012*cos(rest.x*.021+rest.y*.21)*vec3(.23,.85,1.);
+ #ifndef SETTLED
    vec2 g=rest.xy/25.;
    vec2 a=fract(g);
    float line=min(min(a.x,1.-a.x),min(min(a.y,1.-a.y),.707*abs(a.x-a.y)));
    float grid=1.-smoothstep(.001,.001+max(.002,min(.085,.6*length(fwidth(g)))),line);
    float fade=1.-smoothstep(1.6,3.9,time);
-   float haze=1.-.92*smoothstep(170.,820.+max(0.,dist-1200.)*.16,length(rest.xy));
-   if(visible<.002)discard;
-   vec3 soil=water?vec3(.037,.115,.165):material==2?vec3(.14,.228,.282):vec3(.24,.34,.41);
-   if(water)soil+=.012*cos(rest.x*.021+rest.y*.21)*vec3(.23,.85,1.);
-   if(wire>.5){
-    float opacity=visible*haze*(water?.08:.44);
-    color=vec4(mix(vec3(.43,.66,.78),accent,heat*.48)*opacity,opacity);return;
-   }
    soil+=accent*grid*fade*(.15+.68*(1.-visible))*.7;
+ #endif
    color=vec4(mix(deep,soil,haze*visible),1.);return;
+ #endif
   }
   float air=1.-smoothstep(1.,max(dist*1.1,90.),z-dist)*.64;
-  if(wire>.5){
-   float alpha=mix(.56,.82,heat)*air*ink;
+ #ifdef EDGES
+   float alpha=min(1.,mix(.56,.82,heat)*air*ink*lineWeight);
    vec3 line=mix(vec3(.63,.79,.92),accent,heat*.76);
    color=vec4(line*alpha,alpha);return;
-  }
+ #else
   vec3 n=normalize(normal+vec3(0.,0.,1e-12));
   vec3 eye=normalize(vec3(-view.xy,z));
   vec3 key=normalize(vec3(-.56,.79,.58));
@@ -155,14 +173,15 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
    body+=vec3(.6,.24,.06)*smoothstep(13.7,15.6,time)*(1.-smoothstep(4.,27.,h))*(1.-smoothstep(65.,80.,rest.z));
   }
   color=vec4(mix(deep,body,air),1.);
+ #endif
  }
  `;
  const particle=shade+`
  layout(location=1) in vec4 rgba;
  layout(location=2) in float size;
- uniform float focal,pointLimit,density;
- out float radius2;
- out vec4 tint;
+ uniform float focal,pointLimit;
+ flat out float radius2;
+ flat out vec4 tint;
  void main(){
   vec3 p=shape.xyz+vertex*shape.w;
   vec3 rgb=rgba.rgb;
@@ -201,8 +220,8 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   gl_Position=project(v);
   float px=focal*size*shape.w/max(.1,gl_Position.w);
   gl_PointSize=clamp(px,2.,pointLimit);
-  tint=vec4(rgb,alpha*density*min(1.,px*px*.25));
-  float peak=tint.a*max(rgb.r,max(rgb.g,rgb.b));
+  tint=vec4(rgb,1.)*(alpha*min(1.,px*px*.25));
+  float peak=max(tint.r,max(tint.g,tint.b));
   radius2=clamp(.25*log(max(.0001,peak)*510.),.30,1.);
   gl_PointSize*=sqrt(radius2);
   if(peak<.0018||gl_Position.w<=.01)gl_Position=vec4(2.,2.,2.,1.);
@@ -211,15 +230,13 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  const splat=`#version 300 es
  precision highp float;
  precision highp int;
- in float radius2;
- in vec4 tint;
+ flat in float radius2;
+ flat in vec4 tint;
  out vec4 color;
  void main(){
   vec2 xy=gl_PointCoord*2.-1.;
   float r=dot(xy,xy);
-  if(r>1.)discard;
-  float a=tint.a*exp(-4.*radius2*r);
-  color=vec4(tint.rgb*a,a);
+  color=tint*(exp2(-5.77078016*radius2*r)*step(r,1.));
  }
  `;
  const buffers=[],vaos=[],programs=[];
@@ -239,6 +256,8 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
    const name=gl.getActiveUniform(p,i).name;
    u[name]=gl.getUniformLocation(p,name)
   }
+  // Inactive uniforms in a specialised pass are no-ops in WebGL.
+  for(const name of ['focal','id','age','time','material'])u[name]??=null;
   return u
  }
  const cache=window.launchWorld.decoded??=new Map();
@@ -261,35 +280,110 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  function attr(i,n,kind,stride,at){
   gl.vertexAttribPointer(i,n,kind,true,stride,at);gl.enableVertexAttribArray(i)
  }
- function geometry(a,m){
+ // World-space boxes enclose both triangles and lines in the unposed mesh.
+ // The rocket parts have known translations. Test other objects only
+ // once their construction is complete and their vertices are at rest.
+ function visibleMesh(blocks,id,m,t,pose,basis,aspect){
+  const age=t-m.start;if(age<0)return [];
+  const [,,x,y,z,span,fy,ox,oy]=pose,dist=span*fy;
+  function quint(q){q=Math.min(1,Math.max(0,q));return q*q*q*(10+q*(-15+6*q))}
+  function smooth(a,b){const q=Math.min(1,Math.max(0,(age-a)/(b-a)));return q*q*(3-2*q)}
+  const fin=id===7?5.2*(1-quint(age/2.9)):0;
+  const dx=-x-fin,dy=-y+fin-(id>=6&&id<=8?25*(1-quint((t-2.36)/6.88)):0),dz=-z-(id===8?10*(1-quint(age/3.7)):0);
+  const lowX=id===7&&age<2.4?-2.8-5*smooth(-.28,1.89):-Infinity;
+  const lowZ=id===6&&age<6.78?91-30*smooth(-.1,5.47):
+   id===8&&age<2.45?71.35-6.5*smooth(-.28,2.2):-Infinity;
+  const highZ=id===6&&age<6.78?95+91*smooth(-.36,6.78):Infinity;
+  // The shader projects xy*proj-shift*d, z=d-near and w=d. There is
+  // no far plane. A small guard band covers line width and float rounding.
+  function plane(i,k,w,near=0){
+   const a=k*basis[i]-w*basis[2],b=k*basis[i+3]-w*basis[5],c=k*basis[i+6]-w*basis[8];
+   return [a,b,c,a*dx+b*dy+c*dz+w*dist-near+.003*(Math.abs(a)+Math.abs(b)+Math.abs(c)),a<0?5:8,b<0?6:9,c<0?7:10]
+  }
+  const planes=[plane(0,0,1,.5*Math.max(.045,.003*dist)),
+   plane(0,fy/aspect,1.01-ox),plane(0,-fy/aspect,1.01+ox),
+   plane(1,fy,1.01-oy),plane(1,-fy,1.01+oy)];
+  const ranges=[];let last;
+  outer:for(const b of blocks){
+   if(b[8]<lowX-.003||b[10]<lowZ-.003||b[7]>highZ+.003)continue
+   for(const p of planes)if(p[0]*b[p[4]]+p[1]*b[p[5]]+p[2]*b[p[6]]+p[3]<0)continue outer
+   // Bridge short gaps instead of issuing many tiny draws on mobile GPUs.
+   if(last&&last[0]===b[0]&&b[1]-last[1]-last[2]+.5*(b[3]-last[3]-last[4])<=1200){
+    last[2]=b[1]+b[2]-last[1];last[4]=b[3]+b[4]-last[3]
+   }
+   else{last=b.slice(0,5);ranges.push(last)}
+  }
+  return ranges
+ }
+ // Bound contiguous ranges of the base scene without changing its
+ // material or vertex order. Most of the pad is outside a close view.
+ function boundsOf(m,verts,idx,faces){
+  const blocks=[];
+  for(const [mat,f,n,e,l] of m.ranges){
+   const pieces=Math.max(1,Math.ceil(Math.max(n,l)/512));
+   for(let k=0;k<pieces;k++){
+    const a=f+Math.floor(n*k/pieces),b=f+Math.floor(n*(k+1)/pieces);
+    const c=e+Math.floor(l*k/pieces),d=e+Math.floor(l*(k+1)/pieces);
+    const box=[mat,a,b-a,c,d-c,32767,32767,32767,-32767,-32767,-32767];
+    const end=faces*3;
+    for(const [lo,hi] of [[3*a,3*b],[end+2*c,end+2*d]]){
+     for(let j=lo;j<hi;j++){
+      const v=3*idx[j];
+      for(let axis=0;axis<3;axis++){
+       const x=verts[v+axis];
+       if(x<box[axis+5])box[axis+5]=x;
+       if(x>box[axis+8])box[axis+8]=x
+      }
+     }
+    }
+    for(let j=0;j<6;j++)box[5+j]=m.center[j%3]+box[5+j]*(m.scale/32767);
+    blocks.push(box)
+   }
+  }
+  return blocks
+ }
+ function geometry(a,m,prepared){
   const off=m.offset||0,[n,faces,edges]=new Uint32Array(a,off,3),end=12+n*6+n%2*2;
   if(!n||end+12*faces+8*edges!==(m.length||a.byteLength))throw Error('Invalid geometry');
   const verts=new Int16Array(a,off+12,n*3),idx=new Uint32Array(a,off+end,faces*3+edges*2);
   const vao=array();
   bind(verts);attr(0,3,gl.SHORT,6,0);
-  bind(idx,gl.ELEMENT_ARRAY_BUFFER);
-  // Attenuate dense, subpixel edges at a distance.
-  const gap=new Float32Array(n).fill(1e4);
-  for(let i=faces*3;i<idx.length;i+=2){
-   const u=idx[i],v=idx[i+1],j=3*u,k=3*v;
-   const x=verts[j]-verts[k],y=verts[j+1]-verts[k+1],z=verts[j+2]-verts[k+2];
-   const d=m.scale*Math.sqrt(x*x+y*y+z*z)/32767;
-   if(d){gap[u]=Math.min(gap[u],d);gap[v]=Math.min(gap[v],d)}
+  const short=n<65536;
+  bind(short?new Uint16Array(idx):idx,gl.ELEMENT_ARRAY_BUFFER);
+  let gap=prepared?.gap;
+  if(!gap){
+   // Attenuate dense, subpixel edges at a distance.
+   gap=new Float32Array(n).fill(1e4);
+   for(let i=faces*3;i<idx.length;i+=2){
+    const u=idx[i],v=idx[i+1],j=3*u,k=3*v;
+    const x=verts[j]-verts[k],y=verts[j+1]-verts[k+1],z=verts[j+2]-verts[k+2];
+    const d=m.scale*Math.sqrt(x*x+y*y+z*z)/32767;
+    if(d){gap[u]=Math.min(gap[u],d);gap[v]=Math.min(gap[v],d)}
+   }
   }
   bind(gap);attr(3,1,gl.FLOAT,4,0);
-  return {vao,faces,...m}
+  return {vao,faces,type:short?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,bytes:short?2:4,blocks:prepared?.blocks||boundsOf(m,verts,idx,faces),...m}
  }
  signal.addEventListener('abort',()=>{
-  cancelAnimationFrame(raf);clearTimeout(still);if(fence)gl.deleteSync(fence);
+  cancelAnimationFrame(raf);worker?.terminate();for(const {sync} of frames)gl.deleteSync(sync);
   for(const v of vaos)gl.deleteVertexArray(v);
   for(const b of buffers)gl.deleteBuffer(b);
   for(const p of programs)gl.deleteProgram(p)
  },{once:true});
  surface.addEventListener('webglcontextlost',e=>{e.preventDefault();failed()},{signal});
- let adaptive=1,previous=0,moving=false,still=0,fence=null,fast=0,slow=0;
+ let worker=null,driven=false,retry=false,W=0,H=0;
+ const frames=[];
  let raf=0,now=0,pose=null,style='track',transition=null;
  const primary=data('world-mesh.bin?v=1','high');
- const solid=pipeline(meshes,skin);
+ // The finished passes have no fragment discard, so hidden surfaces
+ // can fail the depth test before lighting. Edges need no lighting.
+ const solids=[0,1].map(lines=>[0,1].map(done=>{
+  const defs=(done?'#define SETTLED\n':'')+(lines?'#define EDGES\n':'');
+  const variant=src=>src.replace('300 es\n','300 es\n'+defs);
+  return pipeline(variant(meshes),variant(skin))
+ }));
+ // Scene seconds when both the reveal and the final movement have ended.
+ const settled={1:4,2:2.87,3:5.39,4:6.45,5:7.84,6:9.24,7:10.22,8:11.15,14:13.36};
  const a=await primary;
  signal.throwIfAborted();
  const parts=Object.entries(coarse).map(([i,m])=>({i:+i,low:geometry(a,m)}));
@@ -300,18 +394,10 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   if(f.byteLength!==4+new Uint32Array(f,0,1)[0]*12)throw Error('Invalid effects');
   fog=pipeline(particle,splat);fx=array();
   bind(new Uint8Array(f,4));attr(0,3,gl.SHORT,12,0);attr(1,4,gl.UNSIGNED_BYTE,12,6);attr(2,1,gl.SHORT,12,10);
-  // A fixed, stratified subset avoids dancing speckles while rotating.
-  const indices=[];
-  for(const m of Object.values(clouds)){
-   m.offset=indices.length;
-   for(let j=0;j<m.count;j+=4)indices.push(m.first+j+((j*2654435761)>>>30));
-   m.sample=indices.length-m.offset
-  }
-  bind(new Uint32Array(indices),gl.ELEMENT_ARRAY_BUFFER);
   schedule()
  }
  loadEffects().catch(e=>{if(!signal.aborted)failed(e)});
- const pointLimit=Math.min(60,gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1]);
+ const pointLimit=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
  gl.clearColor(.018,.038,.061,1);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1);
  const mixPose=(a,b,f)=>a.map((x,i)=>{
@@ -331,42 +417,66 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   if(mode==='engines')return [.56,-.29,0,0,68,13*wide,3.6,0,0];
   return [-.54,.21,0,9,73,135*wide,3.25,0,0]
  }
+ // The player owns the frame clock during playback. Input only updates the
+ // camera. When paused we request a frame on demand and never queue old poses.
  function schedule(){
-  if(!raf&&!signal.aborted)raf=requestAnimationFrame(()=>{raf=0;draw(now)})
+  if(!raf&&!driven&&!signal.aborted)raf=requestAnimationFrame(()=>{raf=0;draw(now)})
+ }
+ const prepared=window.launchWorld.prepared??=new Map();
+ let canPrepare=!!window.Worker;
+ function ready(result){
+  if(signal.aborted)return;
+  prepared.set(result.id,result);
+  parts.find(p=>p.i===result.id).pending=result;
+  schedule()
  }
  function detail(part){
   if(part.requested||navigator.connection?.saveData)return;
   part.requested=true;
-  data('models/'+String(part.i).padStart(2,'0')+'.bin?v=3').then(b=>{
+  const id=part.i,m=detailed[id];
+  if(prepared.has(id)){part.pending=prepared.get(id);return}
+  data('models/'+String(id).padStart(2,'0')+'.bin?v=3','auto').then(buffer=>{
    if(signal.aborted)return;
-   part.pending=b;if(!previous)schedule()
+   if(canPrepare){
+    try{
+     if(!worker){
+      worker=new Worker('assets/world-mesh.js?v=steady1');
+      worker.onmessage=e=>ready(e.data);
+      worker.onerror=e=>{
+       e.preventDefault();worker.terminate();worker=null;canPrepare=false;
+       for(const other of parts)if(other.requested&&!other.high&&!other.pending){
+        other.requested=false;detail(other)
+       }
+      }
+     }
+     worker.postMessage({buffer,id,m},[buffer]);return
+    }catch{canPrepare=false}
+   }
+   ready({id,buffer})
   }).catch(()=>{})
  }
  function draw(at){
-  // Keep the interaction responsive on slow GPUs, refine on release.
   if(raf){cancelAnimationFrame(raf);raf=0}
-  const animating=at!==now||moving||transition;
-  now=at;
-  if(signal.aborted||surface.hidden||!surface.clientHeight||gl.isContextLost())return;
-  if(fence){
-   if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){schedule();return}
-   gl.deleteSync(fence);fence=null
-  }
-  const ms=performance.now();
-  if(animating||previous){
-   if(previous){
-    const dt=ms-previous;
-    slow=dt>46?slow+1:0;fast=dt<22?fast+1:0;
-    if(slow>=2){adaptive=Math.max(.5,adaptive-.25);slow=0}
-    if(fast>=68){adaptive=Math.min(1,adaptive+.25);fast=0}
+  now=at;retry=false;
+  if(signal.aborted||surface.hidden||gl.isContextLost())return;
+  // A slightly late frame should not halve the refresh rate. Allow
+  // one more command buffer in flight, never a backlog of stale views.
+  while(frames.length){
+   const {sync,sent}=frames[0];
+   if(gl.clientWaitSync(sync,0,0)===gl.TIMEOUT_EXPIRED){
+    if(driven&&frames.length===1&&performance.now()-sent<27)break;
+    retry=true;schedule();return
    }
-   previous=ms;clearTimeout(still);
-   still=setTimeout(()=>{previous=0;moving=false;schedule()},260)
+   gl.deleteSync(sync);frames.shift()
   }
-  const W=surface.clientWidth,H=surface.clientHeight;
-  const px=previous?Math.min(devicePixelRatio||1,1.5,2048/W,1440/H)*adaptive:Math.min(devicePixelRatio||1,3840/W,2160/H);
+  W=surface.clientWidth;H=surface.clientHeight;
+  if(!W||!H)return;
+  // Size to the actual display, with the same UHD ceiling in every mode.
+  const native=Math.min(devicePixelRatio||1,3840/W,2160/H);
+  const px=Math.min(native*ss,3840/W,2160/H),samples=px/native;
   const w=Math.round(px*W),h=Math.round(px*H);
-  if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
+  if(surface.width!==w)surface.width=w;
+  if(surface.height!==h)surface.height=h;
   if(style!=='free'){
    pose=camera(style,at,w/h);
    if(transition){
@@ -383,7 +493,8 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
    gl.useProgram(u.program);
    gl.uniform3f(u.pivot,x,y,z);gl.uniformMatrix3fv(u.basis,false,basis);
    gl.uniform1f(u.dist,dist);gl.uniform2f(u.proj,fy*h/w,fy);
-   gl.uniform2f(u.shift,ox,oy);gl.uniform1f(u.time,t);gl.uniform1f(u.focal,h*.5*fy)
+   gl.uniform2f(u.shift,ox,oy);gl.uniform1f(u.time,t);gl.uniform1f(u.focal,h*.5*fy/(u===fog?1:samples));
+   if(u.lineWeight)gl.uniform1f(u.lineWeight,1+.46*(samples-1))
   }
   function shape(u,id,m){
    gl.uniform4f(u.shape,...m.center,m.scale);
@@ -391,49 +502,61 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   }
   gl.viewport(0,0,w,h);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  frame(solid);
   const active=parts.filter(({low})=>t>=low.start);
   let uploaded=false;
   for(const part of active){
    const {i,low}=part;
-   const close=!previous&&span<35&&Math.abs(z-low.center[2])<span+low.scale;
-   if(close&&i!==1&&(style==='free'||style==='engines')&&[6,7,8].includes(i))detail(part);
-   if(close&&part.pending&&!uploaded){
-    part.high=geometry(part.pending,detailed[i]);part.pending=null;uploaded=true;schedule()
+   // Start decoding before the close-up. Separate enter/leave distances
+   // prevent oscillation when zooming near the change of scale.
+   if(i>=6&&i<=8){
+    if(span<56||style==='engines')detail(part);
+    if(part.pending&&!uploaded){
+     part.high=geometry(part.pending.buffer,detailed[i],part.pending);
+     part.pending=null;uploaded=true;retry=true;schedule()
+    }
+    part.near=span<(part.near?46:36)
    }
-   part.current=close&&part.high||low
+   const m=part.current=part.near&&part.high||low;
+   part.done=Number(t>=settled[i]+.001);
+   part.visible=part.done||i>=6&&i<=8?visibleMesh(m.blocks,i,m,t,pose,basis,w/h):m.ranges
   }
+  // Keep the order of blended lines, but shade the ground last behind
+  // already opaque structures. Each pass shares the same visibility list.
   for(const lines of [0,1]){
    if(lines){
     gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(false);gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
    }else gl.enable(gl.POLYGON_OFFSET_FILL);
-   gl.uniform1f(solid.wire,lines);
-   for(const {i,current:m} of active){
-    gl.bindVertexArray(m.vao);shape(solid,i,m);
+   let current;
+   for(const {i,current:m,visible,done} of lines?active:active.slice().reverse()){
+    if(!visible.length)continue;
+    const u=solids[lines][done];
+    if(current!==u){frame(u);current=u}
+    gl.bindVertexArray(m.vao);shape(u,i,m);
     const age=t-m.start;
-    gl.uniform1f(solid.heat,ease(age/.42)*(1-ease((age-m.glow+.89)/.89)));
-    gl.uniform3fv(solid.accent,[1,4,6,8].includes(i)?[.42,.86,1]:[.73,.91,.41]);
-    for(const [mat,start,count,begin,n] of m.ranges){
-     gl.uniform1i(solid.material,({water:1,land:2,bands:3})[mat]||0);
-     const args=lines?[gl.LINES,n*2,gl.UNSIGNED_INT,m.faces*12+8*begin]:[gl.TRIANGLES,count*3,gl.UNSIGNED_INT,start*12];
-     gl.drawElements(...args)
+    gl.uniform1f(u.heat,ease(age/.42)*(1-ease((age-m.glow+.89)/.89)));
+    gl.uniform3fv(u.accent,[1,4,6,8].includes(i)?[.42,.86,1]:[.73,.91,.41]);
+    for(const [mat,start,count,begin,n] of visible){
+     gl.uniform1i(u.material,({water:1,land:2,bands:3})[mat]||0);
+     if(lines){
+      if(n)gl.drawElements(gl.LINES,n*2,m.type,(m.faces*3+2*begin)*m.bytes)
+     }else if(count)gl.drawElements(gl.TRIANGLES,count*3,m.type,start*3*m.bytes)
     }
    }
   }
   if(fx&&t>=9.65){
    frame(fog);gl.bindVertexArray(fx);
-   gl.uniform1f(fog.pointLimit,pointLimit);
+   gl.uniform1f(fog.pointLimit,Math.min(pointLimit,60*samples));
    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
    for(const [id,m] of Object.entries(clouds)){
     if(t<m.start)continue;
-    const preview=previous&&adaptive<1&&(+id>=12||+id===11);
-    shape(fog,+id,m);gl.uniform1f(fog.density,preview?4:1);
-    if(preview)gl.drawElements(gl.POINTS,m.sample,gl.UNSIGNED_INT,4*m.offset);
-    else gl.drawArrays(gl.POINTS,m.first,m.count)
+    shape(fog,+id,m);
+    gl.drawArrays(gl.POINTS,m.first,m.count)
    }
   }
-  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+  const sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  if(sync)frames.push({sync,sent:performance.now()});
+  gl.flush();
   gl.bindVertexArray(null);
   readout(122/span,style)
  }
@@ -443,11 +566,11 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  }
  function manual(){
   if(!pose)return false;
-  transition=null;style='free';moving=true;return true
+  transition=null;style='free';return true
  }
  function shift(dx,dy){
   const [az,el]=pose,c=Math.cos(az),s=Math.sin(az),b=Math.sin(el);
-  const k=2*pose[5]/surface.clientHeight;
+  const k=2*pose[5]/H;
   pose[2]=clamp(pose[2]+(dx*s-dy*c*b)*k,-760,760);
   pose[3]=clamp(pose[3]+(-dx*c-dy*s*b)*k,-760,760);
   pose[4]=clamp(pose[4]+dy*Math.cos(el)*k,-22,208)
@@ -458,20 +581,25 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  }
  return {
   draw,select,
+  drive(on){
+   driven=on;
+   if(on&&raf){cancelAnimationFrame(raf);raf=0}
+   if(!on&&(retry||transition))schedule()
+  },
   move(dx,dy,pan){
-   if(!manual())return;
+   if((!dx&&!dy)||!manual())return;
    if(pan)shift(dx,dy);
    else{
-    pose[0]-=dx*4.2/Math.max(240,surface.clientWidth);
-    pose[1]+=dy*2.75/Math.max(240,surface.clientHeight)
+    pose[0]-=dx*4.2/Math.max(240,W);
+    pose[1]+=dy*2.75/Math.max(240,H)
    }
    bounds();schedule()
   },
   scale(f,x,y){
-   if(!manual())return;
+   if(f===1||!manual())return;
    const prev=pose[5],next=clamp(prev/f,2,1200);
    const k=1-next/prev;
-   shift(-k*(x+pose[7]*surface.clientWidth/2),-k*(y-pose[8]*surface.clientHeight/2));
+   shift(-k*(x+pose[7]*W/2),-k*(y-pose[8]*H/2));
    pose[5]=next;bounds();schedule()
   }
  }
