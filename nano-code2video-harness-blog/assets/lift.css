@@ -15,25 +15,36 @@
 #hero-fig .stage:has(#compare-lift:focus-visible){outline:2px solid var(--lime);outline-offset:2px}
 #hero-fig .stage:fullscreen{background:#000}
 #hero-fig figcaption{display:block;color:var(--ink2);font-size:15px;margin:12px auto 0;line-height:1.45}
-.lift-controls{display:flex;gap:clamp(12px,2.3cqw,28px);align-items:center}
+.lift-controls{display:flex;gap:clamp(10px,1.35cqw,16px);align-items:flex-start;margin-top:5px}
 .lift-play{display:grid;place-items:center;color:var(--ink);width:30px;height:30px;border:1px solid #ffffff45;border-radius:50%;flex:none}
 .lift-play svg{width:13px;height:13px;fill:currentColor}
 .lift-play:hover{color:var(--lime);border-color:currentColor}
-.lift-steps{display:flex;align-items:stretch;justify-content:space-between;flex:1}
-.lift-steps button{height:34px;font-size:clamp(12px,1.57cqw,15px);white-space:nowrap;color:var(--gray);font-weight:480;letter-spacing:-.01em;transition:color .22s}
+/* Each button follows the midpoint of its interval on the linear track. */
+.lift-steps{position:relative;height:26px;font-size:clamp(12px,1.57cqw,15px)}
+.lift-steps button{
+  position:absolute;top:0;left:var(--mid);transform:translateX(-50%);height:100%;white-space:nowrap;
+  color:var(--gray);font-weight:480;letter-spacing:-.01em;transition:color .22s
+}
+.lift-steps button:first-child{left:max(1.11em,var(--mid))}
+.lift-steps button:last-child{left:min(100% - 1em,var(--mid))}
+@container(min-width:600px){
+  .lift-steps:lang(en) button:last-child{left:min(100% - 1em,var(--mid) + .32em)}
+  .lift-steps:lang(en) button:nth-last-child(2){left:min(100% - 4.36em,var(--mid))}
+}
+.lift-steps button::after{content:"";position:absolute;inset:0 -3px}
+.lift-steps button:nth-last-child(-n+2)::after{inset-inline:0}
 .lift-steps button:hover{color:white}
 .lift-steps button[aria-current=step]{color:var(--lime)}
 .lift-steps button:focus-visible{outline-offset:1px}
-.lift-time{color:var(--gray);font:400 11px var(--mono);font-variant-numeric:tabular-nums;flex:none}
-.lift-track{position:relative;--at:0%;height:19px;display:flex;align-items:center;margin:1px auto 4px}
+.lift-time{color:var(--gray);font:400 11px var(--mono);font-variant-numeric:tabular-nums;line-height:30px;flex:none}
+.lift-track{position:relative;--at:0%;height:24px;display:flex;align-items:center}
 .lift-track:before{content:"";width:100%;height:2px;background:linear-gradient(to right,var(--lime) var(--at),#353940 var(--at))}
 .lift-track:after{position:absolute;pointer-events:none;content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);left:clamp(4px,var(--at),calc(100% - 4px));transform:translateX(-50%)}
 #hero-fig .lift-seek{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .lift-track:focus-within:has(:focus-visible){outline:1px solid var(--lime)}
-.lift-track i{pointer-events:none;position:absolute;width:2px;height:4px;background:#050607}
-.lift-story{font-size:clamp(14px,1.82cqw,17px);letter-spacing:-.01em;font-weight:425;line-height:1.48;color:#e4e7ea;min-height:1.55em;text-wrap:pretty}
+.lift-track i{pointer-events:none;position:absolute;width:2px;transform:translateX(-50%);height:4px;background:#050607}
+.lift-story{flex:1;padding-top:3px;font-size:clamp(14px,1.82cqw,17px);letter-spacing:-.01em;font-weight:425;line-height:1.48;color:#e4e7ea;min-height:1.55em;text-wrap:pretty}
 .lift-story span:empty{display:none}
-.lift-story span:before{display:inline-block;vertical-align:.12em;content:"";width:6px;height:6px;border-radius:50%;margin-right:10px;background:var(--lime)}
 .lift-note{font-size:clamp(12px,1.52cqw,14px);line-height:1.5;color:var(--gray);margin-top:6px}
 #hero-fig .lift-note a{color:#d1d7de;text-underline-offset:3px}
 @media(max-width:760px){
@@ -42,17 +53,31 @@
   .lift-controls{gap:10px}
   .lift-time{display:none}
   .lift-play{width:27px;height:27px}
-  .lift-steps button{font-size:clamp(11px,3vw,13px);letter-spacing:-.025em}
   .lift-story{min-height:3em;line-height:1.48}
 }
 @container(max-width:569.99px){#hero-fig .stage{aspect-ratio:1.32}.lift-note{margin-top:4px}}
-@media(max-width:365px){.lift-controls{gap:6px}.lift-steps button{font-size:10px}.lift-play{width:24px;height:24px}}
+/* On narrow screens give Render its own line beneath the short final intervals. */
+@container(max-width:599.99px){
+  .lift-steps{height:48px;font-size:clamp(10px,3.35cqw,12px)}
+  .lift-steps button{height:24px;letter-spacing:-.02em}
+  .lift-steps button::after{inset-inline:-6px}
+  .lift-steps button:nth-last-child(-n+2)::after{inset-inline:-6px 0}
+  .lift-steps button:nth-last-child(2){
+    top:24px;left:min(100% - 2.45em,var(--mid))
+  }
+  .lift-steps button:nth-last-child(2)::before{
+    /* Start directly under the segment centre, then bend around the Film label. */
+    --shift:max(0px,2.45em - 6.87069cqw);
+    content:"";position:absolute;left:50%;bottom:100%;width:calc(1px + var(--shift));height:34px;
+    background:currentColor;opacity:.52;pointer-events:none;
+    clip-path:polygon(calc(100% - 1px) 0,100% 0,100% 3px,1px 9px,1px 100%,0 100%,0 9px,calc(100% - 1px) 3px)
+  }
+}
 /* Keep the introduction compact above the player. */
 @media(min-width:761px) {
  .hero{padding-top:clamp(22px,3.4vh,44px)}
  .hero .eyebrow{margin-bottom:10px}
  #hero-fig figcaption{margin-top:8px}
- .lift-track{margin-top:-1px;margin-bottom:3px}
  .lift-story{min-height:2.96em}
  .lift-note{margin-top:2px}
 }
