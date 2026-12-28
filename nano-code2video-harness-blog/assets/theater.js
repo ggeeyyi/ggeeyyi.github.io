@@ -201,12 +201,13 @@ window.launchTheater=function(opts){
  ctrls.world.onclick=()=>in3d?returnFilm():explore();
  // Limit outstanding thumbnail downloads. Leave bandwidth for the
  // selected model, the 4K stream and the initial view of the whole site.
+ const strips=[];
  let nextTile=0,pending=0;
  function thumbnails(){
   if(!dialog.open||part)return;
   while(nextTile<tile.length&&pending<3){
    const i=nextTile++,src='assets/lift/builders/'+pad(i+1)+'.webp';
-   const bitmap=new Image();
+   const bitmap=strips[i]=new Image();
    pending++;bitmap.fetchPriority='low';bitmap.decoding='async';
    bitmap.onload=bitmap.onerror=()=>{
     pending--;
@@ -355,6 +356,7 @@ window.launchTheater=function(opts){
   if(busy)returnFilm();
   if(!part){stop();fingers.clear()}
   if(!viewer)viewer=window.launchInspector(field,{
+   preview:(i,target)=>opts.partPreview(i,target,stamps[i],strips[i]),
    lang,reduced,onMode:()=>{},step:s=>openPart((part-1+s+14)%14+1),close:closePart,play:closePart
   });
   part=n;dialog.classList.add('has-part');

@@ -106,15 +106,16 @@
  // Only the selected frame gets a full-resolution download. Keep it with
  // the open view, so a late response cannot replace another selection.
  function inspectStill(view){
-  if(view.proof)return view.key;
-  if(!view.requested){
+  if(!view.proof&&!view.requested){
    view.requested=true;
    const image=new Image();
    image.decoding='async';
    image.fetchPriority='high';
-   image.onload=()=>{
-    view.image=image;
-    if(detail===view)queueDraw()
+   image.onload=async()=>{
+    if(detail!==view)return;
+    try{await image.decode()}catch{if(!image.naturalWidth)return image.onerror()}
+    if(detail!==view)return;
+    view.image=image;view.loaded=performance.now();queueDraw()
    };
    image.onerror=()=>{
     view.failed=true;
@@ -122,7 +123,24 @@
    };
    image.src=DIR+'detail/'+view.key+'.webp'+(view.key.startsWith('assembly')?'?v=orbit3':/^(board34|task\d|w\d\d)$/.test(view.key)?'?v=crew1':'')
   }
-  return view.image||view.preview||view.key
+ }
+ function drawDetail(){
+  const view=detail;
+  inspectStill(view);
+  const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
+  const w=Math.min(W,H*width16),h=w/width16;
+  const r=rect(view.from.map((v,i)=>v*(i%2?H:W)),[(W-w)/2,(H-h)/2,w,h],p);
+  // A featured tile can show planN while its full frame is boardNM.
+  const fade=view.loaded&&!rm.matches?ease(now,view.loaded,view.loaded+180):1;
+  const preview=(!view.image||fade<1)&&frameImage(view.preview||view.key);
+  if(preview?.naturalWidth)fit(preview,r);
+  if(view.image)overlay(preview?.naturalWidth?fade:1,()=>fit(view.image,r));
+  else if(!preview.naturalWidth)idTag(view.failed?lang('Frame unavailable','画面未载入'):lang('Loading…','正在加载…'),W/2,H/2,ink,'center');
+  overlay(p,()=>{tint(full,.58,view.shot?.94:.49,sm?.22:.34);
+   if(view.shot&&!view.proof)shotFooter(view.scene,view.shotIndex);
+   if(view.group!=null)crewPins(view.group,r,1,0,0,true);
+   idTag(view.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right')});
+  if(p<1||fade<1)queueDraw()
  }
  let stageWidth=0,detailScale=false;
  function resolution(){
@@ -160,7 +178,10 @@
  }
  function fit(src,r=full,mag=1,ax=.5,ay=.5){
   let img=typeof src==='string'?frameImage(src):src;
-  if(!img||!(img.videoWidth||img.naturalWidth)||img===film&&film.readyState<2)img=images.s41?.naturalWidth?images.s41:poster;
+  if(!img||!(img.videoWidth||img.naturalWidth)||img===film&&film.readyState<2){
+   if(detail)return;
+   img=images.s41?.naturalWidth?images.s41:poster
+  }
   const iw=img.videoWidth||img.naturalWidth,ih=img.videoHeight||img.naturalHeight;
   if(!iw||!ih){waiting.add(img);return}
   const [x,y,w,h]=r;if(w<.1||h<.1)return;
@@ -333,23 +354,46 @@
   const progress=mix(lead,amount,.63*v+.37*smooth(v));
   return t<=end?progress:mix(amount,1,clamp((t-end)/(hold-end)))
  }
+ function drawStrip(ctx,img,z,[x,y,w,h]){
+  const fw=img.width/12,fh=img.height/8,k=Math.floor(z);
+  const width=Math.min(w,h*1.44),sx=x+(w-width)/2;
+  const draw=n=>ctx.drawImage(img,(n%12)*fw+1,Math.floor(n/12)*fh+1,fw-2,fh-2,sx,y,width,h);
+  draw(k);
+  if(k<95&&z>k+.01){ctx.save();ctx.globalAlpha*=z-k;draw(k+1);ctx.restore()}
+ }
+ function drawCrop(ctx,i,still,r){
+  const [,,w,h]=r,[ax,ay,mag]=buildFocus[i],vw=still.naturalWidth,vh=still.naturalHeight;
+  const z=Math.min(vw/w,vh/h)/mag,sw=w*z,sh=h*z;
+  ctx.drawImage(still,Math.max(0,Math.min(vw-sw,vw*ax-sw/2)),Math.max(0,Math.min(vh-sh,vh*ay-sh/2)),sw,sh,...r)
+ }
  function smallCamera(i,u,r){
-  const [x,y,w,h]=r,img=closeups[i];
-  if(img?.width){
-   const fw=img.width/12,fh=img.height/8;
-   const z=partFrame(u,i)*95,k=Math.floor(z);
-   const width=Math.min(w,h*1.44),sx=x+(w-width)/2;
-   const draw=n=>c.drawImage(img,(n%12)*fw+1,Math.floor(n/12)*fh+1,fw-2,fh-2,sx,y,width,h);
-   draw(k);
-   if(k<95&&z>k+.01)overlay(z-k,()=>draw(k+1));
-   return
-  }
+  const img=closeups[i];
+  if(img?.width)return drawStrip(c,img,partFrame(u,i)*95,r);
   if(img)waiting.add(img);
   const still=frameImage(parts[i]);
-  if(!still?.naturalWidth)return;
-  const [ax,ay,mag]=buildFocus[i],vw=still.naturalWidth,vh=still.naturalHeight;
-  const z=Math.min(vw/w,vh/h)/mag,sw=w*z,sh=h*z;
-  c.drawImage(still,Math.max(0,Math.min(vw-sw,vw*ax-sw/2)),Math.max(0,Math.min(vh-sh,vh*ay-sh/2)),sw,sh,...r)
+  if(still.naturalWidth)drawCrop(c,i,still,r)
+ }
+ // The preview belongs to one selection. A late strip can only paint its own canvas.
+ function partPreview(i,target,z,strip){
+  const img=strip||closeups[i],still=images[parts[i]];
+  const ctx=target.getContext('2d'),r=[0,0,target.width,target.height];
+  if(img?.width)return drawStrip(ctx,img,z,r);
+  let painted=false;
+  const crop=()=>{
+   if(!target.isConnected||target.hidden||painted)return;
+   painted=true;
+   const {w,h}=workbench();
+   target.height=Math.round(target.width*(h-(sm?12:13))/w);
+   drawCrop(ctx,i,still,[0,0,target.width,target.height])
+  };
+  if(still?.naturalWidth)return crop();
+  if(still&&!still.complete)still.addEventListener('load',crop,{once:true});
+  const pending=img?.src?img:new Image();
+  pending.addEventListener('load',()=>{
+   if(!target.isConnected||target.hidden||painted)return;
+   painted=true;drawStrip(ctx,pending,z,r)
+  },{once:true});
+  if(!pending.src)pending.src=DIR+'builders/'+parts[i].slice(1)+'.webp'
  }
  function activityStrip(u,opacity,at){
   const {gap,margin,w,h,row}=workbench();
@@ -1009,7 +1053,7 @@
   if(match.proof)j=match.j;
   const from=detail?.shot?full:match.r;
   pause();detailTime=performance.now();
-  detail={key:match.proof||boards[i][j],proof:match.proof,shot:true,scene:i,shotIndex:j,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
+  detail={key:match.proof||boards[i][j],preview:!match.proof&&j===featured[i]-1?'plan'+(i+1):null,proof:match.proof,shot:true,scene:i,shotIndex:j,from:from.map((v,k)=>v/(k%2?H:W)),title:()=>lang(reelNames[i]+'   /   Shot ',reelZh[i]+'   /   镜头 ')+(j+1)+lang(' of ',' / ')+shots[i]};
   draw();return true
  }
  const atS=(a,b)=>ease(scaleTime,a,b);
@@ -1513,7 +1557,9 @@
  function openGroup(scene){
   const r=plateBounds()[scene];
   pause();detailTime=performance.now();
-  detail={group:scene,key:'joint'+(scene+1),from:r.map((v,i)=>v/(i%2?H:W)),
+  const key='joint'+(scene+1);
+  const preview=images[key]?.naturalWidth?key:images['take'+(scene+1)]?.naturalWidth?'take'+(scene+1):'plan'+(scene+1);
+  detail={group:scene,key,preview,from:(detail?full:r).map((v,i)=>v/(i%2?H:W)),
    title:()=>lang(reelNames[scene]+'   /   Three builders',reelZh[scene]+'   /   三位智能体的合成预览'),
    note:()=>collaborations[scene][zh()?1:0]+lang(' Select the picture to return.',' 点画面返回。')};
   draw();return true
@@ -1521,7 +1567,7 @@
  function openCrew(scene,k,r=full){
   const id=samples[scene][k],key=crewViews[scene][k];
   pause();detailTime=performance.now();
-  detail={key,scene,worker:k,from:r.map((v,i)=>v/(i%2?H:W)),
+  detail={key,scene,worker:k,from:(detail?full:r).map((v,i)=>v/(i%2?H:W)),
    title:()=>workerName(id)+'   /   '+roleLabel(scene,id),
    note:()=>crewNotes[scene][k][zh()?1:0]};
   draw();return true
@@ -1551,7 +1597,7 @@
  }
  function player(){
   if(!theater)theater=window.launchTheater({
-   root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,nearBuild,
+   root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,partPreview,nearBuild,
    partSlots,
    names:taskEN.map((en,j)=>[en,taskZH[j]]),
    finish:(at,go)=>{partsScheduled=warmScheduled=false;goto(orbitAt+at,go)}
@@ -2000,6 +2046,7 @@
   if(i==null){inspector?.hide();return}
   if(!inspector)inspector=window.launchInspector(stage,{
    lang,reduced:()=>rm.matches,onMode:queueDraw,
+   preview:(i,target)=>partPreview(i,target,partFrame(assemblyAge(),i)*95),
    close:()=>{goto(elapsed);canvas.focus({preventScroll:true})},
    step:step=>{
     if(detail?.build==null)return;
@@ -2007,7 +2054,7 @@
     detailTime=performance.now();detail={key:parts[j],build:j,from:[0,0,1,1]};draw()
    },play:()=>{start();canvas.focus({preventScroll:true})}
   });
-  inspector.show(i+1,lang(taskEN[i],taskZH[i]),detail.from)
+  inspector.show(i+1,lang(taskEN[i],taskZH[i]))
  }
  function draw(){
   if(!ready||!W||theater?.open||openingWide)return;
@@ -2015,6 +2062,7 @@
   if(detail?.build!=null){showInspector();syncUI();return}
   if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
+  if(detail){drawDetail();syncUI();return}
   if(elapsed>=partsAt&&elapsed<selectAt)planBuild();
   else if(partsScheduled||warmScheduled)suspendBuild();
   warmFrames();loadComparisons();
@@ -2029,17 +2077,6 @@
   else if(t>=startFilm)drawFilm();
   if(returnAge>=0)shadeReturn();
   showInspector();
-  if(detail&&detail.build==null){
-   const now=performance.now(),p=rm.matches?1:ease(now,detailTime,detailTime+365);
-   const w=Math.min(W,H*width16),h=w/width16;
-   const r=rect(detail.from.map((v,i)=>v*(i%2?H:W)),[(W-w)/2,(H-h)/2,w,h],p);
-   overlay(p,()=>fill(...full,bg));fit(inspectStill(detail),r);
-   overlay(p,()=>{tint(full,.58,detail.shot?.94:.49,sm?.22:.34);
-    if(detail.shot&&!detail.proof)shotFooter(detail.scene,detail.shotIndex);
-    if(detail.group!=null)crewPins(detail.group,r,1,0,0,true);
-    idTag(detail.title(),18,20,ink);idTag(lang('BACK  ×','返回  ×'),W-18,20,lime,'right');});
-   if(p<1)queueDraw();
-  }
   syncUI()
  }
  // The chapter clock and the embedded footage have separate time bases.

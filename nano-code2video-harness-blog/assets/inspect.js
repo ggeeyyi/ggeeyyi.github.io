@@ -95,7 +95,7 @@ window.launchInspector=(stage,options)=>({
  hide(){if(inspector?.host()===stage)inspector.hide()}
 });
 function createInspector(stage){
- let lang,reduced,close,step,play,onMode;
+ let lang,reduced,close,step,play,onMode,preview;
  const dir='assets/lift/',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const colors={water:[.15,.58,.77],field:[.31,.6,.47],land:[.43,.73,.66],pad:[.8,.95,1],support:[.29,.45,.6],bands:[1,.69,.33],ice:[.83,.96,1],skirt:[.23,.36,.48]};
  const dom=document.createElement('div');dom.className='part-inspector';dom.tabIndex=0;dom.setAttribute('role','group');dom.hidden=true;
@@ -104,8 +104,9 @@ function createInspector(stage){
  dom.innerHTML='<canvas aria-hidden="true"></canvas><img alt="" hidden><header><strong><b></b><span></span></strong><div>'+button('mode')+button('exit')+
  '</div></header><output hidden></output><footer><div>'+button('back')+'<small></small>'+button('next')+'</div><div class="part-play">'+button('run')+'<div class="part-timing"><div class="part-action"><i></i><span></span></div><div class="part-rail"><div></div><input type="range" min="0" max="1000" step="1" value="0"></div></div></div><div>'+button('out')+button('home')+button('in')+'</div></footer>';
  stage.append(dom);
- const el=s=>dom.querySelector(s),screen=el('canvas'),image=el('img'),message=el('output'),transport=el('.part-play');
+ const el=s=>dom.querySelector(s),screen=el('canvas'),message=el('output'),transport=el('.part-play');
  const buttons=Object.fromEntries([...dom.querySelectorAll('button')].map(b=>[b.dataset.act,b]));
+ let image=el('img'),tile,drawn=false;
  const gl=screen.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,powerPreference:'high-performance'});
  let active=0,name='',mode2d=false,loading=false,error=false,az=0,elv=0,zoom=1,dx=0,dy=0;
  let model=null,gpu=null,pipeline=null,anim=0,request=null;
@@ -388,7 +389,7 @@ function createInspector(stage){
  }
  function queue(){if(!anim&&!dom.hidden&&!mode2d&&model)anim=requestAnimationFrame(draw)}
  function draw(now){
-  anim=0;if(dom.hidden||mode2d||!model)return;
+  anim=0;if(dom.hidden||mode2d||error||!model)return;
   // Do not queue stale camera positions behind a busy GPU.
   if(fence){
    if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){queue();return}
@@ -409,7 +410,29 @@ function createInspector(stage){
    drawGL(u,pixels,w,h);
    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
   }else software(u,pixels,w,h);
+  if(!drawn){drawn=true;screen.hidden=false;reveal()}
   if(running&&!document.hidden)queue()
+ }
+ function reveal(){
+  if(!tile||tile.hidden||tile.getAnimations().length)return;
+  if(reduced()){tile.hidden=true;return}
+  const current=tile;
+  const fade=current.animate([{opacity:1},{opacity:0}],{duration:190,easing:'ease-out',fill:'forwards'});
+  fade.onfinish=()=>{current.hidden=true;fade.cancel()}
+ }
+ // The full-scene render is only for an explicit 2D request.
+ function original(id){
+  const img=image;
+  img.onload=async()=>{
+   try{await img.decode()}catch{if(!img.naturalWidth)return img.onerror?.()}
+   if(active&&img===image){img.dataset.ready='1';ui()}
+  };
+  img.onerror=()=>{
+   if(!active||img!==image)return;
+   if(!img.dataset.fallback){img.dataset.fallback='1';img.src=dir+'w'+id+'.webp?v=crew1'}
+   else{img.dataset.failed='1';ui()}
+  };
+  img.src=dir+'detail/w'+id+'.webp?v=crew1'
  }
  function ui(){
   const id=String(active).padStart(2,'0'),flat=mode2d||error;
@@ -427,13 +450,17 @@ function createInspector(stage){
    slider.setAttribute('aria-label',name+lang(' assembly progress','搭建进度'));
    readout(true)
   }
-  screen.hidden=flat||loading;image.hidden=!flat&&!loading;
-  if(flat||loading){
-   const src=dir+'detail/w'+id+'.webp?v=crew1';
-   if(!image.dataset.fallback&&image.getAttribute('src')!==src)image.src=src
+  if(mode2d&&!image.src)original(id);
+  image.hidden=!mode2d||!image.dataset.ready;
+  screen.hidden=flat||!drawn;
+  if(!screen.hidden||!image.hidden)reveal();
+  else{
+   for(const a of tile.getAnimations())a.cancel();
+   tile.hidden=false
   }
-  message.hidden=!error&&(!loading||mode2d);
-  message.textContent=error?lang('Preview only · Select 3D to retry','模型未载入，点 3D 重试'):lang('Loading 3D…','正在加载三维模型…')
+  message.hidden=!error&&(mode2d?!image.hidden:!loading);
+  message.textContent=error?lang('Preview only · Select 3D to retry','模型未载入，点 3D 重试'):
+   mode2d?(image.dataset.failed?lang('Preview only','仅显示预览'):lang('Loading 2D…','正在加载二维图…')):lang('Loading 3D…','正在加载三维模型…')
  }
  function reset(){
   az=positions[active][0]*rad;elv=positions[active][1]*rad;zoom=1;dx=dy=0;queue()
@@ -442,7 +469,7 @@ function createInspector(stage){
   request?.abort();
   const job=request=new AbortController(),signal=job.signal;
   running=false;last=0;cue=-1;
-  release();model=null;loading=!models.has(i);error=false;
+  release();model=null;drawn=false;loading=!models.has(i);error=false;
   if(loading)ui();
   try{
    if(gl&&!pipeline)pipeline=program();
@@ -455,7 +482,7 @@ function createInspector(stage){
    ui();queue()
   }catch(e){
    if(signal.aborted)return;
-   console.warn('Unable to display 3D part',e);error=true;loading=false;mode2d=true;ui();onMode()
+   console.warn('Unable to display 3D part',e);error=true;loading=false;ui();onMode()
   }
  }
  function scaleAt(f,x=0,y=0){
@@ -497,10 +524,10 @@ function createInspector(stage){
   scaleAt(Math.exp(-clamp(e.deltaY*(e.deltaMode?15:1),-135,135)*.0025),
     2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1)
  };
- screen.ondblclick=reset;image.onerror=()=>{if(!image.dataset.fallback){image.dataset.fallback='1';image.src=dir+'w'+String(active).padStart(2,'0')+'.webp'}};
+ screen.ondblclick=reset;
  const acts={run:playPart,back:()=>step(-1),next:()=>step(1),in:()=>scaleAt(1.28),out:()=>scaleAt(1/1.28),exit:()=>close(),home:reset,
   mode:()=>{
-   last=0;mode2d=!mode2d;onMode();
+   last=0;mode2d=!error&&!mode2d;onMode();
    if(error)load(active);
    else{ui();if(!mode2d)queue()}
   }
@@ -517,7 +544,7 @@ function createInspector(stage){
   if(fn){e.preventDefault();e.stopPropagation();fn()}
  };
  new ResizeObserver(queue).observe(dom);
- screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;linking=null;fence=null;if(active){error=true;mode2d=true;ui();onMode()}});
+ screen.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;pipeline=null;linking=null;fence=null;if(active){request?.abort();error=true;drawn=false;ui();onMode()}});
  screen.addEventListener('webglcontextrestored',()=>{if(active){mode2d=false;load(active)}});
  return {
   host:()=>dom.parentElement,
@@ -528,33 +555,33 @@ function createInspector(stage){
     buttons.exit.querySelector('path').setAttribute('d',paths.exit);
     target.append(dom)
    }
-   ({lang,reduced,close,step,play,onMode}=options)
+   ({lang,reduced,close,step,play,onMode,preview}=options)
   },
   prime(){
    // Start linking asynchronously. Only a real open may wait for the result.
    if(gl&&!pipeline&&!active&&gl.getExtension('KHR_parallel_shader_compile'))link()
   },
   flat:()=>mode2d,
-  show(i,title,from){
+  show(i,title){
    name=title;
    if(active===i){ui();return}
    const first=!active;
    active=i;mode2d=false;dom.hidden=false;pointers.clear();reset();
    dom.style.setProperty('--part',[1,4,6,8,10,13].includes(i)?'#79dbff':'#b9e769');
-   delete image.dataset.fallback;
+   // Never retarget a visible <img> or expose the previous WebGL buffer.
+   const next=new Image();next.alt='';next.hidden=true;
+   image.replaceWith(next);image=next;
+   tile?.remove();
+   tile=document.createElement('canvas');tile.className='part-preview';
+   tile.width=432;tile.height=300;tile.setAttribute('aria-hidden','true');image.after(tile);
+   preview(i-1,tile);
    load(i);
-   if(first){
-    dom.focus({preventScroll:true});
-    if(!reduced()&&from){
-     const [x,y,w,h]=from;
-     dom.animate([{clipPath:'inset('+[y,1-x-w,1-y-h,x].map(v=>100*Math.max(v,0)+'%').join(' ')+')',opacity:.62},
-      {clipPath:'inset(0% 0% 0% 0%)',opacity:1}],{duration:420,easing:'cubic-bezier(.21,.76,.26,1)'})
-    }
-   }
+   if(first)dom.focus({preventScroll:true})
   },
   hide(){
    if(!active)return;
    running=false;last=0;active=0;request?.abort();release();model=null;dom.hidden=true;
+   tile.remove();image.onload=image.onerror=null;
    pointers.clear();cancelAnimationFrame(anim);anim=0;
    screen.width=screen.height=1
   }

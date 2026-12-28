@@ -74,7 +74,8 @@
 #hero-fig .part-inspector canvas,#hero-fig .part-inspector img{position:absolute;inset:0;width:100%;height:100%}
 #hero-fig .part-inspector canvas{touch-action:none;cursor:grab;outline:none}
 #hero-fig .part-inspector canvas:active{cursor:grabbing}
-#hero-fig .part-inspector img{object-fit:contain;pointer-events:none}
+#hero-fig .part-inspector img,#hero-fig .part-inspector .part-preview{object-fit:contain;pointer-events:none}
+#hero-fig .part-inspector .part-preview{z-index:1;background:inherit}
 #hero-fig .part-inspector:focus-visible{outline:1px solid var(--lime);outline-offset:-2px}
 .part-inspector header,.part-inspector footer{
   position:absolute;inset-inline:0;display:flex;align-items:center;justify-content:space-between;
@@ -86,7 +87,7 @@
 .part-inspector b,.part-inspector small,.part-inspector output{font:500 clamp(12px,1.55cqw,17px)/1.2 var(--mono)}
 .part-inspector b{color:var(--part);font-size:.9em}
 .part-inspector small{font-size:clamp(10px,1.3cqw,14px);white-space:nowrap;color:var(--gray)}
-.part-inspector output{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;background:#05090fd6;padding:.5em;z-index:2;color:var(--ink)}
+.part-inspector output{position:absolute;top:15%;left:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;background:#05090fd6;padding:.5em;z-index:2;color:var(--ink)}
 .part-inspector :is(header,footer)>div{display:flex;gap:clamp(3px,.7cqw,9px);align-items:center;pointer-events:auto}
 .part-inspector footer small{min-width:3.8em;text-align:center}
 #hero-fig .part-inspector button{
