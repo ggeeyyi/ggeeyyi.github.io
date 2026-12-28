@@ -2242,7 +2242,7 @@
     setClock(orbitAt+Math.min(at,18)*1.25+Math.max(0,at-18));
     started=true;detailTime=performance.now();detail={key:parts[part-1],build:part-1,from:[0,0,1,1]}
    }else if(['4k','3d'].includes(params.get('view'))){
-    started=true;openingWide=true;setClock(orbitAt);
+    started=true;openingWide=true;setClock(orbitAt);syncUI();
     still('assembly0');
     requestAnimationFrame(()=>{openingWide=false;openStage(0,true)})
    }else{setClock(marks[2][rm.matches?1:0]);syncFilm(true)}
@@ -2254,9 +2254,11 @@
   visibility();
   // Let the visible scene and any selected 3D asset go first. Cue the film
   // poster after paint, with a fallback for metadata-only media decoders.
-  setTimeout(()=>{
-   if(film.preload==='none'){needSeek=true;film.preload='metadata'}
-  },1200);
-  setTimeout(()=>{if(film.readyState<2&&!film.error)warmVideo(film)},4600)
+  if(!covered()){
+   setTimeout(()=>{
+    if(!covered()&&film.preload==='none'){needSeek=true;film.preload='metadata'}
+   },1200);
+   setTimeout(()=>{if(!covered()&&film.readyState<2&&!film.error)warmVideo(film)},4600)
+  }
  }
 })();
