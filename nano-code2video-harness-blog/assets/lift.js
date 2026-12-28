@@ -24,7 +24,7 @@
  const afterSelect=seconds(reviseAt-56.5), wideStart=68.95,gradeAt=73.48,renderAt=80.08,filmAt=84.68;
  const END=seconds(filmAt+afterSelect+5.67);
  const marks=[
- [0,1.0,'Brief','简报'],[scaleStart,22.55-advance,'Scenes','分场'],
+ [0,1.0,'Brief','输入'],[scaleStart,22.55-advance,'Scenes','分场'],
  [buildAt,orbitAt+6.14,'Build','搭建'],[selectAt,selectAt+2.5,'Select','盲选'],
  [reviseAt,reviseAt+1.92,'Revise','修片'],[seconds(renderAt+afterSelect),renderAt+afterSelect+2.94,'Render','渲染'],
  [seconds(filmAt+afterSelect),seconds(filmAt+afterSelect),'Film','成片']
@@ -53,7 +53,7 @@
  const all=[...boards.flat(),'built','detailed','southern','revised','southern61','revised61','gradeasis','gradedim','gradedimmer','gradeshallow',...['plan','task','take'].flatMap(s=>[1,2,3,4,5].map(i=>s+i)),'s41','block','w12','w13','set','cam0','cam1','cam2','cam3','a','b','c','fix',
   ...Array.from({length:5},(_,i)=>'early'+(i+1)),...parts,...slideFrames,
   'r109','r110','r202','r210','r408','r403','r505','r510','joint1','joint2','joint3','joint4','joint5',...Array.from({length:16},(_,i)=>'assembly'+i)];
- for(const key of new Set(all))awaited.push(still(key,key==='cam0'?DIR+'detail/cam0.webp':key.startsWith('assembly')?DIR+key+'.webp?v=parallel2':undefined));
+ for(const key of new Set(all))awaited.push(still(key,key==='cam0'?DIR+'detail/cam0.webp':key.startsWith('assembly')?DIR+key+'.webp?v=workshop1':undefined));
  const mediaReady=Promise.all(awaited);
  function queueDraw(){if(!drawQueued){drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;draw()})}}
  // Only the selected frame gets a full-resolution download. Keep it with
@@ -72,7 +72,7 @@
     view.failed=true;
     if(detail===view)queueDraw()
    };
-   image.src=DIR+'detail/'+view.key+'.webp'+(view.key.startsWith('assembly')?'?v=parallel2':/^(board34|task\d|w\d\d)$/.test(view.key)?'?v=crew1':'')
+   image.src=DIR+'detail/'+view.key+'.webp'+(view.key.startsWith('assembly')?'?v=workshop1':/^(board34|task\d|w\d\d)$/.test(view.key)?'?v=crew1':'')
   }
   return view.image||view.preview||view.key
  }
@@ -136,15 +136,16 @@
  }
  const range=(a,b)=>ease(t,a,b);
  function brief(){
+  if(!playing&&elapsed===0&&poster.naturalWidth){fit(poster);return}
   const intro=cu(1,1.4),exit=atS(6.35,7.22);
   // Carry the last clean frame into the brief, including after replay.
   volumePass(0,1+.027*intro);
   overlay(intro,()=>{
    fill(0,0,W,H,'rgba(3,9,15,.68)');
    const center=H*.49-exit*32;
-   label(lang('APOLLO 11   /   LAUNCH BRIEF','阿波罗 11 号   /   发射简报'),W/2,center-101,sm?21:18,lime,'center','mono',520);
-   label(lang('“the slow first seconds of the rise,','“火箭缓缓升起的最初几秒，'),W/2,center-11,zh()?50:sm?49:59,ink,'center','serif',445,W*.94);
-   label(lang('the arms of the tower swinging back”','塔架的摆臂向后收起。”'),W/2,center+55,zh()?50:sm?47:59,ink,'center','serif',445,W*.94);
+   label(lang('APOLLO 11   /   LAUNCH BRIEF','阿波罗 11 号   /   输入提示词'),W/2,center-101,sm?21:18,lime,'center','mono',520);
+   label(lang('“the slow first seconds of the rise,','“拍下火箭缓缓升空的最初几秒，'),W/2,center-11,zh()?50:sm?49:59,ink,'center','serif',445,W*.94);
+   label(lang('the arms of the tower swinging back”','还有塔架摆臂向后收起的瞬间。”'),W/2,center+55,zh()?50:sm?47:59,ink,'center','serif',445,W*.94);
   });
  }
  function scenes(){
@@ -178,12 +179,12 @@
  // Filmed reconstruction. Overlapping callouts follow the projected geometry
  // in this shot. Their visibility does not specify when a builder was employed.
  const tracks=[
-  [1,0.07,2.52,0,0.58,[[0.4382,0.5376],[0.4375,0.5392],[0.4362,0.5422],[0.4344,0.5466],[0.432,0.5521],[0.4292,0.5588],[0.426,0.5665],[0.4225,0.575],[0.4187,0.5843],[0.4147,0.5941],[0.4106,0.6044],[0.4065,0.615],[0.4024,0.6256],[0.3985,0.6361],[0.3947,0.6463],[0.3913,0.6559],[0.3883,0.6647],[0.3858,0.6725],[0.3838,0.6793],[0.3823,0.6864],[0.381,0.6939],[0.38,0.7019],[0.3792,0.7101],[0.3786,0.7185],[0.3782,0.727],[0.3779,0.7355],[0.3776,0.7441],[0.3774,0.7526],[0.3772,0.7609],[0.377,0.7692],[0.3766,0.7774],[0.3762,0.7854]]],
-  [2,0.0,2.31,1,0.65,[[0.4997,0.6937],[0.4998,0.6942],[0.4998,0.6955],[0.4999,0.6976],[0.5001,0.7002],[0.5002,0.7033],[0.5004,0.7066],[0.5006,0.7102],[0.5009,0.7138],[0.5011,0.7174],[0.5014,0.7208],[0.5017,0.724],[0.502,0.7268],[0.5022,0.7291],[0.5025,0.7309],[0.5028,0.732],[0.503,0.7325],[0.5032,0.7323],[0.5034,0.7313],[0.5035,0.7302],[0.5036,0.7297],[0.5036,0.7297],[0.5035,0.7304],[0.5034,0.7316],[0.5033,0.7335],[0.5031,0.7358],[0.5029,0.7387],[0.5028,0.742],[0.5026,0.7457],[0.5024,0.7499]]],
-  [3,2.31,4.31,1,0.48,[[0.5577,0.526],[0.5571,0.5195],[0.5564,0.5131],[0.5559,0.5068],[0.5554,0.5004],[0.5551,0.4938],[0.5549,0.4869],[0.5549,0.4796],[0.555,0.472],[0.5551,0.4646],[0.5552,0.4573],[0.5553,0.4502],[0.5554,0.4433],[0.5555,0.4366],[0.5556,0.4301],[0.5557,0.4238],[0.5558,0.4178],[0.5559,0.4121],[0.5559,0.4066],[0.556,0.4014],[0.5561,0.3964],[0.5562,0.3918],[0.5563,0.3874],[0.5563,0.3834],[0.5564,0.3797],[0.5565,0.3763]]],
-  [4,3.54,6.94,1,0.155,[[0.5609,0.123],[0.561,0.1316],[0.5611,0.1404],[0.5611,0.1495],[0.5612,0.1589],[0.5613,0.1685],[0.5614,0.1783],[0.5615,0.1882],[0.5616,0.1982],[0.5617,0.2083],[0.5618,0.2183],[0.5619,0.2283],[0.562,0.2382],[0.5621,0.2479],[0.5622,0.2574],[0.5624,0.266],[0.5629,0.2738],[0.5635,0.2808],[0.5643,0.2871],[0.5653,0.2928],[0.5664,0.2981],[0.5676,0.3028],[0.5689,0.307],[0.5703,0.3107],[0.5718,0.3139],[0.5733,0.3164],[0.5749,0.3182],[0.5765,0.3192],[0.5782,0.3192],[0.5798,0.3182],[0.5815,0.3159],[0.5832,0.3118],[0.5849,0.3057],[0.5868,0.2979],[0.5887,0.2883],[0.5907,0.2771],[0.5927,0.2645],[0.5948,0.2506],[0.597,0.2356],[0.5991,0.2195],[0.6014,0.2024],[0.6036,0.1846],[0.6059,0.1661]]],
-  [5,4.31,8.22,1,0.56,[[0.519,0.4585],[0.5194,0.4633],[0.5199,0.468],[0.5205,0.4724],[0.5212,0.4767],[0.5219,0.4809],[0.5227,0.4854],[0.5235,0.4903],[0.5244,0.4963],[0.5254,0.5043],[0.5265,0.5143],[0.5276,0.5261],[0.5287,0.5397],[0.5299,0.5549],[0.5311,0.5714],[0.5324,0.589],[0.5336,0.6073],[0.5349,0.6258],[0.5362,0.6441],[0.5375,0.6615],[0.5388,0.6773],[0.54,0.691],[0.5412,0.7024],[0.5423,0.7111],[0.5434,0.7167],[0.5444,0.7186],[0.5454,0.7183],[0.5464,0.717],[0.5473,0.7147],[0.5483,0.7116],[0.5493,0.7077],[0.5504,0.7032],[0.5514,0.6982],[0.5525,0.6929],[0.5535,0.6873],[0.5546,0.6817],[0.5556,0.6764],[0.5565,0.6699],[0.5575,0.6616],[0.5584,0.6517],[0.5592,0.6405],[0.56,0.6281],[0.5607,0.6149],[0.5614,0.6012],[0.5619,0.5874],[0.5624,0.5737],[0.5629,0.5605],[0.5634,0.5483],[0.564,0.5376]]],
-  [6,0.04,7.96,0,0.23,[[0.443,0.2279],[0.4429,0.2276],[0.4425,0.2269],[0.4419,0.2259],[0.4411,0.2245],[0.4402,0.2228],[0.4391,0.221],[0.4379,0.219],[0.4366,0.2169],[0.4353,0.2149],[0.4339,0.2129],[0.4326,0.211],[0.4313,0.2093],[0.4301,0.208],[0.429,0.2069],[0.428,0.2063],[0.4272,0.2061],[0.4266,0.2064],[0.4263,0.2071],[0.4261,0.2087],[0.426,0.2119],[0.4261,0.2163],[0.4263,0.2218],[0.4266,0.2282],[0.427,0.2353],[0.4274,0.2427],[0.4279,0.2505],[0.4283,0.2583],[0.4288,0.266],[0.4292,0.2734],[0.4296,0.2804],[0.43,0.2869],[0.4303,0.2927],[0.4305,0.2977],[0.4307,0.3018],[0.4309,0.3048],[0.431,0.3075],[0.4311,0.3102],[0.4313,0.3128],[0.4316,0.3154],[0.4318,0.318],[0.4322,0.3205],[0.4326,0.323],[0.433,0.3254],[0.4335,0.3277],[0.4341,0.33],[0.4347,0.3322],[0.4354,0.3344],[0.4361,0.3365],[0.4369,0.3385],[0.4378,0.3405],[0.4387,0.3424],[0.4397,0.3443],[0.4407,0.346],[0.4418,0.3477],[0.4429,0.3493],[0.4441,0.3508],[0.445,0.3521],[0.4455,0.3532],[0.4457,0.3539],[0.4455,0.3545],[0.4452,0.355],[0.4446,0.3553],[0.444,0.3555],[0.4432,0.3556],[0.4423,0.3556],[0.4415,0.3556],[0.4407,0.3554],[0.44,0.3557],[0.4396,0.3574],[0.4393,0.3605],[0.4394,0.3648],[0.4399,0.3701],[0.4404,0.3758],[0.4409,0.382],[0.4416,0.3885],[0.4423,0.3954],[0.443,0.4026],[0.4438,0.4103],[0.4447,0.4182],[0.4455,0.4265],[0.4464,0.4351],[0.4472,0.4439],[0.4481,0.4529],[0.4489,0.4621],[0.4497,0.4714],[0.4505,0.4808],[0.4512,0.4901],[0.4517,0.4989],[0.4521,0.5051],[0.4522,0.5085],[0.4521,0.5089],[0.4518,0.5062],[0.4514,0.5002],[0.4509,0.4907],[0.4503,0.4777],[0.4496,0.4615],[0.449,0.445]]],
+  [1,0.07,2.52,0,0.58,[[0.4516,0.4382],[0.451,0.4398],[0.4496,0.4451],[0.4457,0.4637],[0.4392,0.4941],[0.4297,0.5333],[0.4173,0.5781],[0.4021,0.6251],[0.3851,0.6703],[0.3677,0.7093],[0.352,0.7369],[0.3386,0.7527],[0.3218,0.7719],[0.3041,0.7948],[0.2902,0.8086],[0.2811,0.8102],[0.2777,0.801],[0.2806,0.7837],[0.2897,0.7613],[0.3039,0.738],[0.3204,0.7185],[0.3347,0.7075],[0.3408,0.7099],[0.33,0.7302],[0.3088,0.7639],[0.289,0.7949],[0.2725,0.8211],[0.261,0.841],[0.2512,0.8602],[0.2418,0.8807],[0.2331,0.9017],[0.2254,0.9221]]],
+  [2,0.0,2.31,1,0.65,[[0.508,0.3099],[0.5082,0.3104],[0.5087,0.3124],[0.5095,0.3156],[0.5104,0.3198],[0.5115,0.325],[0.5126,0.331],[0.5138,0.3375],[0.5149,0.3444],[0.5159,0.3513],[0.517,0.3581],[0.5181,0.3643],[0.5195,0.3709],[0.521,0.3784],[0.5225,0.3871],[0.5241,0.3972],[0.5254,0.409],[0.5265,0.4228],[0.5271,0.4385],[0.5271,0.4561],[0.5262,0.4756],[0.5246,0.4967],[0.522,0.5201],[0.5187,0.5461],[0.5148,0.5723],[0.511,0.5974],[0.5077,0.6204],[0.5056,0.64],[0.5049,0.6571],[0.5043,0.6763]]],
+  [3,2.31,4.31,1,0.48,[[0.5516,0.4696],[0.5523,0.4713],[0.5529,0.474],[0.5535,0.4771],[0.554,0.4799],[0.5544,0.4816],[0.5547,0.4815],[0.5549,0.4788],[0.5549,0.4735],[0.5549,0.4679],[0.555,0.4619],[0.5551,0.4558],[0.5552,0.4496],[0.5553,0.4432],[0.5554,0.4369],[0.5555,0.4305],[0.5556,0.4242],[0.5558,0.4181],[0.5559,0.412],[0.556,0.4062],[0.5561,0.4006],[0.5562,0.3952],[0.5563,0.3902],[0.5563,0.3855],[0.5564,0.3811],[0.5565,0.3772]]],
+  [4,3.54,6.94,1,0.155,[[0.5606,0.1546],[0.5607,0.1552],[0.5608,0.156],[0.561,0.1587],[0.5611,0.1677],[0.5612,0.1768],[0.5613,0.1861],[0.5615,0.1955],[0.5616,0.205],[0.5617,0.2145],[0.5618,0.2241],[0.5619,0.2337],[0.562,0.2433],[0.5621,0.2528],[0.5622,0.2622],[0.5624,0.2709],[0.5629,0.2787],[0.5635,0.2857],[0.5643,0.2921],[0.5653,0.298],[0.5664,0.3034],[0.5676,0.3082],[0.5689,0.3126],[0.5703,0.3165],[0.5718,0.3199],[0.5733,0.3226],[0.5749,0.3246],[0.5765,0.3258],[0.5782,0.326],[0.5798,0.3252],[0.5815,0.3231],[0.5832,0.3192],[0.5849,0.3133],[0.5868,0.3056],[0.5887,0.2962],[0.5907,0.2852],[0.5927,0.2728],[0.5948,0.2592],[0.597,0.2444],[0.5992,0.2285],[0.6014,0.2116],[0.6036,0.194],[0.6059,0.1758]]],
+  [5,4.31,8.22,1,0.56,[[0.519,0.46],[0.5194,0.4642],[0.5199,0.4684],[0.5205,0.4726],[0.5212,0.4767],[0.5219,0.4809],[0.5227,0.4854],[0.5235,0.4903],[0.5244,0.4963],[0.5254,0.5043],[0.5265,0.5143],[0.5276,0.5261],[0.5287,0.5397],[0.5299,0.5549],[0.5311,0.5714],[0.5324,0.589],[0.5336,0.6073],[0.5349,0.6258],[0.5362,0.6441],[0.5375,0.6615],[0.5388,0.6773],[0.54,0.691],[0.5412,0.7024],[0.5423,0.7111],[0.5434,0.7167],[0.5444,0.7186],[0.5454,0.7183],[0.5464,0.717],[0.5473,0.7147],[0.5483,0.7116],[0.5493,0.7077],[0.5504,0.7032],[0.5514,0.6982],[0.5525,0.6929],[0.5535,0.6873],[0.5546,0.6817],[0.5556,0.6764],[0.5565,0.6699],[0.5575,0.6616],[0.5584,0.6517],[0.5592,0.6405],[0.56,0.6281],[0.5607,0.6149],[0.5614,0.6012],[0.5619,0.5874],[0.5624,0.5737],[0.5629,0.5605],[0.5634,0.5483],[0.564,0.5376]]],
+  [6,0.04,7.96,0,0.23,[[0.4942,0.2523],[0.4943,0.2526],[0.4947,0.2533],[0.4952,0.2545],[0.4958,0.256],[0.4965,0.2578],[0.4971,0.2599],[0.4977,0.2621],[0.4982,0.2644],[0.4986,0.2666],[0.4989,0.2685],[0.4993,0.2698],[0.4997,0.2703],[0.4999,0.27],[0.5,0.2692],[0.4996,0.268],[0.4988,0.2667],[0.4973,0.2655],[0.495,0.2642],[0.4917,0.263],[0.4873,0.2618],[0.4818,0.2607],[0.4751,0.2595],[0.4676,0.2584],[0.4598,0.2573],[0.4522,0.2564],[0.4457,0.2561],[0.4414,0.2567],[0.4391,0.2589],[0.4371,0.2632],[0.4352,0.2694],[0.4336,0.2769],[0.4323,0.285],[0.4314,0.293],[0.4309,0.3],[0.4309,0.3052],[0.431,0.3094],[0.4312,0.3133],[0.4315,0.3169],[0.4317,0.3202],[0.432,0.3232],[0.4323,0.326],[0.4327,0.3286],[0.4331,0.3309],[0.4336,0.333],[0.4341,0.3349],[0.4347,0.3367],[0.4354,0.3384],[0.4361,0.3399],[0.4369,0.3413],[0.4377,0.3427],[0.4387,0.344],[0.4396,0.3453],[0.4407,0.3466],[0.4418,0.348],[0.4429,0.3494],[0.4441,0.3508],[0.445,0.3521],[0.4455,0.3532],[0.4457,0.3539],[0.4455,0.3545],[0.4452,0.355],[0.4446,0.3553],[0.444,0.3555],[0.4432,0.3556],[0.4423,0.3556],[0.4415,0.3556],[0.4407,0.3554],[0.44,0.3557],[0.4396,0.3574],[0.4393,0.3605],[0.4394,0.3648],[0.4399,0.3701],[0.4404,0.3758],[0.4409,0.382],[0.4416,0.3885],[0.4423,0.3954],[0.443,0.4026],[0.4438,0.4103],[0.4447,0.4182],[0.4455,0.4265],[0.4464,0.4351],[0.4472,0.4439],[0.4481,0.4529],[0.4489,0.4621],[0.4497,0.4714],[0.4505,0.4808],[0.4512,0.4901],[0.4517,0.4989],[0.4521,0.5051],[0.4522,0.5085],[0.4521,0.5089],[0.4518,0.5062],[0.4514,0.5002],[0.4509,0.4907],[0.4503,0.4777],[0.4496,0.4615],[0.449,0.445]]],
   [7,7.91,10.52,1,0.28,[[0.515,0.5615],[0.5186,0.5477],[0.5221,0.5341],[0.5254,0.521],[0.5284,0.509],[0.5311,0.4984],[0.5333,0.4897],[0.5351,0.4833],[0.5372,0.4782],[0.5399,0.4734],[0.5431,0.4688],[0.5467,0.4643],[0.5507,0.4598],[0.5549,0.4553],[0.5593,0.4508],[0.5637,0.4461],[0.5681,0.4412],[0.5725,0.436],[0.5766,0.4307],[0.5805,0.4252],[0.5839,0.4195],[0.5869,0.4136],[0.5891,0.4077],[0.5914,0.402],[0.5941,0.3963],[0.5973,0.3908],[0.6008,0.3854],[0.6045,0.38],[0.6082,0.3747],[0.6118,0.3694],[0.615,0.364],[0.6179,0.3587],[0.6203,0.3533],[0.622,0.3479]]],
   [8,7.85,11.82,0,0.36,[[0.4508,0.7564],[0.4502,0.7446],[0.4495,0.7326],[0.4488,0.7207],[0.4481,0.7094],[0.4474,0.6991],[0.4467,0.6903],[0.4459,0.6835],[0.4453,0.6788],[0.4452,0.6743],[0.4456,0.67],[0.4465,0.6655],[0.4478,0.6609],[0.4495,0.656],[0.4516,0.6508],[0.4539,0.6451],[0.4563,0.6388],[0.4588,0.6319],[0.4614,0.6242],[0.4637,0.6158],[0.4658,0.6066],[0.4676,0.5966],[0.4688,0.5859],[0.4694,0.5746],[0.47,0.5633],[0.4706,0.5522],[0.4713,0.5411],[0.4719,0.5303],[0.4725,0.5196],[0.473,0.5092],[0.4735,0.4991],[0.474,0.4894],[0.4743,0.4801],[0.4745,0.4714],[0.4746,0.4631],[0.4745,0.4555],[0.4744,0.4489],[0.4745,0.4435],[0.4745,0.4388],[0.4743,0.4345],[0.4739,0.4303],[0.4731,0.4259],[0.4719,0.421],[0.4703,0.4154],[0.4682,0.4089],[0.4657,0.4015],[0.4627,0.393],[0.4581,0.384],[0.4517,0.375],[0.4441,0.3662]]],
   [9,14.13,18.34,0,0.255,[[0.459,0.2883],[0.4604,0.2898],[0.4614,0.2938],[0.462,0.3002],[0.4623,0.3082],[0.4624,0.3169],[0.4623,0.3263],[0.4621,0.3362],[0.4618,0.3467],[0.4614,0.3574],[0.4611,0.3684],[0.4608,0.3794],[0.4607,0.3903],[0.4608,0.4009],[0.461,0.411],[0.4616,0.421],[0.4627,0.4324],[0.4642,0.4442],[0.4659,0.4554],[0.4677,0.465],[0.4696,0.4727],[0.4715,0.4797],[0.4731,0.487],[0.4746,0.4944],[0.4758,0.5016],[0.477,0.5089],[0.4783,0.517],[0.4797,0.5258],[0.4811,0.5351],[0.4826,0.5448],[0.4841,0.5548],[0.4856,0.5651],[0.487,0.5753],[0.4884,0.5856],[0.4897,0.5957],[0.4909,0.6056],[0.492,0.6151],[0.493,0.6241],[0.494,0.6326],[0.4948,0.6404],[0.4956,0.6474],[0.4962,0.6536],[0.4967,0.6587],[0.4972,0.6628],[0.4975,0.6656],[0.4977,0.6671],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673],[0.4977,0.6673]]],
@@ -230,46 +231,81 @@
  ];
  const crewColor=id=>[1,4,6,8,10,13].includes(id)?'#6bdcff':lime;
  const onScreen=(u,b)=>ease(u,b[1],b[1]+.22)*(1-ease(u,b[2]-.23,b[2]));
- // Draw the last few minutes of all fourteen tool histories side by side.
- // A common log clock controls the strips, even when the camera is elsewhere.
+ // Each atlas is a separate camera on one part, in row-major order.
+ // Use the scene playhead for reversible seeks instead of 14 media clocks.
+ const closeups=[];
+ function loadCloseups(){
+  if(closeups.length)return;
+  for(const key of parts){
+   const img=new Image();img.decoding='async';
+   img.onload=()=>{if(!playing)queueDraw()};
+   img.src=DIR+'builders/'+key.slice(1)+'.webp';
+   closeups.push(img)
+  }
+ }
+ function workbench(){
+  const gap=sm?6:7,margin=sm?11:20,w=(W-margin*2-gap*6)/7,h=sm?78:106;
+  return {gap,margin,w,h,row:H-2*h-gap-(sm?8:10)}
+ }
+ // The small cameras start together. Each part reaches the shared geometry
+ // during its callout, then settles. These are illustrative assembly stages,
+ // independent of the measured tool use beneath them.
+ function partFrame(u,i){
+  const [,start,end]=tracks[i];
+  const lead=[0,0,.34,.39,.43,0,.51,.48,.31,.40,.34,.32,.33,.35][i];
+  const hold=i<8?Math.min(20.49,end+2.65):Math.max(20.48,end+.01);
+  const t=Math.max(0,u);
+  if(t<start)return lead*t/start;
+  const amount=i<8?.93:(i===11||i===12)?1:.84;
+  const v=clamp((t-start)/(end-start));
+  const progress=mix(lead,amount,.63*v+.37*smooth(v));
+  return t<=end?progress:mix(amount,1,clamp((t-end)/(hold-end)))
+ }
+ function smallCamera(i,u,r){
+  const [x,y,w,h]=r,img=closeups[i];
+  if(img?.naturalWidth){
+   const fw=img.naturalWidth/12,fh=img.naturalHeight/8;
+   const z=partFrame(u,i)*95,k=Math.floor(z);
+   const width=Math.min(w,h*1.44),sx=x+(w-width)/2;
+   const draw=n=>c.drawImage(img,(n%12)*fw+1,Math.floor(n/12)*fh+1,fw-2,fh-2,sx,y,width,h);
+   draw(k);
+   if(k<95&&z>k+.01)overlay(z-k,()=>draw(k+1));
+   return
+  }
+  const still=images[parts[i]];
+  if(!still?.naturalWidth)return;
+  const [ax,ay,mag]=buildFocus[i],vw=still.naturalWidth,vh=still.naturalHeight;
+  const z=Math.min(vw/w,vh/h)/mag,sw=w*z,sh=h*z;
+  c.drawImage(still,Math.max(0,Math.min(vw-sw,vw*ax-sw/2)),Math.max(0,Math.min(vh-sh,vh*ay-sh/2)),sw,sh,...r)
+ }
  function activityStrip(u,opacity,at){
-  const gap=sm?6:7,cols=sm?7:14,margin=sm?11:20;
-  const w=(W-margin*2-gap*(cols-1))/cols,h=sm?49:68;
-  const row=H-(sm?2*h+gap+9:h+12);
-  const band=c.createLinearGradient(0,row-58,0,H);
-  band.addColorStop(0,'#04090d00');band.addColorStop(.52,'#04090de0');band.addColorStop(1,'#04090d');
-  fill(0,row-58,W,H-row+58,band);
-  const unit=at/10,dx=sm?4.7:3.1,bins=Math.ceil(w/dx)+1;
+  const {gap,margin,w,h,row}=workbench();
+  const foot=sm?13:15,dx=sm?4.7:3.5,bins=Math.ceil(w/dx)+1;
+  fill(0,row-5,W,H-row+5,bg);
   for(let i=0;i<14;i++){
    const id=i+1,focus=onScreen(u,tracks[i]),accent=crewColor(id);
    const [begin,end]=intervals[i],alive=ease(at,begin,begin+17)*(1-ease(at,end-29,end));
-   const x=margin+(i%cols)*(w+gap),y=row+Math.floor(i/cols)*(h+gap);
-   const r=[x,y,w,h],img=images[parts[i]];
+   const x=margin+(i%7)*(w+gap),y=row+Math.floor(i/7)*(h+gap);
+   const r=[x,y,w,h];
    if(opacity>.35)workHits[i]=[x-gap/2,y-gap/2,w+gap,h+gap];
-   fill(...r,'#0d1923');
-   if(img?.naturalWidth){
-    const [ax,ay,mag]=buildFocus[i],vw=img.naturalWidth,vh=img.naturalHeight;
-    const z=Math.min(vw/w,vh/h)/mag,sw=w*z,sh=h*z;
-    overlay(.56+.13*alive+.29*focus,()=>c.drawImage(img,Math.max(0,Math.min(vw-sw,vw*ax-sw/2)),Math.max(0,Math.min(vh-sh,vh*ay-sh/2)),sw,sh,...r))
-   }
-   const size=sm?24:19,badge=sm?42:34,foot=sm?17:22;
-   fill(x,y,badge,size+6,'#050a11ec');
+   fill(...r,'#0a1622');
+   smallCamera(i,u,[x,y,w,h-foot]);
+   const settled=ease(u,tracks[i][2]-.04,tracks[i][2]+.67);
+   overlay((1-focus)*(.20+.23*settled),()=>fill(x,y,w,h-foot,'#03090f'));
+   const size=sm?21:18,badge=sm?34:31;
+   fill(x,y,badge,size+6,'#050a11e6');
    overlay(focus,()=>fill(x,y,badge,size+6,accent));
    label(String(id).padStart(2,'0'),x+badge/2,y+size/2+3.5,size,focus>.57?bg:ink,'center','mono',610);
-   fill(x,y+h-foot,w,foot,'#010a12d9');
-   const base=y+h-3;
+   fill(x,y+h-foot,w,foot,'#071019');
+   const base=y+h-2;
    clip(r,()=>{
-    // Each small vertical stroke is an interval with one or more calls.
+    // One vertical bar per recorded ten-second interval with tool use.
     const edge=Math.min(at,end)/10;
-    for(let j=Math.floor(edge)-bins;j<=edge;j++){
+    for(let j=Math.max(0,Math.floor(edge)-bins);j<=edge;j++){
      const count=calls[i][j]||0;
      if(!count)continue;
-     const height=(foot-4)*Math.min(1,Math.sqrt(count/4))*ease(edge-j,0,.9);
+     const height=(foot-3)*Math.min(1,Math.sqrt(count/4))*ease(edge-j,0,.9);
      fill(x+w-3-(edge-j)*dx,base-height,dx*.71,height,alive>.1?accent:'#637885')
-    }
-    if(at>end){
-     c.beginPath();c.moveTo(x+w-19,y+11);c.lineTo(x+w-15,y+15);c.lineTo(x+w-7,y+6);
-     c.strokeStyle=ink;c.lineWidth=2.4;c.stroke()
     }
    });
    overlay(focus,()=>box(r,accent,sm?3:2.5))
@@ -285,11 +321,11 @@
   font(sz,'sans',550);
   const tw=Math.min(W*(sm?.29:.24),Math.ceil(c.measureText(name).width)+number+(sm?19:26));
   const h=sm?46:42,left=right?W-tw-(sm?11:20):(sm?11:20);
-  const top=view[1]+view[3]*level,tag=[left,top,tw,h];
+  const top=Math.max(57,view[1]+view[3]*level),tag=[left,top,tw,h];
   if(f>=.38)partTags.push({r:tag,i:id-1});
   overlay(f,()=>{
    const cy=top+h/2,tx=left+tw/2;
-   const visible=ease(y,view[1]+3,view[1]+46)*(1-ease(y,H-(sm?125:116),H-(sm?103:87)));
+   const visible=ease(y,view[1]+3,view[1]+46)*(1-ease(y,view[1]+view[3]-26,view[1]+view[3]-3));
    overlay(visible*ease(u-first,.02,.18),()=>{
     const bank=id===12||id===13||id===11;
     const a=bank?(id===11?left+tw*.28:tx):right?left:left+tw,b=bank?(id===13?top+h:top):cy;
@@ -308,7 +344,7 @@
   })
  }
  function contributionUI(u,view){
-  const a=ease(u,-1.08,-.55)*(1-ease(u,20.39,20.89));
+  const a=ease(u,-.85,-.43)*(1-ease(u,20.33,20.75));
   if(a<=0)return;
   const at=3437.64*clamp((u+.71)/21.08);
   overlay(a,()=>{
@@ -329,28 +365,38 @@
   })
  }
  function sharedBuild(){
-  const u=assemblyAge(),intro=ease(u,-.51,.08),done=ease(u,20.32,21.22);
-  const r=sm?rect([0,56,W,W/width16],full,done):full;
+  const u=assemblyAge(),intro=ease(u,-.66,.03);
+  const {row}=workbench(),top=sm?40:0,height=row-top-6,width=height*width16;
+  const stageRect=[(W-width)/2,top,width,height];
   workHits.length=0;partTags.length=0;centreHit=layerHit=null;
   if(u<-.83){scenes();return}
   if(intro<1){
    fit('block');
    if(intro<.5)centreHit=full
   }
-  if(intro>0&&done<1)overlay(intro,()=>{
+  // Stay on frame 31 from the last wireframe to the first camera test.
+  // Move the viewpoint into the lead camera's framing before splitting.
+  // Normalized to the 1280 × 720 reference. Fit the rocket tip and tower
+  // first, then dissolve on a stationary frame with no change of subject time.
+  const d=Math.max(W/1280,H/720),z=1.19896*d,lead=ease(u,22.27,22.59);
+  const target=[W/2-640*z-33.09*d,H/2-360*z-12.175*d,1280*z,720*z];
+  const r=rect(stageRect,target,ease(u,20.45,22.29));
+  if(intro>0&&lead<1)overlay(intro,()=>{
    const time=Math.min(493/24,Math.max(0,u));
    const available=orbit.readyState>=2&&Math.abs(orbit.currentTime-time)<.36;
-   if(sm)fill(...full,bg);
-   fit(available?orbit:'assembly'+layerIndex(u),r)
+   fill(...full,bg);
+   fit(available?orbit:'assembly'+layerIndex(u),r);
+   for(const sign of [-1,1]){
+    const x=sign===1?r[0]:r[0]+r[2],margin=sign===1?x:W-x;
+    if(margin<=0)continue;
+    const fade=Math.min(width*.125,margin*1.35);
+    const shade=c.createLinearGradient(x,0,x+sign*fade,0);
+    shade.addColorStop(0,bg);shade.addColorStop(1,'#06080b00');
+    fill(sign===1?x-1:x-fade,0,fade+1,H,shade)
+   }
   });
-  if(done>0)overlay(done,()=>volumePass(0));
-  contributionUI(u,r);
-  const next=ease(u,22.57,23.24);
-  if(next>0){
-   const area=rect([W*.5,H*.5,.1,.1],full,next);
-   clip(area,()=>fit('cam0'));
-   if(next<.995)box(area,'#eef7ffd6',1.9)
-  }
+  overlay(lead,()=>fit('cam0'));
+  contributionUI(u,r)
  }
  // Four synchronized renders in one stream. The new volume pass is for this
  // article. The launch segment also includes a temporal cloud-edge pass.
@@ -376,7 +422,7 @@
   return (i?lang('CAM ','机位 ')+i:lang('LEAD','初始'))+'   '+camerasData[i][0]+' mm'
  }
  function cameras(){
-  const age=elapsed-selectAt,enter=ease(age,0,.76),pick=ease(age,4.02,4.37),leave=ease(age,5.36,6.35);
+  const age=elapsed-selectAt,enter=ease(age,0,1.07),pick=ease(age,4.02,4.37),leave=ease(age,5.36,6.35);
   const gap=6,ww=(W-gap)/2,hh=(H-gap)/2;
   const [,,w,h]=rect(full,[0,0,ww,hh],enter);
   for(let i=0;i<4;i++){
@@ -391,11 +437,11 @@
    overlay(win?1:1-leave,()=>{
     fit('cam'+i,r);
     if(!win)fill(...r,'rgba(0,4,10,'+.53*pick+')');
-    overlay(ease(age,.57,.94)*(1-leave),()=>{
+    overlay(ease(age,.79,1.08)*(1-leave),()=>{
      const accent=win&&pick>.45?lime:ink;
      tint(r,.33,.62,.20);
      idTag(cameraTitle(i),x+10,y+10,accent,'left',sm?19:17);
-     const p=ease(age,.85+.075*i,1.46+.075*i);
+     const p=ease(age,1.04+.062*i,1.59+.062*i);
      const vertical=ease(age,2.45,2.91);
      const gx=x+rw*(rx+.043),gy=top+ry*height;
      overlay(p*(1-(win?0:pick*.72)),()=>{
@@ -557,7 +603,7 @@
    4:['First stage','一级箭体','Lift the skirt','抬升箭体底裙'],
    5:['Nozzles','喷管','Shape five bells','塑造五只喷管'],
    6:['Clamps','固定钳','Release the shoe','松开固定钳'],
-   7:['Masts','脐带塔','Pull the masts clear','撤回脐带塔'],
+   7:['Masts','尾部服务桅杆','Pull the masts clear','收回尾部接头'],
    8:['Igniters','点火器','Scatter sparks','迸出火花'],
    9:['Falling ice','落冰','Shed ice plates','让冰片脱落'],
    10:['Engine jets','发动机喷流','Draw the flame down','让喷流卷回火焰'],
@@ -614,7 +660,7 @@
   ['r408','task4','r403'],['r505','task5','r510']
  ];
  const collaborations=[
-  ['Three builders share one motion rig. As the arm retracts, nine hoses flex and three plugs pull free.','三位智能体共用同一套转轴和时间线。摆臂收回，九根软管弯曲，三枚插头脱开。'],
+  ['Three builders share one motion rig. As the arm retracts, nine hoses flex and three plugs pull free.','三位智能体共用一套转轴和时间轴。摆臂收回，九根软管弯曲，三枚插头脱开。'],
   ['A fireball rolls through the opening in the deck. The engine jets draw it back down.','火球从平台开口翻上来，铺开近 30 米，又被发动机喷流卷回下方。'],
   ['Two builders send steam in opposite directions. A third shapes the exhaust between them.','两位智能体让蒸汽向两侧翻卷，第三位在中间塑造发动机尾焰。'],
   ['As the rocket climbs above its jets, a vapour ring forms at the shoulder, then vanishes.','火箭拖着喷流向上爬升。箭体肩部的凝结环在第 36 帧最明显，到第 59 帧消散。'],
@@ -676,7 +722,6 @@
  function clipInfo(v){
   if(v===steam){
    if(clock<9.35)return [11,Math.min(60/24,clock),clock<60/24];
-   if(clock>=43.5&&clock<49.26)return [12,Math.min(60/24,Math.max(30/24,clock-45.83)),clock>=47.08&&clock<48.33];
    return null
   }
   if(v===reel){
@@ -689,6 +734,7 @@
  }
  function syncCuts(force){
   // Give the orbit footage a head start, but leave the network free for the opening shots.
+  if(elapsed>=buildAt-9&&elapsed<selectAt)loadCloseups();
   if(clock>=21&&clock<47.3&&orbit.preload!=='auto')orbit.preload='auto';
   for(const v of sources){
    const info=clipInfo(v);
@@ -841,7 +887,7 @@
    ['The builder shaped the white-hot exhaust of the five engines between the two plumes.','调整五台发动机尾焰的亮度和边缘，让高亮火柱从两侧蒸汽之间升起。'],
    ['The north plume has a low outflow and a warmer upper roll on the far side of the tower.','在塔架远侧模拟贴地扩散的气流和向上翻卷的暖色烟云。']
   ],[
-   ['Hull details follow the rocket’s shared flight path and rotate with the vehicle.','把箭身细节固定在火箭上，让它们随同一条飞行轨迹和箭体姿态一起运动。'],
+   ['Hull details follow the rocket’s shared flight path and rotate with the vehicle.','把箭身细节绑定到火箭上，随箭体一起飞行、转动。'],
    ['Changes in pressure make droplets appear around the shoulder and disperse in the airflow.','用气压变化控制水滴的形成与消散，让凝结环短暂包住箭体肩部。'],
    ['The hot mixing layer follows the five engine outlets as the rocket changes attitude.','模拟五只发动机喷口后的高温气流，让喷流随火箭姿态一起转向。']
   ],[
@@ -868,12 +914,12 @@
  function scalingText(){
   if(scaleTime<7.72)return lang('How did the agents build this launch shot?','智能体是怎样做出这个发射镜头的？');
   if(scaleTime<9.28)return lang('One showrunner maps eight story beats to five scenes.','总导演把八个关键时刻分配到五场戏中。');
-  if(scaleTime<12.15)return lang('Five leads get one brief each. They share a flight clock and a model library.','五位场景导演各领一份简报，共用同一张飞行时间表和模型库。');
+  if(scaleTime<12.15)return lang('Five leads get one brief each. They share a flight clock and a model library.','五位场景导演各领一份任务书，共用同一套模型和飞行时间轴。');
   if(scaleTime<15.33)return lang('The leads plan 22 shots in parallel. These are their 3D blockouts.','五位导演并行规划了 22 个镜头。这里展示的是各镜头的粗模预演。');
-  if(scaleTime<18.04)return lang('A reviewer suggests centring the moment the engines clear the tower.','评审建议让发动机越过塔顶的瞬间落在画面中央。');
-  if(scaleTime<19.94)return lang('Builders are already at work. Each blue dot represents one builder.','此时搭建已经开始。每个蓝点代表一位搭建智能体。');
-  if(scaleTime<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多搭建智能体加入，制作模型、给部件加上动作、模拟蒸汽。');
-  return lang('Of the 62 builders, 14 work on liftoff. Follow three builders in each scene.','62 位搭建智能体中，14 位负责升空。接下来，每场看三位智能体如何合作。')
+  if(scaleTime<18.04)return lang('A reviewer suggests centring the moment the engines clear the tower.','评审建议把发动机越过塔顶的那一幕放在画面中央。');
+  if(scaleTime<19.94)return lang('Builders are already at work. Each blue dot represents one builder.','搭建已经开始。每个蓝点代表一位正在工作的智能体。');
+  if(scaleTime<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多智能体加入，分别负责建模、机械动画和蒸汽模拟。');
+  return lang('Of the 62 builders, 14 work on liftoff. Follow three builders in each scene.','62 位搭建智能体中，有 14 位负责升空这一场。下面每场选三位，看看它们如何协作。')
  }
  function pathLine(x1,y1,x2,y2,color,w=1){
   c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=color;c.stroke()
@@ -988,7 +1034,7 @@
       outer(x,y-16*s,13*s,'rgba(185,231,105,'+(.65*(1-s))+')')
      })
     });
-    overlay(atS(7.38,7.99)*(1-atS(8.56,9.1)),()=>label(lang('8 STORY BEATS    /    5 SCENE BRIEFS','8 个关键时刻    /    5 份分场简报'),mid,y+91,sm?23:18,lime,'center','mono',500))
+    overlay(atS(7.38,7.99)*(1-atS(8.56,9.1)),()=>label(lang('8 STORY BEATS    /    5 SCENE BRIEFS','8 个关键时刻    /    5 份分场任务书'),mid,y+91,sm?23:18,lime,'center','mono',500))
    });
    overlay(first,()=>{
     const x=mix(mid,mix(.295,.174,team)*W,rise),y=mix(.367*H,yTitle,rise);
@@ -1085,7 +1131,7 @@
     if(match>=.18)boardRects.push({r,i:2,j:shot.j})
    }
    overlay(atS(15.36,16.08)*(1-atS(17.35,17.92)),()=>{
-    label(lang('STORYBOARD REVIEW    /    BRIEF WITHHELD','分镜评审    /    未读原始简报'),mid,by-55,sm?23:19,lime,'center','mono',535);
+    label(lang('STORYBOARD REVIEW    /    BRIEF WITHHELD','分镜评审    /    评审看不到原始提示词'),mid,by-55,sm?23:19,lime,'center','mono',535);
     label(lang('Can we see the engines clear the tower?','能看清发动机越过塔顶的瞬间吗？'),mid,by+h+(sm?101:94),sm?34:41,ink,'center','serif',445,W*.94)
    })
   }
@@ -1269,16 +1315,15 @@
   if(clock>=9.35&&clock<29.5)return collaborations[sceneNo()][bi];
   if(clock>=29.5&&clock<49.25){
    const u=assemblyAge();
-   if(u<0)return lang('Fourteen builders share one blockout, scale and flight clock. They all start within 37 seconds.','14 位搭建智能体共用一份粗模、统一的比例和飞行时间表，在 37 秒内全部开工。');
-   if(u<2.39)return lang('The site takes shape around the rising platform as a third builder starts the rocket.','场地向外铺开，平台向上升起，第三位智能体同时搭建箭体。');
-   if(u<4.42)return lang('Two builders work side by side on the tower and the rocket.','两位智能体分别搭建塔架和箭体，两处结构并肩成形。');
-   if(u<7.96)return lang('As Saturn V takes shape, other builders fit the crane and swing arms to the tower.','土星五号成形的同时，另外两位智能体将吊车和摆臂接入塔架。');
-   if(u<10.58)return lang('One builder fits Fin B while another mounts the five F-1 nozzles.','一位智能体安装尾翼，另一位同时接入五个 F-1 喷管。');
+   if(u<0)return lang('Fourteen builders share one blockout, scale and flight clock. They all start within 37 seconds.','14 位智能体在 37 秒内全部开工，共用同一个场景模型和飞行时间轴。');
+   if(u<2.39)return lang('One builder traces the lagoon shore as two others assemble the launch deck and rocket.','潟湖岸线逐渐显现，发射平台和箭体也开始成形。');
+   if(u<4.42)return lang('Two builders work side by side on the tower and the rocket.','塔架逐层升高，旁边的火箭也在一节节成形。');
+   if(u<7.96)return lang('As Saturn V takes shape, other builders fit the crane and swing arms to the tower.','土星五号逐渐成形，另外两位智能体同时为塔架装上起重机和摆臂。');
+   if(u<10.58)return lang('One builder fits Fin B while another mounts the five F-1 nozzles.','一位智能体安装尾翼，另一位给火箭装上五个 F-1 发动机喷管。');
    if(u<13.46)return lang('One builder simulates falling ice, another the vapor spilling from the tower.','两位智能体分别模拟从箭体脱落的冰片和塔架上涌出的冷凝蒸汽。');
-   if(u<17.96)return lang('The water jets and the exhaust share one flight clock. They meet at the deck.','喷水和尾焰共用同一条时间轴，在发射平台上交汇。');
-   if(u<17.96)return lang('The engines share the flight clock with the water jets. Their exhaust meets the spray at the deck.','尾焰和喷水共用同一条时间轴，在发射平台上交汇。');
-   if(u<20.55)return lang('Two builders simulate the plumes on opposite sides of the pad. Both follow the same launch.','两位智能体分别模拟发射台南北两侧的蒸汽云，跟随同一次发射同步翻涌。');
-   return lang('Seen from across the lagoon, all 14 contributions share one frame.','从潟湖对岸看去，14 位智能体的成果汇入同一个镜头。')
+   if(u<17.96)return lang('The water jets and the exhaust share one flight clock. They meet at the deck.','两位智能体对好时间，让水流与发动机尾焰在发射平台上交汇。');
+   if(u<20.55)return lang('Two builders simulate the plumes on opposite sides of the pad. Both follow the same launch.','两位智能体分别模拟发射台南北两侧的蒸汽云。火箭升空，两侧云团同步翻涌。');
+   return lang('Seen from across the lagoon, all 14 contributions share one frame.','从潟湖对岸看去，14 位智能体的成果汇集在同一个镜头里。')
   }
   if(clock>=56.5&&clock<wideStart)return checks[fixIndex()][6+bi];
   if(clock>=wideStart&&clock<gradeAt)return lang('All three changes belong to one revision. Frames 1, 31 and 61 get three votes each.','三处改动都在同一版修订中。评审对比第 1、31、61 帧，每帧各投三票。');
@@ -1429,11 +1474,11 @@
   overlay(active,()=>box(r,lime,2.6));
  }
  const captions=[
-  [14.12,'Shot 4 from across the lagoon. The guides show where the rocket sits in the frame.','第 4 镜的四组机位都在潟湖对岸。刻度先量火箭的左右位置，再量顶部留白。'],
-  [16.18,'Camera 3 wins all three matchups. Both plumes fit in the frame.','3 号机位完整拍下两侧蒸汽，在三场比较中全部胜出。'],
-  [17.32,'Three agents adjust framing and light. Compare frame 1 above with frame 61 below.','三位智能体各自调整取景和光照。上排是第 1 帧，下排是第 61 帧。'],
-  [19.94,'Take C wins both whole-frame comparisons.','方案 C 在两场整帧比较中都胜出。'],
-  [24.95,'The GPU farm renders 351 frames at 4K for the five liftoff shots across eight nodes.','GPU 农场用 8 个节点并行渲染升空这一场的 5 个镜头，共 351 帧 4K 画面。']
+  [14.12,'Shot 4 from across the lagoon. The guides show where the rocket sits in the frame.','同一个升空瞬间，四种取景。参考线标出火箭的位置和箭尖上方的留白。'],
+  [16.18,'Camera 3 wins all three matchups. Both plumes fit in the frame.','3 号机位完整拍下两侧的蒸汽云，三轮对比全部胜出。'],
+  [17.32,'Three agents adjust framing and light. Compare frame 1 above with frame 61 below.','三位智能体分别调整构图和光线。上排是第 1 帧，下排是第 61 帧。'],
+  [19.94,'Take C wins both whole-frame comparisons.','比较完整画面后，方案 C 两次胜出。'],
+  [24.95,'The GPU farm renders 351 frames at 4K for the five liftoff shots across eight nodes.','8 个 GPU 节点并行渲染升空的 5 个镜头，共生成 351 帧 4K 画面。']
  ];
  // The finished, full-resolution shot occupies the bottom third of the source.
  const frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
@@ -1473,11 +1518,11 @@
    if(detail.failed)return lang('Showing the preview. Select it to return.','高清图加载失败，当前显示预览图。点画面返回。');
    if(!detail.image)return lang('Loading the high-resolution frame…','正在加载高清画面…');
    if(detail.note)return detail.note();
-   if(detail.build!=null)return lang('Builder preview. Use the arrow keys to browse all 14 or select the image to return.','智能体的独立预览。用左右方向键浏览 14 项分工，点画面返回。');
+   if(detail.build!=null)return lang('Builder preview. Use the arrow keys to browse all 14 or select the image to return.','这是该智能体提交的预览图。按左右方向键切换，点画面返回。');
    if(detail.shot)return lang('The original blockout, re-rendered in high resolution. Select it to return.','这是用原工程重新渲染的高清粗模预演。点画面返回。');
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
-  if(chapter==='Film')return lang('Liftoff excerpt · Saturn V clears the launch tower.','升空片段节选 · 土星五号越过发射塔。');
+  if(chapter==='Film')return lang('Liftoff excerpt · Saturn V clears the launch tower.','成片节选 · 土星五号飞越发射塔。');
   if(scaling())return scalingText();
   if(chapter==='Brief')return '';
   const x=directorCaption();if(x)return x;
@@ -1499,11 +1544,11 @@
   if(chapter==='Brief'||chapter==='Film')return '';
   if(chapter==='Scenes'&&scaling()&&scaleTime>=12.15&&scaleTime<20)return lang(
    ' As building began, a reviewer checked box diagrams, the written plan and shot measurements. The previews illustrate the feedback.',
-   '搭建开始时，独立评审同步查看方框分镜、文字方案和镜头数据。这里用粗模预演说明评审意见。');
+   '搭建开始后，独立评审同时检查分镜草图、文字方案和机位数据。这里用三维预演展示评审建议。');
   if(chapter==='Build'){
    if(assemblyAge()<0)return lang(' Three camera agents, two lighting agents and one sound agent also worked in parallel.','另有 3 位摄影、2 位灯光和 1 位声音智能体同步准备。');
-   if(detail||assemblyAge()>=20.55)return lang(' The 3D assembly illustrates how the parts fit together. The builders worked in parallel.','三维动画演示各部分如何整合。搭建任务实际并行进行。');
-   return lang(' The 3D view illustrates assembly. Bars show tool calls recorded in 10-second intervals. Select a number to inspect a part or 4K for the combined view.','三维动画演示组装过程。短竖条表示每 10 秒的实际工具调用次数。点编号看单项，点 4K 看整合图。')
+   if(detail||assemblyAge()>=20.55)return lang(' The 3D assembly illustrates how the parts fit together. The builders worked in parallel.','画面按组装顺序演示，实际搭建时各项工作并行进行。');
+   return lang(' The animation shows how the parts fit together. Bars count tool calls per 10 seconds. Select a tile to inspect a part or 4K for the full scene.','小图演示各部分如何成形。短竖条记录每 10 秒的工具调用次数。点小图看原始预览，点 4K 看完整场景。')
   }
   if(chapter==='Select')return lang(
    ' Judges see no author names. The winning camera sets the initial framing. The agents can still change the lens.',
@@ -1601,8 +1646,8 @@
  function tick(now){
   if(!playing)return;
   let dt=Math.max(0,Math.min(.15,(now-prior)/1000));prior=now;
-  if((clock<2.5||clock>=47.08&&clock<48.33)&&!steam.error){
-   const vtime=clock<2.5?clock:clock-45.83;
+  if(clock<2.5&&!steam.error){
+   const vtime=clock;
    if((steam.readyState<2||steam.seeking)&&steam.networkState!==3){
     // Keep the last decoded render visible while seeking instead of substituting a still.
     syncFilm(false);if(playing)raf=requestAnimationFrame(tick);return
@@ -1623,7 +1668,7 @@
    else if(film.seeking||film.readyState<2)dt=0;
    else if(!film.paused)dt=Math.max(0,filmAt+film.currentTime-freeze-clock)
   }
-  setClock(elapsed+dt);if(elapsed>=END)pause();
+  setClock(elapsed+dt);if(elapsed>=END){goto(0);return}
   syncFilm(false);draw();if(playing)raf=requestAnimationFrame(tick)
  }
 
@@ -1640,7 +1685,7 @@
  }
  function toggle(){playing?pause():start()}
  function localize(){
-  [...choices.children].forEach((btn,i)=>{btn.textContent=marks[i][zh()?3:2]});
+  [...choices.children].forEach((btn,i)=>{btn.textContent=marks[i][zh()?3:2];if(!i)btn.title=lang('Brief','输入提示词')});
   lastActive=-1;lastText='';draw()
  }
  marks.forEach(([time,sample,en,cn],i)=>{
