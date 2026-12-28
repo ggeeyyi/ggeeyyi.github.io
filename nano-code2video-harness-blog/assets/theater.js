@@ -33,12 +33,16 @@ window.launchTheater=function(opts){
   const btn=document.createElement('button');
   btn.type='button';btn.innerHTML='<span></span><b>'+pad(i+1)+'</b>';
   btn.addEventListener('click',()=>openPart(i+1));
+  btn.addEventListener('pointerenter',e=>{
+   if(e.pointerType==='mouse'&&dialog.open&&!part)window.launchInspector.intent(i+1)
+  });
+  btn.addEventListener('pointerleave',()=>window.launchInspector.intent(0));
   parts.append(btn);
   return btn
  });
  function title(el,t){el.title=t;el.setAttribute('aria-label',t)}
  const surface=q('.wide-world'),views=q('.wide-views');
- let world=null,in3d=false,controller=null,stamp=null,busy=false,hideWorld=0;
+ let world=null,in3d=false,stamp=null,busy=false,hideWorld=0;
  const preset=[['track','Follow','跟拍'],['wide','Full scene','全景'],['top','Overhead','俯视'],['engines','Engines','发动机']];
  function readout(z,mode){
   if(!in3d)return;
@@ -59,9 +63,89 @@ window.launchTheater=function(opts){
   views.hidden=!in3d;
   fingers.clear()
  }
+ // One job owns the same canvas, buffers and programs from preparation
+ // through the first visible frame. A click joins it and lifts idle pacing.
+ let job=null,script=null,mesh=null,attempted=false,loadingHint=0;
+ function renderer(){
+  if(window.launchWorld)return Promise.resolve();
+  if(!script)script=new Promise((resolve,reject)=>{
+   const tag=document.createElement('script');
+   tag.src='assets/world.js?v=warm1';tag.fetchPriority=busy?'high':'low';
+   tag.onload=()=>window.launchWorld?resolve():reject(Error('No scene renderer'));
+   tag.onerror=()=>reject(Error('Scene renderer unavailable'));
+   document.head.append(tag)
+  }).catch(e=>{script=null;throw e});
+  return script
+ }
+ function release(){
+  clearTimeout(loadingHint);
+  job?.controller.abort();job=null;world=null
+ }
+ function eligible(){
+  return !part&&!document.hidden&&window.launchTheater.canWarm()&&
+   (dialog.open?movie.readyState>=2&&!movie.seeking&&window.launchTheater.buffered(movie):opts.nearBuild())
+ }
+ function prepare(){
+  if(job)return job.ready;
+  const current=job={controller:new AbortController(),claimed:busy};
+  const signal=current.controller.signal;
+  const urgent=new Promise(resolve=>{current.hurry=resolve});
+  const check=()=>{
+   signal.throwIfAborted();
+   if(!current.claimed&&!window.launchTheater.canWarm())throw new DOMException('Deferred','AbortError')
+  };
+  const yieldIdle=async()=>{
+   if(!current.claimed)await Promise.race([window.launchTheater.idle(),urgent]);
+   check()
+  };
+  current.ready=(async()=>{
+   const loadMesh=async()=>{
+    if(mesh)return;
+    const bytes=await window.launchTheater.read('world-mesh.bin?v=1',signal,busy?'high':'low');
+    signal.throwIfAborted();mesh=bytes
+   };
+   await Promise.all([renderer(),loadMesh()]);
+   await yieldIdle();
+   const scene=await window.launchWorld(surface,{
+    signal,reduced,readout,mesh,yieldIdle,background:()=>!current.claimed,
+    failed:e=>{
+     if(current!==job)return;
+     if(busy||in3d)fail(e);else release()
+    }
+   });
+   check();world=scene
+  })();
+  return current.ready
+ }
+ // Keep the six most useful part previews under 1 MB in total.
+ // Stop before the large orbit film and its fourteen atlases start loading.
+ async function previews(current){
+  await current.ready;
+  await world?.effects;
+  for(const i of [6,3,8,1,2,4]){
+   await window.launchTheater.idle();
+   if(job!==current||current.claimed||dialog.open||!opts.previewTime()||
+      !window.launchTheater.canWarm()||navigator.connection?.downlink<5)return;
+   await window.launchInspector.preview(i,current.controller.signal,true)
+  }
+ }
+ function warm(){
+  if(attempted||world||job||!eligible())return;
+  attempted=true;
+  const promise=prepare();
+  previews(job).catch(()=>{});
+  promise.catch(e=>{
+   if(job?.ready!==promise||job.claimed)return;
+   if(e.name==='AbortError')attempted=false;else mesh=null;
+   release()
+  })
+ }
+ function cancelWarm(){
+  if(job&&!job.claimed){release();attempted=false}
+ }
  function returnFilm(){
   if(!in3d&&!busy)return;
-  if(busy){controller.abort();busy=false;status();modeUi();if(!movie.getAttribute('src'))load(false);else resume();return}
+  if(busy){release();busy=false;status();modeUi();if(!movie.getAttribute('src'))load(false);else resume();return}
   stop();in3d=false;modeUi();position();
   clearTimeout(hideTimer);
   hideTimer=setTimeout(()=>{if(!in3d&&dialog.classList.contains('is-world'))status(lang('Matching the film frame…','正在对齐原片画面…'))},600);
@@ -72,21 +156,29 @@ window.launchTheater=function(opts){
  function fail(e){
   if(!dialog.open)return;
   if(e)console.warn('3D scene:',e.message);
-  returnFilm();controller?.abort();world=null;
+  returnFilm();release();
   clearTimeout(hideTimer);status(lang('3D unavailable here. Playing the filmed view.','当前设备无法载入三维场景，已切回原片。'));
   hideTimer=setTimeout(()=>status(),4200)
  }
  async function explore(){
   if(busy||part||in3d)return;
+  const joining=!!job;
+  if(job){job.claimed=true;job.hurry()}
   if(!world){
-   const run=controller=new AbortController();
-   busy=true;modeUi();status(lang('Loading 14 parts…','正在载入 14 个部件…'));
-   try{
-    const scene=await window.launchWorld(surface,{signal:run.signal,reduced,readout,failed:fail});
-    if(run.signal.aborted)return;
-    world=scene
-   }catch(e){if(!run.signal.aborted)fail(e);return}
+   busy=true;modeUi();
+   loadingHint=setTimeout(()=>{if(busy)status(lang('Loading 14 parts…','正在载入 14 个部件…'))},150);
+   const request=prepare();
+   try{await request}
+   catch(e){
+    if(job?.ready!==request)return;
+    mesh=null;
+    if(!joining){fail(e);return}
+    // An interrupted background request gets one foreground attempt.
+    release();busy=false;return explore()
+   }
+   if(job?.ready!==request||!dialog.open)return
   }
+  clearTimeout(loadingHint);
   if(part){busy=false;status();modeUi();return}
   stop();busy=false;clearTimeout(hideWorld);clearTimeout(hideTimer);status();
   in3d=true;modeUi();surface.hidden=false;
@@ -218,6 +310,7 @@ window.launchTheater=function(opts){
   }
   if(busy)return;
   media.classList.add('ready');
+  if(!attempted&&!job&&eligible())window.launchTheater.idle().then(()=>{if(dialog.open&&!in3d)warm()})
   clearTimeout(hideTimer);status()
  }
  function load(hd){
@@ -326,13 +419,14 @@ window.launchTheater=function(opts){
  dialog.oncancel=e=>{e.preventDefault();part?closePart():leave()};
  document.addEventListener('visibilitychange',()=>{
   if(!dialog.open||part)return;
-  if(document.hidden){vis=go;stop()}else if(vis){vis=false;resume()}
+  if(document.hidden){vis=go;stop();cancelWarm()}
+  else{if(vis){vis=false;resume()}if(!in3d)warm()}
  });
  function leave(){
   if(!dialog.open)return;
   stop();fingers.clear();if(part){part=0;viewer.hide()}
   clearTimeout(hideTimer);
-  controller?.abort();world=null;in3d=false;busy=false;loading=false;vis=false;
+  release();attempted=false;in3d=false;busy=false;loading=false;vis=false;
   clearTimeout(hideWorld);surface.hidden=true;dialog.classList.remove('is-world');
   dialog.close();dialog.classList.remove('has-part');document.documentElement.classList.remove('has-wide');
   movie.removeAttribute('src');movie.load();
@@ -340,6 +434,7 @@ window.launchTheater=function(opts){
   sender?.focus(opt)
  }
  return {
+  warm,cancelWarm,
   get open(){return dialog.open},
   show(time,source,still,advance){
    if(dialog.open)return;
@@ -361,4 +456,31 @@ window.launchTheater=function(opts){
    thumbnails()
   }
  }
+};
+
+// Do no speculative work on constrained connections. Explicit opens bypass this.
+window.launchTheater.canWarm=()=>{
+ const net=navigator.connection;
+ return !!window.WebGL2RenderingContext&&!document.hidden&&!net?.saveData&&!['slow-2g','2g','3g'].includes(net?.effectiveType)
+  &&!(net?.downlink>0&&net.downlink<2)&&!(navigator.deviceMemory<=2)
+};
+window.launchTheater.buffered=v=>{
+ if(v.error||v.paused||v.ended)return true;
+ const t=v.currentTime,buffer=v.buffered;
+ for(let i=0;i<buffer.length;i++)
+  if(buffer.start(i)<=t&&buffer.end(i)>=Math.min(t+4,v.duration-.15))return true;
+ return false
+};
+window.launchTheater.idle=()=>new Promise(resolve=>{
+ if(window.requestIdleCallback)requestIdleCallback(resolve,{timeout:240});
+ else setTimeout(resolve,32)
+});
+window.launchTheater.read=async(name,signal,priority)=>{
+ if(priority==='low'&&!name.startsWith('models/')&&!name.startsWith('motion/')&&AbortSignal.any&&AbortSignal.timeout)
+  signal=signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000);
+ const r=await fetch('assets/lift/'+name,{signal,priority});
+ if(!r.ok)throw Error('Missing launch asset');
+ const a=await r.arrayBuffer(),h=new Uint8Array(a);
+ if(h[0]!==31||h[1]!==139)return a;
+ return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 };

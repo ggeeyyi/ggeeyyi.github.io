@@ -1,6 +1,6 @@
 /* Apollo detail viewer. The nine indexed meshes come from the same launch
    geometry as the build. The other five fields are sampled in 3D at a
-   single instant. No model is fetched until its thumbnail is opened. */
+   single instant. Full detail is requested only for the selected thumbnail. */
 window.launchInspector=function(stage,options){
  'use strict';
  const {lang,reduced,close,step,play,onMode}=options;
@@ -375,17 +375,10 @@ window.launchInspector=function(stage,options){
  let draft=null,full=null,still=0,sharpen=0,refined=false;
  let stamp=0,slow=0,fast=0,level=1;
  const keyOf=i=>String(i).padStart(2,'0')+'.bin';
- async function readPart(url,signal,priority='high'){
-  const response=await fetch(dir+url,{signal,priority});
-  if(!response.ok)throw Error('Missing part');
-  const bytes=await response.arrayBuffer();
-  const [a,b]=new Uint8Array(bytes);
-  return a===31&&b===139?
-   new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes
- }
+ const readPart=window.launchTheater.read;
  async function quick(i,signal){
   if(previews.has(i))return previews.get(i);
-  const buf=await readPart('quick/'+keyOf(i)+'?v=1',signal);
+  const buf=await window.launchInspector.preview(i,signal);
   signal.throwIfAborted();
   const count=new Uint32Array(buf,0,1)[0],end=buf.byteLength-count*8;
   const part=unpack(i,buf.slice(0,end));
@@ -536,3 +529,34 @@ window.launchInspector=function(stage,options){
   }
  }
 };
+
+// Share the small animated previews across the article and the 4K player.
+// A visible selection can join a speculative read and retry if it was cancelled.
+{
+ const pending=new Map();
+ let intent=0,target=0;
+ window.launchInspector.intent=i=>{
+  if(i===target)return;
+  clearTimeout(intent);target=i;
+  if(i)intent=setTimeout(()=>{
+   if(window.launchTheater.canWarm())window.launchInspector.preview(i,undefined,true)
+  },140)
+ };
+ window.launchInspector.preview=async(i,signal,warm=false)=>{
+  const path='quick/'+String(i).padStart(2,'0')+'.bin?v=1';
+  if(warm){
+   if(pending.has(i)||window.launchInspector.previews?.has(i))return;
+   const request=window.launchTheater.read(path,signal,'low');
+   pending.set(i,request);
+   try{await request}catch{if(pending.get(i)===request)pending.delete(i)}
+   return
+  }
+  window.launchInspector.intent(0);
+  const request=pending.get(i);
+  if(request){
+   try{return await request}catch{signal.throwIfAborted()}
+   finally{if(pending.get(i)===request)pending.delete(i)}
+  }
+  return window.launchTheater.read(path,signal,'high')
+ }
+}

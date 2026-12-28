@@ -1,6 +1,6 @@
 /* An orbitable reconstruction of the launch build. Scene units are metres,
    Z is up. The player supplies the time, including when scrubbing backwards. */
-window.launchWorld=async function(surface,{signal,failed,reduced,readout}){
+window.launchWorld=async function(surface,{signal,failed,reduced,readout,mesh,yieldIdle,background}){
  // Choose the sampling method once, never in response to a gesture.
  // Smaller displays can fit four subpixels per display pixel inside UHD.
  // At larger sizes keep the driver's multisampling at native resolution.
@@ -240,19 +240,24 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  }
  `;
  const buffers=[],vaos=[],programs=[];
- function pipeline(vs,fs){
+ const parallel=gl.getExtension('KHR_parallel_shader_compile');
+ async function pipeline(vs,fs){
   const p=gl.createProgram();
   programs.push(p);
   for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
    const s=gl.createShader(type);
    gl.shaderSource(s,src);gl.compileShader(s);
-   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
    gl.attachShader(p,s);gl.deleteShader(s)
   }
   gl.linkProgram(p);
+  while(parallel&&background()&&!gl.getProgramParameter(p,parallel.COMPLETION_STATUS_KHR)){
+   if(gl.isContextLost())throw Error('WebGL context lost');
+   await yieldIdle()
+  }
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={program:p};
-  for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+  const count=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<count;i++){
    const name=gl.getActiveUniform(p,i).name;
    u[name]=gl.getUniformLocation(p,name)
   }
@@ -263,13 +268,7 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  const cache=window.launchWorld.decoded??=new Map();
  async function data(name,priority='low'){
   if(cache.has(name))return cache.get(name);
-  const r=await fetch('assets/lift/'+name,{signal,priority});
-  if(!r.ok)throw Error('Missing launch geometry');
-  const a=await r.arrayBuffer(),h=new Uint8Array(a);
-  const raw=h[0]===31&&h[1]===139?
-   await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():a;
-  if(name.startsWith('world-'))cache.set(name,raw);
-  return raw
+  return window.launchTheater.read(name,signal,priority)
  }
  function bind(a,target=gl.ARRAY_BUFFER){
   const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(target,b);gl.bufferData(target,a,gl.STATIC_DRAW)
@@ -374,29 +373,39 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
  let worker=null,driven=false,retry=false,W=0,H=0;
  const frames=[];
  let raf=0,now=0,pose=null,style='track',transition=null;
- const primary=data('world-mesh.bin?v=1','high');
+
  // The finished passes have no fragment discard, so hidden surfaces
  // can fail the depth test before lighting. Edges need no lighting.
- const solids=[0,1].map(lines=>[0,1].map(done=>{
+ const solids=[[],[]];
+ for(const lines of [0,1])for(const done of [0,1]){
   const defs=(done?'#define SETTLED\n':'')+(lines?'#define EDGES\n':'');
   const variant=src=>src.replace('300 es\n','300 es\n'+defs);
-  return pipeline(variant(meshes),variant(skin))
- }));
+  if(background())await yieldIdle();
+  signal.throwIfAborted();
+  solids[lines][done]=await pipeline(variant(meshes),variant(skin))
+ }
  // Scene seconds when both the reveal and the final movement have ended.
  const settled={1:4,2:2.87,3:5.39,4:6.45,5:7.84,6:9.24,7:10.22,8:11.15,14:13.36};
- const a=await primary;
- signal.throwIfAborted();
- const parts=Object.entries(coarse).map(([i,m])=>({i:+i,low:geometry(a,m)}));
+ const parts=[];
+ for(const [i,m] of Object.entries(coarse)){
+  if(background())await yieldIdle();
+  signal.throwIfAborted();parts.push({i:+i,low:geometry(mesh,m)})
+ }
  let fx=null,fog=null;
  async function loadEffects(){
-  const f=await data('world-fx.bin?v=1','auto');
+  if(background())await yieldIdle();
+  const f=await data('world-fx.bin?v=1',background()?'low':'auto');
   if(signal.aborted)return;
   if(f.byteLength!==4+new Uint32Array(f,0,1)[0]*12)throw Error('Invalid effects');
-  fog=pipeline(particle,splat);fx=array();
+  cache.set('world-fx.bin?v=1',f);
+  if(background())await yieldIdle();
+  fog=await pipeline(particle,splat);
+  if(signal.aborted)return;
+  fx=array();
   bind(new Uint8Array(f,4));attr(0,3,gl.SHORT,12,0);attr(1,4,gl.UNSIGNED_BYTE,12,6);attr(2,1,gl.SHORT,12,10);
   schedule()
  }
- loadEffects().catch(e=>{if(!signal.aborted)failed(e)});
+ const effects=loadEffects().catch(e=>{if(!signal.aborted)failed(e)});
  const pointLimit=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1];
  gl.clearColor(.018,.038,.061,1);
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.polygonOffset(1,1);
@@ -579,8 +588,29 @@ float terrainCoverage(vec2 xy, float sceneTime, bool water) {
   const min=Math.asin(clamp((-18-pose[4])/(pose[5]*pose[6]),-.997,.997));
   pose[1]=clamp(pose[1],min,89*radians)
  }
+ // Most drivers build their native draw pipelines on the first draw.
+ // Exercise each material pass once at idle with just one primitive on
+ // the hidden canvas. Never resize to 4K or run a second animation clock.
+ if(background()&&surface.hidden){
+  const m=parts[0].low;
+  passes:for(const lines of [0,1])for(const u of solids[lines]){
+   await yieldIdle();
+   if(!background())break passes;
+   gl.viewport(0,0,1,1);gl.useProgram(u.program);gl.bindVertexArray(m.vao);
+   gl.uniform1f(u.dist,1);
+   if(lines){
+    gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(false);gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawElements(gl.LINES,2,m.type,m.faces*3*m.bytes)
+   }else{
+    gl.enable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND);
+    gl.drawElements(gl.TRIANGLES,3,m.type,0)
+   }
+   gl.bindVertexArray(null);gl.flush()
+  }
+ }
  return {
-  draw,select,
+  draw,select,effects,
   drive(on){
    driven=on;
    if(on&&raf){cancelAnimationFrame(raf);raf=0}

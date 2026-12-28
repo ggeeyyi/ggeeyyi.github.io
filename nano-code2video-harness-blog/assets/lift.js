@@ -1514,14 +1514,41 @@
    note:()=>crewNotes[scene][k][zh()?1:0]};
   draw();return true
  }
- let theater;
- function openStage(i,current=false){
-  pause();detail=null;
+ let theater,warmQueued=false,warmScheduled=false;
+ function nearBuild(){
+  return ready&&inView&&!detail&&!openingWide&&elapsed>=buildAt-23&&elapsed<selectAt&&
+   (playing||elapsed>=buildAt)&&document.readyState==='complete'&&
+   window.launchTheater.buffered(reel)&&window.launchTheater.buffered(orbit)
+ }
+ function player(){
   if(!theater)theater=window.launchTheater({
-   root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,
+   root,lang,reduced:()=>rm.matches,inline:orbit,duration:orbitLength,tracks,partFrame,nearBuild,
+   previewTime:()=>nearBuild()&&elapsed<buildAt-9,
    names:taskEN.map((en,j)=>[en,taskZH[j]]),
    finish:(at,go)=>goto(orbitAt+at,go)
   });
+  return theater
+ }
+ // The five scenes start long after the opening poster and clips. Leave
+ // those requests alone, then use spare time before the assembly reel.
+ function planBuild(){
+  if(warmQueued||warmScheduled||!nearBuild()||!window.launchTheater.canWarm())return;
+  warmQueued=true;
+  window.launchTheater.idle().then(()=>{
+   warmQueued=false;
+   if(nearBuild()&&!covered()&&window.launchTheater.canWarm()){
+    warmScheduled=true;
+    player().warm()
+   }
+  })
+ }
+ function suspendBuild(){
+  if(theater?.open)return;
+  warmScheduled=false;theater?.cancelWarm()
+ }
+ window.addEventListener('load',planBuild,{once:true});
+ function openStage(i,current=false){
+  pause();detail=null;player();
   const t=frameStops[i]/24;
   const frameTime=assemblyCue(t)-orbitAt;
   theater.show(current?orbitTime():frameTime,canvas,still('assembly'+i),current&&!rm.matches);
@@ -1959,6 +1986,8 @@
   if(detail?.build!=null){showInspector();syncUI();return}
   if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
+  if(elapsed>=buildAt-23&&elapsed<selectAt)planBuild();
+  else if(warmScheduled)suspendBuild();
   warmFrames();loadComparisons();
   if(scaling())drawScale();
   else if(t<4.91)brief();
@@ -2158,6 +2187,12 @@
   }
   return false
  }
+ canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||detail||elapsed<buildAt||elapsed>=selectAt)return;
+  const b=canvas.getBoundingClientRect();
+  window.launchInspector.intent(1+hitAt(workHits,(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height))
+ });
+ canvas.addEventListener('pointerleave',()=>window.launchInspector.intent(0));
  canvas.onclick=e=>{
   if(detail){detail=null;draw();return}
   const b=canvas.getBoundingClientRect();
@@ -2208,10 +2243,12 @@
  function visibility(){
   if(theater?.open)return;
   if(document.hidden||!inView){
+   suspendBuild();
    if(returnAge>=0)goto(0);
    else if(playing){pause();autoResume=true}
   }
   else if(ready){
+   planBuild();
    if(!started){started=true;if(!rm.matches)start()}
    else if(autoResume&&!rm.matches)start()
   }
