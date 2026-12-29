@@ -1033,8 +1033,9 @@
    // The decoder already holds frame 61. A second seek into that same frame
    // briefly clears readyState in Chromium, exposing the fallback still.
    if(v===orbit&&!live&&at>=orbitLength-1/24&&v.currentTime>=at&&!v.seeking&&v.readyState>=2){v._live=false;continue}
-   if(v===steam&&!force&&!live&&at>=2.5&&v._id===id&&v.currentTime>=2.5){
-    v._live=false;continue
+   // Nor does the opening clip need one, whoever asks: past 2.5 s it rests on its last frame.
+   if(v===steam&&!live&&at>=2.5&&v.currentTime>=2.5&&!v.seeking&&v.readyState>=2){
+    v._live=false;v._id=id;continue
    }
    if(force||v._id!==id){v._idle=v._stood=v._stall=v._step=0;v._supply=null}
    const target=live?at:(Math.floor(at*24+.00001)+.3)/24,off=v.currentTime-target;
@@ -2270,8 +2271,8 @@
   return clock<4.25?Math.min(clock,2.5):Math.max(0,t<startFilm?Math.min(t,freeze):Math.min(165/24,freeze+t-startFilm))
  }
  let activeVideo=false,needSeek=false;
- function syncFilm(force){
-  syncCuts(force);
+ function syncFilm(force,alone=false){
+  syncCuts(force&&!alone);
   const show=clock>=filmAt;
   // The last chapter is one tap away. On a quick link its clip comes right
   // after the opening, otherwise once the chapters before it have theirs.
@@ -2520,7 +2521,7 @@
  film.muted=true;film.defaultMuted=true;film.playsInline=true;
  const refreshFilm=()=>{if(ready&&!playing&&!covered()&&clock>=filmAt)queueDraw()};
  film.addEventListener('error',refreshFilm);
- film.addEventListener('loadedmetadata',()=>{if(needSeek){needSeek=false;syncFilm(true)}});
+ film.addEventListener('loadedmetadata',()=>{if(needSeek){needSeek=false;syncFilm(true,true)}});
  film.addEventListener('seeked',refreshFilm);
  film.addEventListener('loadeddata',refreshFilm);
  function visibility(){

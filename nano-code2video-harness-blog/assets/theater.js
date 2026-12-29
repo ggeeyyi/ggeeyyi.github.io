@@ -524,7 +524,8 @@ window.launchTheater.bytes=async(name,signal,priority)=>{
   }finally{clearTimeout(timer);signal?.removeEventListener('abort',stop)}
  }
 };
-// The same for a script.
+// The same for a script. Its first request goes on, and in the browser's
+// cache the second would wait for it, so that one passes the cache by.
 window.launchTheater.script=(url,priority='high',apart=false)=>new Promise((resolve,reject)=>{
  const add=src=>{
   const tag=document.createElement('script');
@@ -533,7 +534,7 @@ window.launchTheater.script=(url,priority='high',apart=false)=>new Promise((reso
   tag.onerror=()=>{clearTimeout(timer);tag.remove();reject(Error('Script unavailable'))};
   document.head.append(tag)
  };
- const timer=setTimeout(()=>fetch(url,{credentials:'omit'}).then(r=>r.blob()).then(b=>add(URL.createObjectURL(b))).catch(()=>{}),apart?0:2000);
+ const timer=setTimeout(()=>fetch(url,{credentials:'omit',cache:'no-store'}).then(r=>r.blob()).then(b=>add(URL.createObjectURL(b))).catch(()=>{}),apart?0:2000);
  add(url)
 });
 // One worker inflates and unpacks for both players, so that neither the film
@@ -542,6 +543,9 @@ window.launchTheater.script=(url,priority='high',apart=false)=>new Promise((reso
 {
  const url='assets/lift-worker.js?v=1',open=new Map();
  let worker=null,page=null,n=0,late=0;
+ // Browsers rank a worker below all else. On a link that keeps to this order
+ // it would wait behind a film, so its few lines are fetched before the first.
+ fetch(url).catch(()=>{});
  const here=async(job,args)=>{
   if(!page)page=window.launchTheater.script(url,'high',true).then(()=>window.launchJobs,e=>{page=null;throw e});
   return (await (await page)[job](...args))[0]
