@@ -752,7 +752,7 @@
  const reel=$('#story-scenes'),clearance=$('#story-clearance'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam,clearance];
  // As if the clip had never been asked for.
  function anew(v){
-  v._id=v._supply=v._took=v._dry=null;v._live=v._short=false;v._idle=v._stood=v._stall=v._step=v._startAt=0;v._asked=performance.now()
+  v._id=v._supply=v._took=v._dry=v._since=v._came=null;v._live=v._short=false;v._idle=v._stood=v._stall=v._step=v._startAt=v._nudged=v._loose=v._hold=0;v._asked=performance.now()
  }
  for(const v of [...sources,film]){const asked=v._asked||0;anew(v);v._asked=asked;v._tries=0}
  // Builder numbers are local to a scene. Each shot lists three examples from
@@ -992,6 +992,29 @@
    held+=b.end(i)-b.start(i);
    if(b.start(i)<=t+.05)ahead=Math.max(ahead,b.end(i)-t)
   }
+  if(v===steam&&v._short){
+   // While a stream runs well, WebKit reports how much has really come. Once
+   // it runs low, the report is the fill of a queue, in whole percents. The
+   // pace counts from .2 s after a jump: until then the line may still carry
+   // what another clip had asked for.
+   const end=b.length?b.end(b.length-1):0,part=100*end/v.duration;
+   if(Math.abs(part-Math.round(part))>.001&&end>(v._came?.[1]||0)){
+    if(!v._since&&v._supply&&now-v._supply[0]>200)v._since=[now,end];
+    v._came=[now,end]
+   }
+   // After a push the engine does not stop by itself. When the last of the
+   // clip is late, or the clip lags, hold it here, so that no frame is lost.
+   if(v._loose&&v.readyState<3){
+    const lag=now-v._nudged-1000*(t-v._loose);
+    if(t>v._loose)v._lag=Math.min(v._lag,lag);
+    if(lag>v._lag+100||now>v._by&&!reaches(v,t,99))starved(v)
+   }
+   // On hold until the engine has enough again, or nothing comes any more.
+   if(v._hold){
+    if(v.readyState<3&&!reaches(v,t,99)&&(now-v._hold<2500||v._idle<1))return false;
+    v._hold=0;if(v.readyState<3)loosen(v)
+   }
+  }
   // Let the first play request through. If it has to wait, build a lead
   // before leaving frame zero. Let an idle player ask for more data.
   if(v===steam&&v._short&&t<1/24){
@@ -1035,6 +1058,26 @@
   for(let b=v.buffered,i=0;i<b.length;i++)if(b.start(i)<=t&&b.end(i)>=Math.min(v.duration-.1,t+s))return true;
   return false
  };
+ function loosen(v,by=1/0){v._nudged=performance.now();v._loose=v.currentTime+.04;v._lag=140;v._by=by}
+ function starved(v){v._loose=0;v._hold=performance.now();v._since=v._came=null;v.pause()}
+ // WebKit stops a stream that runs low while about a second of it is still on
+ // the way through the decoder. Go on at once if the last of the clip will be
+ // here before it is due, by a pace that was measured for long enough.
+ function nudge(v){
+  if(v.readyState!==2||v.paused||v.seeking||!playing)return false;
+  const now=performance.now();
+  if(v._loose&&v.currentTime>v._loose&&v.currentTime<v.duration-.1){
+   if(v._stood<.03)return false;
+   starved(v);return true
+  }
+  if(!v._since||now-v._nudged<120)return false;
+  const [from,had]=v._since,[at,end]=v._came,pace=(end-had)/(at-from);
+  if(!(at-from>400&&now-at<at-from)||at+(v.duration-end)/pace>now+1000*(v.duration-v.currentTime-.15))return false;
+  loosen(v,at+(v.duration-end)/pace+120);v.pause();begin(v);
+  return true
+ }
+ steam.addEventListener('waiting',()=>{if(steam._short&&!steam._loose)nudge(steam)});
+ steam.addEventListener('canplay',()=>{steam._loose=0});
  // The clock stands until the clip goes on, so that none of it is skipped.
  function tend(v,passed){
   let held=v.readyState;
@@ -1045,13 +1088,14 @@
   // where it is, and at last starts over. One that is still being filled is
   // left alone: the browser starts it when it has enough, and starting over
   // would throw away what has arrived.
+  if(v===steam&&v._short&&nudge(v))return;
   const all=reaches(v,v.currentTime,99);
   // With that short part in hand, WebKit now and then misses that it has enough again.
-  const missed=v._short&&v._step<1&&v._stood>1.2&&v.played.length&&reaches(v,v.currentTime,1);
+  const missed=v._short&&v._step<1&&v._stood>1.2&&v.played.length&&(v===steam?v._came?.[1]>v.currentTime+1:reaches(v,v.currentTime,1));
   v._stall=!v.paused&&!v.seeking&&(all||missed||v._idle>1&&reaches(v,v.currentTime,.5))?v._stall+passed:0;
   if(v._stall>[.08,1.5,3][v._step]&&(all||v._step<2)){
    v._at=elapsed;v._stall=0;v._step++;
-   if(v._step===1)v.pause();
+   if(v._step===1){if(v._short)loosen(v);v.pause()}
    else if(v._step===2)moveTo(v,v.currentTime);
    else if(v._tries<3)again(v)
   }
@@ -1073,18 +1117,23 @@
    if(v._due===elapsed||!waits(v)||v===steam&&!runsOn)continue;
    let got=0;
    for(let b=v.buffered,i=0;i<b.length;i++)got+=(b.end(i)-b.start(i))/v.duration;
-   // What has come so far tells how fast the link is.
+   // What has come so far tells how fast the link is. Leaving a stream seeks
+   // in it, and it starts over from there: nothing of it is worth waiting for.
    const ms=performance.now()-v._asked;
-   if(got>(runsOn?.67:.33)||v===steam&&got<.5&&(.5-got)*ms/got<3000)continue;
+   if(!v._short&&got>(runsOn?.67:.33)||v===steam&&got<.5&&(.5-got)*ms/got<3000)continue;
    release(v);anew(v);
    if(ms>1000&&got)v._took=ms/got;
    v._later=true
   }
  }
- for(const v of clips)v.addEventListener('suspend',()=>{
+ // A stream can be reported as complete while much of it is still on its way.
+ // Until the opening has run, nothing else takes the line from it.
+ function askLater(){
   const next=clips.find(v=>v._later);
-  if(next&&!clips.some(waits))warmVideo(next)
- });
+  if(next&&(!steam._short||clock>=2.5||steam.ended)&&!clips.some(v=>waits(v)&&!v.ended))warmVideo(next)
+ }
+ for(const v of clips)v.addEventListener('suspend',askLater);
+ steam.addEventListener('pause',()=>{if(steam._short)askLater()});
  steam.addEventListener('progress',()=>makeWay([steam]));
  // iOS in Low Power Mode starts no clip before a tap. Then offer the play
  // button instead of waiting for one that cannot run.
@@ -1122,7 +1171,7 @@
    if(v===steam&&!live&&at>=2.5&&v.currentTime>=2.5&&!v.seeking&&v.readyState>=2){
     v._live=false;v._id=id;continue
    }
-   if(force||v._id!==id){v._idle=v._stood=v._stall=v._step=0;v._supply=null}
+   if(force||v._id!==id){v._idle=v._stood=v._stall=v._step=v._loose=v._hold=0;v._supply=v._since=v._came=null}
    // Seeking even within frame zero discards the prefix of a streamed clip.
    const streaming=v===steam&&v._short;
    const first=streaming&&at===0&&!v.seeking&&v.readyState>=2&&v.currentTime<1/24;
@@ -1139,6 +1188,9 @@
    if(live?fresh?off>.045||off<(force?-.045:-.25):!v.seeking&&(!streaming&&off>.6||off<-.25)
     :force?Math.abs(off)>.003:!holds&&(fresh||!v.seeking&&Math.abs(off)>.11))moveTo(v,target);
    v._live=live;v._id=id;
+   // A stream can start over after a seek. Hold it until it has enough again,
+   // and give it the line as soon as it turns out to have lost its data.
+   if(v._short&&v.seeking){v._hold=performance.now();makeWay()}
    if(!live||v.ended||v.seeking)continue;
    // The opening can start as soon as it runs until the brief covers it.
    const end=v===reel?id*2.5+2.5:v===steam&&trail<0&&at<1.25?1.25:v.duration;
