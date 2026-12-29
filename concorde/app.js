@@ -144,7 +144,7 @@
     open(theater);
     video.focus({ preventScroll: true });
     if (window.startProjection) return window.startProjection(video, at);
-    video.src = `assets/film.mp4?v=cc8124cd6e#t=${at}`;
+    video.src = `assets/film.mp4?v=fa312abe23#t=${at}`;
     video.play().catch(() => {});
   };
   document.addEventListener('click', e => {

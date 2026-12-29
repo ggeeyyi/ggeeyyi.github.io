@@ -1,6 +1,6 @@
-/* The original 24 fps picture with the effects-only stereo track. */
+/* 4K at 24 fps with the film’s stereo mix. */
 (() => {
-  const master='assets/film/film.m3u8?v=9950dbece4', fallback='assets/film.mp4?v=cc8124cd6e';
+  const master='assets/film/film.m3u8?v=7bc386d8f8', fallback='assets/film.mp4?v=fa312abe23';
   let session=null, current=null, token=0;
   function release(){
     ++token;

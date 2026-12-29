@@ -6,8 +6,10 @@
   const DEEPEST = 6;
   const TAP_ZOOM = 2.6;
 
-  /* Shots rendered again or added since the page opened: still, plate, thumb. index.html uses the same addresses. */
+  /* Content hashes for each still, 4K plate and thumbnail. */
   const FRESH = {
+    'k-s1': ['fd6d0d6d14', '1685a37da7', '13562ee1b1'],
+    'g-s3': ['82aceff1d4', 'e8cbae6f06', 'e88e611d11'],
     'a-s3': ['2474b90e63', 'c69c204cbd', 'f1fd0d28f4'],
     'f-s1': ['ebfece753f', 'd09d2c26db', '360e063421'],
     'f-s3': ['c565f4e4b3', 'dd4ad3309a', 'b8858cef40']
