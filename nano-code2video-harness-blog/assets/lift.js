@@ -949,7 +949,11 @@
   const b=v.buffered;
   if(!v._took&&v._asked&&b.length===1&&b.end(0)>v.duration-.2)v._took=performance.now()-v._asked
  });
- for(const v of [...sources,film])v.addEventListener('progress',()=>{v._idle=0});
+ for(const v of [...sources,film]){
+  v.addEventListener('progress',()=>{v._idle=0});
+  // How long the line takes to answer: seconds from the request to the header.
+  v.addEventListener('loadedmetadata',()=>{v._answer=(performance.now()-v._asked)/1000})
+ }
  // Chromium lets a clip that is not itself on screen run on when its data
  // ends: the time and the labels advance over a frozen picture, and the end
  // is never announced. There, stop a clip just before that point, and go on
@@ -1020,8 +1024,9 @@
    else if(v._step===2)moveTo(v,v.currentTime);
    else if(v._tries<3)again(v)
   }
-  // So does one that the browser dropped, or that brings nothing any more.
-  else if(v.networkState===0&&v._stood>1||v._tries<3&&v._idle>6*2**v._tries&&navigator.onLine!==false)again(v)
+  // So does one that the browser dropped, or that brings nothing any more. On
+  // a congested line answers take seconds, and asking again would only add to it.
+  else if(v.networkState===0&&v._stood>1||v._tries<3&&v._idle>Math.max(v.readyState?6:9,Math.min(15,4*(v._answer||0)))*2**v._tries&&navigator.onLine!==false)again(v)
  }
  // The reader has gone on, and a clip of this place is still to come: the link
  // belongs to that one. Clips that only other places need give way, unless too
@@ -2327,7 +2332,9 @@
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
   if(force||activeVideo!==show){film._supply=null;film._idle=film._stood=film._stall=film._step=0}
-  if(force&&film._tries){film._tries=0;if(film.networkState===3)again(film)}
+  // A new choice gives a clip that broke off new attempts. The arrival of its
+  // header does not: each further one has to wait longer than the one before.
+  if(force&&!alone&&film._tries){film._tries=0;if(film.networkState===3)again(film)}
   if(!show)heldFilm=null;
   if(film.readyState>=1){
    if(force||activeVideo!==show||go&&Math.abs(film.currentTime-act)>.11&&!film.seeking){
