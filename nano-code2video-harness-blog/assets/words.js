@@ -16,7 +16,7 @@ window.ZH = {
 
   /* stages, shared by several figures */
   'Brief': 'brief', 'brief': 'brief', 'Lead': 'lead', 'lead': 'lead', 'Research': '查资料', 'research': '查资料', 'Build': '搭建', 'build': '搭建', 'Look': '定调', 'look': '定调',
-  'Shots': '镜头', 'shots': '镜头', 'Shot': '镜头', 'Repair': '修片', 'repair': '修片', 'Finish': '收尾', 'finish': '收尾', 'Farm': '渲染农场', 'Encode': '编码', 'Film': '成片', 'film': '成片',
+  'Shots': '镜头', 'shots': '镜头', 'Shot': '镜头', 'Repair': '修片', 'repair': '修片', 'Finish': '收尾', 'finish': '收尾', 'Farm': '最终渲染', 'Encode': '编码', 'Film': '成片', 'film': '成片',
   'sessions': '会话', '{0} sessions': '{0} 个会话', '{0} GPUs': '{0} 块 GPU', '{0} min': '{0} 分钟', '0 min': '0 分钟', '{0} · {1} min': '{0} · {1} 分钟', '{0} s': '{0} 秒',
 
   /* Fig. 1 */
@@ -31,7 +31,7 @@ window.ZH = {
   '← the team': '← 团队', 'one author →': '单个作者 →', 'More things to see': '可看的东西更多', 'Finer detail': '细节更细', 'More like a photograph': '更像照片', 'The better film frame': '更好的电影画面', 'More alive': '更有生气',
 
   /* Fig. 4 */
-  'Schematic of one scene. A brief goes to one lead. Work spreads out to one builder for each package, with lighting and camera proposals beside them. An integrator joins the parts and a vote picks the light. Work spreads out again to several candidates for a shot, and a vote picks one for each. One repair for each chosen shot, and a vote whether to keep it. Then a farm of GPUs renders the frames, and the film is done.': '一个场景的示意图。一份 brief 交给一个 lead。活铺开，每个包有一个搭建会话，旁边是灯光和机位的提案。整合会话把各部分拼到一起，投票选定灯光。活再次铺开，一个镜头有几个候选，投票各选出一个。选中的镜头各修一次，再投票决定留不留。然后由一座 GPU 渲染农场渲出所有的帧，片子就完成了。',
+  'Schematic of one scene. A brief goes to one lead. Work spreads out to one builder for each package, with lighting and camera proposals beside them. An integrator joins the parts and a vote picks the light. Work spreads out again to several candidates for a shot, and a vote picks one for each. One repair for each chosen shot, and a vote whether to keep it. Then a farm of GPUs renders the frames, and the film is done.': '一个场景的示意图。一份 brief 交给一个 lead。活铺开，每个包有一个搭建会话，旁边是灯光和机位的提案。整合会话把各部分拼到一起，投票选定灯光。活再次铺开，一个镜头有几个候选，投票各选出一个。选中的镜头各修一次，再投票决定留不留。然后由所有空闲的 GPU 渲出全部的帧，片子就完成了。',
   'as written': '原文', 'story, shot contracts,': '故事、镜头约定、', 'work packages': '工作包', 'story, contracts,': '故事、约定、',
   'one builder a package;': '每个包一个会话；', 'lights, cameras beside': '旁边做灯光和机位', 'a builder each': '每个包一个会话；', 'package; lights,': '旁边做灯光', 'cameras beside': '和机位',
   'the parts are joined;': '各部分拼到一起；', 'a vote picks the light': '投票选定灯光', 'parts joined; a': '各部分拼起来；', 'vote on the light': '投票选定灯光',
@@ -73,7 +73,7 @@ window.ZH = {
   /* Fig. 11 */
   'Critical path of one run of 113.8 minutes: {0}': '一次 113.8 分钟运行的关键路径：{0}', '{0} {1} minutes': '{0} {1} 分钟',
   'one session plans the film': '一个会话规划整部片子', 'Package': '工作包', 'the slowest of several authors': '几个作者里最慢的那个', 'Integration': '整合', 'puts the parts together': '把各部分拼到一起', 'one author': '一个作者',
-  'Lock': '锁定', 'proof pictures, on one GPU': '渲样张，只用一块 GPU', 'Lock again': '再次锁定', 'on one GPU': '只用一块 GPU', '240 frames, all free GPUs': '240 帧，所有空闲的 GPU', 'Sound': '声音', 'starts with the farm': '和渲染农场同时开始',
+  'Lock': '锁定', 'proof pictures, on one GPU': '渲样张，只用一块 GPU', 'Lock again': '再次锁定', 'on one GPU': '只用一块 GPU', '240 frames, all free GPUs': '240 帧，所有空闲的 GPU', 'Sound': '声音', 'starts with the farm': '和最终渲染同时开始',
 
   /* Fig. 12 */
   'Robot arm': '机械臂', 'Forklift operator': '叉车司机', 'control': '对照', 'six options on': '六个选项全开', 'motion options on': '运动选项打开', 'figure option on': '人物选项打开',

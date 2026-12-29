@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scaling Agents Toward Cinematic Realism in Code-to-Video Generation · nanolize</title>
-<meta name="description" data-zh-title="通过智能体规模化，让代码生成视频迈向影视级真实感 · nanolize" data-zh="nano code2video harness 是怎么设计的：一个程序让几百个写代码的 agent 和一座渲染农场围着一份文字 brief 干活，由互不相识的评委在各个版本之间盲评，最后交出一部片子。它的运行结果说明了什么，它还做不到什么。" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm on one written brief, strangers choose blind between versions, and a film comes out. What its runs show, and what it still cannot do.">
+<meta name="description" data-zh-title="通过智能体规模化，让代码生成视频迈向影视级真实感 · nanolize" data-zh="nano code2video harness 是怎么设计的：一个程序让几百个写代码的 agent 和几十块 GPU 围着一份文字 brief 干活，由互不相识的评委在各个版本之间盲评，最后交出一部片子。它的运行结果说明了什么，它还做不到什么。" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm on one written brief, strangers choose blind between versions, and a film comes out. What its runs show, and what it still cannot do.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta property="og:type" content="article">
@@ -102,7 +102,7 @@ window.langUI = (() => {
   <div class="wrap">
     <p class="eyebrow"><i></i>nano code2video<span>/</span><x-en>harness design</x-en><x-zh lang="zh-CN">harness 设计</x-zh></p>
     <h1><x-en><span class="nb">Scaling Agents Toward Cinematic Realism</span> <span class="nb title-context">in <span class="nw">Code-to-Video</span> Generation</span></x-en><x-zh lang="zh-CN"><span class="nb lead">通过智能体规模化，</span><span class="nb"><span class="nb">让代码生成视频</span><span class="nb">迈向影视级真实感</span></span></x-zh></h1>
-    <p class="dek en">The nano code2video harness coordinates hundreds of coding agents and a GPU farm to turn a single written brief into a film.</p><p class="dek zh" lang="zh-CN">nano code2video harness 调度数百个编程智能体和一座 GPU 渲染农场，把一段提示词变成一部影片。</p>
+    <p class="dek en">The nano code2video harness coordinates hundreds of coding agents and a GPU farm to turn a single written brief into a film.</p><p class="dek zh" lang="zh-CN">nano code2video harness 调度数百个编程智能体和数十块 GPU，把一段提示词变成一部影片。</p>
   </div>
   <figure id="hero-fig" class="hero-fig" aria-label="Apollo 11, from the brief to the film" data-zh-aria-label="阿波罗 11 号，从提示词到成片">
     <div class="stage">
@@ -256,7 +256,7 @@ window.langUI = (() => {
   </div><div class="prose zh" lang="zh-CN">
       <p><span class="l">有什么对不上的时候，harness 宁可等，也不猜。</span>一个镜头能用的版本太少，或者一张画面和它的制作记录对不上，关卡就会叫停这次运行，请人来处理。</p>
       <h3 class="sub"><span class="nb">一个场景：</span><span class="nb">先铺开，再选择</span></h3>
-      <p><span class="l">一个场景里反复出现同一个动作：活先铺开给许多会话，再收拢成一份。</span>lead 写出故事、每个镜头的约定和工作包清单。搭建会话每个领一个包；同时，另一些会话提出灯光方案，需要时也提机位方案。整合会话把各部分拼到一起。接下来，每个包再做一轮，一个镜头可以有几个候选，选中的镜头各修一次，最后由渲染农场渲出所有的帧。</p>
+      <p><span class="l">一个场景里反复出现同一个动作：活先铺开给许多会话，再收拢成一份。</span>lead 写出故事、每个镜头的约定和工作包清单。搭建会话每个领一个包；同时，另一些会话提出灯光方案，需要时也提机位方案。整合会话把各部分拼到一起。接下来，每个包再做一轮，一个镜头可以有几个候选，选中的镜头各修一次，最后由所有空闲的 GPU 渲出全部的帧。</p>
   </div></div>
   <figure class="fig wrap" id="fig-4">
     <div class="panel">
@@ -293,7 +293,7 @@ window.langUI = (() => {
   </div><div class="prose zh" lang="zh-CN">
       <p><span class="l">这次运行把 27.4&nbsp;小时的工作（包括程序）压进了两个半小时，而大多数会话根本没有碰过片子。</span>925 个会话里有 816 个是评委，每个比较完两个版本就结束，用时的中位数是八秒。做很贵，选很便宜，所以才做得起第二个版本。</p>
       <h3 class="sub">蒙着眼选</h3>
-      <p><span class="l">只有选得可信，多做几个版本才值得，所以选择权从不在作者手里。</span>先由一个程序把镜头的每个版本“锁定”：把作者的代码变成渲染农场要渲的那个文件，按这个镜头的约定检查，再渲出样张。然后由全新的会话来看这些样张，一次两张，按固定格式作答。你也来投一票：</p>
+      <p><span class="l">只有选得可信，多做几个版本才值得，所以选择权从不在作者手里。</span>先由一个程序把镜头的每个版本“锁定”：把作者的代码变成最终渲染要用的那个文件，按这个镜头的约定检查，再渲出样张。然后由全新的会话来看这些样张，一次两张，按固定格式作答。你也来投一票：</p>
   </div></div>
   <figure class="fig wrap" id="fig-6">
     <div class="panel">
@@ -334,7 +334,7 @@ window.langUI = (() => {
   </div><div class="prose zh" lang="zh-CN">
       <p><span class="l">左右位置逐个评委对调，所以就算有评委偏爱某一边，也决定不了投票的结果。</span>谁也不必吵赢谁，调度器数票就行。</p>
       <h3 class="sub">机器跟着活走</h3>
-      <p><span class="l">第三个习惯是出借，由图&nbsp;3 里的第二个程序负责，也就是供给程序。</span>它读取各个队列和渲染农场的预测，按需申请节点。会话只有在看预览时才需要 GPU，所以几个会话合用一块。到了该渲帧的时候，会有更多 GPU 加入，没有会话的 GPU 也都转去渲染。图&nbsp;8 逐分钟画出了这个过程。</p>
+      <p><span class="l">第三个习惯是出借，由图&nbsp;3 里的第二个程序负责，也就是供给程序。</span>它读取各个队列和最终渲染的预测，按需申请节点。会话只有在看预览时才需要 GPU，所以几个会话合用一块。到了该渲帧的时候，会有更多 GPU 加入，没有会话的 GPU 也都转去渲染。图&nbsp;8 逐分钟画出了这个过程。</p>
   </div></div>
   <figure class="fig wrap" id="fig-8">
     <div class="panel">
@@ -350,7 +350,7 @@ window.langUI = (() => {
       <h3 class="sub">A film is the same shape, one level up</h3>
       <p><span class="l">A longer film puts a showrunner in front of the scenes and an editor behind them.</span> The showrunner writes down what must agree across scenes, and one text for each. The scenes run side by side, each with a scheduler of its own. Then the editor cuts, and judges look at both sides of every cut and say whether they belong to the same film. Fig.&nbsp;9 draws the first master of <cite>Apollo 11</cite> this way; section 03 returns to its hatched parts.</p>
   </div><div class="prose zh" lang="zh-CN">
-      <p><span class="l">这次运行里，几乎没有什么要等机器。</span>任务从进队列到有会话接手，中位数是 1.5&nbsp;秒。这几个小时里开着的四个渲染农场，有 49% 的渲染是会话空出来的 GPU 做的。即便如此，这些节点上的 GPU 仍有超过四分之一的时间空着。</p>
+      <p><span class="l">这次运行里，几乎没有什么要等机器。</span>任务从进队列到有会话接手，中位数是 1.5&nbsp;秒。这几个小时里，四部片子的最终渲染有 49% 是会话空出来的 GPU 做的。即便如此，这些节点上的 GPU 仍有超过四分之一的时间空着。</p>
       <h3 class="sub"><span class="nb">整部片子是同样的形状，</span><span class="nb">只是高一层</span></h3>
       <p><span class="l">片子更长时，各个场景前面加一个总导演，后面加一个剪辑师。</span>总导演写下各个场景之间必须一致的东西，再给每个场景各写一份说明。各个场景并排进行，每个都有自己的调度器。然后剪辑师来剪，评委看每个剪辑点的前后两边，判断它们像不像出自同一部片子。图&nbsp;9 就这样画出了 <cite>Apollo 11</cite> 的第一版母片；图中画斜线的部分，第&nbsp;03&nbsp;节再讲。</p>
   </div></div>
@@ -414,9 +414,9 @@ window.langUI = (() => {
     <div class="panel">
       <div class="p-head"><h3><x-en>What a run waits for</x-en><x-zh lang="zh-CN">一次运行在等什么</x-zh></h3><p class="mono"><x-en>robot arm, control run · 113.8 min</x-en><x-zh lang="zh-CN">机械臂，对照运行 · 113.8&nbsp;分钟</x-zh></p></div>
 <div class="draw" id="d-path"></div>
-      <p class="key"><span><i class="ag any"></i><x-en>model session</x-en><x-zh lang="zh-CN">模型会话</x-zh></span><span><i class="sq"></i><x-en>program</x-en><x-zh lang="zh-CN">程序</x-zh></span><span><i class="gp"></i><x-en>GPU farm</x-en><x-zh lang="zh-CN">渲染农场</x-zh></span><span class="fam"><x-en>numbers in minutes</x-en><x-zh lang="zh-CN">数字单位是分钟</x-zh></span></p>
+      <p class="key"><span><i class="ag any"></i><x-en>model session</x-en><x-zh lang="zh-CN">模型会话</x-zh></span><span><i class="sq"></i><x-en>program</x-en><x-zh lang="zh-CN">程序</x-zh></span><span><i class="gp"></i><x-en>GPU farm</x-en><x-zh lang="zh-CN">最终渲染</x-zh></span><span class="fam"><x-en>numbers in minutes</x-en><x-zh lang="zh-CN">数字单位是分钟</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;11</x-en><x-zh lang="zh-CN">图&nbsp;11</x-zh></span><p class="en"><b>Parallel inside a step, serial between steps.</b> The bars show measured durations, drawn from the start of each stage. The narrow stripe marks the lighting vote. Gaps are time the record does not itemise. Sound starts with the farm and outlasts it. <span class="gen">Development builds of v0.1.0.</span></p><p class="zh" lang="zh-CN"><b>步骤之内并行，步骤之间串行。</b>横条是实测时长，从每个阶段的起点画起。那道窄条是灯光投票。空隙是记录里没有细分的时间。声音和渲染农场同时开始，结束得更晚。<span class="gen">v0.1.0 的开发版。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;11</x-en><x-zh lang="zh-CN">图&nbsp;11</x-zh></span><p class="en"><b>Parallel inside a step, serial between steps.</b> The bars show measured durations, drawn from the start of each stage. The narrow stripe marks the lighting vote. Gaps are time the record does not itemise. Sound starts with the farm and outlasts it. <span class="gen">Development builds of v0.1.0.</span></p><p class="zh" lang="zh-CN"><b>步骤之内并行，步骤之间串行。</b>横条是实测时长，从每个阶段的起点画起。那道窄条是灯光投票。空隙是记录里没有细分的时间。声音和最终渲染同时开始，结束得更晚。<span class="gen">v0.1.0 的开发版。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <h3 class="sub">Inside a run, choosing changes the film</h3>
@@ -466,7 +466,7 @@ window.langUI = (() => {
       </article>
       <article>
         <div class="gly" data-g="stairs"></div>
-        <p class="en"><b>Flatten the staircase.</b> Five sessions, one after another, took 74 minutes of the run in Fig.&nbsp;11 and 77 of a forklift run. With proof pictures spread over idle GPUs, an option that is off by default, a lock in the arm scene took about 5 minutes instead of 8&nbsp;to&nbsp;11. But the film then waited for its sound, which starts only when the farm opens. So we want to start the sound earlier, and to measure the option on a heavy scene.</p><p class="zh" lang="zh-CN"><b>把台阶压平。</b>五个会话一个接一个，在图&nbsp;11 那次运行里占了 74&nbsp;分钟，在一次叉车运行里占了 77&nbsp;分钟。把样张分给空闲的 GPU 去渲（这个选项默认关闭），机械臂场景里的一次锁定只要约 5&nbsp;分钟，而不是 8 到 11&nbsp;分钟。可是片子接着又要等声音，因为声音要到渲染农场开工时才开始做。所以我们想让声音早点开始，并在一个较重的场景上测量这个选项。</p>
+        <p class="en"><b>Flatten the staircase.</b> Five sessions, one after another, took 74 minutes of the run in Fig.&nbsp;11 and 77 of a forklift run. With proof pictures spread over idle GPUs, an option that is off by default, a lock in the arm scene took about 5 minutes instead of 8&nbsp;to&nbsp;11. But the film then waited for its sound, which starts only when the farm opens. So we want to start the sound earlier, and to measure the option on a heavy scene.</p><p class="zh" lang="zh-CN"><b>把台阶压平。</b>五个会话一个接一个，在图&nbsp;11 那次运行里占了 74&nbsp;分钟，在一次叉车运行里占了 77&nbsp;分钟。把样张分给空闲的 GPU 去渲（这个选项默认关闭），机械臂场景里的一次锁定只要约 5&nbsp;分钟，而不是 8 到 11&nbsp;分钟。可是片子接着又要等声音，因为声音要到最终渲染开始时才开始做。所以我们想让声音早点开始，并在一个较重的场景上测量这个选项。</p>
       </article>
       <article>
         <div class="gly" data-g="back"></div>
