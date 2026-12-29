@@ -752,7 +752,7 @@
  const reel=$('#story-scenes'),clearance=$('#story-clearance'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam,clearance];
  // As if the clip had never been asked for.
  function anew(v){
-  v._id=v._supply=v._took=v._dry=null;v._live=false;v._idle=v._stood=v._stall=v._step=0;v._asked=performance.now()
+  v._id=v._supply=v._took=v._dry=null;v._live=v._short=false;v._idle=v._stood=v._stall=v._step=0;v._asked=performance.now()
  }
  for(const v of [...sources,film]){const asked=v._asked||0;anew(v);v._asked=asked;v._tries=0}
  // Builder numbers are local to a scene. Each shot lists three examples from
@@ -904,20 +904,38 @@
   const u=orbitTime();
   return u>=-2.5&&u<matchEnd+dollyExtra?[10,Math.max(0,Math.min(orbitLength-1/24,u)),u>=0&&u<orbitLength]:null
  }
- function warmVideo(v){if(v.preload!=='auto'){v.preload='auto';v._asked=performance.now()}}
+ // WebKit settles with the first request how much of a clip has to come before
+ // it may start. Asked for the header first, it starts with far less in hand.
+ // Once a clip has been started, later ones need no tap of their own.
+ const webkit=/^Apple/.test(navigator.vendor);
+ let begun=false;
+ function warmVideo(v,now=false){
+  v._due=elapsed;v._later=false;
+  if(v.preload==='auto')return;
+  if(v.preload==='none')v._asked=performance.now();
+  const how=now&&webkit&&begun&&v.readyState<1?'metadata':'auto';
+  if(v.preload!==how)v.preload=how;
+  if(how!=='auto')v._short=true;
+  v._back?.()
+ }
+ // A clip that is given up has no source until it is asked for again: WebKit
+ // fetches one that has a source at once, whatever preload says.
+ function release(v){
+  const src=v.getAttribute('src'),list=[...v.children];
+  v.preload='none';v.removeAttribute('src');v.replaceChildren();v.load();
+  v._back=()=>{v._back=null;if(src)v.src=src;else v.append(...list)}
+ }
  // A page counts as loaded only when each clip it has asked for shows a
  // picture, and some browsers stop fetching one that is out of sight. When
  // the reader goes on to the text before that, let go of such clips. They are
  // asked for again once the page has loaded, or the stage comes back.
  const parted=[];
  function letGo(){
-  if(document.readyState!=='complete')for(const v of [...sources,film])if(v.preload==='auto'&&v.readyState<2){
-   parted.push([v,v.getAttribute('src')]);v.preload='none';v.removeAttribute('src');v.load()
-  }
+  if(document.readyState!=='complete')for(const v of [...sources,film])if(v.preload!=='none'&&v.readyState<2){parted.push(v);release(v)}
  }
  function askAgain(){
   const list=parted.splice(0);
-  for(const [v,src] of list){anew(v);if(src)v.src=src}
+  for(const v of list){anew(v);v._back?.()}
   if(list.length)syncFilm(true)
  }
  addEventListener('load',askAgain);
@@ -954,7 +972,7 @@
  }
  function begin(v){
   if(v.networkState<2)v._asked=performance.now();
-  v.play().catch(refused)
+  begun=true;v.play().catch(refused)
  }
  // A clip that breaks off is asked for twice more, a little apart. Only then
  // its shot goes on with the stills. For a moment, a browser that is still
@@ -993,7 +1011,9 @@
   // left alone: the browser starts it when it has enough, and starting over
   // would throw away what has arrived.
   const all=reaches(v,v.currentTime,99);
-  v._stall=!v.paused&&!v.seeking&&(all||v._idle>1&&reaches(v,v.currentTime,.5))?v._stall+passed:0;
+  // With that short part in hand, WebKit now and then misses that it has enough again.
+  const missed=v._short&&v._step<1&&v._stood>1.2&&v.played.length&&reaches(v,v.currentTime,1);
+  v._stall=!v.paused&&!v.seeking&&(all||missed||v._idle>1&&reaches(v,v.currentTime,.5))?v._stall+passed:0;
   if(v._stall>[.08,1.5,3][v._step]&&(all||v._step<2)){
    v._at=elapsed;v._stall=0;v._step++;
    if(v._step===1)v.pause();
@@ -1003,6 +1023,33 @@
   // So does one that the browser dropped, or that brings nothing any more.
   else if(v.networkState===0&&v._stood>1||v._tries<3&&v._idle>6*2**v._tries&&navigator.onLine!==false)again(v)
  }
+ // The reader has gone on, and a clip of this place is still to come: the link
+ // belongs to that one. Clips that only other places need give way, unless too
+ // much of them has come. They are asked for again in their turn, or when
+ // nothing else is on its way. The way back to the opening must not become
+ // longer. Chromium goes on from the part in its cache: there the opening first
+ // gets the half it needs to start again at once, unless that takes more than
+ // three seconds. Other browsers keep no part: there it never gives way.
+ const clips=[steam,clearance,reel,film,orbit],waits=v=>v.preload!=='none'&&!v.error&&!reaches(v,v.currentTime,99);
+ function makeWay(list=clips){
+  if(!clips.some(v=>v._due===elapsed&&waits(v)))return;
+  for(const v of list){
+   if(v._due===elapsed||!waits(v)||v===steam&&!runsOn)continue;
+   let got=0;
+   for(let b=v.buffered,i=0;i<b.length;i++)got+=(b.end(i)-b.start(i))/v.duration;
+   // What has come so far tells how fast the link is.
+   const ms=performance.now()-v._asked;
+   if(got>(runsOn?.67:.33)||v===steam&&got<.5&&(.5-got)*ms/got<3000)continue;
+   release(v);anew(v);
+   if(ms>1000&&got)v._took=ms/got;
+   v._later=true
+  }
+ }
+ for(const v of clips)v.addEventListener('suspend',()=>{
+  const next=clips.find(v=>v._later);
+  if(next&&!clips.some(waits))warmVideo(next)
+ });
+ steam.addEventListener('progress',()=>makeWay([steam]));
  // iOS in Low Power Mode starts no clip before a tap. Then offer the play
  // button instead of waiting for one that cannot run.
  let locked=false;
@@ -2273,10 +2320,10 @@
  let activeVideo=false,needSeek=false;
  function syncFilm(force,alone=false){
   syncCuts(force&&!alone);
-  const show=clock>=filmAt;
+  const show=clock>=filmAt,header=film.preload==='metadata';
   // The last chapter is one tap away. On a quick link its clip comes right
   // after the opening, otherwise once the chapters before it have theirs.
-  if(clock>=renderAt-2||playing&&(elapsed>=selectAt||elapsed>2.6&&steam._took&&steam._took<4500&&document.readyState==='complete'))warmVideo(film);
+  if(clock>=renderAt-2||playing&&(elapsed>=selectAt||elapsed>2.6&&steam._took&&steam._took<4500&&document.readyState==='complete'))warmVideo(film,show);
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
   if(force||activeVideo!==show){film._supply=null;film._idle=film._stood=film._stall=film._step=0}
@@ -2290,8 +2337,10 @@
     if(film.readyState<2||frameAt(film.currentTime)!==frameAt(pt)){holdFilm();film.currentTime=pt}
    }
   }else needSeek=true;
+  // Its header has come: on its way to the first picture and started in one go.
+  if(header&&go&&film.preload==='auto'&&film.paused)begin(film);
   if(go&&!lost(film)&&!film.error&&!film.ended&&!film.seeking){
-   if(film.readyState<1){if(film.paused&&film.networkState<2)begin(film)}
+   if(film.readyState<1){if(film.paused&&film.networkState<2&&(film.preload==='auto'||performance.now()-film._asked>1200))begin(film)}
    else if(!supplied(film,film.duration)){if(!film.paused)film.pause()}
    else if(film.paused)begin(film)
   }
@@ -2358,7 +2407,8 @@
   autoResume=false;playing=true;prior=performance.now();syncFilm(true);draw();raf=requestAnimationFrame(tick)
  }
  function goto(time,advance=false){
-  cancelReturn();pause();detail=null;override=null;trail=-1;setClock(time);syncFilm(true);draw();if(advance)start()
+  cancelReturn();pause();detail=null;override=null;trail=-1;setClock(time);syncFilm(true);draw();if(advance)start();
+  makeWay()
  }
  function toggle(){playing?pause():start()}
  // Keep labels at their true interval centres wherever they fit. Work
@@ -2388,7 +2438,7 @@
   still('small');for(const key of wanted)still(key);
   if(i===2)sheet();
   const clip=[steam,null,orbit,null,null,null,film][i];
-  if(clip)warmVideo(clip)
+  if(clip)warmVideo(clip,clip===film)
  }
  marks.forEach(([time,sample,en,cn],i)=>{
   const button=document.createElement('button');button.type='button';button.textContent=lang(en,cn);
