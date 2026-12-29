@@ -752,7 +752,7 @@
  const reel=$('#story-scenes'),clearance=$('#story-clearance'),orbit=$('#story-build'),steam=$('#story-steam'), sources=[reel,orbit,steam,clearance];
  // As if the clip had never been asked for.
  function anew(v){
-  v._id=v._supply=v._took=v._dry=null;v._live=v._short=false;v._idle=v._stood=v._stall=v._step=0;v._asked=performance.now()
+  v._id=v._supply=v._took=v._dry=null;v._live=v._short=false;v._idle=v._stood=v._stall=v._step=v._startAt=0;v._asked=performance.now()
  }
  for(const v of [...sources,film]){const asked=v._asked||0;anew(v);v._asked=asked;v._tries=0}
  // Builder numbers are local to a scene. Each shot lists three examples from
@@ -908,12 +908,27 @@
  // it may start. Asked for the header first, it starts with far less in hand.
  // Once a clip has been started, later ones need no tap of their own.
  const webkit=/^Apple/.test(navigator.vendor);
+ // A streaming decoder starts with less data, but can discard the prefix
+ // on a seek. Keep the normal seekable download on fast and cached visits.
+ if(steam._measure){
+  // Use the aggregate delivery rate, not the rate of a single HTTP/2 stream.
+  let first=Infinity,last=0,bytes=0;
+  for(const r of performance.getEntriesByType('resource')){
+   if(!r.transferSize||!r.responseStart)continue;
+   first=Math.min(first,r.responseStart);last=Math.max(last,r.responseEnd);bytes+=r.encodedBodySize
+  }
+  steam._short=bytes>=96000&&bytes*8<(last-first)*11500;
+  steam.preload=steam._short?'metadata':'auto';steam._asked=performance.now()
+ }
  let begun=false;
  function warmVideo(v,now=false){
   v._due=elapsed;v._later=false;
   if(v.preload==='auto')return;
   if(v.preload==='none')v._asked=performance.now();
-  const how=now&&webkit&&begun&&v.readyState<1?'metadata':'auto';
+  // Keep the opening's initial header request until WebKit has a decoder.
+  // An engine that waits for play() still gets the usual automatic load.
+  const opening=v===steam&&v._short&&performance.now()-v._asked<1200;
+  const how=webkit&&(opening||now&&begun)&&v.readyState<1?'metadata':'auto';
   if(v.preload!==how)v.preload=how;
   if(how!=='auto')v._short=true;
   v._back?.()
@@ -954,6 +969,16 @@
   // How long the line takes to answer: seconds from the request to the header.
   v.addEventListener('loadedmetadata',()=>{v._answer=(performance.now()-v._asked)/1000})
  }
+ // On a slow stream the first playable part can run out within a few
+ // frames. Allow up to 1.8 s more on automatic startup.
+ steam.addEventListener('canplay',()=>{
+  if(!steam._short||steam._startAt||steam.currentTime>=1/24)return;
+  const now=performance.now();
+  // WebKit can report the entire range while bytes are still in flight.
+  // Count time already spent waiting toward the six-second startup limit.
+  const lead=Math.min(1800,Math.max(0,now-steam._asked-1500));
+  steam._startAt=Math.min(now+lead,steam._asked+6000)
+ });
  // Chromium lets a clip that is not itself on screen run on when its data
  // ends: the time and the labels advance over a frozen picture, and the end
  // is never announced. There, stop a clip just before that point, and go on
@@ -967,6 +992,12 @@
    held+=b.end(i)-b.start(i);
    if(b.start(i)<=t+.05)ahead=Math.max(ahead,b.end(i)-t)
   }
+  // Let the first play request through. If it has to wait, build a lead
+  // before leaving frame zero. Let an idle player ask for more data.
+  if(v===steam&&v._short&&t<1/24){
+   if(v._startAt&&now<v._startAt)return false;
+   if(!v._startAt&&begun&&v.readyState<3&&v.networkState===2&&now-v._asked<6000)return false
+  }
   if(!v._supply)v._supply=[now,held];
   const [at,had]=v._supply,rate=now-at>250?(held-had)/(now-at)*1000:0;
   // Start at once when the rest arrives faster than it plays.
@@ -975,7 +1006,7 @@
   return !v._dry
  }
  function begin(v){
-  if(v.networkState<2)v._asked=performance.now();
+  if(v.networkState<2&&!(v===steam&&v._short&&v.readyState))v._asked=performance.now();
   begun=true;v.play().catch(refused)
  }
  // A clip that breaks off is asked for twice more, a little apart. Only then
@@ -1079,7 +1110,9 @@
    if(v.readyState<1){
     // To save data, some browsers load nothing at all before a clip is started,
     // and some give up one that is out of sight. Starting it brings it back.
-    if(live&&v.paused&&v.networkState<2)begin(v);
+    // A return while the header is still in flight gets a fresh timeout.
+    if(force&&webkit&&v===steam&&v.networkState===2)v._idle=0;
+    if(live&&v.paused&&v.networkState<2&&v.preload!=='metadata')begin(v);
     continue
    }
    // The decoder already holds frame 61. A second seek into that same frame
@@ -1090,15 +1123,20 @@
     v._live=false;v._id=id;continue
    }
    if(force||v._id!==id){v._idle=v._stood=v._stall=v._step=0;v._supply=null}
-   const target=live?at:(Math.floor(at*24+.00001)+.3)/24,off=v.currentTime-target;
+   // Seeking even within frame zero discards the prefix of a streamed clip.
+   const streaming=v===steam&&v._short;
+   const first=streaming&&at===0&&!v.seeking&&v.readyState>=2&&v.currentTime<1/24;
+   const target=first?v.currentTime:live?at:(Math.floor(at*24+.00001)+.3)/24,off=v.currentTime-target;
    const fresh=force||v._live!==live||v._id!==id;
    // The clock follows a running clip. One that waits on this very frame, or
    // lags a little, starts from where it is: another seek would throw the
    // decoded picture away and hold up the start. A shot that has just ended
    // needs none either while its clip holds the right frame. A jump or a drag
-   // of the slider always gets the exact frame.
+   // of the slider always gets the exact frame. Between jumps, let the
+   // clock catch up after a slow paint. Rewinding a stream for a frame
+   // already shown would start a new range request.
    const holds=v.currentTime>0&&Math.floor(v.currentTime*24+.02)===Math.floor(target*24);
-   if(live?fresh?off>.045||off<(force?-.045:-.25):!v.seeking&&(off>.6||off<-.25)
+   if(live?fresh?off>.045||off<(force?-.045:-.25):!v.seeking&&(!streaming&&off>.6||off<-.25)
     :force?Math.abs(off)>.003:!holds&&(fresh||!v.seeking&&Math.abs(off)>.11))moveTo(v,target);
    v._live=live;v._id=id;
    if(!live||v.ended||v.seeking)continue;
@@ -2361,7 +2399,8 @@
   if(clock<2.5&&trail<0&&!lost(steam)){
    const vtime=clock;
    if(!steam.ended&&stuck(steam,passed)){
-    if(vtime>=.9)trail=steam.currentTime;
+    // Follow a streaming opening through any later waits as well.
+    if(vtime>=.9&&!steam._short)trail=steam.currentTime;
     else{
      // Keep the last decoded render visible while seeking instead of substituting a still.
      tend(steam,passed);syncFilm(false);if(playing)raf=requestAnimationFrame(tick);return
@@ -2414,6 +2453,11 @@
   autoResume=false;playing=true;prior=performance.now();syncFilm(true);draw();raf=requestAnimationFrame(tick)
  }
  function goto(time,advance=false){
+  // Keep the first frame through a burst of chapter changes. A stream
+  // that plays for a few frames would have to fetch them again on rewind.
+  // Count the time away toward this lead so a return can start immediately.
+  if(advance&&time>0&&steam._short&&steam.currentTime<1/24&&!reaches(steam,0,99))
+   steam._startAt=performance.now()+1000;
   cancelReturn();pause();detail=null;override=null;trail=-1;setClock(time);syncFilm(true);draw();if(advance)start();
   makeWay()
  }
