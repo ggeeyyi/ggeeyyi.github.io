@@ -45,13 +45,13 @@ window.ZH = {
   '{0} Codex · {1} Claude': '{0} 个 Codex · {1} 个 Claude', '{0} program': '{0} 个程序', '{0} programs': '{0} 个程序',
 
   /* Fig. 7 */
-  'first frame': '首帧', 'middle frame': '中间帧', 'last frame': '末帧', 'left': '左', 'right': '右', 'before': '修片前', 'after': '修片后', 'View': '视图',
-  'As the judges saw it': '评委所见', 'Unblind': '揭盲', 'picked the left': '选了左边', 'picked the right': '选了右边', 'keep the old version': '留下修片前的', 'keep the repair': '留下修片后的',
-  'Both Codex judges in the first row chose the right picture. Did they choose the same version?': '第一行的两个 Codex 评委都选了右边那张。它们选的是同一个版本吗？',
-  'They chose opposite versions. With originals on the left and repairs on the right, seven of nine judges chose the repair.': '它们选的正好相反。把修片前的放左边、修片后的放右边，九个评委里有七个选了修片后的。',
-  'Separate test · finished films': '另一项测试 · 成片', 'In the votes between the films of section 03, how often did a judge name a side when both pictures were the same?': '在第 03 节那些片子之间的投票里，两张图完全相同时，评委有多少次还是选了一边？',
+  'first frame': '首帧', 'middle frame': '中间帧', 'last frame': '末帧', 'left': '左', 'right': '右', 'before': '原版', 'after': '修改版', 'View': '视图',
+  'As the judges saw it': '评委所见', 'Unblind': '揭盲', 'picked the left': '选了左边', 'picked the right': '选了右边', 'chose the original': '选了原版', 'chose the revision': '选了修改版',
+  'Both Codex judges in the first row chose the right picture. Did they choose the same version?': '第一行的两位 Codex 评委都选了右边那张。它们选的是同一个版本吗？',
+  'They chose opposite versions. With originals on the left and revisions on the right, seven of nine judges chose the revision.': '它们选的正好相反。把原版放左边、修改版放右边，九位评委里有七位选了修改版。',
+  'Separate test · finished films': '另一项测试 · 成片', 'In a separate set of votes between finished films, how often did a judge name a side when both pictures were the same?': '在另一组成片之间的投票里，两张图完全相同时，评委有多少次还是选了一边？',
   'Codex judges: {0} of {1} ballots': 'Codex 评委：{1} 票里有 {0} 票', 'Claude judges: {0} of {1} ballots': 'Claude 评委：{1} 票里有 {0} 票', '{0} of {1} ballots named a side': '{1} 票里有 {0} 票选了一边',
-  '{0}: picked {1}': '{0}：选了{1}', 'after the repair': '修片后的', 'before the repair': '修片前的', 'the left': '左边', 'the right': '右边',
+  '{0}: picked {1}': '{0}：选了{1}', 'the revision': '修改版', 'the original': '原版', 'the left': '左边', 'the right': '右边',
 
   /* Fig. 8 */
   'Twelve nodes with 56 GPUs over 151.7 minutes. One node is there from the start, a second comes when building begins, a third at minute 46, two more at minute 104, seven between minutes 128 and 134. Up to six sessions share a GPU. From minute 124 on, GPUs without a session render final frames. Of all GPU minutes 51.7 percent held sessions, 20.7 percent rendered final frames and 27.5 percent stood empty.': '151.7 分钟里的十二个节点、56 块 GPU。一个节点从开头就在，第二个在搭建开始时加入，第三个在第 46 分钟，又两个在第 104 分钟，还有七个在第 128 到 134 分钟之间。最多六个会话合用一块 GPU。从第 124 分钟起，没有会话的 GPU 去渲最终画面。全部 GPU 分钟里，51.7% 有会话，20.7% 在渲最终画面，27.5% 空着。',

@@ -453,18 +453,18 @@ const reel = v => {
   root.innerHTML = `<div class="vote"><div class="cards">${h}</div><div class="vote-r">
       <div class="seg" role="group" ${named('aria-label', 'View')}><button type="button" aria-pressed="true" data-v="blind">${both('As the judges saw it')}</button><button type="button" aria-pressed="false" data-v="open">${both('Unblind')}</button></div>
       <div class="count" aria-live="polite"><div><b>2</b><span>${both('picked the left')}</span></div><div><b>7</b><span>${both('picked the right')}</span></div></div>
-      <div class="both"><p>${both('Both Codex judges in the first row chose the right picture. Did they choose the same version?')}</p><p>${both('They chose opposite versions. With originals on the left and repairs on the right, seven of nine judges chose the repair.')}</p></div></div></div>
-    <div class="ctrl"><div><h4>${both('Separate test · finished films')}</h4><p>${both('In the votes between the films of section 03, how often did a judge name a side when both pictures were the same?')}</p></div>
+      <div class="both"><p>${both('Both Codex judges in the first row chose the right picture. Did they choose the same version?')}</p><p>${both('They chose opposite versions. With originals on the left and revisions on the right, seven of nine judges chose the revision.')}</p></div></div></div>
+    <div class="ctrl"><div><h4>${both('Separate test · finished films')}</h4><p>${both('In a separate set of votes between finished films, how often did a judge name a side when both pictures were the same?')}</p></div>
       <div>${field(432, 28, C.codex)}<p class="mono">${both('Codex judges: {0} of {1} ballots', 28, 432)}</p></div><div>${field(288, 0, C.claude)}<p class="mono">${both('Claude judges: {0} of {1} ballots', 0, 288)}</p></div></div>`;
   const vote = $('.vote', root), btns = $$('.seg button', root), num = $$('.count div', root);
   const view = open => {
     vote.classList.toggle('open', open);
     btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 'open') === open)));
-    num[0].lastChild.innerHTML = both(open ? 'keep the old version' : 'picked the left');
-    num[1].lastChild.innerHTML = both(open ? 'keep the repair' : 'picked the right');
+    num[0].lastChild.innerHTML = both(open ? 'chose the original' : 'picked the left');
+    num[1].lastChild.innerHTML = both(open ? 'chose the revision' : 'picked the right');
     num[1].className = open ? 'win' : '';
     /* what is read aloud tells no more than what is seen */
-    $$('.bal .sr', vote).forEach((e, i) => { const [, f, left, pick] = BAL[i]; e.innerHTML = both('{0}: picked {1}', fr[f], open ? (pick === 'a' ? 'after the repair' : 'before the repair') : pick === left ? 'the left' : 'the right'); });
+    $$('.bal .sr', vote).forEach((e, i) => { const [, f, left, pick] = BAL[i]; e.innerHTML = both('{0}: picked {1}', fr[f], open ? (pick === 'a' ? 'the revision' : 'the original') : pick === left ? 'the left' : 'the right'); });
   };
   btns.forEach(b => b.onclick = () => { root.dataset.touched = 1; view(b.dataset.v === 'open'); });
   /* the reader starts where the judges did; who asked for calm gets the finished count */

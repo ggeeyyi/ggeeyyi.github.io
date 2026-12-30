@@ -1,0 +1,130 @@
+/* The article as it stands in the document: lists, tables and pictures between the paragraphs.
+   The pictures of chapter 2 are the document's own. Those of chapter 3 are drawn here, in the colours of the page. */
+:root{--id:#62c6ef;--late:#e0793a;--rest:#6f7c8e}
+
+/* text column */
+.prose>:is(p,div,ul,figure)+:is(div,ul),.prose>:is(div,ul)+p{margin-top:1.15em}
+.prose ul{margin-bottom:0;padding-inline-start:1.25em;list-style:disc}
+.prose li+li{margin-top:.65em}
+.prose li::marker{color:var(--muted)}
+.prose li a{color:var(--ink);text-decoration:underline;text-decoration-color:#ffffff4d;text-underline-offset:3px;transition:text-decoration-color .2s}
+.prose li a:hover{text-decoration-color:var(--lime)}
+.prose h4.dir{margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em}
+.prose h4.dir span{color:var(--lime)}
+.prose.more{margin-top:54px}
+/* A Chinese quotation hangs its first line out by half a character only where it opens with a quotation mark. */
+html[lang="zh-CN"] .prose blockquote p:not(.hang){text-indent:0!important}
+/* The word Interactive is wider than the margin of a narrow desktop window: there the label stands above its caption. */
+@media (min-width:1024px) and (max-width:1160px){
+  .fig figcaption{grid-template-columns:minmax(0,1fr);gap:5px;padding-inline:max(0px,(100% - var(--measure))/2)}
+}
+@media (max-width:480px){.sec-h .opt{display:none}}
+/* On a phone the four frames of Fig. 3.4 carry their names in the same way: the run stands under the name. */
+@media (max-width:480px){.grid4 .cell-h{display:block}.grid4 .cell-h .mono{display:block}}
+
+/* tables */
+.prose .tab{margin:1.75em 0 1.6em}
+.prose .tab+p{margin-top:0}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:linear-gradient(270deg,var(--panel) 40%,transparent) 100% 0/40px 100% no-repeat local,linear-gradient(270deg,#ffffff30,transparent) 100% 0/16px 100% no-repeat scroll,var(--panel)}
+.tbl table{width:100%;border-collapse:collapse;font-size:.84em;line-height:1.45;font-variant-numeric:tabular-nums}
+.tbl :is(th,td){padding:.8em 20px;border-top:1px solid var(--line);text-align:right;font-weight:400;color:var(--ink);white-space:nowrap}
+.tbl thead th{border-top:0;vertical-align:bottom;color:var(--gray);font:450 .74rem/1.5 var(--mono);letter-spacing:.01em}
+.tbl :is(th,td):first-child{text-align:left;white-space:normal;min-width:9.5em}
+.tbl tbody th{color:var(--ink2)}
+.tab figcaption{margin-top:12px;font-size:.82em;line-height:1.66;color:var(--gray);text-wrap:pretty}
+.tab figcaption .n{margin-right:.9em;font:450 .74rem/1.5 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.fig figcaption a{color:var(--ink2);text-decoration:underline;text-decoration-color:#ffffff4d;text-underline-offset:3px;transition:text-decoration-color .2s}
+.fig figcaption a:hover{text-decoration-color:var(--lime)}
+
+/* a picture from the document: as wide as the text, and it opens at full size */
+.shot{max-width:var(--measure);margin-inline:auto;background:var(--bg,var(--raise))}
+.shot.narrow{max-width:min(var(--measure),760px)}
+.shot a{position:relative;display:block;cursor:zoom-in}
+.shot img{width:100%;height:auto}
+.shot a::after{content:"";position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:8px;background:#050607b8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='%23f2f4f7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 9h4v4M21 9l-5 5M13 21H9v-4M9 21l5-5'/%3E%3C/svg%3E") center/30px no-repeat;opacity:0;transition:opacity .2s}
+.shot a:hover::after,.shot a:focus-visible::after{opacity:1}
+@media (hover:none){
+  .shot a{padding-bottom:32px}
+  .shot a::after{right:6px;bottom:1px;background-color:transparent;opacity:.8}
+}
+/* 9. the focus ring inside the panel, which cuts off what stands outside it */
+:is(.shot,.ab) a:focus-visible{outline-offset:-4px}
+
+/* two frames side by side */
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#07090b}
+.ab a{position:relative;display:block;cursor:zoom-in}
+.ab img{width:100%;height:auto}
+.ab .tag{position:absolute;left:12px;top:12px;min-width:2em;padding:2px 9px;border-radius:6px;background:#050607cc;font:600 .86rem/1.5 var(--sans);color:var(--ink);text-align:center}
+
+/* frames with a name above each */
+.cmp,.grid4{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px}
+.grid4{align-items:end}
+.cell{min-width:0}
+.cell-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin-bottom:9px}
+.cell-h b{font:600 .98rem/1.45 var(--sans);letter-spacing:-.012em}
+.cell-h b i{margin-right:.55em;font-style:normal;color:var(--id)}
+.cell a{display:block;cursor:zoom-in}
+.cell img{width:100%;height:auto;border-radius:8px}
+.cmp-sub{margin:16px 0 9px;text-align:center;color:var(--gray)}
+.cmp-crop{display:flex;justify-content:center}
+.cmp-crop a{width:var(--w)}
+
+/* who worked when: one bar per author session */
+.gantt{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px}
+.g-run{--max:12.4;--name:6.3rem;min-width:0}
+.g-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 16px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.g-head h3{font:600 1.02rem/1.4 var(--sans);letter-spacing:-.012em}
+.g-axis,.g-part{display:grid;grid-template-columns:var(--name) 1.9rem minmax(0,1fr);align-items:center}
+.g-axis{height:30px;font:450 .72rem/1 var(--mono);color:var(--muted)}
+.g-ticks{grid-column:3;position:relative;height:100%}
+.g-ticks i{position:absolute;top:50%;left:calc(var(--t)/var(--max)*100%);transform:translate(-50%,-50%);font-style:normal;white-space:nowrap}
+.g-part{padding-block:6px;border-top:1px solid var(--line)}
+.g-part>b{grid-column:1;grid-row:1/span 3;font:600 .88rem/1.3 var(--sans);color:var(--ink)}
+.g-part>span{grid-column:2;font:450 .72rem/1 var(--mono);color:var(--gray)}
+.g-track{grid-column:3;position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(200%/var(--max)))}
+.g-bar{position:absolute;top:4px;height:14px;left:calc(var(--s)/var(--max)*100%);width:calc((var(--e) - var(--s))/var(--max)*100%);border-radius:3px;background:var(--rest)}
+.g-bar.win{background:var(--lime)}
+.g-bar.late{background:var(--late)}
+.g-bar.judge{background:#dfe4ea;border-radius:2px}
+.g-bar::after{content:"";position:absolute;inset:-4px 0}
+.g-late{position:absolute;top:50%;left:calc(var(--e)/var(--max)*100% + 7px);transform:translateY(-50%);font:450 .7rem/1 var(--mono);color:var(--ink2);white-space:nowrap}
+.g-part.g-j>b{grid-row:auto}
+.g-sum{margin-top:2px;padding-top:13px;border-top:1px solid var(--line2);font-size:.88rem;line-height:1.5;color:var(--gray)}
+.g-sum b{margin-left:.7em;font-weight:600;color:var(--ink);white-space:nowrap}
+.gk{display:inline-block;flex:none;width:16px;height:8px;border-radius:2px;background:var(--rest)}
+.gk.win{background:var(--lime)}
+.gk.late{background:var(--late)}
+.gk.judge{width:9px;background:#dfe4ea}
+
+html[lang="zh-CN"] .tab figcaption{line-height:1.8}
+html[lang="zh-CN"] :is(.tab figcaption .n,.tbl thead th,.g-head h3,.cell-h b){letter-spacing:0}
+html[lang="zh-CN"] :is(.tab figcaption .n,.tbl thead th){font-size:.77rem}
+html[lang="zh-CN"] :is(.g-axis,.g-part>span,.g-late){font-size:.75rem}
+html[lang="zh-CN"] .tbl table{line-height:1.6}
+
+@media (min-width:761px){
+  .tab figcaption{font-size:calc(var(--read-size)*.82)}
+}
+@media (max-width:1100px){
+  .gantt{gap:26px 32px}
+  .g-run{--name:5.5rem}
+}
+@media (max-width:760px){
+  .tbl{border-radius:12px}
+  .tbl table{font-size:.8em}
+  .tbl :is(th,td){padding:.7em 10px}
+  .tbl :is(th,td):first-child{min-width:7.6em}
+  .tbl thead th{white-space:normal}
+  .ab{grid-template-columns:1fr}
+  .ab .tag{left:8px;top:8px}
+  .cmp,.grid4{gap:16px 8px}
+  .cell-h{margin-bottom:6px}
+  .cell-h b{font-size:.8rem}
+  .cell-h .mono{font-size:.68rem}
+  .cell img{border-radius:5px}
+  .cmp-sub{margin:11px 0 6px;font-size:.68rem}
+  .gantt{grid-template-columns:1fr;gap:30px}
+  .g-run{--name:5.5rem}
+  .prose.more{margin-top:40px}
+  html[lang="zh-CN"] .cell :is(.cell-h .mono,.cmp-sub){font-size:.75rem}
+}
