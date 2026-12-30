@@ -19,7 +19,9 @@
  const width16=16/9, startFilm=29.35, freeze=30/24, DIR='assets/lift/';
  // Keep the footage at 24 fps. Only the illustrated comparisons get longer holds.
  const seconds=n=>Math.round(n*100)/100;
- const scaleStart=4.5, advance=seconds(6.35-scaleStart), reviewExtra=9.25, extra=seconds(16-advance+reviewExtra), scaleEnd=seconds(9.35+extra);
+ // Only the public timeline gains the prologue. Chapter and media offsets
+ // below share the same origin, including links, cue sheets and scrubbing.
+ const introEnd=8, scaleStart=introEnd+4.5, advance=seconds(6.35-scaleStart), reviewExtra=9.25, extra=seconds(16-advance+reviewExtra), scaleEnd=seconds(9.35+extra);
  const buildAt=seconds(29.5+extra), orbitAt=seconds(buildAt+2.5), orbitLength=602/24, dollyExtra=4.5;
  // These times use the assembly clock. Stop the push before exposing the rendered plate.
  const matchStart=21.75,matchEnd=23,renderHold=1,splitTime=1.28;
@@ -53,7 +55,7 @@
  let openingWide=false;
  const covered=()=>detail?.build!=null||openingWide||theater?.open;
  function imageReady(event){
-  if(ready&&!covered()&&waiting.has(event.target)&&(!playing||clock<2.5&&steam.readyState<2))queueDraw()
+  if(ready&&!covered()&&waiting.has(event.target)&&(!playing||elapsed<introEnd))queueDraw()
  }
  poster.addEventListener('load',imageReady);
  function still(key,url,priority='low'){
@@ -80,10 +82,12 @@
  const revisionStills=['southern','revised','southern61','revised61'];
  function warmFrames(){
   if(!playing||detail)return;
-  if(elapsed>=.6)still('small');
+  if(elapsed>=introEnd-1)still('small');
+  if(stillOpening&&elapsed<introEnd)still('assembly15',undefined,'high');
   if(elapsed>=scaleStart-2&&elapsed<scaleEnd){
    for(const k of plans)still(k);
    if(scaleTime>=8&&scaleTime<16)for(const k of slate)still(k);
+   if(scaleTime>=16)still('finished',DIR+'builders/finished.webp');
    if(reviewAge()>-4&&reviewAge()<12)for(const k of warmShots)still(k)
   }
   if(elapsed>=scaleEnd-4&&elapsed<buildAt){
@@ -233,11 +237,226 @@
   label(sub,W-22,38,sm?21:18,color,'right','mono',520,W*.32);
  }
  const range=(a,b)=>ease(t,a,b);
+ // The four quadrants of steam.mp4 are synchronous renders of the same
+ // camera. Pass 0 is film, 1 adds the plumes to 2's bare wire geometry.
+ function hasPass(){
+  return !stillOpening && steam.readyState>=2 && steam.videoWidth && !steam.seeking
+ }
+ function openShot(s,mag=1){
+  if(hasPass()&&(s>0||playing||!poster.naturalWidth))volumePass(0,mag);
+  else fit(poster.naturalWidth?poster:'s41',full,mag)
+ }
+ function openPlate(wires){
+  if(!wires){openShot(elapsed);return}
+  if(hasPass()){
+   volumePass(2);
+   overlay(.36*ease(elapsed,3.84,4.52)+.64*ease(elapsed,5.2,6.84),()=>volumePass(1));
+   overlay(ease(elapsed,3.72,4.24)*(.58+.42*ease(elapsed,5,6.7)),showExhaust)
+  }else{
+   const model=frameImage('assembly15');
+   if(model.naturalWidth)fit(model);
+   else openShot(elapsed)
+  }
+ }
+ // Keep the filmed exhaust under builder 09 while the rest is wireframe.
+ // Retain a small, feathered crop of pass 0, only for that held camera frame.
+ const exhaust=document.createElement('canvas');
+ function showExhaust(){
+  if(exhaust.width!==192){
+   exhaust.width=192;exhaust.height=288;
+   const g=exhaust.getContext('2d'),w=steam.videoWidth/2,h=steam.videoHeight/2;
+   g.drawImage(steam,w*.422,h*.47,w*.15,h*.4,0,0,192,288);
+   g.scale(96,144);
+   const fade=g.createRadialGradient(1,1,.06,1,1,1);
+   fade.addColorStop(0,'#000');fade.addColorStop(.51,'#000c');fade.addColorStop(1,'#0000');
+   g.globalCompositeOperation='destination-in';g.fillStyle=fade;g.fillRect(0,0,2,2)
+  }
+  const [x,y]=crewPoint(full,[.422,.47]),[r,b]=crewPoint(full,[.572,.87]);
+  c.drawImage(exhaust,x,y,r-x,b-y)
+ }
+ // Opening, 0–8 s. A pure function of s, so it can be paused, sought or replayed anywhere.
+ function drawPrologue(s){
+  if(s<2){openShot(s);return}
+  // Engine light retreats to reveal the wire geometry, then fills the frame again.
+  prologueLight(s<5?1-cosineEase(s,2,3.5):ease(s,7,8));
+  if(s>3.5&&s<7)prologueGels(s);
+  const [x,y]=crewPoint(full,prologueCore);
+  c.save();c.globalCompositeOperation='screen';
+  flare(x,y,W*.26,'#ffc58a',(.24*ease(s,3.86,4.52)+.36*ease(s,6.3,7.12))*(1-ease(s,7.2,7.9)));
+  c.restore();
+  if(s<7.25)for(const p of prologueParts)prologueCallout(p,s);
+  overlay(ease(s,4.92,5.32)*(1-ease(s,6.4,6.89)),()=>{
+   const n=run.builders[2];
+   c.shadowColor='#04101cd9';c.shadowBlur=12;
+   label(lang('LIFTOFF    /    '+n+' BUILDERS','升空    /    '+n+' 位搭建智能体'),W/2,H*.075,sm?27:24,ink,'center','mono',570)
+  })
+ }
+
+ // f is how far the engine light reaches: 0 shows the wires, 1 the photoreal frame.
+ function prologueLight(f){
+  if(f<=0||f>=1){openPlate(f>0?0:1);return}
+  if(mask.width!==canvas.width||mask.height!==canvas.height){mask.width=canvas.width;mask.height=canvas.height}
+  const w=mask.width,h=mask.height,[x,y]=crewPoint(full,prologueCore).map(v=>v*scale);
+  const reach=Math.hypot(Math.max(x,w-x),Math.max(y,h-y)),soft=reach*.6,r=(reach+soft)*f;
+  openPlate(0);
+  mc.globalCompositeOperation='source-over';mc.drawImage(canvas,0,0);
+  const g=mc.createRadialGradient(x,y,Math.max(0,r-soft),x,y,r);
+  for(const [at,a] of [[0,1],[.35,.82],[.7,.26],[1,0]])g.addColorStop(at,'rgba(0,0,0,'+a*clamp(r/soft)+')');
+  mc.globalCompositeOperation='destination-in';mc.fillStyle=g;mc.fillRect(0,0,w,h);
+  openPlate(1);
+  c.drawImage(mask,0,0,W,H)
+ }
+
+ // Coloured light on the plate itself. The hue comes from the gel, the detail
+ // and brightness from the render, so the wires hold their own edges.
+ function prologueGels(s){
+  const first=s<=5.2,join=ease(s,5.2,6.4),fade=1-ease(s,6.4,6.95),hold=mix(1,.35,ease(s,5,5.2));
+  const lit=prologueParts.filter(p=>s>(p.on||5.2)).map(p=>{
+   // Outward from the engine, one part after another. Then inward, all 14 together:
+   // the same start and finish, each at its own pace.
+   const e=p.edge,k=first?ease(s,p.on,p.on+.52):join**(.8+p.id%5*.14);
+   const r=first?mix(p.near,p.far+e,k):mix(p.far,p.near-e,k);
+   return {p,k,mid:r+(first?-e:e)/2,stops:first?[[r-e,hold],[r,0]]:[[r,p.on?hold:0],[r+e,1]]}
+  });
+  gelInk.clearRect(0,0,640,360);
+  for(const {p,stops} of lit)prologuePaint(p,p.tone||crewColor(p.id),stops);
+  // Night falls on everything that is not being worked on.
+  nightInk.globalCompositeOperation='source-over';nightInk.fillStyle='#03070c';nightInk.fillRect(0,0,640,360);
+  nightInk.globalCompositeOperation='destination-out';nightInk.drawImage(prologueGel,0,0);
+  const w=Math.max(W,H*width16),h=w/width16;
+  const lay=(plate,mode,a)=>{c.globalCompositeOperation=mode;c.globalAlpha=a;c.drawImage(plate,(W-w)/2,(H-h)/2,w,h)};
+  c.save();
+  lay(prologueNight,'source-over',.62*ease(s,3.5,3.85)*fade);
+  lay(prologueGel,'color',.86*fade);
+  // The working edge of each part runs white. Overlay leaves the dark sky dark.
+  for(const {p,k,mid} of lit)prologuePaint(p,ink,
+   [[mid-p.edge*.7,0],[mid,(p.soft>9?.35:.9)*(1-k**6)],[mid+p.edge*.7,0]]);
+  lay(prologueGel,'overlay',.55*fade);
+  c.restore()
+ }
+
+ function prologuePaint(p,tone,stops){
+  const x=prologueCore[0]*640,y=prologueCore[1]*360,g=gelInk.createRadialGradient(x,y,0,x,y,400);
+  for(const [r,a] of stops)g.addColorStop(clamp(r/400),tone+Math.round(255*clamp(a)).toString(16).padStart(2,'0'));
+  gelInk.save();
+  if(!hasPass()&&[6,7,8,9,14].includes(p.id))gelInk.translate(0,360*.074);
+  // Smoke gets a feathered edge: only the blurred shadow of the outline lands on the gel.
+  if(p.soft){gelInk.shadowColor=tone;gelInk.shadowBlur=p.soft;gelInk.shadowOffsetX=1280;gelInk.translate(-1280,0)}
+  gelInk.fillStyle=g;gelInk.beginPath();
+  for(const poly of p.shape){
+   poly.forEach(([u,v],i)=>gelInk[i?'lineTo':'moveTo'](u*640,v*360));
+   gelInk.closePath()
+  }
+  gelInk.fill();gelInk.restore()
+ }
+
+ // Five parts are introduced by name. At 5 s the names fold into numbers, the
+ // other nine join, and at the end every number runs down its line into its part.
+ function prologueCallout(p,s){
+  const from=p.on||5.05;
+  if(s<=from)return;
+  const {id,side}=p,col=crewColor(id),rad=sm?7.5:5.5,home=ease(s,6.3,6.82);
+  const spot=uv=>{const [x,y]=crewPoint(full,uv);return [Math.max(20,Math.min(W-20,x)),y]};
+  // Frame 31 of the fallback still has the vehicle slightly lower.
+  const lower=!hasPass()&&[6,7,8,9,14].includes(id);
+  const [x,y]=spot(lower?[p.pin[0],p.pin[1]+.074]:p.pin),[dx,dy]=spot(p.dock);
+  const ex=p.pin[0]===p.dock[0]?dx:dx-side*(sm?13:17);
+  const l1=Math.hypot(ex-x,dy-y),l2=Math.abs(dx-ex),len=l1+l2;
+  const along=d=>d<=l1?[mix(x,ex,d/l1),mix(y,dy,d/l1)]:[mix(ex,dx,(d-l1)/l2),dy];
+  const reach=Math.max(rad,len*ease(s,from+.06,from+.4)*(1-home)),end=along(reach);
+  overlay(ease(s,from,from+.14)*(1-ease(s,6.78,6.9)),()=>{
+   c.shadowColor='#03080ecc';c.shadowBlur=5;c.lineJoin='round';
+   c.beginPath();c.moveTo(...along(rad));
+   if(reach>l1)c.lineTo(ex,dy);
+   c.lineTo(...end);c.strokeStyle=col;c.lineWidth=sm?2.1:1.5;c.stroke();
+   outer(x,y,rad*(2.2-1.2*ease(s,from,from+.32)),col,sm?2.2:1.7);
+   dot(x,y,sm?2.6:2,col);
+   const m=(Math.max(0,s-5.4)/.5+id*.37)%1;
+   overlay(Math.sin(Math.PI*m)*ease(s,5.4,5.52)*(1-ease(s,6.16,6.3)),
+    ()=>dot(...along(mix(len,rad,m)),sm?3.6:2.7,ink))
+  });
+  // Each part answers in its own colour, then all 14 land together in white.
+  const ping=(at,tone)=>{
+   if(s<=at)return;
+   const k=ease(s,at,at+.42);
+   overlay(.8*(1-k),()=>outer(x,y,rad+(sm?20:17)*k,tone,1.6))
+  };
+  if(p.on)ping(p.on,col);
+  ping(6.8,ink);
+  const fold=p.on?ease(s,5.02,5.32):1;
+  overlay(ease(s,from+.22,from+.44)*(1-ease(home,.5,.9)),()=>{
+   const fs=sm?25:19,word=lang('BUILDER ','智能体 '),no=String(id).padStart(2,'0'),tx=end[0]+side*(sm?11:12);
+   c.shadowColor='#03080ee6';c.shadowBlur=8;
+   font(fs,'mono',580);
+   const ww=c.measureText(word).width,nw=c.measureText(no).width;
+   label(no,side>0?tx+ww*(1-fold):tx-nw,end[1],fs,col,'left','mono',580);
+   overlay(1-fold,()=>{
+    label(word,side>0?tx:tx-nw-ww,end[1],fs,col,'left','mono',580);
+    label(lang(taskEN[id-1],taskZH[id-1]),tx,end[1]+(sm?33:30),sm?30:27,ink,side>0?'left':'right','sans',560,side>0?W-tx-15:tx-15)
+   })
+  })
+ }
+
+ // Normalized 16:9 outlines. Paint the broad plumes first.
+ // pin: point on the part. dock: end of its line. on: start time of a named part.
+ const prologueCore=[.497,.51];
+ const prologueParts=[
+  {id:12,on:4.02,pin:[.195,.41],dock:[.181,.118],side:1,soft:20,tone:'#d0d5b4',
+   shape:[[[-.03,.2],[.06,.1],[.15,.1],[.205,.22],[.29,.27],[.325,.45],[.345,.72],[.372,.875],[.25,.905],[-.03,.905]]]},
+  {id:13,on:4.1,pin:[.811,.60],dock:[.811,.154],side:-1,soft:20,tone:'#b9cbd2',
+   shape:[[[.632,.875],[.655,.76],[.71,.6],[.76,.47],[.815,.4],[.845,.34],[.91,.34],[.975,.46],[1.03,.56],[1.03,.9],[.72,.9]]]},
+  {id:1,pin:[.335,.905],dock:[.285,.955],side:-1,soft:4,tone:'#8fcfe6',
+   shape:[[[0,.912],[.235,.912],[.345,.866],[.62,.866],[.735,.908],[1,.908],[1,1],[0,1]]]},
+  {id:2,pin:[.523,.835],dock:[.574,.765],side:1,soft:3,
+   shape:[[[.425,.8],[.537,.8],[.548,.866],[.418,.866]]]},
+  {id:10,pin:[.454,.751],dock:[.424,.77],side:-1,soft:8,tone:'#b9cbd2',
+   shape:[[[.405,.84],[.415,.765],[.452,.72],[.458,.84]]]},
+  {id:3,on:3.68,pin:[.521,.575],dock:[.612,.508],side:1,soft:2,
+   shape:[[[.4995,.392],[.5405,.392],[.5415,.72],[.546,.77],[.4985,.77]]]},
+  {id:4,pin:[.526,.366],dock:[.574,.34],side:1,
+   shape:[[[.4895,.383],[.5135,.352],[.515,.316],[.519,.316],[.52,.35],[.535,.353],[.5375,.392],[.4995,.396]]]},
+  {id:5,pin:[.54,.448],dock:[.574,.448],side:1,
+   shape:[[[.486,.455],[.4995,.455],[.4995,.74],[.486,.74]],[[.519,.436],[.5465,.438],[.5465,.46],[.519,.46]]]},
+  {id:11,pin:[.5435,.6],dock:[.574,.655],side:1,soft:4,tone:'#d0d5b4',
+   shape:[[[.5415,.49],[.552,.49],[.552,.68],[.5425,.68]]]},
+  {id:14,pin:[.4565,.4955],dock:[.424,.409],side:-1,soft:3,
+   shape:[[[.453,.485],[.46,.485],[.46,.506],[.453,.506]]]},
+  {id:9,on:3.86,pin:[.4714,.684],dock:[.418,.641],side:-1,soft:5,tone:'#ffbe85',
+   shape:[[[.46,.586],[.4825,.586],[.488,.64],[.4885,.765],[.4535,.765],[.4545,.64]]]},
+  {id:6,on:3.5,pin:[.47,.372],dock:[.428,.331],side:-1,
+   shape:[[[.4694,.158],[.4718,.205],[.4775,.236],[.4775,.3],[.4825,.318],[.4825,.548],[.4575,.548],[.4575,.318],[.4625,.3],[.4625,.236],[.467,.205]]]},
+  {id:7,pin:[.454,.558],dock:[.424,.486],side:-1,
+   shape:[[[.458,.528],[.458,.572],[.4495,.572],[.4495,.556]]]},
+  {id:8,pin:[.4665,.582],dock:[.424,.561],side:-1,
+   shape:[[[.459,.55],[.482,.55],[.4835,.588],[.4575,.588]]]}
+ ];
+ // Align the outlines with the held steam pass, including the higher vehicle.
+ for(const part of prologueParts){
+  const align=([u,v])=>{
+   if([12,13,1].includes(part.id))return [u,v-.034];
+   if([6,7,8,14].includes(part.id))return [u+.027,.16+(v-.158)*.804];
+   if(part.id===9)return [u+.026,.505+(v-.585)*1.55];
+   return [u+.016,v-.024]
+  };
+  part.pin=align(part.pin);
+  part.shape=part.shape.map(poly=>poly.map(align))
+ }
+ // Nearest and farthest distance of each part from the engine, in gel pixels.
+ for(const p of prologueParts){
+  const d=p.shape.flatMap(poly=>poly.flatMap((a,i)=>{
+   const b=poly[(i+1)%poly.length];
+   return [0,.25,.5,.75].map(q=>Math.hypot(
+    (mix(a[0],b[0],q)-prologueCore[0])*640,(mix(a[1],b[1],q)-prologueCore[1])*360))
+  }));
+  p.near=Math.min(...d);p.far=Math.max(...d);p.edge=6+.12*(p.far-p.near)+(p.soft||0)
+ }
+ const prologueGel=document.createElement('canvas'),prologueNight=document.createElement('canvas');
+ for(const plate of [prologueGel,prologueNight]){plate.width=640;plate.height=360}
+ const gelInk=prologueGel.getContext('2d'),nightInk=prologueNight.getContext('2d');
  function brief(){
-  if(!playing&&elapsed===0&&poster.naturalWidth){fit(poster);return}
-  const intro=cu(1,1.4),exit=atS(6.35,7.22);
+  const intro=ease(elapsed,introEnd,introEnd+.52),exit=atS(6.35,7.22);
   // Carry the last clean frame into the brief, including after replay.
-  volumePass(0,1+.027*intro);
+  openShot(elapsed,1+.027*intro);
   overlay(intro,()=>{
    fill(0,0,W,H,'rgba(3,9,15,.68)');
    const center=H*.49-exit*32;
@@ -893,7 +1112,7 @@
    return [12,Math.min(87/24,Math.max(0,a)),a>=0&&a<88/24]
   }
   if(v===steam){
-   if(clock<9.35)return [11,trail<0?Math.min(60/24,clock):trail,trail>=0||clock<60/24];
+   if(clock<9.35&&!stillOpening)return [11,Math.min(60/24,clock),clock<60/24];
    return null
   }
   if(v===reel){
@@ -1192,8 +1411,8 @@
    // and give it the line as soon as it turns out to have lost its data.
    if(v._short&&v.seeking){v._hold=performance.now();makeWay()}
    if(!live||v.ended||v.seeking)continue;
-   // The opening can start as soon as it runs until the brief covers it.
-   const end=v===reel?id*2.5+2.5:v===steam&&trail<0&&at<1.25?1.25:v.duration;
+   // Allow a buffered first half to start while the rest arrives.
+   const end=v===reel?id*2.5+2.5:v===steam&&at<1.25?1.25:v.duration;
    if(!supplied(v,end)){if(!v.paused)v.pause()}
    else if(v.paused)begin(v)
   }
@@ -1360,9 +1579,9 @@
   if(scaleTime<12.15)return lang('Five leads get one brief each. They share a flight clock and a model library.','五位场景导演各领一份任务书，共用同一套模型和飞行时间轴。');
   if(scaleTime<15.33)return lang('The five leads plan 22 shots in parallel. These are their 3D blockouts.','五位场景导演并行设计了 22 个镜头。这里展示的是三维预演。');
   if(scaleTime<18.04)return reviewCaption();
-  if(scaleTime<19.94)return lang('Builders are already at work. Each blue dot represents one builder.','搭建已经开始。每个蓝点代表一位正在工作的智能体。');
-  if(scaleTime<21.98)return lang('More builders join to model the hardware, animate moving parts and simulate the steam.','更多智能体加入，分别负责建模、机械动画和蒸汽模拟。');
-  return lang('Of the 62 builders, 14 work on liftoff. Follow three builders in each scene.','62 位搭建智能体中，有 14 位负责升空这一场。下面每场选三位，看看它们如何协作。')
+  if(scaleTime<21.96)return lang('Five scene leads divide the work. Each dot is one of the 62 builders.','五位场景导演分配任务，每个蓝点对应一位搭建智能体。');
+  if(scaleTime<23.22)return lang('14 of the 62 builders work on Liftoff. Select a part to inspect it.','62 位搭建智能体中，14 位负责升空。点选部件可以查看细节。');
+  return lang('Follow three builders from each of the five scenes.','接下来，每场选三位搭建智能体，看它们如何协作。')
  }
  function pathLine(x1,y1,x2,y2,color,w=1){
   c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=color;c.stroke()
@@ -1564,7 +1783,7 @@
  }
 
  function drawScale(){
-  boardRects.length=0;
+  boardRects.length=lensHits.length=0;
   const e=scaleTime,mid=W*.5,g=sm?5:8,col=(W-4*g)/5,
    fade=atS(6.35,7.22),rise=atS(7.92,9.68),read=atS(11.72,13.18),
    match=atS(15.04,15.95)*(1-atS(17.34,18.25)),fold=atS(17.79,18.94),
@@ -1578,7 +1797,7 @@
   if(fade<1)brief();
   overlay(fade,()=>{
    fill(...full,bg);
-   overlay((.24-.18*rise)*(1-out),()=>volumePass(0,1.027+.04*rise));
+   overlay((.24-.18*rise)*(1-out),()=>openShot(elapsed,1.027+.04*rise));
    const wash=c.createLinearGradient(0,0,0,H);
    wash.addColorStop(0,'#04102132');wash.addColorStop(.53,'#010a110c');wash.addColorStop(1,'#05080de3');
    fill(...full,wash);
@@ -1594,17 +1813,18 @@
   // Highlight three assignments in each scene. Preserve each worker's
   // identity through the handoff to the moving shot and the 14 package images.
   const delays=[.054,.158,.218,.112,0],cue=i=>18.23+delays[i];
-  const focus=atS(21.98,22.49)*(1-atS(23.18,23.7));
+  const focus=atS(21.36,21.94)*(1-atS(23.2,23.74));
   const showTeam=atS(23.12,23.6)*(1-atS(24.32,24.98));
   const particleSets=run.builders.map((n,i)=>Array.from({length:n},(_,j)=>{
    const rank=samples[i].indexOf(j+1),chosen=rank>=0;
    const pass=j-samples[i].filter(id=>id<=j).length;
    const first=Math.ceil(n/2),row=Number(j>=first),cell=row?j-first:j;
    const lane=cell-((row?n-first:first)-1)/2;
-   const begin=cue(i)+(chosen?.39+.19*rank:1.39+pass*.119);
-   return {lane,row,j,chosen,p:clamp((e-begin)/(.68+.023*Math.abs(lane)+.04*row))};
+   const begin=cue(i)+(chosen?.39+.19*rank:1.2+pass*.06);
+   const age=(e-begin)/(.68+.023*Math.abs(lane)+.04*row);
+   return {lane,row,j,chosen,age,p:clamp(age)};
   }));
-  const counts=particleSets.map(group=>group.filter(b=>b.p>=.82).length);
+  const counts=run.builders;
   const sum=counts.reduce((a,b)=>a+b,0);
   overlay(exit,()=>{
    // The timeline starts in true screen time, then stretches into five work areas.
@@ -1641,9 +1861,20 @@
    overlay(head2,()=>hierarchy(mix(.705,.5,team)*W,yTitle+10*(1-head2),5,lang('Scene Leads','场景导演'),ink));
    needle(.643*W,.707*W,yTitle,atS(17.98,18.98));
    overlay(head3,()=>{
-    hierarchy(.842*W,yTitle+12*(1-head3),sum,lang('Builders','搭建智能体'),blue);
+    // Show the recorded total, not a live concurrency counter.
+    const beat=atS(20.86,21)*(1-atS(21,21.4));
+    hierarchy(.842*W,yTitle+12*(1-head3),sum,lang('Builders','搭建智能体'),blue,1+.09*beat);
    });
-   for(let i=0;i<5;i++)branch(xRoot,yRoot,Xs[i],leadY,leads[i],1);
+   for(let i=0;i<5;i++)branch(xRoot,yRoot,Xs[i],leadY,leads[i],i===2?1:1-.5*focus);
+   overlay(focus,()=>pathLine(mid,yRoot+15,mid,leadY-14,lime,2.2));
+   // One signal splits to the five leads before their crews appear.
+   const call=clamp((e-17.78)/.7);
+   if(call>0&&call<1)overlay(1-call,()=>outer(mid,yRoot,14+34*call,lime,2.2));
+   for(let i=0;i<5;i++){
+    const u=atS(cue(i)-.42,cue(i)+.12);
+    branch(xRoot,yRoot,Xs[i],leadY,u,1-atS(cue(i)+.1,cue(i)+.6));
+    if(u>0&&u<1)flare(mix(xRoot,Xs[i],u*u*(3-2*u)),mix(yRoot,leadY,u*(1.65+u*(1.3*u-1.95))),32,lime,.65*Math.sin(Math.PI*u))
+   }
    overlay(first,()=>{
     flare(mid,yRoot,39,lime,.11+.13*(1-rise));outer(mid,yRoot,14,lime,1.5);dot(mid,yRoot,7,lime)
    })
@@ -1698,7 +1929,7 @@
     const revised=i===2&&(j===1||j===4)&&reviewAge()>=11.56;
     fit(revised?'reframe'+(j+1):src,r);
     if(revised)revisedMark(r,1,true);
-    if(i!==2)overlay(.39*focus,()=>fill(...r,bg));else overlay(focus,()=>box(r,lime,2.6));
+    if(i!==2)overlay(.66*focus,()=>fill(...r,bg));else overlay(focus,()=>box(r,lime,2.6));
     if(shift>0){
      const [x,y,w,h]=r;
      overlay(shift,()=>{
@@ -1718,73 +1949,131 @@
   drawWorkers(particleSets,cx,leadY,shift,col,cue,focus,showTeam,counts);
   overlay(atS(24.47,25.24),()=>title(lang('Five scenes in parallel','五场并行搭建'),lang('62 BUILDERS','62 位搭建智能体')));
  }
+ // Where the 14 Liftoff parts sit in the blockout of shot 4, in taskEN order.
+ // Normalized to the 16:9 source, so crewPoint follows the crop.
+ const partSpots=[
+  [.34,.94],[.5,.82],[.522,.6],[.522,.37],[.505,.48],[.47,.3],[.463,.55],
+  [.47,.585],[.47,.66],[.485,.77],[.512,.43],[.25,.68],[.75,.68],[.456,.46]
+ ];
+ const lensHits=[];
+ function wire(tone,w){c.strokeStyle=tone;c.lineWidth=w;c.stroke()}
+ // Grow one builder's line to u. The bead travels at the returned head.
+ function strand(x0,y0,x1,y1,u){
+  const to=(a,b)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)];
+  const b=[x0,mix(y0,y1,.5)],d=[x1,mix(y0,y1,.12)];
+  const p=to([x0,y0],b),q=to(b,d),r=to(p,q),head=to(r,to(q,to(d,[x1,y1])));
+  c.moveTo(x0,y0);c.bezierCurveTo(...p,...r,...head);
+  return head
+ }
+ // A Liftoff bead opens on the finished part of its builder.
+ function partLens(j,x,y,r,q,hot,space){
+  const tone=crewColor(j+1),all=sheet();
+  overlay(ease(q,.12,.6),()=>{
+   flare(x,y,r*2.1,tone,.42*hot);
+   c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
+   fill(x-r,y-r,2*r,2*r,'#0a1622');
+   if(all.naturalWidth)drawFinished(c,all,j,[x-1.44*r,y-r,2.88*r,2*r]);else waiting.add(all);
+   c.restore();
+   outer(x,y,r,tone,1.5+1.5*hot)
+  });
+  overlay(ease(q,.6,1),()=>{
+   const w=sm?32:28,h=sm?22:19;
+   fill(x-w/2,y-r-h/2,w,h,tone);
+   label(String(j+1).padStart(2,'0'),x,y-r+1,sm?19:16,bg,'center','mono',640);
+   label(lang(taskEN[j],taskZH[j]),x,y+r+(sm?13:14),sm?19:17,hot>.4?ink:muted,'center','sans',530,space)
+  });
+  if(q>.9)lensHits.push({i:j,x,y,r})
+ }
  function drawWorkers(teams,cx,leadY,shift,col,cue,focus,showTeam,counts){
-  const pitch=mix(sm?18:24,sm?15:19,shift);
+  const pitch=mix(sm?18:27,sm?15:19,shift),bow=(sm?2:3.3)*(1-shift);
   const gate=leadY+(sm?58:64),floor=gate+col/width16+(sm?24:17);
-  const baseline=mix(floor+(sm?67:63),H*.789+35,shift);
+  const baseline=mix(floor+(sm?60:68),H*.789+35,shift);
+  const size=mix(sm?6.8:8.2,sm?5:5.6,shift),alive=1-atS(23.76,24.45);
+  // In focus, the 14 open in two offset rows, so each line has its own way down.
+  const room=H-floor,lens=Math.max(6,Math.min(sm?28:34,room*.165)),step=W*.133;
+  const rows=[floor+room*(sm?.295:.315),floor+room*(sm?.73:.69)],comb=rows[0]-lens;
   for(let i=0;i<5;i++){
-   const x=cx(i),when=cue(i),light=atS(when,when+.66),alive=1-atS(23.76,24.45);
+   const x=cx(i),when=cue(i),light=atS(when,when+.66);
    if(!light)continue;
-   const partial=1-counts[i]/teams[i].length;
-   const intensity=i===2?1:1-focus*.56;
-   overlay(light*alive*intensity,()=>{
-    const r=7.5+Math.sqrt(partial)*5;
-    outer(x,leadY,r,blue,1.7);
-    if(partial>0)flare(x,leadY,22,blue,.35*partial);
-    const hw=col*.5-3,ht=floor-gate;
-    const trace=atS(when,when+.55),run=(hw*2+ht),y=leadY+(sm?32:35);
+   const team=teams[i],star=i===2,frame=[x-col*.5+3,gate,col-6,floor-gate];
+   const done=team.reduce((a,b)=>a+ease(b.p,.6,1),0)/team.length;
+   // Meanwhile the other four crews wait inside their own scenes.
+   const dock=star?0:focus,up=dock*((gate+floor)*.5-baseline-18),strength=1-.22*dock;
+   overlay(light*alive*strength,()=>{
+    // A lead's ring closes as its crew fills.
+    const ring=tone=>{c.beginPath();c.arc(x,leadY,13,-Math.PI/2,Math.PI*(2*done-.5));wire(tone,2.4)};
+    outer(x,leadY,13,'#69b6e63d',1.5);ring(blue);
+    if(star)overlay(focus,()=>ring(lime));
+    flare(x,leadY,27,blue,.42*(1-done));
+    const hw=col*.5-3,ht=floor-gate,way=hw*2+ht,trace=atS(when,when+.55);
     for(const sign of [1,-1]){
-     c.save();c.strokeStyle='#8ad1f5';c.lineWidth=1.9;
-     c.beginPath();c.moveTo(x,gate);c.lineTo(x+hw*sign,gate);c.lineTo(x+hw*sign,floor);c.lineTo(x,floor);
-     c.setLineDash([run*trace,run+1]);c.globalAlpha*=.85-.72*atS(when+.52,when+.99);c.stroke();c.restore();
+     c.save();c.beginPath();
+     c.moveTo(x,gate);c.lineTo(x+hw*sign,gate);c.lineTo(x+hw*sign,floor);c.lineTo(x,floor);
+     c.setLineDash([way*trace,way+1]);c.globalAlpha*=.9-.77*atS(when+.52,when+.99);
+     wire('#8ad1f5',2.2);c.restore();
      if(trace>0&&trace<1){
-      const l=run*trace;
-      const xx=x+sign*Math.min(hw,l,run-l),yy=gate+Math.min(ht,Math.max(0,l-hw));
-      flare(xx,yy,11,blue,.6);dot(xx,yy,2.4,ink);
+      const l=way*trace,ex=x+sign*Math.min(hw,l,way-l),ey=gate+Math.min(ht,Math.max(0,l-hw));
+      flare(ex,ey,17,blue,.75);dot(ex,ey,2.8,ink)
      }
     }
-    overlay(trace,()=>{
-     const len=baseline-floor;
-     pathLine(x,floor,x,floor+(len-14)*trace,'#78b9e377',1.7);
-     dot(x,floor,3.5,blue);flare(x,floor,19,blue,.42*partial)
+    overlay(trace*(1-dock),()=>{
+     flare(x,floor,24,blue,.5*(1-done));dot(x,floor,3.6,blue);
+     if(star)overlay(focus,()=>{flare(x,floor,34,lime,.5);dot(x,floor,4.6,lime)})
     })
    });
-   for(const {lane,row,p,j,chosen} of teams[i]){
-    if(p<=0)continue;
-    const colx=mix(lane,j%7-3,shift)*pitch;
-    const pos=(u)=>{
-     const k=1-Math.pow(1-u,3)*(1+3*u),h=k+.029*Math.sin(Math.PI*u)*ease(u,.55,.9);
-     return [x+colx*smooth(Math.pow(u,.64)),mix(floor,baseline+row*pitch,h)]
-    };
-    const [xx,yy]=pos(p);
-    const flash=ease(p,.67,.89)*(1-ease(p,.89,1)),hi=chosen?showTeam:0;
-    overlay(intensity,()=>{
-     if(p<1){
-      c.beginPath();
-      for(let j=0;j<=14;j++){
-       const q=pos(Math.max(0,p-.29+.29*j/14));
-       if(!j)c.moveTo(...q);else c.lineTo(...q)
+   if(star)overlay(focus,()=>idTag(String(team.length),frame[0]+7,gate+7,lime,'left',sm?24:32));
+   const beads=team.filter(b=>b.p>0).map(({lane,row,j,p,age,chosen})=>{
+    const slot=lane+row*.5-.25,far=Math.abs(slot),tone=crewColor(j+1);
+    const q=star?atS(21.36+.045*far,21.86+.045*far)*(1-atS(23.3-.03*far,23.74-.03*far)):0;
+    const tick=scaleTime-21.76-.06*j,hot=q*ease(tick,0,.1)*(1-ease(tick,.5,.95));
+    const hx=x+mix(lane*(1+.12*row),j%7-3,shift)*pitch;
+    const hy=baseline+mix(row,Math.floor(j/7),shift)*pitch-bow*lane*lane+up;
+    const tx=mix(hx,x+slot*step,q),ty=mix(hy,rows[row],q);
+    c.beginPath();
+    const head=strand(x,floor,tx,mix(ty,comb,q),1-(1-p)**3);
+    if(q)c.lineTo(tx,ty);
+    overlay(alive*(1-dock)*(1-q)*mix(.95,.5,ease(p,.6,1)),()=>wire('#7cc4ee',1.4));
+    overlay(q*(.5+.5*hot),()=>wire(tone,1.4+hot));
+    if(q){
+     // The line goes on to that part in the shot. A light runs up it, 01 to 14.
+     const sent=clamp(tick/.28),turn=row*.3,hit=hot*ease(tick,.24,.36),echo=clamp((tick-.28)/.5);
+     const [sx,sy]=crewPoint(frame,partSpots[j]);
+     c.beginPath();strand(x,floor,sx,sy,q);
+     overlay(q*(.2+.8*hit),()=>wire(tone,1+.7*hit));
+     overlay(ease(q,.7,1),()=>{
+      dot(sx,sy,2.2+1.5*hit,'#050b12a8');dot(sx,sy,1.3+1.4*hit,tone);
+      if(echo>0&&echo<1)overlay(1-echo,()=>outer(sx,sy,3+14*echo,tone,1.6));
+      if(sent>0&&sent<1){
+       c.beginPath();
+       const [lx,ly]=sent<turn?[tx,mix(ty-lens,comb,sent/turn)]:strand(x,floor,tx,comb,(1-sent)/(1-turn));
+       flare(lx,ly,15,tone,.8);dot(lx,ly,2.5,ink)
       }
-      c.lineWidth=1.5;c.strokeStyle='rgba(145,210,248,'+.8*(1-ease(p,.7,1))+')';c.stroke();
-      flare(xx,yy,17,blue,.43*Math.sin(p*Math.PI));
-     }
-     const size=mix(sm?6.5:7.6,sm?5:5.6,shift);
-     dot(xx,yy,size*ease(p,0,.24)*(1+.12*flash),blue);
-     overlay(flash,()=>dot(xx,yy,size,ink));
-     overlay(hi,()=>{dot(xx,yy,size,lime);outer(xx,yy,size+4.4,lime,1.5)});
-     if(i===2)overlay(focus*.5,()=>dot(xx,yy,size,'#b2e2ff'))
-    })
+     })
+    }
+    return {j,p,q,hot,age,chosen,at:q?[tx,ty]:head}
+   });
+   for(const {j,p,q,hot,age,chosen,at:[bx,by]} of beads){
+    const r=size*ease(p,0,.24),flash=ease(p,.67,.89)*(1-ease(p,.89,1)),echo=clamp((age-.84)/.75);
+    overlay(strength,()=>{
+     if(p<1)flare(bx,by,23,blue,.6*Math.sin(p*Math.PI));
+     overlay(.2*(1-shift)*(1-q),()=>dot(bx,by,r*1.85,blue));
+     dot(bx,by,mix(r,lens,q),blue);
+     overlay((1-shift)*(1-q),()=>dot(bx,by,r*.42,'#e6f6ff'));
+     overlay(flash,()=>dot(bx,by,r,ink));
+     if(echo>0&&echo<1)overlay(.8*(1-echo),()=>outer(bx,by,r+15*echo,blue,1.6));
+     if(chosen)overlay(showTeam*(1-q),()=>{dot(bx,by,r,lime);outer(bx,by,r+4.4,lime,1.5)})
+    });
+    if(q)partLens(j,bx,by,mix(r,lens,q),q,hot,step-8)
    }
-   const n=counts[i]; if(!n)continue;
-   const textY=mix(baseline+pitch+(sm?46:42),H-25,shift);
-   overlay(intensity*atS(when+1.02,when+1.28),()=>{
-    const fs=sm?22:19;
+   const n=counts[i];
+   if(!n)continue;
+   const textY=mix(baseline+pitch+(sm?36:38),H-25,shift)+up,fs=sm?22:19;
+   overlay(strength*atS(when+1.02,when+1.28)*(star?1-focus:1),()=>{
     overlay(1-shift,()=>label(sm?String(n):lang(n+(n===1?' builder':' builders'),n+' 位'),x,textY,fs,blue,'center','mono',530,col*.96));
     overlay(shift,()=>label(String(n),x,textY,fs,muted,'center','mono',500))
    })
   }
  }
-
  function director(){
   crewRects.length=0;pinHits.length=0;
   const ix=sceneNo(),age=stepTime(),boxes=plateBounds(),inOut=cu(9.35,10)*(1-cu(28.86,29.5));
@@ -1870,7 +2159,7 @@
   draw();return true
  }
  let theater,warmQueued=false,warmScheduled=false,partsScheduled=false;
- const partsAt=12;
+ const partsAt=introEnd+12;
  function canPrepare(){
   return ready&&inView&&!detail&&!openingWide&&elapsed>=partsAt&&elapsed<selectAt&&
    (playing||elapsed>=buildAt)&&document.readyState==='complete'
@@ -2113,10 +2402,8 @@
  // The finished, full-resolution shot occupies the bottom third of the source.
  const frameAt=s=>Math.min(165,Math.floor(s*24+1e-5));
  let clock=0;
- // The brief covers the opening after a second, and then stands for three. On
- // a slow link its words go on in time, and the rest of the opening arrives
- // behind them. This is how far the clip has come then, or -1.
- let trail=-1;
+ // Bound the wait for video while the poster is visible.
+ let openingWait=0,stillOpening=false;
  // Between two times, keep the last picture. The first and last frame have stills.
  let heldFilm=null;
  function drawFilm(){
@@ -2201,8 +2488,14 @@
    return lang('Select the picture to return or press play to continue.','点画面返回，按播放键继续。')
   }
   if(chapter==='Film')return lang('Liftoff excerpt · Saturn V clears the launch tower.','成片节选 · 土星五号飞越发射塔。');
+  if(elapsed<introEnd){
+   if(elapsed<2)return lang('Apollo 11 liftoff, rendered from code.','阿波罗 11 号升空，由代码渲染。');
+   if(elapsed<3.5)return lang('The same shot, down to the wireframe.','同一机位，回到三维线框。');
+   if(elapsed<5)return lang('One builder models the rocket. Others build the tower and simulate steam.','一位智能体搭建火箭，其他智能体负责塔架和蒸汽。');
+   return lang('14 builders bring their parts together in one liftoff shot.','14 位智能体分头搭建升空场景，成果汇入同一镜头。')
+  }
   if(scaling())return scalingText();
-  if(chapter==='Brief')return lang('Follow the Apollo 11 launch from the opening prompt to the final shot.','从一段提示词开始，看阿波罗 11 号的发射镜头如何拍成。');
+  if(chapter==='Brief')return lang('The launch starts with a written brief.','这段升空镜头始于一段提示词。');
   const x=directorCaption();if(x)return x;
   return captions.filter(line=>line[0]<=t).at(-1)[idx]
  }
@@ -2226,10 +2519,10 @@
   if(chapter==='Scenes'&&scaling()&&scaleTime>=15.04&&scaleTime<18.25)return lang(
    ' The reviewer saw box diagrams, shot notes and camera data. The images here show how the shot artists applied the advice later.',
    '评审依据方框分镜、镜头说明和机位数据提出建议。这里用后续试片展示修改过程。');
-  if(chapter==='Scenes'&&scaling()&&scaleTime>=18.25)return lang(
-   ' The review ran alongside construction. The teams could start without waiting for the report.',
-   '分镜评审和场景搭建同时进行。各组拿到分工就能开工，不用等评审报告。');
-  if(chapter==='Build'){
+  if(chapter==='Scenes'&&scaling()&&scaleTime>=18.25&&detail?.build==null)return lang(
+   ' Each count covers a whole scene. Review and construction overlapped.',
+   '人数按场景统计。分镜评审和场景搭建同时进行。');
+  if(chapter==='Build'||detail?.build!=null){
    if(detail?.build!=null&&inspector?.flat())return '';
    if(detail?.build!=null)return detail.build>=8&&detail.build<=12?
     lang(' Motion reconstructed from a single 3D sample. Select 2D for the original preview.','动效根据单帧三维采样重建。点 2D 查看原始预览。'):
@@ -2253,6 +2546,10 @@
  // grade. Each entry has a start time and a clear still for paused viewing.
  const assemblyCue=u=>seconds(orbitAt+(u<18?u/.8:u+dollyExtra));
  const cueSheets={
+  Brief:[
+   [0,'Liftoff','升空',1],[2,'Wireframe','线框',3.45],
+   [3.5,'Builders','分工',5.9],[introEnd,'Prompt','提示词',introEnd+1.8]
+  ],
   Scenes:[
    [scaleStart,'Breakdown','拆解',seconds(10.97-advance)],
    [seconds(12.15-advance),'Storyboard','分镜',seconds(14.28-advance)],
@@ -2290,6 +2587,7 @@
  // Compact descriptions keep every step visible on small screens. Titles and
  // accessible names always include the unabridged description and start time.
  const compactCues={
+  Brief:[['Liftoff','升空'],['Wire','线框'],['Builders','分工'],['Prompt','提示词']],
   Scenes:[['Plan','拆解'],['Boards','分镜'],['Review','评审'],['Teams','分工'],['Scenes','五场戏']],
   Build:[['Scale','比例'],['Frame','结构'],['Parts','部件'],['FX','特效'],['Match','对位']],
   Revise:[['Left','左侧'],['Right','右侧'],['Exhaust','尾焰'],['Review','对比'],['Grade','调色']]
@@ -2307,7 +2605,7 @@
    cueRow.setAttribute('aria-label',marks[key][zh()?3:2]+lang(' sections','子阶段'));
    entries.forEach(([at,en,cn,still,fullEn=en,fullZh=cn],i)=>{
     const btn=document.createElement('button');
-    const time=timecode(at);
+    const time=timecode(at)+(at===3.5?'.5':'');btn.dataset.at=time;
     btn.type='button';
     const name=document.createElement('span'),short=document.createElement('span');
     name.textContent=lang(en,cn);
@@ -2339,6 +2637,7 @@
   if(stageNote&&stageNote.textContent!==note)stageNote.textContent=note;
   if(txt!==lastText){story.textContent=txt;lastText=txt}
   if(lastActive!==key){
+   story.parentElement.dataset.chapter=lang('Apollo 11','阿波罗 11 号')+'  /  '+marks[key][zh()?3:2];
    [...choices.children].forEach((el,i)=>{if(i===key)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
    lastActive=key
   }
@@ -2358,7 +2657,7 @@
   if(i==null){inspector?.hide();return}
   if(!inspector)inspector=window.launchInspector(stage,{
    lang,reduced:()=>rm.matches,onMode:queueDraw,
-   preview:(i,target)=>partPreview(i,target,partFrame(assemblyAge(),i)*95),
+   preview:(i,target)=>partPreview(i,target,scaling()?95:partFrame(assemblyAge(),i)*95),
    close:()=>{goto(elapsed);canvas.focus({preventScroll:true})},
    step:step=>{
     if(detail?.build==null)return;
@@ -2371,6 +2670,10 @@
  function draw(){
   if(!ready||!W||theater?.open||openingWide)return;
   waiting.clear();
+  // A newly created opaque canvas would otherwise cover the poster before decode.
+  const loading=elapsed<introEnd&&!poster.complete&&!hasPass();
+  if(canvas.hidden!==loading)canvas.hidden=loading;
+  if(loading){waiting.add(poster);syncUI();return}
   if(detail?.build!=null){showInspector();syncUI();return}
   if(detailScale!==!!detail)resolution();
   c.setTransform(scale,0,0,scale,0,0);fill(0,0,W,H,bg);
@@ -2378,7 +2681,8 @@
   if(elapsed>=partsAt&&elapsed<selectAt)planBuild();
   else if(partsScheduled||warmScheduled)suspendBuild();
   warmFrames();loadComparisons();
-  if(scaling())drawScale();
+  if(elapsed<introEnd)drawPrologue(elapsed);
+  else if(scaling())drawScale();
   else if(t<4.91)brief();
   if(clock>=9.35&&clock<29.5)director();
   else if(clock>=29.5&&clock<49.25)sharedBuild();
@@ -2397,7 +2701,7 @@
   // Hold the storyboard open during the review. All later chapter starts
   // include the extra time, including direct links and reduced motion.
   scaleTime=elapsed+advance-Math.min(reviewExtra,Math.max(0,elapsed+advance-16.25));
-  clock=elapsed<scaleStart?elapsed:scaling()?6.35:
+  clock=elapsed<scaleStart?Math.min(elapsed,2.5):scaling()?6.35:
     elapsed<orbitAt?elapsed-extra:assemblyAge()<18?32+12*assemblyAge()/18:
     elapsed<selectAt?44+Math.min(assemblyAge(),matchEnd)-18:elapsed<reviseAt?49.25:
     Math.round((elapsed-afterSelect)*1e8)/1e8;
@@ -2418,7 +2722,7 @@
   const show=clock>=filmAt,header=film.preload==='metadata';
   // The last chapter is one tap away. On a quick link its clip comes right
   // after the opening, otherwise once the chapters before it have theirs.
-  if(clock>=renderAt-2||playing&&(elapsed>=selectAt||elapsed>2.6&&steam._took&&steam._took<4500&&document.readyState==='complete'))warmVideo(film,show);
+  if(clock>=renderAt-2||playing&&(elapsed>=selectAt||elapsed>introEnd+2.6&&steam._took&&steam._took<4500&&document.readyState==='complete'))warmVideo(film,show);
   const go=show&&playing,act=movieClock(),held=!go;
   if(held&&!film.paused)film.pause();
   if(force||activeVideo!==show){film._supply=null;film._idle=film._stood=film._stall=film._step=0}
@@ -2448,25 +2752,22 @@
   if(!playing)return;
   const passed=Math.max(0,Math.min(.15,(now-prior)/1000));prior=now;
   let dt=passed;
-  if(clock<2.5&&trail<0&&!lost(steam)){
-   const vtime=clock;
-   if(!steam.ended&&stuck(steam,passed)){
-    // Follow a streaming opening through any later waits as well.
-    if(vtime>=.9&&!steam._short)trail=steam.currentTime;
-    else{
-     // Keep the last decoded render visible while seeking instead of substituting a still.
+  // Bound the opening's pre-roll. If the stream misses its first beat,
+  // stay on the matched stills for this pass instead of switching cameras.
+  if(clock<2.5&&!stillOpening){
+   if(!poster.complete&&!hasPass()){
+    syncFilm(false);if(playing)raf=requestAnimationFrame(tick);return
+   }
+   if(lost(steam)||steam.error)stillOpening=true;
+   else if(steam.ended)dt=Math.max(dt,2.5-clock);
+   else if(stuck(steam,passed)){
+    openingWait+=passed;
+    if(openingWait<.72){
      tend(steam,passed);syncFilm(false);if(playing)raf=requestAnimationFrame(tick);return
     }
-   }
-   else if(steam.ended&&vtime>2.29)dt=Math.max(dt,2.501-vtime);
-   else if(!steam.paused)dt=Math.min(.15,Math.max(0,steam.currentTime-vtime));
-  }
-  else if(trail>=0){
-   trail=Math.max(trail,steam.currentTime);
-   if(steam.ended||trail>=2.5||lost(steam))trail=-1;
-   else{
-    if(stuck(steam,passed))tend(steam,passed);
-    dt=Math.min(passed,Math.max(0,scaleStart-.02-elapsed))
+    stillOpening=true
+   }else if(!steam.paused){
+    openingWait=0;dt=Math.max(0,Math.min(.15,steam.currentTime-clock))
    }
   }
   // Keep the label on the same delivered part, including after a seek or buffering.
@@ -2498,6 +2799,7 @@
   if(playing||!ready)return;
   cancelReturn();
   if(elapsed>=END-.01)setClock(0);
+  if(elapsed===0){openingWait=0;stillOpening=false}
   // Loading or starting a clip during the tap permits it to play later without one.
   if(locked){locked=false;for(const v of [...sources,film])if(v.preload==='none')v.load();else v.play().catch(()=>{})}
   detail=null;
@@ -2510,7 +2812,7 @@
   // Count the time away toward this lead so a return can start immediately.
   if(advance&&time>0&&steam._short&&steam.currentTime<1/24&&!reaches(steam,0,99))
    steam._startAt=performance.now()+1000;
-  cancelReturn();pause();detail=null;override=null;trail=-1;setClock(time);syncFilm(true);draw();if(advance)start();
+  cancelReturn();pause();detail=null;override=null;openingWait=0;stillOpening=false;setClock(time);syncFilm(true);draw();if(advance)start();
   makeWay()
  }
  function toggle(){playing?pause():start()}
@@ -2570,6 +2872,11 @@
   if(scaling()){
    const hit=boardRects.find(d=>x>=d.r[0]&&x<=d.r[0]+d.r[2]&&y>=d.r[1]&&y<=d.r[1]+d.r[3]);
    if(hit)return openBoard(hit.i,hit.j,hit);
+   const part=lensHits.find(d=>Math.abs(x-d.x)<d.r*1.53&&y>d.y-d.r*1.5&&y<d.y+d.r*1.63);
+   if(part){
+    const {i,x:px,y:py,r}=part;
+    return open(parts[i],[px-r,py-r,2*r,2*r],()=>workerName(i+1)+'   /   '+lang(taskEN[i],taskZH[i]),{build:i})
+   }
   }
   if(clock>=9.35&&clock<29.5){
    const ix=plateBounds().findIndex(r=>x>=r[0]&&x<=r[0]+r[2]);
@@ -2660,6 +2967,9 @@
   }
   else if(!detail&&clock>=29.5&&clock<49.25&&/^[1-6]$/.test(e.key)){
    e.preventDefault();openStage([0,3,5,8,11,15][+e.key-1])
+  }
+  else if(!detail&&scaling()&&lensHits.length&&e.key==='ArrowDown'){
+   e.preventDefault();inspect(lensHits[0].x,lensHits[0].y)
   }
   else if(scaling()&&boardRects.length){
    if(e.key==='Enter'){e.preventDefault();if(detail){detail=null;draw()}else openBoard(2,boardRects.find(b=>b.proof)?.j??featured[2]-1)}
