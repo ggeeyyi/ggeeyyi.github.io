@@ -178,41 +178,40 @@ window.langUI = (() => {
       <p>Some things still have to wait. We can try two angles at once. To choose between them fairly, we need to bring both cameras back to the same set, render the shots and watch them together.</p>
       <p>Every extra session uses more compute. Dividing up the work, fitting the pieces together and reviewing the results all take time. How much useful work can we fit in before the deadline?</p>
   </div><div class="prose zh" lang="zh-CN">
-      <blockquote><p>「能不能让火箭发射的场面更加震撼一些？」</p></blockquote>
-      <p>在尝试用编程智能体制作视频的过程中，我们经常这样向模型「许愿」。有时候，只加这么一句话，下一次渲染出来的画面就会让我们眼前一亮。浓烟沿着发射台翻滚，火光把地面照得通红。有那么一瞬间，我们几乎忘了眼前的一切都是用代码写出来的。</p>
-      <p>可等到要拍下一个镜头，我们又犯了难。上一次，究竟是哪儿做对了？</p>
-      <p>自 GPT-6.3 Astra 发布以来，我们明显感受到模型用代码制作视频的能力有了很大提升。只需用几句话描述想要的场景，模型就能写出 Python 代码，在 Blender 里搭建三维世界、布置灯光、设计运镜，最终渲染出一段完整的视频。看到开源社区里越来越多精彩的 Code2Video 作品，我们也想试试。</p>
-      <p><strong>仅仅给定一段文字描述，今天的编程智能体能拍出具有电影级真实感的影片吗？</strong></p>
+      <p>自 GPT-6.3 Astra 发布以来，我们明显感受到模型通过编写代码生成视频的能力有了显著提升。只需用几句话描述想要呈现的场景，模型就能够编写 Python 代码，利用 Blender、OpenGL + GLSL、three.js 甚至 C++ 搭建三维世界、布置灯光、设计镜头运动、模拟物理现象，最终渲染出一段完整的视频。</p>
+      <p>与此同时，开源社区中也涌现出了许多令人惊艳的 Code2Video 作品。从精美的数学动画，到复杂的三维场景、逼真的物理仿真和富有电影感的镜头运动，越来越多的视觉创作可以通过自然语言和代码完成。</p>
+      <p>这些作品让我们开始好奇，这条路究竟可以走多远？</p>
+      <p><span class="zh"><strong>仅仅给定一段文字描述，今天的编程智能体能否通过编写代码，制作出具有电影级真实感的影片？</strong></span></p>
       <h3 class="sub">1.1　一个好镜头是如何诞生的？</h3>
-      <p>最初，我们采用了最直接的方式。把想拍的影片写成一段提示词，交给 GPT-6.3 Astra，让它独立完成整部影片。有时，模型能搭出极其精细的场景，甚至设计出超出我们预期的视觉效果。随着尝试的次数增加，我们逐渐发现了一个问题。</p>
-      <p><strong>模型已经展现出了很高的创作上限，但我们很难稳定地达到这个上限。</strong></p>
-      <p>即使用完全相同的提示词，从头再拍一次，结果也可能相差很远。说到电影级真实感，不妨把火箭升空的镜头停下来看看。箭体的金属质感、火光映在发射塔上的颜色，都可能令人信服。按下播放键，火箭却轻飘飘地离开了发射台。换一版，起飞时那股沉甸甸的劲儿有了，镜头一切，发射塔却像是挪了位置。</p>
-      <p>为了得到一个满意的镜头，我们常常要一轮又一轮地向模型「许愿」。</p>
-      <blockquote><p>能不能让画面看起来更真实一些？<br>能不能让运镜更自然一些？<br>能不能让光照更加符合物理规律？<br>能不能让人感觉到这枚火箭到底有多重？</p></blockquote>
-      <p>有时候，这些简单的提示就能带来显著的改善。有时候，我们得逐帧检查渲染结果，查找真实世界的参考资料，定位问题，指导模型修改代码，再等下一轮渲染。</p>
-      <p>我们还得把几个版本放在一起看。假如把摄影机推近，让尾焰占满画面，点火的瞬间也许更震撼了。可发射塔一旦出了画，观众又拿什么来判断这枚火箭有多大？我们希望观众在这一刻看到什么，决定了下一轮修改时有哪些东西得留下。</p>
-      <p>最终，我们或许能得到一段非常精美的视频。它可能来自一次偶然的惊喜，可能是反复向模型「许愿」的结果，也可能是我们一轮轮人工微调才换来的。</p>
-      <p>我们当然不希望每次都拍出一模一样的影片。一部片子从人群中一张张仰起的脸拍起，另一部从发射场边一摊微微颤动的水拍起，两种开场都可能很精彩。要说清楚我们想要的「稳定」，不妨先约定好什么样的影片算达标，再问一个问题。</p>
-      <blockquote><p><strong>如果把同一份创作需求交给模型十次，每次都从头开始，给它同样长的制作时间，有几次能按时交出一部达标的影片？</strong></p></blockquote>
+      <p>最初，我们采用了最直接的方式进行尝试。将想要制作的视频描述成一段提示词，交给 GPT-6.3 Astra，让它独立完成整个视频的创作：在一些实验中，模型展现出了令人惊喜的能力。它能够构建出极其精细的三维模型，模拟复杂的物理现象，甚至设计出超出我们预期的视觉效果。然而，随着实验次数的增加，我们逐渐发现了一个问题。</p>
+      <p><strong>模型已经展现出了很高的创作能力上限，但我们很难稳定地达到这个上限。</strong></p>
+      <p>即使使用完全相同的提示词，多次独立运行得到的视频也可能存在明显的质量差异。有时模型能够搭建出非常精细的场景，却忽略了物体运动的物理合理性。有时物理仿真十分逼真，镜头构图和光照却不尽如人意。随着场景复杂度和视频时长的增加，这个问题变得更加突出。即使在同一部影片中，也很难保证每一个镜头都达到其中最好的那一镜的水准。</p>
+      <p>为了获得更加满意的结果，我们常常需要一轮又一轮地向模型「许愿」。</p>
+      <blockquote><p>能不能让画面看起来更加真实一些？</p><p>能不能让视频的运镜更加自然一些？</p><p>能不能让光照更加符合物理规律？</p><p>能不能让火箭发射的场面更加震撼一些？</p></blockquote>
+      <p>有时候，这些简单的提示就能够带来显著的改善。有时候，我们则需要更加深入地参与创作过程，逐帧检查渲染结果，定位具体问题，查找真实世界的参考资料，指导模型修改代码，再等待下一轮渲染。</p>
+      <p>在这个过程中，我们还需要不断比较不同版本的结果，保留已经令人满意的部分，避免新的修改破坏此前的成果。</p>
+      <p>最终，我们或许能够得到一段非常精美的视频，但这段视频的诞生往往依赖于大量的尝试、人类的审美判断，以及一定程度的运气。</p>
+      <p>这让我们开始思考一个问题。</p>
+      <blockquote><p><strong>如何将依赖偶然性、反复向模型「许愿」，或大量人工微调才能获得的高质量结果，转化为稳定、可复现的高质量输出？</strong></p></blockquote>
       <h3 class="sub">1.2　为什么是 Agent Scaling？</h3>
-      <p>回顾这段创作过程，我们发现，人类在微调视频时，实际上承担了许多重要的工作。</p>
-      <p>我们把复杂的创作目标拆解成更具体的任务，尝试不同的设计方案，观察渲染结果，比较各个版本的优劣，再决定下一步怎么改。</p>
-      <p>这些工作能不能也交给智能体？只要时间足够，一个智能体就可以逐项去试。</p>
-      <p><strong>可要是两个小时后就得交片呢？</strong></p>
-      <p>假设第一版火箭已经搭好了。我们想把发射塔上的管线做得更细一些，也想试试从塔底仰拍。一定要等最后一根管线接好，才能把摄影机摆到塔底吗？</p>
-      <p>用代码制作视频，有个方便之处。物体、材质、运动和摄影机都可以写成不同的模块。只要先约定好火箭有多高、发射塔在哪里、什么时候点火，一个智能体就可以继续搭建发射塔，另一个同时在粗模上试拍。</p>
-      <p>有些事情依然得等。两个机位可以同时试，真要挑出更好的一版，还得把它们放回同一套布景，渲染出来，再放在一起看。</p>
-      <p>多开几个会话会用掉更多的计算资源。分工、整合和评审也都要花时间。赶在交片之前，我们究竟能多做哪些有用的尝试？</p>
+      <p>回顾上述创作过程，我们发现，人类在不断微调视频的过程中，实际上承担了许多重要的工作。</p>
+      <p>我们将复杂的创作目标拆解成更加具体的任务，尝试不同的设计方案，观察渲染结果，发现其中的问题，比较不同版本的优劣，并决定下一步应该如何修改。</p>
+      <p>那么，这些工作是否也可以交给智能体来完成？</p>
+      <p>进一步地，如果我们拥有更多的智能体，能否让这些工作同时进行？</p>
+      <p>Code2Video 为这一想法提供了非常独特的条件。</p>
+      <p>在一个由代码构建的三维世界中，每一个物体、每一种材质、每一段运动、每一个物理过程，乃至每一台摄影机，都可以通过代码独立描述和修改。</p>
+      <p>这使得我们能够以非常细的粒度组织整个创作过程。</p>
+      <p>如果我们拥有足够多的智能体，就可以让更多这样的创作决策得到充分的探索与验证。</p>
   </div></div>
   <figure class="fig wrap" id="fig-1">
     <div class="panel bare">
       <div class="ways">
-        <div class="place"><div class="draw" id="way-1"></div><h3><x-en>Work in sequence</x-en><x-zh lang="zh-CN">接着做</x-zh></h3><p><x-en>This task waits for the last one.</x-en><x-zh lang="zh-CN">上一项做完，下一项再开始。</x-zh></p></div>
-        <div class="place"><div class="draw" id="way-2"></div><h3><x-en>Divide the work</x-en><x-zh lang="zh-CN">分头做</x-zh></h3><p><x-en>Make separate parts, then assemble them.</x-en><x-zh lang="zh-CN">同时做不同的部分，再合到一起。</x-zh></p></div>
-        <div class="place"><div class="draw" id="way-3"></div><h3><x-en>Try several takes</x-en><x-zh lang="zh-CN">各拍一版</x-zh></h3><p><x-en>Make alternatives, then choose one.</x-en><x-zh lang="zh-CN">同时尝试不同的拍法，再选一版。</x-zh></p></div>
+        <div class="place"><div class="draw" id="way-1"></div><h3><x-en>Work in sequence</x-en><x-zh lang="zh-CN">排在后面</x-zh></h3><p><x-en>This task waits for the last one.</x-en><x-zh lang="zh-CN">片子要多等它那几分钟。</x-zh></p></div>
+        <div class="place"><div class="draw" id="way-2"></div><h3><x-en>Divide the work</x-en><x-zh lang="zh-CN">排在旁边，做另一部分</x-zh></h3><p><x-en>Make separate parts, then assemble them.</x-en><x-zh lang="zh-CN">片子可以早点出来。</x-zh></p></div>
+        <div class="place"><div class="draw" id="way-3"></div><h3><x-en>Try several takes</x-en><x-zh lang="zh-CN">排在旁边，做同一部分</x-zh></h3><p><x-en>Make alternatives, then choose one.</x-en><x-zh lang="zh-CN">片子可以更好，只要有人来选。</x-zh></p></div>
       </div>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;1</x-en><x-zh lang="zh-CN">图&nbsp;1</x-zh></span><p class="en"><b>Where would you put one more agent?</b> The new agent is green. Time runs to the right. This sketch shows how tasks can overlap. In production we also have to allow time to put the pieces together and choose a take.</p><p class="zh" lang="zh-CN"><b>多一个智能体，放在哪儿？</b> 绿色代表新加入的智能体，时间从左往右。示意图只画出工作如何重叠，实际还要给整合和评选留出时间。</p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;1</x-en><x-zh lang="zh-CN">图&nbsp;1</x-zh></span><p class="en"><b>Where would you put one more agent?</b> The new agent is green. Time runs to the right. This sketch shows how tasks can overlap. In production we also have to allow time to put the pieces together and choose a take.</p><p class="zh" lang="zh-CN"><b>再来一个 agent，有三个位置可以放。</b>下一个 agent 是绿色的，时间从左往右走。harness 的制作说明里有一句话讲的就是这个：“会话并行，花的是 token，不是时间。”</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <p>By <strong>Agent Scaling</strong>, we mean increasing the number of agents working on a film. We see three ways an extra agent might help.</p>
@@ -226,27 +225,27 @@ window.langUI = (() => {
       <p>An agent coming to a shot with fresh eyes can watch the render, pinpoint a problem and send a specific note to the agent responsible.</p>
       <p>Suppose our rocket looks like a toy. More fire might do little to help. Stepping through the frames, a reviewer might notice that the rocket rises too quickly off the pad. We could change just the first few seconds of the climb, keep the same flames and play both takes side by side. Can we feel the weight of the rocket now?</p>
   </div><div class="prose zh" lang="zh-CN">
-      <p>我们把增加参与创作的智能体数量称为 <strong>Agent Scaling</strong>。多一个智能体，我们想试试三种用法。</p>
+      <p>我们将这种扩展智能体数量的方式概括为 <strong>Agent Scaling</strong>，并希望从三个方向提升视频的制作质量。</p>
       <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Decomposition</span> · 更精细的分工</h4>
-      <p>将复杂的三维场景拆解成多个相对独立的任务，让不同的智能体专注于不同的细节。</p>
-      <p>比如，一个智能体负责火箭，另一个搭建发射塔，还有一个在远处的海滩上安排围观的人群。它们最好先对太阳的位置达成共识，否则火箭和人群的影子就可能指向不同的方向。</p>
+      <p>将复杂的三维场景拆解成多个相对独立的创作任务，让不同的智能体专注于不同的细节。</p>
+      <p>随着参与创作的智能体数量增加，每一个物体、每一种视觉效果、每一个物理过程，都有机会得到更加充分的设计和实现。</p>
       <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Exploration</span> · 更广泛的探索</h4>
       <p>让多个智能体针对同一个创作目标，独立尝试不同的实现方式。</p>
-      <p>为了让观众感受到火箭升空的威力，我们可以贴近塔底往上拍，也可以把摄影机放在海湾对岸的一间厨房里，拍橱柜里开始震颤的玻璃杯。两种拍法都试一遍，隐去作者身份，请独立的评委来选。</p>
+      <p>从模型设计、材质和光照，到镜头构图、摄影机运动和视觉风格，我们可以同时探索多种可能性，再通过独立评审选择更好的方案。</p>
       <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Refinement</span> · 更充分的精修</h4>
-      <p>让没有参与制作的评审智能体观察渲染结果，找出具体的问题，再把修改任务交给相应的智能体。</p>
-      <p>假如火箭看上去像个玩具，多添一点火光未必管用。逐帧看下来，评委也许会发现，它离开发射台时升得太快了。我们可以只改起飞最初几秒的运动，保留原来的火光，再把新旧两版放在一起播放。现在，能感觉到火箭的分量了吗？</p>
+      <p>让独立的评审智能体观察渲染结果，从不同角度发现画面中存在的问题，再将具体的修改任务分配给相应的智能体。</p>
+      <p>通过反复渲染、评审、修改和验证，逐步改善影片的细节、物理合理性和整体真实感。</p>
   </div></div>
   <figure class="fig wrap" id="fig-2">
     <div class="panel">
-      <div class="p-head"><h3><x-en>One brief, filmed twice</x-en><x-zh lang="zh-CN">同一份简报，拍了两遍</x-zh></h3><p class="mono"><x-en>Street Corner After Rain · 3 shots, 15 s, 4K</x-en><x-zh lang="zh-CN">《雨后街角》 · 3 个镜头，15&nbsp;秒，4K</x-zh></p></div>
+      <div class="p-head"><h3><x-en>One brief, filmed twice</x-en><x-zh lang="zh-CN">同一份 brief，拍了两遍</x-zh></h3><p class="mono"><x-en>Street Corner After Rain · 3 shots, 15 s, 4K</x-en><x-zh lang="zh-CN">《雨后街角》 · 3 个镜头，15&nbsp;秒，4K</x-zh></p></div>
 <div class="twice">
         <div class="draw" id="d-twice"></div>
         <div class="ballots-bars" id="d-bars"></div>
       </div>
       <p class="key"><span><i class="ag codex"></i><x-en>Codex session</x-en><x-zh lang="zh-CN">Codex 会话</x-zh></span><span><i class="ag claude"></i><x-en>Claude session</x-en><x-zh lang="zh-CN">Claude 会话</x-zh></span><span><i class="sq"></i><x-en>program, no model</x-en><x-zh lang="zh-CN">程序，不用模型</x-zh></span><span><i class="gp"></i><x-en>final render</x-en><x-zh lang="zh-CN">最终渲染</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;2</x-en><x-zh lang="zh-CN">图&nbsp;2</x-zh></span><p class="en"><b>Do more details make a street feel more alive?</b> In an early test, we made Street Corner After Rain twice from the same brief. On one run, one session made the film and six checked it. The team ran 181 sessions in all. Strands show average concurrency by minute, dots show the wait for GPUs and green strips show the final render. The team is on the left of each vote bar. The first four questions each pool 42 model judgments of full frames and crops. The last has nine. The two runs used different resources. One pair of films tells us little about consistency.</p><p class="zh" lang="zh-CN"><b>细节更多，街道就更有生气吗？</b> 在《雨后街角》的一次早期对照中，两边拿到同一份简报。一边由一个会话负责创作，另有六个会话检查，另一边的团队累计启动了 181 个会话。曲线显示每分钟的平均并发量，点线表示等待 GPU，绿条表示最终渲染。投票条左侧为团队版。前四项各有 42 次模型判断，整帧和局部合计，最后一项有 9 次。两边投入的资源不同，仅凭这一对成片，还看不出哪种做法更稳定。</p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2</x-en><x-zh lang="zh-CN">图&nbsp;2</x-zh></span><p class="en"><b>Do more details make a street feel more alive?</b> In an early test, we made Street Corner After Rain twice from the same brief. On one run, one session made the film and six checked it. The team ran 181 sessions in all. Strands show average concurrency by minute, dots show the wait for GPUs and green strips show the final render. The team is on the left of each vote bar. The first four questions each pool 42 model judgments of full frames and crops. The last has nine. The two runs used different resources. One pair of films tells us little about consistency.</p><p class="zh" lang="zh-CN"><b>画面里的东西多了，却少了生气。</b>有多少根线，就是同时有多少会话和程序在干活，按每分钟取平均；点线是等 GPU 的时间；绿条是最终渲染，以及它用了多少块 GPU。投票条里团队在左，绿色是赢的一方：每个问题 42 票，“更有生气”这一问是 9 票。只比了这一对运行。<span class="gen">更早一代的 harness。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
       <h3 class="sub">1.3　How do we scale agents?</h3>
@@ -258,12 +257,12 @@ window.langUI = (() => {
       <blockquote><p><strong>Does putting more coding agents to work increase our chances of delivering a film with cinematic realism by the deadline?</strong></p></blockquote>
   </div><div class="prose zh" lang="zh-CN">
       <h3 class="sub">1.3　How Do We Scale Agents?</h3>
-      <p>假设负责运镜的智能体设计了一次漂亮的跟拍。可要是火箭离地的时间刚刚改过，摄影机已经摇到了塔顶，火箭却还没离开发射台。</p>
-      <p>要把这些各自完成的工作合成一部影片，我们得先想清楚三件事。</p>
-      <ul style="padding-inline-start:1.25em;list-style:disc"><li style="margin-block:.65em">哪些事必须在开工前就说定，才能让不同的智能体拍出同一个世界？</li><li style="margin-block:.65em">哪些工作可以同时做，哪些创作决定值得多试几版？</li><li style="margin-block:.65em">离交片的时间越来越近，手上有好几个版本，凭什么决定留下哪一版？</li></ul>
-      <p>这些问题构成了我们设计 <strong>nano-code2video harness</strong> 的出发点。我们希望让它来组织分工、试拍、评审和渲染，让人把更多心思放在想拍什么上。</p>
-      <p>再回到最初的那枚火箭。同一份创作需求，每次从头拍，交片时限不变。</p>
-      <blockquote><p><strong>增加参与创作的编程智能体，能否提高我们按时交出一部具有电影级真实感的影片的概率？</strong></p></blockquote>
+      <p>在理想情况下，随着智能体数量的增加，我们可以在相同的制作时间内完成更加精细的建模，探索更多的创作方案，并进行更加充分的评审与迭代。</p>
+      <p>然而，组织数百个甚至数千个智能体共同制作一部影片，也带来了新的挑战。</p>
+      <ul style="padding-inline-start:1.25em;list-style:disc"><li style="margin-block:.65em">如何将一句自然语言描述拆解成大量可以并行执行的创作任务？</li><li style="margin-block:.65em">如何保证不同智能体构建的模型能够在同一个三维世界中正确地组合？</li><li style="margin-block:.65em">如何让独立工作的智能体保持统一的视觉风格、空间尺度和物理时间轴？</li><li style="margin-block:.65em">如何从大量候选方案中选择最好的结果？</li><li style="margin-block:.65em">如何发现画面中的问题，并在保留已有成果的前提下进行针对性的修改？</li><li style="margin-block:.65em">如何协调智能体的工作与 GPU 集群的渲染，在有限的时间内完成尽可能多的有效迭代？</li></ul>
+      <div><p>这些问题构成了我们设计 <strong>nano-code2video harness</strong> 的出发点。</p><p>我们希望构建一套能够自动组织大规模智能体协作的系统，让智能体从一段文字描述出发，自主完成分场、建模、镜头设计、物理仿真、视觉评审、迭代精修和最终渲染。</p><p>在这个系统中，人类可以更加专注于表达自己的创作意图，而大量具体的实现、探索、判断和修改工作，则由智能体协作完成。</p></div>
+      <p>最终，我们希望探索一个更加普遍的问题。</p>
+      <div><blockquote><p><strong>Can we scale the number of coding agents to consistently achieve cinematic realism within a limited production time?</strong></p><p><strong>在有限的制作时间内，我们能否通过不断增加参与创作的智能体数量，稳定地制作出具有电影级真实感的影片？</strong></p></blockquote><p>这也是贯穿整个 nano-code2video 项目的核心研究问题。</p></div>
   </div></div>
 </section>
 
