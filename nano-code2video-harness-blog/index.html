@@ -149,34 +149,33 @@ window.langUI = (() => {
 <section class="sec" id="why">
   <div class="wrap">
     <div class="sec-h"><p class="eyebrow"><i></i>01<span>/</span>Motivation</p><p class="mono"><x-en>Fig.&nbsp;1–2</x-en><x-zh lang="zh-CN">图&nbsp;1–2</x-zh></p></div>
-    <h2><x-en>From the occasional stunning shot to consistent cinematic realism</x-en><x-zh lang="zh-CN"><span class="nb">从偶然的惊艳，</span><span class="nb">到稳定的电影级真实感</span></x-zh></h2>
+    <h2><x-en>From Occasional Brilliance to Consistent Cinematic Realism</x-en><x-zh lang="zh-CN"><span class="nb">从偶然的惊艳，</span><span class="nb">到稳定的电影级真实感</span></x-zh></h2>
   </div>
   <div class="wrap"><div class="prose en">
-      <blockquote><p>“Can you make the rocket launch feel more spectacular?”</p></blockquote>
-      <p>We often catch ourselves making a wish like this when we work with a coding agent. Sometimes that one line is enough. In the next render, smoke rolls across the launchpad, the ground glows orange, and for a moment we forget the whole scene was written in code.</p>
-      <p>Then we set out to make the next shot. What did we get right the first time?</p>
-      <p>Since the release of GPT-6.3 Astra, we’ve seen coding agents get much better at making films. Give the model a few sentences and it can write Python to build a 3D world in Blender, light it, move a camera through it and render a film. Watching the Code2Video work coming out of the open-source community, we wanted to see how far we could take it.</p>
-      <p><strong>Starting with just a written brief, could a coding agent make a film with cinematic realism?</strong></p>
-      <h3 class="sub">1.1　How do we get a great shot?</h3>
-      <p>We started with the simplest approach we could think of. We wrote down the film we wanted to make and left GPT-6.3 Astra to make it on its own. Sometimes it built an extraordinarily detailed set or came up with a visual effect we’d never have thought to ask for. The more films we made, the more one problem stood out.</p>
-      <p><strong>We’d seen how good the work could be. We had trouble getting there consistently.</strong></p>
-      <p>Start over with exactly the same prompt and the results can vary widely. What makes a rocket launch feel real on screen? Pause the film and you might believe every detail, from the metal skin of the rocket to the glow of the flames on the tower. Press play and the rocket floats off the pad. In another take, you can feel the weight of the rocket as it lifts off. Then the shot cuts and the tower seems to have moved.</p>
-      <p>So we find ourselves going back to the model with one wish after another.</p>
-      <blockquote><p>Could you make it look more real?<br>Could the camera move more naturally?<br>Could you make the lighting more true to life?<br>Can you make us feel how heavy that rocket is?</p></blockquote>
-      <p>Sometimes a simple request makes a striking difference. Other times we go through the render frame by frame, look up reference footage, work out what’s wrong, guide the model through a change to the code and wait for another render.</p>
-      <p>We also have to watch the versions side by side. Suppose we push in until the exhaust fills the frame. Ignition might look spectacular. But once the tower is out of the shot, how can we tell how big the rocket is? What we want the audience to notice at that instant tells us what we need to keep in the next cut.</p>
-      <p>Eventually we may have a beautiful piece of film. Sometimes we got lucky on the first take. Sometimes we got there by making wish after wish. Sometimes it took round after round of hands-on work, checking frames and making one small adjustment after another.</p>
-      <p>We want to leave room for surprise. One might open on upturned faces in the crowd, another on a puddle trembling beside the pad. We might love both openings. To put a number on consistency, we could agree in advance on what would make a film good enough to keep, then ask a simple question.</p>
-      <blockquote><p><strong>If we gave the model the same brief ten times, starting from scratch each time with the same amount of time to work, how many films would meet that standard and arrive on time?</strong></p></blockquote>
-      <h3 class="sub">1.2　Why scale agents?</h3>
-      <p>Looking back at all those rounds of revisions, we realized how much of the filmmaking we’d been doing ourselves.</p>
-      <p>We broke a complicated brief into smaller tasks, tried different approaches, watched the renders, compared versions and decided what to change next.</p>
-      <p>Could agents do that work too? With enough time, a single agent could try each idea in turn.</p>
-      <p><strong>What if the film is due in two hours?</strong></p>
-      <p>Suppose we have a first pass at the rocket. We’d like to add detail to the pipework on the launch tower and try a low angle from its base. Do we have to wait for the last pipe to go in before we put a camera down there?</p>
-      <p>One advantage of making films in code is that objects, materials, motion and cameras can each have their own modules. Once we agree on the height of the rocket, the position of the tower and the moment of ignition, one agent can keep building the tower while another tries camera angles on a rough model.</p>
-      <p>Some things still have to wait. We can try two angles at once. To choose between them fairly, we need to bring both cameras back to the same set, render the shots and watch them together.</p>
-      <p>Every extra session uses more compute. Dividing up the work, fitting the pieces together and reviewing the results all take time. How much useful work can we fit in before the deadline?</p>
+      <p>Since the release of GPT-6.3 Astra, we’ve seen a marked improvement in the model’s ability to generate video by writing code. We only need a few sentences to describe the scene we have in mind. From that description, the model can write Python code and use Blender, OpenGL + GLSL, three.js, or even C++ to build a 3D world, set up the lighting, plan camera moves, simulate physical phenomena, and render a complete video.</p>
+      <p>The open-source community has been producing some remarkable Code2Video work, too. The range of visuals people can create with natural language and code keeps growing, from beautiful mathematical animations to complex 3D scenes, lifelike physics simulations, and cinematic camera moves.</p>
+      <p>These projects made us curious. How far could we take this approach?</p>
+      <p><span class="en"><strong>Given only a text description, can today’s coding agents write code to produce a film with cinematic realism?</strong></span></p>
+      <h3 class="sub">1.1　How Does a Good Shot Come Together?</h3>
+      <p>We started with the most direct approach. We described the video we wanted in a prompt, handed it to GPT-6.3 Astra, and let the model make the entire video on its own. In some experiments, what it could do took us by surprise. It could build extraordinarily detailed 3D models, simulate complex physical phenomena, and even design visual effects that went beyond what we’d imagined. As we ran more experiments, we began to notice a problem.</p>
+      <p><strong>We’d seen the model produce extraordinary work. Getting it to reach that standard consistently proved difficult.</strong></p>
+      <p>Even with exactly the same prompt, the quality of the video could vary considerably from one independent run to the next. Sometimes the model built an intricate scene and overlooked whether the objects in it moved in physically plausible ways. Other times the physics looked remarkably convincing, yet the composition and lighting fell short. The problem grew more pronounced as scenes became more complex and videos got longer. Even within a single film, it was hard to get every shot to live up to the best one.</p>
+      <p>To get a result we’re happy with, we often find ourselves making one “wish” after another as we prompt the model.</p>
+      <blockquote><p>Could you make the scene look a little more realistic?</p><p>Could you make the camera movement feel a little more natural?</p><p>Could you make the lighting follow the laws of physics more closely?</p><p>Could you make the rocket launch a little more spectacular?</p></blockquote>
+      <p>Sometimes these simple prompts make a striking difference. Other times we have to get much more involved in the creative process. We go through the render frame by frame, pinpoint what’s wrong, look for real-world references, guide the model through changes to the code, and wait for the next render.</p>
+      <p>Along the way, we keep comparing versions so we can preserve the parts we’re happy with and catch any changes that undo earlier improvements.</p>
+      <p>We may end up with a beautiful video. Getting there often takes a great deal of trial and error, human aesthetic judgment, and a bit of luck.</p>
+      <p>This raises a question for us.</p>
+      <blockquote><p><strong>What would it take to reliably reproduce the high-quality results we’ve only been able to get through luck, repeated “wishes” to the model, or painstaking manual adjustments?</strong></p></blockquote>
+      <h3 class="sub">1.2　Why Agent Scaling?</h3>
+      <p>Looking back at how we kept tweaking the video, we realized just how many important tasks we were handling ourselves.</p>
+      <p>We broke complex creative goals down into concrete tasks, tried out different designs, examined the renders, spotted problems, weighed the strengths and weaknesses of each version, and decided what to change next.</p>
+      <p>Could we hand these tasks over to agents, too?</p>
+      <p>And if we had more agents, could they work on these tasks in parallel?</p>
+      <p>Code2Video gives us an unusual opportunity to try this.</p>
+      <p>In a 3D world built from code, every object, every material, every movement, every physical process, and even every camera can be described and modified independently in code.</p>
+      <p>That gives us very fine control over how we organize the entire creative process.</p>
+      <p>With enough agents, we could explore and test many more of these creative decisions in depth.</p>
   </div><div class="prose zh" lang="zh-CN">
       <p>自 GPT-6.3 Astra 发布以来，我们明显感受到模型通过编写代码生成视频的能力有了显著提升。只需用几句话描述想要呈现的场景，模型就能够编写 Python 代码，利用 Blender、OpenGL + GLSL、three.js 甚至 C++ 搭建三维世界、布置灯光、设计镜头运动、模拟物理现象，最终渲染出一段完整的视频。</p>
       <p>与此同时，开源社区中也涌现出了许多令人惊艳的 Code2Video 作品。从精美的数学动画，到复杂的三维场景、逼真的物理仿真和富有电影感的镜头运动，越来越多的视觉创作可以通过自然语言和代码完成。</p>
@@ -206,24 +205,24 @@ window.langUI = (() => {
   <figure class="fig wrap" id="fig-1">
     <div class="panel bare">
       <div class="ways">
-        <div class="place"><div class="draw" id="way-1"></div><h3><x-en>Work in sequence</x-en><x-zh lang="zh-CN">排在后面</x-zh></h3><p><x-en>This task waits for the last one.</x-en><x-zh lang="zh-CN">片子要多等它那几分钟。</x-zh></p></div>
-        <div class="place"><div class="draw" id="way-2"></div><h3><x-en>Divide the work</x-en><x-zh lang="zh-CN">排在旁边，做另一部分</x-zh></h3><p><x-en>Make separate parts, then assemble them.</x-en><x-zh lang="zh-CN">片子可以早点出来。</x-zh></p></div>
-        <div class="place"><div class="draw" id="way-3"></div><h3><x-en>Try several takes</x-en><x-zh lang="zh-CN">排在旁边，做同一部分</x-zh></h3><p><x-en>Make alternatives, then choose one.</x-en><x-zh lang="zh-CN">片子可以更好，只要有人来选。</x-zh></p></div>
+        <div class="place"><div class="draw" id="way-1"></div><h3><x-en>After the others</x-en><x-zh lang="zh-CN">排在后面</x-zh></h3><p><x-en>The film takes those extra minutes to finish.</x-en><x-zh lang="zh-CN">片子要多等它那几分钟。</x-zh></p></div>
+        <div class="place"><div class="draw" id="way-2"></div><h3><x-en>In parallel, on another part</x-en><x-zh lang="zh-CN">排在旁边，做另一部分</x-zh></h3><p><x-en>The film can be ready sooner.</x-en><x-zh lang="zh-CN">片子可以早点出来。</x-zh></p></div>
+        <div class="place"><div class="draw" id="way-3"></div><h3><x-en>In parallel, on the same part</x-en><x-zh lang="zh-CN">排在旁边，做同一部分</x-zh></h3><p><x-en>The film can turn out better if someone chooses between versions.</x-en><x-zh lang="zh-CN">片子可以更好，只要有人来选。</x-zh></p></div>
       </div>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;1</x-en><x-zh lang="zh-CN">图&nbsp;1</x-zh></span><p class="en"><b>Where would you put one more agent?</b> The new agent is green. Time runs to the right. This sketch shows how tasks can overlap. In production we also have to allow time to put the pieces together and choose a take.</p><p class="zh" lang="zh-CN"><b>再来一个 agent，有三个位置可以放。</b>下一个 agent 是绿色的，时间从左往右走。harness 的制作说明里有一句话讲的就是这个：“会话并行，花的是 token，不是时间。”</p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;1</x-en><x-zh lang="zh-CN">图&nbsp;1</x-zh></span><p class="en"><b>There are three places to put one more agent.</b> The new agent is green, and time runs from left to right. As the production notes for the harness put it, “Running sessions in parallel costs tokens without adding to wall-clock time.”</p><p class="zh" lang="zh-CN"><b>再来一个 agent，有三个位置可以放。</b>下一个 agent 是绿色的，时间从左往右走。harness 的制作说明里有一句话讲的就是这个：“会话并行，花的是 token，不是时间。”</p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
-      <p>By <strong>Agent Scaling</strong>, we mean increasing the number of agents working on a film. We see three ways an extra agent might help.</p>
-      <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Decomposition</span> · Divide the work</h4>
-      <p>We can break a complex 3D scene into largely independent tasks so each agent can give a particular detail its full attention.</p>
-      <p>While one agent models the rocket, another can build the tower and a third can fill a distant beach with onlookers. First they’d better agree on where the sun is, or the rocket and the crowd could cast shadows in different directions.</p>
-      <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Exploration</span> · Try more than one approach</h4>
-      <p>Several agents can pursue the same creative goal independently.</p>
-      <p>How do we make the audience feel the power of liftoff? Do we look up from the foot of the tower, or watch the glasses begin to rattle in a kitchen cabinet across the bay? We can try both and let independent judges choose without telling them who made each shot.</p>
-      <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Refinement</span> · Take a closer look</h4>
-      <p>An agent coming to a shot with fresh eyes can watch the render, pinpoint a problem and send a specific note to the agent responsible.</p>
-      <p>Suppose our rocket looks like a toy. More fire might do little to help. Stepping through the frames, a reviewer might notice that the rocket rises too quickly off the pad. We could change just the first few seconds of the climb, keep the same flames and play both takes side by side. Can we feel the weight of the rocket now?</p>
+      <p>We use the term <strong>Agent Scaling</strong> for this practice of bringing more agents into the creative process. We hope it will improve the quality of the videos we produce in three ways.</p>
+      <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Decomposition</span> · A finer division of labor</h4>
+      <p>We break the work of building a complex 3D scene into relatively independent creative tasks so that different agents can focus on different details.</p>
+      <p>As more agents take part, each object, visual effect, and physical process can get more attention, from design through implementation.</p>
+      <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Exploration</span> · A wider range of possibilities</h4>
+      <p>We give several agents the same creative goal. Each independently tries a different way to achieve it.</p>
+      <p>From model design, materials, and lighting to shot composition, camera movement, and visual style, we can explore many possibilities at once and then use independent reviews to choose the most promising ones.</p>
+      <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Refinement</span> · More thorough revisions</h4>
+      <p>Independent review agents examine the renders from different perspectives to spot problems in the image. We then assign specific revisions to the agents best placed to make them.</p>
+      <p>With each round of rendering, review, revision, and verification, we improve the film’s fine details, the physical plausibility of what happens on screen, and the overall sense of realism.</p>
   </div><div class="prose zh" lang="zh-CN">
       <p>我们将这种扩展智能体数量的方式概括为 <strong>Agent Scaling</strong>，并希望从三个方向提升视频的制作质量。</p>
       <h4 style="margin:1.75em 0 .5em;color:var(--ink);font-size:1.04em"><span style="color:var(--lime)">Decomposition</span> · 更精细的分工</h4>
@@ -245,16 +244,16 @@ window.langUI = (() => {
       </div>
       <p class="key"><span><i class="ag codex"></i><x-en>Codex session</x-en><x-zh lang="zh-CN">Codex 会话</x-zh></span><span><i class="ag claude"></i><x-en>Claude session</x-en><x-zh lang="zh-CN">Claude 会话</x-zh></span><span><i class="sq"></i><x-en>program, no model</x-en><x-zh lang="zh-CN">程序，不用模型</x-zh></span><span><i class="gp"></i><x-en>final render</x-en><x-zh lang="zh-CN">最终渲染</x-zh></span></p>
     </div>
-    <figcaption><span class="n"><x-en>Fig.&nbsp;2</x-en><x-zh lang="zh-CN">图&nbsp;2</x-zh></span><p class="en"><b>Do more details make a street feel more alive?</b> In an early test, we made Street Corner After Rain twice from the same brief. On one run, one session made the film and six checked it. The team ran 181 sessions in all. Strands show average concurrency by minute, dots show the wait for GPUs and green strips show the final render. The team is on the left of each vote bar. The first four questions each pool 42 model judgments of full frames and crops. The last has nine. The two runs used different resources. One pair of films tells us little about consistency.</p><p class="zh" lang="zh-CN"><b>画面里的东西多了，却少了生气。</b>有多少根线，就是同时有多少会话和程序在干活，按每分钟取平均；点线是等 GPU 的时间；绿条是最终渲染，以及它用了多少块 GPU。投票条里团队在左，绿色是赢的一方：每个问题 42 票，“更有生气”这一问是 9 票。只比了这一对运行。<span class="gen">更早一代的 harness。</span></p></figcaption>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2</x-en><x-zh lang="zh-CN">图&nbsp;2</x-zh></span><p class="en"><b>There’s more in the frame and less life in it.</b> The number of lines shows how many sessions and programs were working at once, averaged over each minute. Dotted lines show time spent waiting for GPUs. Green bars show the final render and how many GPUs it used. On each vote bar, the team is on the left and green marks the winner. The first four questions drew 42 votes each. “More alive” drew 9. We compared just this one pair of runs. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>画面里的东西多了，却少了生气。</b>有多少根线，就是同时有多少会话和程序在干活，按每分钟取平均；点线是等 GPU 的时间；绿条是最终渲染，以及它用了多少块 GPU。投票条里团队在左，绿色是赢的一方：每个问题 42 票，“更有生气”这一问是 9 票。只比了这一对运行。<span class="gen">更早一代的 harness。</span></p></figcaption>
   </figure>
   <div class="wrap"><div class="prose en">
-      <h3 class="sub">1.3　How do we scale agents?</h3>
-      <p>Imagine an agent has worked out a beautiful tracking shot. Someone has just changed the time of liftoff. The camera tilts up to the top of the tower while the rocket is still on the pad.</p>
-      <p>Getting one film out of all these separate efforts raises three questions.</p>
-      <ul style="padding-inline-start:1.25em;list-style:disc"><li style="margin-block:.65em">What must we agree on up front so that everyone is filming the same world?</li><li style="margin-block:.65em">Which jobs can run in parallel, and which creative choices deserve a second take?</li><li style="margin-block:.65em">With several takes in hand and a deadline approaching, how do we decide which one to keep?</li></ul>
-      <p>These questions led us to build the <strong>nano-code2video harness</strong>. We want it to coordinate the work, from assigning tasks and shooting tests to reviewing takes and rendering the film, so we can spend more of our time thinking about what we want to make.</p>
-      <p>Back to our rocket. Give us the same brief and the same deadline, and let us start from scratch each time.</p>
-      <blockquote><p><strong>Does putting more coding agents to work increase our chances of delivering a film with cinematic realism by the deadline?</strong></p></blockquote>
+      <h3 class="sub">1.3　How Do We Scale Agents?</h3>
+      <p>Ideally, adding agents would let us build more detailed models, explore more creative approaches, and review and refine the work more thoroughly in the same amount of production time.</p>
+      <p>Organizing hundreds or even thousands of agents to make a film together also brings new challenges.</p>
+      <ul style="padding-inline-start:1.25em;list-style:disc"><li style="margin-block:.65em">How do we break down a single sentence in natural language into a large number of creative tasks that can run in parallel?</li><li style="margin-block:.65em">How do we make sure that models built by different agents fit together correctly in the same 3D world?</li><li style="margin-block:.65em">How do we keep the visual style, spatial scale, and timeline of physical events consistent across the work of independent agents?</li><li style="margin-block:.65em">How do we choose the best result from a large pool of candidates?</li><li style="margin-block:.65em">How do we spot problems in the image and make targeted changes while preserving what already works?</li><li style="margin-block:.65em">How do we coordinate the agents’ work with rendering on a GPU cluster so we can fit as many productive iterations as possible into the time available?</li></ul>
+      <div><p>These questions were our starting point for designing the <strong>nano-code2video harness</strong>.</p><p>We want to build a system that automatically coordinates large numbers of agents working together. Given a text description, the agents would handle the entire process on their own, breaking the film down into scenes, building models, designing shots, simulating physics, reviewing the visuals, refining the film over successive iterations, and producing the final render.</p><p>In this system, people could focus more on expressing their creative intent. The agents would work together to implement ideas, explore alternatives, judge the results, and make revisions.</p></div>
+      <p>Ultimately, we hope to explore a broader question.</p>
+      <div><blockquote><p><strong>Can we scale the number of coding agents to consistently achieve cinematic realism within a limited production time?</strong></p></blockquote><p>This is the central research question running through the entire nano-code2video project.</p></div>
   </div><div class="prose zh" lang="zh-CN">
       <h3 class="sub">1.3　How Do We Scale Agents?</h3>
       <p>在理想情况下，随着智能体数量的增加，我们可以在相同的制作时间内完成更加精细的建模，探索更多的创作方案，并进行更加充分的评审与迭代。</p>
