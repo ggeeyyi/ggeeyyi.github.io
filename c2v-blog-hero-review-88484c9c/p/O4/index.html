@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>o-split · the opening, 0 to 12 s</title>
+<link rel="stylesheet" href="/nano-code2video-harness-blog/assets/fonts.css">
+<style>
+:root{--bg:#06080b;--ink:#f6f8f9;--muted:#b9c5d1;--lime:#b9e769;--blue:#6bdcff;--u:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"DM Sans","DM Sans stand-in","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1028px;margin:0 auto;padding:18px 12px 30px}
+.mono{font-family:"Geist Mono","SFMono-Regular",Menlo,Consolas,"PingFang SC","Noto Sans CJK SC",monospace}
+
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#06080b;border-radius:3px;user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#steam{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#stage .t{position:absolute;white-space:nowrap;opacity:0;will-change:opacity,transform;
+ text-shadow:0 0 .55em rgba(3,8,14,.9),0 1px 2px rgba(3,8,14,.85)}
+
+/* 1 s: the hook, on the picture */
+#hook{right:3.2%;top:5.2%;font-size:max(11.5px,calc(var(--u)*2.05));font-weight:520;letter-spacing:.004em}
+#hook b{color:var(--lime);font-weight:inherit}
+.tag{bottom:3.6%;font-size:max(11px,calc(var(--u)*1.12));font-weight:540;letter-spacing:.11em}
+#tagWire{transform:translateX(-100%);padding-right:calc(var(--u)*1.1);color:#cfe9f4}
+#tagFilm{padding-left:calc(var(--u)*1.1);color:var(--ink)}
+
+/* 3.5 s: the counter block */
+#crew{right:3.2%;top:3.6%;width:calc(var(--u)*25.5);white-space:normal}
+#numrow{display:flex;align-items:baseline;line-height:1}
+#num{font-size:max(27px,calc(var(--u)*5.7));font-weight:560;color:var(--lime);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#of{font-size:max(13.5px,calc(var(--u)*2.35));font-weight:500;margin-left:calc(var(--u)*.7);opacity:0;white-space:nowrap}
+#unit{margin-top:calc(var(--u)*.55);font-size:max(11px,calc(var(--u)*1.46));color:var(--muted);font-weight:480;white-space:nowrap}
+#lanes{margin-top:calc(var(--u)*1.05);position:relative}
+.lane{position:relative;height:max(1.3px,calc(var(--u)*.24));margin-bottom:max(.7px,calc(var(--u)*.17));background:rgba(185,197,209,.13);opacity:0}
+.lane i{position:absolute;top:0;bottom:0;border-radius:1px}
+#span{position:relative;height:calc(var(--u)*.55);margin-top:calc(var(--u)*.2);border:1px solid rgba(246,248,249,.7);border-top:0;opacity:0}
+#par{margin-top:calc(var(--u)*.45);font-size:max(11px,calc(var(--u)*1.46));font-weight:500;opacity:0;white-space:nowrap}
+#par b{color:var(--lime);font-weight:inherit}
+.pname{font-size:max(11px,calc(var(--u)*1.36));font-weight:520}
+.pname .n{font-family:"Geist Mono",monospace;font-weight:560;margin-right:.45em}
+
+/* 8 s: the brief, then the Showrunner */
+#brief{left:50%;top:3.3%;text-align:center;transform:translateX(-50%);opacity:1!important}
+#blabel{font-size:max(11px,calc(var(--u)*1.12));letter-spacing:.11em;color:var(--lime);font-weight:540;opacity:0}
+#quote{margin-top:calc(var(--u)*.4);font-family:"Source Serif","Songti SC","Noto Serif CJK SC",Georgia,serif;font-style:italic;
+ font-size:max(13.5px,calc(var(--u)*3.05));font-weight:430;line-height:1.15;opacity:0;transform-origin:50% 50%}
+:lang(zh) #quote{font-style:normal;font-weight:400;font-size:max(13.5px,calc(var(--u)*2.7));letter-spacing:.02em}
+#show{left:50%;top:3.6%;transform:translateX(-50%);display:flex;align-items:center;gap:max(9px,calc(var(--u)*1.7));opacity:1!important}
+#dot{flex:none;width:max(9px,calc(var(--u)*1.3));height:max(9px,calc(var(--u)*1.3));border-radius:50%;background:var(--lime);
+ box-shadow:0 0 0 max(2px,calc(var(--u)*.3)) rgba(6,8,11,.75),0 0 0 max(3px,calc(var(--u)*.44)) rgba(185,231,105,.75);transform:scale(0)}
+#showtxt{display:flex;align-items:baseline;gap:max(6px,calc(var(--u)*.8));opacity:0}
+#one{font-size:max(22px,calc(var(--u)*5.2));font-weight:560;color:var(--lime);line-height:1}
+#role{font-size:max(13.5px,calc(var(--u)*2.8));font-weight:500}
+#agent{font-size:max(11px,calc(var(--u)*1.4));letter-spacing:.1em;color:var(--muted);font-weight:520}
+
+/* under the picture */
+#strip{display:none;position:relative;height:2.3em;margin:8px 2px 0;font-size:14.5px;line-height:1.38;font-weight:480}
+#strip span{position:absolute;left:0;right:0;top:0;opacity:0}
+#strip b{color:var(--lime);font-weight:inherit}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:12px}
+#play{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #2b3642;background:#0c1117;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+#play:hover{border-color:#566676}
+#play svg{width:14px;height:14px;fill:currentColor}
+.track{flex:1;min-width:0;position:relative}
+#seek{display:block;width:100%;margin:0;height:24px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--lime) var(--p,0%),#27313b var(--p,0%))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);margin-top:-5px;border:0}
+#seek::-moz-range-track{height:3px;border-radius:2px;background:#27313b}
+#seek::-moz-range-progress{height:3px;border-radius:2px;background:var(--lime)}
+#seek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
+#beats{position:relative;height:16px;font-size:11px;color:#8090a0;letter-spacing:.04em}
+#beats span{position:absolute;top:0;white-space:nowrap;padding-left:5px;border-left:1px solid #33404c;line-height:14px}
+#time{flex:none;font-size:12.5px;color:var(--muted);min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.foot{margin-top:14px;font-size:12px;color:#7d8b98;display:flex;gap:14px;flex-wrap:wrap}
+.foot a{color:#a9b7c4}
+
+@media (max-width:600px){
+ .wrap{padding-top:12px}
+ #hook,#par,#span,.pname,#blabel,#unit .more,#beats{display:none}
+ #crew{width:86px;top:3.2%}
+ #strip{display:block}
+ #brief{top:5.2%}
+ #show{top:4.4%}
+ .foot{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div id="stage" aria-label="Opening of the figure: prototype">
+  <canvas id="cv"></canvas>
+  <video id="steam" muted playsinline preload="auto"></video>
+
+  <div id="hook" class="t"></div>
+  <div id="tagWire" class="t tag mono"></div>
+  <div id="tagFilm" class="t tag mono"></div>
+
+  <div id="crew" class="t">
+   <div id="numrow"><span id="num">01</span><span id="of"></span></div>
+   <div id="unit"></div>
+   <div id="lanes"></div>
+   <div id="span"></div>
+   <div id="par"></div>
+  </div>
+
+  <div id="brief" class="t">
+   <div id="blabel" class="mono"></div>
+   <div id="quote"></div>
+  </div>
+  <div id="show" class="t">
+   <span id="dot"></span>
+   <span id="showtxt"><span id="one">1</span><span id="role"></span><span id="agent" class="mono"></span></span>
+  </div>
+ </div>
+
+ <div id="strip"></div>
+
+ <div class="ctl">
+  <button id="play" type="button" aria-label="Play or pause"></button>
+  <div class="track">
+   <input id="seek" type="range" min="0" max="12" step="0.01" value="0" aria-label="Time">
+   <div id="beats" class="mono"></div>
+  </div>
+  <div id="time" class="mono">0.0 / 12.0 s</div>
+ </div>
+ <div class="foot mono"><span id="footnote"></span><a id="langlink" href="#"></a></div>
+</main>
+
+<script>
+(function(){
+'use strict';
+const SITE = '/nano-code2video-harness-blog/';
+
+/* ───────── parameters ───────── */
+const qs = new URLSearchParams(location.search);
+const ZH = qs.get('lang') === 'zh';
+const FROZEN = qs.has('t') ? Math.max(0, parseFloat(qs.get('t')) || 0) : null;
+const L = (en, zh) => ZH ? zh : en;
+if (ZH) document.documentElement.lang = 'zh';
+
+/* ───────── one timeline, in seconds ───────── */
+const FREEZE = 2.5;      // the 61 frames have played; the line rests just right of the tower
+const LINE_OUT = 3.4;    // the line has left on the right: the whole frame is wireframe
+const PARTS = 3.5;       // part 01 lights up
+const STEP = 0.155;      // one part every STEP seconds, in builder order 01..14
+const HOLD = 5.6;        // all 14 lit: "14 of 62", lanes run together
+const BLOOM = 6.6;       // light starts at the engines
+const REPLAY = 6.95;     // under it the film restarts from frame 0
+const FILM = 2.5;        // length of the clip
+const QUOTE = 7.8;       // the brief, over the moving film
+const SHRINK = 10.95;    // the quote folds into the Showrunner's dot
+const SHOW = 11.3;       // "1 Showrunner agent"
+const END = 12.0;
+const OPEN = 0.85;       // the light takes this long to open the whole frame
+const CORE = [.497, .47], TALL = 2.9;    // centre of the vehicle's travel in the frame; the light is a pillar on the stack
+const LAST = 2.52;       // a time inside the last frame of steam.mp4 (61 frames, 24 fps)
+
+/* ───────── data copied from site/assets/lift.js ───────── */
+const taskEN = ['Launch site','Launch deck','Tower steel','Tower crown','Swing arms','Saturn V','Fin B','F-1 nozzles','Exhaust','Water spray','Cold vapor','South plume','North plume','Falling ice'];
+const taskZH = ['场地与潟湖','发射平台','塔架钢构','塔顶','摆臂','土星五号','尾翼 B','F-1 喷管','尾焰','喷水','冷凝蒸汽','南侧烟云','北侧烟云','落冰'];
+const lime = '#b9e769', cyan = '#6bdcff';
+const crewColor = id => [1,4,6,8,10,13].includes(id) ? cyan : lime;
+// prologueParts (lift.js, near line 403): outlines in the 16:9 frame, in paint order.
+const parts = [
+ {id:12,pin:[.195,.41],soft:20,tone:'#d0d5b4',shape:[[[-.03,.2],[.06,.1],[.15,.1],[.205,.22],[.29,.27],[.325,.45],[.345,.72],[.372,.875],[.25,.905],[-.03,.905]]]},
+ {id:13,pin:[.811,.60],soft:20,tone:'#b9cbd2',shape:[[[.632,.875],[.655,.76],[.71,.6],[.76,.47],[.815,.4],[.845,.34],[.91,.34],[.975,.46],[1.03,.56],[1.03,.9],[.72,.9]]]},
+ {id:1,pin:[.335,.905],soft:4,tone:'#8fcfe6',shape:[[[0,.912],[.235,.912],[.345,.866],[.62,.866],[.735,.908],[1,.908],[1,1],[0,1]]]},
+ {id:2,pin:[.523,.835],soft:3,shape:[[[.425,.8],[.537,.8],[.548,.866],[.418,.866]]]},
+ {id:10,pin:[.454,.751],soft:8,tone:'#b9cbd2',shape:[[[.405,.84],[.415,.765],[.452,.72],[.458,.84]]]},
+ {id:3,pin:[.521,.575],soft:2,shape:[[[.4995,.392],[.5405,.392],[.5415,.72],[.546,.77],[.4985,.77]]]},
+ {id:4,pin:[.526,.366],shape:[[[.4895,.383],[.5135,.352],[.515,.316],[.519,.316],[.52,.35],[.535,.353],[.5375,.392],[.4995,.396]]]},
+ {id:5,pin:[.54,.448],shape:[[[.486,.455],[.4995,.455],[.4995,.74],[.486,.74]],[[.519,.436],[.5465,.438],[.5465,.46],[.519,.46]]]},
+ {id:11,pin:[.5435,.6],soft:4,tone:'#d0d5b4',shape:[[[.5415,.49],[.552,.49],[.552,.68],[.5425,.68]]]},
+ {id:14,pin:[.4565,.4955],soft:3,shape:[[[.453,.485],[.46,.485],[.46,.506],[.453,.506]]]},
+ {id:9,pin:[.4714,.684],soft:5,tone:'#ffbe85',shape:[[[.46,.586],[.4825,.586],[.488,.64],[.4885,.765],[.4535,.765],[.4545,.64]]]},
+ {id:6,pin:[.47,.372],shape:[[[.4694,.158],[.4718,.205],[.4775,.236],[.4775,.3],[.4825,.318],[.4825,.548],[.4575,.548],[.4575,.318],[.4625,.3],[.4625,.236],[.467,.205]]]},
+ {id:7,pin:[.454,.558],shape:[[[.458,.528],[.458,.572],[.4495,.572],[.4495,.556]]]},
+ {id:8,pin:[.4665,.582],shape:[[[.459,.55],[.482,.55],[.4835,.588],[.4575,.588]]]}
+];
+// The same alignment lift.js applies: outlines sit on the held last frame.
+for (const p of parts) {
+ const align = ([u, v]) => {
+  if ([12,13,1].includes(p.id)) return [u, v - .034];
+  if ([6,7,8,14].includes(p.id)) return [u + .027, .16 + (v - .158) * .804];
+  if (p.id === 9) return [u + .026, .505 + (v - .585) * 1.55];
+  return [u + .016, v - .024];
+ };
+ p.pin = align(p.pin);
+ p.shape = p.shape.map(poly => poly.map(align));
+ p.at = PARTS + (p.id - 1) * STEP;          // lights up in builder order
+ p.rides = [6,7,8,9,14].includes(p.id);     // moves with the vehicle
+ p.col = crewColor(p.id);
+ p.tone = p.tone || p.col;
+}
+// intervals (lift.js, line 517): start and end second of each of the 14 Liftoff builders.
+const intervals = [[0,3095.28],[.29,3241.55],[6.31,3222.63],[6.56,3012.20],[7.2,3190.77],[8.85,3227.49],[10.10,3437.64],[23.84,3314.05],[25.56,3209.76],[34.06,3213.06],[34.67,3202.44],[7.84,3236.72],[35.4,3206.07],[36.16,3221.32]];
+const lastEnd = Math.max(...intervals.map(v => v[1]));                  // 3437.64 s
+const allFrom = Math.max(...intervals.map(v => v[0]));                  // 36.16 s
+const allTo = Math.min(...intervals.map(v => v[1]));                    // 3012.20 s  → 2976 s = 49 m 36 s
+// Three parts carry their name on the picture. dock: where the name sits.
+const named = {3:{dock:[.612,.508],side:1}, 6:{dock:[.434,.262],side:-1}, 12:{dock:[.19,.085],side:1}};
+
+/* ───────── text ───────── */
+const TXT = {
+ hook: L('Apollo 11 liftoff, <b>rendered from code</b>.', '阿波罗 11 号升空，<b>由代码渲染</b>。'),
+ tagWire: L('WIREFRAME', '线框'),
+ tagFilm: L('RENDER', '成片'),
+ of: L('of 62', '/ 62 位'),
+ unit: L('builder agents<span class="more"> · each codes one part</span>', '搭建智能体<span class="more"> · 每位用代码做一个部件</span>'),
+ par: L('all 14 in parallel for <b>49m 36s</b>', '14 位并行工作 <b>49 分 36 秒</b>'),
+ blabel: L('INPUT · A WRITTEN BRIEF', '输入 · 一段文字提示词'),
+ quote: L('“… the slow first seconds of the rise …”', '“……拍下火箭缓缓升空的最初几秒……”'),
+ role: L('Showrunner', '总导演'),
+ agent: L('AGENT', '智能体'),
+ strip: [
+  [1.0, 3.45, L('Apollo 11 liftoff, <b>rendered from code</b>.', '阿波罗 11 号升空，<b>由代码渲染</b>。')],
+  [3.5, 5.8, L('Builder agents: each codes one part.', '搭建智能体：每位用代码做一个部件。')],
+  [5.85, 7.95, L('All 14 in parallel for <b>49m 36s</b>.', '14 位并行工作 <b>49 分 36 秒</b>。')],
+  [8.0, END + 1, L('The input: a written brief.', '输入：一段文字提示词。')]
+ ],
+ beats: [[0, L('render = code', '成片 = 代码')], [PARTS, L('14 agents', '14 位智能体')], [REPLAY, L('replay', '重放')], [QUOTE, L('brief', '提示词')], [SHRINK, L('→ Showrunner', '→ 总导演')]],
+ foot: L('Prototype o-split · opening of the hero figure · steam.mp4 plays at 0 s and again at 6.95 s',
+         '原型 o-split · 头图开场 · steam.mp4 在 0 秒和 6.95 秒各播放一次'),
+ lang: L('中文', 'English')
+};
+
+/* ───────── helpers ───────── */
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (t, a, b) => { const u = clamp((t - a) / (b - a)); return u * u * (3 - 2 * u); };
+const mix = (a, b, u) => a + (b - a) * u;
+
+const stage = $('stage'), cv = $('cv'), g = cv.getContext('2d'), video = $('steam');
+const hold = document.createElement('canvas'), hg = hold.getContext('2d');       // the four passes of the last frame
+const mask = document.createElement('canvas'), mg = mask.getContext('2d');       // the wire layer while the light opens it
+const gel = document.createElement('canvas'), gi = gel.getContext('2d');         // tints of the lit parts
+const hot = document.createElement('canvas'), hi = hot.getContext('2d');         // the moment a part lights
+for (const c of [gel, hot]) { c.width = 640; c.height = 360; }
+const poster = new Image(); poster.src = SITE + 'assets/launch.webp';
+video.src = SITE + 'assets/lift/steam.mp4';
+
+let W = 0, H = 0, U = 10, dpr = 1, small = false, clock = 0, playing = false, holdOK = false, lastTick = 0, raf = 0;
+window.__clock = () => clock;
+
+/* ───────── DOM that never changes ───────── */
+$('hook').innerHTML = TXT.hook; $('tagWire').textContent = TXT.tagWire; $('tagFilm').textContent = TXT.tagFilm;
+$('of').textContent = TXT.of; $('unit').innerHTML = TXT.unit; $('par').innerHTML = TXT.par;
+$('blabel').textContent = TXT.blabel; $('quote').textContent = TXT.quote; $('role').textContent = TXT.role; $('agent').textContent = TXT.agent;
+$('footnote').textContent = TXT.foot;
+$('seek').max = END;
+{ const a = $('langlink'); a.textContent = TXT.lang; const q = new URLSearchParams(location.search); ZH ? q.delete('lang') : q.set('lang', 'zh'); a.href = '?' + q.toString(); }
+const lanes = intervals.map(([a, b], i) => {
+ const row = document.createElement('div'); row.className = 'lane';
+ const bar = document.createElement('i'); bar.style.left = (a / lastEnd * 100) + '%'; bar.style.background = crewColor(i + 1);
+ row.appendChild(bar); $('lanes').appendChild(row);
+ return {row, bar, a, b, at: PARTS + i * STEP};
+});
+$('span').style.marginLeft = (allFrom / lastEnd * 100) + '%';
+$('span').style.width = ((allTo - allFrom) / lastEnd * 100) + '%';
+const names = Object.keys(named).map(k => {
+ const id = +k, el = document.createElement('div'); el.className = 't pname';
+ el.innerHTML = '<span class="n" style="color:' + crewColor(id) + '">' + String(id).padStart(2, '0') + '</span>' + L(taskEN[id - 1], taskZH[id - 1]);
+ stage.appendChild(el);
+ return {id, el, p: parts.find(p => p.id === id), ...named[id]};
+});
+const strips = TXT.strip.map(([a, b, html]) => { const s = document.createElement('span'); s.innerHTML = html; $('strip').appendChild(s); return {a, b, s}; });
+for (const [at, txt] of TXT.beats) { const s = document.createElement('span'); s.textContent = txt; s.style.left = (at / END * 100) + '%'; $('beats').appendChild(s); }
+const ICON = {play: '<svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg>', pause: '<svg viewBox="0 0 14 14"><path d="M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z"/></svg>', again: '<svg viewBox="0 0 14 14"><path d="M7 2a5 5 0 1 0 4.9 6h-1.6A3.5 3.5 0 1 1 7 3.5c.9 0 1.7.3 2.3.9L7.5 6.2H12V1.7l-1.6 1.6A5 5 0 0 0 7 2z"/></svg>'};
+
+/* ───────── geometry of the split ───────── */
+// The wire side grows from the left edge while the film plays: fast at first, across the rising vehicle at about
+// 1.5 s, to rest just right of the tower when the clip ends. Then it leaves on the right.
+const REST = .58;
+function lineX(t) {
+ if (t <= FREEZE) return REST * (1 - Math.pow(1 - clamp(t / FREEZE), 2));
+ return REST + (1.08 - REST) * ease(t, FREEZE, LINE_OUT);
+}
+const clayBand = t => .15 * ease(t, FREEZE, FREEZE + .4);     // clay runs ahead of the line
+// Height of the vehicle above its place in the last frame, as a share of the frame height (measured on the clip).
+const rocketDy = vt => .152 * (1 - clamp(vt / FILM));
+
+/* ───────── drawing ───────── */
+function pass(ctx, src, which, w, h) {
+ const iw = (src.videoWidth || src.width) / 2, ih = (src.videoHeight || src.height) / 2;
+ if (!iw) return false;
+ ctx.drawImage(src, iw * (which % 2) + 1, ih * Math.floor(which / 2) + 1, iw - 2, ih - 2, 0, 0, w, h);
+ return true;
+}
+const videoUsable = () => video.readyState >= 2 && video.videoWidth > 0;
+function film(ctx, src) {
+ if (src && pass(ctx, src, 0, W, H)) return;
+ if (poster.naturalWidth) ctx.drawImage(poster, 0, 0, W, H);
+}
+function paintPart(ctx, p, color, alpha) {
+ ctx.save(); ctx.globalAlpha = alpha;
+ if (p.soft) { ctx.shadowColor = color; ctx.shadowBlur = p.soft; ctx.shadowOffsetX = 1280; ctx.translate(-1280, 0); }
+ ctx.fillStyle = color; ctx.beginPath();
+ for (const poly of p.shape) { poly.forEach(([u, v], i) => ctx[i ? 'lineTo' : 'moveTo'](u * 640, v * 360)); ctx.closePath(); }
+ ctx.fill(); ctx.restore();
+}
+// The wireframe pass with the plumes (quadrant 1), tinted where a builder's part is lit.
+function wireLayer(ctx, src, t) {
+ pass(ctx, src, 1, W, H);
+ if (t <= PARTS) return;
+ gi.clearRect(0, 0, 640, 360); hi.clearRect(0, 0, 640, 360);
+ for (const p of parts) {
+  const a = ease(t, p.at, p.at + .42);
+  if (a <= 0) continue;
+  paintPart(gi, p, p.tone, a);
+  const h = ease(t, p.at, p.at + .14) * (1 - ease(t, p.at + .14, p.at + .8));
+  if (h > 0) paintPart(hi, p, '#ffffff', h * (p.soft > 9 ? .3 : 1));
+ }
+ ctx.save();
+ ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = .88; ctx.drawImage(gel, 0, 0, W, H);
+ ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .5; ctx.drawImage(gel, 0, 0, W, H);
+ ctx.globalAlpha = .55; ctx.drawImage(hot, 0, 0, W, H);
+ ctx.restore();
+}
+function splitLine(x, strong) {
+ const w = Math.max(1.5 * dpr, U * .16), glow = U * 2.2;
+ const gr = g.createLinearGradient(x - glow, 0, x + glow, 0);
+ gr.addColorStop(0, 'rgba(180,225,245,0)'); gr.addColorStop(.5, 'rgba(180,225,245,' + .2 * strong + ')'); gr.addColorStop(1, 'rgba(180,225,245,0)');
+ g.fillStyle = gr; g.fillRect(x - glow, 0, 2 * glow, H);
+ g.fillStyle = 'rgba(246,248,249,' + .95 * strong + ')'; g.fillRect(x - w / 2, 0, w, H);
+}
+function clip(x0, x1, fn) { if (x1 <= x0) return; g.save(); g.beginPath(); g.rect(x0, 0, x1 - x0, H); g.clip(); fn(); g.restore(); }
+
+function draw(t) {
+ g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+ g.fillStyle = '#06080b'; g.fillRect(0, 0, W, H);
+ const live = videoUsable() ? video : null, still = holdOK ? hold : live;
+
+ if (t < FREEZE) {                       // the film plays; wire on the left of the line, in sync
+  film(g, live);
+  const x = lineX(t) * W;
+  if (live) clip(0, x, () => pass(g, live, 1, W, H));
+  if (x > 0.5) splitLine(x, ease(t, 0, .25));
+ } else if (t < REPLAY) {                // frozen on the last frame: the line leaves through the clay pass
+  const x1 = lineX(t) * W, x2 = x1 + clayBand(t) * W;
+  if (x1 < W) film(g, still);
+  if (still) {
+   clip(x1, Math.min(W, x2), () => { pass(g, still, 3, W, H); g.globalCompositeOperation = 'lighten'; pass(g, still, 1, W, H); g.globalCompositeOperation = 'source-over'; });
+   clip(0, Math.min(W, x1), () => wireLayer(g, still, t));
+   if (x2 < W + U) splitLine(x2, .55 * ease(t, FREEZE, FREEZE + .3));
+   if (x1 < W + U) splitLine(x1, 1);
+  }
+ } else {                                // the film again, opened from the engines
+  film(g, live || still);
+  const p = clamp((t - REPLAY) / OPEN);
+  if (p < 1 && holdOK) {
+   // The opening starts as tall as the vehicle's whole travel, so the jump back to frame 0 stays inside the light.
+   const e = p * p * (3 - 2 * p), soft = W * mix(.05, .24, e), reach = W * .56;
+   const r = mix(W * .075, reach + soft, e), tall = mix(TALL, 1.3, ease(p, 0, .7));
+   mg.globalCompositeOperation = 'source-over'; mg.globalAlpha = 1; mg.clearRect(0, 0, W, H);
+   wireLayer(mg, hold, t);
+   mg.save(); mg.translate(CORE[0] * W, CORE[1] * H); mg.scale(1, tall);
+   const gr = mg.createRadialGradient(0, 0, Math.max(0, r - soft), 0, 0, Math.max(1, r));
+   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+   mg.globalCompositeOperation = 'destination-in'; mg.fillStyle = gr; mg.fillRect(-2 * W, -2 * W, 4 * W, 4 * W);
+   mg.restore();
+   g.drawImage(mask, 0, 0);
+  }
+ }
+ pins(t);
+ bloom(t);
+}
+// Engine light: it grows on the wireframe, the film restarts inside it, then it settles.
+function bloom(t) {
+ const a = ease(t, BLOOM, BLOOM + .14) * (1 - ease(t, REPLAY + .08, REPLAY + 1.0));
+ if (a <= 0) return;
+ // A small hot core at the nozzles that climbs the stack; after the restart it sinks back into the film's own flame.
+ const up = clamp((t - BLOOM) / (REPLAY - BLOOM)), k = t < REPLAY ? up * up * (1.6 - .6 * up) : 1 - .35 * ease(t, REPLAY, REPLAY + 1.0);
+ const y = mix(.56, CORE[1], k) * H, R = W * mix(.04, .23, k);
+ g.save(); g.translate(CORE[0] * W, y); g.scale(1, mix(1, TALL, k));
+ const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+ gr.addColorStop(0, 'rgba(255,248,236,' + .97 * a + ')'); gr.addColorStop(.22, 'rgba(255,236,204,' + .92 * a + ')');
+ gr.addColorStop(.46, 'rgba(255,200,140,' + .52 * a + ')'); gr.addColorStop(.75, 'rgba(255,164,96,' + .15 * a + ')'); gr.addColorStop(1, 'rgba(255,150,80,0)');
+ g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(-2 * W, -2 * W, 4 * W, 4 * W); g.restore();
+}
+function pinPoint(p, t) {
+ const dy = p.rides && t >= REPLAY ? rocketDy(clamp(t - REPLAY, 0, FILM)) : 0;
+ return [p.pin[0], p.pin[1] + dy];
+}
+const pinFade = t => 1 - ease(t, REPLAY + .05, REPLAY + .85);
+const nameOut = (p, t) => p.rides ? 1 - ease(t, REPLAY - .32, REPLAY - .04) : 1 - ease(t, REPLAY + .05, REPLAY + .4);
+const nameFade = (p, t) => ease(t, p.at + .15, p.at + .42) * nameOut(p, t);
+function pins(t) {
+ const fade = pinFade(t);
+ if (t <= PARTS || fade <= 0) return;
+ const rad = Math.max(2.6 * dpr, U * .46);
+ g.save(); g.lineJoin = 'round';
+ for (const p of parts) {
+  if (t <= p.at) continue;
+  const k = ease(t, p.at, p.at + .34), [u, v] = pinPoint(p, t), x = u * W, y = v * H;
+  g.globalAlpha = k * fade;
+  g.shadowColor = 'rgba(3,8,14,.85)'; g.shadowBlur = 4 * dpr;
+  const n = !small && named[p.id];
+  if (n) {                               // a thin lead to the name
+   const dy = v - p.pin[1], ex = n.dock[0] * W - n.side * U * .6, ey = (n.dock[1] + dy) * H;
+   const len = Math.hypot(ex - x, ey - y), s = rad * 1.5 / len, e = ease(t, p.at + .05, p.at + .4);
+   g.globalAlpha = k * nameOut(p, t);
+   g.beginPath(); g.moveTo(mix(x, ex, s), mix(y, ey, s)); g.lineTo(mix(x, ex, Math.max(s, e)), mix(y, ey, Math.max(s, e)));
+   g.strokeStyle = p.col; g.lineWidth = Math.max(1 * dpr, U * .13); g.stroke();
+  }
+  g.globalAlpha = k * fade;
+  g.beginPath(); g.arc(x, y, rad * (2.3 - 1.3 * k), 0, 7); g.strokeStyle = p.col; g.lineWidth = Math.max(1.1 * dpr, U * .15); g.stroke();
+  g.beginPath(); g.arc(x, y, rad * .42, 0, 7); g.fillStyle = p.col; g.fill();
+ }
+ g.restore();
+}
+
+/* ───────── text on the picture ───────── */
+let geo = null;          // where the quote has to go to reach the dot
+function measure() {
+ const q = $('quote'), b = $('brief'), d = $('dot'), s = $('show');
+ const qx = b.offsetLeft - b.offsetWidth / 2 + q.offsetLeft + q.offsetWidth / 2, qy = b.offsetTop + q.offsetTop + q.offsetHeight / 2;
+ const dx = s.offsetLeft - s.offsetWidth / 2 + d.offsetLeft + d.offsetWidth / 2, dy = s.offsetTop + d.offsetTop + d.offsetHeight / 2;
+ geo = {dx: dx - qx, dy: dy - qy};
+}
+const op = (el, v) => { el.style.opacity = v < .004 ? 0 : v > .996 ? 1 : v.toFixed(3); };
+function ui(t) {
+ const px = U / dpr;                                           // one hundredth of the stage width, CSS px
+ const hook = $('hook'), hv = ease(t, 1.0, 1.22) * (1 - ease(t, 3.22, 3.45));
+ op(hook, hv); hook.style.transform = 'translateY(' + ((1 - ease(t, 1.0, 1.4)) * -.5 * px).toFixed(2) + 'px)';
+ const x1 = lineX(t), x2 = t < FREEZE ? x1 : x1 + clayBand(t), tv = ease(t, 1.0, 1.3);
+ $('tagWire').style.left = (x1 * 100).toFixed(3) + '%'; op($('tagWire'), tv * (1 - ease(x1, .9, .99)));
+ $('tagFilm').style.left = (x2 * 100).toFixed(3) + '%'; op($('tagFilm'), tv * (1 - ease(x2, .8, .9)));
+
+ const cv_ = ease(t, PARTS - .05, PARTS + .2) * (1 - ease(t, REPLAY + .7, REPLAY + 1.05));
+ op($('crew'), cv_);
+ const n = clamp(Math.floor((t - PARTS) / STEP) + 1, 1, 14);
+ $('num').textContent = String(n).padStart(2, '0');
+ op($('of'), ease(t, HOLD, HOLD + .3));
+ const run = ease(t, HOLD, HOLD + .9);
+ for (const ln of lanes) {
+  op(ln.row, ease(t, ln.at, ln.at + .25));
+  ln.bar.style.width = Math.max(2.4, (ln.b - ln.a) / lastEnd * 100 * run).toFixed(2) + '%';
+ }
+ op($('span'), ease(t, HOLD + .55, HOLD + .85)); op($('par'), ease(t, HOLD + .15, HOLD + .45));
+
+ for (const nm of names) {
+  const p = nm.p, dy = pinPoint(p, t)[1] - p.pin[1];
+  nm.el.style.left = (nm.dock[0] * 100) + '%'; nm.el.style.top = ((nm.dock[1] + dy) * 100).toFixed(3) + '%';
+  nm.el.style.transform = 'translate(' + (nm.side < 0 ? '-100%' : '0') + ',-50%)';
+  op(nm.el, nameFade(p, t));
+ }
+
+ const k = ease(t, SHRINK, SHRINK + .5), into = ease(t, QUOTE + .05, QUOTE + .45);
+ op($('blabel'), ease(t, QUOTE, QUOTE + .35) * (1 - ease(t, SHRINK, SHRINK + .2)));
+ const q = $('quote');
+ op(q, into * (1 - ease(k, .45, 1)));
+ q.style.transform = geo ? 'translate(' + (geo.dx * k).toFixed(2) + 'px,' + (geo.dy * k + (1 - into) * .5 * px).toFixed(2) + 'px) scale(' + mix(1, .05, k).toFixed(4) + ')' : '';
+ const d = ease(t, SHRINK + .28, SHRINK + .55);
+ $('dot').style.transform = 'scale(' + (d * (1 + .35 * Math.sin(Math.PI * clamp((t - SHRINK - .28) / .6)))).toFixed(3) + ')';
+ const st = $('showtxt'), sv = ease(t, SHOW, SHOW + .36);
+ op(st, sv); st.style.transform = 'translateX(' + ((1 - sv) * -.8 * px).toFixed(2) + 'px)';
+
+ for (const s of strips) op(s.s, ease(t, s.a, s.a + .25) * (1 - ease(t, s.b - .25, s.b)));
+
+ $('seek').value = t; $('seek').style.setProperty('--p', (t / END * 100).toFixed(2) + '%');
+ $('time').textContent = t.toFixed(1) + ' / ' + END.toFixed(1) + ' s';
+}
+function render() { draw(clock); ui(clock); }
+function setIcon() { $('play').innerHTML = playing ? ICON.pause : clock >= END - .01 ? ICON.again : ICON.play; }
+
+function resize() {
+ const w = stage.clientWidth, h = stage.clientHeight;
+ dpr = Math.min(2, window.devicePixelRatio || 1);
+ W = Math.round(w * dpr); H = Math.round(h * dpr); U = W / 100; small = w < 560;
+ if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; mask.width = W; mask.height = H; }
+ stage.style.setProperty('--u', (w / 100) + 'px');
+ measure(); render();
+}
+
+/* ───────── the video behind the clock ───────── */
+const loaded = new Promise(res => {
+ if (video.readyState >= 2) return res(true);
+ video.addEventListener('loadeddata', () => res(true), {once: true});
+ video.addEventListener('error', () => res(false), {once: true});
+ setTimeout(() => res(video.readyState >= 2), 15000);
+});
+const frames = n => new Promise(res => { const step = () => n-- > 0 ? requestAnimationFrame(step) : res(); step(); });
+function seekTo(time) {
+ return new Promise(res => {
+  time = clamp(time, 0, LAST);
+  if (!video.seeking && Math.abs(video.currentTime - time) < .004) return res();
+  let done = false; const fin = () => { if (!done) { done = true; video.removeEventListener('seeked', fin); res(); } };
+  video.addEventListener('seeked', fin); setTimeout(fin, 4000); video.currentTime = time;
+ });
+}
+function grabHold() {
+ if (!videoUsable()) return;
+ if (hold.width !== video.videoWidth) { hold.width = video.videoWidth; hold.height = video.videoHeight; }
+ hg.drawImage(video, 0, 0); holdOK = true;
+}
+// Which frame of the clip the clock asks for. null: the held last frame is enough.
+const clipTime = t => t < FREEZE ? Math.min(t, LAST) : t < REPLAY ? null : Math.min(t - REPLAY, LAST);
+
+// Show one moment, fully drawn (used by ?t=, by the scrubber and before play resumes).
+let busy = false, wanted = null;
+async function showAt(t) {
+ wanted = t;
+ if (busy) return;
+ busy = true;
+ const ok = await loaded;
+ while (wanted !== null) {
+  const at = wanted; wanted = null; clock = clamp(at, 0, END);
+  if (ok) {
+   video.pause();
+   if (!holdOK && clock >= FREEZE) { await seekTo(LAST); await frames(2); grabHold(); }
+   const ct = clipTime(clock);
+   await seekTo(ct === null ? 0 : ct); await frames(2);
+  }
+  render();
+ }
+ busy = false;
+}
+
+function tick(now) {
+ if (!playing) return;
+ const dt = Math.min(.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
+ let t = clock + dt;
+ if (clock < FREEZE) {                                  // the clock follows the clip while it plays
+  if (videoUsable()) {
+   if (video.paused && !video.ended) video.play().catch(() => {});
+   if (!video.ended) t = Math.min(t, video.currentTime + .05);
+   if (t >= FREEZE) {
+    if (video.ended || video.currentTime >= LAST - .03) { grabHold(); video.pause(); video.currentTime = 0; }
+    else t = FREEZE - .001;
+   }
+  } else if (!video.error) t = clock;                   // still loading: wait on the cover
+ } else if (clock < REPLAY && t >= REPLAY) {
+  if (videoUsable()) { if (video.currentTime > .05 && !video.seeking) video.currentTime = 0; video.play().catch(() => {}); }
+ }
+ clock = Math.max(clock, t);
+ if (clock >= END) { clock = END; playing = false; setIcon(); }
+ render();
+ if (playing) raf = requestAnimationFrame(tick);
+}
+async function play() {
+ if (playing) return;
+ const from = clock >= END - .01 ? 0 : clock;
+ await showAt(from);
+ const ct = clipTime(clock);
+ if (videoUsable() && ct !== null && ct < LAST - .02) video.play().catch(() => {});
+ playing = true; lastTick = performance.now(); setIcon(); raf = requestAnimationFrame(tick);
+}
+function pause() { playing = false; cancelAnimationFrame(raf); video.pause(); setIcon(); }
+
+/* ───────── controls ───────── */
+$('play').addEventListener('click', () => playing ? pause() : play());
+$('seek').addEventListener('input', e => { if (playing) pause(); showAt(parseFloat(e.target.value)).then(setIcon); });
+document.addEventListener('keydown', e => {
+ if (e.target && e.target.tagName === 'INPUT') return;
+ if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+ if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') { if (playing) pause(); showAt(clamp(clock + (e.code === 'ArrowRight' ? .1 : -.1), 0, END)).then(setIcon); }
+});
+window.addEventListener('resize', resize);
+poster.addEventListener('load', () => { if (!videoUsable()) render(); });
+
+/* ───────── start ───────── */
+(async function start() {
+ resize(); setIcon();
+ try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+ resize();
+ if (FROZEN !== null) {
+  await showAt(Math.min(FROZEN, END));
+  await frames(2); render(); setIcon();
+  window.__ready = true;
+ } else {
+  await loaded;
+  await play();
+  window.__ready = true;
+ }
+})();
+})();
+</script>
+</body>
+</html>

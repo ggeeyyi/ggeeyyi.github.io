@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent scaling: count, lanes, two bars (prototype m-scale)</title>
+<link rel="stylesheet" href="/nano-code2video-harness-blog/assets/fonts.css">
+<style>
+ :root{color-scheme:dark}
+ *{box-sizing:border-box}
+ html,body{margin:0;background:#02080d;color:#f6f8f9}
+ body{font:500 15px/1.4 "DM Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+ main{width:min(1004px,100vw - 24px);margin:22px auto 28px}
+ #stage{position:relative;width:100%;aspect-ratio:16/9;background:#02080d;overflow:hidden;border-radius:3px;outline:1px solid #151d26}
+ #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+ /* The sentence of the beat. Desktop: drawn inside the picture (canvas). Phone: here, directly under the picture. */
+ #cap{display:none;margin:10px 2px 0;min-height:2.75em;font-size:16px;line-height:1.36;font-weight:550;color:#f6f8f9}
+ #bar{display:flex;align-items:center;gap:12px;margin-top:12px}
+ #pp{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #33414f;background:#0b131c;color:#f6f8f9;display:grid;place-items:center;cursor:pointer;padding:0}
+ #pp:hover{border-color:#b9c5d1}
+ #pp svg{width:14px;height:14px;fill:currentColor}
+ #seek{flex:1;min-width:0;accent-color:#b9e769;height:22px;margin:0}
+ #time{flex:none;font:500 13px/1 "Geist Mono",ui-monospace,monospace;color:#b9c5d1;min-width:86px;text-align:right}
+ /* .sm is set by main.js when the stage is narrower than 760 px, the same switch as the opening */
+ body.sm main{margin-top:12px}
+ body.sm #cap{display:block}
+ body.sm #time{font-size:12px;min-width:78px}
+</style>
+</head>
+<body>
+<main>
+ <div id="stage"><canvas id="cv" aria-label="Agent scaling: 1, 5, 62 agents; 14 lanes on a time axis"></canvas></div>
+ <p id="cap" aria-live="off"></p>
+ <div id="bar">
+  <button id="pp" type="button" aria-label="Play or pause"></button>
+  <input id="seek" type="range" min="0" max="27.8" step="0.01" value="0" aria-label="Time">
+  <span id="time">0:00 / 0:27</span>
+ </div>
+</main>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

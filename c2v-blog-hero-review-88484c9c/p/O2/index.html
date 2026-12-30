@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opening, same structure, retimed</title>
+<link rel="stylesheet" href="/nano-code2video-harness-blog/assets/fonts.css">
+<style>
+:root{--lime:#b9e769;--ink:#f6f8f9;--gray:#8d99a6;--line:#ffffff24;--bg:#06080b;
+ --sans:"DM Sans","DM Sans stand-in","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1440px;margin:0 auto;padding:24px;display:grid;column-gap:24px;row-gap:10px;
+ grid-template-columns:minmax(0,1fr) 364px;grid-template-rows:auto 1fr auto;
+ grid-template-areas:"stage cap" "stage steps" "bar ."}
+#stage{grid-area:stage;position:relative;aspect-ratio:16/9;width:100%;background:#090d12;overflow:hidden;align-self:start}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#steam{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.cap{grid-area:cap;border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.kick{font:500 11px var(--mono);letter-spacing:.08em;color:var(--lime);text-transform:uppercase}
+.story{margin:8px 0 0;font-size:17px;line-height:1.48;font-weight:425;letter-spacing:-.01em;color:#e4e7ea;min-height:2.96em;text-wrap:pretty}
+.steps{grid-area:steps;list-style:none;margin:6px 0 0;padding:0;align-self:start}
+.steps button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;width:100%;padding:7px 10px;border-left:2px solid transparent;
+ font-size:13px;color:var(--gray);cursor:pointer}
+.steps button span:last-child{font:400 11px var(--mono)}
+.steps button[aria-current="true"]{color:var(--ink);background:#ffffff12;border-left-color:var(--lime)}
+.bar{grid-area:bar;display:flex;align-items:center;gap:12px;min-width:0}
+.play{all:unset;box-sizing:border-box;display:grid;place-items:center;width:30px;height:30px;border:1px solid #ffffff45;border-radius:50%;flex:none;cursor:pointer;color:var(--ink)}
+.play:hover,.play:focus-visible{color:var(--lime);border-color:currentColor}
+.play svg{width:13px;height:13px;fill:currentColor}
+.seek{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--lime);background:transparent}
+.time{font:400 11px var(--mono);color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+@media (max-width:760px){
+ .wrap{padding:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"stage" "cap" "bar" "steps";row-gap:8px}
+ .cap{border-top:0;padding-top:2px}
+ .story{font-size:15px;min-height:2.96em;margin-top:5px}
+ .steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:2px}
+ .steps button{flex-direction:column;gap:2px;padding:6px 6px;border-left:0;border-top:2px solid transparent;font-size:12px}
+ .steps button[aria-current="true"]{border-top-color:var(--lime)}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <div id="stage"><canvas aria-label="Apollo 11 liftoff shot, opening sequence"></canvas>
+  <video id="steam" muted playsinline preload="auto"></video></div>
+ <div class="cap"><div class="kick" id="kick"></div><p class="story" id="story" aria-live="polite"></p></div>
+ <div class="bar">
+  <button class="play" id="play" type="button" aria-label="Play or pause"><svg viewBox="0 0 16 16"><path id="playIcon" d="M4 2.5v11l9-5.5z"/></svg></button>
+  <input class="seek" id="seek" type="range" min="0" max="12" step="0.01" value="0" aria-label="Time">
+  <span class="time" id="time">0:00.0 / 0:12.0</span>
+ </div>
+ <ol class="steps" id="steps"></ol>
+</main>
+<script src="opening.js"></script>
+</body>
+</html>

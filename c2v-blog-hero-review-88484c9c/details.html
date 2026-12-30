@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>头图评审：前 8 秒和 Agent Scaling · 细节</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="nano code2video harness 博客头图的评审：前 8 秒的动效和 Agent Scaling 的展示哪里可以改，八个可播放原型和盲评结果，以及推荐的改法。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c5cab'/%3E%3Cpath d='M4 11V5l8 6V5' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06080b;--panel:#0d1117;--panel2:#121821;--line:#232b36;--ink:#e9ecef;--mute:#8e97a3;--dim:#56606d;
+--ok:#b9ef6a;--bad:#ff9a4d;--blue:#6db3f2;
+--sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+body{margin:0}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px}
+h1{font-size:34px;line-height:1.25;margin:0 0 14px;font-weight:700;letter-spacing:.01em}
+h2{font-size:24px;line-height:1.3;margin:72px 0 6px;font-weight:700}
+h3{font-size:17px;margin:34px 0 8px;font-weight:650}
+p{margin:10px 0}
+a{color:var(--blue)}
+.dek{color:var(--mute);font-size:17px;max-width:46em}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ok);text-transform:uppercase;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:50em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px}
+.card .big{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.01em}
+.card .big small{font-size:15px;color:var(--mute);font-weight:400;margin-left:4px}
+.card .lab{font-size:13px;color:var(--mute);margin:0 0 10px}
+.card ul{margin:12px 0 0;padding-left:1.1em;font-size:14.5px;line-height:1.6}
+.card li{margin:4px 0}
+.card.rec{border-color:#3d5a1c;background:linear-gradient(180deg,#10180b,#0d1117)}
+.card.rec .big{font-size:22px;line-height:1.35;color:var(--ok)}
+figure{margin:22px 0 0}
+figure.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 16px 10px;overflow-x:auto}
+figure.chart svg{display:block;width:100%;min-width:760px;height:auto}
+figcaption{color:var(--mute);font-size:13.5px;margin-top:10px;line-height:1.6}
+.sheet{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0c0f13}
+.sheet img{display:block;width:100%;height:auto}
+.find{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 26px;margin:20px 0 0;padding:0;list-style:none}
+.find li{padding-left:16px;position:relative;font-size:15px;line-height:1.65}
+.find li:before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.find.good li:before{background:var(--ok)}
+.find b{font-weight:650}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.tabs button{font:inherit;font-size:14px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;line-height:1.3}
+.tabs button b{font-family:var(--mono);font-weight:600;margin-left:8px;color:var(--dim)}
+.tabs button[aria-selected="true"]{color:#0b0e12;background:var(--ok);border-color:var(--ok)}
+.tabs button[aria-selected="true"] b{color:#31480f}
+.tabs button.now[aria-selected="true"]{background:#c9d1da;border-color:#c9d1da}
+.pane{display:none;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pane.on{display:block}
+.player{position:relative;background:#06080b}
+.player iframe{display:block;width:100%;border:0;background:#06080b}
+.player .cover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#06080b center/contain no-repeat;border:0;width:100%;padding:0}
+.player .cover span{font:600 15px var(--sans);color:#0b0e12;background:var(--ok);border-radius:999px;padding:10px 20px;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.meta{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;padding:18px 20px 20px;border-top:1px solid var(--line)}
+.meta h4{margin:0 0 6px;font-size:16px}
+.meta p{margin:6px 0;font-size:14.5px;line-height:1.65;color:#cfd5dc}
+.meta .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--mute)}
+.pro{color:var(--ok)}.con{color:var(--bad)}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:12.5px;color:var(--mute)}
+.bars i{display:block;height:8px;border-radius:4px;background:#1b222c;position:relative;overflow:hidden}
+.bars i u{position:absolute;left:0;top:0;bottom:0;background:var(--ok);border-radius:4px}
+.bars i u.n{background:#5d6773}
+.bars span.v{font-family:var(--mono);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:16px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12.5px}
+td.n,th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+tr.win td{background:#10180b}
+.scroll{overflow-x:auto}
+.beats td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--ok)}
+.note{border-left:3px solid var(--line);padding:2px 0 2px 14px;color:var(--mute);font-size:14px;margin:18px 0 0;max-width:54em}
+ol.ask{padding-left:1.3em;max-width:52em}
+ol.ask li{margin:8px 0}
+footer{margin-top:80px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:13.5px}
+code{font-family:var(--mono);font-size:.9em;background:#141a22;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+@media (max-width:760px){main{padding:34px 16px 70px}h1{font-size:26px}h2{font-size:21px;margin-top:54px}.cards{grid-template-columns:1fr}.find{grid-template-columns:1fr}.meta{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker"><a href="./">← 返回</a></p><h1>细节</h1>
+<p>这一页是<a href="./">头图评审</a>的补充：评审共识的全文、六位评委的合并建议、两个推荐版的设计说明（节拍表和 <code>lift.js</code> 移植清单）。时间都是头图自己的时钟，单位秒。</p>
+<h2>一、11 份评审的共识</h2>
+<p>11 份评审分四个角度：盲看（不告诉任何背景，只看录像，3 份）、专看开场（3 份）、专看规模展示（3 份）、看其余部分（2 份）；Opus 5.6、Fable 5.2、GPT-6.3 Astra 各做一遍。打分（满分 10）：前 8 秒 5.5–7，平均约 6.2；Agent Scaling 5–6，平均约 5.4；其余部分 6–7。</p>
+<h3>要留的</h3>
+<ul>
+<li>0–3.5 秒：成片在动，光退回发动机，同一机位露出线框。每一位评审都说这是最好的 3.5 秒。</li>
+<li>3.8 秒：部件在成片原位着色（火箭、塔、烟云），是“一位智能体做一个部件”最有说服力的画面。</li>
+<li>标题行 “1 Showrunner → 5 Scene Leads → 62 Builders” 一眼能读；人数前后一致（12+14+14+11+11 = 62；2+6+5+5+4 = 22 个镜头）。</li>
+<li>41–61 秒钉在成片上的标注（每场三位搭建者）让分工看得见。盲看的评审认为 50–52 秒最有说服力。</li>
+<li>工具调用的小条和 “49m 36s” 是真实记录。</li>
+</ul>
+<h3>前 8 秒（以及到 13.5 秒的交接）</h3>
+<ol>
+<li>3.5–7 秒太密。五个部件名一起可读只有约 0.5 秒；右栏字幕 “One builder models the rocket. Others build the tower and simulate steam.”（73 个字符）只停 1.2 秒；随后 14 个不带名字的编号约 1.3 秒，同时画面压暗。</li>
+<li>没有规模。8 秒之后观众手里只有 “14 BUILDERS”（约 20 px）。下一个人数是 13.5 秒的 “1”，“62” 在 33.5 秒之后。标题下那行写的是“数百个编程智能体”。</li>
+<li>英文画面从头到尾没有 “agent”：盲看的人分不出 builder 是不是 AI 智能体（中文写了“智能体”）。也没有一处说这 14 位是同时在做。</li>
+<li>影片只在 0–2.5 秒在动（61 帧）。之后到 13.5 秒，下面垫的是同一帧。7.5–8 秒恢复全亮约 0.5 秒，又压暗。13 秒里亮度下去又上来四次。</li>
+<li>8–12.5 秒：压暗的静帧上一句引文，停 4.5 秒。盲看的评审在 10–11 秒想离开。看不出这句是不是提示词的全部。</li>
+<li>点题句 “rendered from code” 只在右栏，离画面远；手机上字幕在两行导航下面。</li>
+<li>顺序是：结果、拆解、结果、输入、提问（12.5 秒 “How did the agents build this launch shot?”）、从头再讲。“14” 讲了三遍；12.5–13.4 秒引文和 “1 Showrunner” 叠在一起。</li>
+<li>线框那一拍近乎全黑：两团烟（镜头里最抓眼的东西）不见了。</li>
+<li>访客先读标题；自动播放在他们读标题的时候把最好的几秒放完了。</li>
+</ol>
+<h3>Agent Scaling（12.5–61 秒，以及其他该让人感到规模的地方）</h3>
+<ol>
+<li>1 → 5 → 62 的递进被打断：从第一位智能体到 62 约 22 秒，其中 12 秒是关于黄色吊车的整屏分镜审查（21.5–33 秒）。两位盲看的评审会在 24–26 秒离开，那时还没到 62。</li>
+<li>峰值太短、太小：62 个点齐全只有 0.3–0.5 秒就开始变形；实心面积约占画面 1.6%；五组 11–14 个点读起来像一张小组织图，不像一群人。数字比点先到。</li>
+<li>并行只是写出来的。“Five scenes in parallel” 在 41 秒和下一个标题叠在一起，随后五场一场一场地放了 20 秒（其余四场压暗、静止）。Build 里部件两三个一批地亮；“The builders worked in parallel.” 到 88 秒才以一行小字出现。</li>
+<li>没有总数，也没有时间。最大的数是 62；没有合计（1+5+62 = 68；加上 3 位摄影、2 位灯光、1 位声音是 74；评审和评委没算）；没有从提示词到成片的用时。“14” 一处说是一个镜头的搭建者，一处说是一整场的。</li>
+<li>挑选是文章论点的一半（很多候选、盲评），但评委从没被画成智能体；“6–3”“9–0” 这些投票结果只露出 0.3–1.2 秒；四个机位方案没有标明出自智能体。</li>
+<li>真实数据没用足。<code>lift.js</code> 里的 <code>intervals</code> 和 <code>calls</code>（约 498–535 行）有升空 14 位的起止秒数和每 10 秒的工具调用数。评审据此算出：14 位在 37 秒内全部开工；14 位共同重叠 49 分 36 秒（2,976 秒，和页面一致）；从最早开工到最晚收工 57 分 18 秒；各自用时加起来约 12.4 小时；工具调用 3,601 次。后三个是评审算的，要作者核对；措辞只能说“加起来”，不能说“本来要花”。</li>
+<li>画法前后不一：同一位智能体先后是标注、圆点、圆形缩图、卡片、托盘格；绿色有五种意思；编号每场从头排（“builder 10” 是四位不同的智能体）；桌面写 “BUILDER 09”，手机写 “AGENT 09”。</li>
+<li>“Select a part to inspect it” 加上 14 个部件名，只给 1.2 秒。</li>
+<li>树上的连线像上级指挥下属；文章说的是程序派发任务包，智能体之间不交谈。</li>
+<li>手机：大数字能读；点只有 1.7 px；14 个部件名约 9 px。</li>
+</ol>
+<h3>其余部分</h3>
+<ul>
+<li>结尾：Film 5.7 秒，没有新镜头；五场从没连起来放一遍；放完跳回封面，没有下一步。</li>
+<li>Select 和 Revise：36 秒里画面几乎一样；讲的是技术参数，不是谁选的、为什么。</li>
+<li>43 句字幕、约 550 个词，28 句超过每秒 20 个字符；字幕离画面远。</li>
+<li>渲染墙上的 “PEAK 30 WORKERS” 会被读成 30 位智能体。</li>
+<li>减少动态效果时的静帧取在转场中间；手机上进度点和章节名对不齐；五段影片共 76 MB，手机上用的是同一份。</li>
+</ul>
+<h2>二、六位评委的合并建议</h2>
+<p>评委看到的是匿名编号：O1 = 简报先行；O2 = 原结构重排；O3 = 拉远；O4 = 分割线；S1 = 五行矩阵；S2 = 累计条 + 片尾卡；S3 = 人群；S4 = 时间轴泳道。NOW 是现状。</p>
+<h3>开场 · 评委 Opus 5.6 max</h3>
+<p>排名：O3（8.5） &gt; O2（7.5） &gt; O1（7） &gt; O4（6.5）；现状 5。</p>
+<p>以 <strong>O3</strong> 为底，时间都按 O3 算：</p>
+<ul>
+<li>拿 O4 的分割线：放在 1.2–3.0 秒，代替原来变暗露出线框的过程。只用一条线，到文字处断开。</li>
+<li>拿 O2 的“圆点跟着火箭升”：5.7 秒先整幅亮起，播约 0.6 秒再后拉。线框要停在倒数十几帧（影片因此得从 1.2 秒起放慢），亮起时接着播完，火箭才不会跳回低处。</li>
+<li>拿 O1 的下划线：引文 9.8 秒打完，10.3 秒左右给 the rise 画线，同时提亮中间那段升空影片。对应到整个镜头，比配到某个部件更站得住。</li>
+<li>末帧停够 2 秒；五段影片先合成一条视频。</li>
+<li>一定不要：O1 头三秒的引文，O2 的静帧引文，O4 的 01–14 补零计数、强光、2.7–3.0 秒水面上的灰块和亮底末帧。</li>
+</ul>
+<p><strong>都没解决的：</strong></p>
+<ul>
+<li>访客先读标题，图不等人，最好的头三秒照样会错过。</li>
+<li>没有一帧出现代码，“由代码渲染”只靠文字和线框。</li>
+<li>场景导演都没出场；标题下写“数百个”智能体，图里最多 62，没有交代。</li>
+<li>升空片段只有 61 帧，四个都靠重播、循环或停帧。</li>
+<li>真实手机画面约 1.32:1，原型都按 16:9 做，还要重排。</li>
+</ul>
+<h3>开场 · 评委 Fable 5.2</h3>
+<p>排名：O3（8.5） &gt; O1（8） &gt; O2（7） &gt; O4（6.5）；现状 5.5。</p>
+<p>以 <strong>O3</strong> 为底。0–3.5 秒的标题句和退光、3.5–5.7 秒的 14、5.7–7.8 秒的拉远、11.4–12 秒引文缩进绿点，都照用。</p>
+<ul>
+<li>从 O2 拿：5.5 秒的写法“14 of 62 builder agents”和“SCENE 3 OF 5”，放进 O3 的 14 这一拍，拉远之前就交代 62；全程写 builder agents。O3 的移植如果排不上，O2 的常数表可以直接当过渡版。</li>
+<li>从 O4 拿：用 <code>intervals</code> 画的 14 条时间条和“all 14 in parallel for 49m 36s”，放大后放在 4.5–5.7 秒，用真实数字代替“at the same time”；线框段烟云保持原色。</li>
+<li>从 O1 拿：BRIEF EXCERPT 小标题；4.3 秒的划线做法，把“the rise”连到中间那张升空卡；末帧“THE WRITTEN BRIEF ↓”的箭头和 LIFTOFF SCENE 这类范围标注。</li>
+<li>一定不要：O4 的光柱和亮着结束的末帧；O2 的成片跳回重播；O3 的“62 coding agents”和五个独立视频；O1 在前 2.5 秒往成片上打字；O4 那样 15 px 以下的画内小字。</li>
+</ul>
+<p><strong>都没解决的：</strong></p>
+<ol>
+<li>访客先读标题，自动播放照样把前 3 秒花掉。没有人等画面进入视野再开始。</li>
+<li>远景成片只有 61 帧。要么不重播，要么跳帧，要么用闪光遮。需要一段 5 秒以上的渲染。</li>
+<li>标题下写“数百个编程智能体”，画面里最大的数是 62。本次重建的总数未知，这个落差还在。</li>
+<li>5 位 scene lead 在开场里没有出现。另外 48 位搭建者没有时间记录，“62 位同时”无法用数据画出来。</li>
+<li>手机原型都按 16:9 做，线上舞台是 1.32:1，上面还有标题和两行导航。减少动态效果的静帧、右栏说明和画内文字重复，都没处理。没有真机和真人首看测试。</li>
+</ol>
+<h3>开场 · 评委 GPT-6.3 Astra ultra</h3>
+<p>排名：O3（8） &gt; O1（7.5） &gt; O2（7） &gt; O4（6.5）；现状 5。</p>
+<p>用 O3 的后拉和五列。0–3 秒借 O1 的“书面简报 → 代码渲染成片”，1.6 秒再起 O4 的同步扫线。3.5–6 秒借 O2 的双色 06 箭体、03 塔钢，只写升空组 14 位编程智能体并行。7.6 秒改写为“全片五场，共 62 位搭建者”。9.2 秒一次给出短引文，11.7 秒交给总导演，保留到 14 秒。不要闪白、滚动中间人数或暗示 62 位同步。把 O4 的重叠括线放到 61 秒搭建章放大讲。</p>
+<p>四版都没解决先读网页标题会错过首拍的问题，也都没让初访者在 8 秒内从容读全输入、代码、身份、人数和并行关系。建议画面进入视野后起播，并保留一键重看开场。</p>
+<h3>Agent Scaling · 评委 Opus 5.6 max</h3>
+<p>排名：S3（8.5） &gt; S4（7.5） &gt; S1（7） &gt; S2（5.5）；现状 5。</p>
+<p>以 S3 为底，顺序改成由宽到窄，约 29 秒：</p>
+<ol>
+<li>S3 的 0–11 秒照用。大标题改报 62 builder agents，68 等记录确认后再用。</li>
+<li>接 S3 的五场同放（原 19.5–23.4 秒），用绿框选中升空。</li>
+<li>升空的 14 个点打开成部件图（S3 原 11–15.9 秒，压到 3 秒），再变成 S4 的泳道：只用 57 分钟刻度扫一遍，拉出括号（S4 的 13.8–20.3 秒，压到 5 秒），“49m 36s” 用 S1 的大字号。</li>
+<li>接 S4 的 “12 小时 27 分对 57 分”，再用它的 24.3–27 秒落进 Build 托盘。</li>
+</ol>
+<p>另外两处：S1 的四个提案、隐去署名、两两投票搬到 Select 章，压到 8 秒。S2 的 “The program sends each agent one task” 用在 S3 加人那一拍，它的五场连播给 Film 章。</p>
+<p>一定不要：S2 的 69、75 计数和 10,006；S4 的 40 秒刻度和逐场加人；S3 的 24–28 秒。</p>
+<p><strong>都没解决的：</strong></p>
+<ol>
+<li>副标题说“数百个智能体”，画面上最多是 62、68 或 75。总数和从任务书到成片的总时长要查原始记录。</li>
+<li>只有 14 位有起止时间，其余 48 位是否同时工作没有证据。</li>
+<li>评委没有画成智能体；负责派活的程序只出现在文字里。</li>
+<li>现状最有说服力的 50–52 秒（在成片上指出谁做了什么）被删掉或削弱，要另找位置。</li>
+<li>点击查看部件、减少动态效果的静帧、真手机测试都没做。</li>
+</ol>
+<h3>Agent Scaling · 评委 Fable 5.2</h3>
+<p>排名：S1（7.5） &gt; S4（7） &gt; S3（6.5） &gt; S2（5.5）；现状 4.5。</p>
+<p>以 <strong>S1</strong> 为底（画布，457 行，不要新素材），只留 0–15.5 秒，中段换成 S4：</p>
+<ul>
+<li>0–2 秒：用 S3 的开头（提示词收成第一个蓝点），接上前一拍。</li>
+<li>2–8 秒：S1 的五行点阵原样；加 S3“数字跟着点走”的计数，停在 62；行下那句换成 S2 的 “The program sends each agent one task”。</li>
+<li>8–20 秒：竖条换成 S4 的泳道（S4 的 8.3–9.8、10.6–12.6、13.8–20.3 秒），只拉远一次，去掉空屏；用 S1 的单一蓝加琥珀括号，背后留 S1 那张压暗的成片。</li>
+<li>20–23 秒：S4 的“加起来 / 时钟上”两根条，三个数核实后才放。</li>
+<li>23–27 秒：S1 的 14 个点飞到成片，电脑上配 S3 的 14 个名字和 “This is one of its five shots”，手机只写五个；然后进 Build。</li>
+<li>S1 的 16–28 秒搬进 Select 章，替换现有机位段。S2 的 “6 more agents” 放到 Build 开头。</li>
+<li>一定不要：68、69、75 当标题或计数条；头图里出现 10,006；手机上五路视频同放；没有数据就写“五场同时”；纯黑底和第二次拉远；S2 的片尾按钮。</li>
+</ul>
+<p><strong>都没解决的：</strong></p>
+<ul>
+<li>这次重制的智能体总数和从提示词到成片的总用时仍然没有，副标题的“数百个”在画面上没有东西撑得住。</li>
+<li>只有升空一场有起止记录，另外 48 位和五场之间是否同时，谁也画不出来。</li>
+<li>评委和评审有多少位不知道，没有人把它们画成可数的智能体；“由程序派发”只有 S2 用一句话说了。</li>
+<li>被替换掉的 22 个镜头预演、黄色起重机评审、每场三位搭建者的实拍标注（原片 50–52 秒，盲测里最有说服力的一处）都没有去处。</li>
+<li>减少动态效果的静帧、点部件看三维、章节小步骤都没做；手机只是 390 px 模拟。原型把字幕放在画面正下方，正式页面的字幕在右栏或两行导航下面，靠字幕交代的话会被漏掉。</li>
+</ul>
+<h3>Agent Scaling · 评委 GPT-6.3 Astra ultra</h3>
+<p>排名：S4（8.5） &gt; S1（8） &gt; S3（7） &gt; S2（6.5）；现状 5。</p>
+<p>以 S4 为底，前 8 秒换用 S1 五行和金框，配 S2 第 8 秒“程序给每位搭建者派一项任务”。8–24 秒保留 S4 时间轴，换尺时固定显示单位，手机把场名移到图下。24–27 秒借 S3 第 16–18 秒的部件同步显色，直接在托盘里做，注明生长为示意。盲选留到后章。舍弃滚动总人数、五路齐播和跨运行大数字。</p>
+<p>四版都丢了 22 个镜头与五场的对应，也没把审片意见怎样改变成片接回分工。可在暂停后展开原分镜和吊车对照。另四场缺逐人起止记录，无法推断全组并发峰值。此次重建的总人数也仍未知。按 <code>lift.js</code> 复算，14 段含重试，共同 2,976 秒，首尾 3,438 秒，累计 44,794 秒，调用 3,601 次。发布前仍须由作者核对原始记录，累计工时不能当作串行耗时或节省量。</p>
+<h2>三、推荐版开场的设计说明</h2>
+<h3>一句话方案</h3>
+<p>镜头一路往后退：成片退成线框，14 位智能体在线框上各亮一处；光回来，影片接着播，14 个点跟着火箭升；
+再往后退，画面缩成五张场景卡的中间一张，62 个蓝点落齐；提示词节选打在停住的画面上，最后缩进总导演的绿点。</p>
+<p>怎么看：打开 <code>index.html</code> 自动播放；<code>?t=秒</code> 定格；<code>?lang=zh</code> 中文；<code>?open=split</code> 换成分割线转场，控制条右边也能切换。
+脚本都在 <code>pull.js</code>，时间常数集中在开头的 <code>K</code>。</p>
+<h3>节拍表（总长 13.0 秒）</h3>
+<table>
+<thead>
+<tr>
+<th>秒</th>
+<th>画面和运动</th>
+<th>屏上文字（英文 / 中文）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–2.1</td>
+<td>成片全亮度播放，0.6 秒起逐渐放慢</td>
+<td>Not footage. Rendered from code. / 不是实拍。由代码渲染。</td>
+</tr>
+<tr>
+<td>A：2.1–3.2</td>
+<td>光收回发动机，露出同一帧的线框</td>
+<td>前半句变暗，code / 代码 变蓝；此后蓝色只代表搭建智能体</td>
+</tr>
+<tr>
+<td>B：1.2–3.0</td>
+<td>一条竖线从左扫到右，左边线框，右边成片，两边同步播放；线在标题处断开</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>3.2–5.3</td>
+<td>影片停在第 46 帧，镜头慢慢后退。A 和 B 从 3.5 秒起完全一样</td>
+<td></td>
+</tr>
+<tr>
+<td>3.5–4.8</td>
+<td>14 个部件从发动机往外亮起：起点都在 0.66 秒内，每个亮 0.6 秒，互相重叠</td>
+<td>14 builder agents，小签 LIFTOFF · scene 3 of 5 / 14 位搭建智能体，升空 · 第 3 场，共 5 场</td>
+</tr>
+<tr>
+<td>4.4–6.7</td>
+<td>14 位到齐后才出现第二行</td>
+<td>at work together for 49m 36s / 并行工作 49 分 36 秒</td>
+</tr>
+<tr>
+<td>3.6–5.8</td>
+<td>只点名三处</td>
+<td>AGENT：Saturn V、Tower steel、North plume / 智能体：土星五号、塔架钢构、北侧烟云</td>
+</tr>
+<tr>
+<td>5.2–6.0</td>
+<td>光回来，影片从第 46 帧接着播，14 个点跟着部件走</td>
+<td></td>
+</tr>
+<tr>
+<td>6.0–7.7</td>
+<td>镜头后拉：画面缩成中间一张卡，四个邻居从两侧进来，五段影片都在动</td>
+<td></td>
+</tr>
+<tr>
+<td>6.5–7.5</td>
+<td>蓝点落到卡片下面，数字等于已经落地的点数</td>
+<td>62 builder agents / across five scenes；62 位搭建智能体 / 分工搭建五场戏</td>
+</tr>
+<tr>
+<td>7.5–8.2</td>
+<td>停住，看清 62</td>
+<td></td>
+</tr>
+<tr>
+<td>8.25–8.85</td>
+<td>画面压暗约三成，提示词打出来</td>
+<td>小签 BRIEF EXCERPT + “the slow first seconds of the rise …”；提示词节选 + “拍下火箭缓缓升空的最初几秒……”</td>
+</tr>
+<tr>
+<td>8.95–11.2</td>
+<td>the rise / 缓缓升空 下面画线，连到升空那张卡，这张卡重新变亮</td>
+<td></td>
+</tr>
+<tr>
+<td>11.2–11.75</td>
+<td>引文变绿，缩进一个绿点</td>
+<td></td>
+</tr>
+<tr>
+<td>11.75–13.0</td>
+<td>末帧：绿点在上，五场戏和 62 个点压暗待命</td>
+<td>1 Showrunner agent / reads the brief，THE WRITTEN BRIEF ↓；1 位总导演智能体 / 先读这段提示词，输入提示词 ↓</td>
+</tr>
+</tbody>
+</table>
+<p>第一次来的人：4.2 秒知道这是代码渲染、这一场有 14 位智能体；7.5 秒知道五场戏共 62 位；8.9 秒看到输入是一段提示词；11.8 秒知道由总导演接手。</p>
+<p>阅读时间按每字符 0.06 秒、至少 1.5 秒核算（英文）：</p>
+<table>
+<thead>
+<tr>
+<th>文字</th>
+<th>需要</th>
+<th>完整露出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>at work together for 49m 36s</td>
+<td>1.68 秒</td>
+<td>2.1 秒</td>
+</tr>
+<tr>
+<td>North plume（最晚出现的名字）</td>
+<td>1.5 秒</td>
+<td>1.5 秒</td>
+</tr>
+<tr>
+<td>完整引文，38 个字符</td>
+<td>2.28 秒</td>
+<td>2.35 秒</td>
+</tr>
+<tr>
+<td>1 Showrunner agent reads the brief</td>
+<td>2.04 秒</td>
+<td>片内 1.25 秒，之后停在末帧</td>
+</tr>
+</tbody>
+</table>
+<p>最后一句达到了“至少 1.2 秒”的要求，但按字符数还差 0.8 秒。移植时，下一章开头要让它再留 0.8 秒。</p>
+<h3>相对 O3（拉远） 改了什么</h3>
+<table>
+<thead>
+<tr>
+<th>评审意见</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“62 位同时”没有记录支持，“62 coding agents”像全片总数</td>
+<td>改成 62 builder agents / across five scenes。全片统一叫 builder agents，“同时”只用在有记录的 14 位上</td>
+</tr>
+<tr>
+<td>14 要写明是哪一场，用真实时长（jo-f）</td>
+<td>加小签 LIFTOFF · scene 3 of 5；到齐后出现 49m 36s</td>
+</tr>
+<tr>
+<td>完整引文只停 1.6 秒（jo-a）</td>
+<td>提前到 62 停住时打字，打完停 2.35 秒</td>
+</tr>
+<tr>
+<td>看不出是节选，文字和画面没有关联（jo-f、jo-o）</td>
+<td>加 BRIEF EXCERPT；the rise 画线并连到升空那张卡</td>
+</tr>
+<tr>
+<td>末帧太短（jo-o 希望停 2 秒，jo-a 希望留到 14 秒）</td>
+<td>从约 0.5 秒加到 1.25 秒，并加上指向绿点的箭头。再长就超过 13 秒，没有做到</td>
+</tr>
+<tr>
+<td>成片 2.5 秒后不再整幅出现（jo-o）</td>
+<td>5.7–6.3 秒重新亮起并接着播，点跟着火箭走。宽度约为画面的 86%、四边淡出，因为上方要留给标题</td>
+</tr>
+<tr>
+<td>火箭不能跳回低处（jo-o）</td>
+<td>影片停在第 46 帧，亮起时从这一帧接着播</td>
+</tr>
+<tr>
+<td>6.5–7.6 秒变化太多（jo-o）</td>
+<td>只算缓解：名字在拉远前退场，蓝点在镜头动了半秒后才落，但镜头收尾和落点仍重叠约 1 秒</td>
+</tr>
+<tr>
+<td>数字滚动分心（jo-a）</td>
+<td>数字仍跟着落地的点走，从 14 到 62 只用 0.6 秒，然后停住</td>
+</tr>
+<tr>
+<td>手机上名字压到火箭和烟云、互相贴着（jo-f、jo-a）</td>
+<td>三个名字移到火箭右边的空处，互不接触</td>
+</tr>
+<tr>
+<td>2–6.8 秒绘制偏重（jo-f）</td>
+<td>影片停住时线框图只画一次，之后重复使用</td>
+</tr>
+<tr>
+<td>用分割线代替退光（jo-o、jo-a）</td>
+<td>做成 <code>?open=split</code>，默认仍是退光。3.5 秒和 6 秒的两版截图逐字节相同</td>
+</tr>
+</tbody>
+</table>
+<p>没有采用：</p>
+<ul>
+<li>“14 of 62”（jo-f）：提前说出 62，拉远时就没有新信息了。</li>
+<li>14 条时间条（jo-f）：这一拍只有两秒多，再加一张图读不完。</li>
+<li>开头三秒加一行“书面简报 → 代码渲染成片”（jo-a）：会和 Not footage 抢着读。</li>
+</ul>
+<h3>和原方向不同的细节</h3>
+<ul>
+<li>每个人数对应整场戏（见 <code>FACTS.md</code>），所以写 scene，不写 shot。</li>
+<li>另外四场没有部件坐标的记录，那 48 个点只从卡片后面落下，不画在画面上，免得像真实位置。</li>
+<li>手机上三个名字没有单独的 AGENT 小签，放不下；上方的“14 builder agents”始终同屏。</li>
+<li>分割线版的烟云在扫过时保留 85% 亮度，到 3.5 秒降到和 A 一样。</li>
+</ul>
+<h3>解决了 DIGEST 的哪几条</h3>
+<p>前 8 秒：</p>
+<ul>
+<li>1 太密：五个名字加 14 个编号，减成三个名字和一个数字。</li>
+<li>2 没有规模：14 在 4.2 秒到齐，62 在 7.5 秒到齐，桌面上数字的字号约 112 像素。</li>
+<li>3 不说 agent、不说并行：标题一直写 builder agents，49m 36s 说明 14 位一起工作了多久。</li>
+<li>4 影片早早停住、明暗来回：只在线框段停约 2 秒；亮度下去一次、回来一次，之后只轻微压暗。</li>
+<li>5 静止引文 4.5 秒：缩到 2.35 秒，下面的影片还在动。</li>
+<li>6 点题句远离画面：直接写在画面上，手机也一样。</li>
+<li>7 顺序来回跳：结果、拆解、14、62、输入、总导演，一路往外。</li>
+<li>8 线框段近乎全黑：烟云一直留着。</li>
+<li>9 访客先读标题：没有解决，需要页面在画面进入视野后再开始播放；jo-a 还建议留一个“重看开场”的按钮。</li>
+</ul>
+<p>规模部分：</p>
+<ul>
+<li>1 现在要到 33.5 秒之后才见到 62，提前到 7.5 秒。</li>
+<li>2 峰值太短太小：62 停 3.7 秒；点的面积约占画面 7%（现在约 1.6%）。</li>
+<li>3 并行只写在字里：五段影片同时播放，62 个点同时亮着。</li>
+<li>6 真实数据：14 个点的明暗来自调用记录。</li>
+<li>7 标记不统一：一位智能体始终是一个蓝点；绿色只给提示词和总导演。</li>
+<li>9 连线像上下级：没有画上下级连线。</li>
+<li>10 手机：点的直径约 11 像素，名字约 12 像素，最小的字 11.2 像素。</li>
+</ul>
+<h3>真实数据和出处</h3>
+<ul>
+<li>14、62、12/14/14/11/11、五场、1 位总导演：<code>FACTS.md</code>，以及 <code>lift.js</code> 的 <code>run.builders</code>。</li>
+<li>49m 36s：<code>lift.js</code> 715 行页面已有的数字。我用 517 行 <code>intervals</code> 重新算过：14 位在 36.2 秒内全部开工，共同重叠 2,976 秒，正好是 49 分 36 秒。</li>
+<li>14 个部件的轮廓、位置、名称：<code>lift.js</code> 403 行 <code>prologueParts</code>、40–41 行 <code>taskEN/taskZH</code>。轮廓按停住的那一帧目测重新对过位。</li>
+<li>14 个点的明暗：518 行 <code>calls</code>，每位开工后前 140 秒，每 10 秒一格，压缩成每秒五格。</li>
+<li>引文：<code>lift.js</code> 456 行 <code>brief()</code> 的前半句。</li>
+<li><code>rushes.mp4</code> 实测 300 帧，五段各 60 帧（2.5 秒）；任务书写的 61、62、62、61、105 是渲染墙的 <code>frameCounts</code>（45 行）。</li>
+</ul>
+<p>还要用原始制作记录核实：</p>
+<ol>
+<li>这个远景镜头是否真的用到了全部 14 位的成果。</li>
+<li>“Not footage. Rendered from code.”：确认镜头里没有任何实拍或生成的贴图。</li>
+<li>引文是否逐字出自原始提示词，中文是否为译文。</li>
+<li>另外 48 位的工作时段。现在的页面写着“Five scenes in parallel / 62 BUILDERS”（471 行），也没有记录支持。</li>
+</ol>
+<p>本次重制的智能体总数未知，所以没有出现总数，也没有使用文章里的 10,006。</p>
+<h3>没做完或用占位代替的地方</h3>
+<ul>
+<li>五段影片各只有 2.5 秒，会重播一到两次。接缝用叠化遮住，并放在画面变暗的时候。</li>
+<li>五个 <code>&lt;video&gt;</code> 都读同一个 8.4 MB 文件，手机解码压力偏大。只在截图用的浏览器里看过，没有试过真机、Safari 和 Firefox。</li>
+<li>线框里有一条从发动机斜向左下的虚线，成片里看不到对应的东西。它来自 <code>steam.mp4</code> 的线框画面，我没有处理。</li>
+<li>评审指出四个原型都没解决的几点，这版也没解决：
+<ul>
+<li>屏上没有出现过真正的代码。</li>
+<li>五位场景导演没有出场。</li>
+<li>标题下写“数百个”智能体，开场里最大的数是 62。</li>
+<li>真实手机舞台约 1.32:1，这里按 16:9 做。</li>
+</ul>
+</li>
+<li>中文引号和省略号的样子取决于访客的中文字体。</li>
+<li><code>final-split-play</code> 是用一个临时页面录的，因为截图工具播放时不能带参数。临时页面已删掉。</li>
+</ul>
+<h3>移植进 <code>lift.js</code></h3>
+<p>开场从 12.5 秒变成 13.0 秒。只要固定 <code>advance</code>，后面各章的时刻和直链都不用平移，多出的 0.5 秒由层级段开头让出来。</p>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>要改什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24 行 <code>introEnd</code>、<code>scaleStart</code>、<code>advance</code></td>
+<td><code>introEnd=13</code>，<code>scaleStart=introEnd</code>，<code>advance</code> 固定成 <code>seconds(6.35-12.5)</code>。<code>extra</code>、<code>scaleEnd</code> 及之后的时刻不变</td>
+</tr>
+<tr>
+<td>2162 行 <code>partsAt</code></td>
+<td>固定成 20，不再跟 <code>introEnd</code> 走</td>
+</tr>
+<tr>
+<td>2704 行 <code>clock</code></td>
+<td><code>Math.min(elapsed,2.5)</code> 换成原型的 <code>steamAt(elapsed)</code></td>
+</tr>
+<tr>
+<td>242–277 行 <code>hasPass</code>、<code>openShot</code>、<code>openPlate</code>、<code>showExhaust</code></td>
+<td>保留。<code>openPlate</code> 的烟云改成从约 45% 开始；<code>hasPass()</code> 在视频跳转时会退回静图，要加上“留住上一帧”（原型的 <code>jump()</code>），否则可能闪一下</td>
+</tr>
+<tr>
+<td>278 行 <code>drawPrologue</code></td>
+<td>换成原型的 <code>camera</code>、<code>pictures</code>、<code>crewLights</code>、<code>headline</code></td>
+</tr>
+<tr>
+<td>296–355 行 <code>prologueLight</code>、<code>prologueGels</code>、<code>prologuePaint</code>、<code>prologueCallout</code></td>
+<td>前三个可沿用，换成 <code>K</code> 里的时刻；<code>prologueCallout</code> 只留三个名字</td>
+</tr>
+<tr>
+<td>403 行 <code>prologueParts</code></td>
+<td>换成 <code>wave</code> 的起始时刻和 <code>align()</code> 对位，火箭上的部件要加 <code>sink()</code> 跟着上升</td>
+</tr>
+<tr>
+<td>456 行 <code>brief()</code>、1797 行的调用</td>
+<td>换成原型的 <code>brief()</code>、<code>veil()</code>；<code>drawScale</code> 里的 <code>if(fade&lt;1)brief()</code> 删掉</td>
+</tr>
+<tr>
+<td>1108 行 <code>clipInfo</code></td>
+<td>0.6 秒前原速，3.2 秒停在第 46 帧，5.3–6.6 秒播完</td>
+</tr>
+<tr>
+<td>1576 行 <code>scalingText</code></td>
+<td>删掉“How did the agents build this launch shot?”</td>
+</tr>
+<tr>
+<td>1785 行 <code>drawScale</code></td>
+<td>进来时 <code>scaleTime</code> 已是 6.85，它自己的淡入（6.35–7.22）和“1 Showrunner”的出现（6.68–7.6）都当作已完成。从我的末帧起步：标题 0.124H、绿点 0.305H、卡片中心 0.527H，标题多留 0.8 秒，再过渡到它自己的位置。五列宽度的算法相同，横向不用动</td>
+</tr>
+<tr>
+<td>1987 行 <code>drawWorkers</code> 及 33.5 秒的“62 Builders”</td>
+<td>62 已经出场，这里改讲怎么分工，不再当新数字揭晓</td>
+</tr>
+<tr>
+<td>2479 行 <code>caption</code>、2514 行 <code>chapterNote</code>、2548 行 <code>cueSheets</code>、2596 行 <code>syncCues</code></td>
+<td>开场子步骤改成：0 成片、2.1 线框、3.5 十四位、6.0 六十二位、8.25 提示词、11.2 总导演；右栏说明不要重复画面上的句子</td>
+</tr>
+</tbody>
+</table>
+<p>如果选分割线版，另外需要：</p>
+<ul>
+<li>移植 <code>sweep</code>、<code>lineRight</code>、<code>splitLine</code>、<code>hookBox</code>。1.2–3.0 秒先画整幅线框，再把线右边裁出来画成片。</li>
+<li>2.1–3.2 秒不再调用 <code>prologueLight</code>；烟云亮度从 85% 降到 45%（2.75–3.5 秒）。</li>
+<li>子步骤“线框”从 1.2 秒开始。</li>
+<li>不需要新素材，用的还是 <code>steam.mp4</code> 里同步的几路画面。</li>
+</ul>
+<p>需要的新素材：</p>
+<ul>
+<li>一条五联画视频，把五场各一段放在同一个文件里，代替五个 <code>&lt;video&gt;</code>：只解码一次，也保证同时开始。</li>
+<li>最好把远景镜头重渲到 5 秒以上，中间那张卡就不用重播。</li>
+<li>如果能拿到另外 48 位的开工时间和调用记录，62 个点都能按真实记录闪动。</li>
+</ul>
+<h2>四、推荐版规模展示的设计说明</h2>
+<p>文件：<code>index.html</code>、<code>main.js</code>、<code>data.js</code>（没改，仍是从 <code>lift.js</code> 用脚本抄出的 <code>intervals</code> 和 <code>calls</code>）。
+时长 27.8 秒。<code>?t=秒数</code> 定格，<code>?lang=zh</code> 全中文，<code>window.__ready</code>、<code>window.__clock()</code> 照旧。
+<code>S4（时间轴泳道）/</code> 没有动过。</p>
+<h3>一句话方案</h3>
+<p>接着开场的最后一帧，先把 1 → 5 → 62 不间断地数完（62 个大蓝点在五列里同时点亮），用琥珀框挑出「升空」的 14 位，让这 14 个点变成 14 条泳道的头，在真实时间轴上只拉远一次（40 秒 → 57 分），给出“49 分 36 秒，14 位同时在工作”，再用“加起来约 12 小时 27 分 / 时钟上 57 分”两条横条收尾，最后落进 Build 的托盘。</p>
+<h3>节拍表</h3>
+<table>
+<thead>
+<tr>
+<th>段</th>
+<th>秒</th>
+<th>画面</th>
+<th>句子（桌面写在画面里，手机在画面正下方）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0–1.0</td>
+<td>交接帧，和 <code>m-open/pull.js</code> 在 t = 13 的画面同一套几何：大字“1 Showrunner agent / reads the brief”、绿色环点、压暗的五张卡片、压暗的 62 个蓝点</td>
+<td>1 Showrunner agent reads the brief.</td>
+</tr>
+<tr>
+<td>A</td>
+<td>1.0–1.7</td>
+<td>大标题缩成左上角的第一个计数“1 Showrunner agent”，绿点略微上移，给下一排让位</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>1.6–3.0</td>
+<td>五份 brief（绿色小方块）沿细虚线走到五张卡片上方，五个白色环点依次出现，中间的计数 1 → 5；卡片恢复亮度，出现场名</td>
+<td>Five briefs, five scene-lead agents.（1.4 起）</td>
+</tr>
+<tr>
+<td>A</td>
+<td>3.8–6.0</td>
+<td>五列同时点亮：每 0.15 秒一步，共 14 步；每个点点亮前有一个任务小方块从本场卡片落进去；右上计数 5、10 … 55、58、60、62；每列满员后出现该场人数 12 / 14 / 14 / 11 / 11</td>
+<td>The program sends each agent one task.（3.7 起）</td>
+</tr>
+<tr>
+<td>A</td>
+<td>6.05–8.5</td>
+<td>完整画面停 2.45 秒：三个计数（1、5、62）+ 五个分场人数。没有任何总和</td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>8.5–9.3</td>
+<td>琥珀框圈住「升空」的场景导演、卡片和 14 个点，其余四列压暗</td>
+<td>14 of the 62 built Liftoff.（8.35 起）</td>
+</tr>
+<tr>
+<td>B</td>
+<td>9.3–10.3</td>
+<td>14 个点飞到左侧成为 14 条泳道的头；琥珀框缩成常驻标签“Liftoff · 14 of 62”；泳道、部件名、坐标轴同时淡入</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>10.5–11.9</td>
+<td>40 秒视图：now 线扫过，14 条泳道依次开工，每条写着开工秒数；轴上标出 36.2 s</td>
+<td>All 14 start within 37 seconds.（10.3 起）</td>
+</tr>
+<tr>
+<td>C</td>
+<td>12.2–17.2</td>
+<td>唯一的一次拉远：now 线不停，坐标轴连续缩到 58 分钟；刻度 10 s → 30 s / 1 min → 5 min，每个都带单位；工具调用竖条在 14 条泳道里同时长出来；计数“14 running”“3,601 tool calls”</td>
+<td>Building Liftoff took 57 minutes.（12.3 起）/ Each bar: one agent’s tool calls in 10 seconds.（14.6 起）</td>
+</tr>
+<tr>
+<td>C</td>
+<td>17.4–20.4</td>
+<td>琥珀括号从最后一位开工到第一位收工，两侧压暗；大字“49m 36s, all 14 at once”</td>
+<td>Between the last start and the first finish:</td>
+</tr>
+<tr>
+<td>D</td>
+<td>20.4–24.4</td>
+<td>整块泳道缩成“On the clock: 57 min”的小条；14 段时长一段一段升起、首尾相接成一条长条，数字数到“Added up: about 12 h 27 min”</td>
+<td>Added up: about 12 h 27 min. On the clock: 57 min.</td>
+</tr>
+<tr>
+<td>E</td>
+<td>24.4–27.8</td>
+<td>长条先折成上七下七两排，再一起落进 Build 托盘成为每格下面的竖条；Build 第一帧淡入；14 格一起长出颜色（示意，有标注）</td>
+<td>These bars stay under each part in Build.</td>
+</tr>
+</tbody>
+</table>
+<p>实际播放检查（<code>final-play</code>，每 0.5 秒一格）：页面时钟和墙上时钟一致（最后一格墙上 27.55 秒、页面 27.44 秒），<code>errors: []</code>。最后一格在结尾之前，所以“播到 27.8 自动停下”没有出现在截图里；这段代码和 S4（时间轴泳道） 相同，那一版截到过停住的画面。</p>
+<h3>相对 S4（时间轴泳道） 改了什么</h3>
+<p>评审意见逐条：</p>
+<ol>
+<li><strong>开头的树像上级和下属，而且小</strong>：整段换掉。没有人到人的实线：总导演到场景导演只有细虚线，线上走的是 brief；搭建者没有线，任务小方块从本场卡片落进圆点；句子用 S2 的“The program sends each agent one task.”。</li>
+<li><strong>62 一组一组落下像排队</strong>：改成五列同时点亮，计数跟着亮起的点走，停在 62。</li>
+<li><strong>圆点占画面不到 3%</strong>：沿用开场的蓝点，桌面半径 17、手机半径 12 逻辑像素（直径 11.2 CSS px），62 个点占画面下半部。</li>
+<li><strong>青色和黄绿色没有含义</strong>：蓝 = 一位搭建智能体（泳道、竖条、托盘 foot 全是这一种蓝），绿 = brief 和总导演，白色环点 = 场景导演，琥珀 = 被挑出来的东西（框、标签边、括号、49m 36s）。</li>
+<li><strong>尺度变了两次（40 s、57 min、12 h）</strong>：坐标轴只变一次。D 段不再缩放坐标轴，也不出现小时刻度：泳道整块缩成一个小条，和长条按同一像素比例并排（长条 1112 px 对应 12 小时 27 分，小条约 85 px 对应 57 分，比例是真的）。</li>
+<li><strong>9.6–10.6 秒和 13.2–14.4 秒图几乎是空的</strong>：圆点飞行时泳道和坐标轴同时淡入，10.5 秒（最后几个点还在落位）now 线就开始走；拉远期间 now 线不低于轴宽的 42%，竖条一直在长。</li>
+<li><strong>单位</strong>：每个刻度标签都带单位，now 线上的时钟连续计时，不归零。手机用 10s / 1m 的短写。</li>
+<li><strong>8.6 秒之后没有成片画面，纯黑</strong>：底色换成开场的 <code>#02080d</code>；泳道和两条横条后面垫着压到 15% 的成片画面（<code>launch.webp</code>）。截图里文字和竖条仍然清楚。</li>
+<li><strong>“The whole job: 57 minutes”会被读成整部片子</strong>：改成“Building Liftoff took 57 minutes.”。</li>
+<li><strong>手机泳道没有部件名和开工秒数，缩略图认不出，点 7 px</strong>：泳道头改成蓝点（约 9.8 CSS px）+ 部件名（11.2 CSS px），开工秒数直接写在泳道上；泳道里不再用缩略图。</li>
+<li><strong>中文“同时在工作”和“升空”连成一句</strong>：“升空 · 62 位中的 14 位”做成带琥珀边的标签，手机放左上角、括号大字放右上角；桌面的大字在括号正上方，标签在右上角。</li>
+<li><strong>角落的小树太小</strong>：换成标签“Liftoff · 14 of 62”，由琥珀框缩成，一直留到最后一帧。</li>
+<li><strong>落进托盘那一秒太乱</strong>：先整体折成两排，再一起落下，路径不交叉；不再有缩略图从长条上飞过去。</li>
+<li><strong>S3 的“格子一起上色”</strong>：做了。用 <code>builders/NN.webp</code> 的生长帧，蓝色逐渐退成部件本色，右下角标注“Bars: recorded tool calls. Growth: illustrative.”。</li>
+<li><strong>移植时成片缩略图要换回起始帧</strong>：托盘格子现在从生长条第 5 帧开始，不是成片。</li>
+<li><strong>评委认可的四处都保留</strong>：错开的开工、括号、先叠后接的两条横条、落进托盘。</li>
+</ol>
+<p>没解决的一条：<strong>标题句仍是十句</strong>（A 三句、B 一句、C 四句、D 一句、E 一句），没有减少。</p>
+<p>按要求没有放进来的：选镜头的投票、手机上五段视频同时播放、任何“五场或 62 位同时工作”的说法、68 / 69 / 75 / 10,006。</p>
+<h3>针对 DIGEST 的哪几条</h3>
+<ul>
+<li><strong>1 → 5 → 62 被打断</strong>：A 段 8.5 秒内一口气数完，中间没有别的内容。</li>
+<li><strong>规模看不出来</strong>：62 个大蓝点 + 跟着走的计数 + 分场人数。</li>
+<li><strong>真实数据没用上</strong>：泳道起止、竖条、开工秒数、两条横条全部由 <code>intervals</code> 和 <code>calls</code> 画出。</li>
+<li><strong>编码漂移</strong>：同一个蓝点从开场用到结尾：开场的点 → 计数里的点 → 泳道头 → 托盘 foot 的颜色。</li>
+<li><strong>连线像上级指挥下级</strong>：见上面第 1 条。</li>
+<li><strong>手机</strong>：没有小于 11 CSS px 的字；泳道有部件名；句子紧贴画面下方。</li>
+<li><strong>英文画面不说 agent</strong>：三种角色第一次出现都带 agent（Showrunner agent、Scene-lead agents、Builder agents）。</li>
+</ul>
+<h3>用了哪些真实数据，哪些要核实</h3>
+<p>出处：</p>
+<ul>
+<li><code>site/assets/lift.js</code> 约 517 行 <code>intervals</code>、518–533 行 <code>calls</code>（每 10 秒工具调用数，344 桶），经脚本抄进 <code>data.js</code>。</li>
+<li><code>lift.js</code> 40–44 行的部件名和场名（中英）；594 行 <code>workbench()</code> 的托盘尺寸；640 行 <code>activityStrip</code> 的柱高算法（泳道竖条用同一个公式）。</li>
+<li><code>FACTS.md</code>：1 位总导演、5 位场景导演、62 位搭建者（12 / 14 / 14 / 11 / 11）。</li>
+<li><code>designs/m-open/pull.js</code>（10:29 的版本）：卡片、圆点、总导演、大标题的几何和颜色。</li>
+<li>素材：<code>take1</code>–<code>take5.webp</code>、<code>launch.webp</code>、<code>assembly0.webp</code>、<code>builders/01</code>–<code>14.webp</code>。全部经 <code>SITE</code> 常量引用，没有复制，没有用视频。</li>
+</ul>
+<p>和页面已有数字一致的：</p>
+<ul>
+<li>最后一位开工 36.16 秒 →“37 秒内全部开工”。</li>
+<li>重叠 3012.20 − 36.16 = 2976.04 秒 = 49 分 36 秒。</li>
+</ul>
+<p><strong>由数据算出、仍需负责人用原始制作记录确认的三个数：</strong></p>
+<ul>
+<li>首位开工到末位收工 3437.64 秒 = <strong>57 分 18 秒</strong>（画面写 57 minutes / 57m 18s / 57 min）。</li>
+<li>14 段时长相加 44,794.14 秒 = 12 小时 26 分 34 秒，写作 <strong>about 12 h 27 min</strong>。<code>lift.js</code> 的注释说每个任务含重试，所以这个和包含重试时间；措辞只用 added up / 加起来。</li>
+<li>工具调用总数 <strong>3,601</strong>。</li>
+</ul>
+<p>另外请确认：</p>
+<ul>
+<li>每条泳道上的开工秒数（0.0、0.3、6.3 … 36.2）直接取自 <code>intervals</code>。</li>
+<li>“The program sends each agent one task.”：「升空」的 14 位确实各一个部件，其余四场是按现有标注推断的。中文句“调度程序按导演的方案……”沿用 S2 的写法，其中“按导演的方案”没有单独的记录支持。</li>
+<li>这次重建的智能体总数未知，画面没有任何总和。</li>
+</ul>
+<h3>没做完或用占位代替的地方</h3>
+<ul>
+<li><strong>第一句在本段只停 1.4 秒</strong>（规则是不少于 1.5 秒）。它是开场最后一句的延续，连播时在开场里已经停了约 1.55 秒；单独看这一段时偏短。</li>
+<li><strong>交接帧的卡片是静帧</strong>，开场里是正在播放的视频，接缝处卡片画面会跳一下。移植时应让视频继续播放。</li>
+<li><strong>开场还在修改</strong>。这里对齐的是 10:29 的 <code>pull.js</code>（绿点高度 206 / 158，卡片行中心 0.527 / 0.543，窄屏切换 760 px）。任务说明里写的绿点高度是 0.296（约 200），和文件不一致，我按文件做。开场再变时要同步 <code>KIT()</code>、<code>cardR()</code>、<code>BEADG()</code>。</li>
+<li><strong>托盘格子的生长是示意</strong>，1.5 秒里 14 格同步从第 5 帧走到第 95 帧，不来自记录。</li>
+<li><strong>拉远时 now 线先退后进</strong>：它从右端退到 42% 处，停大约 1 秒，再向右走。是一次连续拉远，但这一秒的观感只在播放截图里看过，没有在真实浏览器里看过连续画面。</li>
+<li><strong>圆点飞向泳道头时会掠过已经出现的部件名</strong>（约 0.5 秒），手机上更明显。</li>
+<li><strong>手机 D 段下半部偏空</strong>；桌面的“示意”标注是 14 px，偏小。</li>
+<li>分场人数放在每列第四行的右半边，12 和 11 两列的数字因此是单独一行。</li>
+<li>只用截图服务检查过；拖动进度条、空格键没有在真实浏览器里试。中文版看过桌面 6 帧、手机 8 帧（<code>r5-zh</code>、<code>r6-phone-zh</code>）。</li>
+</ul>
+<p>没有因为时间而放弃的必做项：A 的不间断计数和 C 的单次拉远都在。</p>
+<h3>移植进 lift.js</h3>
+<table>
+<thead>
+<tr>
+<th>节拍</th>
+<th>原型里的函数</th>
+<th>归哪一章</th>
+<th><code>lift.js</code> 里要动的地方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A（0–8.5）</td>
+<td><code>drawCount()</code></td>
+<td>Scenes 章，紧接开场</td>
+<td>替换 <code>drawScale</code>（约 1785 行）和 <code>scalingText</code>（约 1576 行）里 1 → 5 → 62 的部分；24–34 行的 <code>scaleStart</code> … <code>scaleEnd</code> 按 8.5 秒重排；<code>caption</code> 和 cue 表（约 2494、2551–2590 行）换成三句</td>
+</tr>
+<tr>
+<td>B（8.5–10.3）</td>
+<td><code>chip()</code>、<code>drawTime()</code> 里的泳道头</td>
+<td>Build 章开头</td>
+<td><code>buildAt</code> 之前插入；新增琥珀框和常驻标签</td>
+</tr>
+<tr>
+<td>C（10.3–20.4）</td>
+<td><code>drawTime()</code>、<code>axis()</code>、<code>jobNow()</code>、<code>viewB()</code></td>
+<td>Build 章</td>
+<td>新增；数据直接用已有的 <code>intervals</code>、<code>calls</code>，不需要 <code>data.js</code></td>
+</tr>
+<tr>
+<td>D（20.4–24.4）</td>
+<td><code>drawTime()</code> 里的两条横条</td>
+<td>Build 章</td>
+<td>新增；只需要时长之和与总跨度</td>
+</tr>
+<tr>
+<td>E（24.4–27.8）</td>
+<td><code>drawTime()</code> 里的折叠和托盘</td>
+<td>Build 章，接到现有 Build 画面</td>
+<td>见下</td>
+</tr>
+</tbody>
+</table>
+<p><code>drawScale</code> 需要的：</p>
+<ul>
+<li>第一帧就是开场最后一帧，直接用 <code>pull.js</code> 的 <code>cardRect</code>、<code>size4</code>、<code>kit</code>、<code>bead</code> / <code>halo</code>，不要再抄一份数。</li>
+<li>不画树和实线；需要三个计数、五个分场人数、五个白色环点、brief 和任务两种小方块。</li>
+<li>不出现任何总和。</li>
+</ul>
+<p>Build 托盘需要的：</p>
+<ul>
+<li>落点就是 <code>workbench()</code>（约 594 行）的格子，原型的 <code>TRAY()</code> 用的是同一组数。</li>
+<li>原型的 foot 条是每分钟一柱的缩略画法，移植时换成 <code>activityStrip</code>（约 640 行），落定那一刻的 <code>opacity</code> 和 <code>at</code> 要对齐，否则会跳。</li>
+<li>格子图从生长条起始帧开始，之后由 Build 自己的进度推进。原型里 1.5 秒的同步生长要么删掉，要么留作预告并保留“示意”标注。</li>
+<li><code>crewColor</code>（约 549 行）现在是青 / 黄绿两色。这一版泳道和 foot 全是蓝色，Build 章要么统一成蓝，要么说明两种颜色的含义。</li>
+<li><code>contributionUI</code>（约 705 行）的“14 BUILDERS / 49m 36s in parallel”和括号那句重复，留一个。</li>
+<li>标签“Liftoff · 14 of 62”可以留在 Build 章的角上。</li>
+</ul>
+
+</main>
+<script>
+(function(){
+  function ratio(pl){return window.innerWidth<760?'10/11':(pl.dataset.ratio||'16/11')}
+  function mount(pl){
+    if(pl.dataset.on) return;
+    pl.dataset.on='1';
+    var f=document.createElement('iframe');
+    f.src=pl.dataset.src; f.title=pl.dataset.title||''; f.loading='lazy'; f.allow='autoplay; fullscreen';
+    f.style.aspectRatio=ratio(pl);
+    var c=pl.querySelector('.cover'); if(c) c.remove();
+    pl.appendChild(f);
+  }
+  function unmount(pl){
+    var f=pl.querySelector('iframe'); if(!f) return;
+    f.remove(); delete pl.dataset.on;
+    var c=document.createElement('button'); c.className='cover'; c.type='button';
+    c.style.backgroundImage='url('+pl.dataset.poster+')'; c.style.aspectRatio=ratio(pl);
+    c.innerHTML='<span>▶ 播放这个原型</span>'; c.addEventListener('click',function(){mount(pl)});
+    c.style.position='relative'; pl.appendChild(c);
+  }
+  document.querySelectorAll('.player').forEach(function(pl){
+    var c=pl.querySelector('.cover');
+    if(c){c.style.position='relative';c.style.aspectRatio=ratio(pl);c.addEventListener('click',function(){mount(pl)});}
+  });
+  document.querySelectorAll('[data-tabs]').forEach(function(box){
+    var btns=box.querySelectorAll('.tabs button'), panes=box.querySelectorAll('.pane');
+    btns.forEach(function(b,i){b.addEventListener('click',function(){
+      btns.forEach(function(x,j){x.setAttribute('aria-selected',j===i?'true':'false')});
+      panes.forEach(function(p,j){p.classList.toggle('on',j===i); if(j!==i){p.querySelectorAll('.player').forEach(unmount)}});
+    })});
+  });
+  var tb=/[?&]tab=(\d)/.exec(location.search);
+  if(tb) document.querySelectorAll('[data-tabs]').forEach(function(box){var b=box.querySelectorAll('.tabs button')[+tb[1]]; if(b) b.click();});
+  var mm=/[?&]mount=(\d)/.exec(location.search);
+  if(mm){var pls=document.querySelectorAll('.pane.on .player'); if(pls[+mm[1]]) mount(pls[+mm[1]]);}
+  window.__ready=true; window.__clock=function(){return 0};
+})();
+</script>
+</body>
+</html>

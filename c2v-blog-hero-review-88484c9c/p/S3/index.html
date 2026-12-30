@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One build-up, one crowd</title>
+<link rel="stylesheet" href="/nano-code2video-harness-blog/assets/fonts.css">
+<style>
+ :root{color-scheme:dark}
+ *{box-sizing:border-box}
+ body{margin:0;background:#06080b;color:#f6f8f9;font-family:"DM Sans","DM Sans stand-in","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+ main{width:max(69.72vw,min(100vw - 24px,860px));max-width:min(calc(100vw - 24px),calc((100vh - 96px)*16/9));margin:0 auto;padding-top:clamp(16px,6.5vh,64px)}
+ #stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#06080b;cursor:pointer}
+ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+ #say{display:none}
+ .bar{display:flex;align-items:center;gap:16px;padding:14px 2px 0}
+ button{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #4a5560;background:none;color:#f6f8f9;display:grid;place-items:center;cursor:pointer;padding:0}
+ button:hover{border-color:#8b98a5}
+ button:focus-visible,input:focus-visible{outline:2px solid #8fd0f6;outline-offset:3px}
+ button svg{width:16px;height:16px;fill:currentColor}
+ button .b,button[data-on="1"] .a{display:none}button[data-on="1"] .b{display:block}
+ input{flex:1;min-width:0;height:24px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+ input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(#69b6e6,#69b6e6) 0/var(--p,0%) 100% no-repeat #2a323a}
+ input::-moz-range-track{height:3px;border-radius:2px;background:#2a323a}
+ input::-moz-range-progress{height:3px;border-radius:2px;background:#69b6e6}
+ input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;background:#f6f8f9}
+ input::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#f6f8f9}
+ output{flex:none;font:500 14px "Geist Mono",monospace;color:#b9c5d1;font-variant-numeric:tabular-nums;white-space:nowrap}
+ /* A small stage carries the number and the names. Its sentences stand below it (class set in crowd.js). */
+ .sm main{padding-top:clamp(8px,6.6vh,56px)}
+ .sm #say{display:block;margin:14px 4px 0;font-size:18px;line-height:1.42;font-weight:500;min-height:4.3em;text-wrap:pretty}
+ .sm #say small{display:block;margin-top:4px;font-size:13px;font-weight:400;color:#90a0ae}
+ .sm .bar{padding-top:4px}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add('embedded')</script><style>html.embedded main{width:min(calc(100vw - 24px),calc((100vh - 96px)*16/9))!important;padding-top:10px!important}</style></head>
+<body>
+<main>
+ <div id="stage"><canvas aria-hidden="true"></canvas></div>
+ <p id="say" aria-live="off"></p>
+ <div class="bar">
+  <button id="play" type="button" aria-label="Play or pause" data-on="0"><svg class="a" viewBox="0 0 16 16"><path d="M4 2.2v11.6L13.6 8z"/></svg><svg class="b" viewBox="0 0 16 16"><path d="M3.4 2.5h3v11h-3zM9.6 2.5h3v11h-3z"/></svg></button>
+  <input id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Time">
+  <output id="time">0:00</output>
+ </div>
+</main>
+<script src="crowd.js"></script>
+</body>
+</html>
