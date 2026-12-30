@@ -41,8 +41,8 @@
 -   label(lang('LIFTOFF    /    '+n+' BUILDERS','升空    /    '+n+' 位搭建智能体'),W/2,H*.075,sm?27:24,ink,'center','mono',570)
 +   // Say what the 14 are, and out of how many.
 +   const all=run.builders.reduce((a,b)=>a+b,0),gap=sm?'  /  ':'    /    ';
-+   label(lang('LIFTOFF'+gap+n+' OF '+all+(sm?' AGENTS':' BUILDER AGENTS'),
-+    sm?'升空 / '+all+' 位智能体中的 '+n+' 位':'升空'+gap+all+' 位搭建智能体中的 '+n+' 位'),W/2,H*.075,sm?27:24,ink,'center','mono',570,W*.94)
++   label(lang('LIFTOFF'+gap+n+' OF '+all+' BUILDER AGENTS','升空'+gap+all+' 位搭建智能体中的 '+n+' 位'),
++    W/2,H*.075,sm?27:24,ink,'center','mono',570,W*.94)
    })
   }
 @@ -1788,5 +1798,5 @@
@@ -60,22 +60,28 @@
 +  const first=atS(7.02,7.74), bar=atS(6.98,8.08);
    if(fade<1)brief();
    overlay(fade,()=>{
-@@ -1860,4 +1871,7 @@
+@@ -1860,9 +1871,10 @@
     needle(mix(.448,.323,team)*W,mix(.557,.38,team)*W,yTitle,atS(8.61,9.52));
     overlay(head2,()=>hierarchy(mix(.705,.5,team)*W,yTitle+10*(1-head2),5,lang('Scene Leads','场景导演'),ink));
-+   // The count is headed for 62 from the start. It lights up when the builders arrive.
-+   overlay(.3*head2*(1-head3),()=>hierarchy(.842*W,yTitle,sum,lang('Builders','搭建智能体'),blue));
-+   overlay(.38*(1-atS(17.98,18.98)),()=>needle(.643*W,.707*W,yTitle,head2));
-    needle(.643*W,.707*W,yTitle,atS(17.98,18.98));
-    overlay(head3,()=>{
-@@ -2160,5 +2174,5 @@
+-   needle(.643*W,.707*W,yTitle,atS(17.98,18.98));
+-   overlay(head3,()=>{
++   // The count is headed for 62 from the start: dim until the builders arrive.
++   overlay(.38+.62*atS(17.98,18.98),()=>needle(.643*W,.707*W,yTitle,head2));
++   overlay(.3*head2+.7*head3,()=>{
+     // Show the recorded total, not a live concurrency counter.
+     const beat=atS(20.86,21)*(1-atS(21,21.4));
+-    hierarchy(.842*W,yTitle+12*(1-head3),sum,lang('Builders','搭建智能体'),blue,1+.09*beat);
++    hierarchy(.842*W,yTitle,sum,lang('Builders','搭建智能体'),blue,1+.09*beat);
+    });
+    for(let i=0;i<5;i++)branch(xRoot,yRoot,Xs[i],leadY,leads[i],i===2?1:1-.5*focus);
+@@ -2160,5 +2172,5 @@
   }
   let theater,warmQueued=false,warmScheduled=false,partsScheduled=false;
 - const partsAt=introEnd+12;
 + const partsAt=introEnd+12-nameHold;
   function canPrepare(){
    return ready&&inView&&!detail&&!openingWide&&elapsed>=partsAt&&elapsed<selectAt&&
-@@ -2492,6 +2506,6 @@
+@@ -2492,6 +2504,6 @@
     if(elapsed<2)return lang('Apollo 11 liftoff, rendered from code.','阿波罗 11 号升空，由代码渲染。');
     if(elapsed<3.5)return lang('The same shot, down to the wireframe.','同一机位，回到三维线框。');
 -   if(elapsed<5)return lang('One builder models the rocket. Others build the tower and simulate steam.','一位智能体搭建火箭，其他智能体负责塔架和蒸汽。');
@@ -84,36 +90,41 @@
 +   return lang('14 builder agents bring their parts together in one liftoff shot.','14 位智能体分头搭建升空场景，成果汇入同一镜头。')
    }
    if(scaling())return scalingText();
-@@ -2549,5 +2563,5 @@
+@@ -2549,5 +2561,5 @@
    Brief:[
     [0,'Liftoff','升空',1],[2,'Wireframe','线框',3.45],
 -   [3.5,'Builders','分工',5.9],[introEnd,'Prompt','提示词',introEnd+1.8]
 +   [3.5,'Builders','分工',5.9+nameHold],[introEnd,'Prompt','提示词',introEnd+1.8]
    ],
    Scenes:[
-@@ -2555,5 +2569,5 @@
+@@ -2555,6 +2567,6 @@
     [seconds(12.15-advance),'Storyboard','分镜',seconds(14.28-advance)],
     [reviewStart,'Review','评审',seconds(reviewStart+6.78),'Review shots 02 and 05','评审镜头 02 和 05'],
 -   [seconds(18.25-advance+reviewExtra),'Builders','分工',seconds(22.55-advance+reviewExtra)],
+-   [scaleEnd,'Five scenes','五场戏',seconds(scaleEnd+2),'Builders in each scene','五场戏的搭建分工']
 +   [seconds(18.25-advance+reviewExtra),'Builders','分工',seconds(22.55-advance+reviewExtra+crowdHold)],
-    [scaleEnd,'Five scenes','五场戏',seconds(scaleEnd+2),'Builders in each scene','五场戏的搭建分工']
++   [seconds(scaleEnd-parallelHold),'Five scenes','五场戏',seconds(scaleEnd+2),'Builders in each scene','五场戏的搭建分工']
    ],
-@@ -2682,5 +2696,5 @@
+   Build:[
+@@ -2682,5 +2694,5 @@
    else if(partsScheduled||warmScheduled)suspendBuild();
    warmFrames();loadComparisons();
 -  if(elapsed<introEnd)drawPrologue(elapsed);
 +  if(elapsed<introEnd)drawPrologue(prologueTime(elapsed));
    else if(scaling())drawScale();
    else if(t<4.91)brief();
-@@ -2701,5 +2715,6 @@
+@@ -2701,7 +2713,8 @@
    // Hold the storyboard open during the review. All later chapter starts
    // include the extra time, including direct links and reduced motion.
 -  scaleTime=elapsed+advance-Math.min(reviewExtra,Math.max(0,elapsed+advance-16.25));
 +  scaleTime=elapsed+advance;
 +  for(const [at,length] of scaleHolds)scaleTime-=Math.min(length,Math.max(0,scaleTime-at));
    clock=elapsed<scaleStart?Math.min(elapsed,2.5):scaling()?6.35:
-     elapsed<orbitAt?elapsed-extra:assemblyAge()<18?32+12*assemblyAge()/18:
-@@ -3016,5 +3031,5 @@
+-    elapsed<orbitAt?elapsed-extra:assemblyAge()<18?32+12*assemblyAge()/18:
++    elapsed<orbitAt?Math.round((elapsed-extra)*1e8)/1e8:assemblyAge()<18?32+12*assemblyAge()/18:
+     elapsed<selectAt?44+Math.min(assemblyAge(),matchEnd)-18:elapsed<reviseAt?49.25:
+     Math.round((elapsed-afterSelect)*1e8)/1e8;
+@@ -3016,5 +3029,5 @@
     setClock(reviewStart+(rm.matches?7.56:-.45));syncFilm(true)
    }else if(clock===0&&jump==='crew'){
 -   setClock((rm.matches?26.74:25.38)-advance+reviewExtra);syncFilm(true)
