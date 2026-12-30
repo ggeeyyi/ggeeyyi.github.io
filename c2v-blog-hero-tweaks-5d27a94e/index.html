@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="/nano-code2video-harness-blog/">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scaling Agents Toward Cinematic Realism in Code-to-Video Generation · nanolize</title>
+<meta name="description" data-zh-title="通过智能体规模化，让代码生成视频迈向影视级真实感 · nanolize" data-zh="nano code2video harness 是怎么设计的：一个程序让几百个写代码的 agent 和 GPU 渲染集群围着一份文字 brief 干活，由互不相识的评委在各个版本之间盲评，最后交出一部片子。它的运行结果说明了什么，它还做不到什么。" content="How the nano code2video harness is designed: a program runs hundreds of coding agents and a GPU farm on one written brief, strangers choose blind between versions, and a film comes out. What its runs show, and what it still cannot do.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Scaling Agents Toward Cinematic Realism in Code-to-Video Generation">
+<meta property="og:description" content="How the nano code2video harness is designed, what its runs show, and what it still cannot do.">
+<meta name="theme-color" content="#050607">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script>
+/* the language is set before anything is painted: the address first, then the reader's last choice, else English */
+(function(d){
+  var m=d.querySelector('meta[name=description]'),t={en:[d.title,m.content],zh:[m.getAttribute('data-zh-title'),m.getAttribute('data-zh')]};
+  window.pageLanguage=function(l){d.documentElement.lang=l==='zh'?'zh-CN':'en';d.title=t[l][0];m.content=t[l][1]};
+  window.resolvePageLanguage=function(){var l;
+    try{l=new URLSearchParams(location.search).get('lang')}catch(e){}
+    if(l!=='en'&&l!=='zh')try{l=localStorage.getItem('nanolize-lang')}catch(e){}
+    return l==='zh'?'zh':'en'};
+  if(resolvePageLanguage()==='zh')pageLanguage('zh');
+  d.documentElement.classList.add('has-switch');
+})(document);
+</script>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/style.css?v=apollo-v5">
+<link rel="stylesheet" href="assets/article.css?v=doc1">
+<noscript><style>.lang,.btns,.scene-control,#hero-toggle,#seven-toggle{display:none}</style></noscript>
+<link rel="stylesheet" href="assets/lift.css?v=flow1">
+<link rel="stylesheet" href="assets/chapters.css?v=agency8">
+</head>
+<body id="top">
+<a class="skip" href="#why"><x-en>Skip to the text</x-en><x-zh lang="zh-CN">跳到正文</x-zh></a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="https://nvlabs.github.io/nanolize/"><img src="assets/mark.png" fetchpriority="high" alt="" width="25" height="25">nanolize</a>
+    <nav aria-label="Sections" data-zh-aria-label="章节">
+      <a href="#why"><x-en>Why</x-en><x-zh lang="zh-CN">为什么</x-zh></a>
+      <a href="#design"><x-en>Design</x-en><x-zh lang="zh-CN">设计</x-zh></a>
+      <a href="#experiments"><x-en>Experiments</x-en><x-zh lang="zh-CN">实验</x-zh></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language" data-zh-aria-label="语言"><button type="button" data-set-lang="en" aria-pressed="true" lang="en">EN</button><button type="button" data-set-lang="zh" aria-pressed="false" lang="zh-CN">中文</button></div>
+    <a class="pill" href="https://github.com/NVlabs/nanolize/tree/main/nano-code2video/harness"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4.1.5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.6 7.6 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.7 3.9.3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg><x-en>Code</x-en><x-zh lang="zh-CN">代码</x-zh></a>
+  </div>
+</header>
+<script>
+/* English and Chinese. This stands right after the bar, so that the switch works while the figures are still on their way.
+   Both texts are in the page and the style sheet hides one; attributes hold one language at a time, their Chinese waits in data-zh-* */
+window.langUI = (() => {
+  'use strict';
+  const root = document.documentElement, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const zh = () => root.lang === 'zh-CN';
+  const attrs = (r = document) => ['aria-label', 'alt', 'title'].forEach(n => $$(`[data-zh-${n}]`, r).forEach(e => {
+    if (!e.hasAttribute('data-en-' + n)) e.setAttribute('data-en-' + n, e.getAttribute(n));
+    e.setAttribute(n, e.getAttribute((zh() ? 'data-zh-' : 'data-en-') + n));
+  }));
+  const redraws = [], btns = $$('[data-set-lang]'), bar = $('.top');   /* redraws: what the figures draw again in the other language */
+  const show = () => {
+    btns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.setLang === 'zh') === zh())));
+    attrs();
+    redraws.forEach(f => f());
+  };
+  /* the same places in both texts, in the same order: what is written twice, and what stands on the page once */
+  const spots = l => $$(`h1,p.${l},span.${l},.stage,h2,.prose.${l}>*,.panel,.foot`);
+  let fixed = false;   /* true when the address could not be written: then it says nothing about the language */
+  const set = l => {
+    try { localStorage.setItem('nanolize-lang', l); } catch (e) {}
+    try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch (e) { fixed = true; }
+    if ((l === 'zh') === zh()) return;
+    /* the element at the top of the window, and how much of it has passed; at the end of the page the reader stays at the end */
+    const y = scrollY, atEnd = y > 8 && y + innerHeight >= root.scrollHeight - 2;
+    const line = bar.getBoundingClientRect().bottom + 20, a = spots(l === 'zh' ? 'en' : 'zh'), i = a.findIndex(e => e.getBoundingClientRect().bottom > line);
+    const r = i < 0 ? null : a[i].getBoundingClientRect(), far = r && r.top < line ? (line - r.top) / r.height : 0;
+    root.style.overflowAnchor = 'none';
+    window.pageLanguage(l);
+    show();
+    const there = r && spots(l)[i];
+    if (atEnd) scrollTo({top: root.scrollHeight, behavior: 'instant'});
+    else if (there && y > 8) { const q = there.getBoundingClientRect(); scrollTo({top: scrollY + q.top + far * q.height - (far ? line : r.top), behavior: 'instant'}); }
+    requestAnimationFrame(() => root.style.removeProperty('overflow-anchor'));
+  };
+  btns.forEach(b => b.onclick = () => set(b.dataset.setLang));
+  /* Back and Forward: the language of that address; the browser puts the page back where it was. An address without a
+     language keeps what is shown: a link to a section comes by here too, and another tab may have stored another choice */
+  addEventListener('popstate', () => {
+    const l = window.resolvePageLanguage();
+    if (fixed || (l === 'zh') === zh() || !/[?&]lang=/.test(location.search)) return;
+    window.pageLanguage(l);
+    show();
+  });
+  show();
+  return {$, $$, zh, attrs, redraws};
+})();
+</script>
+
+<main>
+<noscript><p class="wrap nojs en">The opening film and the three interactive figures on this page need JavaScript. The text, the pictures and the captions stand without them.</p><p class="wrap nojs zh" lang="zh-CN">本页开头的影片和三张交互图需要 JavaScript。没有它，正文、配图和图注仍然完整。</p></noscript>
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><i></i>nano code2video<span>/</span><x-en>harness design</x-en><x-zh lang="zh-CN">harness 设计</x-zh></p>
+    <h1><x-en><span class="nb">Scaling Agents Toward Cinematic Realism</span> <span class="nb title-context">in <span class="nw">Code-to-Video</span> Generation</span></x-en><x-zh lang="zh-CN"><span class="nb lead">通过智能体规模化，</span><span class="nb"><span class="nb">让代码生成视频</span><span class="nb">迈向影视级真实感</span></span></x-zh></h1>
+    <p class="dek en">The nano code2video harness coordinates hundreds of coding agents and a GPU farm to turn a single written brief into a film.</p><p class="dek zh" lang="zh-CN">nano code2video harness 调度数百个编程智能体和 GPU 渲染集群，把一段提示词变成一部影片。</p>
+  </div>
+  <figure id="hero-fig" class="hero-fig" aria-label="Apollo 11, from the brief to the film" data-zh-aria-label="阿波罗 11 号，从提示词到成片">
+    <div class="stage">
+      <img class="lift-poster" src="assets/launch.webp" fetchpriority="high" width="1600" height="900" alt="Saturn V rises between two plumes of steam." data-zh-alt="土星五号从两团蒸汽云之间升起。">
+      <video muted playsinline preload="none" aria-hidden="true" tabindex="-1">
+        <source src="assets/lift/triptych.mp4" type='video/mp4'>
+        <source src="assets/lift/triptych.webm" type='video/webm; codecs="vp9"'>
+      </video>
+      <video id="story-scenes" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/rushes.mp4"></video>
+      <video id="story-clearance" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/clearance.mp4"></video>
+      <video id="story-build" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/assembly.mp4?v=orbit3"></video>
+      <video id="story-steam" muted playsinline preload="none" aria-hidden="true" tabindex="-1" src="assets/lift/steam.mp4"></video>
+      <script>
+      /* The opening shot starts loading with the page, unless the address names a chapter or a heading, or the reader asks for calm.
+         A link to the assembly asks for its thumbnails instead. */
+      if(/[?&]chapter=build\b/.test(location.search)){const i=new Image();i.fetchPriority='high';i.src='assets/lift/builders/finished.webp'}
+      else if(!/[?&]chapter=/.test(location.search)&&!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const v=document.getElementById('story-steam');
+        /* On a slow WebKit visit, use the first batch of page resources to choose the buffer. */
+        if(/^Apple/.test(navigator.vendor)&&performance.getEntriesByType?.('resource').some(r=>r.transferSize&&r.duration>75))v._measure=true;
+        else{v.preload='auto';v._asked=performance.now()}
+      }
+      </script>
+      <canvas tabindex="0" role="group" aria-label="Apollo 11 launch. Space plays or pauses. In the storyboard, press 1 to 5 for a scene, arrows to browse shots. In Scenes, press 1 to 3 to inspect a builder or Enter to see all three. When the 14 parts appear, Down opens the first part. In Build, Enter shows the current builder’s work. Shift + Enter opens the current assembly in 4K. Use arrows to browse and Escape to return." data-zh-aria-label="阿波罗 11 号发射。空格播放或暂停。分镜展开时按 1 至 5 选择场景，方向键浏览镜头。分工展示时按 1 至 3 选择智能体，分场时按回车查看三人的合成预览，14 个部件出现时按下方向键查看首件。搭建时按回车查看当前智能体的作品，按 Shift + 回车查看这一步的 4K 整合画面。方向键切换，Esc 返回。"></canvas>
+      <input id="compare-lift" type="range" min="0" max="1000" value="500" aria-label="Compare the original and revised proof" data-zh-aria-label="拖动对比当前细节修片前后的原始试片" hidden>
+    </div>
+    <figcaption>
+      <div class="lift-rail" hidden>
+        <div class="lift-track">
+          <input class="lift-seek" type="range" min="0" max="13850" step="1" value="0" aria-label="Playback position" data-zh-aria-label="播放位置">
+        </div>
+        <div class="lift-steps" role="group" aria-label="Jump to a production stage" data-zh-aria-label="跳到相应制作阶段"></div>
+        <div class="lift-controls">
+          <button class="lift-play" type="button"></button>
+          <div class="lift-story"><span></span></div>
+          <span class="lift-time" dir="ltr"></span>
+        </div>
+      </div>
+      <div class="lift-note"><x-en>Based on the production records for the <a href="https://nanolize.github.io/nano-apollo-11/"><cite>Apollo 11</cite></a> launch rebuild.</x-en><x-zh lang="zh-CN">本演示取材于<a href="https://nanolize.github.io/nano-apollo-11/">《阿波罗 11 号》</a>发射段的重制记录。</x-zh><span class="lift-stage-note"></span></div>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="sec" id="why">
+  <div class="wrap">
+    <div class="sec-h"><p class="eyebrow"><i></i>01<span>/</span>Motivation</p></div>
+    <h2><x-en>From Occasional Brilliance to Consistent Cinematic Realism</x-en><x-zh lang="zh-CN"><span class="nb">从偶然的惊艳，</span><span class="nb">到稳定的电影级真实感</span></x-zh></h2>
+  </div>
+  <div class="wrap"><div class="prose en">
+      <p>Since the release of GPT-6.3 Astra, we’ve seen a marked improvement in the model’s ability to generate video by writing code. We only need a few sentences to describe the scene we have in mind. From that description, the model can write Python code and use Blender, OpenGL + GLSL, three.js, or even C++ to build a 3D world, set up the lighting, plan camera moves, simulate physical phenomena, and render a complete video.</p>
+      <p>The open-source community has been producing some remarkable Code2Video work, too. The range of visuals people can create with natural language and code keeps growing, from beautiful mathematical animations to complex 3D scenes, lifelike physics simulations, and cinematic camera moves.</p>
+      <p>These projects made us curious. How far could we take this approach?</p>
+      <p><strong>Given only a text description, can today’s coding agents write code to produce a film with cinematic realism?</strong></p>
+      <h3 class="sub">1.1　How Does a Good Shot Come Together?</h3>
+      <p>We started with the most direct approach. We described the video we wanted in a prompt, handed it to GPT-6.3 Astra, and let the model make the entire video on its own. In some experiments, what it could do took us by surprise. It could build extraordinarily detailed 3D models, simulate complex physical phenomena, and even design visual effects that went beyond what we’d imagined. As we ran more experiments, we began to notice a problem.</p>
+      <p><strong>We’d seen the model produce extraordinary work. Getting it to reach that standard consistently proved difficult.</strong></p>
+      <p>Even with exactly the same prompt, the quality of the video could vary considerably from one independent run to the next. Sometimes the model built an intricate scene and overlooked whether the objects in it moved in physically plausible ways. Other times the physics looked remarkably convincing, yet the composition and lighting fell short. The problem grew more pronounced as scenes became more complex and videos got longer. Even within a single film, it was hard to get every shot to live up to the best one.</p>
+      <p>To get a result we’re happy with, we often find ourselves making one “wish” after another as we prompt the model.</p>
+      <blockquote><p>Could you make the scene look a little more realistic?</p><p>Could you make the camera movement feel a little more natural?</p><p>Could you make the lighting follow the laws of physics more closely?</p><p>Could you make the rocket launch a little more spectacular?</p></blockquote>
+      <p>Sometimes these simple prompts make a striking difference. Other times we have to get much more involved in the creative process. We go through the render frame by frame, pinpoint what’s wrong, look for real-world references, guide the model through changes to the code, and wait for the next render.</p>
+      <p>Along the way, we keep comparing versions so we can preserve the parts we’re happy with and catch any changes that undo earlier improvements.</p>
+      <p>We may end up with a beautiful video. Getting there often takes a great deal of trial and error, human aesthetic judgment, and a bit of luck.</p>
+      <p>This raises a question for us.</p>
+      <blockquote><p><strong>What would it take to reliably reproduce the high-quality results we’ve only been able to get through luck, repeated “wishes” to the model, or painstaking manual adjustments?</strong></p></blockquote>
+      <h3 class="sub">1.2　Why Agent Scaling?</h3>
+      <p>Looking back at how we kept tweaking the video, we realized just how many important tasks we were handling ourselves.</p>
+      <p>We broke complex creative goals down into concrete tasks, tried out different designs, examined the renders, spotted problems, weighed the strengths and weaknesses of each version, and decided what to change next.</p>
+      <p>Could we hand these tasks over to agents, too?</p>
+      <p>And if we had more agents, could they work on these tasks in parallel?</p>
+      <p>Code2Video gives us an unusual opportunity to try this.</p>
+      <p>In a 3D world built from code, every object, every material, every movement, every physical process, and even every camera can be described and modified independently in code.</p>
+      <p>That gives us very fine control over how we organize the entire creative process.</p>
+      <p>With enough agents, we could explore and test many more of these creative decisions in depth.</p>
+      <p>We use the term <strong>Agent Scaling</strong> for this practice of bringing more agents into the creative process. We hope it will improve the quality of the videos we produce in three ways.</p>
+      <h4 class="dir"><span>Decomposition</span> · A finer division of labor</h4>
+      <p>We break the work of building a complex 3D scene into relatively independent creative tasks so that different agents can focus on different details.</p>
+      <p>As more agents take part, each object, visual effect, and physical process can get more attention, from design through implementation.</p>
+      <h4 class="dir"><span>Exploration</span> · A wider range of possibilities</h4>
+      <p>We give several agents the same creative goal. Each independently tries a different way to achieve it.</p>
+      <p>From model design, materials, and lighting to shot composition, camera movement, and visual style, we can explore many possibilities at once and then use independent reviews to choose the most promising ones.</p>
+      <h4 class="dir"><span>Refinement</span> · More thorough revisions</h4>
+      <p>Independent review agents examine the renders from different perspectives to spot problems in the image. We then assign specific revisions to the agents best placed to make them.</p>
+      <p>With each round of rendering, review, revision, and verification, we improve the film’s fine details, the physical plausibility of what happens on screen, and the overall sense of realism.</p>
+      <h3 class="sub">1.3　How Do We Scale Agents?</h3>
+      <p>Ideally, adding agents would let us build more detailed models, explore more creative approaches, and review and refine the work more thoroughly in the same amount of production time.</p>
+      <p>Organizing hundreds or even thousands of agents to make a film together also brings new challenges.</p>
+      <ul><li>How do we break down a single sentence in natural language into a large number of creative tasks that can run in parallel?</li><li>How do we make sure that models built by different agents fit together correctly in the same 3D world?</li><li>How do we keep the visual style, spatial scale, and timeline of physical events consistent across the work of independent agents?</li><li>How do we choose the best result from a large pool of candidates?</li><li>How do we spot problems in the image and make targeted changes while preserving what already works?</li><li>How do we coordinate the agents’ work with rendering on a GPU cluster so we can fit as many productive iterations as possible into the time available?</li></ul>
+      <p>These questions were our starting point for designing the <strong>nano-code2video harness</strong>.</p>
+      <p>We want to build a system that automatically coordinates large numbers of agents working together. Given a text description, the agents would handle the entire process on their own, breaking the film down into scenes, building models, designing shots, simulating physics, reviewing the visuals, refining the film over successive iterations, and producing the final render.</p>
+      <p>In this system, people could focus more on expressing their creative intent. The agents would work together to implement ideas, explore alternatives, judge the results, and make revisions.</p>
+      <p>Ultimately, we hope to explore a broader question.</p>
+      <blockquote><p><strong>Can we scale the number of coding agents to consistently achieve cinematic realism within a limited production time?</strong></p></blockquote>
+      <p>This is the central research question running through the entire nano-code2video project.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>自 GPT-6.3 Astra 发布以来，我们明显感受到模型通过编写代码生成视频的能力有了显著提升。只需用几句话描述想要呈现的场景，模型就能够编写 Python 代码，利用 Blender、OpenGL + GLSL、three.js 甚至 C++ 搭建三维世界、布置灯光、设计镜头运动、模拟物理现象，最终渲染出一段完整的视频。</p>
+      <p>与此同时，开源社区中也涌现出了许多令人惊艳的 Code2Video 作品。从精美的数学动画，到复杂的三维场景、逼真的物理仿真和富有电影感的镜头运动，越来越多的视觉创作可以通过自然语言和代码完成。</p>
+      <p>这些作品让我们开始好奇，这条路究竟可以走多远？</p>
+      <p><strong>仅仅给定一段文字描述，今天的编程智能体能否通过编写代码，制作出具有电影级真实感的影片？</strong></p>
+      <h3 class="sub">1.1　一个好镜头是如何诞生的？</h3>
+      <p>最初，我们采用了最直接的方式进行尝试。将想要制作的视频描述成一段提示词，交给 GPT-6.3 Astra，让它独立完成整个视频的创作：在一些实验中，模型展现出了令人惊喜的能力。它能够构建出极其精细的三维模型，模拟复杂的物理现象，甚至设计出超出我们预期的视觉效果。然而，随着实验次数的增加，我们逐渐发现了一个问题。</p>
+      <p><strong>模型已经展现出了很高的创作能力上限，但我们很难稳定地达到这个上限。</strong></p>
+      <p>即使使用完全相同的提示词，多次独立运行得到的视频也可能存在明显的质量差异。有时模型能够搭建出非常精细的场景，却忽略了物体运动的物理合理性。有时物理仿真十分逼真，镜头构图和光照却不尽如人意。随着场景复杂度和视频时长的增加，这个问题变得更加突出。即使在同一部影片中，也很难保证每一个镜头都达到其中最好的那一镜的水准。</p>
+      <p>为了获得更加满意的结果，我们常常需要一轮又一轮地向模型「许愿」。</p>
+      <blockquote><p>能不能让画面看起来更加真实一些？</p><p>能不能让视频的运镜更加自然一些？</p><p>能不能让光照更加符合物理规律？</p><p>能不能让火箭发射的场面更加震撼一些？</p></blockquote>
+      <p>有时候，这些简单的提示就能够带来显著的改善。有时候，我们则需要更加深入地参与创作过程，逐帧检查渲染结果，定位具体问题，查找真实世界的参考资料，指导模型修改代码，再等待下一轮渲染。</p>
+      <p>在这个过程中，我们还需要不断比较不同版本的结果，保留已经令人满意的部分，避免新的修改破坏此前的成果。</p>
+      <p>最终，我们或许能够得到一段非常精美的视频，但这段视频的诞生往往依赖于大量的尝试、人类的审美判断，以及一定程度的运气。</p>
+      <p>这让我们开始思考一个问题。</p>
+      <blockquote><p><strong>如何将依赖偶然性、反复向模型「许愿」，或大量人工微调才能获得的高质量结果，转化为稳定、可复现的高质量输出？</strong></p></blockquote>
+      <h3 class="sub">1.2　为什么是 Agent Scaling？</h3>
+      <p>回顾上述创作过程，我们发现，人类在不断微调视频的过程中，实际上承担了许多重要的工作。</p>
+      <p>我们将复杂的创作目标拆解成更加具体的任务，尝试不同的设计方案，观察渲染结果，发现其中的问题，比较不同版本的优劣，并决定下一步应该如何修改。</p>
+      <p>那么，这些工作是否也可以交给智能体来完成？</p>
+      <p>进一步地，如果我们拥有更多的智能体，能否让这些工作同时进行？</p>
+      <p>Code2Video 为这一想法提供了非常独特的条件。</p>
+      <p>在一个由代码构建的三维世界中，每一个物体、每一种材质、每一段运动、每一个物理过程，乃至每一台摄影机，都可以通过代码独立描述和修改。</p>
+      <p>这使得我们能够以非常细的粒度组织整个创作过程。</p>
+      <p>如果我们拥有足够多的智能体，就可以让更多这样的创作决策得到充分的探索与验证。</p>
+      <p>我们将这种扩展智能体数量的方式概括为 <strong>Agent Scaling</strong>，并希望从三个方向提升视频的制作质量。</p>
+      <h4 class="dir"><span>Decomposition</span> · 更精细的分工</h4>
+      <p>将复杂的三维场景拆解成多个相对独立的创作任务，让不同的智能体专注于不同的细节。</p>
+      <p>随着参与创作的智能体数量增加，每一个物体、每一种视觉效果、每一个物理过程，都有机会得到更加充分的设计和实现。</p>
+      <h4 class="dir"><span>Exploration</span> · 更广泛的探索</h4>
+      <p>让多个智能体针对同一个创作目标，独立尝试不同的实现方式。</p>
+      <p>从模型设计、材质和光照，到镜头构图、摄影机运动和视觉风格，我们可以同时探索多种可能性，再通过独立评审选择更好的方案。</p>
+      <h4 class="dir"><span>Refinement</span> · 更充分的精修</h4>
+      <p>让独立的评审智能体观察渲染结果，从不同角度发现画面中存在的问题，再将具体的修改任务分配给相应的智能体。</p>
+      <p>通过反复渲染、评审、修改和验证，逐步改善影片的细节、物理合理性和整体真实感。</p>
+      <h3 class="sub">1.3　How Do We Scale Agents?</h3>
+      <p>在理想情况下，随着智能体数量的增加，我们可以在相同的制作时间内完成更加精细的建模，探索更多的创作方案，并进行更加充分的评审与迭代。</p>
+      <p>然而，组织数百个甚至数千个智能体共同制作一部影片，也带来了新的挑战。</p>
+      <ul><li>如何将一句自然语言描述拆解成大量可以并行执行的创作任务？</li><li>如何保证不同智能体构建的模型能够在同一个三维世界中正确地组合？</li><li>如何让独立工作的智能体保持统一的视觉风格、空间尺度和物理时间轴？</li><li>如何从大量候选方案中选择最好的结果？</li><li>如何发现画面中的问题，并在保留已有成果的前提下进行针对性的修改？</li><li>如何协调智能体的工作与 GPU 集群的渲染，在有限的时间内完成尽可能多的有效迭代？</li></ul>
+      <p>这些问题构成了我们设计 <strong>nano-code2video harness</strong> 的出发点。</p>
+      <p>我们希望构建一套能够自动组织大规模智能体协作的系统，让智能体从一段文字描述出发，自主完成分场、建模、镜头设计、物理仿真、视觉评审、迭代精修和最终渲染。</p>
+      <p>在这个系统中，人类可以更加专注于表达自己的创作意图，而大量具体的实现、探索、判断和修改工作，则由智能体协作完成。</p>
+      <p>最终，我们希望探索一个更加普遍的问题。</p>
+      <blockquote><p><strong>Can we scale the number of coding agents to consistently achieve cinematic realism within a limited production time?</strong></p><p><strong>在有限的制作时间内，我们能否通过不断增加参与创作的智能体数量，稳定地制作出具有电影级真实感的影片？</strong></p></blockquote>
+      <p>这也是贯穿整个 nano-code2video 项目的核心研究问题。</p>
+  </div></div>
+</section>
+
+<section class="sec" id="design">
+  <div class="wrap">
+    <div class="sec-h"><p class="eyebrow"><i></i>02<span>/</span>Harness Design</p><p class="mono"><x-en>Fig.&nbsp;2.1–2.5</x-en><x-zh lang="zh-CN">图&nbsp;2.1–2.5</x-zh></p></div>
+    <h2><x-en>One sign, two shots</x-en><x-zh lang="zh-CN"><span class="nb">一块招牌，</span><span class="nb">两个镜头</span></x-zh></h2>
+  </div>
+  <div class="wrap"><div class="prose en">
+      <p>In shot 2 of The Last Bowl, we stand on a wet street outside a shop in Guangdong in 1986. A red sign bearing the two characters for “wonton” hangs to the left of the serving hatch. Three minutes later, shot 4 puts us in the kitchen looking out, and the sign is on the right. Nobody has moved it.</p>
+      <p>Tell two agents working in separate directories to “hang the sign on the left of the frame,” and they can both follow instructions to the letter. Cut the shots together and the sign jumps across the window.</p>
+      <p>In Chapter 1 we asked whether more coding agents could reliably deliver cinematic realism on a deadline. Seen from the hatch, the question that shaped our harness is a little more concrete.</p>
+      <blockquote><p><strong>What do the two crews have to agree on before they start, what can they try on their own, and which version earns its way into the film?</strong></p></blockquote>
+      <p>We call the programs that assign work, collect code, choose shots and schedule renders, together with the instructions for each role, the <strong>nano-code2video harness</strong>.</p>
+      <p>Follow a shot through Fig. 2.1. The scheduler posts tasks in a <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/docs/ARCHITECTURE.md#L7-L51">shared run directory</a>. Crews pick up assignments there and hand back code. GPU nodes render proofs. Judges vote blind and reviewers leave notes. Once the shot is approved, the scheduler queues its frames in batches. Workers on the GPU farm claim a batch apiece and return the frames for editing, mixing and encoding.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>1986 年，广东的一座小镇，雨刚停。《最后一碗》的第二个镜头从街上望进一家云吞店，出餐口左边挂着一块红底白字的招牌。到了第四个镜头，故事里过了三分钟。我们从厨房往外看，招牌到了右边。</p>
+      <p>要是两个智能体都严格照着「把招牌挂在画面左边」去做，剪到一起，招牌就会从窗口的一头跳到另一头。</p>
+      <p>上一章，我们问的是，在有限的制作时间里，增加智能体能否让我们稳定地拍出具有电影级真实感的影片？回到这家店，问题就具体多了。</p>
+      <blockquote><p><strong>当两组智能体同时开工，哪些事必须事先说定，哪些事可以各自试，最后又凭什么决定用哪一版？</strong></p></blockquote>
+      <p>我们把分配任务、交接代码、评选镜头和调度渲染的程序，连同每个角色的工作说明，合在一起称为 <strong>nano-code2video harness</strong>。</p>
+      <p>跟着一个镜头在图 2.1 里走一圈。调度器把任务写进<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/docs/ARCHITECTURE.md#L7-L51">共享运行目录</a>，各组从这里领任务、交代码。代码在 GPU 节点上跑出样张，评委看图投票，评审写下哪里值得改。镜头定下来，调度器把要渲的帧分块排进队列。GPU 农场的渲染进程各领一批，交回画面，最后剪辑、混音，合成影片。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-2-1">
+    <div class="panel bare shot" style="--bg:#07080a">
+      <a class="en" href="assets/article/fig-2-1-architecture.en-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-1-architecture.en-1280.webp" srcset="assets/article/fig-2-1-architecture.en-1280.webp 1280w, assets/article/fig-2-1-architecture.en-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="1890" loading="lazy" decoding="async" alt="Architecture of the nano-code2video harness. A brief enters the harness, which schedules tasks and tallies votes. It trades tasks and the render queue for results and votes with a shared run directory that holds tasks, state and files. An agent swarm of authors and blind judges picks up tasks there and hands files back. A GPU farm renders proofs, then final frames. Proofs return for blind review and an optional fix, and the final frames are assembled into the film."></a>
+      <a class="zh" lang="zh-CN" href="assets/article/fig-2-1-architecture.zh-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-1-architecture.zh-1280.webp" srcset="assets/article/fig-2-1-architecture.zh-1280.webp 1280w, assets/article/fig-2-1-architecture.zh-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="1890" loading="lazy" decoding="async" alt="nano-code2video harness 的全局架构。创作简报交给 Harness，由它调度任务、统计选票，并与共享运行目录交换任务与终渲队列、结果与选票；目录里存着任务、状态和交付文件。智能体集群里的创作者和盲评评委从目录领取任务、交回文件。GPU Farm 先渲染样张，再分块终渲；样张回传后进入独立盲评，按需返修，最终画面剪辑合成为成片。"></a>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2.1</x-en><x-zh lang="zh-CN">图&nbsp;2.1</x-zh></span><p class="en">The nano-code2video harness. Follow the orange arrows back to the crew. If a review finds a problem and fixes are enabled, the shot goes round again.</p><p class="zh" lang="zh-CN">nano-code2video harness 全局架构。沿橙色箭头往回看，评审发现问题且开启返修时，镜头会带着修改意见再走一圈。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <h3 class="sub">2.1　Shared Context · Where does the sign hang?</h3>
+      <p>We put the origin on the ground at the centre of the serving hatch, with positive X pointing east. East is on your right as you look in from the street and on your left as you look out from the kitchen.</p>
+      <p>The <a href="https://github.com/NVlabs/nanolize/blob/2adbf64d1cea2a63d8629d71cd73fc49efa18155/docs/BIBLE.md#L11-L17">production bible</a> puts the centre of the sign 1.44 metres west of the centre of the hatch. It calls for a board 32 centimetres wide, painted on both faces, swinging gently once every 3.8 seconds. Both crews call sign() from identical copies of <a href="https://github.com/NVlabs/nanolize/blob/2adbf64d1cea2a63d8629d71cd73fc49efa18155/scenes/lb_a/shared.py#L465-L504">shared.py</a>. The camera changes sides. The sign stays put.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <h3 class="sub"><span class="nb">2.1　Shared Context ·</span> <span class="nb">先说定招牌挂在哪里</span></h3>
+      <p>我们给这家店定了一个原点，就在出餐口正中下方的路面上。向东是 X 轴正方向。从街上朝店里看，东在右手边。从店里朝街上看，东就到了左手边。</p>
+      <p><a href="https://github.com/NVlabs/nanolize/blob/2adbf64d1cea2a63d8629d71cd73fc49efa18155/docs/BIBLE.md#L11-L17">全片的制作手册</a>把招牌定在出餐口中心以西 1.44 米。牌子宽 32 厘米，两面都写着「云吞」，按约定每 3.8 秒轻轻摆动一个来回。街景和厨房各有一份相同的 <a href="https://github.com/NVlabs/nanolize/blob/2adbf64d1cea2a63d8629d71cd73fc49efa18155/scenes/lb_a/shared.py#L465-L504">shared.py</a>。两组调用同一个 sign()。摄影机换边，牌子还挂在原处。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-2-2">
+    <div class="panel bare shot" style="--bg:#101317">
+      <a class="en" href="assets/article/fig-2-2-shared.en-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-2-shared.en-1280.webp" srcset="assets/article/fig-2-2-shared.en-1280.webp 1280w, assets/article/fig-2-2-shared.en-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="1815" loading="lazy" decoding="async" alt="The Last Bowl: one sign seen from two sides. Shot 02 looks from the street into the shop, and the red wonton sign hangs on the left of the hatch. Shot 04 looks from the kitchen out to the street, and the same sign is on the right. Below are the other four shots: the street, a bowl of wontons, the kitchen, and wontons on the board."></a>
+      <a class="zh" lang="zh-CN" href="assets/article/fig-2-2-shared.zh-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-2-shared.zh-1280.webp" srcset="assets/article/fig-2-2-shared.zh-1280.webp 1280w, assets/article/fig-2-2-shared.zh-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="1815" loading="lazy" decoding="async" alt="《最后一碗》里的同一块招牌，两个视角。第 02 镜从街上往店里看，红底白字的「云吞」招牌在出餐口左侧；第 04 镜从厨房往街上看，同一块招牌到了右侧。下方是其余四镜：街景、一碗云吞、厨房、案板上的云吞。"></a>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2.2</x-en><x-zh lang="zh-CN">图&nbsp;2.2</x-zh></span><p class="en">The sign hangs on the west side of the hatch in both shots. That puts it on the left from the street and on the right from the kitchen. <a href="https://github.com/NVlabs/nanolize/blob/2adbf64d1cea2a63d8629d71cd73fc49efa18155/assets/shots.jpg">All six shots of The Last Bowl</a>.</p><p class="zh" lang="zh-CN">从街上看，招牌在窗口左边。换到厨房，它出现在右边。两镜都把它挂在窗口西侧。<a href="https://github.com/NVlabs/nanolize/blob/2adbf64d1cea2a63d8629d71cd73fc49efa18155/assets/shots.jpg">查看《最后一碗》六镜原图</a>。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>On a film with several scenes, the <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/roles/SHOWRUNNER.md#L109-L117">showrunner</a> writes down what must match and supplies code for recurring props. The harness <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/drivers/film.py#L505-L514">sends BIBLE.md and shared.py with each scene brief</a>. How much soot to leave above the stove, or what to catch in a puddle on the street, is up to the crew on that side of the window.</p>
+      <h3 class="sub">2.2　Parallelism · Does lighting have to wait?</h3>
+      <p><a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/scenes/booth.md#L1-L14">The Projection Booth</a> takes us into a small cinema in the 1970s. The projector on the left is running the last reel. Its beam cuts through dust and smoke and leaves through a square port in the wall. The machine on the right is dark.</p>
+      <p>To try the light we need to know where the lens and the port are. We can live a little longer without knowing how many screws hold the other projector’s reel together.</p>
+      <p>Here is how a v0.1.0 team would shoot it. The <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/roles/LEAD.md#L38-L58">scene lead</a> blocks out the room, decides what has to be visible in each shot and divides the set into assignments.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>拍一部有多场戏的影片时，<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/roles/SHOWRUNNER.md#L109-L117">总导演</a>把全片的约定写进制作手册，把反复出现的道具写成可复用的代码。harness 把 <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/drivers/film.py#L505-L514">BIBLE.md 和 shared.py 随分场简报发给各组</a>。灶台上积了多少油烟，街面上的水洼映出什么，留给各组自己定。</p>
+      <h3 class="sub"><span class="nb">2.2　Parallelism ·</span> <span class="nb">布景还没搭完，灯光要等吗？</span></h3>
+      <p>再来看《老式放映厅》（The Projection Booth）。<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/scenes/booth.md#L1-L14">这场戏</a>发生在上世纪七十年代的一间放映室。左边的放映机正放着最后一卷胶片，光束穿过浮尘和烟雾，从墙上的小方孔射向观众席。右边的机器已经熄了。</p>
+      <p>要试这束光，得先知道放映机的镜头和方孔各在哪里。至于另一台机器的卷盘上有几颗螺丝，灯光师一时还用不着知道。</p>
+      <p>用 v0.1.0 的团队模式来拍，<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/roles/LEAD.md#L38-L58">场景负责人</a>先搭出粗模，定下每个镜头必须拍到什么，把布景拆给各组。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-2-3">
+    <div class="panel bare shot narrow" style="--bg:#0a1220">
+      <a class="en" href="assets/article/fig-2-3-parallel.en-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-3-parallel.en-1280.webp" srcset="assets/article/fig-2-3-parallel.en-1280.webp 1280w, assets/article/fig-2-3-parallel.en-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="3000" loading="lazy" decoding="async" alt="Two rounds of parallel work in the projection booth, a schematic that is not to scale. Round 1: the lead hands out a blockout, shot contracts and work packages. Three builders work on the projector, the film and reels, and the booth interior, while lighting sessions prepare two proposals and read compilable drafts synced about every 30 seconds. The set is integrated and a blind vote picks the lighting. Round 2: the builders refine the set while take A, a wide shot, and take B, a close-up, read drafts synced about every 20 seconds. Each take is then rebuilt and locked on one final set and review frames are rendered. Fresh judges see only images and a question. A fix is kept only if it wins; otherwise the original goes to the final GPU render."></a>
+      <a class="zh" lang="zh-CN" href="assets/article/fig-2-3-parallel.zh-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-3-parallel.zh-1280.webp" srcset="assets/article/fig-2-3-parallel.zh-1280.webp 1280w, assets/article/fig-2-3-parallel.zh-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="3000" loading="lazy" decoding="async" alt="放映室里的两轮并行协作，流程示意，非实测时长。第一轮：Lead 给出粗模和镜头约定，分配工作包；三个 Builder 分别搭建放映机、胶片与片盘、放映间内景，布光会话同时准备两套灯光方案，约每 30 秒只读同步一次可编译的草稿；整合场景后，盲选灯光方案。第二轮：各组细化场景，候选 A 广角全景和候选 B 近景同时试拍，草稿约每 20 秒同步一次；随后在同一版定稿场景上逐个重建并锁定候选，再渲染评审样张。新评委只看样张和问题，独立盲评；按需返修，复评胜出才替换，否则保留原版进入 GPU 终渲。"></a>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2.3</x-en><x-zh lang="zh-CN">图&nbsp;2.3</x-zh></span><p class="en">The booth as a worked example of v0.1.0 team mode. Dashed blue arrows show who can try a draft. Solid white arrows show which handoffs must wait. The timeline is schematic.</p><p class="zh" lang="zh-CN">用放映室示意 v0.1.0 的两轮协作。蓝色虚线传递只读草稿，白色实线标出正式交接。线长不代表耗时。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p><strong>Get the beam through the port.</strong> <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L954-L995">Construction and lighting start together</a>. The lighting crew can aim the beam on the blockout. <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/common/lib.py#L651-L674">Roughly every half minute</a>, the scheduler <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L874-L891">copies the modules that compile</a> into a folder the lighting crew can read. As soon as the reel goes up, they can check whether it casts a shadow. The scheduler <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L1002-L1025">collects the modules for each assignment</a>. An integrator puts the room together, and the lighting proposals go to a blind vote on that set.</p>
+      <p><strong>Find the angle.</strong> While the builders put the screws in the reel, one camera crew tries a wide shot and another moves in close. The scheduler <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/sched.py#L2123-L2144">checks roughly every 20 seconds</a> and gives both crews read-only copies of updated modules that compile. Now the screws matter. An angle tried a few minutes later could win on the strength of a finished reel. Drafts are fine for rehearsals. Before the vote, we rebuild and lock each take on <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2328-L2341">the same finished set</a>. Now we can judge the camerawork.</p>
+      <h3 class="sub">2.3　Exploration &amp; Selection · What makes a shot win?</h3>
+      <p>Move in close and we might see the film engaging the sprocket teeth. Pull back and we can follow the light from the lens to the wall. Both are worth trying.</p>
+      <p>The <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L107-L119">v0.1.0 default</a> is two candidates per shot. The earlier production of The Projection Booth <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/trials/baseline_booth.json#L1-L18">called for three</a>. To lock a candidate, a worker runs its code on the finished set, <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L1732-L1758">saves a separate .blend file</a> and reopens it to check the shot requirements and render proofs.</p>
+      <ul><li><strong>Whole frames.</strong> Does the beam catch your eye first, or does a lamp in the corner steal the shot?</li><li><strong>Crops.</strong> Look closely at the middle frame. Do the rim and the metal finish of the reel hold up?</li><li><strong>Motion.</strong> Compare <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/kit/shotcheck.py#L218-L280">four moments</a>, the first frame, roughly one-third and two-thirds of the way through, and the last frame. Apart from the camera movement, is the film actually advancing?</li></ul>
+  </div><div class="prose zh" lang="zh-CN">
+      <p><strong>第一轮，先把光打过去。</strong> <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L954-L995">搭景和灯光同时开工</a>。灯光组在粗模上对准放映孔试光。搭景期间，调度器<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/common/lib.py#L651-L674">大约每半分钟</a>把<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L874-L891">能通过编译的模块同步到只读副本</a>。卷盘一装上，灯光组就能看它在墙上投下什么影子。等各组交活，调度器<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L1002-L1025">按任务收取模块</a>。整合组把放映室拼好，再用这间屋子盲选灯光。</p>
+      <p><strong>第二轮，先把机位找好。</strong> 搭景组回去给卷盘添上螺丝，镜头组已经分头试拍广角全景和近景。调度器<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/sched.py#L2123-L2144">约每 20 秒检查一次</a>，把能编译的新草稿同步到两组试拍用的只读目录里。这时，螺丝就要紧了。晚几分钟试拍的那一版，可能正赶上卷盘装齐，平白占了便宜。所以试拍时可以用草稿，评选前却要把每套拍法放回<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2328-L2341">同一份定稿布景</a>，分别重建、锁定。螺丝一样多了，才好比较怎么拍。</p>
+      <h3 class="sub"><span class="nb">2.3　Exploration &amp; Selection ·</span> <span class="nb">拿什么来选镜头？</span></h3>
+      <p>还是这束光。假设我们把摄影机贴近放映机，能看清胶片怎样穿过齿轮。把摄影机往后退，观众才看得清光从哪里来，又往哪里去。这两种拍法都值得试一试。</p>
+      <p><a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L107-L119">v0.1.0 的默认配置</a>给每镜两套候选。《老式放映厅》那次较早的制作<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/trials/baseline_booth.json#L1-L18">每镜安排了三套</a>。调度器派发锁定任务，在定稿布景上运行各套镜头代码，<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L1732-L1758">分别存成独立的 .blend 文件</a>，再打开这些文件，检查镜头约定，渲出评选用的样张。</p>
+      <ul><li><strong>看整帧</strong>，第一眼落在光束上，还是被角落里的灯吸引？</li><li><strong>看局部</strong>，放大中间帧，卷盘边沿和金属表面经得起细看吗？</li><li><strong>看动作</strong>，把<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/kit/shotcheck.py#L218-L280">首帧、约三分之一处、三分之二处和末帧</a>排在一起。除去摄影机的移动，胶片真的在走吗？</li></ul>
+  </div></div>
+  <figure class="fig wrap" id="fig-2-4">
+    <div class="panel bare shot" style="--bg:#101317">
+      <a class="en" href="assets/article/fig-2-4-candidates.en-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-4-candidates.en-1280.webp" srcset="assets/article/fig-2-4-candidates.en-1280.webp 1280w, assets/article/fig-2-4-candidates.en-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="2421" loading="lazy" decoding="async" alt="Three framings of shot 2 of The Projection Booth. A, Classic: a side view in which the base and both reels are clear. B, Interpretive: a higher camera shows the top of the projector and the side wall of the port. C, Minimal: the base falls into shadow, and the reels and the beam stand out. Whole-frame blind votes, 27 in all with nine per pair: A 15, B 2, C 10."></a>
+      <a class="zh" lang="zh-CN" href="assets/article/fig-2-4-candidates.zh-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-4-candidates.zh-1280.webp" srcset="assets/article/fig-2-4-candidates.zh-1280.webp 1280w, assets/article/fig-2-4-candidates.zh-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="2421" loading="lazy" decoding="async" alt="《老式放映厅》第二镜的三种构图。A 古典版：从侧面看，底座和两只卷盘都很清楚。B 演绎版：机位升高，露出机顶和放映孔的侧壁。C 减法版：底座隐入暗处，卷盘和光束更显眼。整帧盲评共 27 票，三版两两比较，每对 9 票：A 得 15 票，B 得 2 票，C 得 10 票。"></a>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2.4</x-en><x-zh lang="zh-CN">图&nbsp;2.4</x-zh></span><p class="en">The middle frame of each candidate for shot 2 of The Projection Booth. Compare A with B. Raising the camera reveals the top of the projector. In C, the base falls into shadow. Votes span three frame positions. <a href="https://ggeeyyi.github.io/code2video-swarm-how/#s-shots">Expand the other five shots and find shot 2</a>.</p><p class="zh" lang="zh-CN">《老式放映厅》第二镜，三版的中间帧。从 A 看到 B，机位一抬高，机顶就露了出来。再看 C，底座藏进了暗处。票数汇总了三个时点的整帧盲评。<a href="https://ggeeyyi.github.io/code2video-swarm-how/#s-shots">展开其余五镜，查看第二镜</a>。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>Independent judges see pairs without author credits. <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L1924-L1946">Varying the left–right order across judges</a> reduces the influence of a preference for left or right. Judges answer three questions about the stills. Which picture shows more things? Which has finer detail? Which makes the better film frame?</p>
+      <p>In a standard first round, a candidate can win on density if the “more things” question draws at least four valid votes and that candidate gets at least 70% on both detail questions. Otherwise, the film-frame votes on whole frames get first say. Setting <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2002-L2034">frame_first</a> disables the density shortcut.</p>
+      <p>With more than two candidates, v0.1.0 <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/sched.py#L2408-L2442">counts pairwise wins first</a>. Fig. 2.4 shows whole-frame preferences in the earlier run, which gave whole frames priority. There were nine votes per pair. Classic took 15 votes, Interpretive 2 and Minimal 10. Classic went through. Would we risk changing it?</p>
+      <h3 class="sub">2.4　Refinement · The new cut has to win again</h3>
+      <p>We tried a fix for shot 2 of The Projection Booth. Look at the first frame in the vote between the original and the revision. Both Codex judges picked the picture on the right. Did they back the same version?</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>每次盲评只给评委看一对样张，隐去作者姓名。<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L1924-L1946">左右位置交错安排</a>，以减小偏爱某一侧的影响。评委分别判断哪一版东西更多、细节更精细，哪一版更适合放进电影。</p>
+      <p>常规初选时，如果「东西更多」至少有四票计入统计，同一版在前两问的得票率又都达到 70%，它就能优先胜出。否则，先看整帧的电影画面票。<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2002-L2034">开启 frame_first</a> 可以跳过这条细节优先规则。</p>
+      <p>候选多于两套时，v0.1.0 <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/sched.py#L2408-L2442">先看各自赢了几场对决</a>。图 2.4 记录的是早期制作中评委对整帧的偏好。那次优先看整帧，三版两两比较，每对九票。古典版得了 15 票，演绎版 2 票，减法版 10 票。古典版入选。接下来，还要不要动它？</p>
+      <h3 class="sub"><span class="nb">2.4　Refinement ·</span> <span class="nb">修过的版本，要重新赢一次</span></h3>
+      <p>《老式放映厅》的第二镜后来又修了一次。把原版和修改版摆在一起，先看首帧。两位 Codex 评委都选了右边。这两票投给了同一版吗？</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-2-5">
+    <div class="panel bare shot" style="--bg:#101317">
+      <a class="en" href="assets/article/fig-2-5-ballots.en-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-5-ballots.en-1280.webp" srcset="assets/article/fig-2-5-ballots.en-1280.webp 1280w, assets/article/fig-2-5-ballots.en-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="1689" loading="lazy" decoding="async" alt="Repair vote on shot 2 of The Projection Booth: same side, different versions. On the first frame Codex A, Codex B and Claude all picked the right-hand picture; revealed, Codex A and Claude had picked the revision and Codex B the original. On the middle frame the picks were left, right, right, which were revised, revised, original. On the last frame they were right, left, right, all three the revision. By side: right 7, left 2. By version: revised 7, original 2."></a>
+      <a class="zh" lang="zh-CN" href="assets/article/fig-2-5-ballots.zh-2400.webp" target="_blank" rel="noopener"><img src="assets/article/fig-2-5-ballots.zh-1280.webp" srcset="assets/article/fig-2-5-ballots.zh-1280.webp 1280w, assets/article/fig-2-5-ballots.zh-2400.webp 2400w" sizes="(max-width:760px) 94vw, 864px" width="3000" height="1689" loading="lazy" decoding="async" alt="《老式放映厅》第二镜的返修盲评：都选右边，却投给了不同版本。首帧，Codex A、Codex B 和 Claude 都选了右图；揭晓版本后，Codex A 和 Claude 选的是修改版，Codex B 选的是原版。中间帧选的是左、右、右，对应修改版、修改版、原版。末帧选的是右、左、右，三票都是修改版。按位置统计，右 7 票、左 2 票；按版本统计，修改版 7 票、原版 2 票。"></a>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;2.5</x-en><x-zh lang="zh-CN">图&nbsp;2.5</x-zh></span><p class="en">Redrawn from the <a href="#fig-7">interactive ballot record</a>. Read across each row from the side each judge chose to the version shown on that side.</p><p class="zh" lang="zh-CN">按这次制作的<a href="#fig-7">交互选票</a>重绘。左半栏记录评委选了哪边，右半栏按每位评委实际看到的顺序，还原这一票投给了谁。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>Codex A backed the repair. Codex B wanted the original. Those two votes cancel out. The right side won seven votes. By coincidence, the repair also won seven, two on the first frame, two on the middle one and three on the last.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>揭开标签，Codex A 选了修改版，Codex B 选了原版。这两票刚好抵消。九票里，右边被选了七次。按版本重新数，修改版也恰好赢了七票，首帧两票、中间帧两票、末帧三票。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-7">
+    <div class="panel">
+      <div class="p-head"><h3><x-en>“Which one is the better film frame?”</x-en><x-zh lang="zh-CN">“哪一张是更好的电影画面？”</x-zh></h3><p class="mono"><x-en>The Projection Booth · shot 2, repair vote</x-en><x-zh lang="zh-CN">《老式放映厅》 · 第二镜，返修盲评</x-zh></p></div>
+<div id="d-vote"></div>
+    </div>
+    <figcaption><span class="n"><x-en>Interactive</x-en><x-zh lang="zh-CN">交互图</x-zh></span><p class="en"><b>Nine strangers, one question.</b> A vote from the earlier production of <cite>The Projection Booth</cite>. Each card is one session: its two pictures, its pick, its time. Unblinded, the repair stays, 7&nbsp;to&nbsp;2, the closest of the run’s six repair votes. The reels are drawings, not frames.</p><p class="zh" lang="zh-CN"><b>九位互不相识的评委，一个问题。</b>这次投票来自《老式放映厅》那次较早的制作。每张卡片是一个会话：它看到的两张图、它的选择、它用的时间。揭盲之后，修改版以 7&nbsp;比&nbsp;2 留下，是这次制作六次返修投票里最接近的一次。卷盘是画的，不是真实的帧。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>By the time a shot comes back for a fix, we have something to lose. Darken the room and the beam stands out. What if the other projector disappears into the shadows? In v0.1.0, <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2768-L2790">when fixes are enabled and a review turns up a problem</a>, the revision is locked again. We make fresh proofs and ask two questions.</p>
+      <p><strong>Did anything break?</strong> A newly failed check disqualifies the repair. We also count visible parts in the <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/kit/shotcheck.py#L418-L425">middle frame</a>. A part must cover <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/kit/idpass.py#L286-L295">at least 64 pixels at 4K</a> to count. The threshold scales with image area. If the original count is nonzero, the revision must keep at least 90% of it by default. The count alone can’t tell us whether the missing part was the other projector.</p>
+      <p><strong>Would we take the new shot?</strong> The repair has to beat the original in a blind vote. A tie or a vote with no valid ballots <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2664-L2692">leaves the original in place</a>. Optional timing or detail checks <a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/sched.py#L2820-L2857">can still veto a winning repair</a>. Before opening the file for the final render, the <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/node/pworker.py#L101-L108">worker checks its hash</a> if one was recorded.</p>
+      <h3 class="sub">2.5　Scheduling · Where does the time go?</h3>
+      <p>How long does a thirty-second film take with a crew like this?</p>
+      <p>We made The Projection Booth before v0.1.0. From a 444-word brief to six finished 4K shots took <strong>151.7 minutes</strong>. The <a href="#fig-5">production timeline</a> records 925 model sessions over the entire run. At the busiest point, 42 were active at once.</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">What the session did</th><th scope="col">Sessions over the run</th></tr></thead><tbody><tr><th scope="row">Made something for the film</th><td>67</td></tr><tr><th scope="row">Wrote a review</th><td>42</td></tr><tr><th scope="row">Compared two versions and voted</th><td>816</td></tr></tbody></table></div></figure>
+      <p>Voting accounts for about 88% of the sessions. The median vote took just eight seconds. A ballot and a session spent building the set each count as one here, so the table tells us little about where the money went.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>修片时，我们已经有一个能用的镜头。压暗房间，光束会更醒目。要是连另一台放映机也一起没入阴影呢？在 v0.1.0 中，<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2768-L2790">开启返修且评审发现问题时</a>，修改版要重新锁定、出样，再过两道关。</p>
+      <p><strong>有没有改坏？</strong> 一旦有新的规则检查未通过，修改版就过不了关。程序还会在<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/kit/shotcheck.py#L418-L425">中间帧</a>数一遍可见部件。<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/kit/idpass.py#L286-L295">4K 画面中至少占 64 个像素</a>的部件才计入，其他分辨率按画面面积折算。原版计数大于零时，修改版默认须保留至少 90% 的数量。少掉的究竟是不是那台放映机，还得看画面。</p>
+      <p><strong>值得换吗？</strong> 新旧两版直接盲评。修改版得票必须更多，平票或没有有效票都<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/sched.py#L2664-L2692">保留原版</a>。如果另行启用时序或局部复查，<a href="https://github.com/NVlabs/nanolize/blob/8e7d3a89d32c5876847bc0dd93efb474f0e287f9/nano-code2video/harness/sched.py#L2820-L2857">赢了投票的修改也可能被否决</a>。最终渲染前，若记录了文件校验值，<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/node/pworker.py#L101-L108">渲染进程会再核对一次</a>。</p>
+      <h3 class="sub"><span class="nb">2.5　Scheduling ·</span> <span class="nb">时间花在哪儿？</span></h3>
+      <p>让这么多智能体参与一部 30 秒的短片，要用多久？</p>
+      <p>《老式放映厅》的这次制作早于 v0.1.0。从一份 444 词的英文简报到六个镜头的 4K 成片，一共用了 <strong>151.7 分钟</strong>。把<a href="#fig-5">制作时间线</a>展开看，累计有 925 个模型会话，最忙的时候有 42 个同时在运行。</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">会话做了什么</th><th scope="col">累计会话数</th></tr></thead><tbody><tr><th scope="row">制作影片</th><td>67</td></tr><tr><th scope="row">撰写评审意见</th><td>42</td></tr><tr><th scope="row">比较两个版本并投票</th><td>816</td></tr></tbody></table></div></figure>
+      <p>投票占了约 88% 的会话，单次投票耗时的中位数只有 8 秒。一次投票和一轮布景制作在表里各算一次。单看会话数，算不出哪一项花的钱最多。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-5">
+    <div class="panel">
+      <div class="p-head"><h3><x-en>925 sessions, one scene</x-en><x-zh lang="zh-CN">925 个会话，一个场景</x-zh></h3><p class="mono"><x-en>The Projection Booth · 6 shots, 30 s, 4K · 151.7 min</x-en><x-zh lang="zh-CN">《老式放映厅》 · 6 个镜头，30&nbsp;秒，4K · 151.7&nbsp;分钟</x-zh></p></div>
+<div class="river"><div class="scene-control"><output for="minute"><b></b><span></span></output><label class="scrub"><span class="sr"><x-en>Move along the run, in minutes</x-en><x-zh lang="zh-CN">拖动滑块，沿时间走，单位是分钟</x-zh></span><input id="minute" type="range" min="0" max="151.5" step="0.5" value="75"></label></div>
+      <div class="draw" id="d-scene"></div></div>
+      <p class="key"><span><i class="ag codex"></i><i class="ag claude"></i><x-en>makes something</x-en><x-zh lang="zh-CN">做东西</x-zh></span><span><i class="ag codex half"></i><i class="ag claude half"></i><x-en>writes a review</x-en><x-zh lang="zh-CN">写评审意见</x-zh></span><span><i class="ag codex ring"></i><i class="ag claude ring"></i><x-en>votes</x-en><x-zh lang="zh-CN">投票</x-zh></span><span><i class="pk"></i><x-en>a vote picks one</x-en><x-zh lang="zh-CN">投票选出一个</x-zh></span><span><i class="sq"></i><x-en>program</x-en><x-zh lang="zh-CN">程序</x-zh></span><span><i class="gp"></i><x-en>GPU rendering final frames</x-en><x-zh lang="zh-CN">在渲最终画面的 GPU</x-zh></span><span class="fam"><x-en>blue Codex, clay Claude</x-en><x-zh lang="zh-CN">蓝色 Codex，陶土色 Claude</x-zh></span></p>
+    </div>
+    <figcaption><span class="n"><x-en>Interactive</x-en><x-zh lang="zh-CN">交互图</x-zh></span><p class="en"><b>A few sessions make. Most of them look.</b> Every strand is one worker, averaged over half-minutes; a green strand is a GPU, each bead on it two frames. In the stage totals, circles are sessions and green squares GPUs. Of the sessions, 67 made something, 42 wrote reviews and 816 voted. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>动手做的会话很少，大多数会话在看。</b>每根线是一个在干活的会话或程序，按半分钟取平均；绿线是一块 GPU，线上每颗珠子是两帧。在各阶段的合计里，圆圈是会话，绿色方块是 GPU。这些会话里，67 个做了东西，42 个写了评审意见，816 个投了票。<span class="gen">更早一代的 harness。</span></p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>The <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/trials/baseline_booth.json#L376-L400">render log</a> gives us two clocks. Add up the time the GPUs spent rendering the final 720 frames and you get <strong>8.37 GPU hours</strong>. With 71 workers sharing the job, only <strong>10.9 minutes</strong> passed on the wall clock.</p>
+      <p>Who gets the next free GPU? The allocator requests Slurm nodes based on the queues and the render forecast. While authors still need previews, a node can <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/node/agent.py#L1095-L1112">hold capacity in reserve</a> according to its configuration and load. Available workers <a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/node/pworker.py#L335-L360">claim batches of frames</a> from the queue. The <a href="#fig-8">scheduling replay</a> tracks 56 GPUs on session nodes shared by four films. Shading counts sessions assigned to each card. It tells us little about compute time.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>机器的时间也有两种算法。翻开<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/trials/baseline_booth.json#L376-L400">这次的渲染记录</a>，渲完 720 帧，各块 GPU 用掉的时间加起来是 <strong>8.37 个 GPU 小时</strong>。71 个渲染进程分头领活，从开始到完成，墙上的钟只走了 <strong>10.9 分钟</strong>。</p>
+      <p>下一块空出来的 GPU 交给谁？资源调度程序根据队列和渲染预估申请 Slurm 节点。智能体还要试拍时，节点会按配置和当前占用<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/node/agent.py#L1095-L1112">为预览留出余量</a>。需要渲帧时，可用的进程从队列里<a href="https://github.com/NVlabs/nanolize/blob/7ea403ba87a50bd7fc05b8196891621efb41ee37/nano-code2video/harness/node/pworker.py#L335-L360">分批领取任务</a>。看<a href="#fig-8">当时的调度回放</a>时，留意那 56 块 GPU 所在的会话节点由四部片子共用。图上的深浅表示分给这块卡的会话数，无法据此推算实际计算时间。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-8">
+    <div class="panel">
+      <div class="p-head"><h3><x-en>56 GPUs, minute by minute</x-en><x-zh lang="zh-CN">56 块 GPU，逐分钟</x-zh></h3><p class="mono"><x-en>session nodes of The Projection Booth · shared by four films</x-en><x-zh lang="zh-CN">《老式放映厅》那次制作的会话节点 · 四部片子共用</x-zh></p></div>
+<div class="draw" id="d-gpus"></div>
+      <div class="scene-control low"><label class="scrub"><input id="gpu-minute" type="range" min="0" max="151" step="1" value="75" aria-label="Inspect session nodes by minute" data-zh-aria-label="按分钟查看会话节点"></label><output for="gpu-minute" id="gpu-read"><b></b><span></span></output></div>
+      <p class="key"><span>1 <span class="lvs"><i style="background:#707c8a"></i><i style="background:#8995a5"></i><i style="background:#a1adbd"></i><i style="background:#bac5d2"></i><i style="background:#d6dee8"></i><i style="background:#f2f4f7"></i></span> <x-en>6 sessions share the GPU</x-en><x-zh lang="zh-CN">6 个会话合用这块 GPU</x-zh></span><span><i class="gp"></i><x-en>it renders final frames</x-en><x-zh lang="zh-CN">在渲最终画面</x-zh></span><span><i class="lv none"></i><x-en>it stands empty</x-en><x-zh lang="zh-CN">空着</x-zh></span></p>
+    </div>
+    <figcaption><span class="n"><x-en>Interactive</x-en><x-zh lang="zh-CN">交互图</x-zh></span><p class="en"><b>Nodes arrive, sessions share, idle GPUs render.</b> One row is one GPU on the clock of the production timeline, lighter where more sessions share it. Four films were in work on these nodes, so the bar counts all four. The record says who held a GPU, not whether it was computing. <span class="gen">Earlier generation of the harness.</span></p><p class="zh" lang="zh-CN"><b>节点陆续加入，会话合用 GPU，空闲的 GPU 去渲染。</b>一行是一块 GPU，时间轴和制作时间线相同，颜色越亮，合用的会话越多。当时这些节点上有四部片子在做，所以横条统计的是四部的总和。记录只写明 GPU 被谁占着，不写明它是否在计算。<span class="gen">更早一代的 harness。</span></p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>Even an instantaneous final render would have saved only about eleven minutes on this schedule. Wind the clock back to when the picture could still change. How would we spend those minutes?</p>
+      <blockquote><p><strong>With the same delivery deadline and one more agent, would we build another prop, try another angle or take one more look at the shot we picked?</strong></p></blockquote>
+      <p>In Chapter 3 we turn to the runs we can compare. How long did we wait for the extra alternatives? When a vote changed the winning version, how sure can we be that someone sitting in the dark would notice an improvement?</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>哪怕把这次最终渲染的时间全省掉，也只省下十来分钟。把钟往回拨到还能改变画面的时候，我们会怎么花这段时间？</p>
+      <blockquote><p><strong>如果交片时间不变，多给我们一个智能体，让它多搭一件道具、多试一种拍法，还是再看一遍已经选中的镜头？</strong></p></blockquote>
+      <p>下一章，我们会看几组实际的制作记录。同时多试几种方案，要多等多久？当评委改变了入选的版本，我们又有多少把握说，成片真的变好了？</p>
+  </div></div>
+</section>
+
+<section class="sec" id="experiments">
+  <div class="wrap"><a id="evidence"></a>
+    <div class="sec-h"><p class="eyebrow"><i></i>03<span>/</span>Experiments</p><p class="mono"><x-en>Fig.&nbsp;3.1–3.4<span class="opt"> · Table&nbsp;3.1–3.4</span></x-en><x-zh lang="zh-CN">图&nbsp;3.1–3.4<span class="opt"> · 表&nbsp;3.1–3.4</span></x-zh></p></div>
+    <h2><x-en>What Do We Gain from Scaling Agents?</x-en><x-zh lang="zh-CN"><span class="nb">增加智能体，</span><span class="nb">画面会好在哪里？</span></x-zh></h2>
+  </div>
+  <div class="wrap"><div class="prose en">
+      <p>The rain has stopped, dusk is settling, and the lights are on at a wonton stall on the corner.</p>
+      <p>We filmed that street several times. Here are two versions of the opening shot.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>雨刚停，天还没黑透。街角的云吞摊亮起了灯。</p>
+      <p>同一个街角，我们拍了几次。先看看其中两版的第一镜。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-3-1">
+    <div class="panel bare ab">
+      <a href="assets/article/fig-3-1-street-a-1920.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-1-street-a-960.webp" srcset="assets/article/fig-3-1-street-a-960.webp 960w, assets/article/fig-3-1-street-a-1920.webp 1920w" sizes="(max-width:760px) 94vw, min(573px,45vw)" width="1920" height="1080" loading="lazy" decoding="async" alt="Version A: a street corner at dusk after rain. A lit wonton stall stands under balconies crowded with laundry and plants, signs hang in the alley that runs back between the houses." data-zh-alt="版本 A：雨后黄昏的街角。亮着灯的云吞摊上方，是挂满衣物、摆着花草的阳台，招牌悬在伸向远处的巷子里。"><span class="tag">A</span></a>
+      <a href="assets/article/fig-3-1-street-b-1920.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-1-street-b-960.webp" srcset="assets/article/fig-3-1-street-b-960.webp 960w, assets/article/fig-3-1-street-b-1920.webp 1920w" sizes="(max-width:760px) 94vw, min(573px,45vw)" width="1920" height="1080" loading="lazy" decoding="async" alt="Version B: the same corner with a tidier row of shopfronts and a lit wonton stall. A cyclist in a rain cape rides away down the alley." data-zh-alt="版本 B：同一个街角，店面更整齐，云吞摊亮着灯。一个穿雨衣的人正骑车往巷子里去。"><span class="tag">B</span></a>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;3.1</x-en><x-zh lang="zh-CN">图&nbsp;3.1</x-zh></span><p class="en">Street Corner After Rain, shot 1, frame 60. <a href="assets/article/fig-3-1-street-a-1920.webp" target="_blank" rel="noopener">Open A</a>　<a href="assets/article/fig-3-1-street-b-1920.webp" target="_blank" rel="noopener">Open B</a></p><p class="zh" lang="zh-CN">《雨后街角》第一镜的第 60 帧。<a href="assets/article/fig-3-1-street-a-1920.webp" target="_blank" rel="noopener">单独看 A</a>　<a href="assets/article/fig-3-1-street-b-1920.webp" target="_blank" rel="noopener">单独看 B</a></p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <blockquote><p><strong>Which picture holds up better when you lean in close? Which one would you open a film with?</strong></p></blockquote>
+      <h3 class="sub">3.1　Decomposition · One street, two ways to build it</h3>
+      <p>Follow the balconies across the top of A. There’s laundry out to dry, paint coming off the window frames, flowers spilling through the railings. In B, my eye leaves the stall almost immediately. A cyclist in a rain cape is riding away down the alley.</p>
+      <p>For A, the team put fourteen agents to work just building the street. For B, one agent built and lit the set and shot all three views in a single session.</p>
+      <p>We put the same questions to model judges. For this opening frame, two Codex judges and one Claude judge all picked A for detail and for looking more like a photograph. Asked which frame they’d keep for a film, <strong>all three picked B</strong>. All three mentioned the cyclist.</p>
+      <p>Cut to the stall and all three votes go to A. Some of the clutter has earned its place. The pots, the steam and the light on the wet pavement make it feel as if the rain has just let up.</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">Times the judges picked A</th><th scope="col">Street</th><th scope="col">Stall</th><th scope="col">Close-up</th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Finer detail</th><td>3/3</td><td>3/3</td><td>3/3</td><td>9/9</td></tr><tr><th scope="row">More like a photograph</th><td>3/3</td><td>3/3</td><td>3/3</td><td>9/9</td></tr><tr><th scope="row">Better frame for a film</th><td>0/3</td><td>3/3</td><td>1/3</td><td>4/9</td></tr></tbody></table></div><figcaption><span class="n">Table&nbsp;3.1</span>Three judgments per shot at frame 60. Each judge answered all three questions without knowing who made either picture. All votes in this chapter came from models.</figcaption></figure>
+      <p>The <a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/e67aa8e16039325c9efeeeb632f19206c276433c/code2video-swarm-overview/FINAL.md?plain=1#L194-L232">published tally</a> gives the team a <strong>24–18</strong> win on that last question. Why the difference? We went back to the ballots. Of 42 judgments, nine were on whole frames and 33 on crops. The team won 20 on crops and four on whole frames. In some crops, you can’t even see the alley.</p>
+      <p>We also laid out four frames from each shot and asked which version felt more alive, discounting the movement of the camera itself. B took eight of nine votes. <a href="https://ggeeyyi.github.io/code2video-swarm-overview/#control">Play the two films</a> and watch the cyclist turn the corner.</p>
+      <p><strong>What did that street cost?</strong> Both sides got the same brief, the same tools and three five-second shots to deliver in 4K, 360 frames in all. The solo author had 110 minutes to create the scene. The team took 111.5 minutes from the start to handing its shots to the render farm.</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">One 15-second film</th><th scope="col">Solo B</th><th scope="col">Team A</th></tr></thead><tbody><tr><th scope="row">Creative sessions</th><td>1</td><td>43</td></tr><tr><th scope="row">Review and inspection sessions</th><td>6</td><td>138</td></tr><tr><th scope="row">Start to render handoff</th><td>124.1 min</td><td>111.5 min</td></tr><tr><th scope="row">Time to delivery</th><td>167.1 min</td><td>150.0 min</td></tr><tr><th scope="row">Codex input, millions of tokens incl. cache hits</th><td>45.21</td><td>550.87</td></tr><tr><th scope="row">Final rendering</th><td>7.16 GPU hours</td><td>8.94 GPU hours</td></tr></tbody></table></div><figcaption><span class="n">Table&nbsp;3.2</span>Session counts are cumulative. The solo run still had to lock and check the shots after its 110 minutes. Both runs shared the farm and delivery times include waiting for GPUs. Most input tokens were cache hits. These figures don’t give a total price.</figcaption></figure>
+      <p>The two sides had similar amounts of creative time and very different resources. The team delivered first here. One pair of films can’t tell us how much faster a team would be.</p>
+      <p>Would another solo author change the result? We had three more solo versions, with just five frames rendered per shot. Against all four, the same team film took all 36 whole-frame votes for detail and all 36 for photographic realism. It won 19 for the better film frame. On the opening wide shot alone, it won one of 12.</p>
+      <p>How close did that get us to the realism we wanted in Chapter 1? We showed the team’s pictures one at a time, whole or cropped, and asked for a first impression. Photograph or render? Just one of 18 judgments called it a photograph.</p>
+      <div><p>An <a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/28a146f13556709b49ca3cdaf051cee211abb0b0/code2video-swarm-experiments/RESULTS.md?plain=1#L465-L594">earlier experiment on a single shot</a> split the judges, too. Both sides had the same model and a one-hour limit. A lone agent did everything on one side. On the other, a lead blocked out the street, seven builders worked in parallel and a ninth agent put the pieces together. We made three versions each way and compared all nine pairings.</p><p>Across whole frames and crops, Codex judges picked the team for detail 54 times out of 54. Claude judges picked it 53 times. On the nine pairs of whole frames, asked which picture belonged in a film, Codex picked the team three times and Claude picked it nine.</p></div>
+      <p>The team used 53 to 55 minutes, the solo author 36 to 45. The team also had more GPUs and rendered more samples per pixel. We could see the extra detail again and again. Counting bicycles on the street still wouldn’t tell us where a viewer would look first.</p>
+      <h3 class="sub">3.2　Exploration · How long do we wait for more choices?</h3>
+      <p>Agents can also compete over the same piece. When we’re unsure how to shoot something, we can give it to three agents and choose once we’ve seen the pictures.</p>
+      <p>With early builds of the harness we ran <a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L50-L100">four briefs 17 times</a>. Each called for one ten-second shot with sound, 240 frames at 960 × 540. In two runs we picked three difficult parts and commissioned three versions of each. One shot takes us inside a pocket watch, close enough to see a fingertip enter the frame beside the balance wheel. In the other, a robot arm lifts a housing from a conveyor.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <blockquote><p><strong>哪一张经得起放大看？如果电影从这里开始，你会留下哪一张？</strong></p></blockquote>
+      <h3 class="sub"><span class="nb">3.1　Decomposition ·</span> <span class="nb">一条街，两种拍法</span></h3>
+      <p>在 A 里，顺着二楼的阳台望过去，有晾晒的衣服、斑驳的窗框、从栏杆里探出来的花。到了 B，我的目光很快就离开了摊子。巷子里一个穿雨衣的人正骑着车往里走。</p>
+      <p>A 是一支团队的作品。光是搭建这条街，就有 14 个智能体分头动手。B 由同一个会话搭景、打光，拍完三个镜头。</p>
+      <p>我们请模型评委做了同样的选择。第一镜的整张画面，两位 Codex 评委和一位 Claude 评委都把「细节更好」和「更像照片」投给了 A。问到更愿意把哪一张放进电影，<strong>三票全给了 B</strong>。三份评语都提到了那个骑车人。</p>
+      <p>第二镜切到摊位前，三位评委又都选了 A。方才挤在画面里的小东西有了用处。炊具、蒸汽、湿地上的灯影，让人相信这里刚刚下过一场雨。</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">团队版 A 获选的次数</th><th scope="col">街角远景</th><th scope="col">摊位中景</th><th scope="col">近景</th><th scope="col">合计</th></tr></thead><tbody><tr><th scope="row">细节更好</th><td>3/3</td><td>3/3</td><td>3/3</td><td>9/9</td></tr><tr><th scope="row">更像照片</th><td>3/3</td><td>3/3</td><td>3/3</td><td>9/9</td></tr><tr><th scope="row">更适合做电影画面</th><td>0/3</td><td>3/3</td><td>1/3</td><td>4/9</td></tr></tbody></table></div><figcaption><span class="n">表&nbsp;3.1</span>每镜取第 60 帧，三份判断各回答三个问题。评委只看到左右两张图，看不到作者身份。全章的选票都来自模型。</figcaption></figure>
+      <p>在当时的<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/e67aa8e16039325c9efeeeb632f19206c276433c/code2video-swarm-overview/FINAL.md?plain=1#L194-L232">实验汇总</a>里，最后一行的结果是团队版 <strong>24 票对 18 票</strong>。我们重读选票才看清这个差别。42 份判断里，9 份看整帧，33 份看从原图裁出的局部。团队版在局部拿到 20 票，在整帧拿到 4 票。有些局部里，连那条巷子都看不见。</p>
+      <p>再把每个镜头里相隔一段时间的四帧排在一起，请评委忽略摄影机的移动，选出场景本身更有动静的一版。B 拿了 9 票里的 8 票。可以把<a href="https://ggeeyyi.github.io/code2video-swarm-overview/#control">两段短片</a>放在一起播放，看看骑车人是怎么转进巷子的。</p>
+      <p><strong>为这条街多花了多少？</strong> 两边拿到同一份场景描述和工具包，都要交三个五秒镜头，共 360 帧，分辨率为 4K。我们给单作者留了 110 分钟创作，团队从开工到把镜头送进渲染农场用了 111.5 分钟。</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">一部 15 秒短片</th><th scope="col">单作者 B</th><th scope="col">团队 A</th></tr></thead><tbody><tr><th scope="row">创作会话</th><td>1</td><td>43</td></tr><tr><th scope="row">评审与检查会话</th><td>6</td><td>138</td></tr><tr><th scope="row">开工到进入最终渲染</th><td>124.1 分钟</td><td>111.5 分钟</td></tr><tr><th scope="row">开工到交片</th><td>167.1 分钟</td><td>150.0 分钟</td></tr><tr><th scope="row">Codex 输入，百万 token，含缓存</th><td>45.21</td><td>550.87</td></tr><tr><th scope="row">最终渲染</th><td>7.16 GPU 小时</td><td>8.94 GPU 小时</td></tr></tbody></table></div><figcaption><span class="n">表&nbsp;3.2</span>会话数为累计启动数。单作者的 110 分钟之后还有锁定和检查。交片时间包含等卡，两边共用农场。Codex 输入绝大部分命中缓存，表中未折算总费用。</figcaption></figure>
+      <p>两边的创作时间相近，动用的资源相差很大。团队这次更早交片，单凭这一次也估不出分工能让制作提速多少。</p>
+      <p>换一个单作者，结论还成立吗？我们还有三个版本，每镜只渲了五帧。把同一个团队版和四个单作者版本分别比一遍，单看整帧，团队版在细节和照片感上各拿到全部 36 票。选电影画面，得了 19 票。只看街角远景，得了 12 票中的 1 票。</p>
+      <p>相对胜出离第一章说的电影级真实感还有多远？换个问法，单独拿出团队版的一张整帧或一块局部，问第一眼看上去像照片还是渲染图。18 次里，只有 1 次被当成照片。</p>
+      <p>更早的<a href="https://github.com/ggeeyyi/ggeeyyi.github.io/blob/28a146f13556709b49ca3cdaf051cee211abb0b0/code2video-swarm-experiments/RESULTS.md?plain=1#L465-L594">单镜头实验</a>也留下了一个分歧。同一模型，同样给一小时，一边由一个会话做完，另一边由一个会话定布局、七个并行搭建、一个收尾。各做三次，交叉配成九对。把整帧和局部放在一起看，细节这一项，54 次判断里，Codex 评委每次都选团队，Claude 评委选了 53 次。只看九对整帧，问哪张适合放进电影，前者选了团队 3 次，后者选了 9 次。</p>
+      <p>这次团队实际用了 53 到 55 分钟，单作者用了 36 到 45 分钟。团队还用了更多显卡，渲染时每个像素也采了更多样。我们能反复看到分工后画面里的细节增加。至于观众第一眼会看哪里，数一数街上多了几辆自行车，回答不了这个问题。</p>
+      <h3 class="sub"><span class="nb">3.2　Exploration ·</span> <span class="nb">多试几版，要多等多久？</span></h3>
+      <p>如果拿不准一个地方该怎么拍，我们还有另一种用法。让三个智能体做同一件事，拍出来再挑。</p>
+      <p>在 harness 的早期开发版本上，我们用<a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L50-L100">四个题目试跑了 17 次</a>。每次只拍一个带声音的十秒镜头，240 帧，960 × 540。其中两次，我们挑了三个难做的部件，每个部件各做三版。一次拍怀表，镜头贴近摆轮，能看到指尖伸进画面。另一次拍机械臂，夹具要从输送线上提起工件。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-3-2">
+    <div class="panel">
+      <div class="gantt">
+      <div class="g-run" role="img" aria-label="Pocket watch: nine author sessions, three versions A, B and C of each of three parts, drawn as bars from start to finish on a scale of 0 to 12 minutes. Chosen: Balance C, Lever A, Fingertip C. Together the sessions took 67.8 minutes; from the first start to the last finish 9.5 minutes passed. The judges finished at 11.9 minutes." data-zh-aria-label="怀表：九个作者会话，三个部件各做 A、B、C 三版，按起止时间画成横条，横轴为 0 到 12 分钟。入选的是摆轮 C、擒纵叉 A、指尖 C。作者用时合计 67.8 分钟，从最早开工到最后收工 9.5 分钟，选版评委在第 11.9 分钟结束。">
+        <div class="g-head"><h3><x-en>Pocket watch</x-en><x-zh lang="zh-CN">怀表</x-zh></h3><p class="mono"><x-en>67.8 session-minutes</x-en><x-zh lang="zh-CN">作者用时合计 67.8 分钟</x-zh></p></div>
+        <div class="g-axis"><span><x-en>Minutes</x-en><x-zh lang="zh-CN">分钟</x-zh></span><div class="g-ticks"><i style="--t:0">0</i><i style="--t:2">2</i><i style="--t:4">4</i><i style="--t:6">6</i><i style="--t:8">8</i><i style="--t:10">10</i><i style="--t:12">12</i></div></div>
+        <div class="g-part"><b><x-en>Balance</x-en><x-zh lang="zh-CN">摆轮</x-zh></b><span>A</span><div class="g-track"><i class="g-bar" style="--s:0.00;--e:8.87" title="Balance A · 0.0–8.9 min · not chosen" data-zh-title="摆轮 A · 0.0–8.9 分钟 · 未入选"></i></div><span>B</span><div class="g-track"><i class="g-bar" style="--s:0.02;--e:5.00" title="Balance B · 0.0–5.0 min · not chosen" data-zh-title="摆轮 B · 0.0–5.0 分钟 · 未入选"></i></div><span>C</span><div class="g-track"><i class="g-bar win" style="--s:0.05;--e:9.51" title="Balance C · 0.1–9.5 min · chosen" data-zh-title="摆轮 C · 0.1–9.5 分钟 · 入选"></i></div></div>
+        <div class="g-part"><b><x-en>Lever</x-en><x-zh lang="zh-CN">擒纵叉</x-zh></b><span>A</span><div class="g-track"><i class="g-bar win" style="--s:0.07;--e:9.00" title="Lever A · 0.1–9.0 min · chosen" data-zh-title="擒纵叉 A · 0.1–9.0 分钟 · 入选"></i></div><span>B</span><div class="g-track"><i class="g-bar" style="--s:0.07;--e:3.95" title="Lever B · 0.1–3.9 min · not chosen" data-zh-title="擒纵叉 B · 0.1–3.9 分钟 · 未入选"></i></div><span>C</span><div class="g-track"><i class="g-bar" style="--s:0.09;--e:9.28" title="Lever C · 0.1–9.3 min · not chosen" data-zh-title="擒纵叉 C · 0.1–9.3 分钟 · 未入选"></i></div></div>
+        <div class="g-part"><b><x-en>Fingertip</x-en><x-zh lang="zh-CN">指尖</x-zh></b><span>A</span><div class="g-track"><i class="g-bar" style="--s:0.10;--e:9.11" title="Fingertip A · 0.1–9.1 min · not chosen" data-zh-title="指尖 A · 0.1–9.1 分钟 · 未入选"></i></div><span>B</span><div class="g-track"><i class="g-bar" style="--s:0.27;--e:4.75" title="Fingertip B · 0.3–4.7 min · not chosen" data-zh-title="指尖 B · 0.3–4.7 分钟 · 未入选"></i></div><span>C</span><div class="g-track"><i class="g-bar win" style="--s:0.29;--e:9.31" title="Fingertip C · 0.3–9.3 min · chosen" data-zh-title="指尖 C · 0.3–9.3 分钟 · 入选"></i></div></div>
+        <div class="g-part g-j"><b><x-en>Judges</x-en><x-zh lang="zh-CN">选版评委</x-zh></b><span></span><div class="g-track"><i class="g-bar judge" style="--s:11.10;--e:11.91" title="Judges · 11.1–11.9 min" data-zh-title="选版评委 · 11.1–11.9 分钟"></i></div></div>
+        <p class="g-sum"><x-en>First author start to last finish</x-en><x-zh lang="zh-CN">从最早开工到最后收工</x-zh><b><x-en>9.5 min</x-en><x-zh lang="zh-CN">9.5 分钟</x-zh></b></p>
+      </div>
+      <div class="g-run" role="img" aria-label="Robot arm: nine author sessions, three versions A, B and C of each of three parts, drawn as bars from start to finish on a scale of 0 to 12 minutes. Chosen: Arm A, Gripper C, Conveyor C. Together the sessions took 75.7 minutes; from the first start to the last finish 10.0 minutes passed. The judges finished at 12.1 minutes. Version A of the gripper came in 0.92 seconds late." data-zh-aria-label="机械臂：九个作者会话，三个部件各做 A、B、C 三版，按起止时间画成横条，横轴为 0 到 12 分钟。入选的是机械臂 A、夹具 C、输送线 C。作者用时合计 75.7 分钟，从最早开工到最后收工 10.0 分钟，选版评委在第 12.1 分钟结束。夹具的 A 版迟交了 0.92 秒。">
+        <div class="g-head"><h3><x-en>Robot arm</x-en><x-zh lang="zh-CN">机械臂</x-zh></h3><p class="mono"><x-en>75.7 session-minutes</x-en><x-zh lang="zh-CN">作者用时合计 75.7 分钟</x-zh></p></div>
+        <div class="g-axis"><span><x-en>Minutes</x-en><x-zh lang="zh-CN">分钟</x-zh></span><div class="g-ticks"><i style="--t:0">0</i><i style="--t:2">2</i><i style="--t:4">4</i><i style="--t:6">6</i><i style="--t:8">8</i><i style="--t:10">10</i><i style="--t:12">12</i></div></div>
+        <div class="g-part"><b><x-en>Arm</x-en><x-zh lang="zh-CN">机械臂</x-zh></b><span>A</span><div class="g-track"><i class="g-bar win" style="--s:0.00;--e:9.92" title="Arm A · 0.0–9.9 min · chosen" data-zh-title="机械臂 A · 0.0–9.9 分钟 · 入选"></i></div><span>B</span><div class="g-track"><i class="g-bar" style="--s:0.03;--e:4.92" title="Arm B · 0.0–4.9 min · not chosen" data-zh-title="机械臂 B · 0.0–4.9 分钟 · 未入选"></i></div><span>C</span><div class="g-track"><i class="g-bar" style="--s:0.03;--e:9.82" title="Arm C · 0.0–9.8 min · not chosen" data-zh-title="机械臂 C · 0.0–9.8 分钟 · 未入选"></i></div></div>
+        <div class="g-part"><b><x-en>Gripper</x-en><x-zh lang="zh-CN">夹具</x-zh></b><span>A</span><div class="g-track"><i class="g-bar late" style="--s:0.05;--e:10.04" title="Gripper A · 0.1–10.0 min · handed in 0.92 s late" data-zh-title="夹具 A · 0.1–10.0 分钟 · 迟交 0.92 秒"></i><em class="g-late" style="--e:10.04"><x-en>late</x-en><x-zh lang="zh-CN">迟交</x-zh></em></div><span>B</span><div class="g-track"><i class="g-bar" style="--s:0.10;--e:5.67" title="Gripper B · 0.1–5.7 min · not chosen" data-zh-title="夹具 B · 0.1–5.7 分钟 · 未入选"></i></div><span>C</span><div class="g-track"><i class="g-bar win" style="--s:0.10;--e:10.03" title="Gripper C · 0.1–10.0 min · chosen" data-zh-title="夹具 C · 0.1–10.0 分钟 · 入选"></i></div></div>
+        <div class="g-part"><b><x-en>Conveyor</x-en><x-zh lang="zh-CN">输送线</x-zh></b><span>A</span><div class="g-track"><i class="g-bar" style="--s:0.07;--e:9.91" title="Conveyor A · 0.1–9.9 min · not chosen" data-zh-title="输送线 A · 0.1–9.9 分钟 · 未入选"></i></div><span>B</span><div class="g-track"><i class="g-bar" style="--s:0.09;--e:6.30" title="Conveyor B · 0.1–6.3 min · not chosen" data-zh-title="输送线 B · 0.1–6.3 分钟 · 未入选"></i></div><span>C</span><div class="g-track"><i class="g-bar win" style="--s:0.19;--e:9.79" title="Conveyor C · 0.2–9.8 min · chosen" data-zh-title="输送线 C · 0.2–9.8 分钟 · 入选"></i></div></div>
+        <div class="g-part g-j"><b><x-en>Judges</x-en><x-zh lang="zh-CN">选版评委</x-zh></b><span></span><div class="g-track"><i class="g-bar judge" style="--s:11.40;--e:12.07" title="Judges · 11.4–12.1 min" data-zh-title="选版评委 · 11.4–12.1 分钟"></i></div></div>
+        <p class="g-sum"><x-en>First author start to last finish</x-en><x-zh lang="zh-CN">从最早开工到最后收工</x-zh><b><x-en>10.0 min</x-en><x-zh lang="zh-CN">10.0 分钟</x-zh></b></p>
+      </div>
+      </div>
+      <p class="key"><span><i class="gk win"></i><x-en>chosen</x-en><x-zh lang="zh-CN">入选</x-zh></span><span><i class="gk"></i><x-en>not chosen</x-en><x-zh lang="zh-CN">未入选</x-zh></span><span><i class="gk late"></i><x-en>late</x-en><x-zh lang="zh-CN">迟交</x-zh></span><span><i class="gk judge"></i><x-en>judges at work</x-en><x-zh lang="zh-CN">评委工作的时段</x-zh></span></p>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;3.2</x-en><x-zh lang="zh-CN">图&nbsp;3.2</x-zh></span><p class="en">Task start and finish times. Each group of three bars shows versions A, B and C of one part. Green won, blue-gray lost and orange came in late. The bottom row shows the judges at work.</p><p class="zh" lang="zh-CN">按任务起止时间重绘。每组三行是同一部件的 A、B、C 三版。绿色为入选，灰蓝为未入选，橙色为迟交。底行是模型评委工作的时段。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>The nine watch authors logged <strong>67.8 minutes</strong> between them. From the first start to the last finish, the clock on the wall advanced <strong>9.5 minutes</strong>. Allow time for trial assemblies and voting, and the last judge finished at 11.9 minutes. For the arm, those numbers were 75.7, 10.0 and 12.1 minutes.</p>
+      <p>In the <a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L103-L134">same round of runs</a>, our controls already made two versions of one featured part. How long did it take to put the scene back together when we tried three versions of three parts?</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">Elapsed time</th><th scope="col">Watch, control</th><th scope="col">Watch, expanded</th><th scope="col">Arm, control</th><th scope="col">Arm, expanded</th></tr></thead><tbody><tr><th scope="row">Start of round two to first accepted assembly</th><td>11m 30s</td><td>12m 39s</td><td>11m 41s</td><td>15m 02s</td></tr><tr><th scope="row">Full shot stage</th><td>27.4 min</td><td>26.4 min</td><td>35.0 min</td><td>32.4 min</td></tr><tr><th scope="row">Brief to delivery</th><td>95.8 min</td><td>108.0 min</td><td>113.8 min</td><td>156.4 min</td></tr></tbody></table></div><figcaption><span class="n">Table&nbsp;3.3</span>The first row measures the interval between two entries in the scheduler log. The second includes writing and locking the shot. Each row covers a longer stretch of the same run. They don’t add up.</figcaption></figure>
+      <p>The first accepted assembly came 69 seconds later on the watch and 201 seconds later on the arm. Delivery came 12.2 and 42.6 minutes later. The expanded runs also changed the queue for locking shots and added a round of repairs. Those repairs took 15.9 and 17.8 minutes, and neither set of changes survived. The arm added a check on how parts fit together, with some tasks assigned to a small CPU node. We can’t charge the whole delay to extra candidates.</p>
+      <p>Look again at the orange bar. Version A of the gripper missed the deadline by <strong>0.92 seconds</strong>. The judges could choose between B and C. They kept C.</p>
+      <p>Of 18 candidates, <a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L214-L243">17 were usable</a>. Four of the six choices went to C. On the balance wheel, fingertip and conveyor, C beat A head to head. On the gripper, A never made it onto the ballot. Sometimes the extra version changed our minds. Sometimes it gave us a choice when the clock ran out.</p>
+      <p>One question is missing from every ballot. Put the losing balance wheel back in the watch, leave everything else alone and play both films to an audience. Would they pick C, too?</p>
+      <h3 class="sub">3.3　Refinement · When the judges change their minds</h3>
+      <p>For repairs, we do have both pictures. We saved the previews before and after each pass.</p>
+      <p>The camera sits behind a forklift driver’s right shoulder as he lifts a loaded pallet out of a rack. In the revision the load stands out in green, and it’s easier to make out the controls in the cab. We showed the judges frames 1, 120 and 240, then a sheet of frames spanning the shot. Three votes on each.</p>
+      <p><strong>All 12 votes went to the revision. We shipped the original.</strong></p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>怀表的九个作者会话加起来用了 <strong>67.8 分钟</strong>。从第一位作者开工到最后一位收工，墙上的钟只走了 <strong>9.5 分钟</strong>。算上试装和评选，到最后一位选版评委结束是 11.9 分钟。机械臂的三个数分别是 75.7、10.0 和 12.1 分钟。</p>
+      <p>选完部件，离交片还早。我们从<a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L103-L134">同轮制作记录</a>里找出两个对照。原来的做法已经给一个重点部件做了两版。现在三个部件各做三版，等到什么时候才能装好？</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">制作进度</th><th scope="col">怀表对照</th><th scope="col">怀表扩展</th><th scope="col">机械臂对照</th><th scope="col">机械臂扩展</th></tr></thead><tbody><tr><th scope="row">第二轮开工到首次确认装配</th><td>11 分 30 秒</td><td>12 分 39 秒</td><td>11 分 41 秒</td><td>15 分 02 秒</td></tr><tr><th scope="row">整个镜头制作阶段</th><td>27.4 分钟</td><td>26.4 分钟</td><td>35.0 分钟</td><td>32.4 分钟</td></tr><tr><th scope="row">从简报到交片</th><td>95.8 分钟</td><td>108.0 分钟</td><td>113.8 分钟</td><td>156.4 分钟</td></tr></tbody></table></div><figcaption><span class="n">表&nbsp;3.3</span>第一行由调度日志中两个时刻相减得到。第二行还包括镜头编写和锁定。三行的时间范围逐层扩大，不能相加。</figcaption></figure>
+      <p>到第二轮首次确认装配时，怀表多等了 69 秒，机械臂多等了 201 秒。到了交片，分别多等了 12.2 和 42.6 分钟。两次扩展还改了锁定任务的排队方式，各加了一轮部件返修，花了 15.9 和 17.8 分钟，最后都没采用。机械臂又加了一项组合检查，部分任务落到了较小的 CPU 节点上。仅凭这两组记录，无法把整段时间差算在多拍的几版上。</p>
+      <p>回头看机械臂的九条时间线，最值得看的是橙色的那一条。夹具的 A 版迟交了 <strong>0.92 秒</strong>。评委只能在 B 和 C 之间选，最后用了 C。</p>
+      <p>两次试跑一共交回 18 个候选，<a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L214-L243">17 个可用</a>。六个部件里有四个选了 C。摆轮、指尖和输送线的 A 版都按时交了，在直接比较中输给 C。夹具的 A 版连选票都没上。多做一版，有时让我们改了主意，有时让我们到点还有东西可选。</p>
+      <p>还有一件事，翻遍这些选票也找不到答案。假如把落选的摆轮装回去，其他地方一概不动，再把两段影片放给观众看，他们也会选 C 吗？</p>
+      <h3 class="sub"><span class="nb">3.3　Refinement ·</span> <span class="nb">当评委改变主意</span></h3>
+      <p>到了修片这一步，我们手里倒真有两套画面。每改一次，我们都把修改前后的样张留了下来。</p>
+      <p>在叉车司机这一镜里，我们坐在司机身后，看他从货架上取下一托盘货物。修改版里，货物显出更鲜明的绿色，驾驶室里的操纵杆也更容易辨认。我们让评委看第 1、120、240 帧的完整画面，再看一张顺着时间排开的组图，每种各投三票。</p>
+      <p><strong>12 票全选了修改版。交片时，我们用了原版。</strong></p>
+  </div></div>
+  <figure class="fig wrap" id="fig-3-3">
+    <div class="panel">
+      <div class="cmp">
+        <div class="cell">
+          <div class="cell-h"><b><x-en>Original</x-en><x-zh lang="zh-CN">原版</x-zh></b><span class="mono"><x-en>Frame 120</x-en><x-zh lang="zh-CN">第 120 帧</x-zh></span></div>
+          <a href="assets/article/fig-3-3-pallet-original.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-3-pallet-original.webp" width="960" height="540" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Original, frame 120: from behind the forklift driver’s shoulder, a loaded pallet is visible through the mast, at the rack." data-zh-alt="原版第 120 帧：从叉车司机身后看去，透过门架能看到货架前的一托盘货物。"></a>
+          <p class="cmp-sub mono"><x-en>Contact check · 1.5×</x-en><x-zh lang="zh-CN">局部检查 · 放大 1.5 倍</x-zh></p>
+          <div class="cmp-crop"><a href="assets/article/fig-3-3-pallet-original-crop.webp" target="_blank" rel="noopener" style="--w:75.31%"><img src="assets/article/fig-3-3-pallet-original-crop.webp" width="723" height="483" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Original, enlarged: the pallet, the wooden blocks under it and the rack beam." data-zh-alt="原版局部放大：托盘、托盘下面的木块和货架横梁。"></a></div>
+        </div>
+        <div class="cell">
+          <div class="cell-h"><b><x-en>Revision</x-en><x-zh lang="zh-CN">修改版</x-zh></b><span class="mono"><x-en>Frame 120</x-en><x-zh lang="zh-CN">第 120 帧</x-zh></span></div>
+          <a href="assets/article/fig-3-3-pallet-revision.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-3-pallet-revision.webp" width="960" height="540" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Revision, frame 120: the same view. The load is a brighter green and the levers in the cab are easier to make out." data-zh-alt="修改版第 120 帧：同一机位，货物是更鲜明的绿色，驾驶室里的操纵杆更容易辨认。"></a>
+          <p class="cmp-sub mono"><x-en>Contact check · 1.5×</x-en><x-zh lang="zh-CN">局部检查 · 放大 1.5 倍</x-zh></p>
+          <div class="cmp-crop"><a href="assets/article/fig-3-3-pallet-revision-crop.webp" target="_blank" rel="noopener" style="--w:71.25%"><img src="assets/article/fig-3-3-pallet-revision-crop.webp" width="684" height="489" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Revision, enlarged: the pallet, the wooden blocks under it and the rack beam." data-zh-alt="修改版局部放大：托盘、托盘下面的木块和货架横梁。"></a></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;3.3</x-en><x-zh lang="zh-CN">图&nbsp;3.3</x-zh></span><p class="en">The top row shows the full frames used in the vote. Below are the crops a separate panel inspected, enlarged here by 1.5×. Look for daylight between the wooden block under the pallet and the rack beam.</p><p class="zh" lang="zh-CN">上排是整帧评选用的样张。下排是另一组评委检查接触关系时看到的局部，等比例放大 1.5 倍。留意托盘下面的木块和货架横梁之间有没有空隙。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>Before the driver can back out, the forks have to lift the pallet clear of the beam. We showed a fresh panel the crop from frame 120 and a sequence for context. Was the pallet clear?</p>
+      <p>All six judges passed the original. Three had doubts about the revision. To some, the block still looked flush with the beam. Others couldn’t see where the forks supported it. In this run, losing two or more passes on any one critical detail was enough to send us back to the original. We’d lost three.</p>
+      <p>That sounded like a good catch. Then we asked again.</p>
+      <p>We kept the pictures, the question and the answer format for each version. We opened fresh sessions, again with three Codex and three Claude judges per version. We didn’t rerender a single frame.</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">Pallet check</th><th scope="col">Original passes</th><th scope="col">Revision passes</th></tr></thead><tbody><tr><th scope="row">First panel</th><td>6/6</td><td>3/6</td></tr><tr><th scope="row">Same inputs, fresh panel</th><td>3/6</td><td>5/6</td></tr><tr><th scope="row">Both panels combined</th><td>9/12</td><td>8/12</td></tr></tbody></table></div><figcaption><span class="n">Table&nbsp;3.4</span>We’d agreed in advance to combine the two rounds and put the totals back on a six-vote scale. The revision now trailed by half a vote, below the threshold for a veto.</figcaption></figure>
+      <p>On the second reading, even the direction of the vote flipped. Which version held the load more securely? These votes can tell us how easily the decision could change. They can’t measure the gap under the pallet.</p>
+      <p>Of our 17 runs, 15 finished unattended, one failed during production and one needed human intervention to finish. In 11 of the 16 delivered shots, the judges preferred the revision overall. A closer inspection vetoed three of those, including the pallet. We checked the scenes the render farm actually read. <strong>Eight of the 16 shots used the revision.</strong></p>
+      <p>We followed up in two ways.</p>
+      <ul><li><strong>Revisit the vetoes.</strong> Looking across additional batches, we found seven cases we could check on the original terms. After a second look at both versions, only two still qualified for a veto under the combined rule. We selected these cases because they’d been vetoed. They can’t give us a general error rate.</li><li><strong>Sample the inspections.</strong> From 168 checks across 21 deliveries, we drew 48 covering 18 runs. Asked again with identical inputs, the panels returned a different pass count on 16 checks. Four moved by at least two votes. On six checks the decision to flag a problem changed. The two samples overlap.</li></ul>
+      <p>In the <a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L136-L161">control pairs for the finished films</a>, we put the same image on both sides to see whether judges would insist on picking a winner. The pallet poses a different question. Show us that same narrow gap tomorrow. Will we make the same call?</p>
+      <h3 class="sub">3.4　Reliability · Same settings, another take</h3>
+      <p>We’ve kept the pictures and changed the judges. Now let’s go back to the beginning and give the production team the robot arm brief again.</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>叉车要把货物取出来，先得托起托盘，让它离开横梁。我们请另一组评委看第 120 帧的局部，旁边附上前后动作的组图。只问这一处，货叉把托盘托起来了吗？</p>
+      <p>六位评委看原版，六位都说通过。看修改版，三位有疑问。有的觉得木块底边好像还贴在横梁上，有的看不清货叉到底托在什么地方。这次试跑的规则是，一处关键细节的通过票少了两票或更多，就退回原版。这个镜头少了三票。</p>
+      <p>这听起来像一次成功的把关。直到我们把同一套题又发了一遍。</p>
+      <p>我们保留了两版各自的原图、问题和答题格式，重新开了模型会话。每轮每版仍由三位 Codex 和三位 Claude 评委检查。连一帧都没有重渲。</p>
+      <figure class="tab"><div class="tbl"><table><thead><tr><th scope="col">托盘接触检查</th><th scope="col">原版通过</th><th scope="col">修改版通过</th></tr></thead><tbody><tr><th scope="row">第一次</th><td>6/6</td><td>3/6</td></tr><tr><th scope="row">同图同题再评</th><td>3/6</td><td>5/6</td></tr><tr><th scope="row">两轮合计</th><td>9/12</td><td>8/12</td></tr></tbody></table></div><figcaption><span class="n">表&nbsp;3.4</span>按复评前约定的算法，两轮合计后折回每六票的尺度。修改版平均只少了半票，达不到退回门槛。</figcaption></figure>
+      <p>第二次，连票数高低都倒了过来。到底是哪一版托得更稳？单凭这些选票，我们不知道货叉和托盘之间究竟有没有空隙。重评能告诉我们这次决定有多容易改变，不能替我们量出那道缝。</p>
+      <p>回到那 17 次试跑，15 次无人干预完成，一次在制作途中失败，一次经人工干预后完成。在交付的 16 个镜头里，11 个修改版在整体偏好票中领先，其中 3 个又被局部检查拦下，包括这只托盘。我们核对了最终渲染读入的场景，<strong>16 个镜头中，有 8 个用了修改版</strong>。</p>
+      <p>后来我们做了两组复评。</p>
+      <ul><li><strong>专门回看曾经被否决的修改。</strong> 把范围扩大到其他批次，共找到 7 个可按原样复查的案例。原版和修改版各再看一次，合并两轮判断，仍触发原否决条件的有 2 个。挑出来的都是曾被否决的案例，据此算不出一般的误判率。</li><li><strong>从所有检查里抽样。</strong> 从 21 次交付的 168 项局部检查中抽出 48 项，覆盖 18 次制作。原样重问，16 项的通过票数有变化，其中 4 项至少变了两票。按有没有报出问题来算，6 项的结论变了。两组有重叠，不能相加。</li></ul>
+      <p>在<a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L136-L161">成片盲评的对照题</a>里，我们把同一张图摆在左右两边，检查评委会不会硬挑一个赢家。托盘给我们出了另一道题。今天看不清的那道缝，明天再看一次，我们会给出同样的判断吗？</p>
+      <h3 class="sub"><span class="nb">3.4　Reliability ·</span> <span class="nb">同样的配置，再拍一次</span></h3>
+      <p>刚才我们留下画面，换了一批评委。现在回到第一步，把同一份机械臂简报再交给制作团队。</p>
+  </div></div>
+  <figure class="fig wrap" id="fig-3-4">
+    <div class="panel">
+      <div class="grid4">
+        <div class="cell">
+          <div class="cell-h"><b><i>C</i><x-en>Control</x-en><x-zh lang="zh-CN">基础配置</x-zh></b><span class="mono"><x-en>Run 1</x-en><x-zh lang="zh-CN">第一次</x-zh></span></div>
+          <a href="assets/article/fig-3-4-arm-c.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-4-arm-c.webp" width="960" height="540" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Run C, frame 144: an orange robot arm in a fenced cell, its gripper around a metal housing on the conveyor." data-zh-alt="C 的第 144 帧：围栏里的橙色机械臂，夹具夹在输送线上的金属工件两侧。"></a>
+        </div>
+        <div class="cell">
+          <div class="cell-h"><b><i>Y</i><x-en>Six options enabled</x-en><x-zh lang="zh-CN">增加六项设置</x-zh></b><span class="mono"><x-en>Run 1</x-en><x-zh lang="zh-CN">第一次</x-zh></span></div>
+          <a href="assets/article/fig-3-4-arm-y.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-4-arm-y.webp" width="960" height="540" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Run Y, frame 144: the arm in a wide workshop with skylights, machine tools behind it and a control cabinet on the right." data-zh-alt="Y 的第 144 帧：机械臂在一间有天窗的宽敞车间里，后面是机床，右侧是控制柜。"></a>
+        </div>
+        <div class="cell">
+          <div class="cell-h"><b><i>C2</i><x-en>Control</x-en><x-zh lang="zh-CN">基础配置</x-zh></b><span class="mono"><x-en>Run 2</x-en><x-zh lang="zh-CN">第二次</x-zh></span></div>
+          <a href="assets/article/fig-3-4-arm-c2.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-4-arm-c2.webp" width="960" height="540" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Run C2, frame 144: the arm seen from farther left and slightly back, its gripper around a housing on the conveyor." data-zh-alt="C2 的第 144 帧：机位偏左、略靠后，夹具夹在输送线上的工件两侧。"></a>
+        </div>
+        <div class="cell">
+          <div class="cell-h"><b><i>Y2</i><x-en>Six options enabled</x-en><x-zh lang="zh-CN">增加六项设置</x-zh></b><span class="mono"><x-en>Run 2</x-en><x-zh lang="zh-CN">第二次</x-zh></span></div>
+          <a href="assets/article/fig-3-4-arm-y2.webp" target="_blank" rel="noopener"><img src="assets/article/fig-3-4-arm-y2.webp" width="960" height="540" sizes="(max-width:760px) 44vw, min(530px,42vw)" loading="lazy" decoding="async" alt="Run Y2, frame 144: the arm stretched across the frame in a large hall, its gripper around a housing on the conveyor." data-zh-alt="Y2 的第 144 帧：机械臂横贯画面，在一间大厂房里，夹具夹在输送线上的工件两侧。"></a>
+        </div>
+      </div>
+    </div>
+    <figcaption><span class="n"><x-en>Fig.&nbsp;3.4</x-en><x-zh lang="zh-CN">图&nbsp;3.4</x-zh></span><p class="en">Frame 144 from four runs. Across a row, the settings change. Down a column, the configuration files are byte-for-byte identical. Each run starts with a new plan, a new build and a new shoot.</p><p class="zh" lang="zh-CN">四次制作的第 144 帧。横着看，制作设置变了。竖着看，配置文件逐字节相同，每次都重新规划、搭建和拍摄。</p></figcaption>
+  </figure>
+  <div class="wrap"><div class="prose en">
+      <p>Cover the bottom row. On the left is the control, C. On the right, Y has <a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L80-L88">six extra options</a>, including closer inspection of crops, a search for existing assets and checks on texture detail. Together, would they make the arm more convincing?</p>
+      <p>We took frames 24, 84, 144 and 204 from each film. Three Codex and two Claude judges compared each pair in both left-right orders. Which looked more like footage from a real camera?</p>
+      <p><strong>In the top row, Y took just three of 40 votes.</strong></p>
+      <p>Uncover the bottom row. We repeated both runs with their respective settings unchanged. <strong>This time Y2 took all 40.</strong></p>
+      <p>If we’d stopped after one comparison, should we have kept the six options or dropped them? It would depend on which row we happened to see.</p>
+      <p>Now read down the columns. The control runs C and C2 took 113.8 and 114.9 minutes to deliver, just over a minute apart. The stills vote went 34–6. In the <a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L182-L206">direct comparison</a> between Y and Y2, it went 2–38. Forty ballots can tell us a great deal about the judges’ preference for one of two shots. Those are still just two shots, seen at four moments.</p>
+      <p>The difference was already there in the plans. In the second control run the camera sat 26 centimeters farther left and about 13 centimeters farther back. The first plan called for 11 events, the second for 19. By the time anyone started polishing the gripper, these were already different films. We don’t know how much of the gap each early decision accounts for.</p>
+      <p><strong>Where would we put one more agent?</strong></p>
+      <p>At first we’d have sent it into the street to build a little more. You can see what that bought us. At the watch we’d have saved some time for another balance wheel. At the forklift we’d ask for one more look at the small detail that could overturn the entire repair.</p>
+      <p>We’d like to start with a small experiment. Swap the losing balance wheel, fingertip and conveyor back in, one at a time. Hold the camera, lighting and other parts fixed. Compare the pictures before repairs, then give both versions the same chance at a repair. Finally, play the full clips with sound to fresh judges and human viewers. Does the original choice hold up in motion?</p>
+      <p>The harder experiment is to start over. On three briefs, we’d give two teams the same models, deadline and resource limits. One would spend its extra agents on parts. The other would give the plan itself rivals, trying several ways to stage the shot before the builders start. We’d begin with three independent runs per approach per brief, agree on what counts as a keeper before production, and count late deliveries and failures too.</p>
+      <p>Back at the street corner, we don’t need the cyclist to show up every time. If we started from scratch ten times, with the same amount of time on the clock, how often would we get an opening shot we couldn’t bear to cut?</p>
+  </div><div class="prose zh" lang="zh-CN">
+      <p>先遮住下面一排。左边是基础配置 C。右边的 Y 多开了<a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L80-L88">六项设置</a>，包括让评委放大检查局部、寻找现成素材、检查贴图细节。我们想知道，这些改动合起来，能不能让机械臂更像真的？</p>
+      <p>我们取每个成片的第 24、84、144、204 帧，让三位 Codex 和两位 Claude 评委逐帧比较。每对图左右对调再看一遍。问题始终是，哪一张更像摄影机拍到的画面？</p>
+      <p><strong>第一排，Y 只拿到 40 票里的 3 票。</strong></p>
+      <p>现在看第二排。两边各用原配置从头再做一次。<strong>这一回，Y2 拿走了全部 40 票。</strong></p>
+      <p>要是只做一次，我们该保留这六项改动，还是撤掉？答案竟然取决于我们碰巧看到了哪一排。</p>
+      <p>竖着比更有意思。基础配置的 C 和 C2 分别用了 113.8 和 114.9 分钟交片，时间只差一分多钟，静帧比较却是 34 票对 6 票。Y 和 Y2 的<a href="https://github.com/NVlabs/nanolize/blob/1b8111569a59b7724fa32d254f68d874301b0a79/nano-code2video/harness/docs/RESULTS.md?plain=1#L182-L206">直接比较</a>是 2 票对 38 票。四十票把模型对这一对画面的偏好说得很清楚。它们来自四个时点，反复看的始终是同两个镜头。</p>
+      <p>我们回头翻了两份基础配置的制作方案。第二次机位往左移了 26 厘米，往后退了约 13 厘米。第一份方案安排了 11 个动作事件，另一份安排了 19 个。等到智能体开始打磨夹具，两个镜头早已走上了不同的路。我们还不知道这些上游选择各自贡献了多少差异。</p>
+      <p><strong>再多一个智能体，我们会让它做什么？</strong></p>
+      <p>一开始，我们会请它去街上多搭一点东西。雨后的街角说明，这笔投入确实能在画面里看见。到了怀表，我们愿意把一部分时间留给另一个摆轮。到了叉车，我们想请它再看一眼那件足以推翻整次修片的小事。</p>
+      <p>下一步，我们想先做一个小实验。把落选的摆轮、指尖和输送线逐一换回去，每次只换一处，固定机位、灯光和其他部件。先比修片前的画面，再让两版得到相同的修片机会。最后请没有参与选版的评委和真人观众看完整的带声片段，看看原来的选择能否经得住播放。</p>
+      <p>更难的实验是重新开拍。我们想选三个题材，在相同的模型、交片时限和资源上限下，比较两种分配办法。一种把额外的智能体放在部件上，另一种先让它们各提一套整体方案。每种办法、每个题材先独立做三次。开工前说定什么算达标，交片时把迟交和失败也一并记下。</p>
+      <p>再回到那个街角。那个穿雨衣的人当然不必每次都出现。我们想知道的是，给同样长的时间，十次从头拍起，有几次能让我们舍不得剪掉第一个镜头？</p>
+  </div></div>
+  <div class="wrap"><div class="prose more en">
+      <p class="cta"><a class="btn" href="https://github.com/NVlabs/nanolize/tree/main/nano-code2video/harness">Get the harness</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/ARCHITECTURE.md">Architecture</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/RESULTS.md">All results</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/LIMITATIONS.md">Known limits</a><a class="ghost" href="https://github.com/NVlabs/nanolize#nano-code2video">The films</a><a class="ghost" href="https://nvlabs.github.io/nanolize/">Project page</a></p>
+  </div><div class="prose more zh" lang="zh-CN">
+      <p class="cta"><a class="btn" href="https://github.com/NVlabs/nanolize/tree/main/nano-code2video/harness">获取 harness</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/ARCHITECTURE.md">架构</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/RESULTS.md">全部结果</a><a class="ghost" href="https://github.com/NVlabs/nanolize/blob/main/nano-code2video/harness/docs/LIMITATIONS.md">已知局限</a><a class="ghost" href="https://github.com/NVlabs/nanolize#nano-code2video">片子</a><a class="ghost" href="https://nvlabs.github.io/nanolize/">项目主页</a></p>
+  </div></div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <div><strong>nanolize</strong><span><x-en>nano code2video harness · v0.1.0 research preview · Apache-2.0</x-en><x-zh lang="zh-CN">nano code2video harness · v0.1.0 研究预览版 · Apache-2.0</x-zh></span></div>
+  <div class="links"><a href="https://nvlabs.github.io/nanolize/"><x-en>Project page</x-en><x-zh lang="zh-CN">项目主页</x-zh></a><a href="https://nvlabs.github.io/nanolize/doc"><x-en>Docs</x-en><x-zh lang="zh-CN">文档</x-zh></a><a href="https://arxiv.org/pdf/2612.10354"><x-en>Paper</x-en><x-zh lang="zh-CN">论文</x-zh></a><a href="https://nanolize.github.io/nano-apollo-11/">Apollo 11</a><a href="https://nanolize.github.io/nano-interstellar/">Nano Interstellar</a><a href="#top"><x-en>Back to top</x-en><x-zh lang="zh-CN">回到顶部</x-zh></a></div>
+</footer>
+
+<script>langUI.attrs()</script>
+<script src="assets/lift-data.js"></script>
+<script src="assets/theater.js?v=flow2"></script>
+<script src="assets/inspect.js?v=flow1"></script>
+<script src="/c2v-blog-hero-tweaks-5d27a94e/hero-data.js"></script>
+<script src="/c2v-blog-hero-tweaks-5d27a94e/loader.js"></script>
+<script src="assets/words.js?v=doc1"></script>
+<script src="assets/runs.js"></script>
+<script src="assets/figures.js?v=doc1"></script>
+<script src="assets/main.js?v=apollo-v5"></script>
+</body>
+</html>
