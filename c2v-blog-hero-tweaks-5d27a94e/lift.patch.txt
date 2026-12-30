@@ -1,13 +1,18 @@
+Small adjustments to the hero (assets/lift.js). Made against the file whose sha256 starts with 48706b2be897.
+Tweaks in this diff: names, label, captions, seam, ghost, crowd, parallel.
+When publishing: change the ?v= on the lift.js script tag in index.html, or returning readers keep the cached old script.
+The seek slider's max attribute in index.html (13850) is overwritten by the script on load.
+
 --- a/assets/lift.js
 +++ b/assets/lift.js
 @@ -22,5 +22,9 @@
   // Only the public timeline gains the prologue. Chapter and media offsets
   // below share the same origin, including links, cue sheets and scrubbing.
 - const introEnd=8, scaleStart=introEnd+4.5, advance=seconds(6.35-scaleStart), reviewExtra=9.25, extra=seconds(16-advance+reviewExtra), scaleEnd=seconds(9.35+extra);
-+ // Hold the five named parts for a second, so their names can be read. The hold comes out
-+ // of the brief, so every chapter keeps its time.
-+ const nameHold=1, prologueTime=s=>s<4.9?s:Math.max(4.9,s-nameHold);
-+ const introEnd=8+nameHold, scaleStart=introEnd+4.5-nameHold, advance=seconds(6.35-scaleStart), reviewExtra=9.25, crowdHold=1.2, parallelHold=.8, laterHolds=crowdHold+parallelHold,
++ // Hold the five named parts for a second, so their names can be read. briefCut takes that
++ // second out of the brief, so every chapter keeps its time; 0 lengthens the figure instead.
++ const nameHold=1, briefCut=nameHold, prologueTime=s=>s<4.9?s:Math.max(4.9,s-nameHold);
++ const introEnd=8+nameHold, scaleStart=introEnd+4.5-briefCut, advance=seconds(6.35-scaleStart), reviewExtra=9.25, crowdHold=1.2, parallelHold=.8, laterHolds=crowdHold+parallelHold,
 +  extra=seconds(16-advance+reviewExtra+laterHolds), scaleEnd=seconds(9.35+extra);
   const buildAt=seconds(29.5+extra), orbitAt=seconds(buildAt+2.5), orbitLength=602/24, dollyExtra=4.5;
   // These times use the assembly clock. Stop the push before exposing the rendered plate.
@@ -60,8 +65,11 @@
 +  const first=atS(7.02,7.74), bar=atS(6.98,8.08);
    if(fade<1)brief();
    overlay(fade,()=>{
-@@ -1860,9 +1871,10 @@
-    needle(mix(.448,.323,team)*W,mix(.557,.38,team)*W,yTitle,atS(8.61,9.52));
+@@ -1858,11 +1869,12 @@
+     hierarchy(x,y+12*(1-first),1,lang('Showrunner','总导演'),lime,mix(1.45,1,rise));
+    });
+-   needle(mix(.448,.323,team)*W,mix(.557,.38,team)*W,yTitle,atS(8.61,9.52));
++   needle((sm?.301:.323)*W,(sm?.358:.38)*W,yTitle,atS(8.61,9.52));
     overlay(head2,()=>hierarchy(mix(.705,.5,team)*W,yTitle+10*(1-head2),5,lang('Scene Leads','场景导演'),ink));
 -   needle(.643*W,.707*W,yTitle,atS(17.98,18.98));
 -   overlay(head3,()=>{
@@ -78,7 +86,7 @@
   }
   let theater,warmQueued=false,warmScheduled=false,partsScheduled=false;
 - const partsAt=introEnd+12;
-+ const partsAt=introEnd+12-nameHold;
++ const partsAt=introEnd+12-briefCut;
   function canPrepare(){
    return ready&&inView&&!detail&&!openingWide&&elapsed>=partsAt&&elapsed<selectAt&&
 @@ -2492,6 +2504,6 @@

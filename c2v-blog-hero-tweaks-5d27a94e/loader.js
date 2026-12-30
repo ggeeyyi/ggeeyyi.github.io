@@ -10,7 +10,7 @@
    src=src.replace(a,()=>b)
   }
  };
- for(const t of H.tweaks)if(on.includes(t.id)&&t.edits.length)put(t.id,t.edits);
+ for(const t of H.tweaks)if(on.includes(t.id)&&t.edits.length&&(!t.needs||on.includes(t.needs)))put(t.id,t.edits);
  const held=H.shared.ids.filter(x=>on.includes(x));
  if(held.length)put(held.join('+'),H.shared.edits.map(([a,b])=>[a,b.replace(/@(\w+)@/g,(_,k)=>on.includes(k)?H.shared.values[k]:'0')]));
  const s=document.createElement('script');s.textContent=src;document.currentScript.after(s);
@@ -57,7 +57,8 @@
   body.append(el('label',{},c,el('span',{text:t.name}),el('i',{text:t.cost==='0'?'':t.cost}),el('small',{text:t.desc})))
  }
  const go=extra=>{
-  const p=new URLSearchParams(location.search),ids=[...body.querySelectorAll('input')].filter(c=>c.checked).map(c=>c.dataset.id);
+  const p=new URLSearchParams(location.search),picked=[...body.querySelectorAll('input')].filter(c=>c.checked).map(c=>c.dataset.id);
+  const ids=picked.filter(id=>{const t=H.tweaks.find(t=>t.id===id);return !t.needs||picked.includes(t.needs)});
   p.set('tw',ids.length?ids.join(','):'none');p.delete('t');p.delete('from');
   for(const k in extra||{})p.set(k,extra[k]);
   location.search=p.toString()
