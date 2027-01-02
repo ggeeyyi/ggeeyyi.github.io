@@ -1,1155 +1,509 @@
-/*
- * charts.js: window.MulticsCharts
- *
- * Dependency-free SVG charts for the Multics dashboard. Runs the same on file:// and http://.
- *
- * Data: measured values are read from window.MULTICS_DATA on every render. SPEC holds the constants that the
- * chart brief fixes but the data schema does not carry (HBM ceiling, gate thresholds, FOV angles, Stage C plan
- * figures). Change them there if the plan changes.
- *
- * Roofline: the chart plots measured TFLOPS per workload against the BF16 peak. It has no operational-intensity
- * axis because the schema carries neither memory bandwidth nor FLOP/byte.
- *
- * Status: checked by reading only, never executed. Run `node --check charts.js`, then open the page in both themes.
- */
-(function () {
-  "use strict";
+/* Standalone SVG figures. All measurements come from MULTICS_DATA. */
+(() => {
+  'use strict';
+  const charts = new Map();
 
-  const SPEC = {
-    hbmGiB: 141,
-    auroc: { lo: 0.4, hi: 1.0, chance: 0.5, gate: 0.6 },
-    rhoRef: 0.01,
-    fov: { naive: "73.74°", real: "57.62°" },
-    clusteredP: "0.03125",
-    invalidCell: "core_4p_p10_b2",
-    filesVerified: "2,100/2,100",
-    first100Overlap: "2391949",
-    pod2Match: "2391952",
-    frozenGates: "18/18 γ=-4.000",
-    stageC: {
-      genMin: 162, totalMin: [215, 221],
-      students: [["50-step", 1, "1×"], ["8-step", 11.3, "~11.3×"], ["4-step", 20.4, "~20.4×"]],
-      fps: "~19 FPS realtime, 8 GPUs",
-      gammas: [[-4, "37% overshoot"], [-2, "sweet spot"], [-1, ""]], window: 7, survive: 8, blocks: 14,
-      sfmGate: "SfM +20 pp", kpmGate: "Period-3 GeoKPM +5 pp"
-    }
-  };
-  const ROT = "RotErr (rad, 42f sum)";
-  const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
-  const PALETTE = {
-    dark: {
-      text: "#E6EBF5", muted: "#A3AFC4", grid: "rgba(163,175,196,.20)", axis: "rgba(163,175,196,.55)", surface: "#131A28", on: "#0B111D",
-      blue: "#7AB0FF", teal: "#45CDB8", amber: "#F4BC55", rose: "#F78399", violet: "#B39BFF", slate: "#93A1BA", green: "#72D69A"
-    },
-    light: {
-      text: "#182235", muted: "#4F5D75", grid: "rgba(79,93,117,.20)", axis: "rgba(79,93,117,.55)", surface: "#FFFFFF", on: "#FFFFFF",
-      blue: "#2C66C8", teal: "#0F7F70", amber: "#A86A08", rose: "#BE2F4C", violet: "#6A49C8", slate: "#5F6E87", green: "#237A48"
-    }
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmt = (n, digits = 2) => n.toLocaleString('en-US', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+  const col = c => `var(--${c})`;
+  const row = (items, fn) => items.map(fn).join('');
+  const note = s => `<p class="fig-note">${esc(s)}</p>`;
+  const flag = s => `<div class="fig-flag">${esc(s)}</div>`;
+  const unit = s => `<span class="fig-unit">${esc(s)}</span>`;
+  const stats = items => `<div class="fig-stats">${row(items, ([label,value,c='ink']) => `<div><small>${esc(label)}</small><b style="color:${col(c)}">${esc(value)}</b></div>`)}</div>`;
+  const title = (s, legend=[]) => `<div class="fig-heading"><strong>${esc(s)}</strong><div class="fig-key">${row(legend, ([label,c]) => `<span><i style="--key-color:${col(c)}"></i>${esc(label)}</span>`)}</div></div>`;
+  const svg = (label,h,body,w=780,min=640) => `<div class="fig-scroll"><svg class="fig-svg" style="min-width:${min}px" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(label)}">${body}</svg></div>`;
+  const text = (x,y,s,c='muted',anchor='start',weight=500,size=14) => `<text x="${x}" y="${y}" fill="${col(c)}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" dominant-baseline="middle">${esc(s)}</text>`;
+  const center = (x,y,s,c='ink',weight=650,size=15) => text(x,y,s,c,'middle',weight,size);
+  const rect = (x,y,w,h,c='soft',r=4,opacity=1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${col(c)}" opacity="${opacity}"/>`;
+  const hit = (x,y,w,h) => `<rect class="fig-hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="transparent"/>`;
+  const line = (x,y,x2,y2,c='line',width=1,dash='') => `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${col(c)}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+  const path = (points,c='blue',width=2.5,dash='',opacity=1) => `<polyline points="${points.join(' ')}" stroke="${col(c)}" stroke-width="${width}" opacity="${opacity}" fill="none" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
+  const dot = (x,y,c='blue',r=5) => `<circle class="fig-dot" cx="${x}" cy="${y}" r="${r}" fill="${col(c)}" stroke="${col('surface')}" stroke-width="1.5"/>`;
+  const mark = (tip,body) => `<g role="img" data-chart-tip="${esc(tip)}" aria-label="${esc(tip)}" tabindex="0">${body}</g>`;
+  const badge = (x,y,w,h,label,sub,c='blue',tip=label+' · '+sub) => mark(tip,
+    rect(x,y,w,h,c,9,.085) + rect(x,y,4,h,c,2) + center(x+w/2,y+h/2-10,label,c) + center(x+w/2,y+h/2+12,sub,'ink',500,13.5));
+  const arrow = (x,y,x2,y2,c='muted') => {
+    const a = Math.atan2(y2-y, x2-x);
+    return line(x,y,x2,y2,c,1.5) + [-.55,.55].map(d => line(x2,y2,x2-7*Math.cos(a+d),y2-7*Math.sin(a+d),c,1.5)).join('');
   };
 
-  let C = PALETTE.dark, fontFamily = "system-ui, sans-serif", mctx = null, uid = 0, hid = 0, defs = "";
-
-  function theme() {
-    const light = document.documentElement.dataset.theme === "light";
-    const t = Object.assign({ light }, light ? PALETTE.light : PALETTE.dark);
-    const cs = getComputedStyle(document.documentElement);
-    const read = (key, names, re) => {
-      for (const n of names) {
-        const v = cs.getPropertyValue(n).trim();
-        if (re.test(v)) { t[key] = v; return; }
+  function installTooltip() {
+    const tip = document.createElement('div');
+    tip.className = 'chart chart-tip';
+    tip.hidden = true;
+    tip.setAttribute('role','tooltip');
+    document.body.appendChild(tip);
+    let current;
+    const hide = () => { tip.hidden = true; current = null; };
+    const show = e => {
+      const target = e.target.closest?.('[data-chart-tip]');
+      if (!target) { if (current) hide(); return; }
+      if (current !== target) {
+        tip.textContent = target.dataset.chartTip;
+        tip.hidden = false;
+        current = target;
       }
+      const keyboard = e.type === 'focusin';
+      const box = keyboard && target.getBoundingClientRect();
+      const x = keyboard ? box.x + box.width/2 : e.clientX;
+      const y = keyboard ? box.bottom : e.clientY;
+      const top = y + 16 + tip.offsetHeight < innerHeight ? y + 16 : y - tip.offsetHeight - 14;
+      tip.style.left = Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';
+      tip.style.top = Math.max(8,top)+'px';
     };
-    const color = /^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|okl)/i;
-    read("text", ["--text-primary", "--text", "--fg"], color);
-    read("muted", ["--text-secondary", "--text-muted", "--muted"], color);
-    read("surface", ["--bg-card", "--card-bg", "--surface", "--card"], /^#[0-9a-f]{6}$/i);
-    return t;
+    for (const event of ['pointermove','pointerdown','focusin']) document.addEventListener(event, show);
+    document.addEventListener('pointerout', e => { if (!e.relatedTarget || (current && !current.contains(e.relatedTarget))) hide(); });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('scroll', hide, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   }
 
-  /* ---------- numbers and data ---------- */
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const num = (v) => { const n = typeof v === "number" ? v : parseFloat(v); return Number.isFinite(n) ? n : null; };
-  const f = (v, d = 2) => {
-    const n = num(v);
-    return n == null ? "n/a" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-  };
-  const sg = (v, d = 2) => (num(v) > 0 ? "+" : "") + f(v, d);
-  const raw = (v) => { const n = num(v); return n == null ? "n/a" : String(+n.toPrecision(5)); };
-  const sraw = (v) => (num(v) > 0 ? "+" : "") + raw(v);
-  const any = (v) => (v == null ? null : typeof v === "number" ? raw(v) : String(v));
-  const pc = (v) => { const n = num(v); return n == null ? null : Math.abs(n) <= 1 ? n * 100 : n; };
-  const sec = (ms) => (num(ms) == null ? "n/a" : `${f(num(ms) / 1000, 2)} s`);
-  const need = (p) => {
-    const v = p.split(".").reduce((o, k) => (o == null ? undefined : o[k]), window.MULTICS_DATA);
-    if (v == null) throw new Error(`window.MULTICS_DATA.${p} is missing`);
-    return v;
-  };
-
-  /* ---------- text measurement ---------- */
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const tw = (s, size = 12, weight = 400) => {
-    if (!mctx) { const cv = document.createElement("canvas"); mctx = cv.getContext ? cv.getContext("2d") : null; }
-    if (!mctx) return String(s).length * size * 0.58;
-    mctx.font = `${weight} ${size}px ${fontFamily}`;
-    return mctx.measureText(String(s)).width;
-  };
-  const fit = (s, maxW, size = 12, weight = 400) => {
-    let t = String(s == null ? "" : s);
-    if (tw(t, size, weight) <= maxW) return t;
-    while (t.length > 1 && tw(t + "…", size, weight) > maxW) t = t.slice(0, -1);
-    return t.trimEnd() + "…";
-  };
-  const wrap = (s, maxW, size = 12, weight = 400, maxLines = 2) => {
-    const lines = [];
-    let cur = "";
-    for (const word of String(s == null ? "" : s).split(/\s+/).filter(Boolean)) {
-      const next = cur ? `${cur} ${word}` : word;
-      if (cur && tw(next, size, weight) > maxW) { lines.push(cur); cur = word; } else cur = next;
-    }
-    if (cur) lines.push(cur);
-    if (lines.length > maxLines) lines.splice(maxLines - 1, lines.length, lines.slice(maxLines - 1).join(" "));
-    return lines.map((l) => fit(l, maxW, size, weight));
-  };
-
-  /* ---------- SVG primitives (y is always the vertical centre of a text line) ---------- */
-  const r = (v) => Math.round(v * 10) / 10;
-  const A = (o) => {
-    let s = "";
-    for (const k in o || {}) if (o[k] != null && o[k] !== false) s += ` ${k}="${o[k]}"`;
-    return s;
-  };
-  const rect = (x, y, w, h, fill, o) => `<rect x="${r(x)}" y="${r(y)}" width="${r(Math.max(0, w))}" height="${r(Math.max(0, h))}" fill="${fill}"${A(o)}/>`;
-  const line = (x1, y1, x2, y2, stroke, o) => `<line x1="${r(x1)}" y1="${r(y1)}" x2="${r(x2)}" y2="${r(y2)}" stroke="${stroke}"${A(o)}/>`;
-  const path = (d, o) => `<path d="${d}"${A(Object.assign({ fill: "none" }, o))}/>`;
-  const circ = (x, y, rad, fill, o) => `<circle cx="${r(x)}" cy="${r(y)}" r="${rad}" fill="${fill}"${A(o)}/>`;
-  const group = (x, y, s) => `<g transform="translate(${r(x)} ${r(y)})">${s}</g>`;
-  const ANCHOR = { s: "start", m: "middle", e: "end" };
-  const txt = (x, y, s, size = 12, fill = C.text, a = "s", weight = 400, o) =>
-    `<text x="${r(x)}" y="${r(y + size * 0.35)}" font-size="${size}" fill="${fill}" text-anchor="${ANCHOR[a]}" font-weight="${weight}"${A(o)}>${esc(s)}</text>`;
-  const DASH = { "stroke-dasharray": "3 4" };
-  const REF = { "stroke-width": 1.5, "stroke-dasharray": "6 4" };
-
-  const pill = (x, y, s, { c = C.muted, a = "s", size = 11 } = {}) => {
-    const w = tw(s, size, 700) + 14, h = size + 8, x0 = a === "e" ? x - w : a === "m" ? x - w / 2 : x;
-    return rect(x0, y - h / 2, w, h, C.surface, { rx: h / 2 }) +
-      rect(x0, y - h / 2, w, h, c, { rx: h / 2, "fill-opacity": 0.15, stroke: c, "stroke-opacity": 0.55 }) +
-      txt(x0 + w / 2, y, s, size, c, "m", 700);
-  };
-  const tri = (x, y, dir, c) => path(`M${r(x)} ${r(y)}${{ r: "l-7 -4v8z", d: "l-4 -7h8z", l: "l7 -4v8z" }[dir]}`, { fill: c });
-  const arrow = (x1, y1, x2, y2, c) => line(x1, y1, x2, y2, c, { "stroke-width": 1.6 }) + tri(x2, y2, x1 === x2 ? "d" : x2 > x1 ? "r" : "l", c);
-  const hatch = (c) => {
-    const id = `mc-hatch-${uid}-${(hid += 1)}`;
-    defs += `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${c}" fill-opacity=".10"/><line x1="0" y1="0" x2="0" y2="7" stroke="${c}" stroke-width="2.4" stroke-opacity=".7"/></pattern>`;
-    return `url(#${id})`;
-  };
-  const arc = (cx, cy, R, t0, t1) => {
-    const at = (t) => `${r(cx - R * Math.cos(Math.PI * t))} ${r(cy - R * Math.sin(Math.PI * t))}`;
-    return `M${at(t0)}A${R} ${R} 0 0 1 ${at(t1)}`;
-  };
-
-  /* Tooltip payload, spread into an element's attributes. Empty and n/a rows are dropped. */
-  const tip = (title, rows = [], note) => {
-    const body = rows.filter((q) => q && q[1] != null && q[1] !== "" && !String(q[1]).startsWith("n/a"))
-      .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
-    return { class: "mc-mark", "data-mtip": esc(`<b>${esc(title)}</b>${body ? `<table>${body}</table>` : ""}${note ? `<p>${esc(note)}</p>` : ""}`) };
-  };
-
-  /* ---------- scales, axes, curves ---------- */
-  const lin = (d0, d1, r0, r1) => (v) => { const n = num(v); return r0 + (((n == null ? d0 : n) - d0) / (d1 - d0 || 1)) * (r1 - r0); };
-  const ticks = (lo, hi, n = 5) => {
-    const rough = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(rough))), m = rough / p;
-    const step = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p, out = [];
-    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(10));
-    return out;
-  };
-  const gridX = (sc, ts, y0, y1, fmt, title, x0, x1) =>
-    ts.map((t) => line(sc(t), y0, sc(t), y1, C.grid, DASH) + txt(sc(t), y1 + 12, fmt(t), 11, C.muted, "m")).join("") +
-    (title ? txt((x0 + x1) / 2, y1 + 30, title, 11, C.muted, "m", 500) : "");
-  const gridY = (sc, ts, x0, x1, fmt) =>
-    ts.map((t) => line(x0, sc(t), x1, sc(t), C.grid, DASH) + txt(x0 - 8, sc(t), fmt(t), 11, C.muted, "e")).join("");
-
-  /* Monotone cubic interpolation, so smoothing never overshoots the data. */
-  function smooth(p) {
-    const n = p.length;
-    if (n < 3) return `M${p.map((q) => `${r(q[0])} ${r(q[1])}`).join("L")}`;
-    const dx = [], m = [], t = [];
-    for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
-    t[0] = m[0]; t[n - 1] = m[n - 2];
-    for (let i = 1; i < n - 1; i++) {
-      t[i] = m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
-    }
-    let d = `M${r(p[0][0])} ${r(p[0][1])}`;
-    for (let i = 0; i < n - 1; i++) {
-      const h = dx[i] / 3;
-      d += `C${r(p[i][0] + h)} ${r(p[i][1] + t[i] * h)} ${r(p[i + 1][0] - h)} ${r(p[i + 1][1] - t[i + 1] * h)} ${r(p[i + 1][0])} ${r(p[i + 1][1])}`;
-    }
-    return d;
+  // Each chart has local button state. Repaint only the figure to retain keyboard focus.
+  function mount(name,groups,render) {
+    const root = document.getElementById('chart-'+name);
+    if (!root) throw new Error('未找到图表容器 chart-'+name);
+    root.classList.add('chart');
+    const selected = groups.map(g => g[2] || 0);
+    root.innerHTML = row(groups, ([label,opts],i) =>
+      `<div class="fig-tools"><span class="fig-label">${esc(label)}</span><div class="seg" role="group" aria-label="${esc(label)}">${row(opts,(s,j) =>
+      `<button type="button" data-fig-group="${i}" data-fig-opt="${j}">${esc(s)}</button>`)}</div></div>`) + '<div class="fig-body"></div>';
+    const redraw = () => {
+      root.querySelectorAll('[data-fig-group]').forEach(b => {
+        const active = selected[b.dataset.figGroup] === +b.dataset.figOpt;
+        b.classList.toggle('active',active);
+        b.setAttribute('aria-pressed',String(active));
+      });
+      root.querySelector('.fig-body').innerHTML = render(...selected);
+    };
+    const select = (index,group=0) => {
+      if (!groups[group]?.[1][index]) return;
+      selected[group] = index;
+      redraw();
+    };
+    root.addEventListener('click',e => {
+      const b = e.target.closest('[data-fig-group]');
+      if (b) select(+b.dataset.figOpt,+b.dataset.figGroup);
+    });
+    charts.set(name,select);
+    redraw();
   }
-  /* Push label positions apart until each pair is at least `gap` away. */
-  const spread = (ys, gap) => {
-    const o = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y), out = [];
-    for (let it = 0; it < 80; it++) {
-      for (let k = 1; k < o.length; k++) {
-        const d = gap - (o[k].y - o[k - 1].y);
-        if (d > 0) { o[k - 1].y -= d / 2; o[k].y += d / 2; }
+
+  // Bars sharing an axis use the same scale. Labels stay outside even the smallest bars.
+  function grouped(caption,rows,series,max,format,options={}) {
+    const left = options.left || 152, w = 780, sw = w-left-(options.right||148);
+    const step = series.length === 1 ? 44 : 18*series.length+20;
+    const height = step*rows.length+34;
+    const x = v => left+sw*v/max;
+    const ticks = options.ticks || [0,.25,.5,.75,1].map(t=>Math.round(t*max*100)/100);
+    let body = row(ticks,t => line(x(t),25,x(t),height-6) + center(x(t),11,t,'muted',500,13));
+    body += row(rows, (item,i) => {
+      const y = 28+step*(i+.5);
+      const detail = series.map(([name,,key]) => name+'   '+format(item[key],item,key)).join('\n');
+      const c = item.color || 'ink';
+      const bars = row(series,([,color,key],j) => {
+        const v=item[key], cy=y+(j-(series.length-1)*.5)*18;
+        return rect(left,cy-(series.length===1?9:6),x(v)-left,series.length===1?18:12,item.color||color,3)
+          + text(x(v)+8,cy,format(v,item,key),item.color||'ink','start',600,13.5);
+      });
+      return mark(item.tip || item.name+'\n'+detail,hit(1,y-step/2,w-2,step)+text(6,y,item.name,c,'start',650)+bars);
+    });
+    return title(caption,series.length>1?series:[]) + svg(caption,height,body);
+  }
+
+  function stacked(caption,rows,series,total,max,ticks,format) {
+    const left=135,width=420,height=rows.length*55+34;
+    let body = row(ticks,t=>line(left+width*t/max,27,left+width*t/max,height-8)+center(left+width*t/max,12,fmt(t,0),'muted',500,13));
+    body += row(rows,(item,i) => {
+      const y=54+55*i;
+      const sum = series.reduce((s,[,,k])=>s+item[k],0);
+      let dx=left;
+      // Encode reported totals as lengths, then apportion by recorded phase times.
+      const bars = row(series,([,color,key])=>{
+        const w = width*(item[total]/max)*item[key]/sum;
+        const bar = rect(dx,y-10,w,20,color,0);
+        dx+=w;
+        return bar;
+      });
+      const tip = [item.label,...series.map(([s,,k])=>s+'   '+format(item[k])),'总计   '+format(item[total]),item.extra].join('\n');
+      return mark(tip,hit(0,y-25,780,50)+text(6,y,item.name,'ink','start',650)+bars
+        + text(675,y,format(item[total]),'ink','end',650) + text(770,y,item.gain,i?'green':'muted','end',700,15));
+    });
+    return title(caption,series) + svg(caption,height,body);
+  }
+
+  function training(data,p) {
+    const rows=data.arms.map((a,i)=>({...a,
+      name:(i===0?'基线':a.tag==='Lossless'?'无损':'全栈')+'  '+a.label.match(/c\d+\/s\d+/)[0],
+      gain:i?fmt(a.speedup,3)+'×':'基线',
+      extra:'峰值分配 '+fmt(a.alloc_gib)+' GiB · loss₀ '+fmt(a.loss0,6)}));
+    const tabs = ['耗时分解','峰值显存'];
+    if (p===10) tabs.push('速度与显存 · Pareto');
+    mount('p'+p,[['对比维度',tabs]],view=>{
+      if (view===2) return pareto(rows);
+      if (view===1) return grouped('峰值显存 · GiB ↓',rows,[['已分配 Alloc','blue','alloc_gib'],['已预留 Reserved','violet','reserved_gib']],141,v=>fmt(v)+' GiB',{ticks:[0,35,70,105,141]})+
+        note(p===4?'P4 无损栈取消全部重算，用显存换时间。加入 2B 后，峰值分配再降 12.73 GiB。':'同为 c30/s0，峰值分配从 80.67 降到 30.69 GiB，下降 62.0%。极速档另有显存代价。');
+      const max = p===4?30000:70000;
+      return stacked('每步训练耗时 · ms ↓',rows,[['前向 Fwd','teal','fwd_ms'],['反向 Bwd','blue','bwd_ms'],['更新 Opt','amber','opt_ms']],'total_ms',max,[0,max/4,max/2,3*max/4,max],v=>fmt(v)+' ms')+
+        note('条长对应独立记录的每步总耗时，色段按三项分时比例划分。分时之和可能与总耗时略有出入，悬停或轻触可看明细。');
+    });
+  }
+
+  function pareto(rows) {
+    const x=a=>60+(a-20)*5.55, y=t=>281-(t/1000-47)*10.6;
+    const pts=rows.map(a=>[x(a.alloc_gib),y(a.total_ms)]);
+    let body=text(60,16,'每步秒数 ↓','ink','start',650) + text(728,16,'c16/s16 超过 141 GiB · OOM','rose','end',650);
+    body+=row([48,52,56,60,64,68],t=>line(60,y(t*1000),x(141),y(t*1000))+text(45,y(t*1000),t,'muted','end'));
+    body+=row([20,40,60,80,100,120,141],g=>line(x(g),43,x(g),288,g===141?'rose':'line',g===141?2:1,g===141?'5 4':'')+center(x(g),303,g,g===141?'rose':'muted',500,13));
+    body+=rect(x(141),40,37,250,'rose',2,.08)+center(395,330,'峰值分配显存 · GiB ↓','muted',550,14);
+    body+=path([pts[1],pts[2],pts[3]],'teal',2,'5 4')+path([pts[1],pts[4],pts[5]],'blue',2.7);
+    const offsets=[[0,-19],[0,-20],[-20,-19],[38,-18],[-39,21],[64,0]];
+    body+=row(rows,(a,i)=>{
+      const [px,py]=pts[i], [dx,dy]=offsets[i], c=i===0?'muted':i<=3?'teal':'blue';
+      return mark(a.label+'\n'+fmt(a.total_ms)+' ms · '+fmt(a.alloc_gib)+' GiB\n'+a.gain,hit(px-12,py-12,24,24)+dot(px,py,c,7)+center(px+dx,py+dy,a.name,c,650,13.5));
+    });
+    return title('越靠左下，耗时和显存都越低',[['仅限无损 · 虚线','teal'],['含可选 2B · 实线','blue']])+
+      svg('P10 训练配置的时间与显存前沿',352,body)+note('连线只连接现有配置中未被其他方案同时在两项上超越的点。越过红线的 c16/s16 无法完成，故不画虚构的运行时间。');
+  }
+
+  function inference(a) {
+    const inf=a.infer_50step, dist=a.distill_b3;
+    mount('infer',[['任务',['50 步推理','Self-Forcing 蒸馏','Track 2B · 7 项指标']]],view=>{
+      if (view===2) return evaluation(inf.eval_all_7metrics);
+      if (view===1) {
+        const rows=dist.arms.map((r,i)=>({...r,name:['基线','C1 · 极速','C2 · 省显存'][i],gain:i?fmt(r.speedup,3)+'×':'基线',extra:'峰值分配 '+fmt(r.alloc_gib)+' GiB'}));
+        return stacked('单周期耗时 · s ↓',rows,[['判别器展开','teal','critic_rollout_s'],['判别器打分','blue','critic_score_s'],['学生更新','violet','student_s']],'cycle_s',300,[0,75,150,225,300],v=>fmt(v,1)+' s')+
+          stats([['基线分配','61.43 GiB'],['C1 · 速度优先','56.60 GiB','blue'],['C2 · CPU 快照','35.69 GiB','green'],['C2 · 显存降幅','41.9%','green']])+
+          note('总耗时与分项分别记录，分项显示精度为 0.1 秒。Gate 3 偏差 0.066σ，H20 GPU 测试 54/54 通过。');
       }
-    }
-    o.forEach((q) => { out[q.i] = q.y; });
-    return out;
-  };
-
-  /* ---------- reusable panels: each returns { s, h } ---------- */
-  const head = (w, title, sub) => {
-    let y = 9, s = "";
-    wrap(title, w, 14, 700, 2).forEach((l) => { s += txt(0, y, l, 14, C.text, "s", 700); y += 18; });
-    if (sub) wrap(sub, w, 11.5, 400, 3).forEach((l) => { s += txt(0, y, l, 11.5, C.muted); y += 16; });
-    return { s, h: y + 6 };
-  };
-  const labelW = (rows, cap) => Math.min(cap, Math.max(40, ...rows.map((q) => Math.max(tw(q.label, 12.5, 600), tw(q.sub || "", 10.5)))) + 2);
-  const rowLabel = (q, lw, yc) => {
-    const a = wrap(q.label, lw, 12.5, 600, 2), b = q.sub ? wrap(q.sub, lw, 10.5, 400, a.length > 1 ? 1 : 2) : [];
-    let y = yc - (a.length * 15 + b.length * 13) / 2, s = "";
-    a.forEach((l) => { s += txt(0, y + 7.5, l, 12.5, C.text, "s", 600); y += 15; });
-    b.forEach((l) => { s += txt(0, y + 6.5, l, 10.5, C.muted); y += 13; });
-    return s;
-  };
-
-  function dual(W, left, right, ratio = 0.5) {
-    const gap = 40;
-    if (W < 840) {
-      const a = left(W), b = right(W);
-      return { s: a.s + group(0, a.h + 28, b.s), h: a.h + 28 + b.h };
-    }
-    const wl = Math.round((W - gap) * ratio), a = left(wl), b = right(W - gap - wl), h = Math.max(a.h, b.h);
-    return { s: a.s + line(wl + gap / 2, 0, wl + gap / 2, h, C.grid) + group(wl + gap, 0, b.s), h };
+      const rows=inf.configs.map((r,i)=>({...r,name:['SDPA 基线','Stage 1 缓存','批量 CFG','B2 · N0','B2 · N1'][i],gain:i?fmt(r.speedup_e2e)+'×':'基线',extra:'显存 '+fmt(r.peak_vram_gib)+' GiB · causal '+fmt(r.causal_s)+' s'}));
+      return stacked('端到端耗时 · s ↓',rows,[['DiT 去噪','blue','dit_s'],['VAE 解码','teal','vae_s'],['其他','amber','other_s']],'total_e2e_s',1400,[0,350,700,1050,1400],v=>fmt(v)+' s')+
+        note('N0 的异步保存让其他开销降到 3.94 秒。N1 另将多段视频合批解码，峰值显存由 50.03 升到 57.92 GiB。加速倍数沿用报告口径。');
+    });
   }
 
-  function stackPanel({ w, title, sub, rows, cols, fmtTick, fmtSeg, rowH = 54, bh = 26 }) {
-    const H = head(w, title, sub), lw = labelW(rows, w * 0.28);
-    const cw = cols.map((c, i) => Math.max(tw(c.h, 10.5, 500), ...rows.map((q) => tw(q.cells[i], 12, 700) + (c.pill ? 14 : 0))) + 16);
-    const x0 = lw + 14, x1 = w - cw.reduce((a, b) => a + b, 0), yT = H.h + 20, yB = yT + rows.length * rowH;
-    const sums = rows.map((q) => q.segs.reduce((a, g) => a + (num(g.v) || 0), 0)), hi = Math.max(1e-9, ...sums), sc = lin(0, hi, x0, x1);
-    let s = H.s + gridX(sc, ticks(0, hi, x1 - x0 < 340 ? 3 : 5), yT, yB, fmtTick), cx = x1;
-    const ends = cw.map((q) => (cx += q));
-    cols.forEach((c, i) => { s += txt(ends[i], H.h + 8, c.h, 10.5, C.muted, "e", 500); });
-    rows.forEach((q, i) => {
-      const yc = yT + rowH * (i + 0.5);
-      let at = 0;
-      s += rowLabel(q, lw, yc);
-      q.segs.forEach((g) => {
-        const v = num(g.v) || 0, a = sc(at), b = sc(at + v), lab = fmtSeg(v);
-        at += v;
-        s += rect(a, yc - bh / 2, b - a - 1, bh, g.c, { rx: 2, ...tip(`${q.label}: ${g.n}`, [[g.n, `${lab} (${f((v / (sums[i] || 1)) * 100, 1)}%)`], ...q.tip]) });
-        if (b - a > tw(lab, 11, 600) + 10) s += txt((a + b) / 2, yc, lab, 11, C.on, "m", 600);
+  function evaluation(rows) {
+    const zero=368;
+    let body = row([[-5,'−5%'],[0,'参考值'],[5,'+5%']],([v,s])=>center(zero+38*v,14,s,'muted',550,13)+line(zero+38*v,29,zero+38*v,336,v?'line':'muted',1,v?'4 4':''));
+    body+=center(674,14,'参考 → FP32','ink',600,13);
+    body+=row(rows,(r,i)=>{
+      const y=52+43*i, ref=r.reported_ref??(r.metric==='GeoKPM'?54.174:r.v47_ref);
+      const x=zero+3800*(r.t2b_fp32_rope/ref-1), c=r.highlight?'rose':'blue';
+      const f=v=>fmt(v,['SSIM','LPIPS'].includes(r.metric)?5:r.metric==='PSNR'?4:3)+(r.unit==='%'?'%':'');
+      const label=r.metric+(r.unit==='dB'?' (dB)':'')+(r.higher_better?' ↑':' ↓');
+      const tip=label+'\n报告参考值   '+f(ref)+'\nv47 复测   '+f(r.v47_ref)+'\nTier B2   '+f(r.tierb_opt)+'\n2B FP32   '+f(r.t2b_fp32_rope);
+      return mark(tip,(r.highlight?rect(1,y-19,778,38,'rose',6,.065):'')+hit(0,y-21,780,42)+text(6,y,label,r.highlight?c:'ink','start',650)+line(zero,y,x,y,c,3)+dot(x,y,c,5.5)+text(771,y,f(ref)+' → '+f(r.t2b_fp32_rope),r.highlight?c:'ink','end',600,13.5));
+    });
+    return title('零样本开启 2B 后，各指标相对参考值的变化') + svg('七项指标对照',350,body)+
+      flag('CAND_TOL_WARN · GeoKPM 54.174% → 51.796%（-2.38 pp） · WAN_FP32_ROPE=0 默认关闭')+
+      note('横轴是相对变化率，箭头是指标的优选方向。右侧列出原始值。GeoKPM 的 v47 复测值为 54.179%，百分点差按报告参考值 54.174% 计算。');
+  }
+
+  function roofline(d) {
+    const k=d.kernel_comparison.map(v=>({...v,name:v.cfg}));
+    const act=d.action_cross_ms_30l.map(v=>({...v,name:v.cfg}));
+    mount('roof',[['观察指标',['稀疏注意力耗时','Triton 加速比','峰值吞吐','动作交叉注意力']]],view=>{
+      if (view===3) return grouped('30 层动作交叉注意力 · ms ↓',act,[['SDPA','muted','sdpa_ms'],['Flex','violet','flex_ms'],['Triton','teal','triton_ms']],1600,v=>v+' ms');
+      if (view===2) return grouped('BF16 吞吐 · TFLOPS ↑',k,[['Triton','teal','triton_tflops']],d.h20_peak_tflops,v=>fmt(v,1),{ticks:[0,37,74,111,148]}) + note('最右端代表 H20-3e 的 148 TFLOPS 理论峰值。这里比较算子吞吐，不能把利用率当作整轮训练的加速倍数。');
+      if (view===1) return grouped('64×64 Triton 相对原始 Flex 的加速比 ↑',k,[['加速比','blue','speedup_vs_base']],3,v=>fmt(v)+'×',{ticks:[0,1,2,3]});
+      return grouped('稀疏注意力单层耗时 · ms ↓',k,[['Flex 基线','muted','base_flex_ms'],['Flex 1D','violet','unit1d_flex_ms'],['Triton 64×64','teal','triton_64_ms']],540,(v,r,key)=>fmt(v)+' ms'+(key==='triton_64_ms'?' · '+fmt(r.speedup_vs_base)+'×':''),{left:105,right:165});
+    });
+  }
+
+  function auditSplit(d) {
+    mount('leak',[],()=>{
+      const labels=Object.entries(d.train_csv_breakdown);
+      let body=badge(8,12,160,68,d.csv_total+' 份 CSV','逐份审计','blue')+arrow(174,46,202,46)
+        + badge(210,12,162,68,d.train_csvs+' 份训练表','提取 match_id','teal')+arrow(379,46,407,46)
+        + badge(415,12,156,68,d.excluded_train_matches+' 场训练对局','按对局去重','teal')+arrow(577,46,601,46)
+        + badge(608,12,164,68,'排除 '+d.excluded_union_matches+' 场','与 first100 取并集','green');
+      body+=line(290,80,290,103)+line(290,103,85,103)+line(85,103,85,117)+center(85,134,'训练表构成','muted',600,14);
+      body+=row(labels,([key,n],i)=>mark(key+' 玩家训练清单 · '+n+' 份',rect(6+i*85,154,76,48,'teal',6,.08)+center(44+i*85,178,key+' × '+n,'teal',650,13.5)));
+      body+=arrow(493,86,493,126,'rose')+badge(445,133,327,69,'发现重叠 · match_id 2391949','旧 first100.full.csv 混入训练对局','rose');
+      return svg('审计训练清单，找出旧验证集泄漏',214,body);
+    });
+    mount('maps',[['统计单位',['回合','片段行']]],v=>{
+      const key=v?'clips':'rounds';
+      return grouped('五张地图的'+(v?'片段行数':'回合数'),d.map_distribution.map(r=>({...r,name:r.map})),[['val90r','blue','val90r_'+key],['嵌套子集 val60r','teal','val60r_'+key]],20,n=>n,{left:125,right:60})+
+        note('同一回合可截出多个片段。de_inferno 的 val90r 有 20 行，却只有 10 个回合。重复取片不能增加独立对局数。');
+    });
+  }
+
+  function forest(d) {
+    const [base,...models]=d.models;
+    mount('gate',[],()=>{
+      const x=v=>104+(v-.45)*900;
+      let body=row([.5,.6,.7,.8,.9],v=>line(x(v),35,x(v),208)+center(x(v),225,fmt(v,1),'muted',500,13));
+      body+=line(x(base.auroc),35,x(base.auroc),209,'amber',2.5,'6 4')+center(x(base.auroc),17,'仅位姿 '+fmt(base.auroc,4),'amber');
+      body+=text(770,17,'AUROC  [95% CI]','muted','end',550);
+      body+=row(models,(r,i)=>{
+        const y=65+56*i,c=i?'muted':'blue';
+        return mark(r.label+'\nAUROC '+fmt(r.auroc,5)+'  ['+fmt(r.ci_lo,5)+', '+fmt(r.ci_hi,5)+']\nECE '+fmt(r.ece,5)+'\n'+r.note,
+          hit(0,y-24,780,48)+text(12,y,r.id,c,'start',700,16)+line(x(r.ci_lo),y,x(r.ci_hi),y,c,3)
+          +row([r.ci_lo,r.ci_hi],n=>line(x(n),y-7,x(n),y+7,c,2))+dot(x(r.auroc),y,c,7)
+          +text(770,y,fmt(r.auroc,4)+'   ['+fmt(r.ci_lo,4)+', '+fmt(r.ci_hi,4)+']','ink','end',600));
       });
-      cols.forEach((c, k) => {
-        s += c.pill ? pill(ends[k], yc, q.cells[k], { a: "e", c: c.pill(q), size: 12 }) : txt(ends[k], yc, q.cells[k], 12, C.text, "e", 700);
+      return title('动态遮挡门控 · AUROC ↑',[['纵虚线 · 位姿基准','amber'],['横线 · 95% 置信区间','muted']])+svg('门控模型与三特征逻辑回归基线的 AUROC 森林图',246,body)
+        +note('圆点是区分可见与遮挡的能力，0.5 接近随机猜测。V25 的区间跨过位姿基准，数据不支持它优于基准。');
+    });
+  }
+
+  function cameraTap(d) {
+    mount('camera',[['参考相机',['Arm A · 基线','H1_anchor_swap · p5 锚点']]],view=>{
+      const key=view?'swap':'a', x=i=>60+i*23.8, y=v=>270-15000*v;
+      const cols=['blue','violet'];
+      let body = row([0,.005,.01,.015],v=>line(56,y(v),754,y(v),v===.01?'amber':'line',v===.01?1.5:1,v===.01?'5 4':'')+text(49,y(v),fmt(v,3),v===.01?'amber':'muted','end',550,13));
+      body+=row([0,1],team=>path(d.layers.map(r=>[x(r.layer),y(r['t'+team+'_rho_'+key])]),cols[team],2.4));
+      body+=row(d.layers,r=>{
+        const t0=r['t0_rho_'+key],t1=r['t1_rho_'+key],i=r.layer,px=x(i);
+        const tip='L'+i+' · '+(view?'p5 锚点':'Arm A')+'\nTeam 0   '+fmt(t0,5)+'\nTeam 1   '+fmt(t1,5)+(view?'':'\n所有玩家最大 ρq   '+fmt(r.max_rho_a,5)+'\n最小 κq   '+fmt(r.min_kappa_a,5)+'\n超过 1% 的玩家   '+r.gt_1pct_count+' / 10');
+        return mark(tip,hit(px-11.9,30,23.8,247)+dot(px,y(t0),cols[0],4)+dot(px,y(t1),cols[1],4)
+          +(i%3===0||i===29?center(px,295,'L'+i,'muted',500,13):line(px,270,px,275,'muted'))
+          +(!view&&i===27?dot(px,y(r.max_rho_a),'rose',5):''));
       });
+      if (!view) body+=text(743,19,'单人峰值 L27 · p9 · 0.01470','rose','end',650);
+      return title('相机向量占比 ρq = ‖cam_q‖ / ‖q‖',[['Team 0','blue'],['Team 1','violet'],['1% 参考线','amber']])+
+        svg('30 层 CamQKTap 阵营对照',316,body)
+        +stats([['Team 0 · 中位数',fmt(d['team0_median_rho_'+key],6),'blue'],['Team 1 · 中位数',fmt(d['team1_median_rho_'+key],6),'violet'],
+          ...(view?[['换锚点后 ΔMSE','+0.000034','amber']]:[['基线 · 超过 1%',d.gt_1pct_ratio],['基线 · 最小 κq',fmt(d.min_kappa_q,5)]])])
+        +note('悬停或轻触各层查看读数。阵营曲线汇总队内数据，红点标出基线中单个玩家的最大值。');
     });
-    return { s, h: yB + 24 };
   }
 
-  function hbars({ w, title, sub, rows, max, refs = [], zone, fmtTick = raw, axis, bh = 18, gap = 26, right = 8, cap = 0.3, nt = 5 }) {
-    const H = head(w, title, sub), lw = labelW(rows, w * cap), x0 = lw + 14, x1 = w - right, sc = lin(0, max, x0, x1);
-    const yT = H.h + (refs.length ? 20 : 4), pos = [];
-    let y = yT + gap / 2;
-    rows.forEach((q) => {
-      pos.push(q.bars.map((b) => { const h = b.h || bh, p = { y, h, x: sc(b.v) }; y += h + 3; return p; }));
-      y += gap - 3;
+  const armColors=['green','blue','teal','violet','amber'];
+  function decay(d,selected) {
+    const arms=d.part_b_arms;
+    const x=i=>102+192*i, y=v=>238-3.4*v;
+    let body=row([0,15,30,45,60],v=>line(67,y(v),728,y(v))+text(56,y(v),v+'%','muted','end',500,13));
+    const order=arms.map((_,i)=>i).filter(i=>i!==selected).concat(selected);
+    body+=row(order,i=>{
+      const values=arms[i].periods, c=armColors[i], bold=i===selected||i===0;
+      return path(values.map((v,j)=>[x(j),y(v)]),c,bold?3:1.5,i===0?'6 4':'',bold?1:.48)
+        +row(values,(v,j)=>dot(x(j),y(v),c,bold?5:3));
     });
-    const yB = y - gap / 2;
-    let s = H.s;
-    if (zone != null) s += rect(sc(zone), yT, x1 - sc(zone), yB - yT, C.rose, { "fill-opacity": 0.1 });
-    s += gridX(sc, ticks(0, max, nt), yT, yB, fmtTick, axis, x0, x1);
-    rows.forEach((q, i) => {
-      const P = pos[i], last = P[P.length - 1];
-      s += rowLabel(q, lw, (P[0].y + last.y + last.h) / 2);
-      q.bars.forEach((b, k) => {
-        const p = P[k], yc = p.y + p.h / 2, inside = p.x - x0 > tw(b.t || "", 11, 600) + 14;
-        s += rect(x0, p.y, p.x - x0, p.h, b.c, { rx: 2, "fill-opacity": b.o, ...(b.tip || {}) });
-        if (b.t) s += inside ? txt(p.x - 7, yc, b.t, 11, b.o != null && b.o < 0.6 ? C.text : C.on, "e", 600) : txt(p.x + 6, yc, b.t, 11, C.text, "s", 600);
-      });
+    body+=row(d.period_labels,(label,i)=>{
+      const tip=label+'\n'+arms.map(a=>a.id+'   '+fmt(a.periods[i])+'%').join('\n');
+      return mark(tip,hit(x(i)-88,18,176,224)+center(x(i),258,label,'ink',550,13)
+        +center(x(i),282,arms[selected].id+'  '+fmt(arms[selected].periods[i])+'%',armColors[selected],650,15));
     });
-    refs.forEach((q) => {
-      const x = sc(q.v), half = tw(q.t, 11, 600) / 2;
-      s += line(x, yT, x, yB, q.c, REF) + txt(clamp(x, x0 + half, w - half), H.h + 8, q.t, 11, q.c, "m", 600);
-    });
-    return { s, h: yB + (axis ? 40 : 24), sc, pos, x0, x1, yT, yB };
+    return title('视锥筛选后的 GeoKPM · 分时段变化 ↑',arms.map((a,i)=>[a.id,armColors[i]]))
+      +svg('四个生成方案和真值的分时段几何一致性',302,body)
+      +note('虚线为 GT 真值，选中组用粗线表示。悬停各时段可同时比较五组读数。');
   }
 
-  function colPanel({ w, h = 220, title, sub, groups, max, fmtTick = raw, pad = 44, maxBar = 46 }) {
-    const H = head(w, title, sub), yT = H.h + 30, yB = yT + h, x1 = w - 2, gw = (x1 - pad) / groups.length, sc = lin(0, max, yB, yT);
-    let s = H.s + gridY(sc, ticks(0, max, 5), pad, x1, fmtTick), deep = 1;
-    groups.forEach((g, i) => {
-      const n = g.bars.length, mid = pad + gw * (i + 0.5), bw = Math.min(maxBar, (gw * 0.82) / n), gx = mid - (bw * n) / 2;
-      let top = yB;
-      g.bars.forEach((b, k) => {
-        const x = gx + bw * k, y = sc(b.v), ok = num(b.v) != null;
-        top = Math.min(top, y);
-        if (ok) s += rect(x + 1, y, bw - 2, yB - y, b.c, { rx: 2, "fill-opacity": b.o, stroke: b.st, ...(b.tip || {}) });
-        if (!ok || tw(b.t, 10.5, 600) <= bw + 3) s += txt(x + bw / 2, y - 9, ok ? b.t : "n/a", 10.5, C.text, "m", 600);
-      });
-      if (g.top) s += pill(mid, top - 29, g.top.t, { a: "m", c: g.top.c });
-      const lab = wrap(g.label, gw - 6, 11.5, 600, 2);
-      deep = Math.max(deep, lab.length);
-      lab.forEach((l, k) => { s += txt(mid, yB + 14 + k * 14, l, 11.5, C.text, "m", 600); });
-    });
-    return { s: s + line(pad, yB, x1, yB, C.axis), h: yB + 16 + deep * 14 };
-  }
-
-  /* ---------- stylesheet, tooltip, mounting ---------- */
-  const CSS = `
-.mc-root{width:100%;min-width:0;font-size:12px;line-height:1.45}
-.mc-root svg{display:block;width:100%;height:auto;font-variant-numeric:tabular-nums}
-.mc-root svg text{pointer-events:none}
-.mc-mark{transition:opacity .18s ease,filter .18s ease}
-.mc-mark:hover{filter:brightness(1.14)}
-.mc-root svg:has(.mc-mark:hover) .mc-mark:not(:hover){opacity:.5}
-.mc-hit{fill:transparent;transition:fill .15s ease}
-.mc-hit:hover{fill:rgba(127,145,175,.16)}
-.mc-node{cursor:pointer;outline:none}
-.mc-node .mc-box{transition:fill-opacity .18s ease,stroke-width .18s ease}
-.mc-node:hover .mc-box,.mc-node:focus-visible .mc-box{fill-opacity:.28;stroke-width:2.6}
-.mc-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 10px 0}
-.mc-legend span{display:inline-flex;align-items:center;gap:7px}
-.mc-legend i{flex:none;width:14px;height:10px;border-radius:2px;background:var(--c)}
-.mc-legend i.light{opacity:.42}
-.mc-legend i.line,.mc-legend i.dash{width:18px;height:0;border-radius:0;background:none;border-top:3px solid var(--c)}
-.mc-legend i.dash{border-top:2px dashed var(--c)}
-.mc-legend i.hatch{background:repeating-linear-gradient(45deg,var(--c) 0 2px,transparent 2px 5px);outline:1px solid var(--c)}
-.mc-note{margin:10px 10px 0;max-width:80ch}
-.mc-error{margin:0;padding:24px;text-align:center}
-#multics-chart-tooltip{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;width:max-content;max-width:340px;padding:10px 12px;border:1px solid;border-radius:8px;font:12px/1.45 system-ui,sans-serif;opacity:0;transition:opacity .12s ease;box-shadow:0 8px 28px rgba(0,0,0,.28)}
-#multics-chart-tooltip b{display:block;margin-bottom:4px;font-size:12.5px;color:inherit}
-#multics-chart-tooltip table{width:auto;margin:0;border:0;border-collapse:collapse;background:none;font-variant-numeric:tabular-nums}
-#multics-chart-tooltip tr{background:none;border:0}
-#multics-chart-tooltip th,#multics-chart-tooltip td{border:0;background:none;color:inherit;font-size:12px;letter-spacing:normal;text-transform:none;vertical-align:top}
-#multics-chart-tooltip th{padding:1px 14px 1px 0;text-align:left;font-weight:400;opacity:.78}
-#multics-chart-tooltip td{padding:1px 0;text-align:right;font-weight:600}
-#multics-chart-tooltip p{margin:6px 0 0;color:inherit;opacity:.88}
-@media (prefers-reduced-motion:reduce){.mc-mark,.mc-hit,.mc-node .mc-box,#multics-chart-tooltip{transition:none}}
-`;
-  function injectCSS() {
-    if (document.getElementById("multics-charts-style")) return;
-    const st = document.createElement("style");
-    st.id = "multics-charts-style";
-    st.textContent = CSS;
-    (document.head || document.documentElement).appendChild(st);
-  }
-
-  const TIP_ID = "multics-chart-tooltip";
-  let tipNode = null;
-  function tipEl() {
-    let t = document.getElementById(TIP_ID);
-    if (!t) {
-      t = document.createElement("div");
-      t.id = TIP_ID;
-      t.setAttribute("role", "tooltip");
-      document.body.appendChild(t);
-    }
-    Object.assign(t.style, { position: "fixed", pointerEvents: "none", zIndex: "9999" });
-    return t;
-  }
-  function hideTip() {
-    tipNode = null;
-    const t = document.getElementById(TIP_ID);
-    if (t) t.style.opacity = "0";
-  }
-  function moveTip(e) {
-    const n = e.target && e.target.closest ? e.target.closest("[data-mtip]") : null;
-    if (!n) { if (tipNode) hideTip(); return; }
-    const t = tipEl();
-    if (n !== tipNode) {
-      const k = theme();
-      tipNode = n;
-      t.innerHTML = n.getAttribute("data-mtip");
-      Object.assign(t.style, { background: k.light ? "#FFFFFF" : "#1B2436", color: k.text, borderColor: k.axis, opacity: "1" });
-    }
-    const w = t.offsetWidth, h = t.offsetHeight;
-    let x = e.clientX + 16, y = e.clientY + 16;
-    if (x + w > document.documentElement.clientWidth - 8) x = e.clientX - w - 16;
-    if (y + h > window.innerHeight - 8) y = e.clientY - h - 16;
-    t.style.left = `${Math.max(8, x)}px`;
-    t.style.top = `${Math.max(8, y)}px`;
-  }
-  document.addEventListener("pointermove", moveTip, { passive: true });
-  document.addEventListener("pointerdown", moveTip, { passive: true });
-  document.documentElement.addEventListener("pointerleave", hideTip);
-  window.addEventListener("scroll", hideTip, { passive: true, capture: true });
-
-  const registry = new Map();
-  const innerW = (el) => {
-    const cs = getComputedStyle(el);
-    return el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-  };
-  const fitW = (avail, cfg) => cfg.w || Math.round(clamp(avail > 0 ? avail : 900, cfg.min || 640, 1160));
-  const alive = (el, rec) => el.isConnected && el.querySelector(`[data-mc="${rec.name}"]`);
-  const legendHTML = (items) =>
-    `<div class="mc-legend">${items.map(([t, c, k]) => `<span><i class="${k || "box"}" style="--c:${c}"></i>${esc(t)}</span>`).join("")}</div>`;
-
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
-    entries.forEach((en) => {
-      const el = en.target, rec = registry.get(el);
-      if (!rec || rec.cfg.w || !alive(el, rec)) return;
-      const avail = innerW(el);
-      if (avail > 0 && Math.abs(fitW(avail, rec.cfg) - rec.W) > 24) requestAnimationFrame(() => rec.draw());
-    });
-  }) : null;
-
-  function mount(name, target, opts, build, cfg = {}) {
-    const el = typeof target === "string" ? document.getElementById(target) : target;
-    if (!el || el.nodeType !== 1) return null;
-    injectCSS();
-    hideTip();
-    C = theme();
-    uid += 1;
-    defs = "";
-    fontFamily = getComputedStyle(el).fontFamily || fontFamily;
-    const W = fitW(innerW(el), cfg), P = cfg.w ? 0 : 10;
-    let html = "", after = null;
-    try {
-      const out = build(W - 2 * P, opts || {});
-      const h = cfg.h || Math.ceil(out.h + 2 * P);
-      after = out.after || null;
-      html = `<svg viewBox="0 0 ${W} ${h}" xmlns="http://www.w3.org/2000/svg" data-mc="${name}" role="${after ? "group" : "img"}" aria-label="${esc(out.label || name)}">` +
-        `<defs>${defs}</defs>${group(P, P, out.s)}</svg>` +
-        (out.legend ? legendHTML(out.legend) : "") + (out.note ? `<p class="mc-note">${esc(out.note)}</p>` : "");
-    } catch (err) {
-      console.error(`[MulticsCharts] ${name}:`, err);
-      html = `<p class="mc-error" data-mc="${name}">Chart unavailable. ${esc(err.message)}</p>`;
-    }
-    el.innerHTML = `<div class="mc-root" style="color:${C.muted}">${html}</div>`;
-    if (after) after(el);
-    if (ro && !registry.has(el)) ro.observe(el);
-    registry.set(el, { name, W, cfg, draw: () => mount(name, el, opts, build, cfg) });
-    return el.querySelector("svg");
-  }
-  const refresh = () => registry.forEach((rec, el) => { if (alive(el, rec)) rec.draw(); else registry.delete(el); });
-  new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  /* ---------- Stage A: training step time and VRAM ---------- */
-  const isBase = (a) => Math.abs(num(a.speedup) - 1) < 5e-4;
-  const armTip = (a) => [
-    ["Total step", sec(a.total_ms)],
-    ["Fwd / Bwd / Opt", `${f(a.fwd_ms, 0)} / ${f(a.bwd_ms, 0)} / ${f(a.opt_ms, 0)} ms`],
-    ["Speedup", `${f(a.speedup, 3)}×`],
-    ["loss0", any(a.loss0)],
-    ["Peak allocated", `${f(a.alloc_gib)} GiB`],
-    ["Peak reserved", `${f(a.reserved_gib)} GiB`],
-    ["DP / SP", a.dp != null && a.sp != null ? `${a.dp} / ${a.sp}` : null],
-    ["Status", a.status]
-  ];
-  const stepLegend = () => [["Fwd", C.blue], ["Bwd", C.teal], ["Opt", C.amber]];
-  const gain = (q) => (q.good ? C.green : C.muted);
-  const stepPanel = (w, d, name) => ({
-    ...stackPanel({
-      w, title: `${name} training step time`,
-      sub: `seq_len ${f(d.seq_len, 0)} · base mean ${sec(d.base_mean_ms)} · A-B-A drift ${f(d.drift_pct, 3)}%`,
-      cols: [{ h: "Total" }, { h: "Speedup", pill: gain }],
-      fmtTick: (v) => `${raw(v / 1000)} s`, fmtSeg: (v) => `${f(v, 0)} ms`,
-      rows: d.arms.map((a) => ({
-        label: a.label, sub: a.tag, good: !isBase(a), tip: armTip(a), cells: [sec(a.total_ms), `${f(a.speedup, 3)}×`],
-        segs: [{ n: "Fwd", v: a.fwd_ms, c: C.blue }, { n: "Bwd", v: a.bwd_ms, c: C.teal }, { n: "Opt", v: a.opt_ms, c: C.amber }]
-      }))
-    }),
-    legend: stepLegend(), label: `${name} step time split into forward, backward and optimizer`
-  });
-
-  const vmax = (arms) => Math.max(SPEC.hbmGiB * 1.16, ...arms.map((a) => (num(a.reserved_gib) || 0) * 1.04));
-  const vramRows = (arms, mark) => arms.map((a) => {
-    const c = a === mark ? C.green : C.blue;
-    return {
-      label: a.label, sub: a.tag, bars: [
-        { v: a.alloc_gib, t: `${f(a.alloc_gib)} GiB`, c, tip: tip(`${a.label}: allocated`, armTip(a)) },
-        { v: a.reserved_gib, t: `${f(a.reserved_gib)} GiB`, c, o: 0.32, h: 15, tip: tip(`${a.label}: reserved`, armTip(a)) }
-      ]
-    };
-  });
-  const hbmRef = () => [{ v: SPEC.hbmGiB, t: `${SPEC.hbmGiB} GiB H20-3e ceiling`, c: C.rose }];
-  const vramLegend = () => [["Allocated", C.blue], ["Reserved", C.blue, "light"], ["Highlighted arm", C.green], [`${SPEC.hbmGiB} GiB H20-3e ceiling`, C.rose, "dash"]];
-
-  function buildP4(w, o) {
-    const d = need("stage_a.p4_w21_aba"), arms = d.arms, save = num(d.vram_2b_saving_gib);
-    if (o.mode !== "vram") return stepPanel(w, d, "P4-w21");
-    let cut = null;
-    arms.forEach((a, i) => arms.forEach((b, j) => {
-      const e = Math.abs(num(a.alloc_gib) - num(b.alloc_gib) - save);
-      if (i < j && e < 0.05 && (!cut || e < cut.e)) cut = { e, i, j };
-    }));
-    const p = hbars({
-      w, title: "P4-w21 peak VRAM per GPU", sub: `Adding Track 2B lowers allocated memory by ${f(save)} GiB`,
-      rows: vramRows(arms, cut && arms[cut.j]), max: vmax(arms), refs: hbmRef(), zone: SPEC.hbmGiB, axis: "Peak VRAM (GiB)", bh: 20, gap: 46, nt: 7
-    });
-    if (cut) {
-      const from = p.pos[cut.i], b = p.pos[cut.j][0], y = b.y - 22;
-      p.s += path(`M${r(from[0].x)} ${r(from[1].y + from[1].h + 2)}V${r(y)}H${r(b.x)}V${r(b.y - 6)}`, { stroke: C.green, "stroke-width": 1.8 }) + tri(b.x, b.y - 1, "d", C.green) +
-        pill(b.x - 10, y, `-${f(save)} GiB with 2B (${f(arms[cut.i].alloc_gib)} → ${f(arms[cut.j].alloc_gib)} GiB)`, { a: "e", c: C.green, size: 12 });
-    }
-    return { s: p.s, h: p.h, legend: vramLegend(), label: "P4-w21 peak allocated and reserved VRAM by arm" };
-  }
-
-  const kindOf = (a) => {
-    const s = `${a.id} ${a.label} ${a.tag || ""}`;
-    if (isBase(a)) return "base";
-    return /full[\s_-]*stack|\+\s*2b|[_\s]2b|2a2b/i.test(s) && !/(no|without|w\/o)\s*2b/i.test(s) ? "full" : "lossless";
-  };
-  const cfgOf = (a) => {
-    const m = /c(\d+)\s*[/_-]?\s*s(\d+)/i.exec(`${a.label} ${a.tag || ""} ${a.id}`);
-    return m ? `c${m[1]}/s${m[2]}` : fit(a.label, 120, 11.5, 600);
-  };
-
-  function pareto(w, d, oom) {
-    const H = head(w, "P10-w21 peak VRAM against speedup", "Up and to the left is better. Each curve joins the checkpoint settings measured for one stack.");
-    const K = { base: ["Base", C.slate], lossless: ["Lossless (2A+2C)", C.blue], full: ["Full stack (2A+2B+2C)", C.amber] };
-    const x0 = 48, x1 = w - 4, yT = H.h + 22, yB = yT + 290, hi = vmax(d.arms), X = lin(0, hi, x0, x1), xo = X(SPEC.hbmGiB);
-    const top = Math.max(...d.arms.map((a) => num(a.speedup) || 1)) + 0.07, Y = lin(0.95, top, yB, yT), lab = `${SPEC.hbmGiB} GiB H20-3e ceiling`;
-    let s = H.s + rect(xo, yT, x1 - xo, yB - yT, C.rose, { "fill-opacity": 0.1 });
-    s += gridY(Y, ticks(0.95, top, 5), x0, x1, (v) => `${f(v, 1)}×`) + gridX(X, ticks(0, hi, 7), yT, yB, raw, "Peak allocated VRAM (GiB)", x0, x1);
-    s += line(xo, yT, xo, yB, C.rose, REF) + txt(Math.min(xo, w - tw(lab, 11, 600) / 2), yT - 11, lab, 11, C.rose, "m", 600);
-    [oom, "OOM"].filter(Boolean).forEach((t, k) => { s += txt((xo + x1) / 2, yB - 34 + k * 15, t, 11.5, C.rose, "m", 700); });
-    s += rect(xo, yT, x1 - xo, yB - yT, "transparent", { ...tip("OOM boundary", [], any(d.oom_boundary)), class: "mc-hit" });
-    ["lossless", "full"].forEach((k) => {
-      const p = d.arms.filter((a) => kindOf(a) === k).sort((a, b) => a.alloc_gib - b.alloc_gib).map((a) => [X(a.alloc_gib), Y(a.speedup)]);
-      if (p.length > 1) s += path(smooth(p), { stroke: K[k][1], "stroke-width": 2.6 });
-    });
-    d.arms.forEach((a) => {
-      const k = kindOf(a), x = X(a.alloc_gib), y = Y(a.speedup), cfg = cfgOf(a), t = `${k === "base" ? "Base" : cfg} ${f(a.speedup, 3)}×`, half = tw(t, 11.5, 600) / 2;
-      const dy = k === "lossless" ? (/c26/i.test(cfg) ? -15 : 21) : -19;
-      s += circ(x, y, 7.5, K[k][1], { stroke: C.surface, "stroke-width": 2, ...tip(a.label, armTip(a)) });
-      s += txt(clamp(x, x0 + half + 4, x1 - half), y + dy, t, 11.5, C.text, "m", 600);
-    });
-    return { s, h: yB + 40, legend: Object.values(K).concat([[lab, C.rose, "dash"]]), label: "P10-w21 speedup against peak allocated VRAM" };
-  }
-
-  function buildP10(w, o) {
-    const d = need("stage_a.p10_w21_aba"), arms = d.arms, oom = (/c\d+\s*\/\s*s\d+/i.exec(String(d.oom_boundary)) || [""])[0];
-    if (o.mode === "pareto") return pareto(w, d, oom);
-    if (o.mode !== "vram") return stepPanel(w, d, "P10-w21");
-    const base = arms.find(isBase) || arms[0], low = arms.reduce((a, b) => (num(b.alloc_gib) < num(a.alloc_gib) ? b : a));
-    const change = `${f(base.alloc_gib)} → ${f(low.alloc_gib)} GiB (${f((num(low.alloc_gib) / num(base.alloc_gib) - 1) * 100, 1)}%)`;
-    const p = hbars({
-      w, title: "P10-w21 peak VRAM per GPU", sub: `Lowest allocation is ${cfgOf(low)}: ${change}`,
-      rows: vramRows(arms, low), max: vmax(arms), refs: hbmRef(), zone: SPEC.hbmGiB, axis: "Peak VRAM (GiB)", bh: 20, gap: 24, nt: 7
-    });
-    const b = p.pos[arms.indexOf(low)][0], xf = p.sc(base.alloc_gib), xo = p.sc(SPEC.hbmGiB);
-    p.s += rect(b.x + 1, b.y, xf - b.x - 1, b.h, C.green, { rx: 2, "fill-opacity": 0.08, stroke: C.green, "stroke-dasharray": "4 3" }) +
-      arrow(xf - 6, b.y + b.h / 2, b.x + 8, b.y + b.h / 2, C.green) + pill(xf + 8, b.y + b.h / 2, change, { c: C.green, size: 12 });
-    [oom, "OOM"].filter(Boolean).forEach((t, k) => { p.s += txt((xo + p.x1) / 2, p.yB - 32 + k * 15, t, 11.5, C.rose, "m", 700); });
-    p.s += rect(xo, p.yB - 44, p.x1 - xo, 44, "transparent", { ...tip("OOM boundary", [], any(d.oom_boundary)), class: "mc-hit" });
-    return { s: p.s, h: p.h, legend: vramLegend(), label: "P10-w21 peak allocated and reserved VRAM by arm" };
-  }
-
-  /* ---------- Stage A: inference, distillation, frozen metrics ---------- */
-  function inferPanel(w, d) {
-    const low = Math.min(...d.configs.map((c) => num(c.peak_vram_gib) || Infinity));
-    return {
-      ...stackPanel({
-        w, title: "50-step inference, end to end", sub: "Wall time by stage, with end-to-end speedup and peak VRAM",
-        fmtTick: (v) => `${raw(v)} s`, fmtSeg: (v) => `${f(v, 1)} s`,
-        cols: [{ h: "E2E" }, { h: "Speedup", pill: gain }, { h: "Peak VRAM", pill: (q) => (q.low ? C.green : C.slate) }],
-        rows: d.configs.map((c) => ({
-          label: c.label, sub: c.tier, good: num(c.speedup_e2e) > 1.0005, low: num(c.peak_vram_gib) === low,
-          cells: [`${f(c.total_e2e_s, 1)} s`, `${f(c.speedup_e2e)}×`, `${f(c.peak_vram_gib)} GiB`],
-          segs: [{ n: "DiT", v: c.dit_s, c: C.blue }, { n: "VAE", v: c.vae_s, c: C.teal }, { n: "Other", v: c.other_s, c: C.amber }],
-          tip: [["E2E total", `${raw(c.total_e2e_s)} s`], ["Causal rollout", `${raw(c.causal_s)} s`], ["E2E speedup", `${f(c.speedup_e2e)}×`], ["Peak VRAM", `${f(c.peak_vram_gib)} GiB`], ["Tier", any(c.tier)]]
-        }))
-      }),
-      legend: [["DiT", C.blue], ["VAE", C.teal], ["Other", C.amber]], label: "50-step inference time by stage for each configuration"
-    };
-  }
-
-  function distillPanel(W) {
-    const d = need("stage_a.distill_b3"), base = num(d.arms[0].alloc_gib);
-    const rows = (a) => [["Cycle", `${f(a.cycle_s)} s`], ["Speedup", `${f(a.speedup, 3)}×`], ["Peak allocated", `${f(a.alloc_gib)} GiB`], ["Peak reserved", `${f(a.reserved_gib)} GiB`]];
-    const left = (w) => stackPanel({
-      w, title: "Self-Forcing distillation cycle", sub: `Gate 3 σ = ${f(d.gate3_sigma, 3)} · GPU pytest ${d.gpu_pytest}`,
-      fmtTick: (v) => `${raw(v)} s`, fmtSeg: (v) => `${f(v, 1)} s`, cols: [{ h: "Cycle" }, { h: "Speedup", pill: gain }],
-      rows: d.arms.map((a) => ({
-        label: a.label, good: !isBase(a), tip: rows(a), cells: [`${f(a.cycle_s, 1)} s`, `${f(a.speedup, 3)}×`],
-        segs: [{ n: "Critic Rollout", v: a.critic_rollout_s, c: C.blue }, { n: "Critic Score", v: a.critic_score_s, c: C.teal }, { n: "Student", v: a.student_s, c: C.amber }]
-      }))
-    });
-    const right = (w) => hbars({
-      w, title: "Peak allocated VRAM", sub: `${d.arms.map((a) => f(a.alloc_gib)).join(" → ")} GiB`, bh: 26, gap: 28, nt: 4, axis: "GiB", max: base * 1.08,
-      rows: d.arms.map((a, i) => ({
-        label: a.label, bars: [{
-          v: a.alloc_gib, c: i ? C.violet : C.slate, tip: tip(a.label, rows(a)),
-          t: `${f(a.alloc_gib)} GiB${i ? ` (${sg((num(a.alloc_gib) / base - 1) * 100, 1)}%)` : ""}`
-        }]
-      }))
-    });
-    return {
-      ...dual(W, left, right, 0.58), label: "Distillation cycle breakdown and peak VRAM by arm",
-      legend: [["Critic Rollout", C.blue], ["Critic Score", C.teal], ["Student", C.amber], ["Peak allocated VRAM", C.violet]]
-    };
-  }
-
-  function evalPanel(w, d) {
-    const list = d.eval_all_7metrics, flagged = list.some((m) => m.highlight);
-    const M = list.map((m) => {
-      const unit = String(m.unit || ""), pct = /%|pp/.test(unit), tol = num(m.atol), hot = flagged ? !!m.highlight : /geokpm/i.test(m.metric);
-      const val = (v) => (pct ? `${f(v)}%` : raw(v)), dl = (v) => (pct ? `${sg(v)} pp` : `${sraw(v)}${/[a-z]/i.test(unit) ? ` ${unit}` : ""}`);
-      const bar = (name, dv, v, c, state) => ({
-        name, v, c, t: dl(dv), n: tol && num(dv) != null ? ((m.higher_better ? 1 : -1) * num(dv)) / tol : null,
-        state
-      });
-      return {
-        m, hot, val, tol: tol ? raw(tol) : null, label: /[↑↓]/.test(m.metric) ? m.metric : `${m.metric} ${m.higher_better ? "↑" : "↓"}`, sub: `v47 ${val(m.v47_ref)}`,
-        bars: [
-          bar("Tier B2 paged_plan (FP64 RoPE)", m.delta_tierb, m.tierb_opt, C.blue, "PASS (400-video parity)"),
-          bar("Track 2B zero-shot (WAN_FP32_ROPE=1)", m.delta_2b, m.t2b_fp32_rope, C.amber, hot || (tol && Math.abs(num(m.delta_2b)) > tol) ? "CAND_TOL_WARN" : "PASS")
-        ]
-      };
-    });
-    const D = clamp(Math.max(...M.flatMap((q) => q.bars.map((b) => Math.abs(b.n || 0)))) * 1.12, 1.6, 4);
-    const H = head(w, `${list.length} frozen eval_all metrics against v47`, "Each bar is the change from v47 divided by that metric's tolerance, turned so that right is better. The shaded band is within tolerance.");
-    const names = ["Tier B2 Δ", "2B Δ"], cw = names.map((t, k) => Math.max(tw(t, 10.5, 500), ...M.map((q) => tw(q.bars[k].t, 11.5, 700))) + 18);
-    const lw = labelW(M, w * 0.26), rowH = 42, x0 = lw + 18, x1 = w - cw[0] - cw[1], yT = H.h + 22, yB = yT + M.length * rowH, X = lin(-D, D, x0, x1);
-    const glow = `mc-glow-${uid}`;
-    defs += `<filter id="${glow}" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>`;
-    let s = H.s + rect(X(-1), yT, X(1) - X(-1), yB - yT, C.green, { "fill-opacity": 0.1 });
-    s += gridX(X, ticks(-D, D, 6), yT, yB, sraw, "Signed change ÷ tolerance (worse ← 0 → better)", x0, x1) + line(X(0), yT, X(0), yB, C.axis, { "stroke-width": 1.4 });
-    names.forEach((t, k) => { s += txt(w - (k ? 0 : cw[1]), H.h + 9, t, 10.5, C.muted, "e", 500); });
-    M.forEach((q, i) => {
-      const y = yT + i * rowH, yc = y + rowH / 2;
-      if (q.hot) {
-        s += rect(-5, y + 2, w + 10, rowH - 4, C.amber, { rx: 8, "fill-opacity": 0.32, filter: `url(#${glow})` }) +
-          rect(-5, y + 2, w + 10, rowH - 4, C.amber, { rx: 8, "fill-opacity": 0.1, stroke: C.amber, "stroke-width": 1.5 });
-      }
-      s += rowLabel(q, lw, yc);
-      q.bars.forEach((b, k) => {
-        const yb = yc - 13 + k * 14, e = X(clamp(b.n || 0, -D, D)), z = X(0), off = Math.abs(b.n || 0) > D;
-        if (b.n != null) {
-          s += rect(Math.min(e, z), yb, Math.max(1.5, Math.abs(e - z)), 12, b.c, {
-            rx: 2, ...tip(`${q.m.metric}: ${b.name}`, [["v47 reference", q.val(q.m.v47_ref)], ["Measured", q.val(b.v)], ["Change", b.t], ["Tolerance", q.tol], ["Status", b.state]])
-          });
-        }
-        if (off) s += txt(e + (b.n > 0 ? 3 : -3), yb + 6, b.n > 0 ? "»" : "«", 12, b.c, b.n > 0 ? "s" : "e", 700);
-        s += txt(w - (k ? 0 : cw[1]), yc, b.t, 11.5, k && q.hot ? C.amber : C.text, "e", 700);
-      });
-    });
-    let h = yB + 44;
-    const hot = M.find((q) => q.hot);
-    if (hot) {
-      const [t, b] = hot.bars;
-      s += rect(0, h, w, 52, C.amber, { rx: 8, "fill-opacity": 0.12, stroke: C.amber }) +
-        txt(14, h + 17, `${hot.m.metric} ${b.t} (${hot.val(hot.m.v47_ref)} → ${hot.val(b.v)}, ${b.state})`, 13, C.amber, "s", 700) +
-        txt(14, h + 36, `Tier B2 paged_plan on the same metric: ${t.t} (${t.state})`, 11.5, C.text);
-      h += 56;
-    }
-    return {
-      s, h, note: typeof d.honest_2b_callout === "string" ? d.honest_2b_callout : "", label: "Change in frozen evaluation metrics against v47",
-      legend: [["Tier B2 paged_plan (FP64 RoPE)", C.blue], ["Track 2B zero-shot (WAN_FP32_ROPE=1)", C.amber], ["Within tolerance", C.green, "light"]]
-    };
-  }
-
-  function buildInfer(w, o) {
-    if (o.sub === "distill") return distillPanel(w);
-    const d = need("stage_a.infer_50step");
-    return o.sub === "eval2b" ? evalPanel(w, d) : inferPanel(w, d);
-  }
-
-  /* ---------- Stage A: roofline ---------- */
-  function buildRoofline(w) {
-    const d = need("stage_a.roofline_2c"), K = d.kernel_comparison, lo = num(d.utilization_pct_min), hi = num(d.utilization_pct_max), peak = num(d.h20_peak_tflops);
-    const got = `${f(d.triton_achieved_min, 0)}–${f(d.triton_achieved_max, 0)}`;
-    const H = head(w, "H20-3e BF16 roofline utilization", `${d.tile_size} Triton block-sparse FA2 reaches ${got} of ${f(peak, 0)} TFLOPS across the P4, P6 and P10 workloads`);
-    const yT = H.h + 22, cx = 112, cy = yT + 110, R = 92;
-    let s = H.s + path(arc(cx, cy, R, 0, 1), { stroke: C.grid, "stroke-width": 18 }) + path(arc(cx, cy, R, 0, lo / 100), { stroke: C.teal, "stroke-opacity": 0.4, "stroke-width": 18 }) +
-      path(arc(cx, cy, R, lo / 100, hi / 100), { stroke: C.teal, "stroke-width": 26, ...tip("Achieved band", [["Throughput", `${got} TFLOPS`], ["BF16 peak", `${f(peak, 0)} TFLOPS`], ["Utilization", `${f(lo, 0)}–${f(hi, 0)}%`]]) }) +
-      txt(cx, cy - 32, `${f(lo, 0)}–${f(hi, 0)}%`, 25, C.text, "m", 700) + txt(cx, cy - 9, "of BF16 peak", 11.5, C.muted, "m") +
-      txt(cx - R, cy + 14, "0", 11, C.muted, "m") + txt(cx + R, cy + 14, `${f(peak, 0)} TFLOPS`, 11, C.muted, "m");
-
-    const x0 = 300, x1 = w - 4, vals = K.map((k) => num(k.triton_tflops)).filter((v) => v != null), floor = Math.min(100, Math.floor((Math.min(...vals) - 8) / 10) * 10);
-    const Y = lin(floor, peak * 1.05, cy, yT), X = (i) => x0 + ((i + 0.5) * (x1 - x0)) / K.length;
-    s += gridY(Y, ticks(floor, peak, 4), x0, x1, raw);
-    s += rect(x0, Y(d.triton_achieved_max), x1 - x0, Y(d.triton_achieved_min) - Y(d.triton_achieved_max), C.teal, { "fill-opacity": 0.2 });
-    s += line(x0, Y(peak), x1, Y(peak), C.rose, { "stroke-width": 2 }) + txt(x1, Y(peak) - 10, `BF16 peak ${f(peak, 0)} TFLOPS`, 11, C.rose, "e", 600);
-    s += path(smooth(K.map((k, i) => [X(i), k.triton_tflops, i]).filter((p) => num(p[1]) != null).map((p) => [p[0], Y(p[1])])), { stroke: C.teal, "stroke-width": 2.4 });
-    K.forEach((k, i) => {
-      s += txt(X(i), cy + 13, k.cfg, 11, C.muted, "m");
-      if (num(k.triton_tflops) == null) return;
-      s += circ(X(i), Y(k.triton_tflops), 5.5, C.teal, { stroke: C.surface, "stroke-width": 1.5, ...tip(`${k.cfg}: Triton throughput`, [["TFLOPS", f(k.triton_tflops, 1)], ["Share of peak", `${f((num(k.triton_tflops) / peak) * 100, 1)}%`]]) }) +
-        txt(X(i), Y(k.triton_tflops) + 15, f(k.triton_tflops, 1), 10.5, C.text, "m", 600);
-    });
-
-    const y2 = cy + 48, series = [["Base FlexAttention", "base_flex_ms", C.slate], ["Unit-1D FlexAttention", "unit1d_flex_ms", C.blue], [`Triton ${d.tile_size}`, "triton_64_ms", C.teal]];
-    const g = colPanel({
-      w, title: "FA2 kernel time by workload (ms)", sub: `Pills give the speedup of ${d.tile_size} Triton over base FlexAttention`, h: 210,
-      max: Math.max(...K.flatMap((k) => series.map((q) => num(k[q[1]]) || 0))) * 1.18,
-      groups: K.map((k) => {
-        const ac = (d.action_cross_ms_30l || []).find((q) => q.cfg === k.cfg);
-        return {
-          label: k.cfg, top: { t: `${f(k.speedup_vs_base)}×`, c: C.green },
-          bars: series.map(([n, key, c]) => ({
-            v: k[key], t: f(k[key], 1), c,
-            tip: tip(`${k.cfg}: ${n}`, [["Kernel time", `${f(k[key])} ms`], ["Triton speedup vs base", `${f(k.speedup_vs_base)}×`], ["Triton throughput", `${f(k.triton_tflops, 1)} TFLOPS`],
-              ["Action cross, 30L (SDPA / Flex / Triton)", ac ? `${raw(ac.sdpa_ms)} / ${raw(ac.flex_ms)} / ${raw(ac.triton_ms)} ms` : null]])
-          }))
-        };
-      })
-    });
-    return { s: s + group(0, y2, g.s), h: y2 + g.h, legend: series.map(([n, , c]) => [n, c]).concat([["BF16 peak", C.rose, "line"]]), label: "Roofline utilization and kernel time by workload" };
-  }
-
-  /* ---------- Stage A: architecture stack ---------- */
-  function buildArch(w, o) {
-    const L = need("stage_a.architecture_stack"), rf = window.MULTICS_DATA.stage_a.roofline_2c || {};
-    const find = (re) => L.find((l) => re.test(String(l.id))) || L.find((l) => re.test(String(l.layer)));
-    const a2 = find(/2a/i), b2 = find(/2b/i), c2 = find(/2c/i), fall = [C.slate, C.blue, C.amber, C.teal, C.violet];
-    const flags = (l) => (Array.isArray(l.flags) ? l.flags.join(", ") : any(l.flags) || "");
-    const hue = (l) => (l && /^(#|rgb|hsl|var\()/i.test(String(l.color)) ? l.color : fall[Math.max(0, L.indexOf(l)) % fall.length]);
-    const node = (l, x, y, bw, bh, body, dash) => {
-      const c = hue(l), on = !!l && o.activeLayerId != null && String(l.id) === String(o.activeLayerId);
-      const t = l ? tip(l.layer, [["Flags", flags(l)], ["Impact", any(l.impact)]], any(l.mechanism))["data-mtip"] : null;
-      return `<g class="mc-node" role="button" tabindex="0" data-layer="${l ? L.indexOf(l) : -1}" aria-pressed="${on}"${A({ "aria-label": l ? esc(l.layer) : null, "data-mtip": t })}>` +
-        rect(x, y, bw, bh, c, { class: "mc-box", rx: 8, "fill-opacity": on ? 0.32 : 0.12, stroke: c, "stroke-width": on ? 3 : 1.3, "stroke-dasharray": dash ? "6 4" : null }) + body + "</g>";
-    };
-    const shard = (x, y, z, seq) => [0, 1, 2, 3].map((k) => (seq
-      ? rect(x, y + (k * z) / 4, z, z / 4 - 1.2, C.blue, { "fill-opacity": 1 - k * 0.2 })
-      : rect(x + (k * z) / 4, y, z / 4 - 1.2, z, C.blue, { "fill-opacity": 1 - k * 0.2 }))).join("");
-
-    const H = head(w, "How the Stage A tracks compose inside one DiT block", "Solid boxes always run and the dashed box is optional. Select a box to inspect its layer.");
-    const cg = 42, bw = (w - 5 * cg) / 4, bh = 84, yF = H.h + 4, yM = yF + 62, yS = yM + bh + 20, yMid = yM + bh / 2;
-    const boxes = [
-      [a2, "Track 2A", "Ulysses All-to-All", "S/4 shards become H/4 shards"],
-      [b2, "Track 2B, optional (N2)", "Fused RMSNorm + FP32 RoPE", "Q/K norm and rotation in one pass", 1],
-      [c2, "Track 2C", `${rf.tile_size || "64×64"} Triton Block-Sparse FA2`, `${f(rf.utilization_pct_min, 0)}–${f(rf.utilization_pct_max, 0)}% of BF16 peak`],
-      [a2, "Track 2A", "Reverse All-to-All", "H/4 shards become S/4 shards"]
+  function rollout(d) {
+    const arms=d.part_b_arms;
+    const specs=[
+      ['SfM 有效率 ↑','sfm_valid_pct',100,v=>fmt(v)+'%',0],
+      ['RotErr · 共同有效样本 ↓','roterr_common_rad',2.5,v=>fmt(v,3)+' rad',0],
+      ['RotErr · 失败按最差值填补 ↓','roterr_worst_rad',30,v=>fmt(v,3)+' rad',0],
+      ['视频分布距离 FVD ↓','fvd',560,v=>fmt(v),1],
+      ['教师强制 TF MSE ↓','tf_mse',.36,v=>fmt(v,6),1]
     ];
-    let s = H.s + node(a2, 0, yF, w, 36, txt(w / 2, yF + 18, "Track 2A, FSDP2 lane: AllGather this block's parameters while prefetching the next block", 12, C.text, "m", 600));
-    boxes.forEach(([l, tag, t, desc, dash], i) => {
-      const x = cg + i * (bw + cg);
-      s += arrow(x + bw / 2, yF + 38, x + bw / 2, yM - 2, C.muted) + node(l, x, yM, bw, bh,
-        txt(x + 10, yM + 15, fit(tag, bw - 20, 10.5, 600), 10.5, C.muted, "s", 600) +
-        wrap(t, bw - 20, 12.5, 700, 2).map((q, k) => txt(x + 10, yM + 33 + k * 16, q, 12.5, C.text, "s", 700)).join("") +
-        txt(x + 10, yM + bh - 12, fit(desc, bw - 20, 10.5), 10.5, C.muted), dash);
+    mount('rollout',[['聚焦方案',arms.map(a=>a.id==='GT'?'GT 真值':'Arm '+a.id),1],['横向比较',['SfM 有效率','RotErr · 共同有效','RotErr · 最差填补','FVD','TF MSE']]],(selected,v)=>{
+      const focus=arms[selected], [caption,key,max,format,start]=specs[v];
+      const rows=arms.map((a,i)=>({...a,name:(i?'Arm '+a.id:'GT 真值')+(i===selected?'  ◀':''),color:i===selected?armColors[i]:'muted',tip:a.label+'\n'+caption+'   '+(a[key]==null?'无':format(a[key]))})).slice(start);
+      if (v===4) rows.push({name:'C_global',tf_mse:d.tf_extra[0].mse,color:'rose',tip:'朴素全局 Log-N\nMSE 0.338309 · Δ +0.004695'});
+      const label=(n,a)=>format(n)+(v===0?' · '+a.sfm_valid_n+'/60':'');
+      const chart = grouped(caption,rows,[[caption,'blue',key]],max,label,{left:120,right:170});
+      return title(focus.label)+unit('RotErr 单位 · rad (42 帧累计弧度) / rad (42f sum)')+
+        stats([['SfM 有效视频',focus.sfm_valid_n+' / 60',armColors[selected]],['共同有效 RotErr',fmt(focus.roterr_common_rad,3)+' rad'],['最差填补 RotErr',fmt(focus.roterr_worst_rad,3)+' rad'],['末段 GeoKPM',fmt(focus.periods[3])+'%']])+
+        chart+(v>=3?note('GT 作为真值参照，没有对应的生成误差分数。'):v===1?note('D−A 按视频平均为 +0.148 rad，等权按回合平均却是 -0.164 rad。样本选择和聚合权重会改变方向。'):'')+
+        decay(d,selected);
     });
-    for (let j = 0; j < 5; j++) {
-      const gx = j * (bw + cg), sx = gx + cg / 2, lx = clamp(sx, 52, w - 52), seq = j === 0 || j === 4;
-      s += arrow(gx + 3, yMid, gx + cg - 4, yMid, C.muted) + path(`M${r(sx)} ${r(yMid + 7)}V${r(yS - 9)}H${r(lx)}V${r(yS - 2)}`, { stroke: C.axis, ...DASH }) + shard(lx - 14, yS, 28, seq) +
-        txt(lx, yS + 42, seq ? "[B, S/4, H, D]" : "[B, H/4, S, D]", 11, C.text, "m", 600, { "font-family": MONO }) +
-        txt(lx, yS + 57, seq ? "sequence sharded" : "4D BHSD, heads sharded", 10, C.muted, "m");
-    }
-    const yC = yS + 98, n = L.length, kw = (w - (n - 1) * 12) / n;
-    s += txt(0, yC - 15, "Layers in stacking order", 12, C.text, "s", 700);
-    L.forEach((l, i) => {
-      const x = i * (kw + 12), T = wrap(l.layer, kw - 20, 12, 700, 2), F = wrap(flags(l), kw - 20, 10, 400, 2);
-      s += node(l, x, yC, kw, 76, T.map((q, k) => txt(x + 10, yC + 15 + k * 15, q, 12, C.text, "s", 700)).join("") +
-        F.map((q, k) => txt(x + 10, yC + 21 + T.length * 15 + k * 13, q, 10, C.muted)).join(""));
-    });
-    return {
-      s, h: yC + 80, label: "Stage A architecture stack and tensor flow",
-      after: (el) => {
-        const all = () => Array.from(el.querySelectorAll("[data-layer]"));
-        const pick = (g) => {
-          const l = L[Number(g.getAttribute("data-layer"))], k = all().indexOf(g);
-          if (!l) return;
-          API.renderArchStackSVG(el, Object.assign({}, o, { activeLayerId: l.id }));
-          const again = all()[k];
-          if (again && again.focus) again.focus({ preventScroll: true });
-          if (typeof o.onSelectLayer === "function") o.onSelectLayer(l);
-        };
-        all().forEach((g) => {
-          g.addEventListener("click", () => pick(g));
-          g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g); } });
-        });
+  }
+
+  function dualFov(d) {
+    const cfg=[['误用 73.74°','amber','naive'],['真实 57.6216°','teal','true']];
+    mount('fov',[['比较对象',['GT 标定','模型 GeoKPM','跨数据包画质']]],v=>{
+      if (v===2) return grouped('4P step3000 → 10P · PSNR ↑',d.cells.slice(1).map((r,i)=>({...r,name:i?'UE7B · OOD':'Batch-1 · ID',color:i?'rose':'blue'})),[['PSNR','blue','psnr']],20,n=>fmt(n)+' dB')+
+        flag('换数据包后下降 4.52 dB，甚至比重复首帧低 2.59 dB。')+
+        note('PSNR 衡量画面像素差异，与几何标定是否通过是两个问题。');
+      if (v===1) {
+        const rows=d.cells.filter(a=>a.cal_valid).map((a,i)=>({name:i?'4P step3000 → 10P':'10P step1000',naive:a.geokpm_73,true:a.geokpm_57}));
+        const ood=d.cells.find(r=>!r.cal_valid);
+        return grouped('通过标定的 Batch-1 · GeoKPM ↑',rows,cfg,40,n=>fmt(n)+'%',{left:165,right:95})
+          +stats([['误用镜头 · 两组差距','+0.29 pp','amber'],['真实镜头 · 两组差距','+7.12 pp','teal']])
+          +note('训练步数、人数与窗口同时不同，这项差距不能单独归因于训练人数。')
+          +svg('未通过标定的 UE7B 诊断，仅供排查',78,mark('core_4p_p10_b2 · geokpm_valid=false',
+            rect(4,6,770,62,'soft',8)+row(Array.from({length:61},(_,j)=>10+12*j),x=>line(x,65,x+32,9))+
+            rect(21,21,738,32,'surface',6,.95)+center(390,38,'UE7B · geokpm_valid=false　|　73.74°  '+fmt(ood.geokpm_73)+'%　·　57.6216°  '+fmt(ood.geokpm_57)+'%　|　不纳入结论','muted',550,14)));
       }
-    };
-  }
-
-  /* ---------- Stage B, Track 3A: selection funnel and map balance ---------- */
-  function buildMaps(W) {
-    const d = need("stage_b.track_3a"), v9 = d.val90r, v6 = d.val60r, maps = d.map_distribution;
-    const left = (w) => {
-      const H = head(w, "Anti-leakage selection", "From every discovered CSV to two held-out validation sets"), half = (w - 14) / 2, mid = w / 2;
-      const box = (x, y, bw, bh, c, big, small, t, dash) => {
-        const S = small ? wrap(small, bw - 16, 11, 400, 2) : [], top = y + (bh - 17 - S.length * 14) / 2;
-        return rect(x, y, bw, bh, c, { rx: 8, "fill-opacity": 0.13, stroke: c, "stroke-dasharray": dash ? "5 4" : null, ...t }) +
-          txt(x + bw / 2, top + 8.5, fit(big, bw - 12, 13.5, 700), 13.5, C.text, "m", 700) + S.map((q, k) => txt(x + bw / 2, top + 24 + k * 14, q, 11, C.muted, "m")).join("");
-      };
-      const y1 = H.h + 2, y2 = y1 + 64, y3 = y2 + 86, y4 = y3 + 64;
-      const set = (n, v) => tip(n, [["Rounds", any(v.rounds)], ["Matches", any(v.matches)], ["Rows (clips)", any(v.rows)]]);
-      const s = H.s + box(0, y1, w, 42, C.slate, `${d.csv_total} Discovered CSVs`, "", tip("Discovered CSVs", [["Total", any(d.csv_total)]])) + arrow(mid, y1 + 43, mid, y2 - 2, C.muted) +
-        box(0, y2, half, 56, C.rose, `-${d.train_csvs} Train CSVs`, `${d.excluded_train_matches} matches`, tip("Excluded: training data", [["CSVs", any(d.train_csvs)], ["Matches", any(d.excluded_train_matches)]]), true) +
-        box(half + 14, y2, half, 56, C.rose, "-first100", `overlap ${SPEC.first100Overlap}`, tip("Excluded: first100", [["Overlap match", SPEC.first100Overlap], ["Matches excluded, union", any(d.excluded_union_matches)]]), true) +
-        arrow(mid, y2 + 58, mid, y3 - 2, C.muted) + txt(mid + 12, y2 + 70, `${d.excluded_union_matches} matches excluded (union)`, 11, C.muted) +
-        box(w * 0.12, y3, w * 0.76, 42, C.blue, `${SPEC.filesVerified} Files Verified`, "", tip("File verification", [["Verified", SPEC.filesVerified]])) +
-        arrow(half / 2 + w * 0.06, y3 + 43, half / 2 + w * 0.06, y4 - 2, C.muted) + arrow(w - half / 2 - w * 0.06, y3 + 43, w - half / 2 - w * 0.06, y4 - 2, C.muted) +
-        box(0, y4, half, 62, C.teal, "val90r", `${v9.rounds}r / ${v9.matches}m, ${v9.rows} clips`, set("val90r", v9)) + box(half + 14, y4, half, 62, C.violet, "val60r", `${v6.rounds}r / ${v6.matches}m, ${v6.rows} clips`, set("val60r", v6)) +
-        pill(mid, y4 + 82, "0 overlap (anti-leakage)", { a: "m", c: C.green, size: 12 });
-      return { s, h: y4 + 96 };
-    };
-    const extra = (m) => (num(m.val90r_clips) || 0) - (num(m.val90r_rounds) || 0), odd = maps.reduce((a, b) => (extra(b) > extra(a) ? b : a));
-    const right = (w) => colPanel({
-      w, title: "Rounds and clips per map", sub: `${odd.map} carries ${odd.val90r_rounds} rounds but ${odd.val90r_clips} clips in val90r`, h: 236, pad: 30,
-      max: Math.max(...maps.flatMap((m) => [m.val90r_rounds, m.val90r_clips, m.val60r_rounds, m.val60r_clips].map((v) => num(v) || 0))) * 1.24,
-      groups: maps.map((m) => ({
-        label: m.map, top: m === odd && extra(m) > 0 ? { t: `${m.val90r_rounds}r/${m.val90r_clips}c`, c: C.amber } : null,
-        bars: [["val90r rounds", m.val90r_rounds, C.teal], ["val90r clips", m.val90r_clips, C.teal, 0.42], ["val60r rounds", m.val60r_rounds, C.violet], ["val60r clips", m.val60r_clips, C.violet, 0.42]].map(([n, v, c, op]) => ({
-          v, c, o: op, t: any(v) || "n/a", tip: tip(`${m.map}: ${n}`, [["val90r", `${m.val90r_rounds} rounds, ${m.val90r_clips} clips`], ["val60r", `${m.val60r_rounds} rounds, ${m.val60r_clips} clips`]])
-        }))
-      }))
+      const sampson=[{name:'中位误差',naive:d.sampson_naive_px,true:d.sampson_true_px}];
+      const gt=[{name:'按视角对平均',naive:d.gt_geokpm_pair_macro_naive,true:d.gt_geokpm_pair_macro_true},
+        {name:'按对局聚类',naive:d.gt_geokpm_clustered_naive,true:d.gt_geokpm_clustered_true}];
+      return grouped('Sampson Error · px ↓',sampson,cfg,16,n=>fmt(n,n===d.sampson_true_px?3:2)+' px')
+        +grouped('真值视频 GT · GeoKPM ↑',gt,cfg,80,n=>fmt(n)+'%')
+        +stats([['中位误差缩小','29.6×','teal'],['按视角对平均','+27.38 pp','green'],['按对局聚类','+29.18 pp','green']])
+        +note('按对局聚类的增幅 · 95% CI '+d.gt_clustered_ci+'。差值来自原始精度，显示值四舍五入后相减可能略有出入。');
     });
-    return {
-      ...dual(W, left, right, 0.46), label: "Validation set selection funnel and map distribution",
-      legend: [["val90r rounds", C.teal], ["val90r clips", C.teal, "light"], ["val60r rounds", C.violet], ["val60r clips", C.violet, "light"], ["Excluded", C.rose, "dash"]]
-    };
   }
 
-  /* ---------- Stage B, Track 3B: gate forest plot ---------- */
-  const perLayer = (p) => {
-    if (p == null) return [];
-    const val = (v) => (num(v) == null ? any(v) : f(v, 3));
-    if (Array.isArray(p)) return p.map((v, i) => (v && typeof v === "object" ? [`AUROC ${v.layer == null ? i + 1 : v.layer}`, val(v.auroc)] : [`AUROC ${["L6", "L12", "L17", "L23"][i] || i + 1}`, val(v)]));
-    if (typeof p === "object") return Object.entries(p).map(([k, v]) => [`AUROC ${/^\d/.test(k) ? `L${k}` : k}`, val(v)]);
-    return [["Per-layer AUROC", String(p)]];
-  };
-  function buildForest(w) {
-    const d = need("stage_b.track_3b.part_a_gate"), M = d.models, S = SPEC.auroc, pose = M.find((m) => /pose/i.test(`${m.id} ${m.label}`));
-    const ci = (m) => num(m.ci_lo) != null && num(m.ci_hi) != null;
-    const val = (m) => f(m.auroc, 3) + (ci(m) ? ` [${f(m.ci_lo, 3)}, ${f(m.ci_hi, 3)}]` : "");
-    const verdict = (m) => (!ci(m) ? "point estimate only" : num(m.ci_lo) >= S.gate ? `CI lower bound clears ${f(S.gate)}` : `CI lower bound below ${f(S.gate)}`);
-    const H = head(w, "Gate separability: AUROC with 95% CI", any(d.scope));
-    const lw = labelW(M.map((m) => ({ label: m.label })), w * 0.25), vw = Math.max(...M.map((m) => Math.max(tw(val(m), 12, 700), tw(verdict(m), 10.5))));
-    const x0 = lw + 18, x1 = w - vw - 24, rowH = 52, yT = H.h + 38, yB = yT + M.length * rowH, X = lin(S.lo, S.hi, x0, x1);
-    const ref = (v, t, c, y) => line(X(v), y + 9, X(v), yB, c, REF) + txt(clamp(X(v), tw(t, 11, 600) / 2, w - tw(t, 11, 600) / 2), y, t, 11, c, "m", 600);
-    let s = H.s + gridX(X, ticks(S.lo, S.hi, 6), yT, yB, (v) => f(v), "AUROC", x0, x1);
-    s += ref(S.gate, `${f(S.gate)} pre-registered lower-CI gate`, C.rose, H.h + 6) + ref(S.chance, `${f(S.chance)} chance`, C.muted, H.h + 24);
-    if (pose) s += ref(num(pose.auroc), `${f(pose.auroc, 3)} Pose-Only baseline`, C.amber, H.h + 24);
-    M.forEach((m, i) => {
-      const y = yT + rowH * (i + 0.5), base = m === pose, c = base ? C.amber : C.blue, x = X(clamp(num(m.auroc), S.lo, S.hi));
-      let g = rect(x0, y - rowH / 2 + 4, x1 - x0, rowH - 8, "transparent");
-      if (ci(m)) {
-        const a = X(clamp(num(m.ci_lo), S.lo, S.hi)), b = X(clamp(num(m.ci_hi), S.lo, S.hi));
-        g += line(a, y, b, y, c, { "stroke-width": 3 }) + line(a, y - 7, a, y + 7, c, { "stroke-width": 2.4 }) + line(b, y - 7, b, y + 7, c, { "stroke-width": 2.4 });
-      }
-      g += base ? path(`M${r(x)} ${r(y - 9)}l9 9l-9 9l-9 -9z`, { fill: c, stroke: C.surface, "stroke-width": 1.5 }) : circ(x, y, 6.5, c, { stroke: C.surface, "stroke-width": 1.5 });
-      const t = tip(m.label, [["AUROC", f(m.auroc, 3)], ["95% CI", ci(m) ? `[${f(m.ci_lo, 3)}, ${f(m.ci_hi, 3)}]` : null], ["ECE", any(m.ece)], ["Gain", any(m.gain)], ...perLayer(m.per_layer)], any(m.note));
-      s += `<g${A(t)}>${g}</g>` + rowLabel({ label: m.label }, lw, y) + txt(w, y - 8, val(m), 12, C.text, "e", 700) +
-        txt(w, y + 9, verdict(m), 10.5, ci(m) && num(m.ci_lo) < S.gate ? C.rose : C.muted, "e");
+  // Preserve the measured endpoint positions. Only the outside labels move apart.
+  function spread(values,top,bottom,gap) {
+    const out=[],order=values.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]);
+    let prev=top-gap;
+    order.forEach(([v,i])=>{prev=out[i]=Math.max(v,prev+gap);});
+    prev=bottom+gap;
+    order.reverse().forEach(([,i])=>{prev=out[i]=Math.min(out[i],prev-gap);});
+    return out;
+  }
+
+  function n4(d) {
+    const labels=[["P′",'blue'],['+ CP0.5','violet'],['+ HierDeltaMem','teal']];
+    const metrics=[['lpips',.50,.72,4,''],['psnr',10,14,2,' dB'],['geokpm',10,24,2,'%']];
+    const names=['LPIPS ↓','PSNR ↑','GeoKPM ↑'];
+    mount('n4',[['闭环读数',names]],v=>{
+      const [key,min,max,digits,suffix]=metrics[v];
+      const a=d.arms, left=216, right=564;
+      const y=n=>48+207*(max-n)/(max-min);
+      const pts=[1,2].map(n=>a.map(r=>r['c'+n+'_'+key]));
+      const spots=pts.map(arr=>spread(arr.map(y),51,260,32));
+      let body=center(left,17,'Chunk 1 · f1–164','ink',650,14)+center(right,17,'Chunk 2 · f165–320','ink',650,14)
+        +row([left,right],x=>line(x,38,x,264,'line',2));
+      body+=row(a,(r,i)=>{
+        const c=labels[i][1], label='Arm '+(i+1),v1=pts[0][i],v2=pts[1][i];
+        const y1=y(v1),y2=y(v2),s1=spots[0][i],s2=spots[1][i],f=n=>fmt(n,digits)+suffix;
+        return mark(r.label+'\n'+names[v]+'   '+f(v1)+' → '+f(v2)+'\n训练耗时   '+fmt(r.wall_s,0)+' s',
+          line(left,y1,right,y2,c,2.8,i===1?'7 3':'')+line(left-37,s1,left,y1,c,1.2)+line(right,y2,right+37,s2,c,1.2)
+          +dot(left,y1,c,5.5)+dot(right,y2,c,5.5)+text(left-44,s1,label+'   '+f(v1),c,'end',650,15)+text(right+44,s2,f(v2)+'   '+label,c,'start',650,15));
+      });
+      return title('从第一段到第二段 · '+names[v],labels.map(([s,c],i)=>['Arm '+(i+1)+' '+s,c]))+
+        svg('三个训练方案的前后段变化',286,body)+note('纵向越高表示数值越大。LPIPS 增大意味着感知差异扩大，PSNR 和 GeoKPM 则是越高越好。所有读数均来自同一场对局。');
     });
-    return {
-      s, h: yB + 42, label: "Forest plot of gate AUROC with 95% confidence intervals",
-      legend: [["Learned gate, 95% CI", C.blue, "line"], ["Pose-Only baseline", C.amber], ["Pre-registered gate", C.rose, "dash"], ["Chance", C.muted, "dash"]]
-    };
   }
 
-  /* ---------- Stage B, Track 3B: CamQKTap across layers ---------- */
-  function buildCam(w, o) {
-    const d = need("stage_b.track_3b.cam_qk_tap"), L = d.layers, swap = !!o.showSwap;
-    const series = [["Team 0", "t0_rho_a", C.blue], ["Team 1", "t1_rho_a", C.amber]]
-      .concat(swap ? [["Team 0 swap", "t0_rho_swap", C.blue, true], ["Team 1 swap", "t1_rho_swap", C.amber, true]] : []);
-    const gapOf = (a, b) => L.reduce((t, l) => t + Math.abs(num(l[a]) - num(l[b])), 0) / L.length;
-    let sub = `ρ_q = ||cam_q|| / ||q|| on Round 0 (r06/f330). Medians: Team 0 ${f(d.team0_median_rho_a, 6)}, Team 1 ${f(d.team1_median_rho_a, 6)}. ${d.gt_1pct_ratio} entries exceed 1.0%.`;
-    if (swap) {
-      const cross = (gapOf("t0_rho_swap", "t1_rho_a") + gapOf("t1_rho_swap", "t0_rho_a")) / 2, own = (gapOf("t0_rho_swap", "t0_rho_a") + gapOf("t1_rho_swap", "t1_rho_a")) / 2;
-      sub += ` Under H1_anchor_swap each team's curve sits ${f(cross, 5)} from the other team's Arm A curve on average, against ${f(own, 5)} from its own.`;
-    }
-    const H = head(w, `Live CamQKTap ratio across ${L.length} layers`, sub);
-    const peak = L.reduce((a, b) => ((num(b.max_rho_a) || 0) > (num(a.max_rho_a) || 0) ? b : a));
-    const hi = Math.max(SPEC.rhoRef, ...L.flatMap((l) => series.map((q) => num(l[q[1]]) || 0).concat(num(l.max_rho_a) || 0))) * 1.14;
-    const x0 = 48, x1 = w - 104, yT = H.h + 20, yB = yT + 270, last = L[L.length - 1];
-    const X = lin(num(L[0].layer), num(last.layer), x0 + 8, x1 - 8), Y = lin(0, hi, yB, yT), refText = `${f(SPEC.rhoRef * 100, 1)}% (${raw(SPEC.rhoRef)})`;
-    const pts = (k) => L.filter((l) => num(l[k]) != null).map((l) => [X(l.layer), Y(l[k])]);
-    const curve = (k, a) => { const p = pts(k); return p.length > 1 ? path(smooth(p), a) : ""; };
-    let s = H.s + gridY(Y, ticks(0, hi, 6), x0, x1, (v) => f(v, 3)) +
-      gridX(X, L.map((l) => num(l.layer)).filter((v, i, a) => v % 5 === 0 || i === a.length - 1), yT, yB, (v) => `L${v}`, "DiT layer", x0, x1) +
-      line(x0, Y(SPEC.rhoRef), x1, Y(SPEC.rhoRef), C.rose, REF) + curve("max_rho_a", { stroke: C.slate, "stroke-width": 1.4, "stroke-dasharray": "1.5 3.5" });
-    series.forEach(([, k, c, dash]) => {
-      s += curve(k, { stroke: c, "stroke-width": dash ? 2 : 2.8, "stroke-dasharray": dash ? "7 5" : null });
-      if (!dash) s += pts(k).map((p) => circ(p[0], p[1], 2.4, c)).join("");
+  function coldStart(d) {
+    mount('memory',[],()=>{
+      const x=v=>170+560*v/.30;
+      let body=row([[d.brownian_floor,'随机游走底 0.1118','amber'],[d.active_gate,'激活阈值 0.27','green']],([v,l,c])=>
+        line(x(v),31,x(v),146,c,2,'5 4')+center(x(v),14,l,c,600,14));
+      body+=row([['o_agent',d.o_agent_norm],['q_agent',d.q_agent_norm]],([name,n],i)=>{
+        const y=62+i*54;
+        return mark(name+'   '+fmt(n,4)+'\n低于随机游走参考值 '+d.brownian_floor,text(5,y,name,'ink','start',650)+text(152,y,fmt(n,4),'blue','end',700)
+          +rect(x(0),y-8,560,16,'soft',6)+rect(x(0),y-8,x(n)-x(0),16,'blue',6));
+      });
+      body+=text(5,177,'标量更新预算','ink','start',650)+text(152,177,'0.0024','violet','end',700)
+        +mark('3e-5 × 80 = 0.0024，小于报告的 BF16 舍入门槛 0.0078',rect(170,169,560,16,'soft',6)+rect(170,169,560*.0024/.0078,16,'violet',6)+line(730,157,730,196,'rose',2))
+        +text(730,210,'BF16 舍入门槛 0.0078','rose','end',600);
+      return title('记忆分支与激活门槛的距离')+svg('两项矩阵更新低于随机底，标量更新预算低于舍入阈值',228,body)
+        +stats([['权重键已验证',d.keys_verified],['冻结的 γ','18 / 18','rose'],['训练耗时','2.17×','amber'],['清零后 ΔMSE','6.34 × 10⁻⁶','violet']])
+        +note('上两条比较矩阵更新量，最下一条单独比较标量更新预算与舍入门槛，两类刻度不能直接横比。');
     });
-    const px = X(peak.layer), py = Y(peak.max_rho_a);
-    s += circ(px, py, 6, "none", { stroke: C.rose, "stroke-width": 2.4 }) +
-      txt(Math.min(px + 40, x1), py - 17, `L${peak.layer}: max ρ_q ${f(d.max_rho_q, 5)}, min κ_q ${f(d.min_kappa_q, 5)}`, 11.5, C.text, "e", 700);
-    const marks = series.map(([n, k, c]) => [n, Y(last[k]), c]).concat([[refText, Y(SPEC.rhoRef), C.rose]]);
-    spread(marks.map((m) => m[1]), 14).forEach((y, i) => { s += txt(x1 + 6, y, marks[i][0], 11, marks[i][2], "s", 600); });
-    const step = (x1 - x0 - 16) / Math.max(1, L.length - 1);
-    L.forEach((l) => {
-      s += rect(X(l.layer) - step / 2, yT, step, yB - yT, "transparent", {
-        ...tip(`Layer ${l.layer}`, [["Team 0 ρ_q, Arm A", f(l.t0_rho_a, 6)], ["Team 1 ρ_q, Arm A", f(l.t1_rho_a, 6)], ["Team 0 ρ_q, swap", f(l.t0_rho_swap, 6)], ["Team 1 ρ_q, swap", f(l.t1_rho_swap, 6)],
-          ["Max ρ_q", f(l.max_rho_a, 5)], ["Min κ_q", f(l.min_kappa_a, 5)], ["Entries above 1%", any(l.gt_1pct_count)]]), class: "mc-hit"
-      });
+  }
+
+  // The following figures are experiment designs. No outcome is drawn in advance.
+  function pipeline() {
+    const body=badge(8,23,144,64,'val90r','100 行 · 400 视频','blue')
+      +arrow(158,55,186,55,'blue')
+      +row(Array.from({length:8},(_,i)=>i),i=>{
+        const x=194+i*55;
+        return mark('GPU '+i+' · 独立进程生成视频',rect(x,28,48,54,'blue',7,.1)+center(x+24,44,'GPU','blue',600,12)+center(x+24,64,i,'blue',700,16));
+      })
+      +line(196,95,622,95,'blue',1.5)+row([218,273,328,383,438,493,548,603],x=>line(x,82,x,95,'blue',1.5))
+      +arrow(406,95,406,120,'blue')
+      +badge(194,127,428,62,'生成完成一批，CPU 就接走一批','32 / 40 workers · COLMAP + GLOMAP','teal')
+      +badge(8,204,144,65,'同步对照','GT + first100','violet')
+      +arrow(156,236,187,236,'violet')+badge(194,204,428,65,'真值 SfM 与旧基准复跑','GT 400 视频 · first100 双跑','violet')
+      +line(636,158,636,236,'muted',1.5)+line(622,158,636,158,'muted',1.5)+line(622,236,636,236,'muted',1.5)
+      +arrow(636,197,658,197)+badge(665,155,109,84,'10 项指标','分地图 CI','green')
+      +arrow(9,296,773,296)+center(390,317,'预计总时长 215–221 min · 任务并行示意，横向间距不代表分项时间','muted',550,14);
+    return title('C1 · GPU 生成与 CPU 三维重建并行')+svg('8 进程视频生成与相机评测流水线',335,body);
+  }
+
+  function precision() {
+    const body=center(309,20,'@64 · FP64 评测','muted',600,14)+center(552,20,'@32 · FP32 评测','muted',600,14)
+      +text(16,76,'A · FP64 训练','ink','start',650,15)+text(16,158,'B · FP32 训练','ink','start',650,15)
+      +badge(198,42,222,68,'A@64 · 匹配','基线权重与精度一致','teal')
+      +badge(441,42,222,68,'A@32 · 切换','检查只改推理的损失','amber')
+      +badge(198,124,222,68,'B@64 · 切换','检查换回高精度的影响','amber')
+      +badge(441,124,222,68,'B@32 · 匹配','检查适应能否恢复','teal')
+      +line(15,214,765,214)
+      +badge(15,238,166,68,'D1 · 算子诊断','固定输入与权重','blue')
+      +arrow(188,272,221,272,'blue')+badge(227,238,229,68,'FUSE_NORM=0','保留中间 BF16 舍入','blue')
+      +center(482,272,'对比','muted',550,13)+badge(508,238,252,68,'FUSE_NORM=1','融合后跳过中间舍入','violet');
+    return title('C2 · 分开检验训练精度与评测精度')+svg('两行训练方案和两列评测精度的因果矩阵',322,body)
+      +note('横读同一组权重换评测精度，竖读同一评测精度换训练方案。下方 D1 另外隔离融合路径。');
+  }
+
+  function frontier() {
+    let body=arrow(39,229,39,18)+arrow(39,229,766,229)+text(53,15,'质量 ↑ 待测','muted','start',600)
+      +text(765,247,'去噪步数 → 分组示意','muted','end',550,13.5);
+    const groups=[
+      ['4 步','N4 / N4-RN','S4-INIT / MID / FINAL','约 20.4×','blue'],
+      ['8 步','N8 / N8-RN','S8-RN / ODE','约 11.3×','teal'],
+      ['50 步','T50-G5 / G1','教师参考','对照组','violet']
+    ];
+    body+=row(groups,([steps,base,arms,gain,c],i)=>{
+      const x=61+i*235;
+      return mark(steps+' · '+base+' · '+arms+'\n'+(i===2?'质量基准，等待实测':'单卡理论加速 '+gain+'，等待质量实测'),
+        rect(x,39,214,169,c,10,.07)+center(x+107,63,steps,c,700,17)+center(x+107,97,base,'ink',550,14)
+        +center(x+107,123,arms,'ink',550,14)+line(x+23,146,x+191,146,c,1,'3 4')+center(x+107,175,i===2?gain:'单卡理论 '+gain,c,650,14));
     });
-    return {
-      s, h: yB + 42, label: "Camera query ratio by layer for both teams",
-      legend: [["Team 0 (Arm A)", C.blue, "line"], ["Team 1 (Arm A)", C.amber, "line"], ["Per-layer max", C.slate, "dash"], [`${refText} reference`, C.rose, "dash"]]
-        .concat(swap ? [["Team 0 (H1_anchor_swap)", C.blue, "dash"], ["Team 1 (H1_anchor_swap)", C.amber, "dash"]] : [])
-    };
+    body+=badge(39,275,218,65,'GPU 组 A','4 张 H20-3e','blue')+arrow(266,307,292,307,'blue')
+      +badge(301,275,218,65,'GPU 组 B','4 张 H20-3e','teal')+arrow(527,307,553,307,'teal')
+      +badge(561,275,198,65,'实时流水线','约 19 FPS · 预估','amber');
+    return title('C3 · 速度与质量前沿的候选组')+svg('按去噪步数分组的对照设计和 4+4 GPU 流水线',356,body)
+      +note('纵向位置不代表质量排名。每组先实测速度与质量，再判断哪些方案同时满足更快、质量更好的要求。');
   }
 
-  /* ---------- Stage B, Track 3B: Part B arms ---------- */
-  const isGT = (a) => /(^|[^a-z])gt([^a-z]|$)|ground/i.test(`${a.id} ${a.label}`);
-  const armHues = (arms) => {
-    const set = [C.slate, C.blue, C.violet, C.teal];
-    let k = 0;
-    return new Map(arms.map((a) => [a, isGT(a) ? C.text : set[k++ % set.length]]));
-  };
-  const ratio = (a) => {
-    const n = a.sfm_valid_n, p = pc(a.sfm_valid_pct);
-    if (typeof n === "string" && n.includes("/")) return n.replace(/\s/g, "");
-    return p && num(n) != null ? `${n}/${Math.round((num(n) / p) * 100)}` : "n/a";
-  };
-  const armRows = (a) => [
-    ["SfM valid", `${f(pc(a.sfm_valid_pct), 1)}% (${ratio(a)})`], [`${ROT}, common-valid`, f(a.roterr_common_rad, 3)], [`${ROT}, worst-imputed`, f(a.roterr_worst_rad, 3)],
-    ["TransErr, common", raw(a.transerr_common)], ["CamMC, common", raw(a.cammc_common)], ["GeoKPM, all", `${f(pc(a.geokpm_all), 1)}%`],
-    ["PSNR", `${f(a.psnr)} dB`], ["LPIPS", f(a.lpips, 4)], ["FVD", num(a.fvd) ? f(a.fvd) : null], ["Action, balanced", raw(a.action_bal)], ["Teacher-forced MSE", raw(a.tf_mse)]
-  ];
-
-  function decayPanel(w, labs, arms, hue) {
-    const P = arms.filter((a) => Array.isArray(a.periods) && a.periods.length), gt = P.find(isGT), gen = P.filter((a) => !isGT(a)), n = labs.length;
-    const range = (i) => { const v = gen.map((a) => pc(a.periods[i])); return `${f(Math.min(...v), 1)}–${f(Math.max(...v), 1)}%`; };
-    const H = head(w, "GeoKPM decay over the rollout",
-      `${gt ? `GT falls from ${f(pc(gt.periods[0]), 1)}% to ${f(pc(gt.periods[n - 1]), 1)}%. ` : ""}Generated arms fall from ${range(0)} to ${range(n - 1)}.`);
-    const hi = Math.max(...P.flatMap((a) => a.periods.map((v) => pc(v) || 0))) * 1.14, x0 = 44, x1 = w - 150, yT = H.h + 18, yB = yT + 270;
-    const X = (i) => x0 + 34 + (i * (x1 - x0 - 50)) / Math.max(1, n - 1), Y = lin(0, hi, yB, yT);
-    let s = H.s + gridY(Y, ticks(0, hi, 6), x0, x1, (v) => `${raw(v)}%`);
-    labs.forEach((t, i) => { s += line(X(i), yT, X(i), yB, C.grid, DASH) + txt(X(i), yB + 14, t, 11, C.muted, "m"); });
-    P.forEach((a) => {
-      const c = hue.get(a), ref = a === gt, q = a.periods.map((v, i) => [X(i), Y(pc(v))]);
-      s += path(smooth(q), { stroke: c, "stroke-width": ref ? 3.2 : 2.2 });
-      q.forEach((p, i) => {
-        const v = `${f(pc(a.periods[i]), 1)}%`;
-        s += circ(p[0], p[1], ref ? 5.5 : 4.5, c, { stroke: C.surface, "stroke-width": 1.5, ...tip(`${a.label}: ${labs[i] || `Period ${i}`}`, [["GeoKPM", v], ["GeoKPM, all periods", `${f(pc(a.geokpm_all), 1)}%`]]) });
-        if (ref) s += txt(p[0], p[1] - 15, v, 11, C.text, "m", 700);
-      });
-    });
-    spread(P.map((a) => Y(pc(a.periods[n - 1]))), 15).forEach((y, i) => {
-      s += txt(x1 + 2, y, `${fit(P[i].label, 92, 11, 600)} ${f(pc(P[i].periods[n - 1]), 1)}%`, 11, hue.get(P[i]), "s", 600);
-    });
-    return { s, h: yB + 26, legend: P.map((a) => [a.label, hue.get(a), "line"]), label: "GeoKPM by rollout period for ground truth and each arm" };
+  function retention() {
+    const raw=[-4,-2], colors=['violet','teal'];
+    // Analytic retention of a unit impulse, not an empirical model measurement.
+    const retain=(g,k)=>Math.pow(1-1/(1+Math.exp(-g)),k);
+    const x=k=>62+16.75*k, y=r=>237-209*r;
+    let body=rect(x(0),y(1),x(7)-x(0),209,'blue',0,.07)+line(x(7),27,x(7),237,'blue',1.5,'5 4')
+      +row([0,.25,.5,.75,1],n=>text(49,y(n),n*100+'%','muted','end',500,13)+line(62,y(n),732,y(n)))
+      +row([0,4,8,12,16,20,24,28,32,36,40],k=>center(x(k),256,k,'muted',500,13))
+      +center(118,13,'7 块注意窗','blue',600,13)+text(738,278,'间隔块数（Lag）','muted','end',550,13);
+    const ks=Array.from({length:41},(_,i)=>i);
+    body+=row(raw,(g,i)=>path(ks.map(k=>[x(k),y(retain(g,k))]),colors[i],3));
+    body+=row(ks,k=>mark('Lag '+k+' · 理论留存\n冷启动   '+fmt(retain(-4,k)*100,1)+'%\n暖启动   '+fmt(retain(-2,k)*100,1)+'%',hit(x(k)-8,23,16,213)+(k===8?dot(x(k),y(retain(-2,k)),'teal',6):'')));
+    body+=text(216,y(retain(-2,8))-10,'Lag 8 · 暖启动留存约 36%','teal','start',650,14)
+      +text(724,103,'冷启动 · 半衰期 38.2 块','violet','end',650,14)
+      +text(724,201,'暖启动 · 半衰期 5.5 块','teal','end',650,14);
+    body+=badge(12,309,226,66,'3e-5','主干网络','blue')+arrow(246,342,266,342)
+      +badge(276,297,226,78,'3e-4','记忆矩阵','teal')+arrow(510,336,530,336)
+      +badge(540,285,226,90,'1e-3','18 个标量与偏置','violet');
+    return title('C4A · 记忆留存的理论曲线与分组学习率',[['冷启动 γ_raw = -4.0','violet'],['暖启动 γ_raw = -2.0','teal']])+
+      svg('两种初始门值的理论记忆留存',389,body)+note('理论留存率 = (1 − sigmoid(γ_raw))^Lag。冷启动虽然遗忘慢，却有 1.37× 振幅外推风险。暖启动能否改善第二段视频质量仍需实测。');
   }
 
-  function buildPartB(w, o) {
-    const d = need("stage_b.track_3b"), arms = d.part_b_arms, hue = armHues(arms), gen = arms.filter((a) => !isGT(a));
-    const axisTitle = (p, title, sub, t) => { p.s += txt(0, head(w, title, sub).h + 12, t, 11, C.muted, "s", 600); return p; };
-    if (o.metric === "geokpm_decay") return decayPanel(w, d.period_labels, arms, hue);
-    if (o.metric === "roterr") {
-      const title = `${ROT}: common-valid and worst-imputed`, sub = "42 帧累计弧度, lower is better. Worst-imputed gives failed registrations the worst-case value.";
-      const p = colPanel({
-        w, title, sub, h: 250, maxBar: 58, max: Math.max(...arms.flatMap((a) => [num(a.roterr_common_rad) || 0, num(a.roterr_worst_rad) || 0])) * 1.12,
-        groups: arms.map((a) => ({
-          label: a.label, bars: [
-            { v: a.roterr_common_rad, t: f(a.roterr_common_rad), c: hue.get(a), tip: tip(`${a.label}: common-valid`, armRows(a)) },
-            { v: a.roterr_worst_rad, t: f(a.roterr_worst_rad), c: hatch(hue.get(a)), st: hue.get(a), tip: tip(`${a.label}: worst-imputed`, armRows(a)) }
-          ]
-        }))
-      });
-      return { ...axisTitle(p, title, sub, ROT), legend: [["Common-valid", C.slate], ["Worst-imputed", C.slate, "hatch"]], label: `${ROT} by arm` };
-    }
-    if (o.metric === "fvd") {
-      const rows = arms.filter((a) => num(a.fvd)), ref = gen[0], best = rows.reduce((a, b) => (num(b.fvd) < num(a.fvd) ? b : a));
-      const title = "FVD by arm", sub = `Lowest is ${best.label} at ${f(best.fvd)}. Pills give the change from ${ref.label}. PSNR and LPIPS are in the tooltips.`;
-      const p = colPanel({
-        w, title, sub, h: 250, maxBar: 84, max: Math.max(...rows.map((a) => num(a.fvd))) * 1.2,
-        groups: rows.map((a) => {
-          const dv = num(a.fvd) - num(ref.fvd);
-          return { label: a.label, top: a === ref ? null : { t: sg(dv), c: dv < 0 ? C.green : C.rose }, bars: [{ v: a.fvd, t: f(a.fvd), c: hue.get(a), tip: tip(a.label, armRows(a)) }] };
-        })
-      });
-      return { ...axisTitle(p, title, sub, "FVD ↓"), label: "FVD by arm, lower is better" };
-    }
-    const fail = gen.map((a) => 100 - pc(a.sfm_valid_pct));
-    const p = hbars({
-      w, title: "SfM registration rate by arm", sub: `Registration still fails on ${f(Math.min(...fail), 1)}%–${f(Math.max(...fail), 1)}% of generated clips, depending on the arm`,
-      max: 100, fmtTick: (v) => `${v}%`, axis: "Clips with a valid SfM solution", bh: 28, gap: 20,
-      rows: arms.map((a) => ({ label: a.label, bars: [{ v: pc(a.sfm_valid_pct), t: `${f(pc(a.sfm_valid_pct), 1)}% (${ratio(a)})`, c: hue.get(a), tip: tip(a.label, armRows(a)) }] }))
-    });
-    const fill = hatch(C.rose);
-    const failed = arms.map((a, i) => {
-      const q = p.pos[i][0];
-      return rect(q.x, q.y, p.x1 - q.x, q.h, fill, { "fill-opacity": 0.5, ...tip(`${a.label}: failed registration`, [["Failed", `${f(100 - pc(a.sfm_valid_pct), 1)}%`], ["Valid", ratio(a)]]) });
-    }).join("");
-    return { s: failed + p.s, h: p.h, legend: [["Valid registration", C.slate], ["Failed registration", C.rose, "hatch"]], label: "SfM registration rate by arm" };
+  function adaptation() {
+    const body=badge(281,8,218,64,'同一 v47 起点','保持评测清单与后端一致','blue')
+      +line(390,72,390,91)+line(120,91,660,91)+row([120,390,660],x=>arrow(x,91,x,112))
+      +badge(9,119,222,77,'零样本 · v47','不做适应训练','muted')
+      +badge(279,119,222,77,'P10-adapt · 64 步','P=10 · G=4 · Hub=26','teal')
+      +badge(549,119,222,77,'P4-control · 64 步','P=4 · G=2 · Hub=16','violet')
+      +row([120,390,660],x=>line(x,196,x,223))+line(120,223,660,223)+arrow(390,223,390,245)
+      +center(390,266,'8 场独立对局 · 每组 80 视频 · 配对符号翻转检验 · 最小 Holm p = 0.0156','ink',650,14)
+      +badge(20,292,345,65,'42 帧 SfM 注册率','目标提高至少 20 pp','teal')+center(390,325,'且','ink',700,16)
+      +badge(415,292,345,65,'Period 3 · GeoKPM','目标提高至少 5 pp','teal');
+    return title('C4B · 分开识别继续训练与十人共现的影响')+svg('三组对照与两个预设终点',370,body)
+      +note('十人适应组需同时胜过零样本与四人控制组。下方的两个门槛是预设判据。');
   }
 
-  /* ---------- Stage B, Track 3C: UE5 dual FOV ---------- */
-  function buildUE5(W) {
-    const d = need("stage_b.track_3c.pod1_ue5"), N = SPEC.fov.naive, T = SPEC.fov.real, lit = "INVALID (geokpm_valid=false)", lead = `${sg(d.hidden_lead_pp)} pp`;
-    const times = `${f(d.sampson_ratio, 1)}×`;
-    const left = (w) => {
-      const a = hbars({
-        w, title: `Sampson error drops ${times} at the true FOV`, sub: "Ground-truth epipolar residual in pixels", bh: 22, gap: 12, max: num(d.sampson_naive_px) * 1.05, fmtTick: (v) => `${raw(v)} px`,
-        rows: [[`Naive ${N}`, d.sampson_naive_px, 2, C.slate], [`True ${T}`, d.sampson_true_px, 3, C.teal]].map(([label, v, k, c]) => ({
-          label, bars: [{ v, t: `${f(v, k)} px`, c, tip: tip(`Sampson error, ${label}`, [["Error", `${f(v, k)} px`], ["Naive ÷ true", times]]) }]
-        }))
-      });
-      const q = a.pos[1][0];
-      a.s += pill(a.x1, q.y + q.h / 2, `${times} lower`, { a: "e", c: C.teal, size: 12 });
-      const G = [["Pair-Macro", "pair_macro", ""], ["Match-Clustered", "clustered", SPEC.clusteredP]].map(([n, k, pv]) => ({
-        n, pv, lo: d[`gt_geokpm_${k}_naive`], hi: d[`gt_geokpm_${k}_true`], gain: `${sg(d[`gt_geokpm_${k}_gain_pp`])} pp`
-      }));
-      const b = hbars({
-        w, title: "Ground-truth GeoKPM gain by estimator", sub: "Pair-Macro and Match-Clustered are separate estimators. Quote each gain with its name.",
-        right: 92, gap: 26, nt: 4, max: Math.max(...G.map((g) => num(g.hi) || 0)) * 1.08, fmtTick: (v) => `${raw(v)}%`,
-        rows: G.map((g) => ({
-          label: g.n, sub: g.pv ? `p=${g.pv}` : "", bars: [[g.lo, N, C.slate], [g.hi, T, C.teal]].map(([v, at, c]) => ({
-            v, c, t: `${f(v)}%`, tip: tip(`GT GeoKPM, ${g.n}, ${at}`, [["GeoKPM", `${f(v)}%`], ["Gain, naive to true", g.gain], ["p-value", g.pv]])
-          }))
-        }))
-      });
-      G.forEach((g, i) => { const [u, v] = b.pos[i]; b.s += pill(w, (u.y + v.y + v.h) / 2, g.gain, { a: "e", c: C.teal, size: 12 }); });
-      return { s: a.s + group(0, a.h + 16, b.s), h: a.h + 16 + b.h };
-    };
-    const right = (w) => {
-      const cells = d.cells, bad = (c) => c.id === SPEC.invalidCell || c.geokpm_valid === false || c.cal_valid === false;
-      const good = cells.filter((c) => !bad(c)).sort((p, q) => pc(q.geokpm_57) - pc(p.geokpm_57)), [one, two] = good;
-      const info = (c) => [[`GeoKPM @${N}`, `${f(pc(c.geokpm_73))}%`], [`GeoKPM @${T}`, `${f(pc(c.geokpm_57))}%`], ["PSNR", `${f(c.psnr)} dB`], ["LPIPS", f(c.lpips, 4)], ["LPIPS drift", any(c.drift_lpips)],
-        ["IDM, raw", any(c.idm_raw)], ["IDM, balanced", any(c.idm_bal)], ["Steps", any(c.steps)], ["Calibration valid", any(c.cal_valid)]];
-      const sub = one && two ? `At ${T}: ${f(pc(one.geokpm_57))}% vs ${f(pc(two.geokpm_57))}%. At ${N} the same gap reads ${sg(pc(one.geokpm_73) - pc(two.geokpm_73))} pp.` : "";
-      const g = hbars({
-        w, title: `True FOV reveals a hidden ${lead} lead`, sub, right: 96, bh: 22, gap: 42, nt: 4, fmtTick: (v) => `${raw(v)}%`, axis: "Model GeoKPM",
-        max: Math.max(1, ...good.flatMap((c) => [pc(c.geokpm_73) || 0, pc(c.geokpm_57) || 0])) * 1.06,
-        rows: cells.map((c) => ({
-          label: c.label, sub: c.steps != null && !String(c.label).includes(String(c.steps)) ? `step ${c.steps}` : "",
-          bars: [[c.geokpm_73, N, C.slate], [c.geokpm_57, T, C.teal]].map(([v, at, k]) => (bad(c) ? { v: 0, t: "", c: "none" } : { v: pc(v), t: `${f(pc(v))}%`, c: k, tip: tip(`${c.label}, ${at}`, info(c)) }))
-        }))
-      });
-      if (one && two) {
-        const a = g.pos[cells.indexOf(one)][1], b = g.pos[cells.indexOf(two)][1], x = g.x1 + 8, ya = a.y + a.h / 2, yb = b.y + b.h / 2;
-        g.s += path(`M${r(a.x + 4)} ${r(ya)}H${r(x)}V${r(yb)}H${r(b.x + 4)}`, { stroke: C.green, "stroke-width": 1.8 }) + pill(w, (ya + yb) / 2, lead, { a: "e", c: C.green, size: 12 });
-      }
-      cells.forEach((c, i) => {
-        if (!bad(c)) return;
-        const [a, b] = g.pos[i], h = b.y + b.h - a.y, cx = (g.x0 + g.x1) / 2, cy = a.y + h / 2;
-        g.s += rect(g.x0, a.y, g.x1 - g.x0, h, hatch(C.rose), { rx: 4, stroke: C.rose, ...tip(`${c.label}: ${lit}`, info(c), "UE7B fallback cell. Any GeoKPM value listed here is not comparable with the other cells.") });
-        g.s += tw(lit, 11, 700) + 18 < g.x1 - g.x0 ? pill(cx, cy, lit, { a: "m", c: C.rose })
-          : pill(cx, cy - 11, "INVALID", { a: "m", c: C.rose }) + pill(cx, cy + 11, "(geokpm_valid=false)", { a: "m", c: C.rose, size: 10 });
-        if (c.id === SPEC.invalidCell) g.s += pill(w, cy - 8, `${f(d.ue7b_psnr_drop_db)} dB`, { a: "e", c: C.rose, size: 12 }) + txt(w - 8, cy + 11, "PSNR drop", 10, C.muted, "e");
-      });
-      return g;
-    };
-    return { ...dual(W, left, right), legend: [[`Naive ${N}`, C.slate], [`True ${T}`, C.teal], [lit, C.rose, "hatch"]], label: "UE5 dual-FOV calibration, ground truth and model cells" };
+  function init() {
+    if (charts.size) return;
+    installTooltip();
+    const {stage_a:a,stage_b:b}=window.MULTICS_DATA;
+    training(a.p4_w21_aba,4);
+    training(a.p10_w21_aba,10);
+    inference(a);
+    roofline(a.roofline_2c);
+    auditSplit(b.track_3a);
+    forest(b.track_3b.part_a_gate);
+    cameraTap(b.track_3b.cam_qk_tap);
+    rollout(b.track_3b);
+    dualFov(b.track_3c.pod1_ue5);
+    n4(b.track_3c.pod2_n4);
+    coldStart(b.track_3c.pod2_n4.delta_mem_diag);
+    mount('c1',[],pipeline);
+    mount('c2',[],precision);
+    mount('c3',[],frontier);
+    mount('c4a',[],retention);
+    mount('c4b',[],adaptation);
   }
-
-  /* ---------- Stage B, Track 3C: long horizon and HierDeltaMem ---------- */
-  function buildPod2(W) {
-    const d = need("stage_b.track_3c.pod2_n4"), q = d.delta_mem_diag, arms = d.arms, hue = [C.slate, C.blue, C.amber, C.violet];
-    const pair = (a, b, k, u = "") => `${f(a, k)}${u} → ${f(b, k)}${u}`;
-    const info = (a) => [["LPIPS, chunk 1 → 2", pair(a.c1_lpips, a.c2_lpips, 4)], ["LPIPS drift", sg(a.lpips_drift, 4)], ["PSNR, chunk 1 → 2", pair(a.c1_psnr, a.c2_psnr, 2, " dB")],
-      ["GeoKPM, chunk 1 → 2", pair(pc(a.c1_geokpm), pc(a.c2_geokpm), 1, "%")], ["Action, chunk 1 → 2", `${raw(a.c1_action)} → ${raw(a.c2_action)}`],
-      ["Wall time", `${f(a.wall_s, 1)} s`], ["Relative cost", `${f(a.rel_cost)}×`], ["Teacher-forced MSE", raw(a.tf_mse)]];
-    const left = (w) => {
-      const H = head(w, "LPIPS drift from chunk 1 to chunk 2", `One match (${SPEC.pod2Match}, n=1), descriptive only. Lower is better.`);
-      const vals = arms.flatMap((a) => [num(a.c1_lpips), num(a.c2_lpips)]).filter((v) => v != null), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 0.01;
-      const x0 = 56, x1 = w - 160, yT = H.h + 44, yB = yT + 220, Y = lin(lo - pad, hi + pad, yB, yT), ring = { stroke: C.surface, "stroke-width": 1.5 };
-      const yl = spread(arms.map((a) => Y(a.c1_lpips)), 15), yr0 = spread(arms.map((a) => Y(a.c2_lpips)), 28), yShift = Math.max(0, yT + 10 - Math.min(...yr0)), yr = yr0.map((y) => y + yShift);
-      let s = H.s + line(x0, yT - 12, x0, yB, C.axis) + line(x1, yT - 12, x1, yB, C.axis) + txt(x0, yT - 26, "Chunk 1 (f1–164)", 11, C.muted, "m", 600) + txt(x1, yT - 26, "Chunk 2 (f165–320)", 11, C.muted, "m", 600);
-      arms.forEach((a, i) => {
-        const c = hue[i % hue.length], y1 = Y(a.c1_lpips), y2 = Y(a.c2_lpips);
-        s += `<g${A(tip(a.label, info(a)))}>${line(x0, y1, x1, y2, "transparent", { "stroke-width": 18 })}${line(x0, y1, x1, y2, c, { "stroke-width": 3 })}${circ(x0, y1, 5.5, c, ring)}${circ(x1, y2, 5.5, c, ring)}</g>` +
-          txt(x0 - 10, yl[i], f(a.c1_lpips, 3), 11, c, "e", 600) + txt(x1 + 12, yr[i] - 7, fit(a.label, 146, 11.5, 700), 11.5, c, "s", 700) +
-          txt(x1 + 12, yr[i] + 8, `${f(a.c2_lpips, 3)} (drift ${sg(a.lpips_drift, 3)})`, 11, C.muted);
-      });
-      return { s, h: yB + 22 };
-    };
-    const right = (w) => {
-      const floor = num(q.brownian_floor), gate = num(q.active_gate), below = num(q.o_agent_norm) < floor && num(q.q_agent_norm) < floor;
-      const p = hbars({
-        w, title: "HierDeltaMem cold-start diagnostic", sub: below ? "Both agent RMS ratios sit below the Brownian noise floor, so the memory path is not active yet" : "Agent RMS ratios against the noise floor and the active gate",
-        bh: 30, gap: 32, nt: 4, max: gate * 1.12, axis: "RMS ratio", refs: [{ v: floor, t: `Brownian floor ${f(floor, 4)}`, c: C.rose }, { v: gate, t: `active gate ${f(gate, 4)}`, c: C.green }],
-        rows: [["o_agent", q.o_agent_norm], ["q_agent", q.q_agent_norm]].map(([n, v]) => ({
-          label: n, bars: [{ v, t: f(v, 4), c: C.violet, tip: tip(`${n} RMS ratio`, [["Ratio", f(v, 4)], ["Share of noise floor", `${f((num(v) / floor) * 100, 1)}%`], ["Share of active gate", `${f((num(v) / gate) * 100, 1)}%`]]) }]
-        }))
-      });
-      const zero = num(q.zero_out_delta_mse);
-      let x = 0, y = p.h + 14;
-      [[`${SPEC.frozenGates} frozen`, C.rose], [`${f(q.cost_multiplier)}× wall-time cost`, C.amber], [`zero-out ΔMSE ${zero == null ? "n/a" : zero.toExponential(2)}`, C.slate]].forEach(([t, c]) => {
-        const k = tw(t, 11.5, 700) + 14;
-        if (x && x + k > w) { x = 0; y += 26; }
-        p.s += pill(x, y, t, { c, size: 11.5 });
-        x += k + 8;
-      });
-      return { s: p.s, h: y + 14 };
-    };
-    return { ...dual(W, left, right, 0.54), legend: arms.map((a, i) => [a.label, hue[i % hue.length], "line"]).concat([["Agent RMS ratio", C.violet]]), label: "Long-horizon LPIPS drift and HierDeltaMem diagnostic" };
-  }
-
-  /* ---------- Stage C schematics, drawn in a fixed 460 × 155 frame ---------- */
-  const cTitle = (t) => txt(10, 12, t, 11.5, C.text, "s", 700);
-  const cFoot = (t) => txt(10, 146, t, 9, C.muted);
-  const cBox = (x, y, w, h, c, lines, o) => rect(x, y, w, h, c, { rx: 6, "fill-opacity": 0.16, stroke: c, ...o }) +
-    lines.map((t, i) => txt(x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * 13, fit(t, w - 6, i ? 9 : 10, i ? 400 : 700), i ? 9 : 10, i ? C.muted : C.text, "m", i ? 400 : 700)).join("");
-
-  const SCHEM = {
-    C1() {
-      const S = SPEC.stageC, g = S.genMin, [t0, t1] = S.totalMin, X = lin(0, t1, 62, 452);
-      const seg = (a, b, y, c, t, note) => cBox(X(a) + 0.5, y, X(b) - X(a) - 1, 28, c, [t], tip(t, [], note));
-      return cTitle("C1: generation and SfM overlap") + txt(10, 45, "GPU 0–7", 9.5, C.text, "s", 600) + txt(10, 79, "CPU", 9.5, C.text, "s", 600) + txt(10, 91, "32–40w", 9.5, C.muted) +
-        seg(0, g, 31, C.blue, `400-clip val90r gen, ${g}m`, `Planned GPU time ${g}m`) + seg(0, g, 71, C.teal, "first100 2× SfM + val90r GT SfM", "Runs on CPU while the GPUs generate") +
-        seg(g, t0, 71, C.violet, "val90r v47 SfM", `Needs the generated clips. Finishes at ${t0}–${t1}m.`) + rect(X(t0), 71, X(t1) - X(t0), 28, hatch(C.violet)) +
-        line(X(g), 25, X(g), 110, C.axis, DASH) + line(X(0), 110, X(t1), 110, C.axis) + [0, 60, 120, g].map((v) => txt(X(v), 121, `${v}m`, 9, C.muted, "m")).join("") +
-        txt(X(t1), 121, `${t0}–${t1}m total`, 9.5, C.text, "e", 700) + cFoot("CPU stage boundaries are schematic.");
-    },
-    C2() {
-      const cols = ["Eval @64", "Eval @32"], rows = [["Arm A", "FP64"], ["Arm B", "FP32"]], hue = [[C.slate, C.blue], [C.amber, C.teal]];
-      const role = [["reference", "eval precision only"], ["arm precision only", "both changed"]];
-      let s = cTitle("C2: causal precision matrix");
-      cols.forEach((t, j) => { s += txt(113 + j * 108, 30, t, 9.5, C.muted, "m", 600); });
-      rows.forEach((q, i) => {
-        s += txt(10, 55 + i * 48, q[0], 10, C.text, "s", 700) + txt(10, 68 + i * 48, q[1], 9, C.muted);
-        cols.forEach((t, j) => { s += cBox(62 + j * 108, 40 + i * 48, 102, 42, hue[i][j], [`${q[0]} ${t.slice(5)}`, role[i][j]], tip(`${q[0]} (${q[1]}), ${t}`, [["Isolates", role[i][j]]])); });
-      });
-      return s + arrow(276, 85, 312, 85, C.violet) + cBox(314, 56, 136, 58, C.violet, ["D1 FUSE_NORM", "diagnostic fork"], { "stroke-dasharray": "5 4" }) + cFoot("Rows change the arm's precision, columns change the evaluation precision.");
-    },
-    C3() {
-      const S = SPEC.stageC, X = (v) => 52 + (Math.log(v) / Math.log(24)) * 392, Y = [38, 58, 86], lab = [["s", 10, -10], ["m", 0, -16], ["e", 22, 18]];
-      let s = cTitle("C3: few-step speedup against quality") + txt(10, 62, "quality ↑", 9, C.muted) + line(52, 120, 446, 120, C.axis) +
-        [1, 5, 10, 20].map((v) => line(X(v), 24, X(v), 120, C.grid, DASH) + txt(X(v), 131, `${v}×`, 9, C.muted, "m")).join("") +
-        path(smooth(S.students.map((q, i) => [X(q[1]), Y[i]])), { stroke: C.blue, "stroke-width": 2, "stroke-dasharray": "6 4" });
-      S.students.forEach(([n, x, t], i) => {
-        const [a, dx, dy] = lab[i];
-        s += circ(X(x), Y[i], 6, i ? C.teal : C.slate, { stroke: C.surface, "stroke-width": 1.5, ...tip(n, [["Planned speedup", t]]) }) + txt(X(x) + dx, Y[i] + dy, `${n} ${t}`, 10.5, C.text, a, 700);
-      });
-      return s + pill(66, 98, S.fps, { c: C.green, size: 10.5 }) + cFoot("Speedup is on a log scale. Vertical position is schematic, not a measured score.");
-    },
-    C4A() {
-      const S = SPEC.stageC, X = lin(0, S.blocks, 38, 284), Y = lin(0, 1, 120, 28), hue = [C.rose, C.green, C.slate];
-      const keep = (g, lag) => Math.pow(1 - 1 / (1 + Math.exp(-g)), lag), lags = Array.from({ length: S.blocks + 1 }, (_, i) => i);
-      let s = cTitle("C4A: memory retention S_t = (1-γ)^lag") + rect(X(0), Y(1), X(S.window) - X(0), Y(0) - Y(1), C.blue, { "fill-opacity": 0.1 }) +
-        [0, 0.5, 1].map((v) => line(X(0), Y(v), X(S.blocks), Y(v), C.grid, DASH) + txt(X(0) - 5, Y(v), `${v * 100}%`, 9, C.muted, "e")).join("") +
-        [0, S.window, S.survive, S.blocks].map((v) => txt(X(v), 130, String(v), 9, C.muted, "m")).join("") +
-        line(X(S.window), Y(1), X(S.window), Y(0), C.blue, REF) + txt(X(S.window / 2), Y(0) - 7, `${S.window}-block window`, 9, C.blue, "m", 600) + txt(300, 27, `Retention at lag ${S.survive}`, 9, C.muted, "s", 600);
-      S.gammas.forEach(([g, tag], i) => {
-        const v = keep(g, S.survive), y = 44 + i * 32;
-        s += path(smooth(lags.map((l) => [X(l), Y(keep(g, l))])), { stroke: hue[i], "stroke-width": 2.2 }) +
-          circ(X(S.survive), Y(v), 4.5, hue[i], { stroke: C.surface, "stroke-width": 1.2, ...tip(`γ=${f(g, 1)}`, [[`Retention at lag ${S.survive}`, `${f(v * 100, 1)}%`]], tag) }) +
-          txt(300, y, `γ=${f(g, 1)}: ${f(v * 100, 0)}%`, 12, hue[i], "s", 700) + (tag ? txt(300, y + 13, tag, 9, C.muted) : "");
-      });
-      return s + cFoot("γ values are gate logits, so retention uses sigmoid(γ). Lag is counted in blocks.");
-    },
-    C4B() {
-      const S = SPEC.stageC, wire = (a, b) => path(`M121 ${a}H190V${b}H202`, { stroke: C.muted, "stroke-width": 1.5 }) + tri(206, b, "r", C.muted);
-      return cTitle("C4B: three-arm causal isolation") + cBox(10, 32, 110, 38, C.slate, ["Zero-shot v47", "no adaptation"]) + cBox(10, 88, 110, 38, C.blue, ["P4-control", "64s"]) +
-        wire(51, 72) + wire(107, 86) + txt(155, 43, "paired sign-flip", 9, C.muted, "m") + txt(155, 116, "paired sign-flip", 9, C.muted, "m") +
-        cBox(208, 58, 92, 42, C.teal, ["P10-adapt", "64s"]) + arrow(302, 79, 330, 79, C.muted) +
-        cBox(332, 36, 120, 86, C.green, ["Holm gate, m=2", S.sfmGate, S.kpmGate], tip("Success gate", [["SfM validity", S.sfmGate], ["Temporal geometry", S.kpmGate], ["Correction", "Holm, m=2"]])) +
-        cFoot("Both contrasts compare against P10-adapt 64s.");
-    }
-  };
-  function buildStageC(w, o) {
-    const k = String(o.track || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^TRACK/, "");
-    if (!SCHEM[k]) throw new Error(`Unknown Stage C track: ${o.track}`);
-    return { s: SCHEM[k](), h: 155, label: `Stage C ${k} schematic` };
-  }
-
-  /* ---------- public API ---------- */
-  const API = {
-    renderStageAP4Chart: (id, opts = {}) => mount("p4", id, opts, buildP4),
-    renderStageAP10Chart: (id, opts = {}) => mount("p10", id, opts, buildP10),
-    renderInferDistillChart: (id, opts = {}) => mount("infer", id, opts, buildInfer),
-    renderRooflineChart: (id, opts = {}) => mount("roofline", id, opts, buildRoofline, { min: 700 }),
-    renderArchStackSVG: (id, opts = {}) => mount("arch", id, opts, buildArch, { min: 860 }),
-    render3AMapChart: (id, opts = {}) => mount("maps", id, opts, buildMaps),
-    render3BGateForest: (id, opts = {}) => mount("forest", id, opts, buildForest, { min: 700 }),
-    render3BCamQKChart: (id, opts = {}) => mount("camqk", id, opts, buildCam),
-    render3BPartBChart: (id, opts = {}) => mount("partb", id, opts, buildPartB),
-    render3CUE5DualFOVChart: (id, opts = {}) => mount("ue5", id, opts, buildUE5),
-    render3CPod2LongHorizonChart: (id, opts = {}) => mount("pod2", id, opts, buildPod2),
-    renderStageCSchematic: (id, trackId) => mount("stage-c", id, { track: trackId }, buildStageC, { w: 460, h: 155 }),
-    refresh
-  };
-  window.MulticsCharts = API;
+  window.MULTICS_CHARTS={init,select:(name,index,group)=>charts.get(name)?.(index,group)};
 })();

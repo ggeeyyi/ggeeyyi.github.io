@@ -1,305 +1,346 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light" data-depth="beginner">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multics · 多人世界模型加速与实证看板</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="./styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="generator" content="GPT 6.3 Astra Ultra">
+  <title>Multics 深度交互解读 · 多视角世界模型</title>
+  <meta name="description" content="四个交互实验，读懂多人世界模型如何生成同步视频。查阅 H20-3e 加速基准、评测标定、证据边界与后续实验。">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./playgrounds.js"></script>
+  <script defer src="./charts.js"></script>
+  <script defer src="./app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
-
-<header class="nav">
-  <div class="nav-in">
-    <a class="brand" href="#overview"><strong>Multics</strong><span class="badge mute" id="head-badge">HEAD 7a8878b · RO</span></a>
-    <nav class="tabs" aria-label="主导航">
-      <a href="#overview" data-tab="overview">总览</a>
-      <a href="#stage-a" data-tab="stage-a">无损加速体系</a>
-      <a href="#stage-b" data-tab="stage-b">Stage B 探索实证</a>
-      <a href="#stage-c" data-tab="stage-c">Stage C 下一轮探索蓝图</a>
-      <a href="#audits" data-tab="audits">工程审计与溯源</a>
-    </nav>
-    <div class="nav-act">
-      <button type="button" class="btn" id="open-search" aria-keyshortcuts="/ Control+K Meta+K">检索 <kbd>/</kbd></button>
-      <button type="button" class="btn" id="theme-toggle"><span class="disc" aria-hidden="true"></span><span id="theme-label">浅色</span></button>
+<header id="header">
+  <div class="wrap top">
+    <div class="identity">
+      <a class="brand" href="#ch0-intro" aria-label="Multics 深度交互解读，回到导读">
+        <svg viewBox="0 0 38 40" width="35" height="38" fill="currentColor" aria-hidden="true"><path d="M19 1 37 10.4 19 20 1 10.4Z"/><path d="m1 15 18 9.6L37 15v6.3l-18 9.6L1 21.3Z" opacity=".8"/><path d="m1 25 18 9.6L37 25v5.5L19 40 1 30.5Z" opacity=".55"/></svg>
+        <span><b>Multics</b> 深度交互解读</span>
+      </a>
+      <span class="version">GPT 6.3 Astra · HEAD 7a8878b</span>
+    </div>
+    <div class="actions">
+      <div class="seg" id="depth" role="group" aria-label="阅读深度">
+        <button data-depth="beginner" class="active" aria-pressed="true"><i data-icon="book"></i>小白导读</button>
+        <button data-depth="expert" aria-pressed="false"><i data-icon="layers"></i>工程深潜</button>
+      </div>
+      <button class="tool" id="dict-btn" aria-label="术语白话词典" title="术语白话词典"><i data-icon="library"></i><span>术语词典</span></button>
+      <button class="tool" id="search-btn" aria-label="全局搜索" title="全局搜索（/ 或 Ctrl+K）"><i data-icon="search"></i><span>搜索</span><kbd>/</kbd></button>
+      <button class="tool" id="theme" aria-label="深色" title="深色"><i data-icon="moon"></i></button>
     </div>
   </div>
+  <nav class="wrap" id="tabs" aria-label="研究章节">
+    <a href="#ch0-intro" aria-current="page">0. 零基础全景导读</a>
+    <a href="#ch1-stage-a">1. Stage A · 无损加速</a>
+    <a href="#ch2-stage-b">2. Stage B · 科学诊断</a>
+    <a href="#ch3-stage-c">3. Stage C · 五轨探索</a>
+    <a href="#ch4-audits">4. 工程审计与溯源</a>
+  </nav>
+  <div id="progress"></div>
 </header>
-
-<main id="main" tabindex="-1">
-<noscript><p class="note bad">本页需要 JavaScript 才能读取 data.js 并绘制图表。</p></noscript>
-<div class="note bad" id="fatal" role="alert" hidden></div>
-
-<!-- ==================== 总览 ==================== -->
-<section class="panel" id="overview" aria-labelledby="hero-title">
-  <header class="hero">
-    <div class="hero-text">
-      <h1 id="hero-title">Multics 多人世界模型：加速与实证</h1>
-      <p class="lede" id="hero-sub">训练、推理与蒸馏的无损加速，以及对 4→10 玩家扩展的检验。</p>
-      <dl class="stats" id="hero-facts"></dl>
-    </div>
-    <figure class="simplex">
-      <button type="button" id="simplex-btn" aria-describedby="simplex-cap">
-        <svg id="simplex" viewBox="0 0 320 320" aria-hidden="true"></svg>
-        <span class="sr">重新采样 4 个身份</span>
-      </button>
-      <figcaption id="simplex-cap">示意：从 10 个身份中采样 4 个（<span class="mono" id="simplex-ids"></span>），点击可重新采样。<code>v47</code> 训练时已启用 <code>simplex_pool_size=10</code> 与 <code>simplex_train_sample_vertex_ids=True</code>。</figcaption>
-    </figure>
-  </header>
-
-  <div class="sheet" id="kpis"></div>
-
-  <section class="sec" id="timeline">
-    <div class="sec-head"><h2>研究时间线</h2><p>Stage 1 → Tier B → Stage A → Stage B → Stage C</p></div>
-    <ol class="timeline" id="timeline-list"></ol>
-  </section>
-
-  <section class="sec" id="summary">
-    <div class="sec-head"><h2>结论总表</h2><p>按阶段或结论筛选，点击条目跳到对应证据。</p></div>
-    <div class="bar">
-      <div class="seg" data-seg="filter" role="group" aria-label="筛选结论">
-        <button type="button" data-v="all" aria-pressed="true">全部</button>
-        <button type="button" data-v="A" aria-pressed="false">Stage A</button>
-        <button type="button" data-v="B" aria-pressed="false">Stage B</button>
-        <button type="button" data-v="C" aria-pressed="false">Stage C</button>
-        <button type="button" data-v="pass" aria-pressed="false">PASS</button>
-        <button type="button" data-v="warn" aria-pressed="false">需关注</button>
+<main class="wrap" id="main" tabindex="-1">
+  <noscript>请开启浏览器的 JavaScript，以在本地运行交互图表与章节导航。</noscript>
+  <article id="ch0-intro">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">MULTICS <span>/</span> 多视角世界模型</p>
+        <h1>十个视角，<br><em>同一个世界。</em></h1>
+        <p>给每位玩家一张起始画面，再输入键鼠动作和相机位姿。<strong>Multics</strong> 能同时生成 4 人或 10 人的第一人称视频。它怎样让不同视角里的同一扇门、同一个人始终对得上？</p>
+        <div class="controls">
+          <a class="btn primary" href="#story">开始交互导读<i data-icon="down"></i></a>
+          <a class="btn" href="#conclusions"><i data-icon="chart"></i>查看实验结论</a>
+        </div>
       </div>
-      <label class="search"><span class="sr">搜索结论</span><input type="search" id="q" placeholder="搜索指标、Track 或结论" autocomplete="off" spellcheck="false"></label>
-      <output class="count" id="summary-count"></output>
+      <figure class="scene">
+        <svg id="city" viewBox="0 0 680 410" role="img" aria-label="多台相机从不同方向拍摄同一处街角的轴测示意图">
+          <defs>
+            <radialGradient id="paper-fade"><stop offset=".49" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+            <mask id="grid-mask"><rect width="680" height="410" fill="url(#paper-fade)"/></mask>
+          </defs>
+          <g id="city-scene"></g>
+        </svg>
+        <figcaption><span><b>FIG. 01</b> &nbsp; 同一时刻 · 多视角同步</span><div id="city-controls" role="group" aria-label="场景人数"><button class="active" aria-pressed="true" data-count="4">4 人</button><button aria-pressed="false" data-count="10">10 人</button></div></figcaption>
+      </figure>
+    </section>
+    <section class="snapshot" id="snapshot">
+      <div class="bar-heading"><h2>核心实验结果</h2><span><i class="dot"></i> H20-3e 实测 · Stage A / B</span></div>
+      <div id="kpis"></div>
+      <p class="disclosure"><i data-icon="alert"></i><span>训练卡片依次给出无损栈与全栈。全栈启用 2B，零样本 GeoKPM 下降 <strong>2.38 pp</strong>，默认关闭。<a href="#warning">查看原因 →</a></span></p>
+    </section>
+    <section class="unit" id="story">
+      <p class="eyebrow">从一扇门开始</p>
+      <h2>什么是 Multics？</h2>
+      <div class="grid2 story">
+        <div><p>想象你和朋友一起玩《反恐精英 2》（CS2），或在虚幻引擎 5（UE5）搭建的城市散步。传统游戏引擎知道每块砖的三维坐标，从每人的相机出发，把三角形画成屏幕上的像素。</p>
+        <p>Multics 从视频里学习世界如何随动作变化。这种能根据当下和行动预测未来的神经网络叫<button class="term-link" data-term="world">世界模型</button>。它输出的是视频。我们要从多人的画面反过来检验，模型是否学到了稳定的三维关系。</p></div>
+        <div class="intuition"><strong>一句话直觉 · 十台相机，同一场戏</strong><p>甲经过门口的那一毫秒，正盯着门的乙也应该看到甲，方向和遮挡还得对。十段各自逼真的视频，拼起来可能出现十个互相矛盾的世界。</p><p>这是生成目标。后面的相机重建实验，会检验离目标还有多远。</p></div>
+      </div>
+      <p><strong>模型怎么学会续写？</strong>训练时，把真实片段加上噪声，让模型根据动作和周围画面预测，比较预测与答案的差距（损失，loss），再小幅调整内部的数字（权重）。一次这样的更新叫一步训练。推理时权重固定，模型从噪声出发反复修改画面。这里的 50 步指修改 50 次。v47 是本研究用来做对照的一份已训练模型。</p>
+      <p class="hint">读图约定　P 表示玩家数，w 表示能回看的潜帧数。P4-w21 就是四人、21 潜帧窗口。5B 表示约 50 亿个参数，H20-3e 是运行实验的显卡型号。点带虚线的术语可以随时查词。</p>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 仓库里的四个模块</summary><div class="grid2">
+        <p><code>Multics_github/</code><br>公开版核心实现，包含模型与少步蒸馏。</p><p><code>Multics_exp/</code><br>研究实验、训练并行和高性能算子。</p><p><code>evaluation/</code><br>冻结 79 个评测文件，让不同模型共用一把尺子。</p><p><code>ue5_dataset/</code><br>规定 UE5 十人同步采集、文件锁和训练评测划分。</p>
+      </div></details>
+      <h3>五个阶段，三个问题</h3>
+      <p>先让模型跑得动，再查明哪里出了错，最后才有条件逐项检验原因。</p>
+      <div class="timeline" id="timeline"></div>
+    </section>
+    <section class="unit" id="flow">
+      <p class="eyebrow">互动实验 01 / 04</p>
+      <h2>从一次按键，到十段同步视频</h2>
+      <p>模型先用 <button class="term-link" data-term="vae">VAE</button> 把画面压成紧凑的数字，再让 <button class="term-link" data-term="dit">扩散 Transformer（DiT）</button> 一步步去掉噪声。<button class="term-link" data-term="forcing">扩散强迫</button>让不同时间块可以处在不同噪声水平，学会根据已有画面续写。切换人数，再点选每个环节。</p>
+      <div class="panel play" id="pipeline"></div>
+      <div class="intuition"><strong>读懂一个注意力头</strong>想知道乙应该看见谁？乙画面里门口的那一小块发出查询 Q，其他小块拿出索引 K。两者越匹配，对应的内容 V 就占越大的权重。不同的“头”可以同时关注动作、位置等不同线索，网络把它们的读数合在一起。</div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 怎样读画质分数</summary>
+        <p>把预测和真值的对应像素相减，平方再平均，就是均方误差 MSE。峰值信噪比 PSNR = 10 log₁₀(MAX²/MSE)，以 dB 表示，越高越好。SSIM 看局部亮度、对比度和结构的相似度，也希望更高。</p><p>LPIPS 比较神经网络提取的感知特征。FID 比较两批图像的特征分布，FVD 把时间变化也算进来。三者都希望更低。分布接近，仍可能在同一时刻错过同一个人。GT 指实际录到的真值视频。</p>
+      </details>
+    </section>
+    <section class="unit" id="vertices">
+      <p class="eyebrow">互动实验 02 / 04</p><h2>怎样给玩家编号，才不会暗示远近？</h2>
+      <p><button class="term-link" data-term="simplex">单纯形旋转位置编码（Simplex-RoPE）</button>用旋转传达位置。玩家编号只是身份标签。试着比较相邻编号和首尾编号，再看换成等距顶点会怎样。</p>
+      <div class="panel play" id="simplex"></div>
+    </section>
+    <section class="unit" id="attention">
+      <p class="eyebrow">互动实验 03 / 04</p><h2>谁需要和谁交换信息？</h2>
+      <p>注意力让每个小画块向其他画块提问。若每块都读所有人的全部历史，序列翻倍，配对数就变成四倍。<button class="term-link" data-term="hub">动态分组和 Hub 令牌</button>负责转述跨组消息，<button class="term-link" data-term="sparse">块稀疏注意力</button>让显卡跳过无关区域。</p>
+      <div class="panel play" id="sparse"></div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 怎样用同一条公式省下计算</summary>
+        <p>单头注意力可写成 <code>softmax(QKᵀ / √128 + M) V</code>。Q 和 K 先点积得到相关分数，除以每头维数的平方根，避免分数随向量长度过快变大。M 是掩码，允许处加 0，禁止处加负无穷。softmax 对每行取指数、再除以该行指数和，得到总和为 1 的权重。</p>
+        <p>一个位置如果被屏蔽，权重就是 0。若整块都为 0，就无须读这块数据。FlashAttention-2 还会边读取边更新行最大值、归一化分母和加权和，避免把每对令牌的分数整张写回显存。</p>
+      </details>
+    </section>
+    <section class="unit" id="optics">
+      <p class="eyebrow">互动实验 04 / 04</p><h2>镜头参数填错，真视频也会丢分</h2>
+      <p>只看甲的照片，无法确定门把手的深度。沿着甲的视线由近到远取点，投影到乙的照片上，会排成一条对极线。若乙找到的门把手离这条线太远，<button class="term-link" data-term="geo">GeoKPM</button> 就会判这对匹配失败。拖动<button class="term-link" data-term="fov">垂直视场角（vFOV）</button>观察它怎样移动。</p>
+      <div class="panel play" id="camera"></div>
+    </section>
+    <section class="unit" id="conclusions">
+      <p class="eyebrow">研究索引</p><h2>实验结论速查</h2>
+      <p>点选任意一行查看证据。PASS 的适用范围以该项检查为准，工程通过与科学结论分开记录。</p>
+      <div class="bar-heading"><div class="seg" id="filters" role="group" aria-label="筛选结论"></div><input type="search" id="filter-input" placeholder="搜索结论或指标…" aria-label="搜索结论或指标"></div>
+      <div id="master"></div>
+    </section>
+  </article>
+  <article id="ch1-stage-a" hidden>
+    <div class="chapter-head">
+      <p class="eyebrow">01 / STAGE A · 无损加速</p>
+      <h1>让十个人的世界跑得动</h1>
+      <p>同一批训练数据，同一套数学规则，显卡却可能花大量时间搬数字、重算中间结果，或给空白区域做乘法。先拆开每一步的账单，再决定哪些计算可以省。</p>
+      <nav class="section-links" aria-label="Stage A 快速定位">
+        <a href="#train4">四人基准</a><a href="#train10">十人基准</a><a href="#inference">推理与蒸馏</a><a href="#warning">2B 告警</a><a href="#roofline">算子吞吐</a><a href="#presets">复制 Bash 预设 ↓</a>
+      </nav>
     </div>
-    <div id="summary-table"></div>
-  </section>
-</section>
-
-<!-- ==================== Stage A ==================== -->
-<section class="panel" id="stage-a" hidden>
-  <header class="page-head">
-    <h1>无损加速体系</h1>
-    <p class="lede">P4 / P10-w21 训练、50 步推理与 Self-Forcing 蒸馏的实测加速。训练对比用首尾两次基线（A0、A1）夹住各臂，机器漂移直接可见。</p>
-    <nav class="jump" aria-label="本页章节">
-      <a href="#sa-arch">架构叠加</a><a href="#sa-p4">P4-w21</a><a href="#sa-p10">P10-w21</a><a href="#sa-infer">推理与蒸馏</a><a href="#sa-2b">Track 2B 告警</a><a href="#sa-roofline">Roofline</a><a href="#sa-env">环境变量预设</a>
-    </nav>
-  </header>
-
-  <section class="sec" id="sa-arch">
-    <div class="sec-head"><h2>架构叠加</h2><p>选择任意一层，查看开关、机制与实测影响。</p></div>
-    <div class="split">
-      <div class="card"><div class="chart" id="chart-stagea-arch"></div></div>
-      <aside class="card stack" aria-label="层详情">
-        <div class="layers" id="layer-list" role="group" aria-label="选择层"></div>
-        <div id="layer-detail" aria-live="polite"></div>
-      </aside>
-    </div>
-  </section>
-
-  <div class="sec stack">
-    <div class="grid2">
-      <article class="card stack" id="sa-p4">
-        <div class="card-head"><h2>P4-w21 训练步</h2>
-          <div class="seg" data-seg="p4" role="group" aria-label="P4 图表视图">
-            <button type="button" data-v="time" aria-pressed="true">步耗时分解 Fwd/Bwd/Opt</button>
-            <button type="button" data-v="vram" aria-pressed="false">峰值显存 VRAM</button>
+    <section id="layers" class="unit">
+      <h2>为什么十人训练一步要 66.4 秒？</h2>
+      <div class="grid3 reasons">
+        <div><b>01 &nbsp; 序列长，工作台放不下</b><p>93,492 个令牌穿过 30 层网络。训练还要保留中间结果，用来反推每个参数该改多少。留得太多，单卡就会撞上 141 GiB 的显存墙。</p></div>
+        <div><b>02 &nbsp; 方格粗，算了很多空白</b><p>128×128 的方格只压到一点有效区域，也可能要计算整格。玩家组越多，边界越碎。换成更细的 <button class="term-link" data-term="triton">Triton FA2</button> 瓦片可以减少浪费。</p></div>
+        <div><b>03 &nbsp; 省下空间，又花了时间</b><p>丢弃中间结果就要在反向传播时重新算。高精度旋转还要转换 FP64 并来回读写显存。两类开销需要分别处理。</p></div>
+      </div>
+      <h3>逐层搭建加速方案</h3>
+      <p>从缓存开始，用 <button class="term-link" data-term="fsdp">全分片数据并行（FSDP2）</button> 分摊模型，再用 <button class="term-link" data-term="sp">序列并行（Ulysses-SP）</button> 分摊长视频。点选各层，查看它改变了什么。</p>
+      <p>读表时先分清承诺。N0 追求逐位一致，N1 允许批量解码引入细微数值差异。2A+2C 保持数学操作等价，浮点末位仍可能变化。可选 2B 属于 N2，必须另验生成质量。表中的无损训练与全栈训练分开比较。</p>
+      <div class="panel stack"><div id="layers-nav"></div><div id="layer-detail" aria-live="polite"></div></div>
+      <div class="intuition"><strong>通俗类比 · A-B-A 夹心基准</strong><p>给跑鞋测速，先穿旧鞋跑一圈 A0，换新鞋 B，最后换回旧鞋 A1。前后两次旧鞋若差很多，体力或天气就可能干扰结果。这里比较同一批 H20-3e 上前后两次基线，四人漂移 0.013%，十人 0.638%。这项检查能发现时钟、温度等引起的漂移，不能代替统计置信区间。</p></div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 读懂 c、s、DP 与 SP</summary>
+        <p>c 对应 WAN_CKPT_BLOCKS，表示做激活检查点的层数。s 对应 WAN_SAC_ATTN，表示选择性保存注意力结果的设置。c30/s0 用更多重算换空间，c0/s0 保留中间结果。DP 表示并行处理数据批次的副本数，SP 表示切分一条序列的卡数。</p>
+        <p>同一组内四块卡各持有 S/4 个令牌。All-to-All 让每张卡换成持有完整序列的 6 个注意力头，算完后逆向交换。反向传播沿原计算图求梯度。归约顺序带来的浮点尾差仍会出现在 loss0，需区分数学等价和逐位一致。</p>
+        <p>Fwd 前向预测，Bwd 反向求梯度，Opt 更新参数。Alloc 是张量分配的显存，Reserved 还包括分配器保留的空间。每步总时长与分段计时分别记录，保留原始口径。所有倍率沿用报告值。</p>
+      </details>
+    </section>
+    <section class="unit" id="train4">
+      <p class="eyebrow">训练 01 / P4-w21</p><h2>四人训练，省去重算能快多少？</h2>
+      <p>8 × H20-3e · S = 37,632 · w = 21。ZeRO-1 基线按卡拆分优化器状态。无损组合让反向传播从 19,111.35 ms 降到 12,326.70 ms，代价是分配显存升至 122.38 GiB。可选 2B 再省 12.73 GiB，需留意<a href="#warning">跨视角偏差</a>。</p>
+      <div class="panel" id="chart-p4"></div>
+      <p class="hint">A0 25,116.0 ms / loss0 1.379565 &nbsp;·&nbsp; A1 25,112.61 ms / loss0 1.379561 &nbsp;·&nbsp; 漂移 0.013%</p>
+      <div id="table-p4"></div>
+    </section>
+    <section class="unit" id="train10">
+      <p class="eyebrow">训练 02 / P10-w21</p><h2>十人训练，怎样选速度和显存？</h2>
+      <p>8 × H20-3e · S = 93,492，补齐后 S_pad = 93,568。保持 c30/s0，无损栈从 80.67 降至 30.69 GiB，省 50.0 GiB（62.0%）。愿意多用显存，最快无损档是 c26/s22，最快全栈档是 c22/s22。</p>
+      <div class="panel" id="chart-p10"></div>
+      <p class="hint">A0 66,174.13 ms &nbsp;·&nbsp; A1 66,597.66 ms &nbsp;·&nbsp; 漂移 0.638% &nbsp;·&nbsp; 全栈 c16/s16 超过 141 GiB，显存不足（OOM）。</p>
+      <div id="table-p10"></div>
+      <div class="intuition"><strong>一句话直觉 · Pareto 前沿</strong>如果找不到另一个方案既不慢也不更占显存，且至少一项更优，这个方案就在前沿。还应先确认自己能否接受 2B 的精度变化。</div>
+    </section>
+    <section class="unit" id="inference">
+      <p class="eyebrow">生成与蒸馏 / TIER B2 · B3</p><h2>让模型更快交卷，也让学生更快学会</h2>
+      <div class="grid2">
+        <p><strong>推理</strong>是用训练好的模型生成视频。50 步去噪中，CFG 用有条件和无条件两次预测来加强动作引导。合批执行、缓存可复用信息、分页安排注意力，再把保存放到后台，推荐 N0 档省下 9.71 GiB，冻结评测 7/7 PASS。N1 合批解码的 PSNR 约 58.7 dB，衡量相对原解码的差异。</p>
+        <p><strong>蒸馏</strong>让少步学生模仿多步教师。<button class="term-link" data-term="distill">Self-Forcing</button> 让学生接着自己生成的画面练习。判别器先看学生续写的样本并评分，再更新学生。低显存档把快照移到 CPU，分配显存相对原始基线从 61.43 降到 35.69 GiB（−41.9%）。Gate 3 偏差 0.066σ，H20 GPU pytest 54/54 PASS。</p>
+      </div>
+      <span id="distillation"></span><div class="panel" id="chart-infer"></div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 30 层推理与蒸馏分项耗时</summary><div id="table-infer"></div><div id="table-distill"></div></details>
+    </section>
+    <section class="unit" id="warning">
+      <div class="warning">
+        <p class="eyebrow">TRACK 2B / CAND_TOL_WARN</p><h2>单看画质变化很小，跨视角却掉了 2.38 pp</h2>
+        <p><strong>WAN_FP32_ROPE=0，默认关闭。</strong>把已经训练好的 v47 直接切到 2B，不做适配训练，这叫零样本切换。在 first100 的 400 段视频上，GeoKPM 从报告参考值 54.174%（复测 54.179%）降到 51.796%。pp 是百分点，直接相减。其余六项变化较小，仍需按各自容差判读。</p>
+        <p>门框挪动几像素，整张图的平均误差可能几乎不变。两台相机若往不同方向挪，匹配却可能从 10 px 门槛内越到门槛外。分数会从通过直接变成失败。</p>
+      </div>
+      <div id="table-eval"></div>
+      <p class="hint">差值沿用报告的未舍入结果。atol 是记录中的绝对容差参数，单独一列无法复原完整验收规则。Tier B 的 7/7 PASS 与 2B 的 CAND_TOL_WARN 均沿用冻结报告判定。</p>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 两个待检验的原因</summary><p>第一种假设是 <button class="term-link" data-term="rope">RMSNorm 与 RoPE 融合</button>跳过 v47 训练时经历的中间 BF16 舍入。约 20% 的查询与键（q/k）元素可能移动一个相邻可表示数间距，即 1 ULP。另一种假设是从 FP64 切到 FP32 本身改变了旋转精度。一次切换同时改变两处，无法单凭这张表区分原因。<a href="#c2">看 C2 怎样拆开验证 →</a></p></details>
+    </section>
+    <section class="unit" id="roofline">
+      <p class="eyebrow">算子 / TRACK 2C</p><h2>64×64 瓦片离硬件上限还有多远？</h2>
+      <p>每秒一万亿次浮点运算称为 1 TFLOPS。H20-3e 的 BF16 Tensor Core 峰值是 148 TFLOPS，这组稀疏算子达到 134–138，约为峰值的 91–93%。单层算子加速只覆盖训练的一部分，通信、更新权重等环节仍然耗时。</p>
+      <div class="panel" id="chart-roof"></div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 六种形状与动作交叉注意力</summary><div id="table-kernels"></div><div id="table-cross"></div></details>
+    </section>
+    <section class="unit" id="presets">
+      <p class="eyebrow">H20-3e / BASH</p><h2>选择一组可复制的环境变量</h2>
+      <p>在干净的 Bash 会话中粘贴，再运行对应的训练、推理或蒸馏入口。这里提供已记录的环境配置。取消勾选会省略该行，点击变量值可修改开关，改动后不再沿用原档位的实测保证。</p>
+      <div class="panel">
+        <div id="preset-nav" class="seg" role="group" aria-label="预设方案"></div>
+        <div id="preset-variants" class="controls"></div>
+        <p id="preset-info"></p>
+        <div class="env-grid">
+          <div><div id="flags"></div><p class="hint" id="flag-hint" aria-live="polite"></p></div>
+          <div class="console">
+            <div class="bar-heading"><b>Bash</b><div class="controls"><button id="reset"><i data-icon="reset"></i>重置</button><button id="copy"><i data-icon="copy"></i>复制 Bash</button></div></div>
+            <pre id="bash" tabindex="0"></pre>
+            <p id="copy-status" role="status"></p>
           </div>
         </div>
-        <dl class="stats" id="p4-stats"></dl>
-        <div class="chart" id="chart-stagea-p4"></div>
-        <div id="p4-table"></div>
-      </article>
-      <article class="card stack" id="sa-p10">
-        <div class="card-head"><h2>P10-w21 训练步</h2>
-          <div class="seg" data-seg="p10" role="group" aria-label="P10 图表视图">
-            <button type="button" data-v="time" aria-pressed="true">步耗时分解</button>
-            <button type="button" data-v="vram" aria-pressed="false">显存压缩 80.7→30.7 GiB</button>
-            <button type="button" data-v="pareto" aria-pressed="false">速度-显存前沿</button>
-          </div>
-        </div>
-        <dl class="stats" id="p10-stats"></dl>
-        <div class="chart" id="chart-stagea-p10"></div>
-        <div id="p10-table"></div>
-      </article>
-    </div>
-
-    <article class="card stack" id="sa-infer">
-      <div class="card-head"><h2>50 步推理与 Self-Forcing 蒸馏</h2>
-        <div class="seg" data-seg="infer" role="group" aria-label="推理与蒸馏视图">
-          <button type="button" data-v="infer" aria-pressed="true">50步推理 1.76–1.78×</button>
-          <button type="button" data-v="distill" aria-pressed="false">Self-Forcing 蒸馏 1.505×</button>
-          <button type="button" data-v="eval2b" aria-pressed="false">Track 2B eval_all 7指标</button>
-        </div>
       </div>
-      <div class="chart" id="chart-stagea-infer-distill"></div>
-      <div id="infer-detail"></div>
-      <div class="note warn" id="sa-2b" role="note">
-        <div class="note-head"><h3>Track 2B：zero-shot FP32 RoPE 触发容差告警</h3><span class="badge warn">CAND_TOL_WARN</span><span class="badge mute">default OFF</span></div>
-        <p>不重新训练、直接切换到 FP32 RoPE 后，<code>eval_all</code> 的 GeoKPM 变化为 <b class="mono">-2.38 pp</b>。这不是无损替换，因此该开关默认保持 OFF。</p>
-        <p id="callout-2b"></p>
-      </div>
-      <div id="eval2b-table"></div>
-    </article>
-
-    <article class="card stack" id="sa-roofline">
-      <div class="card-head"><h2>H20-3e Roofline 与内核扩展</h2><span class="badge good" id="roof-badge">134–138 / 148 TFLOPS = 91–93%</span></div>
-      <div class="chart" id="chart-stagea-roofline"></div>
-      <div id="roof-table"></div>
-    </article>
-  </div>
-
-  <section class="sec" id="sa-env">
-    <div class="sec-head"><h2>环境变量预设</h2><p>选一个预设，按需开关单个变量，命令随之更新。</p></div>
-    <div class="env">
-      <div class="presets" id="presets" role="group" aria-label="选择预设"></div>
-      <div class="card stack">
-        <div id="preset-info"></div>
-        <div id="flags"></div>
-        <div class="code">
-          <div class="code-bar"><span id="env-state" aria-live="polite"></span>
-            <span class="code-act"><button type="button" class="btn" id="env-reset">恢复预设</button><button type="button" class="btn primary" id="env-copy">一键复制 (Copy Bash)</button></span>
-          </div>
-          <pre tabindex="0"><code id="env-code"></code></pre>
-        </div>
-        <span class="sr" id="say" aria-live="polite"></span>
+    </section>
+  </article>
+  <article id="ch2-stage-b" hidden>
+    <div class="chapter-head">
+      <p class="eyebrow">02 / STAGE B · 科学诊断</p>
+      <h1>画面很像，世界就对了吗？</h1>
+      <p>先排除考题泄漏，再把画质、动作和几何拆开看。这里的一场比赛可以有许多回合，一个回合也能裁出许多片段。要判断发现能否推广，首先要数清独立比赛有几场。</p>
+      <div class="seg" id="tracks-b" role="group" aria-label="筛选 Stage B">
+        <button data-b="all" class="active">全部展开</button><button data-b="b3a">Track 3A 评测标尺</button><button data-b="b3b">Track 3B 4→10 诊断</button><button data-b="b3c">Track 3C UE5 &amp; N4 长程</button>
       </div>
     </div>
-  </section>
-</section>
-
-<!-- ==================== Stage B ==================== -->
-<section class="panel" id="stage-b" hidden>
-  <header class="page-head">
-    <h1>Stage B 探索实证</h1>
-    <p class="lede">三条 Track 依次检验评测尺子、4→10 玩家扩展，以及 UE5 标定与 N4 长程生成。结论按证据强度标注，尚未定论的会直接写明。</p>
-    <div class="seg" data-seg="btrack" role="group" aria-label="选择 Track">
-      <button type="button" data-v="all" aria-pressed="true">全部</button>
-      <button type="button" data-v="3a" aria-pressed="false">Track 3A 评测尺子</button>
-      <button type="button" data-v="3b" aria-pressed="false">Track 3B 4→10 诊断</button>
-      <button type="button" data-v="3c" aria-pressed="false">Track 3C UE5 &amp; N4 长程</button>
-    </div>
-  </header>
-
-  <section class="sec stack" id="track-3a" data-track="3a">
-    <div class="sec-head"><h2>Track 3A · 评测尺子</h2><div class="badges" id="a3-badges"></div></div>
-    <div class="note warn" role="note">
-      <h3>173 份 CSV 核查发现泄漏：<code>first100</code> 在比赛 <code>2391949</code> 上与训练集重叠</h3>
-      <p id="a3-leak"></p>
-    </div>
-    <dl class="stats" id="a3-stats"></dl>
-    <div class="split">
-      <article class="card stack"><h3>五张地图的回合与片段分布</h3><div class="chart" id="chart-3a-maps"></div></article>
-      <div class="stack" id="a3-specs"></div>
-    </div>
-    <article class="card stack">
-      <div><h3>STATUS.md 验收记录</h3><p class="dim">manifest <code>1,712</code> 项，<code>exact_match=true</code>；<code>1.04B</code> RGB 像素 <code>bit_exact</code>。</p></div>
-      <div id="a3-score"></div>
-    </article>
-  </section>
-
-  <section class="sec stack" id="track-3b" data-track="3b">
-    <div class="sec-head"><h2>Track 3B · 4→10 诊断</h2><div class="badges" id="b3-badges"></div></div>
-    <div class="note warn" role="note">
-      <div class="note-head"><h3>探索性证据：只有一场比赛 <code>2391951</code>（<code>de_ancient</code>，<code>n=1</code>）</h3><span class="badge warn">INCONCLUSIVE_OR_OTHER_MECHANISM</span></div>
-      <p id="b3-caveat"></p>
-      <p><code>v47</code> 训练时已启用 <code>simplex_pool_size=10</code> 与 <code>simplex_train_sample_vertex_ids=True</code>，因此不能把 4→10 的退化直接归因于“没见过第 5–10 个身份”。</p>
-    </div>
-    <div class="grid2">
-      <article class="card stack">
-        <div><h3>Part A · Gate 可分性</h3><p class="dim" id="b3-scope"></p></div>
-        <div class="chart" id="chart-3b-gate"></div>
-        <div id="b3-gate-table"></div>
-      </article>
-      <article class="card stack">
-        <div class="card-head"><h3>30 层 CamQKTap</h3><label class="check"><input type="checkbox" id="swap"> 叠加 <code>H1_anchor_swap</code></label></div>
-        <div class="chart" id="chart-3b-camqk"></div>
-        <dl class="stats" id="b3-tap-stats"></dl>
-        <p class="dim" id="b3-tap-note"></p>
-        <div id="b3-tap-table"></div>
-      </article>
-    </div>
-    <article class="card stack">
-      <div class="card-head"><h3>Part B · 4→10 四臂对照（A / B / C / D + GT）</h3>
-        <div class="seg" data-seg="partb" role="group" aria-label="Part B 指标">
-          <button type="button" data-v="sfm_valid" aria-pressed="true">SfM 注册率</button>
-          <button type="button" data-v="roterr" aria-pressed="false">RotErr [rad, 42f sum]</button>
-          <button type="button" data-v="fvd" aria-pressed="false">FVD</button>
-          <button type="button" data-v="geokpm_decay" aria-pressed="false">GeoKPM 时序衰减</button>
-        </div>
+    <section class="unit track" id="b3a">
+      <p class="eyebrow">TRACK 3A <span class="tag pass">PASS</span></p><h2>先换一份没练过的考卷</h2>
+      <h3>① 研究背景与直觉</h3>
+      <div class="intuition"><strong>通俗类比 · 同场比赛，换个镜头也是旧题</strong>如果模型练过同一场比赛的一部分，再让它预测另一段，同一张地图、同一批玩家的动作可能帮它抄近路。这叫<button class="term-link" data-term="split">数据泄漏</button>。</div>
+      <p>旧评测集 first100.full.csv 中有一场比赛、一个回合与 v47 第二阶段训练重叠，比赛编号 2391949。旧数据仍可用于检查改代码前后能否复现历史分数，泛化能力需要用独立对局重测。</p>
+      <h3>② 实验怎么设计</h3>
+      <p>查遍 173 份 CSV，其中 61 份训练清单覆盖 P2、P4、P6、P8、P10，分别为 1、30、15、3、12 份。按比赛去重得到 20 场训练对局，合并 first100 后共排除 21 场。随后按地图选回合，在大集合里再选一个较小的嵌套子集，便于快速复测。</p>
+      <div class="panel" id="chart-leak"></div>
+      <h3>③ 实测结果与交互图表</h3>
+      <div class="panel" id="chart-maps"></div>
+      <div id="table-split"></div>
+      <p>新评测与训练对局重叠为 0。出生点（spawn）和离开出生点后的片段都保留。文件校验 2,100/2,100 通过，共 4.02 GiB，没有丢弃样本。</p>
+      <h4>STATUS.md · 验收记录</h4><div id="table-checks"></div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 两种可重复性</summary><p>同一批视频交给评测器两次，输出完全一致（exact_match=true），检验的是打分过程。让模型跨 7 张 GPU 重新生成 7/7 行、28 段片子，1.04B 个 RGB 像素全部 bit_exact，检验的是生成过程。首行移除观测钩子后，zero_perturbation_verified=true，排除了钩子本身改变输出。</p></details>
+      <h3>④ 诚实局限与核心结论</h3>
+      <p>评测尺子通过验收。生成重复性只覆盖抽查子集（partial_subset），不能据此声称整套数据逐位一致。相机重建与完整百行推理留给 <a href="#c1">C1</a>。核验依据见 <code>stage_b/3a_eval_ruler/RESULTS_3A.md</code>。</p>
+    </section>
+    <section class="unit track" id="b3b">
+      <p class="eyebrow">TRACK 3B <span class="tag pass">Audit PASS</span></p><h2>从四人到十人，为什么几何会失稳？</h2>
+      <div class="warning">
+        <strong>INCONCLUSIVE_OR_OTHER_MECHANISM</strong>
+        <p>全部 6 个 Rung-2 十人回合来自同一场留出比赛 2391951（de_ancient），与训练零重叠。独立对局 n=1，Holm p=1.0。下列局内差异仅用于探索，不能推广到其他比赛。</p>
+        <p>v47 训练早已使用 <code>simplex_pool_size=10</code> 和 <code>simplex_train_sample_vertex_ids=True</code>。十个顶点分别都见过，尚待检验的是十人同时出现的影响。</p>
       </div>
-      <div class="chart" id="chart-3b-partb"></div>
-      <p class="dim">RotErr 的单位固定为 <code>rad (42f sum)</code>，即 42 帧累计弧度。<span id="b3-unit"></span></p>
-      <div id="b3-arms"></div>
-      <div id="b3-extra"></div>
-    </article>
-  </section>
-
-  <section class="sec stack" id="track-3c" data-track="3c">
-    <div class="sec-head"><h2>Track 3C · UE5 与 N4 长程</h2><div class="badges" id="c3-badges"></div></div>
-    <div class="note warn" role="note">
-      <div class="note-head"><h3>Pod 1 与 Pod 2 的科学状态均为 <code>partial</code></h3></div>
-      <p id="c3-note"></p>
+      <h3>① 研究背景与直觉</h3>
+      <div class="intuition"><strong>通俗类比 · 从四人谈话变成十人会议</strong>认识每个人，仍可能在大家同时发言时听错重点。是模型没分清谁能看见谁，相机坐标出了问题，还是每人收到的消息太多？</div>
+      <h3>② 实验怎么设计</h3>
+      <p>先检验“门控”分数能否区分可见与遮挡，再在网络内部记录相机信号强度。最后固定 v47 权重，用相同片段做四种推理。每种设置称为一个实验臂（Arm）。加入真值 GT，检查即使给出实拍视频，重建算法本身还有多少失败。</p>
+      <div class="grid2 protocol"><p><b>A · 零样本</b><br>直接把四人模型放到十人场景中，不再训练。</p><p><b>B · 限制连接</b><br>把分组拓扑上限限制为 K_max ≤ 4，检验分组变大是否造成困难。</p><p><b>C · 分角色 Log-N</b><br>按令牌角色和可见键数量调整注意力分数，尝试抵消候选变多产生的稀释。</p><p><b>D · 联合干预</b><br>同时启用 B 和 C，检验两者配合能否改善三维一致性。</p></div>
+      <h3>③ 实测结果与交互图表</h3>
+      <h4 id="gate">Part A · 能靠动态门控认出遮挡吗？</h4>
+      <p>在 r01 的 8 个连续窗口中，904 个几何观测各记录 4 层，共 3,616 条。用只看 3 个位姿特征的逻辑回归做对照，每次留出一段视频来测试。AUROC 越接近 1，模型越能把可见样本排在遮挡样本前面，0.5 相当于随机排序。</p>
+      <div class="panel" id="chart-gate"></div><div id="table-gate"></div>
+      <p>V25 的 AUROC 点估计高于两种无监督模型，但点估计未超过简单位姿基线 0.8030，95% 区间也很宽。目前没有证据表明门控学到了超越位姿的新遮挡规律。缺失 Awpy 地图网格，静态遮挡样本 n_static=0。</p>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 区间、校准与独立样本</summary><p>95% 置信区间是用同样的抽样过程反复构造时，目标覆盖率为 95% 的区间。这里的区间只反映局内分析的不确定性。ECE 是把预测概率分箱后，置信度与实际命中率之间的加权偏差，越低越好。多个假设一起检验容易偶然命中，Holm 校正控制这组检验的误报风险。再多帧也不会增加独立比赛数。</p></details>
+      <h4 id="tap">Part B-1 · 相机信号淹没了画面吗？</h4>
+      <p>CamQKTap 在 r06/f330 逐层读取注意力里的查询和键。把相机贡献的长度除以查询总长度，得到 ρ<sub>q</sub>。如果平移过大压倒原本的画面内容，换参考玩家或裁掉极端平移应带来明显改善。</p>
+      <div class="panel" id="chart-camera"></div>
+      <p>最大 ρ<sub>q</sub> = 0.01470（L27，p9），300 项里 89 项超过 1%，最小 κ<sub>q</sub> = 0.99988。均方误差 MSE 是预测值与目标值之差的平方平均数，越低越好。换 p5 为锚点后 MSE 仅 +0.000034，按四人第 99 百分位 2.58316 裁剪平移仅 −0.000006。阵营差距没有缩小，这组结果不支持严重平移饱和的解释。</p>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · ρ_q = ‖cam_q‖ / ‖q‖，查看 30 层原值</summary><div id="table-tap"></div></details>
+      <h4 id="rollout">Part B-2 · 画质、动作、空间，谁改善了？</h4>
+      <p class="hint">3B · INCONCLUSIVE_OR_OTHER_MECHANISM　/　以下 60 段视频来自同一场比赛的 6 个十人回合，独立对局 n=1。</p>
+      <p><button class="term-link" data-term="sfm">运动恢复结构（SfM）</button>尝试仅凭多帧画面找回相机运动。先看能否重建，再看成功片段里的旋转偏差。只看成功样本，很容易漏掉模型最差的时刻。</p>
+      <div class="bar-heading"><span class="tag"><button class="term-link" data-term="rot">RotErr</button> · rad (42 帧累计弧度)</span><span class="hint">rad (42f sum) · 越低越好</span></div>
+      <div class="panel" id="chart-rollout"></div>
+      <div id="table-arms"></div>
+      <p>共同有效片段里，D−A 按视频平均为 +0.148 rad，给每回合相同权重则为 −0.164 rad，连符号都变了。把重建失败按最差情况填补，A 为 25.422 rad，C 为 23.226 rad。统计口径影响排序，不能挑最有利的一列下结论。</p>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 画质、教师强制和四段共视匹配</summary>
+        <div id="table-visual"></div><div id="table-periods"></div><div id="table-extra"></div>
+        <p>TF（Teacher Forcing，教师强制）每次给正确的历史，MSE 衡量预测误差。闭环 rollout 则让模型接着自己生成的内容走，误差可以累积。视锥筛选只比较两台相机可能共同看到的区域。各差值沿用原报告的舍入前统计。</p>
+      </details>
+      <p>B、C、D 在 6/6 回合的教师强制 MSE 都更低，D 改善 0.001155。全局统一调整 C_global 反而增加 0.004695。D 的 FVD 比 A 低 40.50，但到最后一段，生成视频的共视 GeoKPM 只剩约 11%–13%，真值还有 32.44%。</p>
+      <h3>④ 诚实局限与核心结论</h3>
+      <p><strong>INCONCLUSIVE_OR_OTHER_MECHANISM</strong> · 各臂 SfM 仍有 68.3%–76.7% 失败。画质变好与空间恢复是两件事。<a href="#c4b">C4B</a> 将用多场比赛，专门检验同时见到十个人的训练是否有帮助。</p>
+    </section>
+    <section class="unit track" id="b3c">
+      <p class="eyebrow">TRACK 3C <span class="tag pass">Audit PASS</span></p><h2>先校准镜头，再检验长程记忆</h2>
+      <div class="warning"><strong>科学状态 partial · 两个 Pod 均执行成功</strong>
+        <p>Pod 1 用时 113 分钟。Batch-2 的 core_4p_p10_b2 未通过几何校准（geokpm_valid=false），代码快照缺少 Multics_github/，原生 P4 与 GT IDM 校准未执行。4P step3000 和 10P step1000 的比较存在多因素混杂。</p>
+        <p>Pod 2 用时 246 分钟。独立比赛 n=1（2391952，de_inferno），inferential_ok=false，Holm p=1.0。只能描述这一场，长程结论未定。</p></div>
+      <h3>① 研究背景与直觉</h3>
+      <div class="intuition"><strong>通俗类比 · 先检查尺子，再检查记性</strong>真视频也被扣分，先检查评测器假设的镜头。模型走过拐角就忘记原来的街道，则要看它是否真的往记忆里写过东西。</div>
+      <h3>② 实验怎么设计</h3>
+      <p>第一组作业（Pod 1）保持 UE5 视频不变，只换评测相机的视场角，先用真值判断尺子准不准，再比较模型。第二组（Pod 2）固定训练步数 S=80，做 R=2 段、共 321 帧的 N4 长程生成。先试基本设置 P′，再把干净前缀参数调到 CP=0.5，最后加上<button class="term-link" data-term="memory">层次增量记忆</button>，逐项考察变化。</p>
+      <h3>③ 实测结果与交互图表</h3>
+      <h4 id="dual-fov">Pod 1 · 同一批 UE5 画面，两把相机尺子</h4>
+      <p>用真实 57.6216° 替换误用的 CS2 73.74°，<button class="term-link" data-term="sampson">桑普森对极误差（Sampson Error）</button>中位数从 15.47 px 降到 0.523 px，缩小 29.6 倍。<a href="#optics">动手调镜头 →</a></p>
+      <div class="panel" id="chart-fov"></div>
+      <p>先对各视角对等权平均，GT GeoKPM 从 36.67% 到 64.06%，提升 27.38 pp。按比赛聚类后从 32.77% 到 61.94%，提升 29.18 pp（6 场，95% CI [+10.14, +88.54] pp，p=0.03125）。差值按原始精度报告，可能与显示值直接相减略有出入。</p>
+      <div id="table-fov"></div>
+      <p>正确标定后，4P step3000 → 10P 的 35.46% 高于 10P step1000 的 28.34%，差距从错误镜头下的 +0.29 pp 变为 +7.12 pp。两者训练配置同时改变了人数、训练量和时间窗（4P/16.25k/w21 与 10P/5.5k/w7），无法把差距归因于人数。</p>
+      <p>换到训练分布之外的 UE7B 数据包，PSNR 从 16.92 降到 12.40 dB（−4.52 dB），比始终复制第一帧还低 2.59 dB。该行灰色斜纹的几何分数未通过校准，排除在结论之外。<button class="term-link" data-term="idm">CS-IDM</button> 的五键平衡准确率为 53.15%–53.79%，缺少 UE5 真值校准，仅作诊断。</p>
+      <h4 id="n4">Pod 2 · 做对一道题，接下来还能做对吗？</h4>
+      <p>首帧作条件，第一段评 f1–164，第二段评 f165–320。3C 为 partial，本组结果只描述比赛 2391952（n=1）。</p><div class="panel" id="chart-n4"></div><div id="table-n4"></div>
+      <p>给出正确历史时，Arm 2 的 MSE 从 0.35535 降到 0.35204，耗时同为 1,523 秒。换成自己续写，第二段 LPIPS 从 0.6829 升至 0.6964（报告差值 +0.0134），漂移也从 +0.1493 增至 +0.1618。训练时依赖干净历史，生成时却要面对自己的错误，这种落差叫暴露偏差。</p>
+      <h4 id="cold">记忆模块为什么多花了一倍时间，却几乎没生效？</h4>
+      <div class="panel" id="chart-memory"></div>
+      <p>Arm 3 耗时 3,308 秒（2.17×）。记忆参数 132/132 个键都加载成功，把记忆清零，MSE 却只变了 6.34×10⁻⁶。18/18 个控制写入的 γ 都停在 −4.000，经过 sigmoid 后只有 0.018。线路接上了，开关却几乎没有打开。</p>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · BF16 舍入和随机游走</summary><p>以学习率乘步数估计更新尺度，3e-5 × 80 = 0.0024，低于此处 BF16 的舍入门槛 0.0078。o_agent 和 q_agent 的范数分别为 0.0882、0.0855，低于布朗随机游走噪声底 0.1118，也远低于激活门槛 0.27。加载成功无法证明学到了有效记忆。</p></details>
+      <h3>④ 诚实局限与核心结论</h3>
+      <p><strong>partial</strong> · 标定纠正了评测偏差。单场冷启动实验无法判断记忆机制的潜力。val90r 中至少含 3 行连续片段的回合数是 0，不能把不相连的片段拼成长视频。<a href="#c4a">C4A</a> 将单建多场连续清单，再验证暖启动。</p>
+    </section>
+  </article>
+  <article id="ch3-stage-c" hidden>
+    <div class="chapter-head">
+      <p class="eyebrow">03 / STAGE C · 五轨探索</p><h1>把观察变成可检验的问题</h1>
+      <p>一次只改变关键因素，再看同一批<button class="term-link" data-term="split">独立对局</button>的结果怎么变。下列五条轨道已完成 Phase 0 设计。图中的预算、理论曲线、目标和门槛都属于实验计划。实测数据会单独列出。</p>
     </div>
-    <article class="card stack">
-      <div class="card-head"><h3>Pod 1 · UE5 双 FOV 标定</h3><span class="badge warn" id="pod1-status">partial</span></div>
-      <div class="chart" id="chart-3c-ue5"></div>
-      <dl class="sheet figures" id="ue5-figs"></dl>
-      <p class="dim">两个 GT GeoKPM 增益的统计单位不同，不能互换引用：pair-macro 以相机对为单位，match-clustered 以比赛为单位。</p>
-      <div id="ue5-table"></div>
-    </article>
-    <article class="card stack">
-      <div class="card-head"><h3>Pod 2 · N4 长程三臂与 HierDeltaMem</h3><span class="badge warn" id="pod2-status">partial</span></div>
-      <dl class="stats" id="pod2-stats"></dl>
-      <div class="chart" id="chart-3c-pod2"></div>
-      <div id="pod2-table"></div>
-      <div class="note warn" role="note">
-        <h3>HierDeltaMem 仍处于冷启动</h3>
-        <p><code>18/18</code> 个 γ 停在 <code>-4.0</code>；Adam 更新范数 <code>0.088 &lt; 0.112</code>，低于随机游走基准。该臂目前反映的是冷启动状态，不是机制上限。</p>
-        <p id="mem-note"></p>
-        <dl class="stats" id="mem-stats"></dl>
-      </div>
-    </article>
-  </section>
-</section>
-
-<!-- ==================== Stage C ==================== -->
-<section class="panel" id="stage-c" hidden>
-  <header class="page-head">
-    <h1>Stage C 下一轮探索蓝图</h1>
-    <p class="lede">五份 Phase 0 架构均由 Claude Opus 5.6 Max 设计。H20 运行结束后，把结果写入 <code>data.js</code> 中对应 Track 的 <code>live_results</code>，刷新后自动显示。</p>
-    <dl class="stats" id="c-stats"></dl>
-    <p class="dim" id="c-note"></p>
-    <nav class="jump" id="c-jump" aria-label="Stage C Track"></nav>
-  </header>
-  <div class="sec stack" id="c-tracks"></div>
-</section>
-
-<!-- ==================== 审计 ==================== -->
-<section class="panel" id="audits" hidden>
-  <header class="page-head">
-    <h1>工程审计与溯源</h1>
-    <p class="lede">封存版本的契约核验、完整提交链，以及每项工作由哪个模型完成。</p>
-    <dl class="stats" id="audit-stats"></dl>
-  </header>
-  <section class="sec">
-    <div class="sec-head"><h2>契约核验</h2></div>
-    <div class="sheet" id="contracts"></div>
-  </section>
-  <section class="sec">
-    <div class="sec-head"><h2>提交链 <code>b4ce86c → 7a8878b</code></h2>
-      <div class="bar"><label class="search"><span class="sr">筛选提交</span><input type="search" id="ledger-q" placeholder="按 SHA、范围或说明筛选" autocomplete="off" spellcheck="false"></label><output class="count" id="ledger-count"></output></div>
+    <div class="basis"><span>已有证据</span><i data-icon="right"></i><span>下一步实验</span></div>
+    <div id="tracks-c" role="group" aria-label="选择 Stage C 轨道"></div>
+    <div class="hint">3B · INCONCLUSIVE_OR_OTHER_MECHANISM（单场探索）　/　3C · partial（冷启动仅一场）</div>
+    <section class="unit design" id="c1"><div class="design-info"></div><div class="panel" id="chart-c1"></div><div class="decision"></div></section>
+    <section class="unit design" id="c2" hidden><div class="design-info"></div><div class="panel" id="chart-c2"></div><div class="decision"></div></section>
+    <section class="unit design" id="c3" hidden><div class="design-info"></div><div class="panel" id="chart-c3"></div><div class="decision"></div></section>
+    <section class="unit design" id="c4a" hidden><div class="design-info"></div><div class="panel" id="chart-c4a"></div><div class="decision"></div></section>
+    <section class="unit design" id="c4b" hidden><div class="design-info"></div><div class="panel" id="chart-c4b"></div><div class="decision"></div></section>
+    <details class="deep-dive"><summary>展开数据接口 · 回填 H20 实测值</summary>
+      <p>在 <code>data.js</code> 找到 <code>stage_c.tracks</code> 中对应轨道，将 <code>live_results: null</code> 换成对象。顶层的简短字段显示为徽标，嵌套的指标、置信区间和样本数按原字段展开。请随数值保留单位、统计口径和有效性标记。保存后重新打开页面即可。</p>
+    </details>
+  </article>
+  <article id="ch4-audits" hidden>
+    <div class="chapter-head">
+      <p class="eyebrow">04 / AUDIT · 7a8878b</p><h1>同一份代码，同一把尺子</h1>
+      <p>如果两轮实验之间悄悄改了一行评测脚本，分数变化可能来自判卷方式。只读边界防止意外改动，SHA-256 为文件内容留下可复核的指纹，独立审计则从报告回到记录，逐项比对。</p>
     </div>
-    <div id="ledger"></div>
-  </section>
-  <section class="sec">
-    <div class="sec-head"><h2>模型分工</h2><p>Codex 6.3 Ultra 负责审计，Claude Opus 5.6 Max 负责 Stage C 设计与本看板。</p></div>
-    <div id="provenance"></div>
-  </section>
-</section>
+    <div class="intuition"><strong>一句话直觉 · 保存考卷，也保存评分规则</strong>就像<button class="term-link" data-term="split">按比赛划分训练和评测</button>保护了考题，固定代码和清单保护了评分过程。下列 PASS 是封存时的工程核验结果，无法替代独立样本和科学检验。</div>
+    <section class="unit" id="contracts"><h2>六项工程硬约束</h2><p>Private Multics_extension Repository · 封存版本 7a8878b · Stage A 运行版本 bd76f6b</p><div id="contract-list" class="grid3"></div>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · 固定实验环境</summary><p id="hardware"></p><p>AST 是解析代码得到的抽象语法树。核验 train() 的 AST 可以发现训练逻辑变化，再用默认关闭时的输出和梯度逐字节对照。CPU/Gloo 覆盖分布式逻辑，不能替代真机 GPU 测试。</p></details>
+    </section>
+    <section class="unit" id="commits"><p class="eyebrow">b4ce86c → 7a8878b</p><h2>13 次提交，逐项追踪</h2><div id="ledger"></div></section>
+    <section class="unit" id="provenance"><p class="eyebrow">PROVENANCE</p><h2>谁设计实验，谁核验结果？</h2><p>按工作范围记录设计、交叉核验和本站呈现。3B 科学结论为 INCONCLUSIVE_OR_OTHER_MECHANISM，3C 为 partial。核对数字一致，并不会改变证据边界。</p><div id="origins"></div></section>
+  </article>
+  <nav id="pager" aria-label="章节翻页"></nav>
+  <footer><span>Multics · 研究交互解读</span><span>HEAD 7a8878b &nbsp; / &nbsp; 离线数据快照</span><button id="to-top">回到顶部 ↑</button></footer>
 </main>
-
-<footer class="foot"><span>离线静态页面，不发起任何网络请求。</span><span id="foot-meta"></span></footer>
-
-<script src="./data.js"></script>
-<script src="./charts.js"></script>
-<script src="./app.js"></script>
+<dialog id="dictionary" aria-labelledby="dict-title">
+  <div class="bar-heading"><h2 id="dict-title">术语白话词典</h2><button class="close" aria-label="关闭词典"><i data-icon="x"></i></button></div>
+  <input id="dict-search" type="search" placeholder="查找 20 个核心术语…" aria-label="查找术语">
+  <div id="terms"></div>
+</dialog>
+<dialog id="search" aria-label="全局搜索">
+  <div class="bar-heading"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索章节、结论、指标、变量或术语…" aria-label="搜索内容"><button class="close" aria-label="关闭搜索">Esc</button></div>
+  <div id="results"></div><div class="hint">↑ ↓ 选择　 ↵ 打开　 Esc 关闭</div>
+</dialog>
 </body>
 </html>

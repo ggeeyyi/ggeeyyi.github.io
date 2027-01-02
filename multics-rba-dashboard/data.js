@@ -1,16 +1,14 @@
-/* Multics_extension Research Dashboard — 100% Ground-Truth Verified Dataset */
-/* Works identically on file:// and http:// with zero external dependencies. */
-/* To plug in Stage C live H20 results later, populate stage_c.tracks[i].live_results. */
+/* Multics · 实测数据与实验设计。Stage C 各轨道的 live_results 在回填前保持 null。 */
 window.MULTICS_DATA = {
   "meta": {
     "project": "Multics_extension",
-    "title": "Multics 多视角世界模型全栈加速与实证研究总览",
-    "subtitle": "Stage 1–4 → Stage A 无损算子/分布式加速 · Stage B 严格实证诊断 · Stage C 五轨探索蓝图",
+    "title": "Multics 深度交互解读",
+    "subtitle": "理解多视角视频生成，复核 H20-3e 加速与科学诊断，检视五项后续实验设计",
     "sealed_head": "7a8878bda07d90bb0dfd29827df5d41d0b0c3dac",
     "sealed_head_short": "7a8878b",
     "stage_a_runtime_base": "bd76f6b35b2315ad00b61e7fe75a1ebf3b168885",
     "stage_a_runtime_short": "bd76f6b",
-    "repo_remote": "Private Multics_extension Repository (sealed read-only)",
+    "repo_remote": "Private Multics_extension Repository",
     "hardware": "NVIDIA H20-3e (141 GiB HBM3e, 148 TFLOPS BF16 Tensor Core, PyTorch 2.8.0+cu128, Triton 3.4.0)",
     "generated_date": "2027-01-02",
     "cluster_active_pods": 0,
@@ -26,60 +24,60 @@ window.MULTICS_DATA = {
       {
         "id": "p4_speedup",
         "category": "stage_a",
-        "label": "P4-w21 8×H20 训练加速",
+        "label": "四人训练加速 · P4-w21",
         "value": "1.370× / 1.465×",
-        "sub": "无损 2A+2C (18.33s) / 全栈 +2B (17.15s) vs 基线 25.11s",
-        "detail": "8× H20-3e 30L 实测 A-B-A 漂移仅 0.013%；全栈 +2B 较无损栈再降 12.73 GiB 显存 (122.4 → 109.7 GiB)。",
+        "sub": "无损 18.33 s / 全栈 17.15 s，基线 25.11 s",
+        "detail": "8× H20-3e，30 层模型。A-B-A 漂移 0.013%。开启可选的 2B 后，峰值分配显存从 122.38 降至 109.65 GiB。",
         "accent": "cyan",
         "badge": "Stage A"
       },
       {
         "id": "p10_speedup",
         "category": "stage_a",
-        "label": "P10-w21 8×H20 训练加速",
+        "label": "十人训练加速 · P10-w21",
         "value": "1.238× / 1.368×",
-        "sub": "无损 c26s22 (53.61s) / 全栈 c22s22 (48.53s) vs 66.39s",
-        "detail": "SP=4 + FSDP2 低显存档 (c30/s0) 将峰值显存从 80.7 GiB 降至 30.7 GiB (-62.0%)，A-B-A 漂移 0.638%。",
+        "sub": "无损 53.61 s / 全栈 48.53 s，基线 66.39 s",
+        "detail": "最快无损档为 c26/s22，最快全栈档为 c22/s22。另选 c30/s0 低显存档，分配显存从 80.67 降至 30.69 GiB。A-B-A 漂移 0.638%。",
         "accent": "indigo",
         "badge": "Stage A"
       },
       {
         "id": "infer_speedup",
         "category": "stage_a",
-        "label": "50 步推理端到端加速",
+        "label": "50 步推理加速",
         "value": "1.76× – 1.78×",
-        "sub": "1.76× N0 无损 (50.03 GiB, -9.71 GiB) / 1.78× N1 批解码",
-        "detail": "v47 P4 first100 400 视频冻结 eval_all 7 项指标全通过；零样本开启 FP32 RoPE 发现 GeoKPM -2.38 pp 偏离 (催生 C2)。",
+        "sub": "无损 N0 省 9.71 GiB，N1 合批解码",
+        "detail": "v47 四人模型在 first100 上生成 400 段视频，Tier B2 通过 7 项冻结评测。另测 2B 时，GeoKPM 下降 2.38 个百分点，默认关闭。",
         "accent": "emerald",
         "badge": "Tier B2"
       },
       {
         "id": "distill_speedup",
         "category": "stage_a",
-        "label": "Self-Forcing 蒸馏加速与省显存",
+        "label": "蒸馏加速 / 显存降幅",
         "value": "1.505× / -41.9%",
-        "sub": "单周期 276.9s → 184.0s；CPU 快照显存 61.4 → 35.7 GiB",
-        "detail": "Multics_github/multics/distill/ 严格无损，Gate 3 偏差 0.066σ，54/54 GPU pytest 全通，解锁 P10/UE5 蒸馏。",
+        "sub": "极速档 277.1 → 184.0 s，低显存档 35.69 GiB",
+        "detail": "Self-Forcing 训练中，C1 优先缩短周期，C2 用 CPU 存快照。两项最佳值来自不同设置。Gate 3 偏差 0.066σ，54/54 项 GPU 测试通过。",
         "accent": "violet",
         "badge": "Tier B3"
       },
       {
         "id": "val90r_ruler",
         "category": "stage_b",
-        "label": "无泄漏 OpenCS2 评测基准",
-        "value": "90r / 81m",
-        "sub": "val90r (100行/5图) & val60r (60r/54m)，0 训练重叠",
-        "detail": "审计全部 173 份 CSV，发现 legacy first100 与 v47 训练重叠 match 2391949；1,712 文件校验 & 1.04B RGB 像素 bit_exact。",
+        "label": "无训练重叠的评测集",
+        "value": "90 回合 / 81 场",
+        "sub": "val90r 覆盖 5 张地图、100 行记录",
+        "detail": "审计 173 份 CSV，发现旧评测集 first100 与 v47 训练集都包含对局 2391949。新清单按整场比赛排除训练对局。",
         "accent": "amber",
         "badge": "Track 3A"
       },
       {
         "id": "ue5_sampson",
         "category": "stage_b",
-        "label": "UE5 真内参对极误差修复",
+        "label": "UE5 对极误差降幅",
         "value": "29.6×",
-        "sub": "Sampson 中位误差 15.47 → 0.52 px；GT GeoKPM +27.38/+29.18 pp",
-        "detail": "修正 57.6216° vs 误用 CS2 73.74° 后，揭示 4P→10P 对 10P 隐藏的 +7.12 pp 几何领先 (多因素混杂)。",
+        "sub": "中位误差 15.47 → 0.523 px，3C 为 partial",
+        "detail": "镜头校准后，真值视频的 GeoKPM 按视角对平均提高 27.38 个百分点。两款模型的比较还受到训练量与时间窗的影响。",
         "accent": "rose",
         "badge": "Track 3C"
       }
@@ -89,40 +87,40 @@ window.MULTICS_DATA = {
         "stage": "Stage 1 (N0)",
         "commit": "b4ce86c",
         "category": "stage_a",
-        "title": "严格 N0 无损开关与 P2/P3 修复",
-        "highlights": "Opt-in 默认关闭开关、clean-context/simplex 修复、HierDeltaMem 原型 (`c7efbb7`)",
+        "title": "先保证关闭开关时结果如初",
+        "highlights": "加速按需开启。修复干净上下文与玩家位置编码，加入层次增量记忆原型。",
         "status": "sealed"
       },
       {
         "stage": "Tier B (B1/B2/B3)",
         "commit": "386d2e6",
         "category": "stage_a",
-        "title": "训练 / 50步推理 / 蒸馏三线无损加速",
-        "highlights": "B1 训练 1.107× (74× BlockMask)；B2 推理 1.76× (-9.71 GiB)；B3 蒸馏 1.505× (-41.9% VRAM)；151/151 GPU 回归通过",
+        "title": "训练、推理和蒸馏分别提速",
+        "highlights": "训练 1.107×，掩码构建 74×，推理 1.76×，蒸馏 1.505×。151/151 项 GPU 回归测试通过。",
         "status": "sealed"
       },
       {
         "stage": "Stage A (2A+2B+2C)",
         "commit": "7a8878b",
         "category": "stage_a",
-        "title": "FSDP2+Ulysses-SP · Fused RMSNorm+FP32 RoPE · 64×64 Triton 稀疏 FA2",
-        "highlights": "P4-w21 1.370×/1.465×，P10-w21 1.238×/1.368×，134–138/148 TFLOPS (91–93% 峰值)，5 轮 Codex 6.3 Ultra 审计通过",
+        "title": "八卡分担长序列计算",
+        "highlights": "分片与稀疏算子让四人、十人训练分别加速 1.370× 和 1.238×。可选 2B 另有精度风险。",
         "status": "sealed"
       },
       {
         "stage": "Stage B (3A/3B/3C)",
         "commit": "RO @ 7a8878b",
         "category": "stage_b",
-        "title": "评测尺子 · 零训练 4→10 诊断 · N4 长程与 UE5 双 FOV 实证",
-        "highlights": "val90r 无泄漏冻结、3B 单局诊断 (INCONCLUSIVE)、UE5 29.6× Sampson 修复、HierDeltaMem 冷启动归因；Codex 双审全过",
+        "title": "先校准评测，再看生成质量",
+        "highlights": "3A 冻结 val90r。3B 仅有一场独立比赛，结论为 INCONCLUSIVE_OR_OTHER_MECHANISM。3C 修正镜头标定，验收为 partial。",
         "status": "verified"
       },
       {
         "stage": "Stage C (C1–C4B)",
         "commit": "RO @ 7a8878b",
         "category": "stage_c",
-        "title": "五轨高置信度探索蓝图 (Claude Opus 5.6 Max Phase 0 完成)",
-        "highlights": "C1 val90r+Camera · C2 FP32 RoPE 2×2 恢复 · C3 4/8步蒸馏前沿 · C4A 暖启动记忆 · C4B P10 共现适应 (预检加固中)",
+        "title": "用五组对照验证原因",
+        "highlights": "复核基线，拆分精度影响，测试少步生成、长程记忆和十人共现适应。等待 H20 实测。",
         "status": "active"
       }
     ],
@@ -131,7 +129,7 @@ window.MULTICS_DATA = {
         "id": "s1",
         "stage": "Stage A",
         "track": "2A+2C",
-        "title": "P4-w21 无损全栈加速",
+        "title": "P4-w21 无损训练",
         "metric": "1.370× (18.33s)",
         "verdict": "PASS",
         "note": "SP=4, c0s0, 122.4 GiB, Loss0 1.379550 vs 1.379563"
@@ -143,7 +141,7 @@ window.MULTICS_DATA = {
         "title": "P4-w21 全栈 (+FP32 RoPE)",
         "metric": "1.465× (17.15s)",
         "verdict": "PASS (N2)",
-        "note": "109.7 GiB (-12.73 GiB vs 2A+2C), 需配合 C2 适配微调"
+        "note": "109.65 GiB，比 2A+2C 省 12.73 GiB。2B 默认关闭，待 C2 验证。"
       },
       {
         "id": "s3",
@@ -152,7 +150,7 @@ window.MULTICS_DATA = {
         "title": "P10-w21 多档加速与显存压缩",
         "metric": "1.238× / 1.368×",
         "verdict": "PASS",
-        "note": "c30/s0 显存 80.7→30.7 GiB (-62%); c22/s22 达 48.53s"
+        "note": "c30/s0 从 80.67 降至 30.69 GiB。全栈 c22/s22 每步 48.53 s。"
       },
       {
         "id": "s4",
@@ -161,7 +159,7 @@ window.MULTICS_DATA = {
         "title": "64×64 Triton 块稀疏 FA2 Roofline",
         "metric": "134–138 / 148 TFLOPS",
         "verdict": "PASS",
-        "note": "91–93% H20-3e 硬件峰值；P10-w21 较 Flex 快 2.29–2.34×"
+        "note": "达到 H20-3e 峰值的 91–93%。P10-w21 比基线 Flex 快 2.29×。"
       },
       {
         "id": "s5",
@@ -170,16 +168,16 @@ window.MULTICS_DATA = {
         "title": "50步推理 paged_plan + 批 CFG",
         "metric": "1.76× N0 / 1.78× N1",
         "verdict": "PASS",
-        "note": "50.03 GiB (-9.71 GiB)；400 视频冻结 eval_all 严格等价"
+        "note": "N0 分配显存 50.03 GiB，节省 9.71 GiB。400 段视频通过冻结评测。"
       },
       {
         "id": "s6",
         "stage": "Stage A",
         "track": "Track 2B",
-        "title": "零样本 FP32 RoPE eval_all 诚实告警",
+        "title": "零样本开启 FP32 RoPE 的几何告警",
         "metric": "GeoKPM -2.38 pp",
         "verdict": "CAND_TOL_WARN",
-        "note": "54.17%→51.80%，其余 6 项波动极小；直接驱动 C2 机制分解"
+        "note": "54.174% → 51.796%，保留 WAN_FP32_ROPE=0，C2 将分开检验两种机制。"
       },
       {
         "id": "s7",
@@ -188,41 +186,41 @@ window.MULTICS_DATA = {
         "title": "Self-Forcing 蒸馏加速 + CPU 快照",
         "metric": "1.505× / -41.9% VRAM",
         "verdict": "PASS",
-        "note": "276.9s→184.0s (C1) / 185.6s & 35.7 GiB (C2), 0.066σ"
+        "note": "C1 从 277.1 降至 184.0 s。C2 用时 185.6 s，分配 35.69 GiB。Gate 3 偏差 0.066σ。"
       },
       {
         "id": "s8",
         "stage": "Stage B",
         "track": "Track 3A",
         "title": "173 CSV 泄漏审计与 val90r 冻结",
-        "metric": "90r / 81m (0 重叠)",
+        "metric": "90 回合 / 81 场独立对局",
         "verdict": "PASS",
-        "note": "发现 first100 重叠 2391949；1.04B 像素 100% bit_exact"
+        "note": "first100 与训练集共享对局 2391949。跨卡复测子集中 1.04B 个 RGB 像素 100% bit_exact。"
       },
       {
         "id": "s9",
         "stage": "Stage B",
         "track": "Track 3B",
-        "title": "Part A 门控可分性 & Part B 4→10 诊断",
-        "metric": "V25 0.792 vs Pose 0.803",
-        "verdict": "INCONCLUSIVE",
-        "note": "单局 2391951；Arm D FVD -40.50 但 SfM 68–77% 仍失败"
+        "title": "动态遮挡门控与四人转十人诊断",
+        "metric": "V25 0.7923 / 仅位姿 0.8030",
+        "verdict": "INCONCLUSIVE_OR_OTHER_MECHANISM",
+        "note": "2391951，de_ancient，n=1，Holm p=1.0。v47 已采样全部 10 个顶点，局内结果仅供探索。"
       },
       {
         "id": "s10",
         "stage": "Stage B",
         "track": "Track 3C",
-        "title": "UE5 双 FOV 校准 & N4 长程三臂实验",
-        "metric": "29.6× Sampson / Partial",
-        "verdict": "PARTIAL",
-        "note": "GT GeoKPM +27.38/+29.18 pp；HierDeltaMem 18/18 γ=-4.0 冻结"
+        "title": "UE5 双视场角校准与 N4 长程实验",
+        "metric": "Sampson 误差降至 1/29.6",
+        "verdict": "partial",
+        "note": "真值 GeoKPM 提高 27.38 pp。Batch-2 校准失败，N4 仅有一场独立对局，18/18 个 γ 停在 -4.000。"
       },
       {
         "id": "s11",
         "stage": "Stage C",
         "track": "C1–C4B",
-        "title": "五轨 Opus 5.6 Max 实验设计蓝图",
-        "metric": "5 Tracks Ready",
+        "title": "五项因果实验设计",
+        "metric": "5 项待验证",
         "verdict": "DESIGNED",
         "note": "C1 基线+相机、C2 2×2 恢复、C3 4/8步前沿、C4A 暖启动、C4B P10 适应"
       }
@@ -232,7 +230,7 @@ window.MULTICS_DATA = {
     "p4_w21_aba": {
       "seq_len": 37632,
       "base_mean_ms": 25114.31,
-      "a0_ms": 25116.0,
+      "a0_ms": 25116,
       "a1_ms": 25112.61,
       "drift_pct": 0.013,
       "arms": [
@@ -246,7 +244,7 @@ window.MULTICS_DATA = {
           "bwd_ms": 19111.35,
           "opt_ms": 114.13,
           "total_ms": 25114.31,
-          "speedup": 1.0,
+          "speedup": 1,
           "alloc_gib": 55.84,
           "reserved_gib": 69.66,
           "loss0": 1.379563,
@@ -285,7 +283,9 @@ window.MULTICS_DATA = {
           "status": "PASS"
         }
       ],
-      "vram_2b_saving_gib": 12.73
+      "vram_2b_saving_gib": 12.73,
+      "a0_loss0": 1.379565,
+      "a1_loss0": 1.379561
     },
     "p10_w21_aba": {
       "seq_len": 93492,
@@ -303,7 +303,7 @@ window.MULTICS_DATA = {
           "bwd_ms": 50489.16,
           "opt_ms": 114.43,
           "total_ms": 66385.9,
-          "speedup": 1.0,
+          "speedup": 1,
           "alloc_gib": 80.67,
           "reserved_gib": 96.82,
           "loss0": 1.380277,
@@ -374,7 +374,7 @@ window.MULTICS_DATA = {
           "opt_ms": 93.55,
           "total_ms": 48533.54,
           "speedup": 1.368,
-          "alloc_gib": 115.0,
+          "alloc_gib": 115,
           "reserved_gib": 126.62,
           "loss0": 1.380272,
           "status": "PASS"
@@ -392,7 +392,7 @@ window.MULTICS_DATA = {
           "other_s": 49.32,
           "total_e2e_s": 1320.06,
           "causal_s": 1274.71,
-          "speedup_e2e": 1.0,
+          "speedup_e2e": 1,
           "peak_vram_gib": 59.74,
           "tier": "Baseline"
         },
@@ -464,9 +464,9 @@ window.MULTICS_DATA = {
           "v47_ref": 0.50045,
           "tierb_opt": 0.50044,
           "t2b_fp32_rope": 0.49902,
-          "delta_tierb": -1e-05,
+          "delta_tierb": -0.00001,
           "delta_2b": -0.00144,
-          "atol": 5e-05
+          "atol": 0.00005
         },
         {
           "metric": "LPIPS",
@@ -475,9 +475,9 @@ window.MULTICS_DATA = {
           "v47_ref": 0.41844,
           "tierb_opt": 0.41847,
           "t2b_fp32_rope": 0.41879,
-          "delta_tierb": 3e-05,
+          "delta_tierb": 0.00003,
           "delta_2b": 0.00037,
-          "atol": 5e-05
+          "atol": 0.00005
         },
         {
           "metric": "FID",
@@ -511,7 +511,9 @@ window.MULTICS_DATA = {
           "delta_tierb": -0.069,
           "delta_2b": -2.378,
           "atol": 0.005,
-          "highlight": true
+          "highlight": true,
+          "reported_ref": 54.174,
+          "actual": 54.179
         },
         {
           "metric": "ActionAcc",
@@ -525,7 +527,7 @@ window.MULTICS_DATA = {
           "atol": 0.005
         }
       ],
-      "honest_2b_callout": "Track 2B (WAN_FP32_ROPE=1) 零样本推理在 400 视频冻结 eval_all 上 7 项均有限，但 GeoKPM 从 54.174% 降至 51.796% (-2.38 pp，触发 CAND_TOL_WARN)。因此严格默认关闭 (default OFF)，并在 Stage C Track C2 展开 2×2 精调与融合 RMSNorm 机制归因。"
+      "honest_2b_callout": "v47 零样本开启 WAN_FP32_ROPE=1，在 400 段视频上测得 GeoKPM 51.796%。报告参考值为 54.174%，实际复跑为 54.179%。相对参考值下降 2.38 个百分点，触发 CAND_TOL_WARN。保持默认 WAN_FP32_ROPE=0。"
     },
     "distill_b3": {
       "gate3_sigma": 0.066,
@@ -538,14 +540,14 @@ window.MULTICS_DATA = {
           "critic_rollout_s": 141.8,
           "critic_score_s": 68.8,
           "student_s": 66.5,
-          "speedup": 1.0,
+          "speedup": 1,
           "alloc_gib": 61.43,
           "reserved_gib": 71.82
         },
         {
           "id": "C1_speed",
           "label": "Tier B3 极速档 (Speed)",
-          "cycle_s": 184.0,
+          "cycle_s": 184,
           "critic_rollout_s": 81.2,
           "critic_score_s": 59.2,
           "student_s": 43.7,
@@ -567,11 +569,11 @@ window.MULTICS_DATA = {
       ]
     },
     "roofline_2c": {
-      "h20_peak_tflops": 148.0,
-      "triton_achieved_min": 134.0,
-      "triton_achieved_max": 138.0,
-      "utilization_pct_min": 91.0,
-      "utilization_pct_max": 93.0,
+      "h20_peak_tflops": 148,
+      "triton_achieved_min": 134,
+      "triton_achieved_max": 138,
+      "utilization_pct_min": 91,
+      "utilization_pct_max": 93,
       "tile_size": "64×64",
       "kernel_comparison": [
         {
@@ -584,9 +586,9 @@ window.MULTICS_DATA = {
         },
         {
           "cfg": "P4-w21",
-          "base_flex_ms": 162.0,
+          "base_flex_ms": 162,
           "unit1d_flex_ms": 101.04,
-          "triton_64_ms": 79.0,
+          "triton_64_ms": 79,
           "speedup_vs_base": 2.05,
           "triton_tflops": 135.4
         },
@@ -594,7 +596,7 @@ window.MULTICS_DATA = {
           "cfg": "P6-w7",
           "base_flex_ms": 185.16,
           "unit1d_flex_ms": 105.61,
-          "triton_64_ms": 67.0,
+          "triton_64_ms": 67,
           "speedup_vs_base": 2.76,
           "triton_tflops": 135.8
         },
@@ -620,7 +622,7 @@ window.MULTICS_DATA = {
           "unit1d_flex_ms": 310.23,
           "triton_64_ms": 225.78,
           "speedup_vs_base": 2.29,
-          "triton_tflops": 138.0
+          "triton_tflops": 138
         }
       ],
       "action_cross_ms_30l": [
@@ -643,33 +645,33 @@ window.MULTICS_DATA = {
         "id": "tier_b_base",
         "layer": "Layer 0 · Tier B 底座 (Opt-In 无损)",
         "flags": "WAN_GPU_BLOCKMASK=1 · WAN_CACHE_ACTION_MASKS=1 · WAN_FAST_ACTION_ATTN=1 · WAN_COMPILE_BLOCK=1",
-        "mechanism": "GPU 并行构建 BlockMask (74× 加速)、跨步缓存动作掩码、torch.compile 单块图融合与异步 14.6 GiB 权重落盘 (1.48×)。",
-        "impact": "单卡/ZeRO-1 P4 +10.7%，零数学偏差 (0.0109σ Gate 3)",
-        "color": "#64748b"
+        "mechanism": "GPU 并行构建注意力掩码 BlockMask，提速 74×。缓存动作掩码，用 torch.compile 合并单块运算。异步保存 14.6 GiB 的权重，写盘提速 1.48×。",
+        "impact": "P4 训练提速 10.7%，Gate 3 偏差 0.0109σ。",
+        "color": "var(--muted)"
       },
       {
         "id": "track_2a",
-        "layer": "Layer 1 · Track 2A: FSDP2 + Ulysses 序列并行 (SP=4)",
+        "layer": "Layer 1 · Track 2A · FSDP2 + Ulysses 序列并行 (SP=4)",
         "flags": "WAN_FSDP2=1 · WAN_ULYSSES_SP=4 · WAN_FSDP2_PARAM_DTYPE=fp32_master",
-        "mechanism": "将长序列 (P10 S=93,492) 按 S/4 切分，Attention 前通过 All-to-All 转换为局部头全序列 4D BHSD [B, H/4, S, D]，彻底释放激活重计算压力。",
-        "impact": "P10-w21 c30/s0 显存 80.7 → 30.7 GiB (-62.0%)；P4-w21 实现 c0/s0 全去重计算",
-        "color": "#38bdf8"
+        "mechanism": "按序列切成四份。在注意力计算前，各卡通过 All-to-All 互换数据，让每张卡拿到四分之一的注意力头和每个头的完整序列，形状为 [B, H/4, S, D]。",
+        "impact": "与 2C 组合后，P10-w21 在 c30/s0 下从 80.67 降至 30.69 GiB。P4-w21 可关闭重计算。",
+        "color": "var(--blue)"
       },
       {
         "id": "track_2c",
-        "layer": "Layer 2 · Track 2C: 64×64 Triton 块稀疏 FA2 (Post-All-to-All 4D BHSD)",
+        "layer": "Layer 2 · Track 2C · 64×64 Triton 块稀疏 FA2 (Post-All-to-All 4D BHSD)",
         "flags": "WAN_FAST_SPARSE_ATTN=1 · WAN_FAST_SPARSE_ATTN_BACKEND=triton",
-        "mechanism": "紧接 Ulysses All-to-All 在 4D BHSD 布局直接执行 64×64 块稀疏 FA2 前反向算子，规避 PyTorch 2.8 FlexAttention 在 H20-3e 上的 CUDA 700 与 128×128 块填充冗余。",
-        "impact": "单层 Attention 提速 2.05–2.81×，触及 134–138 / 148 TFLOPS (91–93% 峰值)；严格无损 1.370× P4 / 1.238× P10",
-        "color": "#34d399"
+        "mechanism": "Ulysses 交换数据后，Triton 直接在 4D BHSD 排布上完成 64×64 块稀疏注意力的前向与反向计算，减少 128×128 瓦片的边缘浪费，避开 PyTorch 2.8 FlexAttention 在 H20-3e 上的 CUDA 700 错误。",
+        "impact": "注意力算子加速 2.05–2.81×，达到 134–138 / 148 TFLOPS。与 2A 组合，P4 和 P10 最快无损训练分别加速 1.370× 和 1.238×。",
+        "color": "var(--green)"
       },
       {
         "id": "track_2b",
-        "layer": "Layer 3 · Track 2B (可选 N2): 融合 RMSNorm(3072) + FP32 RoPE",
+        "layer": "Layer 3 · Track 2B (可选 N2) · 融合 RMSNorm(3072) + FP32 RoPE",
         "flags": "WAN_FP32_ROPE=1 · WAN_FP32_ROPE_FUSE_NORM=1 (默认关闭)",
-        "mechanism": "单 Triton Kernel 融合 Q/K RMSNorm 与 FP32 旋转位置编码，消除 FP64 复数 RoPE 转换与中间张量驻留。",
-        "impact": "再提速 +7%–10% (P4 1.465×, P10 1.368×) 并省 12.73 GiB 显存；零样本推理有 -2.38 pp GeoKPM 偏离，须经 C2 适配验证",
-        "color": "#f59e0b"
+        "mechanism": "在同一 Triton 算子中对 Q、K 做均方根归一化和 FP32 旋转位置编码，省去 FP64 复数转换和中间张量写回。中间舍入也可能随之改变。",
+        "impact": "P4 提速至 1.465×，较无损档少用 12.73 GiB。P10 最快全栈档为 1.368×。零样本 GeoKPM 下降 2.38 pp，CAND_TOL_WARN，默认 WAN_FP32_ROPE=0。",
+        "color": "var(--amber)"
       }
     ],
     "env_presets": [
@@ -677,7 +679,7 @@ window.MULTICS_DATA = {
         "id": "strict_lossless_train_p4",
         "name": "严格无损训练 · P4-w21 (1.370×)",
         "badge": "Lossless 2A+2C",
-        "summary": "8× H20-3e · 18.33s/step (vs 25.11s) · 122.4/126.8 GiB · 零精度妥协",
+        "summary": "8× H20-3e · c0/s0 · 18,329.06 ms/步 · 分配 / 保留显存 122.38 / 126.77 GiB",
         "env": {
           "WAN_FSDP2": "1",
           "WAN_ULYSSES_SP": "4",
@@ -696,9 +698,9 @@ window.MULTICS_DATA = {
       },
       {
         "id": "strict_lossless_train_p10",
-        "name": "严格无损训练 · P10-w21 (1.238× / 低显存 30.7 GiB)",
+        "name": "严格无损训练 · P10-w21 (1.238×)",
         "badge": "Lossless P10",
-        "summary": "8× H20-3e · c26/s22 达 53.61s (100.5 GiB)；改 c30/s0 显存仅 30.7 GiB (1.130×)",
+        "summary": "8× H20-3e · c26/s22 · 53,611.32 ms/步 · 100.45 GiB。改用 c30/s0 可降至 30.69 GiB，提速 1.130×。",
         "env": {
           "WAN_FSDP2": "1",
           "WAN_ULYSSES_SP": "4",
@@ -719,7 +721,7 @@ window.MULTICS_DATA = {
         "id": "full_stack_train",
         "name": "全栈极速训练 · +Track 2B (P4 1.465× / P10 1.368×)",
         "badge": "Tier N2 (+2B)",
-        "summary": "开启融合 RMSNorm + FP32 RoPE：P4 17.15s (109.7 GiB, -12.73 GiB)；P10 c22/s22 48.53s (115.0 GiB)",
+        "summary": "P4 选 c0/s0，17,145.69 ms/步。P10 选 c22/s22，48,533.54 ms/步。2B 仅供主动试验，零样本 GeoKPM 下降 2.38 pp。",
         "env": {
           "WAN_FSDP2": "1",
           "WAN_ULYSSES_SP": "4",
@@ -741,7 +743,7 @@ window.MULTICS_DATA = {
         "id": "lossless_infer_50step",
         "name": "无损 50 步推理 · Tier B2 (1.76× N0)",
         "badge": "Infer N0",
-        "summary": "697.6–700.4s DiT / 744.4–747.2s E2E · 50.03 GiB (-9.71 GiB) · eval_all 全通",
+        "summary": "DiT 697.56 s，端到端 744.44 s，显存 50.03 GiB。冻结评测 7/7 通过。",
         "env": {
           "WAN_HIER_INFER_KERNEL": "paged_plan",
           "WAN_BATCHED_CFG": "1",
@@ -759,7 +761,7 @@ window.MULTICS_DATA = {
         "id": "distill_accelerated",
         "name": "加速蒸馏 · Tier B3 Low-VRAM (1.492× / -41.9% VRAM)",
         "badge": "Distill B3",
-        "summary": "185.6s/cycle · 35.7 GiB 分配显存 (改 CPU_SNAPSHOT=0 为 184.0s / 1.505× 极速档)",
+        "summary": "每周期 185.6 s，分配显存 35.69 GiB。改用 MULTICS_DISTILL_CPU_SNAPSHOT=0 可选 184.0 s 的极速档。",
         "env": {
           "WAN_FLEX_MODE": "default",
           "WAN_FLEX_KOPT": "0",
@@ -774,7 +776,40 @@ window.MULTICS_DATA = {
           "MULTICS_DISTILL_CPU_SNAPSHOT": "1"
         }
       }
-    ]
+    ],
+    "env_help": {
+      "WAN_FSDP2": "让各张显卡共同保存参数、梯度和优化器状态，减少单卡常驻显存。",
+      "WAN_ULYSSES_SP": "指定共同处理一条长序列的显卡数。4 表示按序列分给四张卡。",
+      "WAN_FSDP2_PARAM_DTYPE": "设置参数的存储精度。fp32_master 保留高精度主权重。",
+      "WAN_FAST_SPARSE_ATTN": "只对掩码允许的瓦片执行快速注意力计算。",
+      "WAN_FAST_SPARSE_ATTN_BACKEND": "选择稀疏注意力实现。triton 指定自研的 64×64 算子。",
+      "WAN_COMPILE_BLOCK": "编译一个 Transformer 块的运算图，减少重复调度。",
+      "WAN_CKPT_BLOCKS": "设置启用激活检查点的层数 c。前向少存中间量，反向按需重算。",
+      "WAN_SAC_ATTN": "设置选择性保留注意力结果的层数 s，减少反向重算并增加显存占用。",
+      "WAN_FLEX_MODE": "设置 FlexAttention 工作模式。实测预设沿用 default。",
+      "WAN_FLEX_KOPT": "控制 FlexAttention 的内核优化选项。实测预设为 0。",
+      "WAN_GPU_BLOCKMASK": "由 GPU 并行生成标明可见区域的块掩码。",
+      "WAN_CACHE_ACTION_MASKS": "缓存控制动作可见范围的掩码，避免每步重建。",
+      "WAN_FAST_ACTION_ATTN": "启用动作交叉注意力的快速实现，把按键与对应画面关联。",
+      "WAN_FP32_ROPE": "改用 FP32 旋转位置编码。零样本 GeoKPM 下降 2.38 pp，默认值为 0。",
+      "WAN_FP32_ROPE_FUSE_NORM": "与 FP32 RoPE 同时使用，将 RMSNorm 融入同一算子，可能改变中间舍入。",
+      "WAN_HIER_INFER_KERNEL": "选择分层注意力推理实现。paged_plan 使用分页计划，sdpa 使用缩放点积注意力。",
+      "WAN_BATCHED_CFG": "将有条件和无条件两次预测合成一批，减少单独调度。",
+      "WAN_SKIP_UNUSED_CACHED_MASKS": "跳过当前推理路径用不到的缓存掩码。",
+      "WAN_HOST_KV_CURSORS": "用主机端游标记录注意力键和值的缓存位置。",
+      "WAN_CACHE_TEXT_KV": "复用固定文本提示对应的注意力键和值。",
+      "WAN_CACHE_NEG_PROMPT_OFFLOAD_T5": "缓存负向提示的编码后，将 T5 文本编码器移出显存。",
+      "WAN_ASYNC_VAE_SAVE": "异步保存解码视频，减少等待写盘的时间。",
+      "WAN_BATCHED_VAE_DECODE": "合批解码多个视角。0 保留 N0 路径，1 切换到有数值差异的 N1。",
+      "WAN_HIER_BLOCKMASK_COMPILE": "编译分层注意力的块掩码构建过程。",
+      "MULTICS_DISTILL_FAST_WINDOW": "加速蒸馏训练时对局部时间窗的处理。",
+      "MULTICS_DISTILL_FAST_ROLLOUT": "加速学生模型根据之前生成的画面继续预测。",
+      "MULTICS_DISTILL_FAST_GATHER": "使用快速路径汇集蒸馏计算所需的数据。",
+      "MULTICS_DISTILL_FAST_SNAPSHOT": "启用快速快照，缩短保存训练状态的时间。",
+      "MULTICS_DISTILL_COMPILE": "编译蒸馏训练中的运算，降低反复执行的调度开销。",
+      "MULTICS_DISTILL_FUSED_ADAMW": "合并 AdamW 优化器的多项参数更新操作。",
+      "MULTICS_DISTILL_CPU_SNAPSHOT": "把快照放入主机内存。1 优先节约显存，0 优先缩短周期。"
+    }
   },
   "stage_b": {
     "track_3a": {
@@ -790,7 +825,7 @@ window.MULTICS_DATA = {
       },
       "excluded_train_matches": 20,
       "excluded_union_matches": 21,
-      "leakage_finding": "legacy first100.full.csv 与 v47 Stage-2 训练重叠 1 场对局 / 1 回合 (match_id=2391949)；legacy p1-2-3-4_test 去除重叠后仅剩 1 场独立对局 (2391952, de_inferno)。",
+      "leakage_finding": "first100.full.csv 与 v47 的 Stage-2 训练集共享 1 场比赛中的 1 个回合（match_id=2391949）。旧清单 p1-2-3-4_test 去除重叠后只剩对局 2391952（de_inferno）。",
       "files_verified": "2,100 / 2,100 (4.02 GiB, 0 dropped)",
       "val90r": {
         "rows": 100,
@@ -869,20 +904,21 @@ window.MULTICS_DATA = {
         {
           "check": "generation_repeatability",
           "status": "partial_subset",
-          "evidence": "7/7 跨卡行 (28 clips = 1.04B RGB 像素) 5 级 100% bit_exact；行 0 无钩子零扰动验证通过"
+          "evidence": "7 张 GPU 的 7/7 行，共 28 段视频、1.04B 个 RGB 像素，5 级比对均 100% bit_exact。首行无钩子对照 zero_perturbation_verified=true。"
         },
         {
           "check": "camera (SfM) / infer100",
           "status": "not_run",
           "evidence": "留待 Stage C Track C1 在单 Pod 完整闭环执行"
         }
-      ]
+      ],
+      "source": "stage_b/3a_eval_ruler/RESULTS_3A.md"
     },
     "track_3b": {
       "audit_verdict": "PASS",
       "scientific_verdict": "INCONCLUSIVE_OR_OTHER_MECHANISM",
-      "caveat": "重要统计边界：Part B 全部 6 个 Rung-2 P10 回合均来自单场 held-out 对局 (match_id=2391951, de_ancient，0 训练重叠；n=1 独立对局，Holm p=1.0)，所有局内统计均属探索性诊断。另确认 v47 训练已开启 simplex_pool_size=10 + simplex_train_sample_vertex_ids=True（故 Team-1 落后不可归因于未见单顶点）。",
-      "roterr_unit_note": "RotErr 单位严格为 42 帧累计弧度 rad (42f sum)，绝非角度 °！",
+      "caveat": "Rung-2 的 6 个十人回合来自同一场留出对局 2391951（de_ancient，训练重叠为 0）。独立对局 n=1，Holm p=1.0，局内统计仅供探索。v47 已开启 simplex_pool_size=10 和 simplex_train_sample_vertex_ids=True，训练见过全部顶点。",
+      "roterr_unit_note": "RotErr 单位为 rad (42 帧累计弧度)，英文标注为 rad (42f sum)。",
       "part_a_gate": {
         "scope": "8 连续窗口 (2391951/r01) · 904 几何观测 × 4 层 = 3,616 层级记录 (n_static=0 缺 Awpy 网格)",
         "models": [
@@ -893,7 +929,7 @@ window.MULTICS_DATA = {
             "ci_lo": null,
             "ci_hi": null,
             "ece": null,
-            "gain": 0.0,
+            "gain": 0,
             "per_layer": null,
             "note": "Leave-one-clip-out 非循环对照"
           },
@@ -927,7 +963,7 @@ window.MULTICS_DATA = {
               0.6821,
               0.643
             ],
-            "note": "接近随机，显著落后位姿基线 (-0.239)"
+            "note": "接近随机，本场低于位姿基线 (-0.239)"
           },
           {
             "id": "G20",
@@ -943,12 +979,12 @@ window.MULTICS_DATA = {
               0.6057,
               0.6335
             ],
-            "note": "接近随机，显著落后位姿基线 (-0.256)"
+            "note": "接近随机，本场低于位姿基线 (-0.256)"
           }
         ]
       },
       "cam_qk_tap": {
-        "round_note": "Round 0 (r06/f330) 实时 30 层 CamQKTap：max rho_q = 0.01470 (L27 p9), 89/300 > 1%, min kappa_q = 0.99988；H1 锚点互换 (+0.000034 MSE) 与平移裁剪 (-0.000006 MSE) 均未缩小阵营差。",
+        "round_note": "CamQKTap 在第 0 轮（r06/f330）记录 30 层数据。max rho_q = 0.01470 (L27 p9)，89/300 > 1%，min kappa_q = 0.99988。H1 锚点互换（+0.000034 MSE）与平移裁剪（-0.000006 MSE）均未缩小阵营差距。",
         "team0_median_rho_a": 0.008158,
         "team1_median_rho_a": 0.00988,
         "team0_median_rho_swap": 0.009203,
@@ -1277,7 +1313,7 @@ window.MULTICS_DATA = {
           "tf_mse": null,
           "periods": [
             58.12,
-            53.0,
+            53,
             39.24,
             32.44
           ]
@@ -1308,7 +1344,7 @@ window.MULTICS_DATA = {
           "id": "B",
           "label": "Arm B (拓扑上限 K_max≤4)",
           "sfm_valid_n": 15,
-          "sfm_valid_pct": 25.0,
+          "sfm_valid_pct": 25,
           "roterr_common_rad": 2.288,
           "roterr_worst_rad": 25.034,
           "transerr_common": 10.196,
@@ -1344,7 +1380,7 @@ window.MULTICS_DATA = {
           "periods": [
             45.67,
             28.72,
-            18.0,
+            18,
             12.19
           ]
         },
@@ -1352,7 +1388,7 @@ window.MULTICS_DATA = {
           "id": "D",
           "label": "Arm D (B+C 联合干预)",
           "sfm_valid_n": 15,
-          "sfm_valid_pct": 25.0,
+          "sfm_valid_pct": 25,
           "roterr_common_rad": 2.192,
           "roterr_worst_rad": 24.944,
           "transerr_common": 9.663,
@@ -1386,12 +1422,12 @@ window.MULTICS_DATA = {
         {
           "cond": "H1_anchor_swap (p5 锚点)",
           "mse": 0.333647,
-          "delta": "+0.000034 (无显著变化)"
+          "delta": "+0.000034 (局内描述)"
         },
         {
-          "cond": "H1_trel_clip (p4_p99=2.583)",
+          "cond": "H1_trel_clip (p4_p99=2.58316)",
           "mse": 0.333608,
-          "delta": "-0.000006 (无显著变化)"
+          "delta": "-0.000006 (局内描述)"
         }
       ]
     },
@@ -1399,7 +1435,7 @@ window.MULTICS_DATA = {
       "audit_verdict": "PASS",
       "pod1_status": "partial",
       "pod2_status": "partial",
-      "honest_partial_note": "两只 Pod 执行均 Succeeded，但科学验收严格标记为 partial：Pod 1 中 Batch-2 备选单元触发 geokpm_valid=false，且因快照缺 Multics_github 省略了原生 P4 单元与 GT IDM 校准；Pod 2 仅含 n=1 独立对局 (2391952, de_inferno)，inferential_ok=false (Holm p=1.0)，所有结论严格界定为描述性观察。",
+      "honest_partial_note": "两个 Pod 均执行成功，科学验收为 partial。Pod 1 的 core_4p_p10_b2 未通过标定门槛，geokpm_valid=false。代码快照缺少 Multics_github/，未做原生 P4 和 GT IDM 校准。4P step3000 与 10P step1000 的比较受多因素混杂影响。Pod 2 只有一场独立对局 2391952（de_inferno，n=1），inferential_ok=false，Holm p=1.0，只能作描述性解读。",
       "pod1_ue5": {
         "sampson_naive_px": 15.47,
         "sampson_true_px": 0.523,
@@ -1454,7 +1490,11 @@ window.MULTICS_DATA = {
         ],
         "hidden_lead_pp": 7.12,
         "ue7b_psnr_drop_db": -4.52,
-        "idm_bal_range": "53.15% – 53.79% (未校准 OOD)"
+        "idm_bal_range": "53.15% – 53.79% (未校准 OOD)",
+        "wall_min": 113,
+        "vfov_true": 57.6216,
+        "vfov_naive": 73.74,
+        "ue7b_vs_static_db": -2.59
       },
       "pod2_n4": {
         "steps": 80,
@@ -1463,9 +1503,9 @@ window.MULTICS_DATA = {
         "arms": [
           {
             "id": "arm1",
-            "label": "Arm 1: P' 基线 (cp=0.0)",
+            "label": "Arm 1 · P' 基线 (cp=0.0)",
             "wall_s": 1523,
-            "rel_cost": 1.0,
+            "rel_cost": 1,
             "tf_mse": 0.35535,
             "c1_psnr": 13.68,
             "c2_psnr": 11.24,
@@ -1479,9 +1519,9 @@ window.MULTICS_DATA = {
           },
           {
             "id": "arm2",
-            "label": "Arm 2: P' + CP0.5",
+            "label": "Arm 2 · P' + CP0.5",
             "wall_s": 1523,
-            "rel_cost": 1.0,
+            "rel_cost": 1,
             "tf_mse": 0.35204,
             "c1_psnr": 13.63,
             "c2_psnr": 10.31,
@@ -1495,7 +1535,7 @@ window.MULTICS_DATA = {
           },
           {
             "id": "arm3",
-            "label": "Arm 3: P' + CP0.5 + HierDeltaMem",
+            "label": "Arm 3 · P' + CP0.5 + HierDeltaMem",
             "wall_s": 3308,
             "rel_cost": 2.17,
             "tf_mse": 0.35581,
@@ -1517,31 +1557,36 @@ window.MULTICS_DATA = {
           "q_agent_norm": 0.0855,
           "brownian_floor": 0.1118,
           "active_gate": 0.27,
-          "zero_out_delta_mse": 6.34e-06,
+          "zero_out_delta_mse": 0.00000634,
           "cost_multiplier": 2.17,
           "val90r_contiguity_note": "独立连续性审计确认 val90r 含 0 个 ≥3 连续行回合，未来多块长程评估须从 Track 3A 清单构建独立连续窗口集 (n≥6 对局)。"
-        }
-      }
+        },
+        "wall_min": 246,
+        "R": 2,
+        "frames": 321,
+        "inferential_ok": false
+      },
+      "scientific_verdict": "partial"
     }
   },
   "stage_c": {
-    "schema_note": "每个轨道预留 live_results: null 槽位；H20 实测跑完后只需向 data.js 对应槽位填入 JSON 对象，界面将自动切换为实时实证视图。",
+    "schema_note": "为单条轨道的 live_results 填入 JSON 对象即可显示回填结果。null 表示尚无实测。",
     "tracks": [
       {
         "id": "C1",
         "slug": "c1_val90r",
-        "title": "C1 · val90r 无泄漏官方基线 + Camera SfM 验收",
-        "subtitle": "在 90 回合 / 81 对局 / 5 地图无泄漏尺子上补全 COLMAP/GLOMAP 3D 相机验收",
+        "title": "C1 · val90r 无泄漏基线与相机重建验收",
+        "subtitle": "在 5 张地图、81 场独立对局的 90 个回合上补测相机轨迹。",
         "status": "Phase 0 设计完成 · Codex 预检加固中",
         "budget_min": "215–221 min (1× 8× H20-3e)",
         "opus_cost_usd": 1.78,
         "opus_thinking_tokens": 71534,
-        "core_question": "补齐 STATUS.md 缺失的 `camera` (COLMAP 3.11 / GLOMAP 1.0) 双跑重复性，并发布 400 视频 `val90r` 官方零泄漏 10 项全指标基线（含地图分层 Bootstrap CI）。",
+        "core_question": "使用 COLMAP 3.11 和 GLOMAP 1.0 重跑两次，相机评测能复现吗？计划在 val90r 的 400 段生成视频上发布含分地图置信区间的 10 项基线，补齐 STATUS.md 里的 camera 项。",
         "key_design": [
-          "8 独立进程 (非 torchrun) 生成 400 视频 (`val90r`)，与 CPU 32/40-worker SfM 流水线并行",
-          "同时完成 first100 2× Camera 重复性 + val90r GT 400 视频 SfM 对照 (零额外关键路径开销)",
-          "引入地图分层 Bootstrap CI 解决 Inferno 单对局占 20% 权重导致的池化抽样失真",
-          "严守冻结 evaluation/ 79/79 与首行 PSNR≥12 dB 金丝雀熔断"
+          "8 张卡各用独立进程生成 val90r 视频，共 400 段。CPU 同时用 32 或 40 个工作进程做 SfM 重建。",
+          "对 first100 的相机评测重复两次。另在 val90r 的 400 段真值视频上跑 SfM，作为重建可行性的对照，计划与主任务并行。",
+          "Inferno 的一场对局占 20% 权重。按地图分层重复抽样（Bootstrap）估算置信区间，减少混合抽样带来的失真。",
+          "核验 evaluation/ 冻结清单 79/79。首行先行试跑，若 PSNR 低于 12 dB 则停止。"
         ],
         "schematic_type": "c1_pipeline",
         "live_results": null
@@ -1549,18 +1594,18 @@ window.MULTICS_DATA = {
       {
         "id": "C2",
         "slug": "c2_fp32_ft",
-        "title": "C2 · FP32 RoPE 适应微调 (2×2 因果矩阵)",
-        "subtitle": "诊断并恢复 Track 2B 零样本推理 -2.38 pp GeoKPM 偏离，解锁全栈 1.465× / 1.368×",
+        "title": "C2 · FP32 RoPE 适应微调与 2×2 对照",
+        "subtitle": "追查默认关闭的 2B 为何让零样本 GeoKPM 下降 2.38 pp，检验能否兼顾 1.465× / 1.368× 的训练提速和跨视角一致性。",
         "status": "Phase 0 设计完成 · Codex 预检加固中",
         "budget_min": "322 min 推荐 (S=160) / 207 min 兜底 (S=120)",
         "opus_cost_usd": 1.91,
         "opus_thinking_tokens": 81331,
-        "core_question": "−2.38 pp GeoKPM 是源于权重-精度失配 (H_mismatch)、融合 RMSNorm 舍入扰动 (D1)、FP32 内禀损失 (H_intrinsic) 还是采样噪声？",
+        "core_question": "GeoKPM 下降可能来自权重与计算精度不匹配（H_mismatch）、融合 RMSNorm 改变舍入（D1）、FP32 本身的精度损失（H_intrinsic）或采样噪声。如何分开检验？",
         "key_design": [
-          "算子级诊断 D1：拆分 `FUSE_NORM=0` vs `1` 验证是否因跳过中间 BF16 舍入触发 ~20% 1-ULP 偏移",
-          "2×2 匹配微调矩阵：Arm A (FP64 训 S=160) vs Arm B (FP32 训 S=160) × {FP64, FP32} 评测 (16 对局 val60r + 8 行 first100)",
-          "严格数据流哈希锁 (1,280 clips 逐条一致)，隔离新鲜 AdamW 初始步扰动",
-          "若 D1 证实 norm 融合是主因，自动追加 `v47@32_nofuse` 零样本直修分支"
+          "D1 分别运行 FUSE_NORM=0 和 FUSE_NORM=1。检验跳过中间 BF16 舍入，是否会让约 20% 的 Q、K 元素偏移 1 ULP，即相邻可表示数之间的间隔。",
+          "Arm A 用 FP64 训练，Arm B 用 FP32 训练，各 160 步。两组各用 FP64 和 FP32 评测，覆盖 val60r 中的 16 场比赛和 first100 的 8 行记录。",
+          "用哈希逐一比对 1,280 段训练视频的输入顺序，控制重新初始化 AdamW 带来的早期波动。",
+          "若 D1 支持融合归一化是主因，追加 v47@32_nofuse，直接测试关闭融合后的零样本表现。"
         ],
         "schematic_type": "c2_matrix",
         "live_results": null
@@ -1568,18 +1613,18 @@ window.MULTICS_DATA = {
       {
         "id": "C3",
         "slug": "c3_distill",
-        "title": "C3 · Self-Forcing 4/8 步蒸馏速度-质量前沿",
-        "subtitle": "8× H20-3e 复现 Tier B3 1.505× 加速，刻画 4/8 步学生 vs 50 步教师 Pareto 前沿",
+        "title": "C3 · Self-Forcing 少步蒸馏的速度与质量",
+        "subtitle": "在 8 张 H20-3e 上复核蒸馏训练 1.505× 加速，再对照 4 步、8 步学生与 50 步教师。",
         "status": "Phase 0 设计完成 · Codex 预检加固中",
         "budget_min": "203.5 min 规划 (硬上限 225 min)",
         "opus_cost_usd": 3.92,
         "opus_thinking_tokens": 113895,
-        "core_question": "短程 ODE 预热 (16 步) + 24 学生步 DMD2 (3:1 critic:student = 72 critic 更新) 能将 4/8 步模型推近 50 步教师多远？8 卡实时 FPS 几何？",
+        "core_question": "先用 16 步 ODE 预热，再做 24 次学生更新和 72 次判别器更新。4 步或 8 步学生能多接近 50 步教师？8 卡实际能生成多少帧？",
         "key_design": [
-          "Part 1: 8× H20 四轮独立进程 A1→C1→C2→A2 复现 1.505× 提速与 C2 CPU 快照 (≤40 GiB)",
-          "Part 2: 自适应步数规划器 + 11 生成臂对比 (`T50-G5/G1`, `N8/N4`, `S4-INIT/MID/FINAL`, `S8-RN/ODE`)",
-          "匹配控制对 (`S4-FINAL vs N4-RN`, `S8-RN vs N8-RN`) + 16/32 独立对局配对检验",
-          "同后端 1 GPU 理论加速比 (~20.4× @4步, ~11.3× @8步) + 8 GPU 4+4 实时流水线实测 (~19 FPS 预估)"
+          "在 8 张 H20 上按 A1 → C1 → C2 → A2 各启一次独立进程。复核 1.505× 加速，以及 C2 使用 CPU 快照后能否把显存控制在 40 GiB 以内。",
+          "按预算自适应规划步数，比较 11 个生成分组，包括 T50-G5/G1、N8/N4、S4-INIT/MID/FINAL、S8-RN/ODE。",
+          "按相同步数比较 S4-FINAL 与 N4-RN、S8-RN 与 N8-RN。在 16 或 32 场独立对局上做配对检验。",
+          "计划测量 8 GPU 的 4+4 实时流水线，预估约 19 FPS。同后端单卡理论加速约为 4 步 20.4×、8 步 11.3×。"
         ],
         "schematic_type": "c3_frontier",
         "live_results": null
@@ -1587,18 +1632,18 @@ window.MULTICS_DATA = {
       {
         "id": "C4A",
         "slug": "c4a_warm_mem",
-        "title": "C4A · 暖启动 HierDeltaMem 长程记忆实证",
-        "subtitle": "三参数组 + gamma=-2.0 破除冷启动陷阱，在 ≥12 独立对局 321 帧连贯长程滚动验证",
+        "title": "C4A · 暖启动 HierDeltaMem 能记多久？",
+        "subtitle": "为三组参数设置不同学习率，在至少 12 场独立对局的连续 321 帧上验证长程记忆。",
         "status": "Phase 0 设计完成 · Codex 预检加固中",
         "budget_min": "245.8 min 标称 (含重试 261.4 min)",
         "opus_cost_usd": 3.94,
         "opus_thinking_tokens": 124607,
-        "core_question": "解除 LR·S=0.0024 < BF16 阈值冻结后，暖启动 `HierDeltaMem` 能否在 12 独立对局 321 帧 Chunk-2 因果降低 LPIPS？",
+        "core_question": "原设置的 LR × S = 0.0024，未能推动门控更新。若让记忆更早发挥作用，第 2 段画面能否更接近真值，表现为 LPIPS 降低？",
         "key_design": [
-          "三参数组优化器：Backbone `3e-5` · 记忆矩阵 `3e-4 (ε=1e-10)` · 18 标量/偏置 `1e-3 (wd=0, ε=1e-10)`",
-          "`gamma_init = -2.0` (γ=0.119，半衰期 5.5 块，Lag 8 留存 36% 跨出 7 块注意窗，避免 -4.0 37% 振幅外推)",
-          "Step-20 在线激活门控 (t_b 收益统计 + 校正噪声底 0.268 + 1 次 LR 自适应重试)，Arm 2 先跑节省基线算力",
-          "双域阶梯 (Rung 1 OpenCS2 连续窗口探测 → Rung 2 UE5 5592_v1 56 对局)，主终点 Chunk-2 LPIPS + 零化因果检验"
+          "主干学习率设为 3e-5，记忆矩阵设为 3e-4（ε=1e-10），18 个标量与偏置设为 1e-3（wd=0，ε=1e-10）。",
+          "将 gamma_init 从 -4.0 调到 -2.0。此时 γ=0.119，半衰期 5.5 块，隔 8 块还能保留 36%，可跨过 7 块的注意力窗口，避开原设置的 1.37× 振幅外推。",
+          "先跑 Arm 2。第 20 步用收益统计量 t_b 和校正后的噪声底 0.268 检查激活，允许调整一次学习率后重试。",
+          "先在 OpenCS2 探测连续窗口，再转到 UE5 5592_v1 的 56 场对局。主要看第 2 段 LPIPS，并把记忆输出置零，检验改善是否依赖记忆。"
         ],
         "schematic_type": "c4a_retention",
         "live_results": null
@@ -1606,18 +1651,18 @@ window.MULTICS_DATA = {
       {
         "id": "C4B",
         "slug": "c4b_p10_adapt",
-        "title": "C4B · 4→10 多人共现适应三臂因果矩阵",
-        "subtitle": "将 Track 3B 诊断转化为治疗：64 步 P10 适应 vs P4 匹配控制，8 独立对局验证 SfM 与 Period-3 GeoKPM",
+        "title": "C4B · 十人同时出现时，微调能改善几何吗？",
+        "subtitle": "对照 64 步十人适应和四人微调，用 8 场独立比赛评估 SfM 与最后一段的 GeoKPM。",
         "status": "Phase 0 设计完成 · Codex 预检加固中",
         "budget_min": "232 min 规划 (硬上限 255 min)",
         "opus_cost_usd": 1.62,
         "opus_thinking_tokens": 65276,
-        "core_question": "既然 `v47` 已见全部 10 个 Simplex 顶点且推理 Log-N 难救 68–77% SfM 失败，64 步原生 10 人共现微调能否直接修复 3D 几何崩塌？",
+        "core_question": "v47 已见过全部 10 个顶点。单场诊断中，调整 Log-N 后仍有 68–77% 的视频无法完成 SfM。若用 10 人同时出现的窗口微调 64 步，重建成功率能提高吗？",
         "key_design": [
-          "三臂因果分离：`Zero-shot (v47)` vs `P10-adapt (64步, P=10, G=4, hub=26)` vs `P4-control (64步同窗口, P=4, G=2, hub=16)`",
-          "8 独立跨图对局 (排除 first100 与 2391951，80 视频/臂)，精确双侧配对符号翻转检验 (最小 Holm p=0.0156)",
-          "双主终点：42 帧 SfM 注册率 (+20 pp 门槛) & Period-3 GeoKPM (+5 pp 门槛)，须同时胜过零样本与 P4 控制",
-          "10 步线性热身抵消新鲜 AdamW 初始 5.7× 能量冲击，CPU 预审 5,100 项文件并落盘 `C4B_DOMAIN_LOCK.json`"
+          "同一组时间窗设三组对照。Zero-shot 使用 v47，P10-adapt 训练 64 步（P=10、G=4、Hub=26），P4-control 训练 64 步（P=4、G=2、Hub=16）。",
+          "排除 first100 和 2391951，选取跨地图的 8 场独立比赛，每组 80 段视频。用精确双侧配对符号翻转检验，最小 Holm p=0.0156。",
+          "十人适应须同时胜过零样本和四人对照。两项主要指标为 42 帧 SfM 注册率（门槛 +20 pp）和 Period-3 GeoKPM（门槛 +5 pp）。",
+          "用 10 步线性热身缓和新建 AdamW 时 5.7× 的初始能量冲击。CPU 预审 5,100 项文件，将结果写入 C4B_DOMAIN_LOCK.json。"
         ],
         "schematic_type": "c4b_causal",
         "live_results": null
@@ -1627,7 +1672,7 @@ window.MULTICS_DATA = {
   "audits": {
     "contracts": [
       {
-        "name": "私有仓只读边界 (Multics_extension)",
+        "name": "私有仓只读边界",
         "metric": "git status clean @ 7a8878b",
         "status": "PASS",
         "detail": "Stage B 全程及仪表盘构建均严格只读，零公开推送，零 S3/OSS 代码自动上传"
@@ -1636,25 +1681,25 @@ window.MULTICS_DATA = {
         "name": "Package Lock 封包完整性",
         "metric": "1,306 files · 4 modules",
         "status": "PASS",
-        "detail": "verify_package.py PASS；check_workspace.py 14 实验 / 19 导航文档全部通过"
+        "detail": "verify_package.py PASS。check_workspace.py 14 实验 / 19 导航文档全部通过"
       },
       {
         "name": "UE5 数据协议与锁清单",
         "metric": "54 / 54 locked deps",
         "status": "PASS",
-        "detail": "ue5_dataset/ue.py check PASS；严禁使用 dataset/train.csv，全部锁定 split_5592_v1 / split_5717_v1"
+        "detail": "ue5_dataset/ue.py check PASS。严禁使用 dataset/train.csv，全部锁定 split_5592_v1 / split_5717_v1"
       },
       {
         "name": "冻结评测后端 (evaluation/)",
         "metric": "79 / 79 bundled files",
         "status": "PASS",
-        "detail": "634 文件总清单 SHA256 861bc7cf... 零篡改；eval_all verify-backend 前后双检 rc=0"
+        "detail": "634 文件总清单 SHA256 861bc7cf... 零篡改。eval_all verify-backend 前后双检 rc=0"
       },
       {
         "name": "Stage A 算子与 AST 不变性",
-        "metric": "9/9 Triton · 357/357 tests",
+        "metric": "9/9 Triton · 357/357 CPU/Gloo",
         "status": "PASS",
-        "detail": "train() AST 与 2459222 逐字节一致；默认 OFF 下 24/24 输出与 177/177 梯度逐字节一致"
+        "detail": "train() AST 与 2459222 逐字节一致。默认 OFF 下 24/24 输出与 177/177 梯度逐字节一致"
       },
       {
         "name": "集群清理与零孤儿 Pod",
@@ -1732,6 +1777,13 @@ window.MULTICS_DATA = {
     ],
     "model_provenance": [
       {
+        "role": "零基础交互解读与科研可视化",
+        "model": "GPT 6.3 Astra Ultra",
+        "scope": "离线站点架构、交互实验、SVG 图表与阅读体验",
+        "verdict": "本版",
+        "artifact": "dashboard/astra63_provenance.json"
+      },
+      {
         "role": "Stage A 跨家族代码与合入审计",
         "model": "Codex 6.3 Ultra",
         "scope": "5 轮审计 (2459222..bd76f6b)",
@@ -1739,33 +1791,148 @@ window.MULTICS_DATA = {
         "artifact": "logs/tierb_plus/stage_a_merge/codex_audit.json"
       },
       {
-        "role": "Stage B 结果交叉核验 (Part 1: 3A + 3C + Repo)",
+        "role": "Stage B 结果交叉核验 (Part 1 · 3A + 3C + Repo)",
         "model": "Codex 6.3 Ultra",
         "scope": "2 轮独立核验 · 10.24M in / 50.6k out tokens · 0 数值偏差",
         "verdict": "PASS",
         "artifact": "stage_b/results_audit_3a_3c.json"
       },
       {
-        "role": "Stage B 结果交叉核验 (Part 2: 3B + Cleanup + Repo)",
+        "role": "Stage B 结果交叉核验 (Part 2 · 3B + Cleanup + Repo)",
         "model": "Codex 6.3 Ultra",
         "scope": "2 轮独立核验 · 7.13M in / 41.9k out tokens · 487/487 全匹配",
         "verdict": "PASS",
         "artifact": "stage_b/results_audit_3b.json"
       },
       {
-        "role": "Stage C 五轨 Phase 0 实验架构设计",
+        "role": "Stage B 实验设计与 Stage C 五轨 Phase 0 设计",
         "model": "Claude Opus 5.6 Max",
         "scope": "C1 ($1.78) · C2 ($1.91) · C3 ($3.92) · C4A ($3.94) · C4B ($1.62) · 零拒答",
         "verdict": "SUCCEEDED",
         "artifact": "stage_c/*/c*_design.json"
-      },
-      {
-        "role": "交互式科研可视化仪表盘前端与图表生成",
-        "model": "Claude Opus 5.6 Max",
-        "scope": "纯本地离线 HTML/CSS/SVG/Canvas 前端与叙事设计",
-        "verdict": "ARCHIVED",
-        "artifact": "dashboard/opus56_provenance.json"
       }
     ]
+  },
+  "glossary": {
+    "world": {
+      "name": "World Model（世界模型）",
+      "intuition": "想象你刚迈进门，身边的朋友应该能在自己的画面里同时看到你。",
+      "role": "Multics 根据每位玩家的初始画面、键鼠动作和相机位姿，一起预测 4 人或 10 人接下来看到的画面。",
+      "detail": "模型从同步视频里学习动作和画面变化之间的关系。单个视角看起来真实，仍可能与同伴看到的方位或时刻冲突，因此要单独评测跨视角几何。"
+    },
+    "dit": {
+      "name": "DiT（扩散 Transformer）",
+      "intuition": "像一个修图小组，每轮先交换线索，再把带噪的草图修得清楚一点。",
+      "role": "Multics 使用 30 层 Wan2.2-5B DiT。每个去噪步都用这些层处理压缩画面、位置和动作，标准推理执行 50 步。",
+      "detail": "Transformer 把一小片画面写成一个向量，称为 token。注意力让每个 token 带着问题 Q 去匹配其他 token 的线索 K，再按相关程度汇总内容 V。层数是一次预测的深度，步数是反复预测的次数。"
+    },
+    "vae": {
+      "name": "VAE 潜空间压缩（变分自编码器）",
+      "intuition": "先把厚厚的连环画压成一叠速记卡，改完卡片后再还原画面。",
+      "role": "Wan2.2 VAE 把每人的 165 帧、352×640 像素视频表示为 42 个潜帧，每个潜帧有 22×40 个位置和 48 个通道。",
+      "detail": "编码器把视频变成紧凑的数字表示，称为潜变量。这个表示所在的空间叫潜空间。DiT 在这里去噪，解码器再把它还原成像素。生成时模型只获得初始画面和控制条件，后续真值画面用于训练或评测。"
+    },
+    "forcing": {
+      "name": "Diffusion Forcing（扩散强迫）",
+      "intuition": "给故事的前后段加上不同厚度的雾，让模型看着较清楚的前文续写模糊的后文。",
+      "role": "Multics 按时间块处理潜帧，让后续预测借助已有上下文。真实前缀和模型自己生成的前缀，能给出很不一样的长程表现。",
+      "detail": "扩散训练让模型学习从噪声中恢复信号。不同时间块可以使用不同的噪声强度，配合因果掩码，较早的块不能偷看将来的内容。若推理时早期画面已有偏差，后面的块可能继续放大它。"
+    },
+    "simplex": {
+      "name": "Simplex-RoPE（单纯形旋转位置编码）",
+      "intuition": "给每位玩家一枚平等的身份标记，避免编号相邻的人天然显得更亲近。",
+      "role": "v47 训练时从 10 个顶点中随机分配玩家身份，已经见过全部单个顶点。十人同时出现仍会改变玩家之间交换信息的方式。",
+      "detail": "RoPE 用旋转把位置信息写进注意力的 Q 和 K。正单纯形的任意两个不同顶点在高维空间中等距。把它画成平面多边形只为方便选点，屏幕上的弦长无法表示真实距离。"
+    },
+    "hub": {
+      "name": "Flexible Grouping & Hub Tokens（动态分层分组）",
+      "intuition": "先在小组内交流，再派代表向全体转达重点。",
+      "role": "每组有 5 个局部 Hub，另有 6 个全局 Hub。四人分两组，共 16 个通信令牌，十人分四组，共 26 个。",
+      "detail": "Hub 是模型可以读写的汇总向量。不同层级的 Hub 在局部与全局之间传递上下文，让跨玩家信息共享不必依赖所有画面片段两两直接通信。"
+    },
+    "sparse": {
+      "name": "Block-Sparse Attention（块稀疏注意力）",
+      "intuition": "只打开课表里确实有课的教室，整间空教室就不用开灯。",
+      "role": "时间因果关系、局部窗口和分组决定哪些 token 可以交流。整块都不可见时，GPU 可以跳过这一块。",
+      "detail": "注意力矩阵的一行对应一个查询，一列对应一条候选线索。掩码标出允许参与的格子。只要一个瓦片里有需要的格子，硬件就可能连带处理一些无效位置。瓦片越贴合可见区域，边缘浪费越少。"
+    },
+    "fsdp": {
+      "name": "FSDP2（全分片数据并行 v2）",
+      "intuition": "一套很重的教材分给几个人保管，上课时再凑齐当前章节。",
+      "role": "Track 2A 让多个 GPU 分担模型参数、梯度和优化器状态，给十人长序列留出更多显存。",
+      "detail": "训练需要权重、记录修改方向的梯度，以及帮助更新权重的优化器状态。分片后各卡只常驻一部分，计算时通过通信临时收集所需参数。它与分担长序列激活的 Ulysses-SP 互补。"
+    },
+    "sp": {
+      "name": "Ulysses-SP（序列并行）",
+      "intuition": "四个人平时各读四分之一的书，讨论时每人换成通读全书、只回答一类问题。",
+      "role": "SP=4 将长序列分给四张 GPU。注意力计算前，四卡交换数据，每张卡能看到完整序列，负责 24 个注意力头中的 6 个。",
+      "detail": "这种交换叫 All-to-All。注意力算完再交换回来，继续按序列分工。它改变每张卡保管的内容与计算布局，同时保留每个头原本能看到的信息。"
+    },
+    "triton": {
+      "name": "Triton FA2（64×64 自定义算子）",
+      "intuition": "用更小的方砖铺不规则地面，边角需要裁掉的部分就少了。",
+      "role": "Track 2C 用 Triton 编写 64×64 块稀疏 FlashAttention-2 算子。P10-w21 的内核耗时从 516.81 ms 降到 225.78 ms。",
+      "detail": "Triton 是编写 GPU 计算程序的工具。FA2 分块读取数据，边算边更新归一化结果，减少完整注意力矩阵的读写。算子加速只覆盖它自己的运行时间，整步训练还包括其他层、通信和更新。"
+    },
+    "rope": {
+      "name": "RoPE FP64 vs FP32 与融合 RMSNorm",
+      "intuition": "同一道算术题，中途先四舍五入和最后再取整，答案可能略有不同。",
+      "role": "可选 2B 把均方根归一化和位置旋转放进同一算子。v47 直接切换后，GeoKPM 下降 2.38 pp，触发 CAND_TOL_WARN，默认 WAN_FP32_ROPE=0。",
+      "detail": "RMSNorm 调整向量的整体尺度，RoPE 再按位置旋转向量。FP64、FP32 和 BF16 能保留的有效数字不同。C2 将分别检查旋转精度和跳过中间 BF16 舍入的影响，当前尚未确定主因。"
+    },
+    "geo": {
+      "name": "GeoKPM（LoFTR 对极几何匹配）",
+      "intuition": "两个视角都看见同一扇窗时，检查它在两张图里的位置能否对应起来。",
+      "role": "LoFTR 在同步视角里寻找可能属于同一物体的点对。评测用小于 10 px 的几何误差门槛判断匹配，比例越高通常越好。",
+      "detail": "点的位置必须符合两台相机的相对姿态和镜头参数。即便图像完全真实，镜头参数填错也会错判。比较 GeoKPM 时须核对相机校准、可见区域筛选和样本平均方式。"
+    },
+    "sampson": {
+      "name": "Sampson Error（桑普森对极误差）",
+      "intuition": "只看一张图还不知道地标有多远，但可以推算它在另一张图里应该落在哪条线上。",
+      "role": "UE5 真值视频换回正确的相机内参后，误差中位数从 15.47 px 降到 0.523 px。这里沿用评测报告的像素口径。",
+      "detail": "第一张图上的一点对应一条空间射线，它投到第二张图上通常是一条对极线。Sampson 误差用两张图上几何约束的变化率，近似衡量需要把匹配位置修正多少。图中单边点线距离只帮助理解方向。"
+    },
+    "fov": {
+      "name": "Camera vFOV（相机垂直视场角）",
+      "intuition": "站在原地换成更广的镜头，同一画面就能装进更多天空和地面。",
+      "role": "UE5 视频的真实垂直视场角为 57.6216°。误用 CS2 的 73.74° 会改变几何评测使用的焦距。",
+      "detail": "在针孔相机模型下，画面高为 H 像素时，垂直焦距为 H / [2 tan(vFOV / 2)]。画面高度固定，视场角越大，焦距越短。同一个像素反推出来的空间方向也随之改变。"
+    },
+    "sfm": {
+      "name": "SfM / COLMAP / GLOMAP（运动恢复结构）",
+      "intuition": "追踪墙角在连续照片里如何移动，就能同时推断拍摄者走过的路线和墙角的位置。",
+      "role": "相机评测用 COLMAP 与 GLOMAP 从视频中恢复相机轨迹，再与参考轨迹对照。先看轨迹能否重建，再看成功样本的误差。",
+      "detail": "SfM 利用多张图像里的对应点估计相机位置、朝向和场景结构。画面模糊、纹理不足或几何不一致都可能导致注册失败。只比较重建成功的样本会遗漏大量困难案例。"
+    },
+    "rot": {
+      "name": "RotErr（42 帧累计弧度）",
+      "intuition": "每帧都记下相机朝向偏了多少，再把 42 次偏差加起来。",
+      "role": "相机旋转误差越低越好。单位为 rad (42 帧累计弧度)，也写作 rad (42f sum)。比较时要注明采用哪些可重建视频。",
+      "detail": "共同有效口径只比较各组都成功恢复轨迹的视频。最坏值填补口径还会给失败样本计入惩罚。按视频平均与先按回合再平均也会改变权重，因此须同时查看有效率和汇总方式。"
+    },
+    "idm": {
+      "name": "CS-IDM（反向动力学动作评测）",
+      "intuition": "把操作录像给另一位观察者看，请他猜玩家刚才按了哪个键。",
+      "role": "独立的逆动力学模型从画面变化反推按键，再与输入动作核对，检验玩家能否控制生成视频。",
+      "detail": "某个按键很少被按下时，总猜没按也可能有很高的普通准确率。平衡准确率会照顾两种状态。迁移到 UE5 前需要先在真值视频上校准，否则无法区分生成错误和动作识别错误。"
+    },
+    "distill": {
+      "name": "DMD2 / Self-Forcing（少步蒸馏）",
+      "intuition": "让学生用更少的步骤完成老师的工作，还要练习接着自己写过的内容继续往下写。",
+      "role": "Tier B3 加速蒸馏训练。Stage C 的 C3 将比较 4 步、8 步学生与 50 步教师，检查省时后能保留多少画质和几何一致性。",
+      "detail": "DMD2 用分布匹配训练学生，让它生成的样本整体接近教师。Self-Forcing 让模型在训练时也接触自己生成的历史。蒸馏训练周期缩短与部署时生成帧率提高是两项独立问题。"
+    },
+    "memory": {
+      "name": "HierDeltaMem（层次增量记忆）",
+      "intuition": "画面离开短期视野前，先把重要变化写进一本随身笔记。",
+      "role": "N4 的第三组加入记忆模块，尝试在局部注意力窗口之外保留线索。80 步后 18 个门控参数都停在 -4.000。",
+      "detail": "门控控制每次写入多少新信息，以及保留多少旧信息。写入太弱时，启用模块也可能几乎不影响预测。C4A 计划改变初始门控与学习率，再把记忆输出置零，检验模型是否真正使用了它。"
+    },
+    "split": {
+      "name": "Data Leakage & Match-Disjoint Split（防数据泄漏划分）",
+      "intuition": "考试要整套换题，只换练习题的截图仍可能让人凭记忆答对。",
+      "role": "3A 发现旧评测集 first100 与训练集共享对局 2391949。新的 val90r 和嵌套的 val60r 按整场比赛排除训练重叠。",
+      "detail": "同场比赛里的回合、片段和不同玩家视角可能共享路线与事件。划分时按比赛编号整体隔离，分析时也要区分独立比赛数和视频条数。一场比赛抽出再多片段，独立比赛数仍然为一。"
+    }
   }
 };

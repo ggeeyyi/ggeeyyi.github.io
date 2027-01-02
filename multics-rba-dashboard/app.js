@@ -1,766 +1,521 @@
-/* Multics 看板逻辑：纯静态，可在 file:// 下运行。数据来自 data.js，绘图来自 charts.js。 */
-(function () {
+(() => {
   'use strict';
 
-  /* ---------- 主题：尽早恢复，减少闪烁 ---------- */
-  const root = document.documentElement;
-  const THEME_KEY = 'multics-theme';
-  const store = {
-    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 存储不可用时仅本次有效 */ } }
-  };
-  const savedTheme = store.get(THEME_KEY);
-  if (savedTheme === 'light' || savedTheme === 'dark') root.setAttribute('data-theme', savedTheme);
-
-  /* ---------- 取值与格式化 ---------- */
-  const DASH = '—';
+  const D = window.MULTICS_DATA, A = D.stage_a, B = D.stage_b, C = D.stage_c.tracks;
   const $ = id => document.getElementById(id);
-  const all = sel => Array.from(document.querySelectorAll(sel));
-  const arr = x => (Array.isArray(x) ? x : []);
-  const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
-  const isNum = v => typeof v === 'number' && isFinite(v);
-  const isNil = v => v === null || v === undefined || v === '';
-  const ENT = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  const esc = s => (isNil(s) ? '' : String(s)).replace(/[&<>"']/g, c => ENT[c]);
-  const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  const all = (selector, parent = document) => Array.from(parent.querySelectorAll(selector));
+  const esc = x => String(x).replace(/[&<>"']/g, s => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[s]));
+  const fmt = (n, k = 2) => n == null ? '—' : n.toLocaleString('en-US', {minimumFractionDigits:k, maximumFractionDigits:k});
+  const plain = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+  const symbols = {
+    book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14',
+    layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+    library:'M3 4v16M7 4v16M11 5h3v15h-3zM17 4l4 15',
+    search:'M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
+    moon:'M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z',
+    sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+    down:'M12 3v17m-7-7 7 7 7-7', right:'M3 12h18m-7-7 7 7-7 7', left:'M21 12H3m7-7-7 7 7 7',
+    chart:'M4 3v17h17M9 15v-5m5 5V5m5 10v-3',
+    alert:'M12 8v5m0 3v.1M3 21h18a1 1 0 0 0 1-1.5L13 3a1.1 1.1 0 0 0-2 0L2 19.5A1 1 0 0 0 3 21Z',
+    reset:'M3 5v6h6M3.5 10a9 9 0 1 1 2 8',
+    copy:'M9 9h12v12H9zM5 15H3V3h12v2', x:'M5 5l14 14M19 5 5 19', go:'M6 18 18 6H7m11 0v11',
+    cpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    users:'M2 20v-2q0-5 7-5t7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0m3-4q6 3.5 0 8m2 3q4 1 4 6',
+    bolt:'m13 2-10 12h8l-1 8 11-13h-9z', gauge:'M3 18a10 10 0 1 1 18 0H3Zm9-4 5-6M5 11l2 1m5-7v2',
+    check:'m4 5 8-3 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10zM8.5 12l2.5 2.5 5-6',
+    target:'M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 12h.01'
+  };
+  const icon = id => `<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${symbols[id]}"/></svg>`;
+  const markActive = (parent, selected) => all('button',parent).forEach(b => {
+    b.classList.toggle('active', b === selected);
+    b.setAttribute('aria-pressed', String(b === selected));
+  });
+  all('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
+  const tag = x => `<span class="tag ${['PASS','passed','SUCCEEDED'].includes(x)?'pass': x==='本版'||x==='DESIGNED'?'':'caution'}">${esc(x)}</span>`;
+  function table(id, name, headers, rows, prose=false) {
+    $(id).innerHTML = `<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table class="${prose?'text-table':''}">
+      <caption>${name}</caption><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(row=>`<tr><th scope="row">${row[0]}</th>${row.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
 
-  function num(v, d) {
-    if (isNil(v)) return DASH;
-    if (isNum(v)) {
-      const a = Math.abs(v);
-      if (a && a < (d === undefined ? 0.01 : Math.pow(10, -d))) return String(+v.toPrecision(4));
-      return v.toLocaleString('en-US', d === undefined
-        ? { maximumFractionDigits: 4 }
-        : { minimumFractionDigits: d, maximumFractionDigits: d });
+  // Verified tables share the same row objects as the chart controls.
+  function tables() {
+    for (const [id,data] of [['table-p4',A.p4_w21_aba],['table-p10',A.p10_w21_aba]]) {
+      table(id, '单步训练 · 时间 ms，显存 GiB', ['配置','总耗时','倍率','Alloc','Reserved','loss0','Fwd','Bwd','Opt'],
+        data.arms.map(a=>[a.label,`<b>${fmt(a.total_ms)}</b>`,fmt(a.speedup,3)+'×',fmt(a.alloc_gib),fmt(a.reserved_gib),fmt(a.loss0,6),fmt(a.fwd_ms),fmt(a.bwd_ms),fmt(a.opt_ms)]));
     }
-    if (Array.isArray(v)) return v.map(x => num(x)).join(' / ');
-    if (typeof v === 'object') return Object.entries(v).map(([k, x]) => `${esc(k)} ${num(x)}`).join(' · ');
-    return rich(v);
-  }
-  const txt = v => (isNil(v) ? '' : num(v));
-  const unit = (v, s) => (isNum(v) ? num(v) + s : num(v));
-  const signed = (v, s) => (isNum(v) ? (v > 0 ? '+' : '') + num(v) + s : num(v));
-  const times = v => unit(v, '×');
-  const usd = v => (isNum(v) ? '$' + v.toFixed(2) : num(v));
-  const toNum = v => (isNum(v) ? v : parseFloat((String(v).replace(/,/g, '').match(/\d+(?:\.\d+)?/) || [0])[0]) || 0);
-  const interval = v => (Array.isArray(v) && v.length === 2 ? `[${num(v[0])}, ${num(v[1])}]` : num(v));
-  const brief = v => {
-    if (!Array.isArray(v) || v.length <= 6) return num(v);
-    return v.every(isNum) ? `${num(Math.min(...v))}–${num(Math.max(...v))}（${v.length} 项）` : `${v.length} 项`;
-  };
-  /* 比赛编号不加千分位 */
-  const ids = v => (Array.isArray(v) ? (v.length > 6 ? `${v.length} 场` : v.map(esc).join(', ')) : num(v));
-  function pctRange(v) {
-    if (!Array.isArray(v) || v.length !== 2 || !v.every(isNum)) return num(v);
-    const k = Math.max(...v) <= 1 ? 100 : 1;
-    return v.map(x => num(x * k)).join('–') + '%';
-  }
-  /* RotErr 的单位固定为 42 帧累计弧度，不采用上游单位字段 */
-  const unitOf = (name, u) => (/rot[\s_-]*err/i.test(String(name)) ? 'rad (42f sum)' : u);
-  const words = s => String(s).trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = (o, ws) => { const h = Object.values(o).map(v => (v && typeof v === 'object' ? JSON.stringify(v) : v)).join(' ').toLowerCase(); return ws.every(w => h.includes(w)); };
+    const inference = A.infer_50step, roof=A.roofline_2c;
+    table('table-infer','50 步推理 · 时间 s，显存 GiB',['实现','总时间','倍率','显存','DiT','VAE','其他','Causal'],
+      inference.configs.map(c=>[c.label,fmt(c.total_e2e_s),fmt(c.speedup_e2e)+'×',fmt(c.peak_vram_gib),fmt(c.dit_s),fmt(c.vae_s),fmt(c.other_s),fmt(c.causal_s)]));
+    table('table-distill','单周期蒸馏 · 时间 s，显存 GiB',['档位','总时间','倍率','Alloc','Reserved','生成','评分','学生'],
+      A.distill_b3.arms.map(c=>[c.label,fmt(c.cycle_s,1),fmt(c.speedup,3)+'×',fmt(c.alloc_gib),fmt(c.reserved_gib),fmt(c.critic_rollout_s,1),fmt(c.critic_score_s,1),fmt(c.student_s,1)]));
+    table('table-eval','冻结 eval_all · 原始分数与变化方向',['指标','v47 复测','Tier B 优化','2B 零样本','2B 报告差值','Tier B 报告差值','atol'],
+      inference.eval_all_7metrics.map((m,i)=>{
+        const k = [4,5,5,3,3,3,3][i];
+        const delta=n=>(n>0?'+':'')+n+(m.unit==='%'?' pp':'');
+        return [m.metric+' '+m.unit+(m.higher_better?' ↑':' ↓'),fmt(m.v47_ref,k),fmt(m.tierb_opt,k),
+          m.highlight?`<b class="red">${fmt(m.t2b_fp32_rope,k)}</b>`:fmt(m.t2b_fp32_rope,k),delta(m.delta_2b),delta(m.delta_tierb),m.atol];
+      }));
+    table('table-kernels','单层稀疏注意力 · 时长 ms',['形状','Flex 基线','1D Flex','Triton 64','加速','TFLOPS'],
+      roof.kernel_comparison.map(x=>[x.cfg,fmt(x.base_flex_ms),fmt(x.unit1d_flex_ms),fmt(x.triton_64_ms),fmt(x.speedup_vs_base)+'×',fmt(x.triton_tflops,1)]));
+    table('table-cross','30 层动作交叉注意力 · ms',['形状','SDPA','Flex','Triton'],roof.action_cross_ms_30l.map(x=>[x.cfg,x.sdpa_ms,x.flex_ms,x.triton_ms]));
 
-  function tone(s) {
-    const t = String(isNil(s) ? '' : s).toLowerCase().replace(/_/g, ' ')
-      .replace(/(?:\b0|\bno|\bzero|无)[\s-]*(?:fail|error|warn|leak|泄漏|oom)\w*/g, ' pass ')
-      .replace(/leak[\s-]*free/g, ' pass ');
-    if (/fail|error|reject|refut|blocked|\boom\b/.test(t)) return 'bad';
-    if (/warn|partial|inconclusive|caveat|explor|attention|unverif|uncalib|leak|default[\s-]*off|not[\s-]*run|关注|部分|探索|未|泄漏/.test(t)) return 'warn';
-    if (/\bpass/.test(t)) return 'good';
-    if (/await|ready|design|plan|pending|phase|蓝图|待/.test(t)) return 'info';
-    if (/exact|verif|seal|complete|done|accept|merged|lock|clean|idle|released|success|true|\bok\b|通过|完成|封存|一致/.test(t)) return 'good';
-    return 'mute';
-  }
-  function badge(s, t) {
-    if (isNil(s)) return '';
-    const x = s === true ? 'PASS' : s === false ? 'FAIL' : s;
-    return `<span class="badge ${t || tone(x)}">${txt(x)}</span>`;
-  }
-  const HUES = [
-    [/green|emerald|mint|teal|good|success/i, '--good'],
-    [/amber|yellow|orange|gold|warn/i, '--warn'],
-    [/red|rose|coral|pink|danger|bad/i, '--bad'],
-    [/violet|purple|indigo|magenta/i, '--violet']
-  ];
-  function color(c) {
-    const s = String(isNil(c) ? '' : c);
-    if (/^#[0-9a-f]{3,8}$/i.test(s)) return s;
-    const hit = HUES.find(h => h[0].test(s));
-    return `var(${hit ? hit[1] : '--accent'})`;
+    const a=B.track_3a,b=B.track_3b,c=B.track_3c, arms=b.part_b_arms;
+    table('table-split','按整场比赛划分',['清单','行数','回合','独立比赛','出生点','出生后','SHA-256 前缀'],['val90r','val60r'].map(id=>{
+      const v=a[id]; return [id,v.rows,v.rounds,v.matches,v.spawn,v.post_spawn,`<code>${v.sha256}</code>`];
+    }));
+    table('table-checks','安装、复现与尚待完成的检查',['项目','状态','证据'],a.acceptance_scorecard.map(r=>[r.check,tag(r.status),r.evidence]),true);
+    table('table-gate','动态遮挡门控 · 区间仅适用于该局分析',['模型','AUROC ↑','95% CI','相对位姿基线','ECE ↓','分层 AUROC'],
+      b.part_a_gate.models.map(m=>[m.label,fmt(m.auroc,5),m.ci_lo?`[${fmt(m.ci_lo,5)}, ${fmt(m.ci_hi,5)}]`:'—',fmt(m.gain,5),fmt(m.ece,5),m.per_layer?.map(x=>fmt(x,4)).join(' / ')||'—']));
+    table('table-tap','相机贡献 · 逐层观测',['层','A 队 0','A 队 1','A 最大 ρ','A 最小 κ','交换 队 0','交换 队 1','A 超 1%'],
+      b.cam_qk_tap.layers.map(x=>['L'+x.layer,...[x.t0_rho_a,x.t1_rho_a,x.max_rho_a,x.min_kappa_a,x.t0_rho_swap,x.t1_rho_swap].map(n=>fmt(n,5)),x.gt_1pct_count]));
+    table('table-arms','几何评测 · RotErr 单位为 rad (42f sum)',['实验臂','SfM 有效','共同有效 rad','最差填补 rad','TransErr','CamMC','GeoKPM %'],
+      arms.map(r=>[r.label,`${fmt(r.sfm_valid_pct)}% (${r.sfm_valid_n}/60)`,...[r.roterr_common_rad,r.roterr_worst_rad,r.transerr_common,r.cammc_common].map(x=>fmt(x,3)),fmt(r.geokpm_all)]));
+    table('table-visual','闭环生成与干净历史对照',['臂','PSNR dB ↑','LPIPS ↓','FVD ↓','动作平衡准确率 %','TF MSE ↓'],arms.slice(1).map(r=>[r.id,fmt(r.psnr,3),fmt(r.lpips,4),fmt(r.fvd),fmt(r.action_bal),fmt(r.tf_mse,6)]));
+    table('table-periods','共视 GeoKPM · %',['臂',...b.period_labels],arms.map(r=>[r.id,...r.periods.map(v=>fmt(v))]));
+    table('table-extra','附加干预与基线 A 的差异',['干预','TF MSE','Δ MSE'],b.tf_extra.map(r=>[r.cond,fmt(r.mse,6),r.delta]));
+    table('table-fov','UE5 · GeoKPM 与 IDM 为百分数，斜纹表示无效',['测试单元','Geo 73.74°','Geo 57.62°','PSNR dB','LPIPS','LPIPS 漂移','IDM 原始','IDM 平衡'],
+      c.pod1_ue5.cells.map(x=>[x.label,...[x.geokpm_73,x.geokpm_57].map(n=>x.cal_valid?fmt(n):`<span class="invalid">${fmt(n)} 无效</span>`),fmt(x.psnr),fmt(x.lpips,4),fmt(x.drift_lpips,4),fmt(x.idm_raw),fmt(x.idm_bal)]));
+    table('table-n4','分段比较 · f1..164 → f165..320',['臂','时间 s','TF MSE','LPIPS ↓','漂移','PSNR dB','GeoKPM %','动作 %'],
+      c.pod2_n4.arms.map(x=>[x.label,fmt(x.wall_s,0),fmt(x.tf_mse,5),fmt(x.c1_lpips,4)+' → '+fmt(x.c2_lpips,4),'+'+fmt(x.lpips_drift,4),...['psnr','geokpm','action'].map(k=>fmt(x['c1_'+k])+' → '+fmt(x['c2_'+k]))]));
+    $('hardware').textContent=D.meta.hardware;
+    $('contract-list').innerHTML=D.audits.contracts.map(x=>`<div class="panel">${tag(x.status)}<h4>${x.name}</h4><b>${x.metric}</b><p>${x.detail}</p></div>`).join('');
+    table('ledger','封存历史',['提交','范围','改动'],D.audits.commit_ledger.map(x=>[`<code>${x.sha}</code>`,`<span class="tag">${x.scope}</span>`,x.summary]),true);
+    table('origins','来源记录 · 产物名称相对仓库根目录',['模型','负责范围','核验内容或设计费用','状态','产物'],D.audits.model_provenance.map(x=>[x.model,x.role,x.scope,tag(x.verdict),`<code>${x.artifact}</code>`]),true);
   }
 
-  /* ---------- HTML 片段 ---------- */
-  const stats = pairs => pairs.map(([k, v]) => `<div><dt>${rich(k)}</dt><dd>${v}</dd></div>`).join('');
-  const list = x => (Array.isArray(x) ? `<ul class="list">${x.map(i => `<li>${txt(i)}</li>`).join('')}</ul>` : isNil(x) ? '' : `<p>${txt(x)}</p>`);
-  const fold = (title, html) => `<details class="fold"><summary>${title}</summary>${html}</details>`;
-  const arm = r => {
-    const sub = r.tag || (String(r.label).includes(r.id) ? '' : r.id);
-    return `<b>${txt(r.label)}</b>${sub ? `<small>${txt(sub)}</small>` : ''}`;
-  };
-  function decimals(v) {
-    if (!isNum(v)) return 0;
-    const s = String(v);
-    if (s.includes('e')) return 10;
-    const i = s.indexOf('.');
-    return i < 0 ? 0 : s.length - i - 1;
-  }
-  /* 列定义：h 表头，k 字段，f 自定义单元格，n 数值列，u 后缀，s 带正号，cap 小数位上限。
-     未给 f 的数值列按该列最高精度统一小数位。 */
-  function table(cols, rows, label, rowClass) {
-    const data = arr(rows);
-    if (!data.length) return '<p class="dim">暂无数据。</p>';
-    const cells = cols.map(c => {
-      if (c.f) return c.f;
-      const d = Math.min(c.cap || 4, Math.max(...data.map(r => decimals(r[c.k]))));
-      return r => { const v = r[c.k]; return isNum(v) ? (c.s && v > 0 ? '+' : '') + num(v, d) + (c.u || '') : num(v); };
-    });
-    const cls = c => (c.n ? ' class="n"' : '');
-    const head = cols.map(c => `<th scope="col"${cls(c)}>${c.h}</th>`).join('');
-    const body = data.map(r => {
-      const rc = rowClass ? rowClass(r) : '';
-      return `<tr${rc ? ` class="${rc}"` : ''}>${cols.map((c, i) => `<td${cls(c)}>${cells[i](r)}</td>`).join('')}</tr>`;
+  const kpiTargets=['train4','train10','inference','distillation','b3a','dual-fov'];
+  const summaryTargets=['train4','train4','train10','roofline','inference','warning','distillation','b3a','b3b','b3c','ch3-stage-c'];
+  function overview() {
+    $('kpis').innerHTML = D.overview.hero_kpis.map((x,i)=>{
+      const color = ['blue','violet','green','teal','amber','rose'][i];
+      const name = ['cpu','users','bolt','gauge','check','target'][i];
+      return `<a class="panel kpi" style="--accent:var(--${color})" href="#${kpiTargets[i]}" title="${x.detail}">
+        <div><span>${icon(name)}</span>${x.label}${icon('go')}</div>
+        <strong>${x.value.replace(' / ',' <small>/</small> ')}</strong><p>${x.sub}</p></a>`;
     }).join('');
-    return `<div class="tbl-wrap" tabindex="0" role="region" aria-label="${esc(label)}"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-  }
-  const N = (h, k, extra) => Object.assign({ h, k, n: 1 }, extra);
+    $('timeline').innerHTML=D.overview.timeline.map((x,i)=>`<a href="#${['commits','layers','train4','ch2-stage-b','ch3-stage-c'][i]}"><b>${x.stage.split(' (')[0]}</b><strong>${x.title}</strong><span>${x.highlights}</span></a>`).join('');
 
-  /* ---------- 数据与状态 ---------- */
-  const hasData = !!window.MULTICS_DATA;
-  const D = obj(window.MULTICS_DATA);
-  const META = obj(D.meta), O = obj(D.overview), A = obj(D.stage_a), B = obj(D.stage_b), C = obj(D.stage_c), U = obj(D.audits);
-  const layers = arr(A.architecture_stack), tracks = arr(C.tracks), presets = arr(A.env_presets);
-  const HEAD = META.sealed_head_short || '7a8878b';
-  const S = {
-    tab: null, p4: 'time', p10: 'time', infer: 'infer', partb: 'sfm_valid', btrack: 'all', filter: 'all',
-    swap: false, layer: layers.length ? layers[0].id : null, preset: null, flags: []
-  };
-
-  /* ---------- 图表：只绘制可见的挂载点 ---------- */
-  const CHARTS = {
-    'chart-stagea-arch': ['renderArchStackSVG', () => ({ activeLayerId: S.layer, onSelectLayer: pickLayer })],
-    'chart-stagea-p4': ['renderStageAP4Chart', () => ({ mode: S.p4 })],
-    'chart-stagea-p10': ['renderStageAP10Chart', () => ({ mode: S.p10 })],
-    'chart-stagea-infer-distill': ['renderInferDistillChart', () => ({ sub: S.infer })],
-    'chart-stagea-roofline': ['renderRooflineChart', () => ({})],
-    'chart-3a-maps': ['render3AMapChart', () => ({})],
-    'chart-3b-gate': ['render3BGateForest', () => ({})],
-    'chart-3b-camqk': ['render3BCamQKChart', () => ({ showSwap: S.swap })],
-    'chart-3b-partb': ['render3BPartBChart', () => ({ metric: S.partb })],
-    'chart-3c-ue5': ['render3CUE5DualFOVChart', () => ({})],
-    'chart-3c-pod2': ['render3CPod2LongHorizonChart', () => ({})]
-  };
-  tracks.forEach(t => { CHARTS['chart-stagec-' + t.id] = ['renderStageCSchematic', () => t.id]; });
-
-  function draw(id) {
-    const mount = $(id), spec = CHARTS[id];
-    if (!mount || !spec || !mount.getClientRects().length) return;
-    const lib = window.MulticsCharts, fn = lib && lib[spec[0]];
-    mount.textContent = '';
-    if (typeof fn !== 'function') {
-      mount.innerHTML = '<p class="chart-miss">图表未加载。请确认 <code>charts.js</code> 与本页在同一目录；数据表不受影响。</p>';
-      return;
-    }
-    try { fn.call(lib, id, spec[1]()); } catch (err) {
-      console.error('[charts]', spec[0], err);
-      mount.innerHTML = `<p class="chart-miss">图表绘制失败（<code>${esc(spec[0])}</code>），详情见浏览器控制台。数据表不受影响。</p>`;
-    }
-  }
-  function redraw() {
-    const panel = S.tab && $(S.tab);
-    if (panel) Object.keys(CHARTS).forEach(id => { const m = $(id); if (m && panel.contains(m)) draw(id); });
+    const rows=D.overview.summary_items.flatMap((x,i)=>x.stage!=='Stage C'?[{...x,target:summaryTargets[i]}]:
+      C.map(t=>({stage:'Stage C',track:t.id,target:t.id.toLowerCase(),title:t.title.replace(/^\S+ · /,''),
+        metric:'预算 '+t.budget_min, verdict:t.live_results==null?'DESIGNED':'已有回填',note:t.subtitle})));
+    let filter='全部';
+    const render=()=>{
+      const q=$('filter-input').value.trim().toLowerCase();
+      const matches=rows.filter(x=>
+        (filter==='全部'||filter===x.stage||filter==='PASS'&&x.verdict.startsWith('PASS')|| filter==='需关注'&&x.verdict!=='PASS')
+        && Object.values(x).join(' ').toLowerCase().includes(q));
+      table('master',`结论索引 · ${matches.length} 项`,['阶段','问题','结果','判定','证据边界'],matches.map(x=>[x.stage,`<a href="#${x.target}">${x.track} · ${x.title}</a>`,x.metric,tag(x.verdict),x.note]),true);
+      if(!matches.length) $('master').insertAdjacentHTML('beforeend','<p>没有匹配项。可清空关键词或选择「全部」。</p>');
+    };
+    $('filters').innerHTML=['全部','Stage A','Stage B','Stage C','PASS','需关注'].map(s=>`<button>${s}</button>`).join('');
+    all('button',$('filters')).forEach(b=>b.onclick=()=>{filter=b.textContent;markActive($('filters'),b);render();});
+    $('filters').firstChild.click();
+    $('filter-input').oninput=render;
+    $('master').onclick=e=>{
+      if(e.target.closest('a')||window.getSelection().toString()) return;
+      e.target.closest('tbody tr')?.querySelector('a').click();
+    };
   }
 
-  /* ---------- 路由：任意元素 id 都可作为深链接 ---------- */
-  function show(id) {
-    S.tab = id;
-    all('.panel').forEach(p => { p.hidden = p.id !== id; });
-    all('[data-tab]').forEach(a => {
-      if (a.dataset.tab !== id) { a.removeAttribute('aria-current'); return; }
-      a.setAttribute('aria-current', 'page');
-      a.parentElement.scrollLeft = a.offsetLeft - 16;
-      document.title = a.textContent.trim() + ' · Multics';
+  function layers() {
+    const names=['Tier B · 缓存与编译','2A · FSDP2 + SP=4','2C · 64×64 稀疏 FA2','2B · FP32 RoPE（可选 N2）'];
+    const lessons=[
+      ['把重复使用的表格印好，写完就交给后台归档。','每一步都重新确定哪些位置可见，存档时显卡还要等待磁盘。','缓存不变的掩码，异步保存同一组权重，不改可见关系。'],
+      ['四位读者各拿四分之一卷书，按主题交换笔记后，每人负责几个主题的全卷。','每张卡都存完整模型和长序列，中间结果太多。','切分和交换只改变数据放在哪张卡。注意力仍能读到原本可见的所有位置。'],
+      ['把大印章换成小印章，避开页边的空白格。','稀疏边界切过大块时，许多被屏蔽位置仍占用乘法。','同一掩码下只跳过整块无效区域，块内仍按掩码判断。分块在线累积 softmax，浮点归约次序可能改变。'],
+      ['两轮计算一次完成，省去抄写中间答案，也少了一次四舍五入。','高精度旋转与归一化分开执行，产生额外读写和中间张量。','FP64 降到 FP32，融合还可能改变 BF16 中间舍入。N2 需重新验收，WAN_FP32_ROPE=0 默认关闭。']
+    ];
+    const nav=$('layers-nav');
+    nav.innerHTML=names.map((s,i)=>`<button><small>Layer ${i}</small>${s}${icon('right')}</button>`).join('');
+    all('button',nav).forEach((btn,i)=>btn.onclick=()=>{
+      markActive(nav,btn);
+      const a=A.architecture_stack[i], [idea,why,how]=lessons[i];
+      $('layer-detail').innerHTML=`<div class="intuition"><strong>通俗类比</strong>${idea}</div><h4>解决什么瓶颈</h4><p>${why}${a.mechanism}</p><h4>${i===3?'为何存在 N2 差异':'为什么保持数学等价'}</h4><p>${how}</p><div class="flags-list">${a.flags.split(' · ').map(x=>`<code>${x}</code>`).join('')}</div><p><b>${a.impact}</b></p><span class="hint">组合实测与单算子收益不能相加。未单列的显存或耗时不做估算。</span>`;
     });
-    redraw();
+    nav.firstChild.click();
+  }
+
+  function presets() {
+    const nav=$('preset-nav'), variants=$('preset-variants'), flags=$('flags');
+    const names=['P4 无损训练 1.370×','P10 无损训练 1.238×','全栈 +2B 1.465× / 1.368×','50 步推理 1.76×','低显存蒸馏 1.492×'];
+    nav.innerHTML=names.map(x=>`<button>${x}</button>`).join('');
+    let preset=0, variant=0, defaultScript='';
+    function output(initial=false) {
+      const lines=all('[data-flag]',flags).filter(x=>x.querySelector('input').checked).map(x=>
+        `export ${x.dataset.flag}=${x.querySelector('select,output').value}`);
+      const command=lines.join('\n');
+      if(initial) defaultScript=command;
+      $('bash').textContent=command;
+      $('copy').disabled=!command;
+      $('copy-status').textContent='';
+      const warn=lines.includes('export WAN_FP32_ROPE=1')?' · 2B 已开启，零样本 GeoKPM −2.38 pp（CAND_TOL_WARN）':'';
+      let summary = A.env_presets[preset].summary;
+      if(preset===1 && variant)summary='8× H20-3e · P10 低显存 c30/s0 · 58,745.50 ms/步 · 30.69 GiB · 1.130×';
+      if(preset===2)summary=variant?'P10 全栈 c22/s22 · 48,533.54 ms/步 · 115.00 GiB · 1.368×':'P4 全栈 c0/s0 · 17,145.69 ms/步 · 109.65 GiB · 1.465×';
+      if(command!==defaultScript)summary='自定义组合 · 实测数据仅适用于原始预设';
+      $('preset-info').textContent=summary+warn;
+      $('preset-info').classList.toggle('red',!!warn);
+    }
+    function render(i,v=0) {
+      preset=i; variant=v;
+      markActive(nav,nav.children[i]);
+      const env={...A.env_presets[i].env};
+      const modes=i===1?['最快无损 · c26/s22','低显存 · c30/s0']:i===2?['P4 · c0/s0','P10 · c22/s22']:[];
+      variants.innerHTML=modes.map((s,j)=>`<button class="btn ${v===j?'active':''}" aria-pressed="${v===j}">${s}</button>`).join('');
+      all('button',variants).forEach((b,j)=>b.onclick=()=>render(i,j));
+      if(v){env.WAN_CKPT_BLOCKS=i===1?'30':'22'; env.WAN_SAC_ATTN=i===1?'0':'22';}
+      flags.innerHTML=Object.entries(env).map(([k,val])=>{
+        const opts=k==='WAN_CKPT_BLOCKS'?['0','22','26','30']:k==='WAN_SAC_ATTN'?['0','22']:k==='WAN_HIER_INFER_KERNEL'?['paged_plan','sdpa']:k==='WAN_ULYSSES_SP'?['1','4']:['0','1'].includes(val)?['0','1']:null;
+        const field=opts?`<select aria-label="${k} 的值">${opts.map(x=>`<option${x===val?' selected':''}>${x}</option>`).join('')}</select>`:`<output>${val}</output>`;
+        return `<div data-flag="${k}" title="${esc(A.env_help[k])}"><label><input type="checkbox" checked aria-label="导出 ${k}"><span>${k}</span></label>${field}</div>`;
+      }).join('');
+      $('flag-hint').textContent='指向或聚焦变量，查看它的作用。';
+      output(true);
+    }
+    const hint=e=>{const l=e.target.closest('[data-flag]');if(l)$('flag-hint').textContent=l.title;};
+    flags.onfocusin=flags.onpointerover=hint;
+    flags.onchange=()=>output();
+    all('button',nav).forEach((b,i)=>b.onclick=()=>render(i));
+    $('reset').onclick=()=>render(preset,variant);
+    $('copy').onclick=async()=>{
+      const content=$('bash').textContent;
+      let ok=false;
+      try{await navigator.clipboard.writeText(content);ok=true;}catch{
+        const sel=window.getSelection(),range=document.createRange();
+        range.selectNodeContents($('bash'));sel.removeAllRanges();sel.addRange(range);
+        try{ok=document.execCommand('copy');}catch{}
+        if(ok)sel.removeAllRanges();
+      }
+      $('copy-status').textContent=ok?'✓ 已复制 Bash 环境变量':'已选中命令，请按 Ctrl+C 或 ⌘C 复制。';
+    };
+    render(0);
+    return render;
+  }
+
+  // Render arbitrary result objects as text. No experimental fields are required.
+  function live(results) {
+    if(results==null)return '<div class="waiting"><b>等待 H20 实测回填</b><span>data.js → live_results</span></div>';
+    function entries(obj,path=''){
+      if(typeof obj!=='object'||obj===null)return [[path,obj??'—']];
+      if(!Object.keys(obj).length)return [[path||'状态','未提供数值']];
+      if(Array.isArray(obj)&&obj.every(v=>typeof v!=='object'))return [[path,obj.join(' / ')]];
+      if('value' in obj&&typeof obj.value!=='object'){
+        const {name,label,value,unit,...rest}=obj;
+        const key=label||name||path;
+        const main=[[key,[value,unit].filter(x=>x!=null).join(' ')]];
+        return Object.keys(rest).length?main.concat(entries(rest,key)):main;
+      }
+      return Object.entries(obj).flatMap(([k,v])=>entries(v,path?`${path} / ${k}`:k));
+    }
+    return `<div class="measurements"><h4>H20 实测回填</h4><div>${entries(results).map(([key,value])=>`<div><small>${esc(key)}</small><b>${esc(value)}</b></div>`).join('')}</div></div>`;
+  }
+  const experiments=[
+    ['3A · 评测冻结','补齐相机基线','b3a','新考卷排除了训练题。模型交卷之前，还要知道真实视频本身有多容易重建。','先看环境核验和首行试跑，再核对历史集两次相机评测是否复现。通过后，报告 val90r 十项指标、GT 对照与分层区间。冻结检查失败、试跑异常或重建缺失时，保留缺项，不发布完整基线。'],
+    ['2B · −2.38 pp','隔离精度影响','warning','像给乐器换了音阶。究竟是演奏者还没适应，还是调音过程损失了信息？让两批权重互换评测精度，就能把这两种可能分开。','若只关融合就恢复，优先支持中间舍入解释。若精度匹配的 B@32 恢复而 A@32 仍落后，支持适配解释。若两组切到 FP32 都受损，需继续检验精度限制。若配对差异不稳定则保持未定。first100 只用于历史对照，默认仍为 WAN_FP32_ROPE=0。'],
+    ['Tier B3 · 1.505×','少步生成质量','inference','教师把一道题算 50 遍，学生只算 4 或 8 遍。先确定减步本身损失多少，再问训练能追回多少。','先复测周期加速与显存门槛，再分别和相同步数、未蒸馏的对照配对。若学生在固定步数下仍无改善，不能把少步本身的提速归功于蒸馏。速度与画质均需实测，比较不完整则保留未定。'],
+    ['3C · 记忆冷启动','检验长程记忆','cold','把几乎关死的写入门打开，给记忆参数更大的学习率。如果第二段画面变好，再临时切断记忆，看收益是否随之消失。','使用独立连续窗口清单，目标至少 12 场独立比赛，每条 321 帧。通过激活检查后，第二段 LPIPS 下降且清零后收益消失，才支持记忆发挥作用。若激活重试仍失败，不能据此否定记忆假设。'],
+    ['3B · SfM 失败 68–77%','十人共现适应','b3b','十个编号都见过，但同时处理十人的经验可能不足。安排四人组也加练同样步数，才能排除单纯多练一会儿的影响。','两项主终点都要跨过预设门槛，并同时胜过两组对照。若 P4 加练同样有效，证据不支持十人共现独有的作用。若有效场次不足或检验不能区分，结论保持未定。']
+  ];
+  function selectC(i) {
+    markActive($('tracks-c'),$('tracks-c').children[i]);
+    all('.design').forEach((s,j)=>s.hidden=i!==j);
+  }
+  function stageC() {
+    $('tracks-c').innerHTML=C.map((t,i)=>`<button><span>${experiments[i][0]}</span>${icon('down')}<b>${t.id} · ${experiments[i][1]}</b></button>`).join('');
+    all('.design').forEach((s,i)=>{
+      const t=C[i], [, ,ref,reason,decision]=experiments[i];
+      $('tracks-c').children[i].onclick=()=>{
+        selectC(i);
+        history.replaceState(null,'','#'+s.id);
+      };
+      s.querySelector('.design-info').innerHTML=`<p class="eyebrow">${esc(t.id)} / 实验设计</p><h2>${esc(t.title)}</h2>
+        <p>预算 ${esc(t.budget_min)}　·　${t.live_results==null?esc(t.status):'已回填结果'}</p>
+        <h3>为什么要做这个实验？</h3><div class="intuition">${reason} <a href="#${ref}">回看证据 →</a></div>
+        <p>${plain(t.core_question)}</p>
+        ${i===2?'<p>预热时先模仿教师沿常微分方程（ODE）走过的去噪路径。接着用 <button class="term-link" data-term="distill">DMD2</button> 让学生逼近教师的输出分布，每更新学生一次，先更新判别器三次。</p>':''}
+        <h3>对照组怎么设计？</h3><ol class="protocol">${t.key_design.map(x=>`<li>${plain(x)}</li>`).join('')}</ol>`;
+      s.querySelector('.decision').innerHTML=`<h3>什么结果算证实或证伪？</h3><p>${decision}</p>
+        <p class="hint">数值门槛以已公布的设计为准。未披露完整判据时，仅说明结果应如何解读。</p>${live(t.live_results)}
+        <nav class="track-links" aria-label="${t.id} 轨道切换">${[i-1,i+1].map(j=>C[j]?`<a href="#${C[j].id.toLowerCase()}">${j<i?'← ':''}${C[j].id} · ${experiments[j][1]}${j>i?' →':''}</a>`:'<span></span>').join('')}</nav>`;
+    });
+    selectC(0);
+  }
+
+  const chapters=all('main article'), tabs=all('#tabs a');
+  function selectB(id){
+    markActive($('tracks-b'),all('button',$('tracks-b')).find(b=>b.dataset.b===id));
+    all('.track').forEach(s=>s.hidden=id!=='all'&&id!==s.id);
+  }
+  function pageProgress(){
+    const max=document.documentElement.scrollHeight-innerHeight;
+    $('progress').style.transform=`scaleX(${max?scrollY/max:0})`;
   }
   function route() {
-    let id = location.hash.slice(1) || 'overview';
-    try { id = decodeURIComponent(id); } catch (e) { /* 保留原始 hash */ }
-    const el = $(id), panel = el && el.closest('.panel');
-    if (!panel) { if (!S.tab) show('overview'); return; }
-    const changed = panel.id !== S.tab;
-    if (changed) show(panel.id);
-    const track = el.closest('[data-track]');
-    if (track && track.hidden) setSeg('btrack', 'all');
-    if (el === panel) window.scrollTo({ top: 0, behavior: 'instant' });
-    else el.scrollIntoView({ block: 'start', behavior: changed ? 'instant' : 'auto' });
-  }
-  function go(id, sub) {
-    const to = $(id) ? id : 'summary';
-    if (sub && sub !== S.infer) setSeg('infer', sub);
-    if (location.hash === '#' + to) route(); else location.hash = to;
-  }
-
-  /* 根据条目文字推断对应章节；越具体的规则越靠前 */
-  const RULES = [
-    [/\bc(1|2|3|4a|4b)\b/i, m => 'track-C' + m[1].toUpperCase()],
-    [/\block(?:s|ed)?\b|contract|契约/i, 'audits'],
-    [/\b3c\b|ue5|ue7b|sampson|\bn4\b|deltamem/i, 'track-3c'],
-    [/\b3b\b|camqk|4\s*p?\s*(?:→|->)\s*10|gate\s*(?:sep|auroc|可分)/i, 'track-3b'],
-    [/\b3a\b|val90|val60|leak|泄漏|尺子/i, 'track-3a'],
-    [/distill|蒸馏|forcing/i, 'sa-infer', 'distill'],
-    [/infer|推理|50[\s-]*(?:step|步)/i, 'sa-infer', 'infer'],
-    [/\bp10\b/i, 'sa-p10'],
-    [/\bp4\b/i, 'sa-p4'],
-    [/\b2b\b|rope/i, 'sa-2b', 'eval2b'],
-    [/roofline|triton|tflops|\b2c\b/i, 'sa-roofline'],
-    [/stage\s*c\b|phase\s*0|蓝图/i, 'stage-c'],
-    [/audit|sealed|审计|封存/i, 'audits'],
-    [/stage\s*b\b/i, 'stage-b'],
-    [/stage\s*a\b|\b2a\b|tier\s*b\b/i, 'stage-a']
-  ];
-  function jumpAttrs(texts) {
-    for (const raw of texts) {
-      const s = String(isNil(raw) ? '' : raw).replace(/_/g, ' ');
-      for (const [re, to, sub] of RULES) {
-        const m = s.match(re);
-        if (m) return { id: typeof to === 'function' ? to(m) : to, sub };
-      }
-    }
-    return { id: 'summary' };
-  }
-  const jumpData = j => `data-jump="${esc(j.id)}"${j.sub ? ` data-sub="${esc(j.sub)}"` : ''}`;
-
-  /* ---------- 分段控件 ---------- */
-  const ON_SEG = {
-    p4: () => draw('chart-stagea-p4'),
-    p10: () => draw('chart-stagea-p10'),
-    infer: () => { renderInferDetail(); draw('chart-stagea-infer-distill'); },
-    partb: () => draw('chart-3b-partb'),
-    btrack: () => {
-      all('[data-track]').forEach(s => { s.hidden = S.btrack !== 'all' && s.dataset.track !== S.btrack; });
-      redraw();
-    },
-    filter: () => renderSummary()
-  };
-  function setSeg(key, v) {
-    S[key] = v;
-    all(`.seg[data-seg="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-    if (ON_SEG[key]) ON_SEG[key]();
-  }
-
-  /* ---------- 总览 ---------- */
-  let picks = [0, 2, 5, 8];
-  function drawSimplex() {
-    const at = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 5; return [160 + r * Math.cos(a), 160 + r * Math.sin(a)].map(x => x.toFixed(1)); };
-    const on = i => picks.includes(i);
-    const lines = ['', ''];
-    let nodes = '';
-    for (let i = 0; i < 10; i++) {
-      const p = at(i, 120), l = at(i, 145), c = on(i) ? ' class="on"' : '';
-      for (let j = i + 1; j < 10; j++) {
-        const q = at(j, 120), hit = on(i) && on(j);
-        lines[hit ? 1 : 0] += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"${hit ? ' class="on"' : ''}/>`;
-      }
-      nodes += `<circle cx="${p[0]}" cy="${p[1]}" r="${on(i) ? 8 : 5.5}"${c}/><text x="${l[0]}" y="${l[1]}"${c}>${i + 1}</text>`;
-    }
-    $('simplex').innerHTML = lines.join('') + nodes;
-    $('simplex-ids').textContent = picks.map(i => i + 1).join(' · ');
-  }
-  function resample() {
-    const pool = Array.from({ length: 10 }, (_, i) => i);
-    picks = [];
-    while (picks.length < 4) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-    picks.sort((a, b) => a - b);
-    drawSimplex();
-  }
-
-  function renderOverview() {
-    if (META.title) $('hero-title').textContent = META.title;
-    if (META.subtitle) $('hero-sub').innerHTML = txt(META.subtitle);
-    $('head-badge').textContent = `HEAD ${HEAD} · RO`;
-    $('foot-meta').textContent = [META.project, 'HEAD ' + HEAD, META.generated_date].filter(Boolean).join(' · ');
-    $('hero-facts').innerHTML = stats([
-      ['硬件', num(META.hardware)],
-      ['封存 HEAD', `<code>${esc(HEAD)}</code>`],
-      ['Stage A 运行基线', `<code>${esc(META.stage_a_runtime_short || DASH)}</code>`],
-      ['封存文件', num(META.sealed_files_count)],
-      ['活跃 H20 Pod', num(META.cluster_active_pods)],
-      ['生成日期', num(META.generated_date)]
-    ]);
-    const catLabel = c => ({ stage_a: 'Stage A · 加速体系', stage_b: 'Stage B · 实证诊断', stage_c: 'Stage C · 探索蓝图' })[c] || txt(c);
-    $('kpis').innerHTML = arr(O.hero_kpis).map(k => {
-      const j = jumpAttrs([k.id, `${k.category || ''} ${k.label || ''}`, `${k.sub || ''} ${k.detail || ''}`]);
-      return `<button type="button" class="kpi" style="--k:${color(k.accent)}" ${jumpData(j)}>
-        <span class="kpi-top"><span class="kpi-cat">${catLabel(k.category)}</span>${badge(k.badge)}</span>
-        <span class="kpi-val">${num(k.value)}</span>
-        <span class="kpi-label">${txt(k.label)}</span>
-        <span class="kpi-sub">${txt(k.sub)}</span>
-        <span class="kpi-detail">${txt(k.detail)}</span>
-      </button>`;
-    }).join('');
-    $('timeline-list').innerHTML = arr(O.timeline).map(t => `<li class="${tone(t.status)}">
-      <div class="timeline-top"><strong>${txt(t.stage)}</strong>${isNil(t.commit) ? '' : `<code>${esc(t.commit)}</code>`}</div>
-      <h3>${txt(t.title)}</h3>
-      <p>${catLabel(t.category)}</p>
-      ${list(t.highlights)}
-      ${badge(t.status)}
-    </li>`).join('');
-    renderSummary();
-  }
-
-  function renderSummary() {
-    const items = arr(O.summary_items), ws = words($('q').value);
-    const rows = items.filter(it => {
-      const t = tone(it.verdict);
-      const keep = S.filter === 'all'
-        || (S.filter === 'pass' && t === 'good')
-        || (S.filter === 'warn' && (t === 'warn' || t === 'bad'))
-        || (/^[ABC]$/.test(S.filter) && new RegExp(`^\\s*(?:stage[\\s_-]*)?${S.filter}\\b`, 'i').test(String(it.stage)));
-      return keep && matches(it, ws);
+    const target=$(location.hash.slice(1));
+    const chapter=target?.closest('article')||chapters[0], i=chapters.indexOf(chapter);
+    chapters.forEach((c,j)=>{
+      c.hidden=j!==i;
+      if(i===j) tabs[j].setAttribute('aria-current','page');
+      else tabs[j].removeAttribute('aria-current');
     });
-    $('summary-count').textContent = `${rows.length} / ${items.length} 条`;
-    $('summary-table').innerHTML = rows.length ? table([
-      { h: '阶段', f: r => `<b>${txt(r.stage)}</b><small>${txt(r.track)}</small>` },
-      { h: '条目', f: r => { const j = jumpAttrs([r.id, r.track, r.title, 'stage ' + r.stage]); return `<a href="#${esc(j.id)}" ${jumpData(j)}>${txt(r.title)}</a>`; } },
-      { h: '关键指标', f: r => num(r.metric) },
-      { h: '结论', f: r => badge(r.verdict) },
-      { h: '说明', f: r => txt(r.note) }
-    ], rows, '结论总表') : '<div class="empty">没有符合条件的条目。<button type="button" class="btn" data-act="clear-filter">清除筛选</button></div>';
-  }
-
-  /* ---------- Stage A ---------- */
-  function renderStageA() {
-    const p4 = obj(A.p4_w21_aba), p10 = obj(A.p10_w21_aba), I = obj(A.infer_50step), R = obj(A.roofline_2c);
-    const bracket = p => [
-      ['基线均值', unit(p.base_mean_ms, ' ms')],
-      ['A0 / A1', `${num(p.a0_ms)} / ${num(p.a1_ms)} ms`],
-      ['漂移', unit(p.drift_pct, '%')]
-    ];
-    $('p4-stats').innerHTML = stats([['seq_len', num(p4.seq_len)], ...bracket(p4), ['2B 节省显存', unit(p4.vram_2b_saving_gib, ' GiB')]]);
-    $('p10-stats').innerHTML = stats([['seq_len / seq_pad', `${num(p10.seq_len)} / ${num(p10.seq_pad)}`], ...bracket(p10), ['OOM 边界', brief(p10.oom_boundary)]]);
-    const train = [
-      N('Fwd ms', 'fwd_ms'), N('Bwd ms', 'bwd_ms'), N('Opt ms', 'opt_ms'), N('Total ms', 'total_ms'), N('加速', 'speedup', { u: '×' }),
-      N('Alloc GiB', 'alloc_gib'), N('Reserved GiB', 'reserved_gib'), N('loss0', 'loss0', { cap: 10 }), { h: '状态', f: r => badge(r.status) }
-    ];
-    $('p4-table').innerHTML = fold('逐臂数据', table([{ h: '臂', f: arm }, { h: 'DP×SP', n: 1, f: r => `${num(r.dp)}×${num(r.sp)}` }, ...train], p4.arms, 'P4-w21 逐臂数据'));
-    $('p10-table').innerHTML = fold('逐臂数据', table([{ h: '臂', f: arm }, ...train], p10.arms, 'P10-w21 逐臂数据'));
-
-    $('callout-2b').innerHTML = txt(I.honest_2b_callout);
-    const raw = (h, k, plus) => ({ h, n: 1, f: r => (plus ? signed(r[k], '') : num(r[k])) });
-    $('eval2b-table').innerHTML = table([
-      { h: '指标', f: r => {
-        const u = unitOf(r.metric, r.unit);
-        const dir = isNil(r.higher_better) ? '' : r.higher_better ? '越高越好' : '越低越好';
-        return `<b>${txt(r.metric)}</b><small>${[txt(u), dir].filter(Boolean).join(' · ')}</small>${/geokpm/i.test(r.metric) ? badge('CAND_TOL_WARN') : ''}`;
-      } },
-      raw('v47 参考', 'v47_ref'), raw('Tier B opt', 'tierb_opt'), raw('2B FP32 RoPE', 't2b_fp32_rope'),
-      raw('Δ Tier B', 'delta_tierb', true), raw('Δ 2B', 'delta_2b', true), raw('atol', 'atol')
-    ], I.eval_all_7metrics, 'eval_all 七项指标对照', r => (r.highlight || /geokpm/i.test(r.metric) ? 'hl' : ''));
-    renderInferDetail();
-
-    if (isNum(R.triton_achieved_min)) {
-      $('roof-badge').textContent = `${num(R.triton_achieved_min)}–${num(R.triton_achieved_max)} / ${num(R.h20_peak_tflops)} TFLOPS = ${num(R.utilization_pct_min)}–${num(R.utilization_pct_max)}%`;
+    document.title=`${tabs[i].textContent} · Multics 深度交互解读`;
+    $('tabs').scrollLeft=tabs[i].offsetLeft-$('tabs').offsetLeft-10;
+    const b=target?.closest('.track'), c=target?.closest('.design');
+    if(i===2)selectB(b?.id||'all');
+    if(i===3)selectC(c?all('.design').indexOf(c):0);
+    if(['inference','distillation','warning'].includes(target?.id)){
+      window.MULTICS_CHARTS.select('infer',['inference','distillation','warning'].indexOf(target.id));
     }
-    $('roof-table').innerHTML = fold(`内核逐配置耗时（tile ${num(R.tile_size)}）`, table([
-      { h: '配置', f: r => `<b>${txt(r.cfg)}</b>` }, N('Flex 基线 ms', 'base_flex_ms'), N('Flex unit1d ms', 'unit1d_flex_ms'),
-      N('Triton 64 ms', 'triton_64_ms'), N('相对基线', 'speedup_vs_base', { u: '×' }), N('Triton TFLOPS', 'triton_tflops')
-    ], R.kernel_comparison, '内核对照')) + fold('Action cross-attention，30 层合计', table([
-      { h: '配置', f: r => `<b>${txt(r.cfg)}</b>` }, N('SDPA ms', 'sdpa_ms'), N('Flex ms', 'flex_ms'), N('Triton ms', 'triton_ms')
-    ], R.action_cross_ms_30l, 'Action cross-attention 耗时'));
-
-    $('layer-list').innerHTML = layers.map(l => `<button type="button" data-pick-layer="${esc(l.id)}" style="--k:${color(l.color)}" aria-pressed="false">${txt(l.layer)}</button>`).join('');
-    renderInspector();
-
-    $('presets').innerHTML = presets.map(p => `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false"><b>${txt(p.name || p.id)}</b>${p.name && p.name !== p.id ? `<code>${esc(p.id)}</code>` : ''}${badge(p.badge)}</button>`).join('');
-    if (presets.length) loadPreset(presets[0].id);
+    if(target?.closest('details')) target.closest('details').open=true;
+    const pageLink=(j,prev)=>tabs[j]?`<a href="${tabs[j].hash}">${prev?icon('left'):''}<span><small>${prev?'上一章':'下一章'}</small>${tabs[j].textContent}</span>${prev?'':icon('right')}</a>`:'<span></span>';
+    $('pager').innerHTML=pageLink(i-1,true)+pageLink(i+1,false);
+    if(!target||target===chapter||target===$('main')) window.scrollTo(0,0);
+    else target.scrollIntoView({block:'start'});
+    pageProgress();
   }
-
-  function renderInferDetail() {
-    const I = obj(A.infer_50step), B3 = obj(A.distill_b3), box = $('infer-detail');
-    if (S.infer === 'infer') {
-      box.innerHTML = fold('50 步推理逐配置耗时', table([
-        { h: '配置', f: r => `<b>${txt(r.label)}</b><small>${txt(r.tier)}</small>` }, N('DiT s', 'dit_s'), N('VAE s', 'vae_s'), N('其他 s', 'other_s'),
-        N('E2E s', 'total_e2e_s'), N('causal s', 'causal_s'), N('E2E 加速', 'speedup_e2e', { u: '×' }), N('峰值显存 GiB', 'peak_vram_gib')
-      ], I.configs, '50 步推理'));
-    } else if (S.infer === 'distill') {
-      box.innerHTML = `<dl class="stats">${stats([['Gate 3 σ', num(B3.gate3_sigma)], ['GPU pytest', num(B3.gpu_pytest)]])}</dl>` + fold('蒸馏逐臂耗时', table([
-        { h: '臂', f: arm }, N('Cycle s', 'cycle_s'), N('Critic rollout s', 'critic_rollout_s'), N('Critic score s', 'critic_score_s'),
-        N('Student s', 'student_s'), N('加速', 'speedup', { u: '×' }), N('Alloc GiB', 'alloc_gib'), N('Reserved GiB', 'reserved_gib')
-      ], B3.arms, 'Self-Forcing 蒸馏'));
-    } else box.innerHTML = '';
-  }
-
-  function pickLayer(x) {
-    const id = String(x && typeof x === 'object' ? x.id : x);
-    const l = layers.find(i => String(i.id) === id);
-    if (!l || l.id === S.layer) return;
-    S.layer = l.id;
-    renderInspector();
-    requestAnimationFrame(() => draw('chart-stagea-arch'));
-  }
-  function renderInspector() {
-    const l = layers.find(i => i.id === S.layer);
-    if (!l) { $('layer-detail').innerHTML = '<p class="dim">暂无架构层数据。</p>'; return; }
-    all('[data-pick-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pickLayer === String(l.id))));
-    const f = l.flags;
-    const flags = Array.isArray(f) ? f.map(i => `<code>${esc(i)}</code>`).join('')
-      : f && typeof f === 'object' ? Object.entries(f).map(([k, v]) => `<code>${esc(k)}=${esc(v)}</code>`).join('')
-        : isNil(f) ? DASH : String(f).includes('`') ? rich(f) : `<code>${esc(f)}</code>`;
-    $('layer-detail').innerHTML = `<h3>${txt(l.layer)}</h3><dl class="spec-list">
-      <div><dt>开关</dt><dd>${flags}</dd></div>
-      <div><dt>机制</dt><dd>${list(l.mechanism) || DASH}</dd></div>
-      <div><dt>实测影响</dt><dd>${list(l.impact) || DASH}</dd></div></dl>`;
-  }
-
-  /* ---------- 环境变量预设 ---------- */
-  function loadPreset(id) {
-    const p = presets.find(x => String(x.id) === String(id));
-    if (!p) return;
-    S.preset = p;
-    const own = obj(p.env), seen = new Set(Object.keys(own));
-    S.flags = Object.entries(own).map(([k, v]) => ({ k, v: String(v), own: true, on: true }));
-    presets.forEach(o => Object.entries(obj(o.env)).forEach(([k, v]) => {
-      if (!seen.has(k)) { seen.add(k); S.flags.push({ k, v: String(v), own: false, on: false }); }
-    }));
-    all('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === String(p.id))));
-    $('preset-info').innerHTML = `<h3>${txt(p.name || p.id)}</h3><p class="dim">${txt(p.summary)}</p>`;
-    const mine = [], other = [];
-    S.flags.forEach((f, i) => (f.own ? mine : other).push(`<button type="button" class="chip" data-flag="${i}" aria-pressed="${f.on}">${esc(f.k)}=${esc(f.v)}</button>`));
-    $('flags').innerHTML = `<h4>预设内的变量</h4><div class="chips">${mine.join('')}</div>`
-      + (other.length ? fold(`加入其他预设的变量（${other.length}）`, `<div class="chips">${other.join('')}</div>`) : '');
-    updateEnv();
-  }
-  function envText() {
-    const one = s => String(isNil(s) ? '' : s).replace(/\s+/g, ' ').trim();
-    const quote = v => (/^[\w.,:\/@%+=-]+$/.test(v) ? v : `'${v.replace(/'/g, "'\\''")}'`);
-    const p = obj(S.preset), lines = [`# Multics · ${one(p.name || p.id)} · HEAD ${HEAD}`];
-    if (!isNil(p.summary)) lines.push('# ' + one(p.summary));
-    S.flags.forEach(f => {
-      if (!/^[A-Za-z_]\w*$/.test(f.k)) { if (f.on) lines.push(`# ${one(f.k)}=${one(f.v)}`); return; }
-      if (f.on) lines.push(`export ${f.k}=${quote(f.v)}`);
-      else if (f.own) lines.push(`unset ${f.k}`);
-    });
-    return lines.join('\n') + '\n';
-  }
-  function updateEnv() {
-    const changed = S.flags.some(f => f.on !== f.own);
-    $('env-code').textContent = envText();
-    $('env-state').innerHTML = changed ? badge('已偏离预设 · 该组合未经验证', 'warn') : badge('与预设一致', 'good');
-    $('env-reset').disabled = !changed;
-  }
-  function copyText(text) {
-    const legacy = () => {
-      const back = document.activeElement, t = document.createElement('textarea');
-      t.value = text;
-      t.setAttribute('readonly', '');
-      t.style.cssText = 'position:fixed;top:0;left:-9999px';
-      document.body.appendChild(t);
-      t.select();
-      t.setSelectionRange(0, text.length);
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      t.remove();
-      if (back && back.focus) back.focus({ preventScroll: true });
-      return ok;
+  function visit(hash) { if(hash===location.hash)route();else location.hash=hash; }
+  function controls(){
+    const html=document.documentElement;
+    $('theme').onclick=()=>{
+      const dark=html.dataset.theme!=='dark';
+      html.dataset.theme=dark?'dark':'light';
+      $('theme').innerHTML=icon(dark?'sun':'moon');
+      $('theme').title=dark?'浅色':'深色';
+      $('theme').setAttribute('aria-label',$('theme').title);
     };
-    if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(() => true, legacy);
-    }
-    return Promise.resolve(legacy());
+    all('button',$('depth')).forEach(b=>b.onclick=()=>{
+      const block=[...all('article:not([hidden]) section:not([hidden])')].reverse().find(s=>s.getBoundingClientRect().top<170);
+      const y=block?.getBoundingClientRect().top;
+      html.dataset.depth=b.dataset.depth;
+      markActive($('depth'),b);
+      all('details.deep-dive').forEach(d=>d.open=b.dataset.depth==='expert');
+      if(block)scrollBy(0,block.getBoundingClientRect().top-y);
+      pageProgress();
+    });
+    all('button',$('tracks-b')).forEach(b=>b.onclick=()=>{
+      selectB(b.dataset.b);
+      history.replaceState(null,'','#'+(b.dataset.b==='all'?'ch2-stage-b':b.dataset.b));
+    });
+    selectB('all');
+    $('to-top').onclick=()=>window.scrollTo(0,0);
+    addEventListener('hashchange',route);
+    document.addEventListener('click',e=>{
+      const link=e.target.closest('a');
+      if(link&&link.hash===location.hash&&!e.ctrlKey&&!e.metaKey){e.preventDefault();route();}
+    });
+    addEventListener('scroll',pageProgress,{passive:true});
+    new ResizeObserver(()=>{
+      html.style.setProperty('--offset',`${$('header').offsetHeight+20}px`);
+      pageProgress();
+    }).observe($('header'));
+    html.style.setProperty('--offset',`${$('header').offsetHeight+20}px`);
   }
-  let copyTimer;
-  function onCopy() {
-    const btn = $('env-copy');
-    copyText(envText()).then(ok => {
-      btn.textContent = ok ? '已复制 ✓' : '复制失败，请手动复制';
-      btn.classList.toggle('done', ok);
-      $('say').textContent = ok ? '命令已复制到剪贴板' : '复制失败，命令已选中，请手动复制';
-      if (!ok) {
-        const range = document.createRange(), sel = window.getSelection();
-        range.selectNodeContents($('env-code'));
-        sel.removeAllRanges();
-        sel.addRange(range);
+
+  function dialogs(choosePreset) {
+    const drawer=$('dictionary'), modal=$('search'), query=$('query'), results=$('results');
+    all('dialog').forEach(d=>{
+      d.querySelector('.close').onclick=()=>d.close();
+      d.onclick=e=>{
+        const r=d.getBoundingClientRect();
+        if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
+      };
+    });
+    const dict=Object.entries(D.glossary);
+    function terms(key){
+      const q=$('dict-search').value.trim().toLowerCase();
+      const named=dict.filter(([id,d])=>(id+' '+d.name).toLowerCase().includes(q));
+      const options=named.length?named:dict.filter(([,d])=>Object.values(d).join(' ').toLowerCase().includes(q));
+      $('terms').innerHTML=options.map(([id,d])=>`<details ${id===key||options.length===1?'open':''}><summary>${esc(d.name)}</summary>
+        <div class="intuition">${esc(d.intuition)}</div><p>${esc(d.detail)}</p><p><b>在 Multics 中</b>　${esc(d.role)}</p></details>`).join('')||'<p>没有找到相关术语。</p>';
+      $('terms').scrollTop=0;
+      if(key)$('terms').querySelector('[open]')?.scrollIntoView({block:'nearest'});
+    }
+    function dictionary(key){
+      $('dict-search').value='';
+      drawer.showModal();terms(key);
+      if(key)$('terms').querySelector('[open] summary')?.focus({preventScroll:true});
+      else $('dict-search').focus();
+    }
+    $('dict-btn').onclick=()=>dictionary();
+    $('dict-search').oninput=()=>terms();
+    document.addEventListener('click',e=>{const b=e.target.closest('[data-term]');if(b)dictionary(b.dataset.term);});
+
+    const items=[];
+    function add(title,category,body,fn) {
+      items.push({title,category,fn,index:(title+' '+category+' '+body).toLowerCase()});
+    }
+    tabs.forEach(t=>add(t.textContent,'章节','',()=>visit(t.hash)));
+    dict.forEach(([id,d])=>add(d.name,'术语',id+' '+d.role,()=>dictionary(id)));
+    Object.entries(A.env_help).forEach(([k,desc])=>{
+      const i=A.env_presets.findIndex(p=>k in p.env);
+      add(k,'环境变量',desc,()=>{
+        if(i<0){$('layers-nav').children[1].click();visit('#layers');return;}
+        choosePreset(i);
+        const reveal=()=>{
+          const flag=$('flags').querySelector(`[data-flag="${k}"] input`);
+          flag.focus({preventScroll:true});
+          flag.scrollIntoView({block:'nearest'});
+        };
+        if(location.hash==='#presets'){route();reveal();}
+        else {addEventListener('hashchange',reveal,{once:true});visit('#presets');}
+      });
+    });
+    D.overview.summary_items.forEach((x,i)=>add(`${x.track} · ${x.title} · ${x.metric}`,'结论',Object.values(x).join(' '),()=>visit('#'+summaryTargets[i])));
+    C.forEach(t=>add(t.title,'实验设计',JSON.stringify(t),()=>visit('#'+t.id.toLowerCase())));
+    all('article section[id], article h4[id]').forEach(s=>{
+      const title=s.matches('h4')?s.textContent:s.querySelector('h2')?.textContent;
+      if(title&&!s.matches('.design,.hero,#conclusions')) add(title,'正文与指标',s.textContent,()=>visit('#'+s.id));
+    });
+    A.infer_50step.eval_all_7metrics.forEach(m=>add(`${m.metric} · ${m.v47_ref} → ${m.t2b_fp32_rope}`,'评测指标',m.unit,()=>visit('#warning')));
+    let shown=[],active=0;
+    function pick(i) {
+      if(!shown[i])return;
+      modal.close();shown[i].fn();
+    }
+    function updateSelection(i,scroll){
+      active=i;
+      all('button',results).forEach((b,j)=>b.classList.toggle('selected',j===active));
+      if(scroll)results.children[active]?.scrollIntoView({block:'nearest'});
+    }
+    function find(){
+      const q=query.value.trim().toLowerCase(),parts=q.split(/\s+/);
+      const rank=x=>x.title.toLowerCase().startsWith(q)?0:x.title.toLowerCase().includes(q)?1:2;
+      shown=q?items.filter(x=>parts.every(part=>x.index.includes(part))).sort((a,b)=>rank(a)-rank(b)):items.slice(0,5);
+      results.innerHTML=shown.map(x=>`<button><small>${x.category}</small><span>${esc(x.title)}</span>${icon('right')}</button>`).join('')||'<p>没有匹配项。试试 GeoKPM、P10 或 WAN_。</p>';
+      all('button',results).forEach((b,j)=>b.onclick=()=>pick(j));
+      results.scrollTop=0;updateSelection(0,false);
+    }
+    function openSearch(){
+      if(drawer.open)drawer.close();
+      if(!modal.open)modal.showModal();
+      query.value='';find();query.focus();
+    }
+    $('search-btn').onclick=openSearch;query.oninput=find;
+    document.addEventListener('keydown',e=>{
+      if(e.isComposing)return;
+      if((e.key==='/'&&!e.target.matches('input,textarea,select,[contenteditable]'))||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){
+        e.preventDefault(); openSearch();
+      }else if(modal.open&&e.target===query&&shown.length){
+        if(e.key==='Enter'){e.preventDefault();pick(active);}
+        if(['ArrowDown','ArrowUp'].includes(e.key)){
+          e.preventDefault();updateSelection((active+(e.key==='ArrowDown'?1:-1)+shown.length)%shown.length,true);
+        }
       }
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => { btn.textContent = '一键复制 (Copy Bash)'; btn.classList.remove('done'); $('say').textContent = ''; }, 2000);
     });
   }
 
-  /* ---------- Stage B ---------- */
-  function render3A() {
-    const a = obj(B.track_3a);
-    $('a3-badges').innerHTML = badge(a.audit_verdict);
-    $('a3-leak').innerHTML = txt(a.leakage_finding);
-    $('a3-stats').innerHTML = stats([
-      ['CSV 总数', num(a.csv_total)], ['训练 CSV', num(a.train_csvs)], ['训练 CSV 构成', brief(a.train_csv_breakdown)],
-      ['排除的训练比赛', ids(a.excluded_train_matches)], ['排除比赛并集', ids(a.excluded_union_matches)], ['已核验文件', num(a.files_verified)]
-    ]);
-    $('a3-specs').innerHTML = ['val90r', 'val60r'].map(name => {
-      const v = obj(a[name]);
-      return `<article class="card stack"><h3><code>${name}</code></h3><dl class="stats">${stats([
-        ['行数', num(v.rows)], ['回合', num(v.rounds)], ['比赛', ids(v.matches)], ['spawn', num(v.spawn)], ['post-spawn', num(v.post_spawn)]
-      ])}</dl><p class="sha">sha256 <code>${esc(v.sha256 || DASH)}</code></p></article>`;
-    }).join('');
-    $('a3-score').innerHTML = table([
-      { h: '检查项', f: r => `<b>${txt(r.check)}</b>` }, { h: '状态', f: r => badge(r.status) }, { h: '证据', f: r => txt(r.evidence) }
-    ], a.acceptance_scorecard, 'STATUS.md 验收记录');
-  }
-
-  function render3B() {
-    const b = obj(B.track_3b), g = obj(b.part_a_gate), q = obj(b.cam_qk_tap);
-    $('b3-badges').innerHTML = badge(b.audit_verdict) + badge(b.scientific_verdict);
-    $('b3-caveat').innerHTML = txt(b.caveat);
-    $('b3-scope').innerHTML = txt(g.scope);
-    $('b3-unit').innerHTML = txt(b.roterr_unit_note);
-    $('b3-gate-table').innerHTML = fold('逐模型数据', table([
-      { h: '模型', f: arm }, N('AUROC', 'auroc'), { h: 'CI', n: 1, f: r => `[${num(r.ci_lo)}, ${num(r.ci_hi)}]` },
-      N('ECE', 'ece'), N('增益', 'gain', { s: 1 }), { h: '逐层', f: r => brief(r.per_layer) }, { h: '备注', f: r => txt(r.note) }
-    ], g.models, 'Gate 可分性'));
-    $('b3-tap-stats').innerHTML = stats([
-      ['ρ_A 中位数 T0 / T1', `${num(q.team0_median_rho_a)} / ${num(q.team1_median_rho_a)}`],
-      ['ρ_swap 中位数 T0 / T1', `${num(q.team0_median_rho_swap)} / ${num(q.team1_median_rho_swap)}`],
-      ['max ρ_Q', num(q.max_rho_q)], ['min κ_Q', num(q.min_kappa_q)], ['>1% 占比', num(q.gt_1pct_ratio)]
-    ]);
-    $('b3-tap-note').innerHTML = txt(q.round_note);
-    $('b3-tap-table').innerHTML = fold('逐层数据', table([
-      N('层', 'layer'), N('T0 ρ_A', 't0_rho_a'), N('T1 ρ_A', 't1_rho_a'), N('max ρ_A', 'max_rho_a'), N('min κ_A', 'min_kappa_a'),
-      N('T0 ρ_swap', 't0_rho_swap'), N('T1 ρ_swap', 't1_rho_swap'), N('>1% 计数', 'gt_1pct_count')
-    ], q.layers, 'CamQKTap 逐层数据'));
-    const rot = h => `${h}<small>rad (42f sum)</small>`;
-    $('b3-arms').innerHTML = table([
-      { h: '臂', f: arm }, { h: 'SfM 注册', n: 1, f: r => `${num(r.sfm_valid_n)}<small>${unit(r.sfm_valid_pct, '%')}</small>` },
-      N(rot('RotErr common'), 'roterr_common_rad'), N(rot('RotErr worst'), 'roterr_worst_rad'),
-      N('TransErr common', 'transerr_common'), N('CamMC common', 'cammc_common'), N('GeoKPM', 'geokpm_all'), N('PSNR', 'psnr'),
-      N('LPIPS', 'lpips'), N('FVD', 'fvd'), N('Action bal.', 'action_bal'), N('TF MSE', 'tf_mse', { cap: 8 })
-    ], b.part_b_arms, 'Part B 四臂汇总');
-    $('b3-extra').innerHTML = fold('GeoKPM 时序衰减数据', table([
-      { h: '臂', f: arm }, ...arr(b.period_labels).map((l, i) => ({ h: txt(l), n: 1, f: r => num(arr(r.periods)[i]) }))
-    ], b.part_b_arms, 'GeoKPM 时序衰减')) + fold('附加 teacher-forcing 条件', table([
-      { h: '条件', f: r => `<b>${txt(r.cond)}</b>` }, N('MSE', 'mse', { cap: 8 }), N('Δ', 'delta', { s: 1, cap: 8 })
-    ], b.tf_extra, '附加 teacher-forcing 条件'));
-  }
-
-  function render3C() {
-    const c = obj(B.track_3c), u = obj(c.pod1_ue5), p = obj(c.pod2_n4), m = obj(p.delta_mem_diag);
-    $('c3-badges').innerHTML = badge(c.audit_verdict);
-    [['pod1-status', c.pod1_status], ['pod2-status', c.pod2_status]].forEach(([id, s]) => {
-      if (isNil(s)) return;
-      $(id).textContent = s;
-      $(id).className = 'badge ' + tone(s);
+  // Orthographic illustration. Distance and field-of-view here are purely schematic.
+  function city() {
+    const pt=(x,y,z=0)=>[340+x-y,205+.49*(x+y)-z];
+    const face=(points,paint='roof',attrs='')=>`<polygon points="${points.map(p=>pt(...p)).join(' ')}" fill="var(--${paint})" ${attrs}/>`;
+    const line=(a,b,style='')=>`<path d="M${pt(...a)} L${pt(...b)}" fill="none" ${style}/>`;
+    const slab=(x,y,z,w,d,h,colors=['wall','shade','roof'])=>
+      face([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],colors[0])+
+      face([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],colors[1])+
+      face([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],colors[2]);
+    const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+    const grid=seq(33,i=>{
+      const v=i*22-352;
+      return line([-352,v],[352,v])+line([v,-352],[v,352]);
     });
-    $('c3-note').innerHTML = txt(c.honest_partial_note);
-    /* 起止值可能以小数或百分数存储，用 pp 增益判断量级 */
-    const span = (a, b, gain) => {
-      if (![a, b, gain].every(isNum)) return `${num(a)} → ${num(b)}`;
-      const k = Math.abs(b - a) < Math.abs(gain) / 10 ? 100 : 1;
-      return `${num(a * k, 2)} → ${num(b * k, 2)}%`;
+    const cross=seq(7,i=>seq(7,j=>{const [x,y]=pt(i*88-264,j*88-264);return `<path d="M${x-3} ${y}h6m-3 -3v6"/>`;}));
+    const shadow=(x,y,w,d,dx=19,dy=10)=>face([[x,y+d],[x+w,y+d],[x+w,y],[x+w+dx,y+dy],[x+w+dx,y+d+dy],[x+dx,y+d+dy]],'shadow','stroke="none"');
+    const trim=(x,y,w,d,h)=>slab(x-2,y-2,h,w+4,d+4,3)+slab(x-3,y-3,h+3,w+6,d+6,2)+
+      face([[x+2,y+2,h+5],[x+w-2,y+2,h+5],[x+w-2,y+d-2,h+5],[x+2,y+d-2,h+5]],'wall');
+    function windowPane(x,y,z,w,h,side=false){
+      const a=[x,y,z], b=[x+(side?0:w),y+(side?w:0),z];
+      const up=p=>[p[0],p[1],p[2]+h];
+      const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2,z];
+      return face([a,b,up(b),up(a)],'glass')+line(mid,up(mid),'stroke="var(--wall)"')+
+        line([x,y,z+h*.66],[b[0],b[1],z+h*.66],'stroke="var(--wall)"')+
+        slab(x-(side?0:1),y-(side?1:0),z-2,side?2:w+2,side?w+2:2,2);
+    }
+    const arch=(x,y,w,h)=>{
+      const r=w/2,u=h-r;
+      const a=pt(x,y,0);
+      const path=`M${a}v${-u}c0 ${-r*1.33} ${w} ${w*.49-r*1.33} ${w} ${w*.49}v${u}`;
+      return `<path d="${path}" fill="var(--glass)"/><path d="${path}" fill="none" stroke="var(--roof)" stroke-width="4"/>
+        <path d="M${a[0]+2} ${a[1]}l${w*.22} ${-w*.1} V${a[1]-u-r*.68}" stroke="var(--shade)" fill="none" stroke-width="3"/>`+
+        line([x,y,u],[x+w,y,u])+line([x+w/2,y,0],[x+w/2,y,h-5])+
+        slab(x-4,y,u,8,2,3)+slab(x+w-4,y,u,8,2,3);
     };
-    const fig = (t, v, s) => `<div><dt>${t}</dt><dd>${v}<small>${s}</small></dd></div>`;
-    const drop = isNum(u.ue7b_psnr_drop_db) ? -Math.abs(u.ue7b_psnr_drop_db) : u.ue7b_psnr_drop_db;
-    $('ue5-figs').innerHTML = [
-      fig('Sampson 误差', `${num(u.sampson_naive_px)} → ${num(u.sampson_true_px)} px`, `naive FOV → true FOV，改善 ${times(u.sampson_ratio)}`),
-      fig('GT GeoKPM · pair-macro', signed(u.gt_geokpm_pair_macro_gain_pp, ' pp'),
-        `${span(u.gt_geokpm_pair_macro_naive, u.gt_geokpm_pair_macro_true, u.gt_geokpm_pair_macro_gain_pp)}；统计单位：相机对`),
-      fig('GT GeoKPM · match-clustered', signed(u.gt_geokpm_clustered_gain_pp, ' pp'),
-        `${span(u.gt_geokpm_clustered_naive, u.gt_geokpm_clustered_true, u.gt_geokpm_clustered_gain_pp)}；统计单位：比赛；CI ${interval(u.gt_clustered_ci)}`),
-      fig('4P→10P hidden lead', signed(u.hidden_lead_pp, ' pp'), 'GeoKPM；属 Pod 1 探索性结果'),
-      fig('UE7B 域外 (OOD) PSNR', signed(drop, ' dB'), '<code>geokpm_valid=false</code>，该单元的 GeoKPM 无效'),
-      fig('CS2 IDM balanced', pctRange(u.idm_bal_range), '未经标定，只作诊断，不作为动作正确性的证据')
-    ].join('');
-    const valid = r => (typeof r.cal_valid === 'boolean' ? badge(r.cal_valid ? 'valid' : 'invalid', r.cal_valid ? 'good' : 'warn') : badge(r.cal_valid));
-    $('ue5-table').innerHTML = fold('逐单元数据', table([
-      { h: '单元', f: arm }, N('步数', 'steps'), N('PSNR', 'psnr'), N('LPIPS', 'lpips'), N('Drift LPIPS', 'drift_lpips'),
-      N('GeoKPM-73', 'geokpm_73'), N('GeoKPM-57', 'geokpm_57'), { h: '标定', f: valid }, N('IDM raw', 'idm_raw'), N('IDM bal.', 'idm_bal')
-    ], u.cells, 'UE5 逐单元数据'));
-
-    $('pod2-stats').innerHTML = stats([['训练步数', num(p.steps)], ['比赛数 n', num(p.matches_n)], ['比赛', esc(isNil(p.match_id) ? DASH : p.match_id)]]);
-    $('pod2-table').innerHTML = table([
-      { h: '臂', f: arm }, N('Wall s', 'wall_s'), N('相对成本', 'rel_cost', { u: '×' }), N('TF MSE', 'tf_mse', { cap: 8 }),
-      N('C1 PSNR', 'c1_psnr'), N('C2 PSNR', 'c2_psnr'), N('C1 LPIPS', 'c1_lpips'), N('C2 LPIPS', 'c2_lpips'), N('LPIPS drift', 'lpips_drift', { s: 1 }),
-      N('C1 GeoKPM', 'c1_geokpm'), N('C2 GeoKPM', 'c2_geokpm'), N('C1 action', 'c1_action'), N('C2 action', 'c2_action')
-    ], p.arms, 'N4 长程三臂');
-    $('mem-note').innerHTML = txt(m.val90r_contiguity_note);
-    $('mem-stats').innerHTML = stats([
-      ['已核验 key', num(m.keys_verified)], ['冻结的 γ', num(m.gammas_frozen)], ['o_agent 范数', num(m.o_agent_norm)],
-      ['q_agent 范数', num(m.q_agent_norm)], ['Brownian floor', num(m.brownian_floor)], ['active gate', num(m.active_gate)],
-      ['置零后 Δ MSE', num(m.zero_out_delta_mse)], ['成本倍率', times(m.cost_multiplier)]
-    ]);
-  }
-
-  /* ---------- Stage C ---------- */
-  const LIVE_SCHEMA = {
-    run_id: '<string>',
-    commit: '<sha>',
-    completed_at: '<ISO 8601>',
-    verdict: 'PASS | PARTIAL | INCONCLUSIVE | FAIL',
-    summary: '<一句话结论>',
-    metrics: [{
-      name: '<string>', arm: '<string>', value: '<number>', unit: '<string>', baseline: '<number|null>',
-      delta: '<number|null>', ci: ['<lo>', '<hi>'], n: '<int>', status: '<string>'
-    }],
-    notes: ['<string>']
-  };
-  const isRow = x => x && typeof x === 'object' && !Array.isArray(x);
-  function autoTable(rows, label) {
-    const data = rows.map(r => { const u = unitOf(r.name || r.metric, r.unit); return u === r.unit ? r : Object.assign({}, r, { unit: u }); });
-    const keys = [...new Set(data.flatMap(r => Object.keys(r)))];
-    return table(keys.map(k => ({
-      h: esc(k),
-      n: data.every(r => isNil(r[k]) || isNum(r[k])),
-      f: r => (/^(status|verdict|pass)$/i.test(k) ? badge(r[k]) || DASH : k === 'ci' ? interval(r[k]) : num(r[k]))
-    })), data, label);
-  }
-  function liveBody(r) {
-    if (Array.isArray(r)) return r.length ? (r.every(isRow) ? autoTable(r, '实测结果') : list(r)) : '';
-    if (typeof r !== 'object') return `<p>${num(r)}</p>`;
-    const scalars = [];
-    let blocks = '';
-    Object.entries(r).forEach(([k, v]) => {
-      if (k === 'verdict' || k === 'summary') return;
-      if (Array.isArray(v) && v.length && v.every(isRow)) blocks += `<h4>${esc(k)}</h4>${autoTable(v, k)}`;
-      else if (isRow(v)) blocks += `<h4>${esc(k)}</h4><dl class="stats">${stats(Object.entries(v).map(([a, b]) => [a, brief(b)]))}</dl>`;
-      else if (Array.isArray(v) && v.some(x => typeof x === 'string')) blocks += `<h4>${esc(k)}</h4>${list(v)}`;
-      else scalars.push([k, brief(v)]);
-    });
-    return (isNil(r.summary) ? '' : `<p>${txt(r.summary)}</p>`) + (scalars.length ? `<dl class="stats">${stats(scalars)}</dl>` : '') + blocks;
-  }
-  function live(t, i) {
-    const r = t.live_results;
-    if (isNil(r)) {
-      const schema = isRow(C.schema_note) ? C.schema_note : LIVE_SCHEMA;
-      return `<section class="live"><div class="live-head"><h3>Live H20 Results Slot · Ready in <code>data.js</code></h3>${badge('Awaiting H20 Run · Plug-In Ready', 'info')}</div>
-        <p class="dim">尚无实测数据。写入 <code>MULTICS_DATA.stage_c.tracks[${i}].live_results</code> 后刷新即可显示。</p>
-        ${fold('预期 JSON 结构', `<pre tabindex="0"><code>${esc(JSON.stringify(schema, null, 2))}</code></pre>`)}</section>`;
+    const crate=(x,y,z=0,w=18)=>slab(x,y,z,w,w,w,['wall','shade','roof'])+
+      line([x+2,y+w,z+2],[x+w-2,y+w,z+w-2])+line([x+2,y+w,z+w-2],[x+w-2,y+w,z+2])+
+      line([x+w,y+2,z+2],[x+w,y+w-2,z+w-2])+line([x,y,z+w],[x+w,y+w,z+w]);
+    let town=slab(-138,-116,-9,276,232,9)+face([[-138,-116],[138,-116],[138,116],[-138,116]],'plaza');
+    town+=`<g opacity=".24" stroke-width=".55">${seq(15,i=>line([-138+i*19.7,-116],[-138+i*19.7,116]))+seq(13,i=>line([-138,-116+i*19.33],[138,-116+i*19.33]))}</g>`;
+    // Far parapet, bridge and a tower with recessed windows.
+    town+=shadow(-126,-92,234,64,35,22)+slab(-128,-100,0,236,16,15);
+    town+=slab(-75,-84,0,139,28,58)+trim(-75,-84,139,28,58)+
+      seq(3,i=>arch(-66+i*42,-55,31,44))+
+      slab(-74,-55,48,139,1,2);
+    town+=slab(48,-105,0,53,58,94)+trim(48,-105,53,58,94)+
+      slab(47,-106,54,55,60,3)+slab(47,-106,86,55,60,2)+
+      seq(3,i=>windowPane(55+i*15,-47,65,8,15)+windowPane(101,-96+i*17,65,9,15,true))+
+      arch(60,-46,23,39)+slab(59,-93,99,25,24,8)+slab(58,-94,107,27,26,2)+
+      line([94,-60,99],[94,-60,134],'stroke-width="1.5"')+line([88,-60,127],[100,-60,127]);
+    town+=slab(-126,-88,0,56,69,76)+trim(-126,-88,56,69,76)+
+      slab(-127,-89,41,58,71,2)+seq(3,i=>windowPane(-119+i*16,-19,52,9,15)+windowPane(-70,-74+i*18,52,9,15,true))+
+      slab(-123,-81,81,26,31,12)+slab(-124,-82,93,28,33,2)+slab(-90,-44,81,9,9,14)+
+      seq(3,i=>windowPane(-119+i*16,-19,13,9,18));
+    town+=shadow(-129,-16,27,90)+slab(-129,-16,0,27,84,26)+trim(-129,-16,27,84,26)+
+      seq(5,i=>slab(-129,68+i*7,0,27,7,26-5*i));
+    town+=shadow(82,-42,34,72)+slab(82,-47,0,34,53,30)+trim(82,-47,34,53,30)+
+      seq(7,i=>slab(82,7+i*7,0,34,7,30-4.5*i));
+    town+=shadow(-77,1,33,19)+crate(-77,1)+crate(-58,1)+crate(-73,2,18)+crate(46,-22)+crate(66,-22);
+    town+=shadow(-30,78,55,26)+slab(-30,78,0,55,26,13)+slab(-31,77,13,57,28,2)+crate(27,81)+crate(47,79);
+    town+=seq(6,i=>line([-79+i*20,55,1],[-70+i*20,55,1],'stroke-width="2"'));
+    const art=`<g mask="url(#grid-mask)" stroke="var(--grid)" stroke-width=".75">${grid}<g stroke="var(--outline)">${cross}</g></g>
+      <g stroke="var(--outline)" stroke-width=".9" stroke-linejoin="round">${town}</g>`;
+    const players=[[62,99,'blue'],[615,91,'teal'],[110,305,'violet'],[573,312,'orange'],[190,42,'teal'],[460,35,'violet'],[48,205,'orange'],[635,203,'blue'],[239,361,'blue'],[445,359,'teal']];
+    function draw(n) {
+      let rays='',bodies='';
+      players.slice(0,n).forEach(([x,y,c],i)=>{
+        const sign=x<340?1:-1, angle=Math.atan2(211-y,Math.abs(x-340))*180/Math.PI;
+        const a=angle*Math.PI/180;
+        const tx=sign*Math.cos(a),ty=Math.sin(a),nx=-ty*sign,ny=Math.cos(a);
+        const from=`${x+tx*23},${y+ty*23}`;
+        const edge=(w,d)=>`${340+tx*d+nx*w},${211+ty*d+ny*w}`;
+        const w=n===4?52:33;
+        rays+=`<g style="color:var(--${c})" fill="currentColor" stroke="currentColor">
+          <path d="M${from} L${edge(-w,21)} ${edge(w,21)}Z" fill-opacity="${n===4?.11:.06}" stroke-opacity=".35"/>
+          <path d="M${from} L340 211" fill="none" stroke-dasharray="5 5" stroke-width="1.65" class="sight"/></g>`;
+        const outer = i===4 || i===5 || i>=8;
+        const dy=outer?0:y<200?-43:43;
+        bodies+=`<g transform="translate(${x},${y})" style="color:var(--${c})">
+          <g transform="scale(${sign},1) rotate(${angle}) scale(${n===4?1:.77})" fill="currentColor" stroke="currentColor" stroke-linejoin="round">
+            <path d="M-21-13h32v29h-32z" rx="3"/><path d="M-21-13l7-6h31l-6 6Z" fill="var(--surface)"/><path d="M-21-13l7-6h31l-6 6Z" opacity=".28"/>
+            <path d="M11-13l6-6V9l-6 7Z" fill="var(--shade)"/>
+            <path d="M15-6 30-15V11L15 4Z" stroke-width="2"/>
+            <path d="M19-6l9-5m-44 3H5" stroke="var(--surface)" opacity=".68" stroke-width="2"/>
+            <circle cx="-13" cy="7" r="2.7" fill="var(--surface)"/>
+          </g>
+          <text text-anchor="middle" x="${outer?-sign*45:0}" y="${dy+5}" fill="currentColor" font-size="16" font-weight="700" font-family="var(--mono)">P${i+1}</text></g>`;
+      });
+      $('city').setAttribute('aria-label',n+' 个视角在街心的行人处交汇');
+      $('city-scene').innerHTML=`${art}${rays}${bodies}
+        <g transform="translate(340 211)" fill="var(--blue)">
+          <ellipse rx="26" ry="12" cy="17" opacity=".15"/>
+          <ellipse rx="26" ry="12" cy="17" fill="none" stroke="var(--blue)" stroke-dasharray="4 3" stroke-width="1.6"/>
+          <circle r="5.5" cy="-19" stroke="var(--surface)" stroke-width="1.5"/>
+          <path d="M-4-10l-3 11 5 4 5-13M-3 1l-9 15M-3 1 5 6l4 12M-3-9l-9 4-3 8M1-9l6 7 8-3" stroke="var(--blue)" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5"/>
+        </g>`;
     }
-    const verdict = obj(r).verdict || obj(r).status;
-    return `<section class="live on"><div class="live-head"><h3>H20 实测结果</h3>${verdict ? badge(verdict) : badge('已接入', 'info')}</div>
-      ${liveBody(r) || '<p class="dim">结果已接入，但没有可显示的字段。</p>'}</section>`;
-  }
-  function renderStageC() {
-    const sum = k => tracks.reduce((a, t) => a + toNum(t[k]), 0);
-    $('c-stats').innerHTML = stats([
-      ['设计模型', 'Claude Opus 5.6 Max'],
-      ['设计成本合计', usd(sum('opus_cost_usd'))],
-      ['Thinking tokens 合计', num(sum('opus_thinking_tokens'))],
-      ['Pod 预算合计', num(sum('budget_min')) + ' min'],
-      ['已接入实测', `${tracks.filter(t => !isNil(t.live_results)).length} / ${tracks.length}`]
-    ]);
-    $('c-note').innerHTML = isRow(C.schema_note) ? '' : txt(C.schema_note);
-    $('c-jump').innerHTML = tracks.map(t => `<a href="#track-${esc(t.id)}">${esc(t.id)} ${txt(t.title)}</a>`).join('');
-    $('c-tracks').innerHTML = tracks.map((t, i) => `<article class="card tc" id="track-${esc(t.id)}">
-      <div class="stack">
-        <div class="tc-head"><span class="tc-id">${esc(t.id)}</span>${badge(t.status)}</div>
-        <div><h2>${txt(t.title)}</h2><p class="dim">${txt(t.subtitle)}</p></div>
-        <div class="pills"><span class="pill">Pod 预算 ${unit(t.budget_min, ' min')}</span><span class="pill">Claude Opus 5.6 Max · ${usd(t.opus_cost_usd)}</span><span class="pill">${num(t.opus_thinking_tokens)} thinking tokens</span></div>
-        <div><h4>核心问题</h4><p class="tc-q">${txt(t.core_question)}</p></div>
-        <div><h4>设计要点</h4>${list(t.key_design)}</div>
-      </div>
-      <div class="stack"><div class="chart" id="chart-stagec-${esc(t.id)}"></div>${live(t, i)}</div>
-    </article>`).join('');
+    all('button',$('city-controls')).forEach(b=>b.onclick=()=>{markActive($('city-controls'),b);draw(+b.dataset.count);});
+    draw(4);
   }
 
-  /* ---------- 审计 ---------- */
-  function renderAudits() {
-    $('audit-stats').innerHTML = stats([
-      ['封存 HEAD', `<code>${esc(META.sealed_head || HEAD)}</code>`],
-      ['Stage A 运行基线', `<code>${esc(META.stage_a_runtime_base || META.stage_a_runtime_short || DASH)}</code>`],
-      ['模块数', num(META.modules_count)]
-    ]);
-    $('contracts').innerHTML = arr(U.contracts).map(c => `<article class="contract">
-      <div class="card-head"><h3>${txt(c.name)}</h3>${badge(c.status)}</div>
-      <p class="contract-metric">${num(c.metric)}</p><p class="dim">${txt(c.detail)}</p></article>`).join('');
-    $('provenance').innerHTML = table([
-      { h: '角色', f: r => `<b>${txt(r.role)}</b>` }, { h: '模型', f: r => txt(r.model) }, { h: '范围', f: r => txt(r.scope) },
-      { h: '结论', f: r => badge(r.verdict) }, { h: '产物', f: r => (isNil(r.artifact) ? DASH : Array.isArray(r.artifact) ? list(r.artifact) : txt(r.artifact)) }
-    ], U.model_provenance, '模型分工');
-    renderLedger();
-  }
-  function renderLedger() {
-    const rows = arr(U.commit_ledger), ws = words($('ledger-q').value), hit = rows.filter(c => matches(c, ws));
-    $('ledger-count').textContent = `${hit.length} / ${rows.length} 次提交`;
-    $('ledger').innerHTML = hit.length ? table([
-      { h: 'SHA', f: r => `<code>${esc(r.sha)}</code>` }, { h: '范围', f: r => txt(r.scope) }, { h: '说明', f: r => txt(r.summary) }
-    ], hit, '提交链') : '<div class="empty">没有匹配的提交。<button type="button" class="btn" data-act="clear-ledger">清除筛选</button></div>';
-  }
-
-  /* ---------- 事件 ---------- */
-  function syncTheme() {
-    const dark = root.getAttribute('data-theme') !== 'light';
-    $('theme-label').textContent = dark ? '浅色' : '深色';
-    $('theme-toggle').setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题');
-  }
-  function openSearch() {
-    if (S.tab !== 'overview') show('overview');
-    go('summary');
-    setTimeout(() => { $('q').focus({ preventScroll: true }); $('q').select(); }, 60);
-  }
-
-  document.addEventListener('click', e => {
-    const t = e.target;
-    if (!(t instanceof Element) || t.closest('.chart')) return;
-    const b = t.closest('button, a');
-    if (!b) return;
-    const d = b.dataset, seg = b.closest('.seg');
-    if (d.jump) {
-      if (b.tagName === 'A' && (e.metaKey || e.ctrlKey || e.shiftKey)) return;
-      e.preventDefault();
-      go(d.jump, d.sub);
-    } else if (seg && d.v) setSeg(seg.dataset.seg, d.v);
-    else if (d.pickLayer) pickLayer(d.pickLayer);
-    else if (d.preset) loadPreset(d.preset);
-    else if (d.flag) {
-      const f = S.flags[Number(d.flag)];
-      if (!f) return;
-      f.on = !f.on;
-      b.setAttribute('aria-pressed', String(f.on));
-      updateEnv();
-    } else if (d.act === 'clear-filter') { $('q').value = ''; setSeg('filter', 'all'); $('q').focus(); }
-    else if (d.act === 'clear-ledger') { $('ledger-q').value = ''; renderLedger(); $('ledger-q').focus(); }
-  });
-  document.addEventListener('keydown', e => {
-    const key = String(e.key || '').toLowerCase(), t = e.target;
-    const typing = t instanceof Element && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable);
-    const slash = key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
-    if (slash || (key === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); openSearch(); }
-  });
-  $('theme-toggle').addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    root.setAttribute('data-theme', next);
-    store.set(THEME_KEY, next);
-    syncTheme();
-    redraw();
-  });
-  $('open-search').addEventListener('click', openSearch);
-  $('simplex-btn').addEventListener('click', resample);
-  $('q').addEventListener('input', renderSummary);
-  $('ledger-q').addEventListener('input', renderLedger);
-  $('swap').addEventListener('change', e => { S.swap = e.target.checked; draw('chart-3b-camqk'); });
-  $('env-copy').addEventListener('click', onCopy);
-  $('env-reset').addEventListener('click', () => { if (S.preset) loadPreset(S.preset.id); });
-  window.addEventListener('hashchange', route);
-  let width = window.innerWidth, resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (window.innerWidth !== width) { width = window.innerWidth; redraw(); } }, 160);
-  });
-
-  /* ---------- 启动 ---------- */
-  syncTheme();
-  drawSimplex();
-  $('swap').checked = false;
-  if (!hasData) {
-    $('fatal').hidden = false;
-    $('fatal').innerHTML = '<h3>未读取到数据</h3><p>请确认 <code>data.js</code> 与 <code>index.html</code> 在同一目录，且定义了 <code>window.MULTICS_DATA</code>。</p>';
-  } else {
-    const failed = [];
-    [['总览', renderOverview], ['Stage A', renderStageA], ['Track 3A', render3A], ['Track 3B', render3B],
-      ['Track 3C', render3C], ['Stage C', renderStageC], ['审计', renderAudits]].forEach(([name, fn]) => {
-      try { fn(); } catch (err) { failed.push(name); console.error('[dashboard]', name, err); }
-    });
-    if (failed.length) {
-      $('fatal').hidden = false;
-      $('fatal').innerHTML = `<h3>部分内容未能显示：${failed.map(esc).join('、')}</h3><p>请检查 <code>data.js</code> 中对应字段的结构，详情见浏览器控制台。</p>`;
-    }
-  }
+  city();
+  overview();
+  tables();
+  layers();
+  stageC();
+  const choosePreset=presets();
+  window.MULTICS_PLAYGROUNDS.init();
+  window.MULTICS_CHARTS.init();
+  controls();
+  dialogs(choosePreset);
   route();
+
 })();
