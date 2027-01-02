@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const charts = new Map();
-
+  const phone = matchMedia('(max-width:740px)');
 
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fmt = (n, digits = 2) => n.toLocaleString('en-US', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -35,8 +35,17 @@
     tip.hidden = true;
     tip.setAttribute('role','tooltip');
     document.body.appendChild(tip);
-    let current;
+    let current, keyboard;
     const hide = () => { tip.hidden = true; current = null; };
+    const position = (x,y,above=y) => {
+      const top = y + 16 + tip.offsetHeight < innerHeight ? y + 16 : above - tip.offsetHeight - 14;
+      tip.style.left = Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';
+      tip.style.top = Math.max(8,Math.min(top,innerHeight-tip.offsetHeight-8))+'px';
+    };
+    const followFocus = () => {
+      const box = current.getBoundingClientRect();
+      position(box.x+box.width/2,box.bottom,box.top);
+    };
     const show = e => {
       const target = e.target.closest?.('[data-chart-tip]');
       if (!target) { if (current) hide(); return; }
@@ -45,18 +54,21 @@
         tip.hidden = false;
         current = target;
       }
-      const keyboard = e.type === 'focusin';
-      const box = keyboard && target.getBoundingClientRect();
-      const x = keyboard ? box.x + box.width/2 : e.clientX;
-      const y = keyboard ? box.bottom : e.clientY;
-      const top = y + 16 + tip.offsetHeight < innerHeight ? y + 16 : y - tip.offsetHeight - 14;
-      tip.style.left = Math.max(8,Math.min(x+12,innerWidth-tip.offsetWidth-8))+'px';
-      tip.style.top = Math.max(8,top)+'px';
+      keyboard=e.type==='focusin';
+      if(keyboard)followFocus();
+      else position(e.clientX,e.clientY);
     };
     for (const event of ['pointermove','pointerdown','focusin']) document.addEventListener(event, show);
-    document.addEventListener('pointerout', e => { if (!e.relatedTarget || (current && !current.contains(e.relatedTarget))) hide(); });
+    document.addEventListener('pointerout', e => {
+      if(e.pointerType!=='touch' && !keyboard && current && !current.contains(e.relatedTarget))hide();
+    });
     document.addEventListener('focusout', hide);
-    document.addEventListener('scroll', hide, true);
+    document.addEventListener('scroll', () => {
+      if(!current)return;
+      if(keyboard && current===document.activeElement && current.getClientRects().length)followFocus();
+      else hide();
+    }, true);
+    window.addEventListener('resize',hide);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
   }
 
@@ -69,13 +81,15 @@
     root.innerHTML = row(groups, ([label,opts],i) =>
       `<div class="fig-tools"><span class="fig-label">${esc(label)}</span><div class="seg" role="group" aria-label="${esc(label)}">${row(opts,(s,j) =>
       `<button type="button" data-fig-group="${i}" data-fig-opt="${j}">${esc(s)}</button>`)}</div></div>`) + '<div class="fig-body"></div>';
+    const responsive = root.closest('.design');
     const redraw = () => {
       root.querySelectorAll('[data-fig-group]').forEach(b => {
         const active = selected[b.dataset.figGroup] === +b.dataset.figOpt;
         b.classList.toggle('active',active);
         b.setAttribute('aria-pressed',String(active));
       });
-      root.querySelector('.fig-body').innerHTML = render(...selected);
+      const compact=responsive && phone.matches && !root.classList.contains('zoomed');
+      root.querySelector('.fig-body').innerHTML = responsive ? render(...selected,compact) : render(...selected);
     };
     const select = (index,group=0) => {
       if (!groups[group]?.[1][index]) return;
@@ -86,30 +100,45 @@
       const b = e.target.closest('[data-fig-group]');
       if (b) select(+b.dataset.figOpt,+b.dataset.figGroup);
     });
+    if(responsive){
+      const zoom=document.createElement('button');
+      zoom.type='button';
+      zoom.className='zoom-chart';
+      const magnify=large=>{
+        root.classList.toggle('zoomed',large);
+        zoom.setAttribute('aria-pressed',String(large));
+        zoom.textContent=large?'适合屏幕':'放大横滑';
+      };
+      magnify(false);
+      root.querySelector('.fig-tools').appendChild(zoom);
+      zoom.onclick=()=>{magnify(!root.classList.contains('zoomed'));redraw();};
+      phone.addEventListener('change',()=>{magnify(false);redraw();});
+    }
     charts.set(name,select);
     redraw();
   }
 
   // Bars sharing an axis use the same scale. Labels stay outside even the smallest bars.
   function grouped(caption,rows,series,max,format,options={}) {
-    const left = options.left || 152, w = 780, sw = w-left-(options.right||148);
-    const step = series.length === 1 ? 44 : 18*series.length+20;
+    const compact=options.compact;
+    const left = compact?8:options.left || 152, w = compact?356:780, sw = w-left-(compact?84:options.right||148);
+    const step = (series.length === 1 ? 44 : 18*series.length+20)+(compact?24:0);
     const height = step*rows.length+34;
     const x = v => left+sw*v/max;
     const ticks = options.ticks || [0,.25,.5,.75,1].map(t=>Math.round(t*max*100)/100);
     let body = row(ticks,t => line(x(t),25,x(t),height-6) + center(x(t),11,t,'muted',500,13));
     body += row(rows, (item,i) => {
-      const y = 28+step*(i+.5);
+      const y = 28+step*(i+.5), by=y+(compact?12:0);
       const detail = series.map(([name,,key]) => name+'   '+format(item[key],item,key)).join('\n');
       const c = item.color || 'ink';
       const bars = row(series,([,color,key],j) => {
-        const v=item[key], cy=y+(j-(series.length-1)*.5)*18;
+        const v=item[key], cy=by+(j-(series.length-1)*.5)*18;
         return rect(left,cy-(series.length===1?9:6),x(v)-left,series.length===1?18:12,item.color||color,3)
           + text(x(v)+8,cy,format(v,item,key),item.color||'ink','start',600,13.5);
       });
-      return mark(item.tip || item.name+'\n'+detail,hit(1,y-step/2,w-2,step)+text(6,y,item.name,c,'start',650)+bars);
+      return mark(item.tip || item.name+'\n'+detail,hit(1,y-step/2,w-2,step)+text(6,compact?y-step/2+13:y,item.name,c,'start',650)+bars);
     });
-    return title(caption,series.length>1?series:[]) + svg(caption,height,body);
+    return title(caption,series.length>1?series:[]) + svg(caption,height,body,w);
   }
 
   function stacked(caption,rows,series,total,max,ticks,format) {
@@ -296,19 +325,19 @@
     const arms=d.part_b_arms;
     const specs=[
       ['SfM 有效率 ↑','sfm_valid_pct',100,v=>fmt(v)+'%',0],
-      ['RotErr · 共同有效样本 ↓','roterr_common_rad',2.5,v=>fmt(v,3)+' rad',0],
-      ['RotErr · 失败按最差值填补 ↓','roterr_worst_rad',30,v=>fmt(v,3)+' rad',0],
+      ['RotErr · rad (42f sum) · 共同有效样本 ↓','roterr_common_rad',2.5,v=>fmt(v,3)+' rad',0],
+      ['RotErr · rad (42f sum) · 失败按最差值填补 ↓','roterr_worst_rad',30,v=>fmt(v,3)+' rad',0],
       ['视频分布距离 FVD ↓','fvd',560,v=>fmt(v),1],
       ['教师强制 TF MSE ↓','tf_mse',.36,v=>fmt(v,6),1]
     ];
-    mount('rollout',[['聚焦方案',arms.map(a=>a.id==='GT'?'GT 真值':'Arm '+a.id),1],['横向比较',['SfM 有效率','RotErr · 共同有效','RotErr · 最差填补','FVD','TF MSE']]],(selected,v)=>{
+    mount('rollout',[['聚焦方案',arms.map(a=>a.id==='GT'?'GT 真值':'Arm '+a.id),1],['横向比较',['SfM 有效率','RotErr · rad (42f sum) 共同有效','RotErr · rad (42f sum) 最差填补','FVD','TF MSE']]],(selected,v)=>{
       const focus=arms[selected], [caption,key,max,format,start]=specs[v];
       const rows=arms.map((a,i)=>({...a,name:(i?'Arm '+a.id:'GT 真值')+(i===selected?'  ◀':''),color:i===selected?armColors[i]:'muted',tip:a.label+'\n'+caption+'   '+(a[key]==null?'无':format(a[key]))})).slice(start);
       if (v===4) rows.push({name:'C_global',tf_mse:d.tf_extra[0].mse,color:'rose',tip:'朴素全局 Log-N\nMSE 0.338309 · Δ +0.004695'});
       const label=(n,a)=>format(n)+(v===0?' · '+a.sfm_valid_n+'/60':'');
       const chart = grouped(caption,rows,[[caption,'blue',key]],max,label,{left:120,right:170});
       return title(focus.label)+unit('RotErr 单位 · rad (42 帧累计弧度) / rad (42f sum)')+
-        stats([['SfM 有效视频',focus.sfm_valid_n+' / 60',armColors[selected]],['共同有效 RotErr',fmt(focus.roterr_common_rad,3)+' rad'],['最差填补 RotErr',fmt(focus.roterr_worst_rad,3)+' rad'],['末段 GeoKPM',fmt(focus.periods[3])+'%']])+
+        stats([['SfM 有效视频',focus.sfm_valid_n+' / 60',armColors[selected]],['共同有效 RotErr · rad (42f sum)',fmt(focus.roterr_common_rad,3)+' rad'],['最差填补 RotErr · rad (42f sum)',fmt(focus.roterr_worst_rad,3)+' rad'],['末段 GeoKPM',fmt(focus.periods[3])+'%']])+
         chart+(v>=3?note('GT 作为真值参照，没有对应的生成误差分数。'):v===1?note('D−A 按视频平均为 +0.148 rad，等权按回合平均却是 -0.164 rad。样本选择和聚合权重会改变方向。'):'')+
         decay(d,selected);
     });
@@ -393,7 +422,136 @@
     });
   }
 
-  // The following figures are experiment designs. No outcome is drawn in advance.
+  // C1 uses the same formatted measurements as the detailed tables. Each
+  // column has its own zero-based scale, so lengths compare vertically only.
+  function baselineGrid(table, columns, compact, separator) {
+    const width = (compact?356:624) / columns.length;
+    const at = j => (compact?0:146) + j * width;
+    let body = row(columns, ([,label,,color],j)=>center(at(j)+width/2,16,compact?label.replace(' (42f sum)',''):label,color,650,13.5));
+    body += row(table.rows,(values,i)=>{
+      const y=compact?74+i*68:52+i*42;
+      const tip = [values[0],...values.slice(1).map((v,k)=>table.headers[k+1]+'   '+v)].join('\n');
+      return mark(tip,(compact?hit(2,y-44,352,66):hit(2,y-19,776,39))+text(8,compact?y-30:y,values[0],'ink','start',650)
+        +row(columns,([key,,max,c],j)=>{
+          const v=values[key].split(' ')[0], left=at(j)+9, scale=width-18;
+          return rect(left,y+9,scale,6,'soft',3)+rect(left,y+9,parseFloat(v)*scale/max,6,c,3)
+            +center(left+scale/2,y-5,v,'ink',600,14);
+        })) + (i===separator?line(6,y+21,compact?350:774,y+21,'muted',1,'4 5'):'');
+    });
+    return svg(table.title,34+(compact?68:42)*table.rows.length,body,compact?356:780);
+  }
+
+  function c1Figures(r) {
+    const {shares,rounds,strata,bridge,camera,reruns}=Object.fromEntries(r.tables.filter(t=>t.id).map(t=>[t.id,t]));
+    mount('c1',[['C1',['构成与泄漏','地图与出生阶段','相机双跑','Phase 0 · 流水线']]],(view,compact)=>{
+      const w=compact?356:780;
+      if(view===3) return pipeline();
+      if(view===2) {
+        const x=v=>compact?12+70*v:206+v*116;
+        let body = row([0,1,2,3,4],v=>line(x(v),33,x(v),compact?222:166,v===3?'rose':'line',v===3?2:1,v===3?'5 4':'')
+          +center(x(v),16,v===3?'门槛 3.00%':v+'%',v===3?'rose':'muted',600,13));
+        body+=row(reruns.rows,([label,value,limit,status],i)=>{
+          const y=compact?77+i*64:54+i*44, c=status==='PASS'?'teal':'rose', end=x(parseFloat(value));
+          return mark(label+' · 203 个共同有效视频\n相对差异 '+value+' · 门槛 '+limit+' · '+status+(i===1?'\n未舍入读数 3.102%':''),
+            (compact?hit(2,y-40,352,60):hit(2,y-20,776,40))+text(8,compact?y-25:y,label,'ink','start',650)
+            +line(x(0),y,end,y,c,5)+dot(end,y,c,6)+text(end+12,y,value,c,'start',700)+text(w-14,y,status,c,'end',700));
+        });
+        return title('first100 · 对照历史基线，H1–H3 PASS')+(compact?unit('RotErr · rad (42f sum)'):'')
+          +baselineGrid(camera,[[3,'RotErr · rad (42f sum)',3,'blue'],[4,'TransErr',15,'teal'],[5,'CamMC',15,'violet']],compact)
+          +note('逐列比较。历史基线验收 H1–H3 报告偏差 0.13%–4.03%，均在 5% 以内。')
+          +title('两次重跑互比 · 203 个共同有效视频的相对差异')
+          +svg(reruns.title,compact?230:170,body,w)
+          +flag('R_FAIL · R2 的 TransErr 为 3.102%，超过 3.00%。两次结果逐位相同的有 0/203，camera 验收仍未关闭。')
+          +note('R1 与 R3 均通过。R1 的 Jaccard 为 0.9667，McNemar p=1.0。');
+      }
+      if(view===1) {
+        const pairs=bridge.rows.slice(0,3).map(([label,n,value,gt,shuffled],i)=>({
+          name:['val90r · 视锥','first100 · 视锥','first100 · MEt3R'][i],
+          value:parseFloat(value),gt:parseFloat(gt),
+          tip:label+' · '+n+' 对\n生成 '+value+' · 真值 '+gt+(i===0?' · 打乱 '+shuffled:'')
+        }));
+        return title('val90r · 5 张地图与出生阶段')+unit('RotErr · rad (42 帧累计弧度)')
+          +baselineGrid(strata,[[2,'PSNR · dB ↑',20,'blue'],[5,'GeoKPM ↑',60,'teal'],[7,'SfM Valid ↑',60,'violet'],[8,'RotErr rad (42f sum)',15,'amber']],compact,4)
+          +note('只在同列比较。GeoKPM 限于 GT ≥ 50% 的视角对。† Inferno 仅一场，按回合聚类。虚线下按出生阶段重新分组。')
+          +grouped('GeoKPM · 换选取规则，分数也会变',pairs,[['生成','blue','value'],['真值 GT','teal','gt']],100,v=>fmt(v)+'%',{left:164,right:90,compact})
+          +note('val90r 视锥规则下，生成 36.73%，真值 82.66%，打乱真值 12.16%。同样的规则下 first100 为 37.40%，历史 MEt3R 选出的视角对为 54.18%。');
+      }
+      const x=v=>compact?20+3.14*v:243+4.5*v;
+      let body=row([0,25,50,75,100],v=>(compact?'':line(x(v),30,x(v),328))+center(x(v),14,v+'%','muted',550,13));
+      body+=row(shares.rows,([label,mix,leak],i)=>{
+        const y=compact?64+53*i:48+38*i, mid=x(parseFloat(mix)),ty=compact?y-21:y;
+        return mark(label+' · first100 − val90r\n地图 / 对局构成 '+mix+'\n泄漏相关 '+leak,
+          (compact?hit(2,y-33,352,50):hit(2,y-18,776,36))+text(compact?20:7,ty,label,'ink','start',650,13.5)
+          +text(compact?269:232,ty,mix,'blue','end',700)+rect(x(0),y-8,mid-x(0),16,'blue',0)
+          +rect(mid,y-8,x(100)-mid,16,'amber',0)+text(compact?289:705,ty,leak,'amber','start',700));
+      });
+      const cards=row(rounds.rows,([name,psnr,lpips,detail],i)=>badge(compact?6:6+258*i,compact?6+78*i:6,compact?344:246,70,
+        name+' · '+psnr+' dB',['直接训练重叠','20 场干净对局','仅同局，未进 P4 训练'][i],['amber','blue','teal'][i],
+        name+' · '+detail+'\nPSNR '+psnr+' dB · LPIPS '+lpips));
+      return title('first100 − val90r · 两份成绩单为什么不同？',[['地图 / 对局构成','blue'],['泄漏相关','amber']])
+        +svg(shares.title,compact?456:336,body,w)+note('每条合计 100%。橙色是与重叠比赛相关的差距，不能当作泄漏的因果效应。SSIM 两项方向相反，见明细。')
+        +title('同一张地图 · 2391949 的回合反转')+svg(rounds.title,compact?238:82,cards,w)
+        +note('预注册结论 inconclusive。直接训练重叠的 r20 低于干净对照，较高的分数来自 r21。泄漏侧只有 1 场，最小秩 p=0.0952。');
+    });
+  }
+
+  function c2Figures(r) {
+    const {cells,paired,perf,segments}=Object.fromEntries(r.tables.filter(t=>t.id).map(t=>[t.id,t]));
+    mount('c2',[['C2',['上线判定','7 项配对区间','性能与机制','Phase 0 · 不完整 2×2']]],(view,compact)=>{
+      if(view===3) return precision();
+      if(view===2) {
+        const cards=row(perf.rows.slice(0,3),([label,a,b,gain],i)=>badge(compact?6:6+258*i,compact?6+82*i:6,compact?344:246,74,
+          ['训练 '+gain,'显存 '+gain,'推理 '+gain][i],
+          ['4.2839 → 3.9938 s','116.98 → 104.45 GiB','13.17 → 12.33 min/wave'][i],
+          ['blue','teal','violet'][i],label+' · '+gain+'\nFP64 '+a+' → FP32 '+b));
+        const body=row(segments.rows,([part,frames,delta],i)=>{
+          const y=compact?42+60*i:26+i*44, c=i===1?'rose':'amber', start=651+parseFloat(delta)*77;
+          const tip='2391951 · '+part+' '+frames+' 帧\nGeoKPM '+delta+' pp';
+          if(compact)return mark(tip,hit(2,y-40,352,55)+text(13,y-24,part+' · '+frames+' 帧','ink','start',650)
+            +text(342,y-24,delta+' pp',c,'end',700)+rect(20,y-8,312,16,'soft',3)
+            +rect(332+parseFloat(delta)*52,y-8,-parseFloat(delta)*52,16,c,3));
+          return mark(tip,hit(1,y-20,778,40)
+            +text(8,y,part+' · '+frames+' 帧','ink','start',650)
+            +rect(189,y-8,462,16,'soft',3)+rect(start,y-8,651-start,16,c,3)
+            +text(767,y,delta+' pp',c,'end',700));
+        })+row([-6,-4,-2,0],v=>center(compact?332+52*v:651+v*77,compact?190:147,v+' pp','muted',550,13));
+        return title('FP64 → FP32 · 训练、显存与 50 步推理')+svg(perf.title,compact?250:86,cards,compact?356:780)
+          +stats([['D1 · 融合翻转假说否决','frac_ne ≤ 1.488e-5','teal'],['D2 · 误差差值','|ΔMSE| ≤ 6.85e-6','blue'],['D2 · 方向对齐','|bias_cos| ≤ 6.15e-4','violet']])
+          +note('D1 源码核查确认融合保留 BF16 转换次序，实测远低于假设的 20%。D2 每模式 24 次教师强制前向，4 段上的扰动方向对齐可忽略。')
+          +title('§0 · 2391951 的 GeoKPM 变化集中在中段')+svg(segments.title,compact?206:164,body,compact?356:780)
+          +note(segments.note);
+      }
+      if(view===1) {
+        const x=v=>compact?178+v*10.5:333+v*11.5, h=compact?466:355;
+        let body=(compact?'':text(7,20,'配对对比','muted','start',650)+text(760,20,'差值 [95% CI] · pp','muted','end',650))
+          +text(x(-2.38)-5,20,'历史 -2.38','amber','end',650)
+          +text(x(0)+5,20,'0 · 无差异','ink','start',650)
+          +row([-15,-10,-5,0,5,10,15],v=>line(x(v),39,x(v),h-33,v?'line':'ink',v?1:1.5)+center(x(v),h-14,v,'muted',550,13))
+          +line(x(-2.38),39,x(-2.38),h-33,'amber',2,'5 4');
+        body+=row(paired.rows,([name,comparison,value,lo,hi,p],i)=>{
+          const y=compact?78+56*i:58+41*i,c=i===1?'teal':'blue',interval=value+' ['+lo+', '+hi+']', ty=compact?y-24:y;
+          return mark((i<6?name+' · ':'')+comparison+'\n'+interval+' pp\np='+p,
+            (compact?rect(3,y-34,350,20,'surface',0)+hit(2,y-35,352,52):hit(2,y-19,776,38))+text(7,ty,name,'ink','start',650,13.5)
+            +line(x(lo),y,x(hi),y,c,2.5)+line(x(lo),y-5,x(lo),y+5,c,2)+line(x(hi),y-5,x(hi),y+5,c,2)
+            +dot(x(value),y,c,5.5)+text(compact?348:760,ty,interval,c,'end',650,14));
+        });
+        return title('val16 · GeoKPM 的 Studentized 95% CI（pp）')+svg(paired.title,h,body,compact?356:780)
+          +note('点是估计差值，线是置信区间。7 项区间都跨 0，包括 A@64−v47@64（p=0.0522）。虚线是历史零样本差值 -2.38 pp。')
+          +note('16 场对局、单种子，σ_d = 8.77–14.88 pp。比赛间波动较大，辨别小差异的能力有限，subtype = underpowered。');
+      }
+      const rows=cells.rows.slice(0,5).map(([name,match,pair,,,,anchor])=>({
+        name,match:parseFloat(match),anchor:parseFloat(anchor),
+        tip:name+'\nval16 按场 '+match+' · 按对 '+pair+'\nfirst100 按对 '+anchor
+      }));
+      return grouped('GeoKPM · 5 个单元，两种汇总口径',rows,
+        [['val16 · 按场','blue','match'],['first100 · 按视角对','violet','anchor']],80,v=>fmt(v,3)+'%',{left:103,right:100,compact})
+        +note('真值 GT 分别为 val16 95.926%（按场）与 first100 92.485%（按对）。先在每套评测内部比较 B@32 与 A@64。')
+        +stats([['val16 · 按场，p=0.1381','+5.047 pp','blue'],['first100 · 按视角对','-2.739 pp','violet'],['first100 · 按回合','-2.4206 pp','rose']])
+        +flag('ship_fp32 = False · 唯一失败的上线条件是 first100_c2_mean = -2.4206 pp < -1.19 pp。继续使用 WAN_FP32_ROPE=0。');
+    });
+  }
+
+  // Phase 0 plans stay available alongside the audited measurements.
   function pipeline() {
     const body=badge(8,23,144,64,'val90r','100 行 · 400 视频','blue')
       +arrow(158,55,186,55,'blue')
@@ -416,19 +574,137 @@
     const body=center(309,20,'@64 · FP64 评测','muted',600,14)+center(552,20,'@32 · FP32 评测','muted',600,14)
       +text(16,76,'A · FP64 训练','ink','start',650,15)+text(16,158,'B · FP32 训练','ink','start',650,15)
       +badge(198,42,222,68,'A@64 · 匹配','基线权重与精度一致','teal')
-      +badge(441,42,222,68,'A@32 · 切换','检查只改推理的损失','amber')
+      +badge(441,42,222,68,'A@32 · 有意省略','未执行此单元','muted')
       +badge(198,124,222,68,'B@64 · 切换','检查换回高精度的影响','amber')
       +badge(441,124,222,68,'B@32 · 匹配','检查适应能否恢复','teal')
-      +line(15,214,765,214)
-      +badge(15,238,166,68,'D1 · 算子诊断','固定输入与权重','blue')
-      +arrow(188,272,221,272,'blue')+badge(227,238,229,68,'FUSE_NORM=0','保留中间 BF16 舍入','blue')
-      +center(482,272,'对比','muted',550,13)+badge(508,238,252,68,'FUSE_NORM=1','融合后跳过中间舍入','violet');
-    return title('C2 · 分开检验训练精度与评测精度')+svg('两行训练方案和两列评测精度的因果矩阵',322,body)
-      +note('横读同一组权重换评测精度，竖读同一评测精度换训练方案。下方 D1 另外隔离融合路径。');
+      +text(16,240,'v47 · 零样本','ink','start',650,15)
+      +badge(198,206,222,68,'v47@64','原始评测精度','blue')
+      +badge(441,206,222,68,'v47@32','仅切换评测精度','blue')
+      +line(15,296,765,296)
+      +badge(15,320,166,68,'D1 · 算子诊断','固定输入与权重','blue')
+      +arrow(188,354,221,354,'blue')+badge(227,320,229,68,'FUSE_NORM=0','保留中间 BF16 舍入','blue')
+      +center(482,354,'对比','muted',550,13)+badge(508,320,252,68,'FUSE_NORM=1','融合核保留 BF16 转换次序','violet');
+    return title('C2 · 不完整 2×2 + 零样本')+svg('三项适应微调与两项零样本对照',404,body)
+      +note('有意省略 A@32。val16 和 first100 各 5 个单元，共 10 个。D1 单独检查归一化融合是否改变舍入。');
+  }
+
+  function c3Figures(r) {
+    // Keep printed precision and cohorts identical to the audit tables.
+    const {family1,family2,tests,teacher,speed,ddp}=Object.fromEntries(r.tables.map(t=>[t.id,t.rows]));
+    function paretoView(compact) {
+      const left=compact?47:75, right=compact?348:755;
+      const x=s=>left+(compact?294:680)*Math.log(s/30)/Math.log(820/30);
+      const y=v=>48+(v-.51)*5200;
+      const points=family2.map(([name,s,lp,fid,fvd,geo,action,vae])=>{
+        const color=name.startsWith('N')?'muted':name.startsWith('T')?'violet':name==='S8-RN'?'amber':'blue';
+        const paired=speed.filter(a=>a[0]===name).map(a=>'相对 '+a[1]+'   '+a[2]);
+        const tip=[name+' · n=12','rollout   '+s+' s · LPIPS   '+lp,
+          fid!=='—'&&'FID   '+fid+' · FVD   '+fvd, geo!=='—'&&'GeoKPM   '+geo,
+          action!=='—'&&'ActionAcc   '+action,vae!=='—'&&'含 VAE   '+vae+' s', ...paired,
+          name==='T50-G5'&&'冷首块 · H5 unavailable_ref_path_unverified',
+          name==='S8-RN'&&'探索性 ΔLPIPS −0.0054，95% CI 跨 0'
+        ].filter(Boolean).join('\n');
+        return {name,s,lp,color,tip,px:x(s),py:y(lp)};
+      });
+      // Lower latency and lower LPIPS both improve the point estimate.
+      const edge=points.filter(p=>!points.some(q=>q!==p && q.px<=p.px && q.py<=p.py))
+        .sort((a,b)=>a.px-b.px);
+      let body=text(4,14,'LPIPS 越低越好','ink','start',650)
+        +text(right,14,'越靠左，单卡生成越快','muted','end',550,13)
+        +row([.51,.52,.53,.54,.55,.56,.57],v=>line(left,y(v),right,y(v))+text(left-10,y(v),fmt(v),'muted','end',500,13))
+        +row(compact?[35,50,80,125,200,350,700]:[35,50,80,125,200,350,500,700],s=>line(x(s),34,x(s),360,'line',1,'3 4')+center(x(s),379,s,'muted',500,13))
+        +center(compact?178:415,407,'单卡 rollout 延迟 · 秒（对数轴）','muted',550,14)
+        +path(edge.map(p=>[p.px,p.py]),'teal',2,'5 4');
+      body+=row(points,({name,color,s,lp,tip,px,py})=>{
+        const alignRight=name.startsWith('T'), extent=compact?146:231;
+        const label=name+'  ·  '+lp+(compact?'':'  ·  '+s+' s');
+        const dy=compact && name==='T50-G5'?-23:0;
+        return mark(tip,hit(alignRight?px+9-extent:px-9,py-9+dy,extent,18)+dot(px,py,color,6)
+          +(dy?line(px,py-7,px,py+dy,color):'')
+          +'<g paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round">'
+          +text(px+(alignRight?-11:11),py+dy,label,color,alignRight?'end':'start',650,13.5)+'</g>');
+      });
+      return title('质量与速度的 Pareto 前沿 · 教师对齐 n=12',[
+        ['未蒸馏','muted'],['四步学生','blue'],['八步探索','amber'],['教师','violet']
+      ])+svg('单卡延迟与 LPIPS，左上方更优。九组点估计和非支配前沿',425,body,compact?356:780)
+        +note((compact?'轻触各点查看耗时。':'点旁依次标出生成组、LPIPS 和耗时。')+'虚线连接当前样本中兼顾速度和画质的点估计。加速比分别相对 T50-G1 和冷首块 T50-G5。')
+        +stats([
+          ['S4-FINAL · 4 步',speed[0][2]+' / '+speed[1][2],'blue'],
+          ['S8-RN · 8 步探索',speed[2][2]+' / '+speed[3][2],'amber'],
+          ['8 次 DMD2 更新追回差距',teacher[2][1],'teal'],
+          ['N4-RN → T50-G1 · 95% CI',teacher[2][2]]
+        ])
+        +note('S8-RN 的 GeoKPM 为 20.19%。相对 T50-G1，ΔLPIPS = -0.0054，95% CI [-0.0145, +0.0035] 跨 0。仅作探索，不报告 p 值。')
+        +note('冷首块 T50-G5 的参考路径未通过验证，H5 unavailable_ref_path_unverified。');
+    }
+
+    function fourStepView(compact) {
+      const x=i=>compact?84+i*89:186+i*172;
+      const panels=[['LPIPS',3,.48,.53,'blue'],['FID',4,50,80,'violet'],['FVD',5,400,1100,'teal']];
+      const pos=(j,v)=>56+j*115+79*(panels[j][3]-v)/(panels[j][3]-panels[j][2]);
+      let body=row(panels,([label,key,lo,hi,c],j)=>{
+        const steps=family1.flatMap((a,i)=>{
+          const v=pos(j,a[key]);
+          const middle=(x(i)+x(i-1))/2;
+          return i?[[middle,pos(j,family1[i-1][key])],[middle,v],[x(i),v]]:[[x(i),v]];
+        });
+        return text(6,pos(j,(lo+hi)/2),label+' ↓',c,'start',650)
+          +row([lo,hi],t=>text(compact?43:115,pos(j,t),t,'muted','end',500,13)+line(compact?54:126,pos(j,t),compact?392:765,pos(j,t)))
+          +path(steps,c,2.5);
+      });
+      body+=row(family1,([name,psnr,ssim,lp,fid,fvd,geo,acc],i)=>{
+        const h=tests.find(a=>a[1]===name);
+        const tip=[name+' · n=32','LPIPS   '+lp+' · FID   '+fid+' · FVD   '+fvd,
+          'PSNR   '+psnr+' dB · SSIM   '+ssim,'GeoKPM   '+geo+(acc==='—'?'':' · n=30'),
+          h?h[0]+' · ΔLPIPS   '+h[2]+' '+h[3]:'ActionAcc   '+acc,
+          h?'p_Holm = '+h[4]:'H1–H3 3/3 PASS'].join('\n');
+        return mark(tip,(compact?hit(x(i)-42,2,84,374):hit(x(i)-59,2,118,374))+center(x(i),15,name,i===3?'teal':'ink',700)
+          +row(panels,([,key,,,c],j)=>{
+            const value=family1[i][key], cy=pos(j,value);
+            return dot(x(i),cy,c,6)+center(x(i),cy-17,value,c,650,14);
+          }));
+      });
+      return title('Family 1 · 四步生成的三项质量指标，均越低越好')
+        +svg('32 场独立对局，每臂 128 段视频。四种方法的 LPIPS、FID 和 FVD',380,body,compact?398:780)
+        +note('每行使用独立刻度。四列是不同生成方案。S4-INIT 只做 ODE 预热，S4-FINAL 再接受 8 次 DMD2 学生更新。')
+        +stats([['H1 / H2 / H3','3/3 PASS','green'],['三项校正检验','p_Holm = 3.00e-6','teal'],
+          ['判别器 / 教师 MSE','0.1151 / 0.1296'],['判别器 MSE 降幅','-11.2%','blue']])
+        +note('归因门控通过。训练外 core16 的 16 段在 σ=0.50 和 σ=0.8333 下均为判别器 16/16 全胜。');
+    }
+
+    function throughputView(compact) {
+      const cycle=ddp[0];
+      const run=row(['A1','C1','A2'],(id,i)=>{
+        const x=compact?8:8+265*i;
+        return (i&&!compact?arrow(x-46,43,x-9,43):'')
+          +badge(x,compact?5+i*84:5,compact?340:212,76,id+' · '+fmt(+cycle[i+1])+' s',i===1?'加速蒸馏 · '+cycle[4]:'基线 · 第 '+(i?2:1)+' 次',i===1?'teal':'blue',
+            id+' · '+cycle[i+1]+' s\n'+(i===1?'保守加速 1.4785× · 4/4 数值对齐':'A1 → A2 漂移 0.0067%'));
+      });
+      const x=v=>compact?14+13.25*v:188+22*v;
+      const ticks=row([0,5,10,15,20],v=>line(x(v),26,x(v),compact?320:230)+center(x(v),12,v+'×','muted',500,13));
+      const bars=row(speed,([student,ref,gain,ci,total,totalCI],i)=>{
+        const cy=compact?75+i*74:54+i*50, hasVAE=total!=='—';
+        const tip=[student+' vs '+ref,'rollout   '+gain+(hasVAE?' '+ci:''),hasVAE?'含 VAE   '+total+' '+totalCI:'八步探索 · 仅列出 rollout 加速比'].join('\n');
+        return mark(tip,(compact?hit(2,cy-43,352,70):hit(2,cy-24,776,48))+text(6,compact?cy-30:cy,student+' / '+ref,'ink','start',650,14)
+          +row(hasVAE?[gain,total]:[gain],(value,j)=>{
+            const end=x(parseFloat(value)), y=cy+(hasVAE?j*18-9:0), c=j?'violet':'blue';
+            return rect(x(0),y-6,end-x(0),12,c,3)+text(end+9,y,value,c,'start',650,14);
+          }));
+      });
+      return title('八卡 30 层 DDP 蒸馏训练 · A–B–A 复现')+svg('A1、加速档 C1、A2 周期耗时',compact?254:86,run,compact?356:780)
+        +note('基线漂移 0.0067%，4/4 数值对齐。峰值分配显存 61.11 → 56.62 GiB（-7.3%），预留显存 71.88 → 62.03 GiB（-13.7%）。')
+        +title('单卡配对加速比 · n=12',[['rollout','blue'],['含 VAE','violet']])
+        +svg('四步和八步学生相对两种教师的加速比',compact?330:238,ticks+bars,compact?356:780)
+        +stats([['八卡实时流水线','13.191 FPS','blue'],['20 FPS · 仅重复 1 次','inconclusive','amber'],['S4-INIT 对 SDPA · n=8','1.63×','teal']])
+        +note('S8-RN 只列出 rollout 加速比。T50-G5 采用冷首块，两组以它为参照的倍率只描述时间。');
+    }
+
+    mount('c3',[['C3',['质量与速度','四步蒸馏','八卡与单卡','Phase 0 设计']]],(i,compact)=>
+      [paretoView,fourStepView,throughputView,frontier][i](compact));
   }
 
   function frontier() {
-    let body=arrow(39,229,39,18)+arrow(39,229,766,229)+text(53,15,'质量 ↑ 待测','muted','start',600)
+    let body=arrow(39,229,39,18)+arrow(39,229,766,229)+text(53,15,'质量 ↑ 设计示意','muted','start',600)
       +text(765,247,'去噪步数 → 分组示意','muted','end',550,13.5);
     const groups=[
       ['4 步','N4 / N4-RN','S4-INIT / MID / FINAL','约 20.4×','blue'],
@@ -437,7 +713,7 @@
     ];
     body+=row(groups,([steps,base,arms,gain,c],i)=>{
       const x=61+i*235;
-      return mark(steps+' · '+base+' · '+arms+'\n'+(i===2?'质量基准，等待实测':'单卡理论加速 '+gain+'，等待质量实测'),
+      return mark(steps+' · '+base+' · '+arms+'\n'+(i===2?'预设质量基准':'Phase 0 单卡理论加速 '+gain),
         rect(x,39,214,169,c,10,.07)+center(x+107,63,steps,c,700,17)+center(x+107,97,base,'ink',550,14)
         +center(x+107,123,arms,'ink',550,14)+line(x+23,146,x+191,146,c,1,'3 4')+center(x+107,175,i===2?gain:'单卡理论 '+gain,c,650,14));
     });
@@ -445,7 +721,199 @@
       +badge(301,275,218,65,'GPU 组 B','4 张 H20-3e','teal')+arrow(527,307,553,307,'teal')
       +badge(561,275,198,65,'实时流水线','约 19 FPS · 预估','amber');
     return title('C3 · 速度与质量前沿的候选组')+svg('按去噪步数分组的对照设计和 4+4 GPU 流水线',356,body)
-      +note('纵向位置不代表质量排名。每组先实测速度与质量，再判断哪些方案同时满足更快、质量更好的要求。');
+      +note('这里保留 Phase 0 的候选分组与预估值，纵向位置不代表质量排名。实际完成的方案、加速比和帧率见前三张图。');
+  }
+
+  // C4 uses the exact display precision in the audit tables, including trailing zeros.
+  function c4aFigures(r) {
+    const {attempts,norms,gamma,domain}=Object.fromEntries(r.tables.map(t=>[t.id,t.rows]));
+    const colors=['blue','teal'];
+    const legend=attempts.map(([name,lr],a)=>[name+' · lr='+lr,colors[a]]);
+
+    function activation(compact) {
+      const x=v=>compact?80+317*(v-.20)/.17:157+590*(v-.20)/.17;
+      const floor=.2680, threshold=.3563;
+      const oX=compact?249:475,qX=compact?322:587;
+      let body=text(6,17,compact?'读出范数':'读出范数 · 局部放大','ink','start',650)
+        +center(x(floor),17,compact?'噪声底 0.2680':'噪声底 F(20) = 0.2680','amber',650,14)
+        +text(compact?404:774,17,compact?'门槛 0.3563':'门槛 T(20) = 0.3563','green','end',650)
+        +row([.20,.22,.24,.26,.28,.30,.32,.34,.36],v=>
+          line(x(v),46,x(v),392)+center(x(v),411,fmt(v),'muted',500,13))
+        +rect(x(floor),48,x(threshold)-x(floor),344,'surface',0)
+        +center(oX,40,'N_o','muted',600,13)+center(qX,40,'N_q','muted',600,13)
+        +line(x(floor),32,x(floor),392,'amber',2.2,'6 4')
+        +line(x(threshold),32,x(threshold),392,'green',2.2,'6 4');
+      body+=row(norms,([name,...values],i)=>{
+        const y=72+i*49;
+        const pair=row(attempts,([attempt,lr,t,verdict,code],a)=>{
+          const [o,q]=values.slice(2*a,2*a+2), cy=y+(a?10:-10), c=colors[a];
+          const tip=[name+' · '+attempt+' · lr='+lr,'N_o = '+o+'   N_q = '+q,
+            '两项均低于 F(20) = 0.2680','t_B = '+t,verdict+' · ec='+code].join('\n');
+          return mark(tip,(compact?hit(47,cy-10,359,20):hit(94,cy-10,670,20))+text(compact?71:132,cy,'A'+a,c,'end',650,13)
+            +line(x(o),cy,x(q),cy,c,2)+dot(x(o),cy,c,5)+rect(x(q)-4,cy-4,8,8,c,1)
+            +center(oX,cy,o,c,600,14)+center(qX,cy,q,c,600,14));
+        });
+        return (i===6?rect(2,y-23,compact?404:776,46,'blue',5,.065):line(4,y+24,compact?404:774,y+24))
+          +text(6,y,compact?name.replace('blocks.','L'):name,'ink','start',650,compact?12:14)+pair;
+      });
+      return title('Step-20 · 12/12 个读出均未越过噪声底', legend)
+        +note('圆点为 N_o，方块为 N_q。每层上行为首次尝试，下行为降学习率后的重试。Pooled 汇总六层。')
+        +svg('两次尝试的逐层读出范数、布朗随机游走噪声底和激活门槛',430,body,compact?410:780)
+        +stats(attempts.map(([name,,t,verdict,code],a)=>[name+' · '+verdict+' · ec='+code,'t_B = '+t.split(' ')[0],a?'amber':'rose']))
+        +note('学习率降低 3×，RMS 从 '+attempts[0][5]+' 降至 '+attempts[1][5]+'，同步缩小约 2.97×。这个变化与噪声主导或弱相干更新一致。');
+    }
+
+    function drift(compact) {
+      const groups=['global','local','priv'];
+      const colX=j=>compact?50+j*116:103+j*225;
+      let body=row(groups,(name,j)=>{
+        const x=colX(j);
+        if(compact)return center(x+51,16,name)+line(x,47,x,520)+line(x+103,47,x+103,520)
+          +text(x,36,'0','muted','start',500,12)+text(x+103,36,'+0.012','muted','end',500,12);
+        return center(x+102,16,name)+line(x,47,x,362)+line(x+126,47,x+126,362)
+          +center(x,36,'0','muted',500,12)+center(x+126,36,'+0.012','muted',500,12);
+      });
+      body+=row(gamma,([layer,...values],i)=>{
+        const y=compact?87+i*79:72+i*53;
+        return text(6,y,compact?layer.replace('blocks.','L'):layer,'ink','start',650)
+          +(compact?line(4,y+38,394,y+38):line(4,y+26,774,y+26))
+          +row(groups,(name,j)=>{
+            const x=colX(j);
+            const tip=layer+' · Δgamma_'+name+'_raw\nAttempt 0   '+values[j]+'\nAttempt 1   '+values[j+3];
+            return mark(tip,(compact?hit(x-5,y-38,113,76):hit(x-6,y-24,219,48))+row(colors,(c,a)=>{
+              const v=values[j+3*a],cy=y+(a?10:-10);
+              if(compact)return rect(x,y-12+a*37,103*Number(v)/.012,8,c,2)+center(x+51,y-25+a*37,v,c,650,14);
+              return rect(x,cy-6,126*Number(v)/.012,12,c,3)+text(x+207,cy,v,c,'end',650,13.5);
+            }));
+          });
+      });
+      return title('显式遗忘加快 · 18/18 个 Δgamma_raw > 0',legend)
+        +svg('六层 global、local 和 priv 的门控标量变化量',compact?528:372,body,compact?400:780)
+        +stats(attempts.map(([name,,,,,,mean,n],a)=>[name+' · 平均变化',mean+' · '+n+' 定向',colors[a]]))
+        +note('Step-0 对齐误差为 0.0。FP32 和 BF16 的 18/18 个参数都开始更新，且两次变化均为正。纯衰减半衰期从 5.46 块缩至 5.40–5.44 块（FP32）或 5.38–5.42 块（BF16）。');
+    }
+
+    function calibration(compact) {
+      const body=row([
+        ['Rung 1 · OpenCS2','查 80/81 场 · 1 条有效链','amber'],
+        ['Rung 2 · UE5 5592_v1','280 行 / 56 场 · 无重叠','blue'],
+        ['5,032 个训练 P4 组','12/12 条 R=2 连续行','teal']
+      ],(labels,i)=>{
+        const x=compact?6:6+271*i;
+        return (i&&!compact?arrow(x-42,46,x-7,46):'')+badge(x,compact?8+84*i:8,compact?344:226,76,...labels,domain[i].join('\n'));
+      });
+      return title('领域锁定 · 为什么改用 UE5？')
+        +svg('从 OpenCS2 核验连续链到 UE5 训练与留出清单',compact?260:92,body,compact?356:780)
+        +note('OpenCS2 即使加上未查的 1 场也凑不齐 6 场。改用 UE5 后，10P 分组经过 64 次往返核对，0 差异。')
+        +grouped('UE5 真值 · 镜头视场角与 GeoKPM ↑',[
+          {name:'校准后 57.62°',rate:90.45,color:'teal'},
+          {name:'原设定 73.74°',rate:48.18,color:'muted'}
+        ],[['GeoKPM','blue','rate']],100,v=>fmt(v)+'%',{compact})
+        +stats([['GeoKPM · 标定通过','+42.27 pp','teal'],['中位 Sampson · PASS','0.351 px','teal'],['CS2 IDM · 域外诊断','56.79%','amber']])
+        +note('5 键 CS2 IDM 低于 0.60 的标定门槛，仅作 OOD 诊断。');
+    }
+
+    const views=[activation,drift,calibration,retention];
+    mount('c4a',[['C4A',['Step-20 激活门控','18 个 γ 的漂移','领域锁定与标定','Phase 0 · 留存与学习率']]],(i,compact)=>views[i](compact));
+  }
+
+  function c4bFigures(r) {
+    const {arms,effects,probes,camera,periods}=Object.fromEntries(r.tables.map(t=>[t.id,t.rows]));
+    const colors=['muted','blue','teal','violet'];
+    const legend=arms.map(([name],i)=>[name,colors[i]]);
+    // Each column has a separate zero-based scale. The adjacent label keeps the audit precision.
+    const bar=(x,y,width,max,v,c)=>rect(x,y-6,width,12,'soft',3)
+      +rect(x,y-6,width*parseFloat(v)/max,12,c,3)+text(x+width+8,y,v,c,'start',650);
+
+    function endpoints(compact) {
+      let body=compact?center(87,16,'SfM 有效 ↑ · 0–100%','ink',650,14)
+        +center(264,16,'GeoKPM P3 ↑ · 0–15%','ink',650,14)
+        :text(4,22,'组别','muted','start',650)
+        +center(206,14,'SfM 有效 ↑','ink',650,14)+center(206,34,'0–100%','muted',500,13)
+        +center(401,14,'GeoKPM P3 ↑','ink',650,14)+center(401,34,'0–15%','muted',500,13)
+        +center(554,22,'PSNR dB ↑','ink',650,14)+center(650,22,'LPIPS ↓','ink',650,14)+center(738,22,'FVD ↓','ink',650,14);
+      body+=row(arms,([name,sfm,count,p3,psnr,lpips,fvd],i)=>{
+        const y=74+i*49,c=colors[i];
+        const tip=[name,'SfM   '+sfm+' ('+count+')','GeoKPM P3   '+p3];
+        if(i) tip.push('PSNR   '+psnr+' dB','LPIPS   '+lpips,'FVD   '+fvd);
+        if(i===2) tip.push('LPIPS +0.01116 > +0.010 · FAIL');
+        if(compact){
+          const cy=77+i*94;
+          return mark(tip.join('\n'),hit(2,cy-44,352,90)+line(2,cy-44,354,cy-44)
+            +text(6,cy-23,name,c,'start',700,15)+text(350,cy-23,count+' 有效',c,'end',600,14)
+            +bar(6,cy,97,100,sfm,c)+bar(187,cy,97,15,p3,c)
+            +(i?text(6,cy+25,'PSNR '+psnr+' dB','ink','start',550,13)+center(188,cy+25,'LPIPS '+lpips,i===2?'rose':'ink',600,13)
+              +text(350,cy+25,'FVD '+fvd,'ink','end',550,13):text(6,cy+25,'真值通过 80% 门槛','green','start',600,13)));
+        }
+        return mark(tip.join('\n'),hit(2,y-24,776,48)+line(2,y-24,776,y-24)
+          +text(4,y,name,c,'start',650)+bar(108,y,124,100,sfm,c)+bar(316,y,109,15,p3,c)
+          +center(554,y,psnr,'ink',600,14)+center(650,y,lpips,i===2?'rose':'ink',600,14)+center(738,y,fvd,'ink',600,14));
+      });
+      return title('三臂与真值 · 每组 80 段视频，8 场独立比赛')
+        +svg('SfM 有效率、末段几何与画质指标，各列独立刻度',compact?404:252,body,compact?356:780)
+        +flag('NO_EFFECT_OR_REGRESSION · 两项主终点 p_Holm = 1.0 · DOSE_LIMITED = True')
+        +stats([['SfM · 对零样本',effects[0][2]+' pp','rose'],['末段 GeoKPM · 按场配对',effects[2][2]+' pp','teal'],['LPIPS · 护栏 FAIL','+0.01116 > +0.010','rose']])
+        +note('GT 的 SfM 有效率通过 80% 门槛。几何差值按场配对，不能直接相减图中的汇总数。四人对照相比零样本，PSNR -0.942 dB，LPIPS +0.0349，FVD +15.06%。');
+    }
+
+    function dose(compact) {
+      const [,base,mid,last,control]=probes[0];
+      const x=i=>compact?86+103*i:145+211*i, y=v=>36+(.2815-v)*54000;
+      const points=[base,mid,last],steps=['zero_shot','step 32','step 64'];
+      let body=row([.278,.279,.280,.281],v=>line(compact?47:80,y(v),compact?350:758,y(v))+text(compact?42:68,y(v),fmt(v,3),'muted','end',500,13))
+        +path(points.map((v,i)=>[x(i),y(v)]),'teal',3)
+        +row(points,(v,i)=>{
+          const c=i?'teal':'blue';
+          return mark(steps[i]+' · '+(i?'p10_adapt':'zero_shot')+'\nP10 TF MSE   '+v,
+            hit(x(i)-48,y(v)-36,96,50)+dot(x(i),y(v),c,6)+center(x(i),y(v)-23,v,c,650,15)
+            +center(x(i),258,steps[i],'muted',600,14));
+        })
+        +line(x(2),y(control)+11,x(2),y(last)-36,'muted',1.4,'4 4')
+        +(compact?'':text(594,y(last),'p10_adapt','teal','start',650))
+        +mark('p4_control · step 64\nP10 TF MSE   '+control+'\n较零样本 +0.001717',
+          hit(x(2)-60,y(control)-38,compact?119:230,54)+dot(x(2),y(control),'violet',6)
+          +center(x(2),y(control)-23,control,'violet',650)+text(compact?182:594,y(control),'p4_control','violet','start',650))
+        +text(compact?175:594,compact?106:134,'Δ = -0.003130','ink','start',650);
+      return title('8 组留出探针 · P10 教师强制 MSE ↓',legend.slice(1))
+        +svg('十人适应的预测误差连续下降，四人对照仅显示第 64 步实测点',276,body,compact?356:780)
+        +stats([['后半程保留的降幅','83.0%','teal'],['低于四人对照','8/8 场 · 14/14 块','teal'],['末块优势扩大至','2.89×','teal']])
+        +note('DOSE_LIMITED = True。四人对照相对零样本退化 +0.001717。十人适应相对四人对照的误差差值从 block 0 的 -0.001858 扩大至 block 13 的 -0.005372。')
+        +note('P4 留出误差也从 '+probes[1][1]+' 降到 '+probes[1][3]+'，8/8 场更低。未跑四人闭环。分角色 Log-N 的影响在训练前后均为 -0.000027。');
+    }
+
+    function diagnostics(compact) {
+      let body=center(213,15,'RotErr · rad (42f sum)','ink',650,14)
+        +center(441,15,'TransErr','ink',650,14)+center(662,15,'CamMC','ink',650,14);
+      body+=row(camera,([name,rot,trans,mc],i)=>{
+        const y=49+i*39,c=colors[i];
+        const tip=(i?name:'gt · 15/16 有效')+'\nRotErr   '+rot+' rad (42f sum)\nTransErr   '+trans+'\nCamMC   '+mc;
+        return mark(tip,hit(2,y-19,776,38)+text(4,y,name,c,'start',650)
+          +bar(108,y,140,3,rot,c)+bar(335,y,140,20,trans,c)+bar(557,y,140,20,mc,c));
+      });
+      const x=k=>compact?126+82*k:150+180*k, y=v=>17+(22-parseFloat(v))*18;
+      let trend=row([10,14,18,22],v=>line(112,y(v),compact?394:742,y(v))+text(96,y(v),v+'%','muted','end',500,13));
+      trend+=row(periods,([,...values],i)=>path(values.slice(0,4).map((v,k)=>[x(k),y(v)]),colors[i],2.4,i===3?'5 4':'')
+        +text(4,293+i*22,periods[i][0],colors[i],'start',650,13));
+      trend+=row([0,1,2,3],k=>{
+        const tip=['GeoKPM · P'+k,...periods.map(a=>a[0]+'   '+a[k+1])].join('\n');
+        return mark(tip,(compact?hit(x(k)-30,6,60,371):hit(x(k)-68,6,136,371))+center(x(k),265,'P'+k,'ink',650,14)
+          +row(periods,(a,i)=>dot(x(k),y(a[k+1]),colors[i],3)
+            +center(x(k),293+i*22,a[k+1],colors[i],600,13.5)));
+      });
+      const cameraPlot=compact?unit('RotErr · rad (42f sum)')+baselineGrid({title:'共同有效样本',rows:camera,
+        headers:['组别','RotErr · rad (42f sum)','TransErr','CamMC']},[[1,'RotErr · rad',3,'blue'],[2,'TransErr',20,'teal'],[3,'CamMC',20,'violet']],true)
+        :svg('相机误差，RotErr 用 rad (42f sum)，各列独立刻度',190,body);
+      return title('共同有效样本 n=16 · GT 其中 15/16 有效')
+        +cameraPlot
+        +title('四时段 GeoKPM · 最后采样第 144、152、160 帧',legend)
+        +svg('真值与各组生成视频在四个时段的几何一致性',378,trend,compact?408:780)
+        +note('P0 → P3 的报告差值分别为 p10_adapt '+periods[2][5]+'、zero_shot '+periods[1][5]+'、p4_control '+periods[3][5]+'。')
+        +stats([['P10 · 每步','51.282 s','blue'],['P4 · SP=4 每步','17.989 s','teal'],['FP32 主权重已更新','1,504/1,504','teal'],['BF16 单位范数权重变动','0/300','amber']])
+        +note('Stage A 无损训练栈使用 Ulysses-SP=4。导出 BF16 时，小于半个表示间隔的变化可能被舍入，不能据此认定主权重冻结。');
+    }
+
+    const views=[endpoints,dose,diagnostics,adaptation];
+    mount('c4b',[['C4B',['三臂与真值','剂量与教师强制','相机、时段与权重','Phase 0 · 三臂设计']]],(i,compact)=>views[i](compact));
   }
 
   function retention() {
@@ -467,7 +935,7 @@
       +badge(276,297,226,78,'3e-4','记忆矩阵','teal')+arrow(510,336,530,336)
       +badge(540,285,226,90,'1e-3','18 个标量与偏置','violet');
     return title('C4A · 记忆留存的理论曲线与分组学习率',[['冷启动 γ_raw = -4.0','violet'],['暖启动 γ_raw = -2.0','teal']])+
-      svg('两种初始门值的理论记忆留存',389,body)+note('理论留存率 = (1 − sigmoid(γ_raw))^Lag。冷启动虽然遗忘慢，却有 1.37× 振幅外推风险。暖启动能否改善第二段视频质量仍需实测。');
+      svg('两种初始门值的理论记忆留存',389,body)+note('理论留存率 = (1 − sigmoid(γ_raw))^Lag。冷启动虽然遗忘慢，却有 1.37× 振幅外推风险。实测时暖启动停在第 20 步，未评测第二段视频质量。');
   }
 
   function adaptation() {
@@ -481,7 +949,7 @@
       +badge(20,292,345,65,'42 帧 SfM 注册率','目标提高至少 20 pp','teal')+center(390,325,'且','ink',700,16)
       +badge(415,292,345,65,'Period 3 · GeoKPM','目标提高至少 5 pp','teal');
     return title('C4B · 分开识别继续训练与十人共现的影响')+svg('三组对照与两个预设终点',370,body)
-      +note('十人适应组需同时胜过零样本与四人控制组。下方的两个门槛是预设判据。');
+      +note('十人适应组需同时胜过零样本与四人控制组。图中两个门槛是预设判据，实测均未通过。');
   }
 
   function init() {
@@ -499,11 +967,8 @@
     dualFov(b.track_3c.pod1_ue5);
     n4(b.track_3c.pod2_n4);
     coldStart(b.track_3c.pod2_n4.delta_mem_diag);
-    mount('c1',[],pipeline);
-    mount('c2',[],precision);
-    mount('c3',[],frontier);
-    mount('c4a',[],retention);
-    mount('c4b',[],adaptation);
+    const figures={C1:c1Figures,C2:c2Figures,C3:c3Figures,C4A:c4aFigures,C4B:c4bFigures};
+    window.MULTICS_DATA.stage_c.tracks.forEach(t=>figures[t.id](t.live_results));
   }
   window.MULTICS_CHARTS={init,select:(name,index,group)=>charts.get(name)?.(index,group)};
 })();

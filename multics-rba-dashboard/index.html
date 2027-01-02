@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="generator" content="GPT 6.3 Astra Ultra">
   <title>Multics 深度交互解读 · 多视角世界模型</title>
-  <meta name="description" content="四个交互实验，读懂多人世界模型如何生成同步视频。查阅 H20-3e 加速基准、评测标定、证据边界与后续实验。">
+  <meta name="description" content="从四个互动实验读懂多人世界模型。查阅 Stage A、B、C 的 H20-3e 实测、五轨逐数审计与科学结论。">
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./data.js"></script>
   <script defer src="./playgrounds.js"></script>
@@ -21,7 +22,7 @@
         <svg viewBox="0 0 38 40" width="35" height="38" fill="currentColor" aria-hidden="true"><path d="M19 1 37 10.4 19 20 1 10.4Z"/><path d="m1 15 18 9.6L37 15v6.3l-18 9.6L1 21.3Z" opacity=".8"/><path d="m1 25 18 9.6L37 25v5.5L19 40 1 30.5Z" opacity=".55"/></svg>
         <span><b>Multics</b> 深度交互解读</span>
       </a>
-      <span class="version">GPT 6.3 Astra · HEAD 7a8878b</span>
+      <span class="version"><span>GPT 6.3 Astra Ultra · </span>Stage C 5/5 审计 PASS · HEAD 7a8878b</span>
     </div>
     <div class="actions">
       <div class="seg" id="depth" role="group" aria-label="阅读深度">
@@ -37,7 +38,7 @@
     <a href="#ch0-intro" aria-current="page">0. 零基础全景导读</a>
     <a href="#ch1-stage-a">1. Stage A · 无损加速</a>
     <a href="#ch2-stage-b">2. Stage B · 科学诊断</a>
-    <a href="#ch3-stage-c">3. Stage C · 五轨探索</a>
+    <a href="#ch3-stage-c">3. Stage C · 五轨实测</a>
     <a href="#ch4-audits">4. 工程审计与溯源</a>
   </nav>
   <div id="progress"></div>
@@ -67,9 +68,9 @@
       </figure>
     </section>
     <section class="snapshot" id="snapshot">
-      <div class="bar-heading"><h2>核心实验结果</h2><span><i class="dot"></i> H20-3e 实测 · Stage A / B</span></div>
+      <div class="bar-heading"><h2>H20-3e 实测 · Stage A / B / C (5/5 审计 PASS)</h2><span><i class="dot"></i> 0 个活跃 H20 Pod</span></div>
       <div id="kpis"></div>
-      <p class="disclosure"><i data-icon="alert"></i><span>训练卡片依次给出无损栈与全栈。全栈启用 2B，零样本 GeoKPM 下降 <strong>2.38 pp</strong>，默认关闭。<a href="#warning">查看原因 →</a></span></p>
+      <p class="disclosure"><i data-icon="alert"></i><span>训练加速依次列出无损栈和全栈。全栈启用 2B 后，<a href="#warning">零样本 GeoKPM 下降 2.38 pp</a>。<a href="#c2">C2 实测确认 ship_fp32 = False</a>，继续默认 <code>WAN_FP32_ROPE=0</code>。</span></p>
     </section>
     <section class="unit" id="story">
       <p class="eyebrow">从一扇门开始</p>
@@ -119,7 +120,7 @@
     </section>
     <section class="unit" id="conclusions">
       <p class="eyebrow">研究索引</p><h2>实验结论速查</h2>
-      <p>点选任意一行查看证据。PASS 的适用范围以该项检查为准，工程通过与科学结论分开记录。</p>
+      <p>点选任意一行查看证据。「PASS」只收录整项通过的结果，含注明精度等级的 N2。「需关注」包括部分通过、未定、未达标和按预案停机的项目。Stage C 的 5/5 审计通过单独记录在<a href="#provenance">审计与溯源</a>。</p>
       <div class="bar-heading"><div class="seg" id="filters" role="group" aria-label="筛选结论"></div><input type="search" id="filter-input" placeholder="搜索结论或指标…" aria-label="搜索结论或指标"></div>
       <div id="master"></div>
     </section>
@@ -183,7 +184,7 @@
       </div>
       <div id="table-eval"></div>
       <p class="hint">差值沿用报告的未舍入结果。atol 是记录中的绝对容差参数，单独一列无法复原完整验收规则。Tier B 的 7/7 PASS 与 2B 的 CAND_TOL_WARN 均沿用冻结报告判定。</p>
-      <details class="deep-dive"><summary>展开底层数学与工程实现 · 两个待检验的原因</summary><p>第一种假设是 <button class="term-link" data-term="rope">RMSNorm 与 RoPE 融合</button>跳过 v47 训练时经历的中间 BF16 舍入。约 20% 的查询与键（q/k）元素可能移动一个相邻可表示数间距，即 1 ULP。另一种假设是从 FP64 切到 FP32 本身改变了旋转精度。一次切换同时改变两处，无法单凭这张表区分原因。<a href="#c2">看 C2 怎样拆开验证 →</a></p></details>
+      <details class="deep-dive"><summary>展开底层数学与工程实现 · C2 怎样排查舍入误差</summary><p>最初担心 <button class="term-link" data-term="rope">RMSNorm 与 RoPE 融合</button>跳过中间 BF16 舍入，导致约 20% 的查询与键元素偏移一个相邻可表示数间距（1 ULP）。C2 核查发现转换顺序保留，实测不同元素占比最多 1.488e-5。更换精度、权重适配与采样波动的影响仍难分开。<a href="#c2">查看 C2 实测与上线条件 →</a></p></details>
     </section>
     <section class="unit" id="roofline">
       <p class="eyebrow">算子 / TRACK 2C</p><h2>64×64 瓦片离硬件上限还有多远？</h2>
@@ -233,14 +234,14 @@
       <h4>STATUS.md · 验收记录</h4><div id="table-checks"></div>
       <details class="deep-dive"><summary>展开底层数学与工程实现 · 两种可重复性</summary><p>同一批视频交给评测器两次，输出完全一致（exact_match=true），检验的是打分过程。让模型跨 7 张 GPU 重新生成 7/7 行、28 段片子，1.04B 个 RGB 像素全部 bit_exact，检验的是生成过程。首行移除观测钩子后，zero_perturbation_verified=true，排除了钩子本身改变输出。</p></details>
       <h3>④ 诚实局限与核心结论</h3>
-      <p>评测尺子通过验收。生成重复性只覆盖抽查子集（partial_subset），不能据此声称整套数据逐位一致。相机重建与完整百行推理留给 <a href="#c1">C1</a>。核验依据见 <code>stage_b/3a_eval_ruler/RESULTS_3A.md</code>。</p>
+      <p>评测尺子通过验收。生成重复性只覆盖抽查子集（partial_subset），不能据此声称整套数据逐位一致。<a href="#c1">C1 补测了 400 段视频</a>，旧集相机双跑验收为 R_FAIL。3A 核验依据见 <code>stage_b/3a_eval_ruler/RESULTS_3A.md</code>。</p>
     </section>
     <section class="unit track" id="b3b">
       <p class="eyebrow">TRACK 3B <span class="tag pass">Audit PASS</span></p><h2>从四人到十人，为什么几何会失稳？</h2>
       <div class="warning">
         <strong>INCONCLUSIVE_OR_OTHER_MECHANISM</strong>
         <p>全部 6 个 Rung-2 十人回合来自同一场留出比赛 2391951（de_ancient），与训练零重叠。独立对局 n=1，Holm p=1.0。下列局内差异仅用于探索，不能推广到其他比赛。</p>
-        <p>v47 训练早已使用 <code>simplex_pool_size=10</code> 和 <code>simplex_train_sample_vertex_ids=True</code>。十个顶点分别都见过，尚待检验的是十人同时出现的影响。</p>
+        <p>v47 训练早已使用 <code>simplex_pool_size=10</code> 和 <code>simplex_train_sample_vertex_ids=True</code>。十个顶点分别都见过。十人同时出现的影响需要单独检验。</p>
       </div>
       <h3>① 研究背景与直觉</h3>
       <div class="intuition"><strong>通俗类比 · 从四人谈话变成十人会议</strong>认识每个人，仍可能在大家同时发言时听错重点。是模型没分清谁能看见谁，相机坐标出了问题，还是每人收到的消息太多？</div>
@@ -271,7 +272,7 @@
       </details>
       <p>B、C、D 在 6/6 回合的教师强制 MSE 都更低，D 改善 0.001155。全局统一调整 C_global 反而增加 0.004695。D 的 FVD 比 A 低 40.50，但到最后一段，生成视频的共视 GeoKPM 只剩约 11%–13%，真值还有 32.44%。</p>
       <h3>④ 诚实局限与核心结论</h3>
-      <p><strong>INCONCLUSIVE_OR_OTHER_MECHANISM</strong> · 各臂 SfM 仍有 68.3%–76.7% 失败。画质变好与空间恢复是两件事。<a href="#c4b">C4B</a> 将用多场比赛，专门检验同时见到十个人的训练是否有帮助。</p>
+      <p><strong>INCONCLUSIVE_OR_OTHER_MECHANISM</strong> · 各臂 SfM 仍有 68.3%–76.7% 失败。画质变好与空间恢复是两件事。<a href="#c4b">C4B 在 8 场比赛中检验十人共现训练</a>，两项主终点均未通过。</p>
     </section>
     <section class="unit track" id="b3c">
       <p class="eyebrow">TRACK 3C <span class="tag pass">Audit PASS</span></p><h2>先校准镜头，再检验长程记忆</h2>
@@ -298,25 +299,22 @@
       <p>Arm 3 耗时 3,308 秒（2.17×）。记忆参数 132/132 个键都加载成功，把记忆清零，MSE 却只变了 6.34×10⁻⁶。18/18 个控制写入的 γ 都停在 −4.000，经过 sigmoid 后只有 0.018。线路接上了，开关却几乎没有打开。</p>
       <details class="deep-dive"><summary>展开底层数学与工程实现 · BF16 舍入和随机游走</summary><p>以学习率乘步数估计更新尺度，3e-5 × 80 = 0.0024，低于此处 BF16 的舍入门槛 0.0078。o_agent 和 q_agent 的范数分别为 0.0882、0.0855，低于布朗随机游走噪声底 0.1118，也远低于激活门槛 0.27。加载成功无法证明学到了有效记忆。</p></details>
       <h3>④ 诚实局限与核心结论</h3>
-      <p><strong>partial</strong> · 标定纠正了评测偏差。单场冷启动实验无法判断记忆机制的潜力。val90r 中至少含 3 行连续片段的回合数是 0，不能把不相连的片段拼成长视频。<a href="#c4a">C4A</a> 将单建多场连续清单，再验证暖启动。</p>
+      <p><strong>partial</strong> · 标定纠正了评测偏差。单场冷启动实验无法判断记忆机制的潜力。val90r 中至少含 3 行连续片段的回合数是 0，不能把不相连的片段拼成长视频。<a href="#c4a">C4A 在 UE5 上验证了暖启动</a>，参数开始移动，读出仍低于噪声底。</p>
     </section>
   </article>
   <article id="ch3-stage-c" hidden>
     <div class="chapter-head">
-      <p class="eyebrow">03 / STAGE C · 五轨探索</p><h1>把观察变成可检验的问题</h1>
-      <p>一次只改变关键因素，再看同一批<button class="term-link" data-term="split">独立对局</button>的结果怎么变。下列五条轨道已完成 Phase 0 设计。图中的预算、理论曲线、目标和门槛都属于实验计划。实测数据会单独列出。</p>
+      <p class="eyebrow">03 / STAGE C · 五轨实测</p><h1>五项实验，哪些改动真的有效？</h1>
+      <p>五条轨道均已在单个 8× H20-3e Pod 上完成实测，<a href="#provenance">Codex 6.3 Ultra 独立逐数审计 5/5 PASS</a>。集群当前有 0 个活跃 H20 Pod。审计确认报告与记录相符。改动是否有效，还要看每组<button class="term-link" data-term="split">独立对局</button>的对照结果。</p>
     </div>
-    <div class="basis"><span>已有证据</span><i data-icon="right"></i><span>下一步实验</span></div>
+    <div class="basis"><span>选择轨道</span><i data-icon="right"></i><span>看实测与判定</span><i data-icon="right"></i><span>查区间与设计</span></div>
     <div id="tracks-c" role="group" aria-label="选择 Stage C 轨道"></div>
-    <div class="hint">3B · INCONCLUSIVE_OR_OTHER_MECHANISM（单场探索）　/　3C · partial（冷启动仅一场）</div>
+    <div class="hint">每组图的最后一页保留 Phase 0 设计。切换到「工程深潜」可同时展开全部明细表、核验记录与实验方法。</div>
     <section class="unit design" id="c1"><div class="design-info"></div><div class="panel" id="chart-c1"></div><div class="decision"></div></section>
     <section class="unit design" id="c2" hidden><div class="design-info"></div><div class="panel" id="chart-c2"></div><div class="decision"></div></section>
     <section class="unit design" id="c3" hidden><div class="design-info"></div><div class="panel" id="chart-c3"></div><div class="decision"></div></section>
     <section class="unit design" id="c4a" hidden><div class="design-info"></div><div class="panel" id="chart-c4a"></div><div class="decision"></div></section>
     <section class="unit design" id="c4b" hidden><div class="design-info"></div><div class="panel" id="chart-c4b"></div><div class="decision"></div></section>
-    <details class="deep-dive"><summary>展开数据接口 · 回填 H20 实测值</summary>
-      <p>在 <code>data.js</code> 找到 <code>stage_c.tracks</code> 中对应轨道，将 <code>live_results: null</code> 换成对象。顶层的简短字段显示为徽标，嵌套的指标、置信区间和样本数按原字段展开。请随数值保留单位、统计口径和有效性标记。保存后重新打开页面即可。</p>
-    </details>
   </article>
   <article id="ch4-audits" hidden>
     <div class="chapter-head">
@@ -328,10 +326,10 @@
       <details class="deep-dive"><summary>展开底层数学与工程实现 · 固定实验环境</summary><p id="hardware"></p><p>AST 是解析代码得到的抽象语法树。核验 train() 的 AST 可以发现训练逻辑变化，再用默认关闭时的输出和梯度逐字节对照。CPU/Gloo 覆盖分布式逻辑，不能替代真机 GPU 测试。</p></details>
     </section>
     <section class="unit" id="commits"><p class="eyebrow">b4ce86c → 7a8878b</p><h2>13 次提交，逐项追踪</h2><div id="ledger"></div></section>
-    <section class="unit" id="provenance"><p class="eyebrow">PROVENANCE</p><h2>谁设计实验，谁核验结果？</h2><p>按工作范围记录设计、交叉核验和本站呈现。3B 科学结论为 INCONCLUSIVE_OR_OTHER_MECHANISM，3C 为 partial。核对数字一致，并不会改变证据边界。</p><div id="origins"></div></section>
+    <section class="unit" id="provenance"><p class="eyebrow">PROVENANCE</p><h2>谁设计实验，谁核验结果？</h2><p>Codex 6.3 Ultra 对 Stage C 五份报告逐数独立审计，5/5 PASS。表中 SHA-256 前缀标识对应的结果报告。科学判定另见<a href="#ch3-stage-c">五轨实测</a>。Stage B 的 3B 仍为 INCONCLUSIVE_OR_OTHER_MECHANISM，3C 仍为 partial。</p><div id="origins"></div></section>
   </article>
   <nav id="pager" aria-label="章节翻页"></nav>
-  <footer><span>Multics · 研究交互解读</span><span>HEAD 7a8878b &nbsp; / &nbsp; 离线数据快照</span><button id="to-top">回到顶部 ↑</button></footer>
+  <footer><span>Multics · Stage A / B / C 离线实测</span><span>Stage C 5/5 审计 PASS &nbsp; / &nbsp; HEAD 7a8878b</span><button id="to-top">回到顶部 ↑</button></footer>
 </main>
 <dialog id="dictionary" aria-labelledby="dict-title">
   <div class="bar-heading"><h2 id="dict-title">术语白话词典</h2><button class="close" aria-label="关闭词典"><i data-icon="x"></i></button></div>

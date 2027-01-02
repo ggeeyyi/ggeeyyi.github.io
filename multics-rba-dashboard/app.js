@@ -31,12 +31,14 @@
     b.setAttribute('aria-pressed', String(b === selected));
   });
   all('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
-  const tag = x => `<span class="tag ${['PASS','passed','SUCCEEDED'].includes(x)?'pass': x==='本版'||x==='DESIGNED'?'':'caution'}">${esc(x)}</span>`;
-  function table(id, name, headers, rows, prose=false) {
-    $(id).innerHTML = `<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table class="${prose?'text-table':''}">
-      <caption>${name}</caption><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+  const passed = verdict => /^(PASS( \(N2\))?|passed|SUCCEEDED)$/.test(verdict);
+  const tag = (x,tone=passed(x)?'pass':['本版','初版'].includes(x)?'':'caution') => `<span class="tag ${tone}">${esc(x)}</span>`;
+  function tableHTML(name,headers,rows,prose=false) {
+    return `<div class="scroll" tabindex="0" role="region" aria-label="${esc(name)}"><table class="${prose?'text-table':''}">
+      <caption>${esc(name)}</caption><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(row=>`<tr><th scope="row">${row[0]}</th>${row.slice(1).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
+  function table(id,...args) { $(id).innerHTML=tableHTML(...args); }
 
   // Verified tables share the same row objects as the chart controls.
   function tables() {
@@ -64,7 +66,7 @@
     table('table-split','按整场比赛划分',['清单','行数','回合','独立比赛','出生点','出生后','SHA-256 前缀'],['val90r','val60r'].map(id=>{
       const v=a[id]; return [id,v.rows,v.rounds,v.matches,v.spawn,v.post_spawn,`<code>${v.sha256}</code>`];
     }));
-    table('table-checks','安装、复现与尚待完成的检查',['项目','状态','证据'],a.acceptance_scorecard.map(r=>[r.check,tag(r.status),r.evidence]),true);
+    table('table-checks','Stage B 封存时的安装与复现检查',['项目','当时状态','当时证据'],a.acceptance_scorecard.map(r=>[r.check,tag(r.status),r.evidence]),true);
     table('table-gate','动态遮挡门控 · 区间仅适用于该局分析',['模型','AUROC ↑','95% CI','相对位姿基线','ECE ↓','分层 AUROC'],
       b.part_a_gate.models.map(m=>[m.label,fmt(m.auroc,5),m.ci_lo?`[${fmt(m.ci_lo,5)}, ${fmt(m.ci_hi,5)}]`:'—',fmt(m.gain,5),fmt(m.ece,5),m.per_layer?.map(x=>fmt(x,4)).join(' / ')||'—']));
     table('table-tap','相机贡献 · 逐层观测',['层','A 队 0','A 队 1','A 最大 ρ','A 最小 κ','交换 队 0','交换 队 1','A 超 1%'],
@@ -81,31 +83,35 @@
     $('hardware').textContent=D.meta.hardware;
     $('contract-list').innerHTML=D.audits.contracts.map(x=>`<div class="panel">${tag(x.status)}<h4>${x.name}</h4><b>${x.metric}</b><p>${x.detail}</p></div>`).join('');
     table('ledger','封存历史',['提交','范围','改动'],D.audits.commit_ledger.map(x=>[`<code>${x.sha}</code>`,`<span class="tag">${x.scope}</span>`,x.summary]),true);
-    table('origins','来源记录 · 产物名称相对仓库根目录',['模型','负责范围','核验内容或设计费用','状态','产物'],D.audits.model_provenance.map(x=>[x.model,x.role,x.scope,tag(x.verdict),`<code>${x.artifact}</code>`]),true);
+    table('origins','来源记录 · 相对路径与结果报告指纹',['模型','负责范围','核验内容或设计费用','状态','产物'],D.audits.model_provenance.map(x=>[
+      x.model,x.role,esc(x.scope)+(x.report?`<br>SHA-256 <code>${esc(x.sha256_prefix)}…</code>`:''),
+      tag(x.verdict),[x.artifact,x.report].filter(Boolean).map(f=>`<code>${esc(f)}</code>`).join('<br>')
+    ]),true);
   }
 
-  const kpiTargets=['train4','train10','inference','distillation','b3a','dual-fov'];
-  const summaryTargets=['train4','train4','train10','roofline','inference','warning','distillation','b3a','b3b','b3c','ch3-stage-c'];
+  const kpiTargets=['train4','train10','inference','c1','dual-fov','c2','c3','c4a','c4b'];
+  const summaryTargets=['train4','train4','train10','roofline','inference','warning','distillation','b3a','b3b','b3c',...C.map(t=>t.id.toLowerCase())];
   function overview() {
     $('kpis').innerHTML = D.overview.hero_kpis.map((x,i)=>{
-      const color = ['blue','violet','green','teal','amber','rose'][i];
-      const name = ['cpu','users','bolt','gauge','check','target'][i];
-      return `<a class="panel kpi" style="--accent:var(--${color})" href="#${kpiTargets[i]}" title="${x.detail}">
-        <div><span>${icon(name)}</span>${x.label}${icon('go')}</div>
-        <strong>${x.value.replace(' / ',' <small>/</small> ')}</strong><p>${x.sub}</p></a>`;
+      const color = ['blue','violet','green','teal','violet','rose','green','amber','blue'][i];
+      const name = ['cpu','users','bolt','check','target','alert','gauge','layers','users'][i];
+      return `<a class="panel kpi" style="--accent:var(--${color})" href="#${kpiTargets[i]}" title="${esc(x.detail)}">
+        <div><span>${icon(name)}</span><div><small>${esc(x.badge)}</small>${esc(x.label)}</div>${icon('go')}</div>
+        <strong>${esc(x.value).replace(' / ',' <small>/</small> ')}</strong><p>${esc(x.sub)}</p></a>`;
     }).join('');
-    $('timeline').innerHTML=D.overview.timeline.map((x,i)=>`<a href="#${['commits','layers','train4','ch2-stage-b','ch3-stage-c'][i]}"><b>${x.stage.split(' (')[0]}</b><strong>${x.title}</strong><span>${x.highlights}</span></a>`).join('');
+    $('timeline').innerHTML=D.overview.timeline.map((x,i)=>`<a href="#${['commits','layers','train4','ch2-stage-b','ch3-stage-c'][i]}"><b>${i===4?x.stage:x.stage.split(' (')[0]}</b><strong>${x.title}</strong><span>${x.highlights}</span></a>`).join('');
 
-    const rows=D.overview.summary_items.flatMap((x,i)=>x.stage!=='Stage C'?[{...x,target:summaryTargets[i]}]:
-      C.map(t=>({stage:'Stage C',track:t.id,target:t.id.toLowerCase(),title:t.title.replace(/^\S+ · /,''),
-        metric:'预算 '+t.budget_min, verdict:t.live_results==null?'DESIGNED':'已有回填',note:t.subtitle})));
+    const rows=D.overview.summary_items.map((x,i)=>({...x,target:summaryTargets[i]}));
     let filter='全部';
     const render=()=>{
       const q=$('filter-input').value.trim().toLowerCase();
       const matches=rows.filter(x=>
-        (filter==='全部'||filter===x.stage||filter==='PASS'&&x.verdict.startsWith('PASS')|| filter==='需关注'&&x.verdict!=='PASS')
+        (filter==='全部'||filter===x.stage||filter==='PASS'&&passed(x.verdict)||filter==='需关注'&&!passed(x.verdict))
         && Object.values(x).join(' ').toLowerCase().includes(q));
-      table('master',`结论索引 · ${matches.length} 项`,['阶段','问题','结果','判定','证据边界'],matches.map(x=>[x.stage,`<a href="#${x.target}">${x.track} · ${x.title}</a>`,x.metric,tag(x.verdict),x.note]),true);
+      table('master',`结论索引 · ${matches.length} 项`,['阶段','问题','结果','判定','证据边界'],matches.map(x=>[
+        x.stage,`<a href="#${x.target}">${esc(x.track)} · ${esc(x.title)}</a>`,esc(x.metric),
+        tag(x.verdict,C.find(t=>t.id===x.track)?.live_results.verdict_tone),esc(x.note)
+      ]),true);
       if(!matches.length) $('master').insertAdjacentHTML('beforeend','<p>没有匹配项。可清空关键词或选择「全部」。</p>');
     };
     $('filters').innerHTML=['全部','Stage A','Stage B','Stage C','PASS','需关注'].map(s=>`<button>${s}</button>`).join('');
@@ -124,7 +130,7 @@
       ['把重复使用的表格印好，写完就交给后台归档。','每一步都重新确定哪些位置可见，存档时显卡还要等待磁盘。','缓存不变的掩码，异步保存同一组权重，不改可见关系。'],
       ['四位读者各拿四分之一卷书，按主题交换笔记后，每人负责几个主题的全卷。','每张卡都存完整模型和长序列，中间结果太多。','切分和交换只改变数据放在哪张卡。注意力仍能读到原本可见的所有位置。'],
       ['把大印章换成小印章，避开页边的空白格。','稀疏边界切过大块时，许多被屏蔽位置仍占用乘法。','同一掩码下只跳过整块无效区域，块内仍按掩码判断。分块在线累积 softmax，浮点归约次序可能改变。'],
-      ['两轮计算一次完成，省去抄写中间答案，也少了一次四舍五入。','高精度旋转与归一化分开执行，产生额外读写和中间张量。','FP64 降到 FP32，融合还可能改变 BF16 中间舍入。N2 需重新验收，WAN_FP32_ROPE=0 默认关闭。']
+      ['两轮计算一次完成，省去抄写中间答案。','高精度旋转与归一化分开执行，产生额外读写和中间张量。','C2 已核查融合实现，原有 BF16 转换顺序保留。FP64 降到 FP32 后，适配仍未通过全部上线检查。WAN_FP32_ROPE=0 默认关闭。']
     ];
     const nav=$('layers-nav');
     nav.innerHTML=names.map((s,i)=>`<button><small>Layer ${i}</small>${s}${icon('right')}</button>`).join('');
@@ -193,51 +199,67 @@
     return render;
   }
 
-  // Render arbitrary result objects as text. No experimental fields are required.
+  // Keep the reading order identical for mouse, touch and keyboard navigation.
+  const list = items => `<ul>${items.map(s=>`<li>${plain(s)}</li>`).join('')}</ul>`;
   function live(results) {
-    if(results==null)return '<div class="waiting"><b>等待 H20 实测回填</b><span>data.js → live_results</span></div>';
-    function entries(obj,path=''){
-      if(typeof obj!=='object'||obj===null)return [[path,obj??'—']];
-      if(!Object.keys(obj).length)return [[path||'状态','未提供数值']];
-      if(Array.isArray(obj)&&obj.every(v=>typeof v!=='object'))return [[path,obj.join(' / ')]];
-      if('value' in obj&&typeof obj.value!=='object'){
-        const {name,label,value,unit,...rest}=obj;
-        const key=label||name||path;
-        const main=[[key,[value,unit].filter(x=>x!=null).join(' ')]];
-        return Object.keys(rest).length?main.concat(entries(rest,key)):main;
-      }
-      return Object.entries(obj).flatMap(([k,v])=>entries(v,path?`${path} / ${k}`:k));
-    }
-    return `<div class="measurements"><h4>H20 实测回填</h4><div>${entries(results).map(([key,value])=>`<div><small>${esc(key)}</small><b>${esc(value)}</b></div>`).join('')}</div></div>`;
+    const {verdict,verdict_tone,headline_cn,plain_takeaway,metrics}=results;
+    return `<div class="panel measurements" aria-label="H20-3e 实测结论">
+      <div class="result-heading">${tag(verdict,verdict_tone)}<h3>${esc(headline_cn)}</h3></div>
+      <p>${plain(plain_takeaway)}</p>
+      <div class="metric-grid">${metrics.map(m=>`<div>
+        <span>${plain(m.label)}</span><strong>${plain(m.value)}</strong><p>${plain(m.detail)}</p>
+      </div>`).join('')}</div>
+    </div>`;
+  }
+  function evidence(id,{tables,caveats,provenance}) {
+    return `<aside class="warning"><strong>这些结果能说明什么，哪里还不确定？</strong>${list(caveats)}</aside>
+      <h3>实测明细与统计口径</h3>
+      <p class="hint">pp 表示百分点。95% CI 是置信区间。差值区间跨过 0 时，数据仍允许相反方向的变化。配对差值沿用报告读数，不能直接用两列舍入后的均值相减来复原。</p>
+      <div class="result-tables">${tables.map((t,i)=>`<details class="deep-dive" id="${id}-table-${i+1}">
+        <summary><span>${String(i+1).padStart(2,'0')}</span>${esc(t.title)}</summary>
+        ${tableHTML(t.title,t.headers.map(plain),t.rows.map(row=>row.map(plain)))}
+        ${t.note?`<p>${plain(t.note)}</p>`:''}
+      </details>`).join('')}</div>
+      <details class="deep-dive" id="${id}-record"><summary>执行记录与完整性核验</summary>
+        ${list(provenance.execution)}
+        <p><code>${esc(provenance.artifact)}</code> · SHA-256 <code>${esc(provenance.sha256_prefix)}…</code>　<a href="#provenance">查阅审计记录 →</a></p>
+      </details>`;
   }
   const experiments=[
-    ['3A · 评测冻结','补齐相机基线','b3a','新考卷排除了训练题。模型交卷之前，还要知道真实视频本身有多容易重建。','先看环境核验和首行试跑，再核对历史集两次相机评测是否复现。通过后，报告 val90r 十项指标、GT 对照与分层区间。冻结检查失败、试跑异常或重建缺失时，保留缺项，不发布完整基线。'],
-    ['2B · −2.38 pp','隔离精度影响','warning','像给乐器换了音阶。究竟是演奏者还没适应，还是调音过程损失了信息？让两批权重互换评测精度，就能把这两种可能分开。','若只关融合就恢复，优先支持中间舍入解释。若精度匹配的 B@32 恢复而 A@32 仍落后，支持适配解释。若两组切到 FP32 都受损，需继续检验精度限制。若配对差异不稳定则保持未定。first100 只用于历史对照，默认仍为 WAN_FP32_ROPE=0。'],
-    ['Tier B3 · 1.505×','少步生成质量','inference','教师把一道题算 50 遍，学生只算 4 或 8 遍。先确定减步本身损失多少，再问训练能追回多少。','先复测周期加速与显存门槛，再分别和相同步数、未蒸馏的对照配对。若学生在固定步数下仍无改善，不能把少步本身的提速归功于蒸馏。速度与画质均需实测，比较不完整则保留未定。'],
-    ['3C · 记忆冷启动','检验长程记忆','cold','把几乎关死的写入门打开，给记忆参数更大的学习率。如果第二段画面变好，再临时切断记忆，看收益是否随之消失。','使用独立连续窗口清单，目标至少 12 场独立比赛，每条 321 帧。通过激活检查后，第二段 LPIPS 下降且清零后收益消失，才支持记忆发挥作用。若激活重试仍失败，不能据此否定记忆假设。'],
-    ['3B · SfM 失败 68–77%','十人共现适应','b3b','十个编号都见过，但同时处理十人的经验可能不足。安排四人组也加练同样步数，才能排除单纯多练一会儿的影响。','两项主终点都要跨过预设门槛，并同时胜过两组对照。若 P4 加练同样有效，证据不支持十人共现独有的作用。若有效场次不足或检验不能区分，结论保持未定。']
+    ['val90r 基线','相机 R_FAIL','b3a','旧考卷有一场比赛与训练集重合。换一批新比赛后，还要检查两次用同一把尺子打分，结果相差多大。','相机验收同时要求接近历史成绩和两次重跑足够一致。H1–H3 都在 5% 内，但两个新结果的平移误差相差 3.102%，超过 3.00% 的门槛，旧集验收保持未关闭。'],
+    ['FP32 RoPE','ship_fp32=False','warning','把计算精度调低，模型跑得更快。先让它在新精度下练习，再看不同视角能否重新对齐。','两套评测各跑三个微调单元和两个零样本单元，有意省略 A@32。B@32 与 A@64 的比较同时改变训练和评测精度，不能据此分离全部交互效应。上线还要求 first100 回合均值至少为 -1.19 pp。实测 -2.4206 pp，继续默认 WAN_FP32_ROPE=0。'],
+    ['少步蒸馏','4 步 9.90×–19.80×','distillation','教师反复修图 50 次，学生只改 4 或 8 次。让两位学生用相同的步数生成，才能看清训练本身带来的画质变化。','H1–H3 检验四步学生相对三个四步对照的感知差异。要判断与教师的差距能否接受，还需通过独立的非劣检验。H4 区间上界超出门槛，H5 受参考路径限制。'],
+    ['暖启动记忆','18/18 γ 解冻停机','cold','把几乎关死的写入门打开，再检查模型读到了多少信息。读数如果落在随机波动范围里，就很难说记忆起了作用。','先通过激活检查，才会检验第二段 LPIPS 是否下降，以及把记忆输出清零后收益是否消失。重试后读出仍未越过噪声底，实验停在第 20 步。'],
+    ['十人共现','NO_EFFECT · 剂量受限','b3b','十个编号都见过，但同时处理十人的经验可能不足。安排四人组也加练同样步数，才能看出多练一会儿的影响。','两项主终点都要跨过预设门槛，并同时胜过零样本和四人对照。给定真实历史时误差持续下降，提供了训练量可能不足的线索。实际闭环生成没有通过两项主检验。']
   ];
   function selectC(i) {
     markActive($('tracks-c'),$('tracks-c').children[i]);
     all('.design').forEach((s,j)=>s.hidden=i!==j);
   }
   function stageC() {
-    $('tracks-c').innerHTML=C.map((t,i)=>`<button><span>${experiments[i][0]}</span>${icon('down')}<b>${t.id} · ${experiments[i][1]}</b></button>`).join('');
+    const buttons=$('tracks-c');
+    buttons.innerHTML=C.map((t,i)=>`<button aria-controls="${t.id.toLowerCase()}">
+      <b>${t.id} · ${experiments[i][0]}</b>${tag(experiments[i][1],t.live_results.verdict_tone)}
+    </button>`).join('');
     all('.design').forEach((s,i)=>{
       const t=C[i], [, ,ref,reason,decision]=experiments[i];
-      $('tracks-c').children[i].onclick=()=>{
+      buttons.children[i].onclick=()=>{
         selectC(i);
         history.replaceState(null,'','#'+s.id);
+        pageProgress();
       };
-      s.querySelector('.design-info').innerHTML=`<p class="eyebrow">${esc(t.id)} / 实验设计</p><h2>${esc(t.title)}</h2>
-        <p>预算 ${esc(t.budget_min)}　·　${t.live_results==null?esc(t.status):'已回填结果'}</p>
-        <h3>为什么要做这个实验？</h3><div class="intuition">${reason} <a href="#${ref}">回看证据 →</a></div>
-        <p>${plain(t.core_question)}</p>
-        ${i===2?'<p>预热时先模仿教师沿常微分方程（ODE）走过的去噪路径。接着用 <button class="term-link" data-term="distill">DMD2</button> 让学生逼近教师的输出分布，每更新学生一次，先更新判别器三次。</p>':''}
-        <h3>对照组怎么设计？</h3><ol class="protocol">${t.key_design.map(x=>`<li>${plain(x)}</li>`).join('')}</ol>`;
-      s.querySelector('.decision').innerHTML=`<h3>什么结果算证实或证伪？</h3><p>${decision}</p>
-        <p class="hint">数值门槛以已公布的设计为准。未披露完整判据时，仅说明结果应如何解读。</p>${live(t.live_results)}
-        <nav class="track-links" aria-label="${t.id} 轨道切换">${[i-1,i+1].map(j=>C[j]?`<a href="#${C[j].id.toLowerCase()}">${j<i?'← ':''}${C[j].id} · ${experiments[j][1]}${j>i?' →':''}</a>`:'<span></span>').join('')}</nav>`;
+      s.querySelector('.design-info').innerHTML=`<p class="eyebrow">${esc(t.id)} / ${esc(t.status)}</p>
+        <h2>${esc(t.title)}</h2>${live(t.live_results)}`;
+      s.querySelector('.decision').innerHTML=`${evidence(s.id,t.live_results)}
+        <details class="deep-dive method" id="${s.id}-method"><summary>Phase 0 设计、对照组与判据</summary>
+          <p class="hint">原始预算 ${esc(t.budget_min)}。实际用时与停止条件见执行记录。</p>
+          <h3>为什么要做这个实验？</h3><div class="intuition">${reason} <a href="#${ref}">回看证据 →</a></div>
+          <p>${plain(t.core_question)}</p>
+          ${i===2?'<p>预热时先模仿教师沿常微分方程（ODE）走过的去噪路径。接着用 <button class="term-link" data-term="distill">DMD2</button> 让学生逼近教师的输出分布，每更新学生一次，先更新判别器三次。</p>':''}
+          <h3>对照组怎么设计？</h3><ol class="protocol">${t.key_design.map(x=>`<li>${plain(x)}</li>`).join('')}</ol>
+          <h3>什么结果算证实或证伪？</h3><p>${decision}</p>
+        </details>
+        <nav class="track-links" aria-label="${t.id} 轨道切换">${[i-1,i+1].map(j=>C[j]?`<a href="#${C[j].id.toLowerCase()}">${j<i?'← ':''}${C[j].id} · ${experiments[j][0]}${j>i?' →':''}</a>`:'<span></span>').join('')}</nav>`;
     });
     selectC(0);
   }
@@ -251,6 +273,10 @@
     const max=document.documentElement.scrollHeight-innerHeight;
     $('progress').style.transform=`scaleX(${max?scrollY/max:0})`;
   }
+  function revealTab(){
+    const nav=$('tabs'), active=nav.querySelector('[aria-current]');
+    nav.scrollLeft=active.offsetLeft-nav.offsetLeft-10;
+  }
   function route() {
     const target=$(location.hash.slice(1));
     const chapter=target?.closest('article')||chapters[0], i=chapters.indexOf(chapter);
@@ -260,7 +286,7 @@
       else tabs[j].removeAttribute('aria-current');
     });
     document.title=`${tabs[i].textContent} · Multics 深度交互解读`;
-    $('tabs').scrollLeft=tabs[i].offsetLeft-$('tabs').offsetLeft-10;
+    revealTab();
     const b=target?.closest('.track'), c=target?.closest('.design');
     if(i===2)selectB(b?.id||'all');
     if(i===3)selectC(c?all('.design').indexOf(c):0);
@@ -307,6 +333,7 @@
     addEventListener('scroll',pageProgress,{passive:true});
     new ResizeObserver(()=>{
       html.style.setProperty('--offset',`${$('header').offsetHeight+20}px`);
+      revealTab();
       pageProgress();
     }).observe($('header'));
     html.style.setProperty('--offset',`${$('header').offsetHeight+20}px`);
@@ -362,7 +389,13 @@
       });
     });
     D.overview.summary_items.forEach((x,i)=>add(`${x.track} · ${x.title} · ${x.metric}`,'结论',Object.values(x).join(' '),()=>visit('#'+summaryTargets[i])));
-    C.forEach(t=>add(t.title,'实验设计',JSON.stringify(t),()=>visit('#'+t.id.toLowerCase())));
+    C.forEach(t=>{
+      const id=t.id.toLowerCase(), r=t.live_results;
+      add(t.title,'五轨实测',[t.subtitle,t.status,r.verdict,r.headline_cn,r.plain_takeaway,...r.caveats,JSON.stringify(r.metrics)].join(' '),()=>visit('#'+id));
+      r.tables.forEach((table,i)=>add(t.id+' · '+table.title,'统计明细',JSON.stringify(table),()=>visit('#'+id+'-table-'+(i+1))));
+      add(t.id+' · 执行记录与完整性核验','核验记录',JSON.stringify(r.provenance),()=>visit('#'+id+'-record'));
+      add(t.title+' · Phase 0','实验设计',t.core_question+' '+t.key_design.join(' '),()=>visit('#'+id+'-method'));
+    });
     all('article section[id], article h4[id]').forEach(s=>{
       const title=s.matches('h4')?s.textContent:s.querySelector('h2')?.textContent;
       if(title&&!s.matches('.design,.hero,#conclusions')) add(title,'正文与指标',s.textContent,()=>visit('#'+s.id));
