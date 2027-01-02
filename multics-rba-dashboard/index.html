@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multics · 多人世界模型加速与实证看板</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#overview"><strong>Multics</strong><span class="badge mute" id="head-badge">HEAD 7a8878b · RO</span></a>
+    <nav class="tabs" aria-label="主导航">
+      <a href="#overview" data-tab="overview">总览</a>
+      <a href="#stage-a" data-tab="stage-a">无损加速体系</a>
+      <a href="#stage-b" data-tab="stage-b">Stage B 探索实证</a>
+      <a href="#stage-c" data-tab="stage-c">Stage C 下一轮探索蓝图</a>
+      <a href="#audits" data-tab="audits">工程审计与溯源</a>
+    </nav>
+    <div class="nav-act">
+      <button type="button" class="btn" id="open-search" aria-keyshortcuts="/ Control+K Meta+K">检索 <kbd>/</kbd></button>
+      <button type="button" class="btn" id="theme-toggle"><span class="disc" aria-hidden="true"></span><span id="theme-label">浅色</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<noscript><p class="note bad">本页需要 JavaScript 才能读取 data.js 并绘制图表。</p></noscript>
+<div class="note bad" id="fatal" role="alert" hidden></div>
+
+<!-- ==================== 总览 ==================== -->
+<section class="panel" id="overview" aria-labelledby="hero-title">
+  <header class="hero">
+    <div class="hero-text">
+      <h1 id="hero-title">Multics 多人世界模型：加速与实证</h1>
+      <p class="lede" id="hero-sub">训练、推理与蒸馏的无损加速，以及对 4→10 玩家扩展的检验。</p>
+      <dl class="stats" id="hero-facts"></dl>
+    </div>
+    <figure class="simplex">
+      <button type="button" id="simplex-btn" aria-describedby="simplex-cap">
+        <svg id="simplex" viewBox="0 0 320 320" aria-hidden="true"></svg>
+        <span class="sr">重新采样 4 个身份</span>
+      </button>
+      <figcaption id="simplex-cap">示意：从 10 个身份中采样 4 个（<span class="mono" id="simplex-ids"></span>），点击可重新采样。<code>v47</code> 训练时已启用 <code>simplex_pool_size=10</code> 与 <code>simplex_train_sample_vertex_ids=True</code>。</figcaption>
+    </figure>
+  </header>
+
+  <div class="sheet" id="kpis"></div>
+
+  <section class="sec" id="timeline">
+    <div class="sec-head"><h2>研究时间线</h2><p>Stage 1 → Tier B → Stage A → Stage B → Stage C</p></div>
+    <ol class="timeline" id="timeline-list"></ol>
+  </section>
+
+  <section class="sec" id="summary">
+    <div class="sec-head"><h2>结论总表</h2><p>按阶段或结论筛选，点击条目跳到对应证据。</p></div>
+    <div class="bar">
+      <div class="seg" data-seg="filter" role="group" aria-label="筛选结论">
+        <button type="button" data-v="all" aria-pressed="true">全部</button>
+        <button type="button" data-v="A" aria-pressed="false">Stage A</button>
+        <button type="button" data-v="B" aria-pressed="false">Stage B</button>
+        <button type="button" data-v="C" aria-pressed="false">Stage C</button>
+        <button type="button" data-v="pass" aria-pressed="false">PASS</button>
+        <button type="button" data-v="warn" aria-pressed="false">需关注</button>
+      </div>
+      <label class="search"><span class="sr">搜索结论</span><input type="search" id="q" placeholder="搜索指标、Track 或结论" autocomplete="off" spellcheck="false"></label>
+      <output class="count" id="summary-count"></output>
+    </div>
+    <div id="summary-table"></div>
+  </section>
+</section>
+
+<!-- ==================== Stage A ==================== -->
+<section class="panel" id="stage-a" hidden>
+  <header class="page-head">
+    <h1>无损加速体系</h1>
+    <p class="lede">P4 / P10-w21 训练、50 步推理与 Self-Forcing 蒸馏的实测加速。训练对比用首尾两次基线（A0、A1）夹住各臂，机器漂移直接可见。</p>
+    <nav class="jump" aria-label="本页章节">
+      <a href="#sa-arch">架构叠加</a><a href="#sa-p4">P4-w21</a><a href="#sa-p10">P10-w21</a><a href="#sa-infer">推理与蒸馏</a><a href="#sa-2b">Track 2B 告警</a><a href="#sa-roofline">Roofline</a><a href="#sa-env">环境变量预设</a>
+    </nav>
+  </header>
+
+  <section class="sec" id="sa-arch">
+    <div class="sec-head"><h2>架构叠加</h2><p>选择任意一层，查看开关、机制与实测影响。</p></div>
+    <div class="split">
+      <div class="card"><div class="chart" id="chart-stagea-arch"></div></div>
+      <aside class="card stack" aria-label="层详情">
+        <div class="layers" id="layer-list" role="group" aria-label="选择层"></div>
+        <div id="layer-detail" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="sec stack">
+    <div class="grid2">
+      <article class="card stack" id="sa-p4">
+        <div class="card-head"><h2>P4-w21 训练步</h2>
+          <div class="seg" data-seg="p4" role="group" aria-label="P4 图表视图">
+            <button type="button" data-v="time" aria-pressed="true">步耗时分解 Fwd/Bwd/Opt</button>
+            <button type="button" data-v="vram" aria-pressed="false">峰值显存 VRAM</button>
+          </div>
+        </div>
+        <dl class="stats" id="p4-stats"></dl>
+        <div class="chart" id="chart-stagea-p4"></div>
+        <div id="p4-table"></div>
+      </article>
+      <article class="card stack" id="sa-p10">
+        <div class="card-head"><h2>P10-w21 训练步</h2>
+          <div class="seg" data-seg="p10" role="group" aria-label="P10 图表视图">
+            <button type="button" data-v="time" aria-pressed="true">步耗时分解</button>
+            <button type="button" data-v="vram" aria-pressed="false">显存压缩 80.7→30.7 GiB</button>
+            <button type="button" data-v="pareto" aria-pressed="false">速度-显存前沿</button>
+          </div>
+        </div>
+        <dl class="stats" id="p10-stats"></dl>
+        <div class="chart" id="chart-stagea-p10"></div>
+        <div id="p10-table"></div>
+      </article>
+    </div>
+
+    <article class="card stack" id="sa-infer">
+      <div class="card-head"><h2>50 步推理与 Self-Forcing 蒸馏</h2>
+        <div class="seg" data-seg="infer" role="group" aria-label="推理与蒸馏视图">
+          <button type="button" data-v="infer" aria-pressed="true">50步推理 1.76–1.78×</button>
+          <button type="button" data-v="distill" aria-pressed="false">Self-Forcing 蒸馏 1.505×</button>
+          <button type="button" data-v="eval2b" aria-pressed="false">Track 2B eval_all 7指标</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-stagea-infer-distill"></div>
+      <div id="infer-detail"></div>
+      <div class="note warn" id="sa-2b" role="note">
+        <div class="note-head"><h3>Track 2B：zero-shot FP32 RoPE 触发容差告警</h3><span class="badge warn">CAND_TOL_WARN</span><span class="badge mute">default OFF</span></div>
+        <p>不重新训练、直接切换到 FP32 RoPE 后，<code>eval_all</code> 的 GeoKPM 变化为 <b class="mono">-2.38 pp</b>。这不是无损替换，因此该开关默认保持 OFF。</p>
+        <p id="callout-2b"></p>
+      </div>
+      <div id="eval2b-table"></div>
+    </article>
+
+    <article class="card stack" id="sa-roofline">
+      <div class="card-head"><h2>H20-3e Roofline 与内核扩展</h2><span class="badge good" id="roof-badge">134–138 / 148 TFLOPS = 91–93%</span></div>
+      <div class="chart" id="chart-stagea-roofline"></div>
+      <div id="roof-table"></div>
+    </article>
+  </div>
+
+  <section class="sec" id="sa-env">
+    <div class="sec-head"><h2>环境变量预设</h2><p>选一个预设，按需开关单个变量，命令随之更新。</p></div>
+    <div class="env">
+      <div class="presets" id="presets" role="group" aria-label="选择预设"></div>
+      <div class="card stack">
+        <div id="preset-info"></div>
+        <div id="flags"></div>
+        <div class="code">
+          <div class="code-bar"><span id="env-state" aria-live="polite"></span>
+            <span class="code-act"><button type="button" class="btn" id="env-reset">恢复预设</button><button type="button" class="btn primary" id="env-copy">一键复制 (Copy Bash)</button></span>
+          </div>
+          <pre tabindex="0"><code id="env-code"></code></pre>
+        </div>
+        <span class="sr" id="say" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ==================== Stage B ==================== -->
+<section class="panel" id="stage-b" hidden>
+  <header class="page-head">
+    <h1>Stage B 探索实证</h1>
+    <p class="lede">三条 Track 依次检验评测尺子、4→10 玩家扩展，以及 UE5 标定与 N4 长程生成。结论按证据强度标注，尚未定论的会直接写明。</p>
+    <div class="seg" data-seg="btrack" role="group" aria-label="选择 Track">
+      <button type="button" data-v="all" aria-pressed="true">全部</button>
+      <button type="button" data-v="3a" aria-pressed="false">Track 3A 评测尺子</button>
+      <button type="button" data-v="3b" aria-pressed="false">Track 3B 4→10 诊断</button>
+      <button type="button" data-v="3c" aria-pressed="false">Track 3C UE5 &amp; N4 长程</button>
+    </div>
+  </header>
+
+  <section class="sec stack" id="track-3a" data-track="3a">
+    <div class="sec-head"><h2>Track 3A · 评测尺子</h2><div class="badges" id="a3-badges"></div></div>
+    <div class="note warn" role="note">
+      <h3>173 份 CSV 核查发现泄漏：<code>first100</code> 在比赛 <code>2391949</code> 上与训练集重叠</h3>
+      <p id="a3-leak"></p>
+    </div>
+    <dl class="stats" id="a3-stats"></dl>
+    <div class="split">
+      <article class="card stack"><h3>五张地图的回合与片段分布</h3><div class="chart" id="chart-3a-maps"></div></article>
+      <div class="stack" id="a3-specs"></div>
+    </div>
+    <article class="card stack">
+      <div><h3>STATUS.md 验收记录</h3><p class="dim">manifest <code>1,712</code> 项，<code>exact_match=true</code>；<code>1.04B</code> RGB 像素 <code>bit_exact</code>。</p></div>
+      <div id="a3-score"></div>
+    </article>
+  </section>
+
+  <section class="sec stack" id="track-3b" data-track="3b">
+    <div class="sec-head"><h2>Track 3B · 4→10 诊断</h2><div class="badges" id="b3-badges"></div></div>
+    <div class="note warn" role="note">
+      <div class="note-head"><h3>探索性证据：只有一场比赛 <code>2391951</code>（<code>de_ancient</code>，<code>n=1</code>）</h3><span class="badge warn">INCONCLUSIVE_OR_OTHER_MECHANISM</span></div>
+      <p id="b3-caveat"></p>
+      <p><code>v47</code> 训练时已启用 <code>simplex_pool_size=10</code> 与 <code>simplex_train_sample_vertex_ids=True</code>，因此不能把 4→10 的退化直接归因于“没见过第 5–10 个身份”。</p>
+    </div>
+    <div class="grid2">
+      <article class="card stack">
+        <div><h3>Part A · Gate 可分性</h3><p class="dim" id="b3-scope"></p></div>
+        <div class="chart" id="chart-3b-gate"></div>
+        <div id="b3-gate-table"></div>
+      </article>
+      <article class="card stack">
+        <div class="card-head"><h3>30 层 CamQKTap</h3><label class="check"><input type="checkbox" id="swap"> 叠加 <code>H1_anchor_swap</code></label></div>
+        <div class="chart" id="chart-3b-camqk"></div>
+        <dl class="stats" id="b3-tap-stats"></dl>
+        <p class="dim" id="b3-tap-note"></p>
+        <div id="b3-tap-table"></div>
+      </article>
+    </div>
+    <article class="card stack">
+      <div class="card-head"><h3>Part B · 4→10 四臂对照（A / B / C / D + GT）</h3>
+        <div class="seg" data-seg="partb" role="group" aria-label="Part B 指标">
+          <button type="button" data-v="sfm_valid" aria-pressed="true">SfM 注册率</button>
+          <button type="button" data-v="roterr" aria-pressed="false">RotErr [rad, 42f sum]</button>
+          <button type="button" data-v="fvd" aria-pressed="false">FVD</button>
+          <button type="button" data-v="geokpm_decay" aria-pressed="false">GeoKPM 时序衰减</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-3b-partb"></div>
+      <p class="dim">RotErr 的单位固定为 <code>rad (42f sum)</code>，即 42 帧累计弧度。<span id="b3-unit"></span></p>
+      <div id="b3-arms"></div>
+      <div id="b3-extra"></div>
+    </article>
+  </section>
+
+  <section class="sec stack" id="track-3c" data-track="3c">
+    <div class="sec-head"><h2>Track 3C · UE5 与 N4 长程</h2><div class="badges" id="c3-badges"></div></div>
+    <div class="note warn" role="note">
+      <div class="note-head"><h3>Pod 1 与 Pod 2 的科学状态均为 <code>partial</code></h3></div>
+      <p id="c3-note"></p>
+    </div>
+    <article class="card stack">
+      <div class="card-head"><h3>Pod 1 · UE5 双 FOV 标定</h3><span class="badge warn" id="pod1-status">partial</span></div>
+      <div class="chart" id="chart-3c-ue5"></div>
+      <dl class="sheet figures" id="ue5-figs"></dl>
+      <p class="dim">两个 GT GeoKPM 增益的统计单位不同，不能互换引用：pair-macro 以相机对为单位，match-clustered 以比赛为单位。</p>
+      <div id="ue5-table"></div>
+    </article>
+    <article class="card stack">
+      <div class="card-head"><h3>Pod 2 · N4 长程三臂与 HierDeltaMem</h3><span class="badge warn" id="pod2-status">partial</span></div>
+      <dl class="stats" id="pod2-stats"></dl>
+      <div class="chart" id="chart-3c-pod2"></div>
+      <div id="pod2-table"></div>
+      <div class="note warn" role="note">
+        <h3>HierDeltaMem 仍处于冷启动</h3>
+        <p><code>18/18</code> 个 γ 停在 <code>-4.0</code>；Adam 更新范数 <code>0.088 &lt; 0.112</code>，低于随机游走基准。该臂目前反映的是冷启动状态，不是机制上限。</p>
+        <p id="mem-note"></p>
+        <dl class="stats" id="mem-stats"></dl>
+      </div>
+    </article>
+  </section>
+</section>
+
+<!-- ==================== Stage C ==================== -->
+<section class="panel" id="stage-c" hidden>
+  <header class="page-head">
+    <h1>Stage C 下一轮探索蓝图</h1>
+    <p class="lede">五份 Phase 0 架构均由 Claude Opus 5.6 Max 设计。H20 运行结束后，把结果写入 <code>data.js</code> 中对应 Track 的 <code>live_results</code>，刷新后自动显示。</p>
+    <dl class="stats" id="c-stats"></dl>
+    <p class="dim" id="c-note"></p>
+    <nav class="jump" id="c-jump" aria-label="Stage C Track"></nav>
+  </header>
+  <div class="sec stack" id="c-tracks"></div>
+</section>
+
+<!-- ==================== 审计 ==================== -->
+<section class="panel" id="audits" hidden>
+  <header class="page-head">
+    <h1>工程审计与溯源</h1>
+    <p class="lede">封存版本的契约核验、完整提交链，以及每项工作由哪个模型完成。</p>
+    <dl class="stats" id="audit-stats"></dl>
+  </header>
+  <section class="sec">
+    <div class="sec-head"><h2>契约核验</h2></div>
+    <div class="sheet" id="contracts"></div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><h2>提交链 <code>b4ce86c → 7a8878b</code></h2>
+      <div class="bar"><label class="search"><span class="sr">筛选提交</span><input type="search" id="ledger-q" placeholder="按 SHA、范围或说明筛选" autocomplete="off" spellcheck="false"></label><output class="count" id="ledger-count"></output></div>
+    </div>
+    <div id="ledger"></div>
+  </section>
+  <section class="sec">
+    <div class="sec-head"><h2>模型分工</h2><p>Codex 6.3 Ultra 负责审计，Claude Opus 5.6 Max 负责 Stage C 设计与本看板。</p></div>
+    <div id="provenance"></div>
+  </section>
+</section>
+</main>
+
+<footer class="foot"><span>离线静态页面，不发起任何网络请求。</span><span id="foot-meta"></span></footer>
+
+<script src="./data.js"></script>
+<script src="./charts.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
